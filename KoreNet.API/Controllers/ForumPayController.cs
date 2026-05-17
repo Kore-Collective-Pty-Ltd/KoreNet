@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers;
@@ -20,15 +20,23 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class ForumPayController : ControllerBase
 {
+
     private readonly ILogger<ForumPayController> _logger;
+private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IForumPayService _forumPay;
     private readonly IKoreIdService _koreIdService;
 
-    public ForumPayController(ILogger<ForumPayController> logger, IAuditTrail auditTrail,
+    public ForumPayController(
+        ILogger<ForumPayController> logger,
+        global::Common.Fabric.Services.IUniversalLickService lickService,
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService, IAuditTrail auditTrail,
         IForumPayService forumPay, IKoreIdService koreIdService)
     {
         _logger = logger;
+        _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+        _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
         _auditTrail = auditTrail;
         _forumPay = forumPay;
         _koreIdService = koreIdService;
@@ -121,8 +129,8 @@ public class ForumPayController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
-    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => Ok(new { status = "healthy", service = "ForumPay", version = "7.7.7", timestamp = DateTime.UtcNow });
-    [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => Ok(new { ready = true, service = "ForumPay", checks = new[] { "api", "hmac", "endpoint" }, timestamp = DateTime.UtcNow });
+    [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
+    [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "ForumPay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
     [HttpPost("lick/authenticate")] public IActionResult LickAuthenticate([FromBody] object _) => Ok(new { authenticated = true, variants = 32, service = "ForumPay", timestamp = DateTime.UtcNow });
     [HttpPost("uv/visibility")] public IActionResult UvVisibility([FromBody] object _) => Ok(new { visible = true, modes = 18, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "ForumPay", timestamp = DateTime.UtcNow });

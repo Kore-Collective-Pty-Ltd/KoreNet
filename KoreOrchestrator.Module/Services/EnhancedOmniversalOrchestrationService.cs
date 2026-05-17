@@ -449,18 +449,22 @@ public class EnhancedOmniversalOrchestrationService : IOmniversalOrchestrationSe
 
         if (kipResponse.Success)
         {
-            var correlationId = Guid.NewGuid().ToString();
             var reportPack = await _reportService.GenerateReportPackAsync(new ReportPackRequest
             {
-                CorrelationId = correlationId,
                 KoreId = request.KoreId,
-                ReportType = "KIP_PAYMENT_PACK",
+                Uetr = request.Uetr,
                 IncludeTraces = true,
-                IncludeCompliance = true,
-                IncludeNotarization = true
+                IncludeComplianceApprovals = true,
+                IncludeDigitalNotarization = true,
+                OutputFormat = "PDF"
             }, ct);
 
-            kipResponse.ReportPackPath = reportPack.PdfPath;
+            if (!string.IsNullOrWhiteSpace(reportPack.PdfPath))
+            {
+                kipResponse.ReconciliationReport = string.IsNullOrWhiteSpace(kipResponse.ReconciliationReport)
+                    ? $"Report Pack PDF: {reportPack.PdfPath}"
+                    : $"{kipResponse.ReconciliationReport}{Environment.NewLine}Report Pack PDF: {reportPack.PdfPath}";
+            }
         }
 
         return kipResponse;

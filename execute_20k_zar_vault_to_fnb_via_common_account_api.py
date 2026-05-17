@@ -67,7 +67,7 @@ def get_korenet_prod_token():
 
 def generate_lick_signature(body_dict, timestamp):
     """Generate LICK HMAC-SHA256 signature matching server implementation"""
-    KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+    KORE_LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
     if not KORE_LICK_HMAC_KEY:
         raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
 

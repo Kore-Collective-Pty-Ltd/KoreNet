@@ -4,12 +4,18 @@ using Fabric.Data.Protos;
 using Fabric.Data.Data.Models;
 using Grpc.Core;
 using Fabric.Data.Repositories;
+using Microsoft.Extensions.Logging;
 namespace Fabric.Data.Services
 {
     public class ValuesGrpcService : FabricData.FabricDataBase
     {
         private readonly IValueRepository _repo;
-        public ValuesGrpcService(IValueRepository repo) => _repo = repo;
+        private readonly ILogger<ValuesGrpcService> _logger;
+        public ValuesGrpcService(IValueRepository repo, ILogger<ValuesGrpcService> logger)
+        {
+            _repo = repo;
+            _logger = logger;
+        }
 
         public override async Task<SetValueResponse> SetValue(SetValueRequest req, ServerCallContext ctx)
         {

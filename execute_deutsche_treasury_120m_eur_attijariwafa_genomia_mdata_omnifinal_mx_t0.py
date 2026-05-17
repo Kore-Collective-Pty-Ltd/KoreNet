@@ -79,10 +79,12 @@ WISE_API_URL = "https://api.wise.com"
 WISE_API_TOKEN = os.environ.get("WISE_API")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
-LICK_HMAC_KEY = (
-    os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET") or ""
-)
-JWT_SECRET = os.environ.get("JWT_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY") or ""
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET environment variable must be set.")
 
 if not WISE_API_TOKEN:
     logger.error("WISE_API environment variable is not set")

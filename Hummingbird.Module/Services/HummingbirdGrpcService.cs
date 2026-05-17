@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using Hummingbird.Module;
 
 namespace Hummingbird.Module.Services;
@@ -6,10 +7,12 @@ namespace Hummingbird.Module.Services;
 public class HummingbirdGrpcService : global::Hummingbird.Module.HummingbirdService.HummingbirdServiceBase
 {
     private readonly IHummingbirdService _service;
+    private readonly ILogger<HummingbirdGrpcService> _logger;
 
-    public HummingbirdGrpcService(IHummingbirdService service)
+    public HummingbirdGrpcService(IHummingbirdService service, ILogger<HummingbirdGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

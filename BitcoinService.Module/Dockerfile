@@ -27,7 +27,7 @@ COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish
 WORKDIR /src/BitcoinService.Module
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "BitcoinService.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

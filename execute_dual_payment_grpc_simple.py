@@ -41,9 +41,7 @@ def execute_fnb_payment():
     print("EXECUTING: 50K ZAR to BW Maiden at FNB")
     print("=" * 80)
 
-    lick_hmac_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    ) or os.getenv("LICK_HMAC_SECRET")
+    lick_hmac_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not lick_hmac_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
@@ -119,9 +117,7 @@ def execute_chase_payment():
     print("EXECUTING: $2B USD to Hire One Vet at Chase Bank")
     print("=" * 80)
 
-    lick_hmac_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    ) or os.getenv("LICK_HMAC_SECRET")
+    lick_hmac_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not lick_hmac_secret:
         pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 

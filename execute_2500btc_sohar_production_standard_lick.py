@@ -35,12 +35,7 @@ def get_lick_secret():
     except Exception as e:
         print(f"Error fetching LICK secret from Key Vault: {e}")
         # Fallback to environment variable
-        return os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-
-
-def generate_standard_lick_signature(payload_dict, timestamp, secret_key):
+        return __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()def generate_standard_lick_signature(payload_dict, timestamp, secret_key):
     """
     Generate Standard LICK signature (not Universal LICK)
     Fixed timestamp validation - auto-detects seconds vs milliseconds

@@ -76,7 +76,7 @@ else
 
 // Watchdog service — delegates to real monitoring infrastructure via HTTP
 builder.Services.AddHttpClient();
-builder.Services.AddScoped<IWatchdogService, WatchdogService>();
+builder.Services.AddScoped<IWatchdogService, Watchdog.Module.Services.WatchdogService>();
 
 builder.Services.AddHealthChecks();
 

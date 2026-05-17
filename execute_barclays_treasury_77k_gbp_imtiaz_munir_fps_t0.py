@@ -105,7 +105,7 @@ KORENET_PROD_TOKEN = os.getenv(
 )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback

@@ -428,12 +428,33 @@ namespace KoreNet.API.Services
         /// </summary>
         protected virtual async Task SeedVaultBalanceIfAbsentAsync(string vaultId, CancellationToken ct)
         {
-            await _context.Database.ExecuteSqlInterpolatedAsync(
+            var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
                 $@"INSERT INTO ""VaultBalances"" (""VaultId"", ""Currency"", ""AvailableBalance"", ""ReservedBalance"", ""UpdatedAt"")
                    SELECT ""Id"", ""Currency"", GREATEST(CAST(""Balance"" AS numeric(18,2)), 0), 0, NOW()
                    FROM ""Vaults"" WHERE ""Id"" = {vaultId}
                    ON CONFLICT (""VaultId"") DO NOTHING",
                 ct);
+
+            if (rowsAffected == 0)
+            {
+                // Either the VaultBalances row already existed (normal) or the Vaults row is
+                // missing entirely.  We can tell which by checking whether the row exists now.
+                var balanceExists = await _context.VaultBalances
+                    .AsNoTracking()
+                    .AnyAsync(b => b.VaultId == vaultId, ct);
+
+                if (!balanceExists)
+                {
+                    // The vault has no row in the Vaults table — the migration seed or a
+                    // call to seed_all_vaults did not register it.  Log at Error so this
+                    // surfaces immediately in alerts rather than as a generic INTERNAL_ERROR.
+                    _logger.LogError(
+                        "SEED_VAULT_BALANCE_FAILED vaultId={VaultId} — no matching row in Vaults table. " +
+                        "Run migration 20260508000002_SeedVzUsdVault (or equivalent) to register this vault. " +
+                        "PrepareReservationAsync will throw VAULT_NOT_FOUND.",
+                        LogSanitizer.MaskVaultId(vaultId));
+                }
+            }
         }
 
         /// <summary>

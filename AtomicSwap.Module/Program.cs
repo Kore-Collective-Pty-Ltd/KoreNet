@@ -1,5 +1,6 @@
 using AtomicSwap.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
 
 // Add gRPC services
 builder.Services.AddGrpc();
@@ -63,6 +65,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

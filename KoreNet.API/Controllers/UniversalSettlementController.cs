@@ -1,4 +1,4 @@
-﻿using Common.Fabric.Services;
+﻿using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -43,6 +42,18 @@ namespace KoreNet.API.Controllers
             _escrowService = escrowService;
             _koreIdService = koreIdService;
             _settlementOrchestrator = settlementOrchestrator;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -135,6 +146,12 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Build comprehensive response
+                var koreIdShort8 = koreId.Length >= 8 ? koreId.Substring(0, 8) : koreId;
+                var koreIdShort12 = koreId.Length >= 12 ? koreId.Substring(0, 12) : koreId;
+                var koreIdShort6 = koreId.Length >= 6 ? koreId.Substring(0, 6) : koreId;
+                var certHashFull = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")));
+                var certHash32 = certHashFull.Length >= 32 ? certHashFull.Substring(0, 32) : certHashFull;
+                var verHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")));
                 var response = new UniversalSettlementResponse
                 {
                     Success = escrowResult.Success,
@@ -168,19 +185,17 @@ namespace KoreNet.API.Controllers
                     },
                     PidCodes = new UniversalPidCodes
                     {
-                        PrimaryPid = $"PID-{koreId[..8].ToUpper()}",
-                        SecondaryPid = $"SPID-{koreId[..12].ToUpper()}",
+                        PrimaryPid = $"PID-{koreIdShort8.ToUpper()}",
+                        SecondaryPid = $"SPID-{koreIdShort12.ToUpper()}",
                         KoreId = koreId
                     },
                     ReleaseCodes = new UniversalReleaseCodes
                     {
-                        CertificateHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                            System.Text.Encoding.UTF8.GetBytes($"CERT-{DateTime.UtcNow.Ticks}")))[..32],
-                        SettlementTxId = $"STX-{koreId[..8]}",
-                        ReleaseId = $"REL-{koreId[..6].ToUpper()}",
-                        ComplianceCertificate = $"COMP-{koreId[..8]}",
-                        VerificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                            System.Text.Encoding.UTF8.GetBytes($"VER-{DateTime.UtcNow.Ticks}")))
+                        CertificateHash = certHash32,
+                        SettlementTxId = $"STX-{koreIdShort8}",
+                        ReleaseId = $"REL-{koreIdShort6.ToUpper()}",
+                        ComplianceCertificate = $"COMP-{koreIdShort8}",
+                        VerificationHash = verHash
                     },
                     CreditLine = request.CreditLine,
                     ErrorMessage = escrowResult.ErrorMessage
@@ -211,24 +226,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "KoreNet Universal Settlement",
-                status = "healthy",
-                version = "7.7.7",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "t0_settlement",
-                    "forced_operations",
-                    "escrow_settlement",
-                    "wire_transfer",
-                    "swift_payment",
-                    "sepa_instant",
-                    "mt103_generation",
-                    "pacs008_generation"
-                }
-            });
+            var caps = new[] { "t0_settlement", "forced_operations", "escrow_settlement", "wire_transfer", "swift_payment", "sepa_instant", "mt103_generation", "pacs008_generation" };
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         private string GenerateMt103Message(UniversalSettlementRequest request, string uetr, UniversalPidCodes pidCodes)
@@ -239,7 +238,7 @@ namespace KoreNet.API.Controllers
             var ordering = request.OrderingCustomer ?? new OrderingCustomerDetails();
 
             return $@"{{1:F01BOFAUS3NAXXX0000000000}}{{2:I103KORENETVXXXN}}{{3:{{108:{pidCodes.PrimaryPid}}}}}{{4:
-:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.Empty.ToString("N")[..4].ToUpper()}
+:20:PAY-{DateTime.UtcNow:yyyyMMdd}-{Guid.Empty.ToString("N").Substring(0, 4).ToUpper()}
 :23B:CRED
 :32A:{valueDate}{request.Currency}{amountStr}
 :33B:{request.Currency}{amountStr}
@@ -336,10 +335,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "UniversalSettlement", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "UniversalSettlement-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("UniversalSettlement", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "UniversalSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -352,10 +363,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UniversalSettlement", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "UniversalSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -368,10 +390,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            return Ok(new { executed = true, operations = ops.Length, service = "UniversalSettlement", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -384,7 +405,10 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UniversalSettlement", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("cross-integration/sync");
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -396,7 +420,10 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UniversalSettlement", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("orchestrator/execute");
+        }
 
 
     
@@ -413,20 +440,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalSettlement",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

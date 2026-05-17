@@ -1,4 +1,5 @@
 using KoreNet.Common.Eventing;
+using KoreNet.Reconciliation.Engine;
 using KoreNet.Reconciliation.Engine.Models;
 using KoreNet.Reconciliation.Engine.Services;
 using OpenTelemetry.Resources;
@@ -39,7 +40,7 @@ var app = builder.Build();
 app.Use(async (ctx, next) =>
 {
     var pub = ctx.RequestServices.GetRequiredService<IEventPublisher>();
-    var log = (ILogger)ctx.RequestServices.GetRequiredService<ILogger<Program>>();
+    var log = (Microsoft.Extensions.Logging.ILogger)ctx.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
     var mw  = new ErrorEventMiddleware(next, pub, log, "Reconciliation.Engine", ServiceBusTopics.SettlementErrors);
     await mw.InvokeAsync(ctx);
 });

@@ -191,10 +191,14 @@ def generate_document_id() -> str:
 
 def generate_lick_signature(body: str, timestamp: int, variant: str = "any") -> str:
     """Generate LICK HMAC-SHA256 signature."""
-    secret = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable. Refusing to sign.")
+    secret = key if isinstance(key, bytes) else key.encode()
     message = f"{body}{timestamp}{variant}"
     signature = hmac.new(
-        secret.encode(),
+        secret,
         message.encode(),
         hashlib.sha256
     ).hexdigest()
@@ -203,10 +207,14 @@ def generate_lick_signature(body: str, timestamp: int, variant: str = "any") -> 
 
 def generate_universal_lick_signature(body: str, timestamp: int) -> str:
     """Generate Universal LICK signature with all variants."""
-    secret = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable. Refusing to sign.")
+    secret = key if isinstance(key, bytes) else key.encode()
     message = f"UNIVERSAL_LICK:{body}:{timestamp}:ALL_VARIANTS"
     signature = hmac.new(
-        secret.encode(),
+        secret,
         message.encode(),
         hashlib.sha256
     ).hexdigest()

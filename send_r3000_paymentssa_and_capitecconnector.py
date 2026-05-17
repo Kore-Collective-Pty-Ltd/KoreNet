@@ -40,11 +40,12 @@ API_BASE = "https://api.korenet.cloud"
 AMOUNT   = Decimal("3000.00")
 CURRENCY = "ZAR"
 
-SERVICEBUS_CONN = (
-    "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;"
-    "SharedAccessKeyName=RootManageSharedAccessKey;"
-    "SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
-)
+SERVICEBUS_CONN = os.environ.get("AZURE_SERVICEBUS_CONNECTION_STRING") or os.environ.get("KORENET_SB_CONNECTION_STRING")
+if not SERVICEBUS_CONN:
+    raise RuntimeError(
+        "Service Bus connection string not found. "
+        "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SB_CONNECTION_STRING from Key Vault."
+    )
 
 SOURCE = {
     "vault_id":  "VAULT-CAPITEC-COMMERCIAL-TREASURY-1764772322",

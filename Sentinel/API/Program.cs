@@ -93,12 +93,9 @@ builder.Services.AddSentinelCore(builder.Configuration);
 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
 SecretClient? secretClient = null;
 
-var clientId = builder.Configuration["AzureAd:ClientId"] 
-    ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID");
-var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
-    ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET");
-var tenantId = builder.Configuration["AzureAd:TenantId"] 
-    ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID");
+var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration);
+var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration);
+var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration);
 
 if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(tenantId))
 {

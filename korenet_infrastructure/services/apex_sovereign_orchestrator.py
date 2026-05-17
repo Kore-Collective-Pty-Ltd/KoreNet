@@ -34,8 +34,24 @@ import jwt
 import requests
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.environ.get("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
+
+_lick_hmac_key_raw = os.environ.get("LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+if not _lick_hmac_key_raw:
+    raise RuntimeError(
+        "[APEX_LICK_KEY_MISSING] LICK_HMAC_KEY (or KORE_LICK_HMAC_KEY / UNIVERSAL_LICK_HMAC_KEY) "
+        "env var not set — apex_sovereign_orchestrator refuses to load with an insecure default key. "
+        "Set the env var to the HMAC secret from Azure Key Vault."
+    )
+LICK_HMAC_KEY: str = _lick_hmac_key_raw
+
+_jwt_secret_raw = os.environ.get("GODMODE_JWT_SECRET")
+if not _jwt_secret_raw:
+    raise RuntimeError(
+        "[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — "
+        "apex_sovereign_orchestrator refuses to load with an insecure default key. "
+        "Set the env var to the JWT secret from Azure Key Vault."
+    )
+JWT_SECRET: str = _jwt_secret_raw
 
 # Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
 _SSL_CERT = os.environ.get(

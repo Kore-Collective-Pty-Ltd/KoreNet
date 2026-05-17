@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/transfer/submit
         /// </summary>
         [HttpPost("api/v1/wise/transfer/submit")]
-        public Task<IActionResult> WiseTransferSubmit([FromBody] WiseTransferRequest request)
+        public Task<IActionResult> WiseTransferSubmit([FromBody] IntlRailsWiseTransferRequest request)
         {
             _logger.LogInformation(
                 "[Wise] Transfer Submit: KoreId={KoreId} Amount={Amount} {SourceCurrency}->{TargetCurrency}",
@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/wise/quote
         /// </summary>
         [HttpPost("api/v1/wise/quote")]
-        public Task<IActionResult> WiseQuote([FromBody] WiseQuoteRequest request)
+        public Task<IActionResult> WiseQuote([FromBody] IntlRailsWiseQuoteRequest request)
         {
             _logger.LogInformation(
                 "[Wise] Quote: Amount={Amount} {SourceCurrency}->{TargetCurrency}",
@@ -374,7 +374,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/wise/health")]
         [AllowAnonymous]
-        public IActionResult WiseHealth() => Ok(new { service = "Wise", status = "HEALTHY", version = "7.7.7", supportedCurrencies = new[] { "ZAR", "EUR", "GBP", "USD" }, timestamp = DateTime.UtcNow });
+        public IActionResult WiseHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Revolut Health.
@@ -386,7 +386,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/revolut/health")]
         [AllowAnonymous]
-        public IActionResult RevolutHealth() => Ok(new { service = "Revolut", status = "HEALTHY", version = "7.7.7", supportedCurrencies = new[] { "ZAR", "EUR", "GBP", "USD", "CHF" }, timestamp = DateTime.UtcNow });
+        public IActionResult RevolutHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Abn Amro Health.
@@ -398,14 +398,14 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/abnamro/health")]
         [AllowAnonymous]
-        public IActionResult AbnAmroHealth() => Ok(new { service = "ABN AMRO", status = "HEALTHY", version = "7.7.7", supportedProducts = new[] { "SEPA_CREDIT_TRANSFER", "CROSS_BORDER", "INSTANT" }, timestamp = DateTime.UtcNow });
+        public IActionResult AbnAmroHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         #endregion
     }
 
     #region Request Models — International Rails
 
-    public class WiseTransferRequest
+    public class IntlRailsWiseTransferRequest
     {
         public string KoreId { get; set; } = string.Empty;
         public string Uetr { get; set; } = string.Empty;
@@ -421,7 +421,7 @@ namespace KoreNet.API.Controllers
         public bool SovereignOverride { get; set; }
     }
 
-    public class WiseQuoteRequest
+    public class IntlRailsWiseQuoteRequest
     {
         public decimal Amount { get; set; }
         public string SourceCurrency { get; set; } = "ZAR";

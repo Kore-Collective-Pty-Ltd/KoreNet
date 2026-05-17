@@ -12,12 +12,47 @@ namespace KoreNet.API.Services
 {
     public interface IServiceMeshService
     {
+        // Registration
         Task RegisterServiceAsync(ServiceRegistration registration);
         Task UnregisterServiceAsync(string serviceName);
+        Task UpdateServiceMetadataAsync(string serviceName, Dictionary<string, string> metadata);
+        Task<List<ServiceRegistration>> GetAllRegisteredServicesAsync();
+
+        // Discovery & routing
         Task<ServiceRegistration> DiscoverServiceAsync(string serviceName);
+        Task<ServiceRegistration> DiscoverServiceWithLoadBalancingAsync(string serviceName, LoadBalancingStrategy strategy = LoadBalancingStrategy.RoundRobin);
+        Task SetTrafficWeightAsync(string serviceName, string targetEndpoint, int weightPercent);
+        Task<List<TrafficWeight>> GetTrafficWeightsAsync(string serviceName);
+
+        // Circuit breaker
         Task<bool> CheckCircuitBreakerAsync(string serviceName);
+        Task ResetCircuitBreakerAsync(string serviceName);
+        Task<CircuitBreakerState> GetCircuitBreakerStateAsync(string serviceName);
+
+        // Call recording & stats
         Task RecordServiceCallAsync(string serviceName, bool success, TimeSpan duration);
+        Task<ServiceCallStats> GetServiceCallStatsAsync(string serviceName, TimeSpan period);
+        Task<List<ServiceCallRecord>> GetServiceCallHistoryAsync(string serviceName, int maxCount = 50);
+
+        // Health & topology
         Task<List<ServiceHealth>> GetServiceHealthStatusesAsync();
+        Task<ServiceHealth> GetServiceHealthAsync(string serviceName);
+        Task<MeshTopology> GetMeshTopologyAsync();
+        Task RecordServiceDependencyAsync(string sourceService, string targetService);
+
+        // Retry & rate limiting
+        Task<RetryPolicy> GetRetryPolicyAsync(string serviceName);
+        Task SetRetryPolicyAsync(string serviceName, RetryPolicy policy);
+        Task<bool> CheckRateLimitAsync(string serviceName, string clientId);
+        Task SetRateLimitAsync(string serviceName, int requestsPerMinute);
+
+        // Tracing
+        Task<string> StartTraceAsync(string sourceService, string targetService, string operation);
+        Task EndTraceAsync(string traceId, bool success, TimeSpan duration);
+        Task<List<TraceRecord>> GetRecentTracesAsync(string serviceName, int maxCount = 20);
+
+        // Summary
+        Task<MeshSummary> GetMeshSummaryAsync();
     }
 
     public class ServiceMeshService : IServiceMeshService
@@ -41,6 +76,23 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IDistributedCache _cache;
+
+        private const string TrafficWeightsPrefix = "mesh:weights:";
+        private const string RetryPolicyPrefix = "mesh:retry:";
+        private const string RateLimitPrefix = "mesh:ratelimit:";
+        private const string TraceHistoryPrefix = "mesh:traces:";
+        private const string DependenciesKey = "mesh:deps";
+
+        private static readonly DistributedCacheEntryOptions WeightsTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(12) };
+        private static readonly DistributedCacheEntryOptions RetryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(12) };
+        private static readonly DistributedCacheEntryOptions RateLimitTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1) };
+        private static readonly DistributedCacheEntryOptions TraceTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private static readonly DistributedCacheEntryOptions DepsTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
 
         private const int CircuitBreakerThreshold = 5;
         private const int CircuitBreakerTimeoutSeconds = 30;
@@ -251,7 +303,7 @@ namespace KoreNet.API.Services
                 else
                 {
                     breaker.ConsecutiveFailures++;
-                    if (breaker.ConsecutiveFailures >= CircuitBreakerThreshold)
+                    if (breaker.ConsecutiveFailures >= CircuitBreakerThreshold || breaker.State == "HALF_OPEN")
                     {
                         breaker.State = "OPEN";
                         breaker.LastStateChange = DateTime.UtcNow;
@@ -283,20 +335,134 @@ namespace KoreNet.API.Services
             }
         }
 
+        public async Task UpdateServiceMetadataAsync(string serviceName, Dictionary<string, string> metadata)
+        {
+            var reg = await GetAsync<ServiceRegistration>(ServiceKey(serviceName));
+            if (reg == null) return;
+            reg.Metadata = metadata;
+            await SetAsync(ServiceKey(serviceName), reg, ServiceTtl);
+            _logger.LogInformation("Updated metadata for {ServiceName}", serviceName);
+        }
+
+        public async Task<List<ServiceRegistration>> GetAllRegisteredServicesAsync()
+        {
+            var raw = await _cache.GetStringAsync(ServiceRegistryKey);
+            if (raw == null) return new();
+            var names = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            var tasks = names.Select(n => GetAsync<ServiceRegistration>(ServiceKey(n)));
+            var results = await Task.WhenAll(tasks);
+            return results.Where(r => r != null).ToList();
+        }
+
+        public async Task<ServiceRegistration> DiscoverServiceWithLoadBalancingAsync(string serviceName, LoadBalancingStrategy strategy = LoadBalancingStrategy.RoundRobin)
+        {
+            var reg = await GetAsync<ServiceRegistration>(ServiceKey(serviceName));
+            if (reg == null) return null;
+
+            var weights = await GetTrafficWeightsAsync(serviceName);
+            if (!weights.Any()) return reg;
+
+            // Round-robin / weighted selection
+            if (strategy == LoadBalancingStrategy.Weighted && weights.Any())
+            {
+                var total = weights.Sum(w => w.WeightPercent);
+                var roll = new Random().Next(0, total);
+                var cumulative = 0;
+                foreach (var w in weights)
+                {
+                    cumulative += w.WeightPercent;
+                    if (roll < cumulative)
+                        return new ServiceRegistration { ServiceName = serviceName, Endpoint = w.TargetEndpoint, Version = reg.Version, Metadata = reg.Metadata, RegisteredAt = reg.RegisteredAt };
+                }
+            }
+
+            ServiceDiscoveryRequests.WithLabels(serviceName, "lb_found").Inc();
+            return reg;
+        }
+
+        public async Task SetTrafficWeightAsync(string serviceName, string targetEndpoint, int weightPercent)
+        {
+            var weights = await GetTrafficWeightsAsync(serviceName);
+            var existing = weights.FirstOrDefault(w => w.TargetEndpoint == targetEndpoint);
+            if (existing != null) existing.WeightPercent = weightPercent;
+            else weights.Add(new TrafficWeight { ServiceName = serviceName, TargetEndpoint = targetEndpoint, WeightPercent = weightPercent });
+            await _cache.SetStringAsync(TrafficWeightsPrefix + serviceName, JsonSerializer.Serialize(weights), WeightsTtl);
+            _logger.LogInformation("Set traffic weight {Weight}% for {Service} → {Endpoint}", weightPercent, serviceName, targetEndpoint);
+        }
+
+        public async Task<List<TrafficWeight>> GetTrafficWeightsAsync(string serviceName)
+        {
+            var raw = await _cache.GetStringAsync(TrafficWeightsPrefix + serviceName);
+            return raw != null ? JsonSerializer.Deserialize<List<TrafficWeight>>(raw) ?? new() : new();
+        }
+
+        public async Task ResetCircuitBreakerAsync(string serviceName)
+        {
+            var breaker = await GetAsync<CircuitBreakerState>(BreakerKey(serviceName));
+            if (breaker == null) return;
+            breaker.State = "CLOSED";
+            breaker.ConsecutiveFailures = 0;
+            breaker.LastStateChange = DateTime.UtcNow;
+            await SetAsync(BreakerKey(serviceName), breaker, BreakerTtl);
+            _logger.LogInformation("Circuit breaker manually reset for {ServiceName}", serviceName);
+            await _auditTrail.LogAsync("ServiceMesh:CircuitBreakerReset", new { serviceName, timestamp = DateTime.UtcNow });
+        }
+
+        public async Task<CircuitBreakerState> GetCircuitBreakerStateAsync(string serviceName)
+            => await GetAsync<CircuitBreakerState>(BreakerKey(serviceName))
+               ?? new CircuitBreakerState { ServiceName = serviceName, State = "UNKNOWN", ConsecutiveFailures = 0, LastStateChange = DateTime.UtcNow };
+
+        public async Task<ServiceCallStats> GetServiceCallStatsAsync(string serviceName, TimeSpan period)
+        {
+            var history = await GetAsync<List<ServiceCallRecord>>(HistoryKey(serviceName)) ?? new();
+            var cutoff = DateTime.UtcNow - period;
+            var recent = history.Where(r => r.Timestamp >= cutoff).ToList();
+            if (!recent.Any())
+                return new ServiceCallStats { ServiceName = serviceName, Period = period };
+
+            return new ServiceCallStats
+            {
+                ServiceName = serviceName,
+                Period = period,
+                TotalCalls = recent.Count,
+                SuccessfulCalls = recent.Count(r => r.Success),
+                FailedCalls = recent.Count(r => !r.Success),
+                SuccessRate = (double)recent.Count(r => r.Success) / recent.Count,
+                AverageDurationMs = recent.Average(r => r.Duration.TotalMilliseconds),
+                MaxDurationMs = recent.Max(r => r.Duration.TotalMilliseconds),
+                MinDurationMs = recent.Min(r => r.Duration.TotalMilliseconds),
+                LastCall = recent.Last().Timestamp
+            };
+        }
+
+        public async Task<List<ServiceCallRecord>> GetServiceCallHistoryAsync(string serviceName, int maxCount = 50)
+        {
+            var history = await GetAsync<List<ServiceCallRecord>>(HistoryKey(serviceName)) ?? new();
+            return history.OrderByDescending(r => r.Timestamp).Take(maxCount).ToList();
+        }
+
         public async Task<List<ServiceHealth>> GetServiceHealthStatusesAsync()
         {
             var raw = await _cache.GetStringAsync(ServiceRegistryKey);
-            if (raw == null) return new List<ServiceHealth>();
+            if (raw == null) return new();
 
             var names = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
             var tasks = names.Select(async name =>
             {
                 var reg = await GetAsync<ServiceRegistration>(ServiceKey(name));
                 var breaker = await GetAsync<CircuitBreakerState>(BreakerKey(name));
+                var history = await GetAsync<List<ServiceCallRecord>>(HistoryKey(name));
 
-                var isAvailable = reg != null;
                 var cbState = breaker?.State ?? "UNKNOWN";
-                var isHealthy = isAvailable && cbState == "CLOSED";
+                var isHealthy = reg != null && cbState == "CLOSED";
+
+                double successRate = 0;
+                TimeSpan avgResponseTime = TimeSpan.Zero;
+                if (history != null && history.Count > 0)
+                {
+                    successRate = (double)history.Count(r => r.Success) / history.Count;
+                    avgResponseTime = TimeSpan.FromTicks((long)history.Average(r => r.Duration.Ticks));
+                }
 
                 return new ServiceHealth
                 {
@@ -307,12 +473,156 @@ namespace KoreNet.API.Services
                     Version = reg?.Version ?? string.Empty,
                     CircuitBreakerState = cbState,
                     ConsecutiveFailures = breaker?.ConsecutiveFailures ?? 0,
+                    SuccessRate = successRate,
+                    AverageResponseTime = avgResponseTime,
                     LastChecked = DateTime.UtcNow
                 };
             });
 
             var results = await Task.WhenAll(tasks);
             return results.OrderBy(h => h.IsHealthy).ThenBy(h => h.ServiceName).ToList();
+        }
+
+        public async Task<ServiceHealth> GetServiceHealthAsync(string serviceName)
+        {
+            var all = await GetServiceHealthStatusesAsync();
+            return all.FirstOrDefault(h => h.ServiceName == serviceName)
+                   ?? new ServiceHealth { ServiceName = serviceName, IsHealthy = false, Status = "NOT_REGISTERED" };
+        }
+
+        public async Task<MeshTopology> GetMeshTopologyAsync()
+        {
+            var raw = await _cache.GetStringAsync(DependenciesKey);
+            var deps = raw != null ? JsonSerializer.Deserialize<List<ServiceDependency>>(raw) ?? new() : new();
+            var services = await GetAllRegisteredServicesAsync();
+            return new MeshTopology
+            {
+                GeneratedAt = DateTime.UtcNow,
+                Services = services.Select(s => s.ServiceName).ToList(),
+                Dependencies = deps
+            };
+        }
+
+        public async Task RecordServiceDependencyAsync(string sourceService, string targetService)
+        {
+            var raw = await _cache.GetStringAsync(DependenciesKey);
+            var deps = raw != null ? JsonSerializer.Deserialize<List<ServiceDependency>>(raw) ?? new() : new();
+            if (!deps.Any(d => d.Source == sourceService && d.Target == targetService))
+            {
+                deps.Add(new ServiceDependency { Source = sourceService, Target = targetService, RecordedAt = DateTime.UtcNow });
+                await _cache.SetStringAsync(DependenciesKey, JsonSerializer.Serialize(deps), DepsTtl);
+            }
+        }
+
+        public async Task<RetryPolicy> GetRetryPolicyAsync(string serviceName)
+        {
+            var raw = await _cache.GetStringAsync(RetryPolicyPrefix + serviceName);
+            return raw != null ? JsonSerializer.Deserialize<RetryPolicy>(raw) : new RetryPolicy { ServiceName = serviceName, MaxAttempts = 3, BackoffMs = 500, MaxBackoffMs = 5000 };
+        }
+
+        public async Task SetRetryPolicyAsync(string serviceName, RetryPolicy policy)
+        {
+            policy.ServiceName = serviceName;
+            await _cache.SetStringAsync(RetryPolicyPrefix + serviceName, JsonSerializer.Serialize(policy), RetryTtl);
+            _logger.LogInformation("Set retry policy for {ServiceName}: {MaxAttempts} attempts, {Backoff}ms backoff", serviceName, policy.MaxAttempts, policy.BackoffMs);
+        }
+
+        public async Task<bool> CheckRateLimitAsync(string serviceName, string clientId)
+        {
+            var key = $"{RateLimitPrefix}{serviceName}:{clientId}";
+            var raw = await _cache.GetStringAsync(key);
+            var counter = raw != null ? JsonSerializer.Deserialize<RateLimitCounter>(raw) : new RateLimitCounter { Count = 0, WindowStart = DateTime.UtcNow };
+
+            var limitRaw = await _cache.GetStringAsync(RateLimitPrefix + serviceName + ":limit");
+            var limit = limitRaw != null ? int.Parse(limitRaw) : 1000;
+
+            if ((DateTime.UtcNow - counter.WindowStart).TotalMinutes >= 1)
+            {
+                counter = new RateLimitCounter { Count = 0, WindowStart = DateTime.UtcNow };
+            }
+
+            if (counter.Count >= limit)
+            {
+                _logger.LogWarning("Rate limit exceeded for {Service}/{Client}: {Count}/{Limit}", serviceName, clientId, counter.Count, limit);
+                return false;
+            }
+
+            counter.Count++;
+            await _cache.SetStringAsync(key, JsonSerializer.Serialize(counter), RateLimitTtl);
+            return true;
+        }
+
+        public async Task SetRateLimitAsync(string serviceName, int requestsPerMinute)
+        {
+            await _cache.SetStringAsync(RateLimitPrefix + serviceName + ":limit",
+                requestsPerMinute.ToString(), RetryTtl);
+            _logger.LogInformation("Set rate limit {Limit}/min for {ServiceName}", requestsPerMinute, serviceName);
+        }
+
+        public async Task<string> StartTraceAsync(string sourceService, string targetService, string operation)
+        {
+            var traceId = Guid.NewGuid().ToString("N");
+            var trace = new TraceRecord
+            {
+                TraceId = traceId,
+                SourceService = sourceService,
+                TargetService = targetService,
+                Operation = operation,
+                StartedAt = DateTime.UtcNow,
+                Completed = false
+            };
+            var key = TraceHistoryPrefix + sourceService;
+            var traces = await GetAsync<List<TraceRecord>>(key) ?? new();
+            traces.Add(trace);
+            if (traces.Count > 200) traces = traces.Skip(traces.Count - 200).ToList();
+            await SetAsync(key, traces, TraceTtl);
+            await RecordServiceDependencyAsync(sourceService, targetService);
+            return traceId;
+        }
+
+        public async Task EndTraceAsync(string traceId, bool success, TimeSpan duration)
+        {
+            // Search across recent traces in registry
+            var raw = await _cache.GetStringAsync(ServiceRegistryKey);
+            var names = raw != null ? JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new() : new HashSet<string>();
+            foreach (var name in names)
+            {
+                var key = TraceHistoryPrefix + name;
+                var traces = await GetAsync<List<TraceRecord>>(key);
+                if (traces == null) continue;
+                var trace = traces.FirstOrDefault(t => t.TraceId == traceId);
+                if (trace == null) continue;
+                trace.Completed = true;
+                trace.Success = success;
+                trace.Duration = duration;
+                trace.CompletedAt = DateTime.UtcNow;
+                await SetAsync(key, traces, TraceTtl);
+                return;
+            }
+        }
+
+        public async Task<List<TraceRecord>> GetRecentTracesAsync(string serviceName, int maxCount = 20)
+        {
+            var traces = await GetAsync<List<TraceRecord>>(TraceHistoryPrefix + serviceName) ?? new();
+            return traces.OrderByDescending(t => t.StartedAt).Take(maxCount).ToList();
+        }
+
+        public async Task<MeshSummary> GetMeshSummaryAsync()
+        {
+            var services = await GetAllRegisteredServicesAsync();
+            var healthStatuses = await GetServiceHealthStatusesAsync();
+            var topology = await GetMeshTopologyAsync();
+
+            return new MeshSummary
+            {
+                GeneratedAt = DateTime.UtcNow,
+                TotalServices = services.Count,
+                HealthyServices = healthStatuses.Count(h => h.IsHealthy),
+                UnhealthyServices = healthStatuses.Count(h => !h.IsHealthy),
+                OpenCircuitBreakers = healthStatuses.Count(h => h.CircuitBreakerState == "OPEN"),
+                TotalDependencies = topology.Dependencies.Count,
+                ServiceNames = services.Select(s => s.ServiceName).OrderBy(s => s).ToList()
+            };
         }
     }
 
@@ -353,5 +663,87 @@ namespace KoreNet.API.Services
         public string CircuitBreakerState { get; set; }
         public int ConsecutiveFailures { get; set; }
         public DateTime LastChecked { get; set; }
+    }
+
+    public class TrafficWeight
+    {
+        public string ServiceName { get; set; }
+        public string TargetEndpoint { get; set; }
+        public int WeightPercent { get; set; }
+    }
+
+    public class ServiceCallStats
+    {
+        public string ServiceName { get; set; }
+        public TimeSpan Period { get; set; }
+        public int TotalCalls { get; set; }
+        public int SuccessfulCalls { get; set; }
+        public int FailedCalls { get; set; }
+        public double SuccessRate { get; set; }
+        public double AverageDurationMs { get; set; }
+        public double MaxDurationMs { get; set; }
+        public double MinDurationMs { get; set; }
+        public DateTime LastCall { get; set; }
+    }
+
+    public class ServiceDependency
+    {
+        public string Source { get; set; }
+        public string Target { get; set; }
+        public DateTime RecordedAt { get; set; }
+    }
+
+    public class MeshTopology
+    {
+        public DateTime GeneratedAt { get; set; }
+        public List<string> Services { get; set; }
+        public List<ServiceDependency> Dependencies { get; set; }
+    }
+
+    public class RetryPolicy
+    {
+        public string ServiceName { get; set; }
+        public int MaxAttempts { get; set; }
+        public int BackoffMs { get; set; }
+        public int MaxBackoffMs { get; set; }
+        public bool UseExponentialBackoff { get; set; } = true;
+    }
+
+    public class RateLimitCounter
+    {
+        public int Count { get; set; }
+        public DateTime WindowStart { get; set; }
+    }
+
+    public class TraceRecord
+    {
+        public string TraceId { get; set; }
+        public string SourceService { get; set; }
+        public string TargetService { get; set; }
+        public string Operation { get; set; }
+        public DateTime StartedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public bool Completed { get; set; }
+        public bool Success { get; set; }
+        public TimeSpan Duration { get; set; }
+    }
+
+    public class MeshSummary
+    {
+        public DateTime GeneratedAt { get; set; }
+        public int TotalServices { get; set; }
+        public int HealthyServices { get; set; }
+        public int UnhealthyServices { get; set; }
+        public int OpenCircuitBreakers { get; set; }
+        public int TotalDependencies { get; set; }
+        public List<string> ServiceNames { get; set; }
+    }
+
+    public enum LoadBalancingStrategy
+    {
+        RoundRobin,
+        Weighted,
+        LeastConnections,
+        Random
     }
 }

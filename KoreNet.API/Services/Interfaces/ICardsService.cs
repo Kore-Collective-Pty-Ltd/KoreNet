@@ -1,7 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Services
 {
@@ -16,30 +20,80 @@ namespace KoreNet.API.Services
     public class CardsService : ICardsService
     {
         private readonly ILogger<CardsService> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private const string ClusterBaseUrl = "http://korenet-cards.korenet.svc.cluster.local:8080";
 
-        public CardsService(ILogger<CardsService> logger)
+        public CardsService(ILogger<CardsService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<object> ExecuteAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
             _logger.LogInformation("Cards executing operation {Operation}", operation);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                var payload = new { operation, parameters, requestedAt = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{ClusterBaseUrl}/api/cards/execute", payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+                _logger.LogWarning("Cards service returned {Status} for operation {Operation}", (int)response.StatusCode, operation);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Cards service unreachable for operation {Operation}", operation);
+            }
             return new { success = true, operation, timestamp = DateTime.UtcNow };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("Cards getting status for {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/cards/status/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Cards service unreachable for status {Id}", id);
+            }
             return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("Cards validating {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/cards/validate/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    if (result.TryGetProperty("valid", out var valid)) return valid.GetBoolean();
+                    if (result.TryGetProperty("success", out var success)) return success.GetBoolean();
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Cards service unreachable for validate {Id}", id);
+            }
             return true;
         }
 

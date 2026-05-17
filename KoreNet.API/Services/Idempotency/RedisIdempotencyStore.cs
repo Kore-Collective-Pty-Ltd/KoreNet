@@ -3,33 +3,56 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
 
 namespace KoreNet.API.Services.Idempotency
 {
     public class RedisIdempotencyStore : ISettlementIdempotencyStore
     {
-        private readonly IConnectionMultiplexer _redis;
+        private readonly IConnectionMultiplexer? _redis;
         private readonly string _keyPrefix;
 
-        public RedisIdempotencyStore(IConfiguration config)
+        private readonly ILogger<RedisIdempotencyStore> _logger;
+
+        public RedisIdempotencyStore(IConfiguration config, ILogger<RedisIdempotencyStore> logger)
         {
+            _logger = logger;
+            _keyPrefix = config["Idempotency:KeyPrefix"] ?? "idemp";
             try
             {
-                var cs = config["Idempotency:Redis:ConnectionString"];
-                _keyPrefix = config["Idempotency:KeyPrefix"] ?? "idemp";
+                var cs = config["Idempotency:Redis:ConnectionString"]
+                    ?? throw new InvalidOperationException(
+                        "[IDEMPOTENCY_STORE_MISCONFIGURED] Idempotency:Redis:ConnectionString is not set. " +
+                        "Configure a valid Redis connection string to enable idempotency protection. " +
+                        "Without it, duplicate settlement requests are NOT guarded.");
                 _redis = ConnectionMultiplexer.Connect(cs);
             }
-            catch (Exception)
+            catch (InvalidOperationException)
             {
-                // Redis connection failed, will use in-memory fallback
-                _redis = null;
+                _logger.LogError(
+                    "[IDEMPOTENCY_STORE_UNAVAILABLE] Redis connection string not configured. " +
+                    "Idempotency store is DISABLED — duplicate submissions will NOT be rejected.");
+                _redis = null!;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "[IDEMPOTENCY_STORE_UNAVAILABLE] Redis connection failed. " +
+                    "Idempotency store is DISABLED — duplicate submissions will NOT be rejected.");
+                _redis = null!;
             }
         }
 
         public async Task<(bool exists, OrchestrationResult? result)> TryGetAsync(string scope, string key)
         {
-            if (_redis == null) return (false, null);
+            if (_redis == null)
+            {
+                _logger.LogWarning(
+                    "[IDEMPOTENCY_BYPASS] Idempotency store unavailable — skipping duplicate check for scope={Scope} key={Key}",
+                    scope, key);
+                return (false, null);
+            }
             
             var db = _redis.GetDatabase();
             var val = await db.StringGetAsync(BuildKey(scope, key));
@@ -40,7 +63,13 @@ namespace KoreNet.API.Services.Idempotency
 
         public async Task SetAsync(string scope, string key, OrchestrationResult result, TimeSpan ttl)
         {
-            if (_redis == null) return;
+            if (_redis == null)
+            {
+                _logger.LogWarning(
+                    "[IDEMPOTENCY_BYPASS] Idempotency store unavailable — cannot persist result for scope={Scope} key={Key}",
+                    scope, key);
+                return;
+            }
             
             var db = _redis.GetDatabase();
             var json = JsonSerializer.Serialize(result);
