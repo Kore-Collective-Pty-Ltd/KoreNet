@@ -60,7 +60,7 @@ spec:
               app: teams-integration
       containers:
         - name: teams-integration
-          image: korenetsacr.azurecr.io/korenet/teams-integration:latest
+          image: korenetsacr.azurecr.io/korenet/teams-integration:7.7.7
           imagePullPolicy: Always
           ports:
             - name: http
