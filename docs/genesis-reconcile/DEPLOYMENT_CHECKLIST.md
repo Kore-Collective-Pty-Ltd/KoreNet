@@ -82,8 +82,8 @@ kubectl create secret generic genesis-reconcile-secrets \
 
 ```bash
 cd /home/ubuntu/repos/KoreNet
-docker build -t korenetsacr.azurecr.io/genesis-reconcile:77.7.7 -f Common.Fabric/Genesis/Reconcile/Dockerfile .
-docker push korenetsacr.azurecr.io/genesis-reconcile:77.7.7
+docker build -t korenetsacr.azurecr.io/genesis-reconcile:7.7.7 -f Common.Fabric/Genesis/Reconcile/Dockerfile .
+docker push korenetsacr.azurecr.io/genesis-reconcile:7.7.7
 ```
 
 ### Step 6: Deploy Helm Chart
@@ -93,7 +93,7 @@ cd Infrastructure/helm/korenet-umbrella
 
 helm upgrade --install genesis-reconcile charts/genesis-reconcile \
   --namespace korenet \
-  --set image.tag=77.7.7 \
+  --set image.tag=7.7.7 \
   --set ingress.tls[0].secretName=korenetcloud \
   --atomic \
   --timeout 10m
@@ -179,5 +179,5 @@ gbcc_audit/genesis_runs/<run_id>/
 ## Support
 
 For issues or questions, contact:
-- Email: ops@korenet.cloud
+- Email: acbops@korenet.cloud
 - Teams: KoreNet Ops Channel

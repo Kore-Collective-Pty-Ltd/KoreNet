@@ -15,7 +15,7 @@ import requests
 
 def generate_production_jwt():
     """Generate JWT using production secret from korenet-secrets"""
-    jwt_secret = "korenet-jwt-secret-key-2024"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     payload = {
         "iss": "korenet.cloud",
@@ -74,7 +74,7 @@ def execute_fnb_payment_with_production_jwt():
     print(f"   Beneficiary: {payment_data['beneficiary_name']}")
     print(f"   Account: {payment_data['beneficiary_account']}")
     print(f"   Bank: {payment_data['bank']} ({payment_data['swift_code']})")
-    print(f"   Reference: {payment_data['reference']}")
+    print(f"   Reference: {payment_data.get('reference', '')}")
 
     headers = {
         "Content-Type": "application/json",
@@ -106,7 +106,7 @@ def execute_fnb_payment_with_production_jwt():
                 try:
                     result = response.json()
                     print(f"✅ Payment executed successfully!")
-                    print(f"📄 Response: {json.dumps(result, indent=2)}")
+                    print(f"📄 Response: {json.dumps(result, indent=2, default=str)}")
 
                     generate_kip_report_pack(payment_data, result)
                     return True
@@ -178,7 +178,7 @@ def generate_kip_report_pack(payment_data, response_data):
 
     report_filename = f"/tmp/kip_report_pack_50k_zar_bw_maiden_{timestamp}.json"
     with open(report_filename, "w") as f:
-        json.dump(report_data, f, indent=2)
+        json.dump(report_data, f, indent=2, default=str)
 
     print(f"✅ KIP Report Pack generated: {report_filename}")
 

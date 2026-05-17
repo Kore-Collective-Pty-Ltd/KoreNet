@@ -127,7 +127,7 @@ namespace KoreNet.API.Services.CorePlatform
 
         private string GenerateJwtToken(string tenantId, string email, string name, DateTime expiry)
         {
-            var key = _config["JwtValidation:Secret"] ?? _config["JWT_SECRET_KEY"] ?? "korenet-default-jwt-secret-key-production-77.7.7";
+            var key = _config["JwtValidation:Secret"] ?? _config["JWT_SECRET_KEY"] ?? "korenet-default-jwt-secret-key-production-7.7.7";
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 

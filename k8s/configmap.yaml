@@ -50,9 +50,9 @@ data:
   FABRIC_CHAINCODE_NAME: "korenet-chaincode"
   FABRIC_ORG_NAME: "KoreNetOrg"
   FABRIC_MSP_ID: "KoreNetOrgMSP"
-  FABRIC_PEER_ENDPOINT: "peer0.korenet.com:7051"
-  FABRIC_ORDERER_ENDPOINT: "orderer0.korenet.com:7050"
-  FABRIC_CA_ENDPOINT: "ca.korenet.com:7054"
+  FABRIC_PEER_ENDPOINT: "peer0.korenet.cloud:7051"
+  FABRIC_ORDERER_ENDPOINT: "orderer0.korenet.cloud:7050"
+  FABRIC_CA_ENDPOINT: "ca.korenet.cloud:7054"
   
   # Monitoring Configuration
   PROMETHEUS_PORT: "9090"

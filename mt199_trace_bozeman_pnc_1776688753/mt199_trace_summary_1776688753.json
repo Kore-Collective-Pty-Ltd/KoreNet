@@ -1,0 +1,41 @@
+{
+  "session_id": "1776688753",
+  "generated_at": "2026-04-20T12:39:13.710871+00:00",
+  "case_id": "TRACE-WIRE-20260418-FE41-1776688753",
+  "uetr": "7581c215-264f-4abf-b0be-3766fa0a02c1",
+  "trn": "WIRE-20260418-FE41",
+  "kore_id": "KORE-TXN-2A58868E-9580",
+  "destination_bic": "PNCCUS33XXX",
+  "lifecycle_phases_completed": [
+    "PHASE_1_STATE_VALIDATION",
+    "PHASE_2_MT199_TRACE"
+  ],
+  "lifecycle_state": "AWAITING_BANK_CONFIRMATION",
+  "dispatch_status": "SENT",
+  "dispatch_http_status": 202,
+  "cc": {
+    "internal": [
+      "treasury@korenet.cloud",
+      "compliance@korenet.cloud",
+      "sentinel@korenet.cloud",
+      "audit@korenet.cloud",
+      "ops@korenet.cloud",
+      "bryan@korenet.cloud"
+    ],
+    "mandatory_external": [
+      "swift.trace@pnc.com",
+      "wire.investigations@pnc.com",
+      "wire.investigations@bankofamerica.com",
+      "treasury.operations@bankofamerica.com"
+    ],
+    "cc_enforcement": "HARD_FAIL_ON_MISSING_MANDATORY"
+  },
+  "artefacts": {
+    "state_validation_json": "phase1_state_validation_1776688753.json",
+    "mt199_trace_json": "mt199_trace_WIRE-20260418-FE41.json",
+    "mt199_trace_swift_txt": "mt199_trace_WIRE-20260418-FE41.txt",
+    "dispatch_json": "mt199_dispatch_WIRE-20260418-FE41.json",
+    "eventbus_mirror_json": "eventbus_mirror_WIRE-20260418-FE41.json",
+    "audit_log_json": "audit_log_WIRE-20260418-FE41.json"
+  }
+}

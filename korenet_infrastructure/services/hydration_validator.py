@@ -12,14 +12,14 @@ orchestrators.
 
 from __future__ import annotations
 
-import hmac
 import hashlib
+import hmac
 import json
 import logging
 import os
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -27,6 +27,7 @@ import requests
 
 try:
     import jwt
+
     JWT_AVAILABLE = True
 except ImportError:
     JWT_AVAILABLE = False
@@ -38,23 +39,69 @@ logger = logging.getLogger("KoreNet.HydrationValidator")
 # ---------------------------------------------------------------------------
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.getenv("GODMODE_JWT_SECRET", "korenet-godmode-sovereign-secret")
+_lick_hmac_key_raw = (os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("UNIVERSAL_LICK_HMAC_KEY"))
+if not _lick_hmac_key_raw:
+    raise RuntimeError("[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+LICK_HMAC_KEY: str = _lick_hmac_key_raw
+_jwt_secret_raw = os.getenv("GODMODE_JWT_SECRET")
+if not _jwt_secret_raw:
+    raise RuntimeError("[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
+JWT_SECRET: str = _jwt_secret_raw
+
+# Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
+_SSL_CERT = os.environ.get(
+    "KORENET_SSL_CERT_PATH", "/etc/ssl/certs/wildcardcloudcert.pem"
+)
+_SSL_VERIFY = _SSL_CERT if os.path.isfile(_SSL_CERT) else True
 
 AUTH_TIERS: List[str] = [
-    "celestial", "transcendental", "totality", "cinematic", "IMAX", "4K",
-    "primeval grandmaster", "world", "expert", "military", "passport",
-    "global", "symbolic", "OneKore", "Quest", "KoreHQ", "KESF", "omega",
-    "omega prime infinity++", "omega ultra prime infinity+++", "apex",
-    "sovereign", "infinite", "NoVision", "universal", "omniversal", "audit",
+    "celestial",
+    "transcendental",
+    "totality",
+    "cinematic",
+    "IMAX",
+    "4K",
+    "primeval grandmaster",
+    "world",
+    "expert",
+    "military",
+    "passport",
+    "global",
+    "symbolic",
+    "OneKore",
+    "Quest",
+    "KoreHQ",
+    "KESF",
+    "omega",
+    "omega prime infinity++",
+    "omega ultra prime infinity+++",
+    "apex",
+    "sovereign",
+    "infinite",
+    "NoVision",
+    "universal",
+    "omniversal",
+    "audit",
 ]
 
 # Systems to check for hydration
 HYDRATION_SYSTEMS: List[str] = [
-    "VAULT", "TOPOLOGY", "LEDGER", "ACCOUNTS", "MESH",
-    "GENESIS", "SENTINEL", "FABRIC", "ORCHESTRATOR",
-    "KORENATION", "ACB", "AFRA", "UAK", "KORENOW",
-    "OMEGA", "INFINITY",
+    "VAULT",
+    "TOPOLOGY",
+    "LEDGER",
+    "ACCOUNTS",
+    "MESH",
+    "GENESIS",
+    "SENTINEL",
+    "FABRIC",
+    "ORCHESTRATOR",
+    "KORENATION",
+    "ACB",
+    "AFRA",
+    "UAK",
+    "KORENOW",
+    "OMEGA",
+    "INFINITY",
 ]
 
 
@@ -68,6 +115,7 @@ class HydrationStatus(str, Enum):
 # ---------------------------------------------------------------------------
 # AUTH
 # ---------------------------------------------------------------------------
+
 
 def _generate_jwt_token() -> str:
     if not JWT_AVAILABLE:
@@ -84,8 +132,12 @@ def _generate_jwt_token() -> str:
         "globalAutonomyState": "ACTIVE",
         "auth_tiers": AUTH_TIERS,
         "permissions": [
-            "system:read", "hydration:check", "hydration:validate",
-            "sovereign:override", "omniversal:orchestrate", "lick:all",
+            "system:read",
+            "hydration:check",
+            "hydration:validate",
+            "sovereign:override",
+            "omniversal:orchestrate",
+            "lick:all",
         ],
     }
     try:
@@ -94,10 +146,14 @@ def _generate_jwt_token() -> str:
         return "GODMODE-JWT-ENCODE-FALLBACK"
 
 
-def _get_auth_headers(payload: Dict[str, Any], variant: str = "lick-prime") -> Dict[str, str]:
+def _get_auth_headers(
+    payload: Dict[str, Any], variant: str = "lick-prime"
+) -> Dict[str, str]:
     token = _generate_jwt_token()
     body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-    sig_hex = hmac.new(LICK_HMAC_KEY.encode(), body.encode(), hashlib.sha256).hexdigest()
+    sig_hex = hmac.new(
+        LICK_HMAC_KEY.encode(), body.encode(), hashlib.sha256
+    ).hexdigest()
     sig = f"LICK-{variant.upper()}-{sig_hex[:32]}"
     return {
         "Authorization": f"Bearer {token}",
@@ -124,7 +180,14 @@ def _api_call(
     payload = payload or {}
     headers = _get_auth_headers(payload, variant)
     try:
-        resp = requests.request(method, url, json=payload, headers=headers, timeout=timeout)
+        resp = requests.request(
+            method,
+            url,
+            json=payload,
+            headers=headers,
+            timeout=timeout,
+            verify=_SSL_VERIFY,
+        )
         try:
             body = resp.json()
         except Exception:
@@ -138,12 +201,15 @@ def _api_call(
 # DATACLASSES
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class SystemHydrationEntry:
     system: str
     status: HydrationStatus
     http_status: int
-    checked_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    checked_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     details: Dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -158,7 +224,9 @@ class SystemHydrationEntry:
 @dataclass
 class HydrationReport:
     validation_id: str = field(default_factory=lambda: f"HV-{uuid.uuid4().hex[:12]}")
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     completed_at: str = ""
     overall: HydrationStatus = HydrationStatus.UNKNOWN
     systems: List[Dict[str, Any]] = field(default_factory=list)
@@ -185,6 +253,7 @@ class HydrationReport:
 # VALIDATOR
 # ---------------------------------------------------------------------------
 
+
 class HydrationValidator:
     """
     Checks every KoreNet system for hydration state.
@@ -197,7 +266,10 @@ class HydrationValidator:
 
     def validate(self) -> Dict[str, Any]:
         """Run all hydration checks and return the full report."""
-        logger.info("[HydrationValidator] Starting | validation_id=%s", self.report.validation_id)
+        logger.info(
+            "[HydrationValidator] Starting | validation_id=%s",
+            self.report.validation_id,
+        )
 
         # Bulk global check first
         self._check_global()
@@ -248,17 +320,74 @@ class HydrationValidator:
         }
         status, body = _api_call("POST", "system/hydration/status", payload)
         if status in (200, 201, 202):
-            raw_status = body.get("hydrationState", body.get("status", "UNKNOWN")).upper()
+            raw_status = body.get(
+                "hydrationState", body.get("status", "UNKNOWN")
+            ).upper()
             try:
                 hs = HydrationStatus(raw_status)
             except ValueError:
                 hs = HydrationStatus.UNKNOWN
+
+            # ---------------------------------------------------------------
+            # Account-level data validation: verify the system response
+            # actually contains populated data, not just a 200 OK with empty
+            # or null fields.  A system that returns OK but has no accounts,
+            # no vaults, or null data is PARTIAL at best.
+            # ---------------------------------------------------------------
+            if hs == HydrationStatus.FULLY_HYDRATED:
+                hs = self._verify_system_data(system, body, hs)
         else:
             hs = HydrationStatus.DEHYDRATED
             self.report.errors.append(f"{system}: http={status}")
 
-        entry = SystemHydrationEntry(system=system, status=hs, http_status=status, details=body)
+        entry = SystemHydrationEntry(
+            system=system, status=hs, http_status=status, details=body
+        )
         self.report.systems.append(entry.to_dict())
+
+    def _verify_system_data(
+        self, system: str, body: Dict[str, Any], current: HydrationStatus
+    ) -> HydrationStatus:
+        """Verify that a system's response contains actual populated data.
+
+        Catches cases where the API returns HTTP 200 and
+        hydrationState=FULLY_HYDRATED but the underlying data is empty,
+        null, or has zero-count entities.
+        """
+        # Check for common indicators of empty data
+        entity_count = body.get(
+            "entityCount", body.get("count", body.get("total", None))
+        )
+        if entity_count is not None and entity_count == 0:
+            self.report.errors.append(
+                f"{system}: reports FULLY_HYDRATED but entityCount=0"
+            )
+            return HydrationStatus.PARTIAL
+
+        # Check for null or empty account lists in ACCOUNTS / VAULT systems
+        if system in ("ACCOUNTS", "VAULT"):
+            accounts = body.get("accounts", body.get("vaults", []))
+            if isinstance(accounts, list):
+                empty_accounts = [
+                    a
+                    for a in accounts
+                    if not a.get("accountNumber") and not a.get("account_number")
+                ]
+                if empty_accounts:
+                    self.report.errors.append(
+                        f"{system}: {len(empty_accounts)} accounts with null/empty account numbers"
+                    )
+                    return HydrationStatus.PARTIAL
+
+        # Check for data field being null or empty dict/list
+        data_field = body.get("data")
+        if data_field is not None and (data_field == {} or data_field == []):
+            self.report.errors.append(
+                f"{system}: reports FULLY_HYDRATED but data field is empty"
+            )
+            return HydrationStatus.PARTIAL
+
+        return current
 
     def _run_hydration_validate(self) -> None:
         payload = {

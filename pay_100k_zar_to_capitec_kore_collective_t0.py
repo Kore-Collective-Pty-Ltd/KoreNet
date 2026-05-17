@@ -2,7 +2,7 @@
 """
 Pay 100,000 ZAR to Capitec Business Kore Collective Account from Vault T+0
 Omega Ultra Sovereign Edition - Military Sovereign Omniversal Universal
-Version 77.7.7 - GLOBALLY ACTIVATED
+Version 7.7.7 - GLOBALLY ACTIVATED
 
 T+0 Settlement: Same-day value transfer
 APO State: SPENDABLE (Final Visibility Complete)
@@ -25,7 +25,7 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.exceptions import RequestException
 
 # API Configuration - Production mode
@@ -68,8 +68,8 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         self.lick_key = None
         self.transaction_id = None
         self.uetr = str(uuid.uuid4())
-        self.pid = f"PID-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}"
-        self.kore_id = f"KORE-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+        self.pid = f"PID-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}"
+        self.kore_id = f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
 
     def fetch_azure_secrets(self):
         """Fetch LICK key from Azure Key Vault"""
@@ -116,7 +116,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         canonical = f"{body_json}\n{timestamp}"
 
         signature = hmac.new(
-            self.lick_key.encode(), canonical.encode(), hashlib.sha256
+            self.lick_key, canonical.encode(), hashlib.sha256
         ).hexdigest()
 
         return signature
@@ -194,7 +194,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
 
     def generate_payment_record(self):
         """Generate payment record for audit trail"""
-        timestamp = datetime.utcnow().isoformat() + "Z"
+        timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         
         record = {
             "transactionType": "VAULT_TO_BANK_TRANSFER",
@@ -250,7 +250,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
             "omegaUltra": {
                 "tier": "Omega Ultra",
                 "mode": "Military Sovereign",
-                "version": "77.7.7",
+                "version": "7.7.7",
                 "status": "GLOBALLY_ACTIVATED"
             }
         }
@@ -262,11 +262,11 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         print(f"\n{'='*70}")
         print(f"OMEGA ULTRA SOVEREIGN EDITION - PAYMENT EXECUTION")
         print(f"Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator")
-        print(f"Version 77.7.7 - GLOBALLY ACTIVATED")
+        print(f"Version 7.7.7 - GLOBALLY ACTIVATED")
         print(f"{'='*70}")
         print(f"\nPayment: 100,000 ZAR to Capitec Business Kore Collective")
         print(f"Source: Vault T+0 (Same-day settlement)")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
         # Fetch secrets
         self.fetch_azure_secrets()
@@ -289,7 +289,7 @@ class VaultT0ToCapitecKoreCollectiveTransfer:
         record = self.generate_payment_record()
         
         # Save record
-        record_filename = f"payment_100k_zar_capitec_kore_collective_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        record_filename = f"payment_100k_zar_capitec_kore_collective_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         record_path = f"/home/ubuntu/repos/KoreNet/{record_filename}"
         
         with open(record_path, 'w') as f:

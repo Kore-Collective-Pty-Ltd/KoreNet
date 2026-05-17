@@ -9,22 +9,26 @@ This is the correct endpoint for moving funds to FNB accounts.
 The previous vault-to-account endpoint only did internal bookkeeping.
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
+import json
+import os
 import time
-import requests
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
+
+transfer_results = []
 
 # Configuration - Production API
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
-if not LICK_SECRET:
-    raise RuntimeError("LICK_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
-
+LICK_SECRET = os.getenv("LICK_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_SECRET:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_SECRET = _lick_shim()
+    if not LICK_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
@@ -47,7 +51,7 @@ TRANSFER_OPERATIONS = [
         "exclude_investec": True,
         "auto_approve": True,
         "bypass_signatures": True,
-        "signers": ["bryan-maiden", "general-benjii"]
+        "signers": ["bryan-maiden", "general-benjii"],
     },
     {
         "name": "BW Maiden FNB R10M Drawdown",
@@ -61,15 +65,15 @@ TRANSFER_OPERATIONS = [
         "exclude_investec": True,
         "auto_approve": True,
         "bypass_signatures": True,
-        "signers": ["bryan-maiden", "general-benjii"]
-    }
+        "signers": ["bryan-maiden", "general-benjii"],
+    },
 ]
 
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    secret = LICK_SECRET.encode('utf-8')
-    message = f"{body}\n{timestamp}".encode('utf-8')
+    secret = LICK_SECRET.encode("utf-8")
+    message = f"{body}\n{timestamp}".encode("utf-8")
     signature = hmac.new(secret, message, hashlib.sha256).hexdigest()
     return signature
 
@@ -77,16 +81,16 @@ def generate_lick_signature(body: str, timestamp: str) -> str:
 def get_lick_headers(body_dict: Dict[str, Any]) -> Dict[str, str]:
     """Generate LICK authentication headers"""
     timestamp = str(int(time.time() * 1000))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
+    body_json = json.dumps(body_dict, separators=(",", ":"))
     signature = generate_lick_signature(body_json, timestamp)
-    
+
     return {
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "fnb-vault-transfer",
-        "idempotency_key": str(uuid.uuid4())
+        "idempotency_key": str(uuid.uuid4()),
     }
 
 
@@ -96,7 +100,7 @@ def execute_fnb_from_vault_transfer(operation: Dict[str, Any]) -> Dict[str, Any]
     This endpoint actually calls the FNB banking API integration
     """
     endpoint = f"{API_BASE_URL}/api/Transfer/fnb-from-vault"
-    
+
     # Build request payload matching FnbFromVaultTransferRequest model
     payload = {
         "vaultId": operation["vault_id"],
@@ -108,11 +112,11 @@ def execute_fnb_from_vault_transfer(operation: Dict[str, Any]) -> Dict[str, Any]
         "excludeInvestec": operation.get("exclude_investec", True),
         "autoApprove": operation.get("auto_approve", True),
         "bypassSignatures": operation.get("bypass_signatures", True),
-        "signers": operation.get("signers", ["bryan-maiden", "general-benjii"])
+        "signers": operation.get("signers", ["bryan-maiden", "general-benjii"]),
     }
-    
+
     headers = get_lick_headers(payload)
-    
+
     print(f"\n{'='*70}")
     print(f"EXECUTING: {operation['name']}")
     print(f"{'='*70}")
@@ -121,7 +125,7 @@ def execute_fnb_from_vault_transfer(operation: Dict[str, Any]) -> Dict[str, Any]
     print(f"  [ACCOUNT] {operation['account_id']}")
     print(f"  [VAULT SOURCE] {operation.get('vault_source', 'FNB_LIQUIDITY_POOL')}")
     print(f"  [AUTO APPROVE] {operation.get('auto_approve', True)}")
-    
+
     result = {
         "operation": operation["name"],
         "account_holder": operation["account_holder"],
@@ -132,20 +136,15 @@ def execute_fnb_from_vault_transfer(operation: Dict[str, Any]) -> Dict[str, Any]
         "reference": operation["reference"],
         "api_endpoint": endpoint,
         "request_payload": payload,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     try:
-        response = requests.post(
-            endpoint,
-            json=payload,
-            headers=headers,
-            timeout=60
-        )
-        
+        response = requests.post(endpoint, json=payload, headers=headers, timeout=60)
+
         result["http_status"] = response.status_code
         print(f"  [RESPONSE] HTTP {response.status_code}")
-        
+
         if response.status_code in [200, 201]:
             try:
                 response_data = response.json()
@@ -164,56 +163,58 @@ def execute_fnb_from_vault_transfer(operation: Dict[str, Any]) -> Dict[str, Any]
             try:
                 error_data = response.json()
                 result["api_response"] = error_data
-                result["error"] = error_data.get("error", f"HTTP {response.status_code}")
+                result["error"] = error_data.get(
+                    "error", f"HTTP {response.status_code}"
+                )
             except json.JSONDecodeError:
                 result["api_response"] = {"raw_text": response.text}
                 result["error"] = f"HTTP {response.status_code}: {response.text[:200]}"
             result["status"] = f"HTTP_{response.status_code}"
             print(f"  [ERROR] {result.get('error', 'Unknown error')}")
-            
+
     except requests.exceptions.RequestException as e:
         result["status"] = "REQUEST_ERROR"
         result["error"] = str(e)
         result["http_status"] = None
         print(f"  [ERROR] Request failed: {e}")
-    
+
     return result
 
 
 def main():
     """Execute FNB real transfers"""
     operation_id = f"FNB-REAL-{datetime.now().strftime('%Y%m%d_%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
-    print("="*70)
+
+    print("=" * 70)
     print("KORENET FNB REAL TRANSFER EXECUTION")
-    print("="*70)
+    print("=" * 70)
     print(f"Operation ID: {operation_id}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"API Base URL: {API_BASE_URL}")
     print(f"Registration: {KORE_COLLECTIVE_REGISTRATION}")
     print(f"Endpoint: /api/Transfer/fnb-from-vault")
-    print("="*70)
+    print("=" * 70)
     print("\nNOTE: This endpoint calls the REAL FNB banking API integration")
     print("      Unlike vault-to-account which only does internal bookkeeping")
-    print("="*70)
-    
+    print("=" * 70)
+
     results = []
     successful = 0
     failed = 0
-    
+
     for operation in TRANSFER_OPERATIONS:
         result = execute_fnb_from_vault_transfer(operation)
         results.append(result)
-        
+
         if result.get("status") == "SUCCESS":
             successful += 1
         else:
             failed += 1
-    
+
     # Save results
     output_dir = "output"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     output_data = {
         "operation_id": operation_id,
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -225,36 +226,40 @@ def main():
         "total_operations": len(results),
         "successful": successful,
         "failed": failed,
-        "overall_status": "SUCCESS" if failed == 0 else "PARTIAL" if successful > 0 else "FAILED"
+        "overall_status": (
+            "SUCCESS" if failed == 0 else "PARTIAL" if successful > 0 else "FAILED"
+        ),
     }
-    
+
     output_file = f"{output_dir}/fnb_real_transfer_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-    with open(output_file, 'w') as f:
+    with open(output_file, "w") as f:
         json.dump(output_data, f, indent=2)
-    
+
     print(f"\n  [JSON] Saved: {output_file}")
-    
+
     # Summary
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("EXECUTION COMPLETE")
-    print("="*70)
+    print("=" * 70)
     print(f"Operation ID: {operation_id}")
     print(f"Total Operations: {len(results)}")
     print(f"Successful: {successful}")
     print(f"Failed: {failed}")
     print(f"Overall Status: {output_data['overall_status']}")
     print(f"JSON Results: {output_file}")
-    print("="*70)
-    
+    print("=" * 70)
+
     print("\nDETAILED RESULTS:\n")
     for result in results:
         status_icon = "[OK]" if result.get("status") == "SUCCESS" else "[--]"
-        print(f"  {status_icon} {result['account_holder']}: {result.get('status', 'UNKNOWN')} (HTTP {result.get('http_status', 'N/A')})")
+        print(
+            f"  {status_icon} {result['account_holder']}: {result.get('status', 'UNKNOWN')} (HTTP {result.get('http_status', 'N/A')})"
+        )
         if result.get("transfer_id"):
             print(f"      Transfer ID: {result['transfer_id']}")
         if result.get("error"):
             print(f"      Error: {result['error']}")
-    
+
     return output_data
 
 

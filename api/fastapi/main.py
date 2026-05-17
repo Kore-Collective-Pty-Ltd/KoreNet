@@ -1,11 +1,14 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException, Depends, status, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, validator
+from fastapi.routing import APIRoute
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Union
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 import uvicorn
 import logging
@@ -19,6 +22,28 @@ import os
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
+def _generate_operation_id(route: APIRoute) -> str:
+    methods = "_".join(sorted(method.lower() for method in (route.methods or [])))
+    normalized_path = (
+        route.path_format.strip("/")
+        .replace("/", "_")
+        .replace("{", "")
+        .replace("}", "")
+        .replace("-", "_")
+    )
+    tag = (route.tags[0] if route.tags else "default").lower().replace(" ", "_")
+    return f"{tag}_{methods}_{normalized_path or 'root'}"
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("KoreNet API Gateway starting up...")
+    try:
+        yield
+    finally:
+        logger.info("KoreNet API Gateway shutting down...")
+
 # Initialize FastAPI app
 app = FastAPI(
     title="KoreNet API Gateway",
@@ -27,10 +52,13 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    generate_unique_id_function=_generate_operation_id,
+    lifespan=lifespan,
 )
 
 try:
     from escrow_endpoints import router as escrow_router
+
     app.include_router(escrow_router)
     logger.info("✅ Escrow settlement endpoints loaded successfully")
 except Exception as e:
@@ -38,6 +66,7 @@ except Exception as e:
 
 try:
     from transaction_endpoints import router as transaction_router
+
     app.include_router(transaction_router)
     logger.info("✅ Transaction management endpoints loaded successfully")
 except Exception as e:
@@ -45,6 +74,7 @@ except Exception as e:
 
 try:
     from visibility_endpoints import router as visibility_router
+
     app.include_router(visibility_router)
     logger.info("✅ Visibility management endpoints loaded successfully")
 except Exception as e:
@@ -52,6 +82,7 @@ except Exception as e:
 
 try:
     from orchestration_endpoints import router as orchestration_router
+
     app.include_router(orchestration_router)
     logger.info("✅ Orchestration endpoints loaded successfully")
 except Exception as e:
@@ -59,6 +90,7 @@ except Exception as e:
 
 try:
     from settlement_endpoints import router as settlement_router
+
     app.include_router(settlement_router)
     logger.info("✅ Settlement endpoints loaded successfully")
 except Exception as e:
@@ -66,6 +98,7 @@ except Exception as e:
 
 try:
     from kip_endpoints import router as kip_router
+
     app.include_router(kip_router)
     logger.info("✅ KIP documentation endpoints loaded successfully")
 except Exception as e:
@@ -73,10 +106,336 @@ except Exception as e:
 
 try:
     from pipeline_endpoints import router as pipeline_router
+
     app.include_router(pipeline_router)
     logger.info("✅ Pipeline endpoints loaded successfully")
 except Exception as e:
     logger.warning(f"⚠️ Could not load pipeline endpoints: {e}")
+
+try:
+    from trade_finance_endpoints import router as trade_finance_router
+
+    app.include_router(trade_finance_router)
+    logger.info("✅ Trade finance endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load trade finance endpoints: {e}")
+
+try:
+    from quest_sovereign_endpoints import router as quest_sovereign_router
+
+    app.include_router(quest_sovereign_router)
+    logger.info("✅ QUEST & Sovereign infrastructure endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load QUEST sovereign endpoints: {e}")
+
+try:
+    from gbcc_sentinel_endpoints import router as gbcc_sentinel_router
+
+    app.include_router(gbcc_sentinel_router)
+    logger.info("✅ GBCC & Sentinel endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
+
+try:
+    from control_plane_endpoints import router as control_plane_router
+
+    app.include_router(control_plane_router)
+    logger.info("✅ Sovereign Control Plane Orchestrator loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Control Plane Orchestrator: {e}")
+
+try:
+    from ops_dashboard_endpoints import router as ops_dashboard_router
+
+    app.include_router(ops_dashboard_router)
+    logger.info("✅ Ops Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Ops Dashboard endpoints: {e}")
+
+try:
+    from treasury_hub_endpoints import router as treasury_hub_router
+
+    app.include_router(treasury_hub_router)
+    logger.info("✅ Treasury Hub endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Hub endpoints: {e}")
+
+try:
+    from admin_endpoints import router as admin_router
+
+    app.include_router(admin_router)
+    logger.info("✅ Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Admin endpoints: {e}")
+
+try:
+    from superadmin_endpoints import router as superadmin_router
+
+    app.include_router(superadmin_router)
+    logger.info("✅ Super Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Super Admin endpoints: {e}")
+
+try:
+    from unified_endpoints import router as unified_router
+
+    app.include_router(unified_router)
+    logger.info("✅ Unified Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Unified Dashboard endpoints: {e}")
+
+# --- cp07: Dashboards, Portals, Hubs ---
+try:
+    from settlements_dashboard_endpoints import router as settlements_dashboard_router
+    app.include_router(settlements_dashboard_router)
+    logger.info("✅ Settlements Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Settlements Dashboard endpoints: {e}")
+
+try:
+    from vault_dashboard_endpoints import router as vault_dashboard_router
+    app.include_router(vault_dashboard_router)
+    logger.info("✅ Vault Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Vault Dashboard endpoints: {e}")
+
+try:
+    from swift_dashboard_endpoints import router as swift_dashboard_router
+    app.include_router(swift_dashboard_router)
+    logger.info("✅ Swift Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Swift Dashboard endpoints: {e}")
+
+try:
+    from ledger_dashboard_endpoints import router as ledger_dashboard_router
+    app.include_router(ledger_dashboard_router)
+    logger.info("✅ Ledger Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Ledger Dashboard endpoints: {e}")
+
+try:
+    from compliance_dashboard_endpoints import router as compliance_dashboard_router
+    app.include_router(compliance_dashboard_router)
+    logger.info("✅ Compliance Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Compliance Dashboard endpoints: {e}")
+
+try:
+    from governance_dashboard_endpoints import router as governance_dashboard_router
+    app.include_router(governance_dashboard_router)
+    logger.info("✅ Governance Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Governance Dashboard endpoints: {e}")
+
+try:
+    from command_dashboard_endpoints import router as command_dashboard_router
+    app.include_router(command_dashboard_router)
+    logger.info("✅ Command Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Command Dashboard endpoints: {e}")
+
+try:
+    from exchange_dashboard_endpoints import router as exchange_dashboard_router
+    app.include_router(exchange_dashboard_router)
+    logger.info("✅ Exchange Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Exchange Dashboard endpoints: {e}")
+
+try:
+    from bank_dashboard_endpoints import router as bank_dashboard_router
+    app.include_router(bank_dashboard_router)
+    logger.info("✅ Bank Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Bank Dashboard endpoints: {e}")
+
+try:
+    from crm_portal_endpoints import router as crm_portal_router
+    app.include_router(crm_portal_router)
+    logger.info("✅ CRM Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load CRM Portal endpoints: {e}")
+
+try:
+    from ncd_portal_endpoints import router as ncd_portal_router
+    app.include_router(ncd_portal_router)
+    logger.info("✅ NCD Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load NCD Portal endpoints: {e}")
+
+try:
+    from elite_bank_endpoints import router as elite_bank_router
+    app.include_router(elite_bank_router)
+    logger.info("✅ Elite Bank endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Elite Bank endpoints: {e}")
+
+try:
+    from dex_dashboard_endpoints import router as dex_dashboard_router
+    app.include_router(dex_dashboard_router)
+    logger.info("✅ DEX Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load DEX Dashboard endpoints: {e}")
+
+try:
+    from omniview_endpoints import router as omniview_router
+    app.include_router(omniview_router)
+    logger.info("✅ OmniView endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load OmniView endpoints: {e}")
+
+try:
+    from korehq_endpoints import router as korehq_router
+    app.include_router(korehq_router)
+    logger.info("✅ KoreHQ endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreHQ endpoints: {e}")
+
+try:
+    from sentinel_dashboard_endpoints import router as sentinel_dashboard_router
+    app.include_router(sentinel_dashboard_router)
+    logger.info("✅ Sentinel Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Sentinel Dashboard endpoints: {e}")
+
+try:
+    from auth_dashboard_endpoints import router as auth_dashboard_router
+    app.include_router(auth_dashboard_router)
+    logger.info("✅ Auth Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Auth Dashboard endpoints: {e}")
+
+try:
+    from globalmesh_dashboard_endpoints import router as globalmesh_dashboard_router
+    app.include_router(globalmesh_dashboard_router)
+    logger.info("✅ GlobalMesh Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GlobalMesh Dashboard endpoints: {e}")
+
+try:
+    from umbrella_dashboard_endpoints import router as umbrella_dashboard_router
+    app.include_router(umbrella_dashboard_router)
+    logger.info("✅ Umbrella Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Umbrella Dashboard endpoints: {e}")
+
+try:
+    from benjii_dashboard_endpoints import router as benjii_dashboard_router
+    app.include_router(benjii_dashboard_router)
+    logger.info("✅ Benjii Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Benjii Dashboard endpoints: {e}")
+
+try:
+    from africa_dashboard_endpoints import router as africa_dashboard_router
+    app.include_router(africa_dashboard_router)
+    logger.info("✅ Africa Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Africa Dashboard endpoints: {e}")
+
+try:
+    from lick_dashboard_endpoints import router as lick_dashboard_router
+    app.include_router(lick_dashboard_router)
+    logger.info("✅ LICK Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load LICK Dashboard endpoints: {e}")
+
+try:
+    from koreaudit_endpoints import router as koreaudit_router
+    app.include_router(koreaudit_router)
+    logger.info("✅ KoreAudit endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreAudit endpoints: {e}")
+
+try:
+    from treasury_dashboard_endpoints import router as treasury_dashboard_router
+    app.include_router(treasury_dashboard_router)
+    logger.info("✅ Treasury Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Dashboard endpoints: {e}")
+
+try:
+    from onekore_endpoints import router as onekore_router
+    app.include_router(onekore_router)
+    logger.info("✅ OneKore endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load OneKore endpoints: {e}")
+
+try:
+    from gbcc_dashboard_endpoints import router as gbcc_dashboard_router
+    app.include_router(gbcc_dashboard_router)
+    logger.info("✅ GBCC Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GBCC Dashboard endpoints: {e}")
+
+try:
+    from kip_dashboard_endpoints import router as kip_dashboard_router
+    app.include_router(kip_dashboard_router)
+    logger.info("✅ KIP Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KIP Dashboard endpoints: {e}")
+
+try:
+    from quantum_endpoints import router as quantum_router
+    app.include_router(quantum_router)
+    logger.info("✅ Quantum endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Quantum endpoints: {e}")
+
+try:
+    from korenation_endpoints import router as korenation_router
+    app.include_router(korenation_router)
+    logger.info("✅ KoreNation endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreNation endpoints: {e}")
+
+try:
+    from blockchain_monitor_endpoints import router as blockchain_monitor_router
+    app.include_router(blockchain_monitor_router)
+    logger.info("✅ Blockchain Monitor endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Blockchain Monitor endpoints: {e}")
+
+try:
+    from atomic_settlement_endpoints import router as atomic_settlement_router
+    app.include_router(atomic_settlement_router)
+    logger.info("✅ Atomic Settlement endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Atomic Settlement endpoints: {e}")
+
+try:
+    from bonds_dashboard_endpoints import router as bonds_dashboard_router
+    app.include_router(bonds_dashboard_router)
+    logger.info("✅ Bonds Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Bonds Dashboard endpoints: {e}")
+
+try:
+    from card_portal_endpoints import router as card_portal_router
+    app.include_router(card_portal_router)
+    logger.info("✅ Card Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Card Portal endpoints: {e}")
+
+try:
+    from stablecoin_endpoints import router as stablecoin_router
+    app.include_router(stablecoin_router)
+    logger.info("✅ Stablecoin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Stablecoin endpoints: {e}")
+
+try:
+    from forex_dashboard_endpoints import router as forex_dashboard_router
+    app.include_router(forex_dashboard_router)
+    logger.info("✅ FX Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load FX Dashboard endpoints: {e}")
+
+try:
+    from globalpassport_endpoints import router as globalpassport_router
+    app.include_router(globalpassport_router)
+    logger.info("✅ Global Passport endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Global Passport endpoints: {e}")
 
 # Security
 security = HTTPBearer()
@@ -84,7 +443,7 @@ security = HTTPBearer()
 # Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["https://korenet.com", "https://*.korenet.com"],
+    allow_origins=["https://korenet.cloud", "https://*.korenet.cloud"],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH"],
     allow_headers=["*"],
@@ -92,7 +451,13 @@ app.add_middleware(
 
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "*.korenet.cloud", "api.korenet.com", "*.korenet.com", "localhost", "127.0.0.1", "*"],
+    allowed_hosts=[
+        "api.korenet.cloud",
+        "*.korenet.cloud",
+        "localhost",
+        "127.0.0.1",
+        "*",
+    ],
 )
 
 
@@ -118,15 +483,18 @@ class AuthResponse(BaseModel):
 
 class PaymentRequest(BaseModel):
     amount: float = Field(..., gt=0, description="Payment amount")
-    currency: str = Field(..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code")
+    currency: str = Field(
+        ..., pattern="^[A-Z]{3}$", description="ISO 4217 currency code"
+    )
     from_account: str = Field(..., min_length=1, max_length=50)
     to_account: str = Field(..., min_length=1, max_length=50)
     reference: Optional[str] = Field(None, max_length=255)
     description: Optional[str] = Field(None, max_length=500)
     metadata: Optional[Dict[str, Any]] = None
 
-    @validator("currency")
-    def validate_currency(cls, v):
+    @field_validator("currency")
+    @classmethod
+    def validate_currency(cls, v: str) -> str:
         allowed_currencies = ["USD", "EUR", "GBP", "ZAR", "UGX", "KES", "NGN"]
         if v not in allowed_currencies:
             raise ValueError(
@@ -180,11 +548,6 @@ class HealthResponse(BaseModel):
     version: str
     timestamp: datetime
     services: Dict[str, str]
-    
-    class Config:
-        json_encoders = {
-            datetime: lambda v: v.isoformat()
-        }
 
 
 class ErrorResponse(BaseModel):
@@ -227,7 +590,7 @@ def create_error_response(error: str, message: str, code: int) -> JSONResponse:
             error=error,
             message=message,
             code=code,
-            timestamp=datetime.utcnow().isoformat(),
+            timestamp=datetime.now(timezone.utc).isoformat(),
             request_id=str(uuid4()),
         ).dict(),
     )
@@ -253,8 +616,11 @@ async def login_user(request: LoginRequest):
                 "payments:write",
                 "vaults:read",
                 "vaults:write",
+                "trade_finance:read",
+                "trade_finance:write",
+                "trade_finance:approve",
             ],
-            "expires_at": datetime.utcnow() + timedelta(hours=1),
+            "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
         }
 
         return AuthResponse(
@@ -266,6 +632,9 @@ async def login_user(request: LoginRequest):
                 "payments:write",
                 "vaults:read",
                 "vaults:write",
+                "trade_finance:read",
+                "trade_finance:write",
+                "trade_finance:approve",
             ],
         )
 
@@ -290,15 +659,26 @@ async def refresh_token(request: RefreshRequest):
             "payments:write",
             "vaults:read",
             "vaults:write",
+            "trade_finance:read",
+            "trade_finance:write",
+            "trade_finance:approve",
         ],
-        "expires_at": datetime.utcnow() + timedelta(hours=1),
+        "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
     }
 
     return AuthResponse(
         access_token=access_token,
         refresh_token=request.refresh_token,
         user_id=user_id,
-        permissions=["payments:read", "payments:write", "vaults:read", "vaults:write"],
+        permissions=[
+            "payments:read",
+            "payments:write",
+            "vaults:read",
+            "vaults:write",
+            "trade_finance:read",
+            "trade_finance:write",
+            "trade_finance:approve",
+        ],
     )
 
 
@@ -315,7 +695,7 @@ async def initiate_payment(request: PaymentRequest, user: dict = Depends(verify_
 
     # Create payment
     payment_id = uuid4()
-    created_at = datetime.utcnow()
+    created_at = datetime.now(timezone.utc)
 
     payment = Payment(
         payment_id=payment_id,
@@ -414,7 +794,7 @@ async def cancel_payment(payment_id: UUID, user: dict = Depends(verify_token)):
         )
 
     payment.status = "CANCELLED"
-    payment.updated_at = datetime.utcnow()
+    payment.updated_at = datetime.now(timezone.utc)
 
     return {"message": "Payment cancelled successfully"}
 
@@ -428,22 +808,24 @@ async def get_payments_history(
     to_date: Optional[str] = None,
 ):
     """Get payment history for retroactive ops reconciliation.
-    
+
     This endpoint returns historical payment transactions for the retro-ops-runall
     command to scan, reconcile, and rebroadcast visibility.
-    
+
     Args:
         page: Page number (1-indexed)
         pageSize: Number of records per page
         statuses: Comma-separated list of statuses (RELEASED,POSTED,CREDIT_CONFIRMED)
         from_date: Start date filter (ISO format or GENESIS)
         to_date: End date filter (ISO format or NOW)
-    
+
     Returns:
         List of transactions with visibility and settlement status
     """
-    status_list = statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
-    
+    status_list = (
+        statuses.split(",") if statuses else ["RELEASED", "POSTED", "CREDIT_CONFIRMED"]
+    )
+
     sample_transactions = [
         {
             "tx_id": str(uuid4()),
@@ -453,8 +835,8 @@ async def get_payments_history(
             "status": "RELEASED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=30)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=30)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(),
             "from_account": "VAULT-KORENET-001",
             "to_account": "FNB-62275315228",
             "reference": "KIP-RECONCILE-001",
@@ -469,8 +851,8 @@ async def get_payments_history(
             "status": "POSTED",
             "visibility_status": "CONFIRMED",
             "settlement_status": "COMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=15)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=15)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=15)).isoformat(),
             "from_account": "VAULT-KORENET-002",
             "to_account": "WISE-GBP-001",
             "reference": "KIP-RECONCILE-002",
@@ -485,8 +867,8 @@ async def get_payments_history(
             "status": "CREDIT_CONFIRMED",
             "visibility_status": "PENDING",
             "settlement_status": "INCOMPLETE",
-            "original_release_ts": (datetime.utcnow() - timedelta(days=7)).isoformat(),
-            "created_at": (datetime.utcnow() - timedelta(days=7)).isoformat(),
+            "original_release_ts": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
+            "created_at": (datetime.now(timezone.utc) - timedelta(days=7)).isoformat(),
             "from_account": "VAULT-KORENET-003",
             "to_account": "CAPITEC-1053597150",
             "reference": "KIP-RECONCILE-003",
@@ -494,13 +876,13 @@ async def get_payments_history(
             "beneficiary_account": "1053597150",
         },
     ]
-    
+
     filtered = [tx for tx in sample_transactions if tx["status"] in status_list]
-    
+
     start_idx = (page - 1) * pageSize
     end_idx = start_idx + pageSize
     paginated = filtered[start_idx:end_idx]
-    
+
     return {
         "transactions": paginated,
         "total": len(filtered),
@@ -572,7 +954,7 @@ async def execute_settlement(request: dict, user: dict = Depends(verify_token)):
         "settlement_id": settlement_id,
         "status": "PROCESSING",
         "blockchain_tx_hash": hashlib.sha256(str(settlement_id).encode()).hexdigest(),
-        "estimated_confirmation": datetime.utcnow() + timedelta(minutes=10),
+        "estimated_confirmation": datetime.now(timezone.utc) + timedelta(minutes=10),
     }
 
 
@@ -605,7 +987,7 @@ async def create_vault(request: VaultCreateRequest, user: dict = Depends(verify_
         "currency": request.currency,
         "vault_type": request.vault_type,
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
         "metadata": request.metadata,
     }
 
@@ -636,7 +1018,7 @@ async def get_vault_balance(vault_id: UUID, user: dict = Depends(verify_token)):
         reserved_balance=500.00,
         total_balance=10500.00,
         currency=vault["currency"],
-        last_updated=datetime.utcnow(),
+        last_updated=datetime.now(timezone.utc),
     )
 
 
@@ -679,7 +1061,7 @@ async def get_account_balance(account_id: str, user: dict = Depends(verify_token
                 "amount": {"amount": "5000.00", "currency": "GBP"},
                 "credit_debit_indicator": "Credit",
                 "type": "InterimAvailable",
-                "date_time": datetime.utcnow().isoformat(),
+                "date_time": datetime.now(timezone.utc).isoformat(),
             }
         ],
     }
@@ -746,9 +1128,9 @@ async def health_check():
     """Check system health status"""
     return {
         "status": "healthy",
-        "version": "77.7.7",
-        "timestamp": datetime.utcnow().isoformat(),
-        "environment": "Production"
+        "version": "7.7.7",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "environment": "Production",
     }
 
 
@@ -777,7 +1159,7 @@ async def create_webhook(request: dict, user: dict = Depends(verify_token)):
         "url": request.get("url"),
         "events": request.get("events", []),
         "status": "ACTIVE",
-        "created_at": datetime.utcnow(),
+        "created_at": datetime.now(timezone.utc),
     }
 
     return webhook
@@ -793,6 +1175,8 @@ async def list_webhooks(user: dict = Depends(verify_token)):
 # Error Handlers
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request, exc):
+    if isinstance(exc.detail, dict):
+        return JSONResponse(status_code=exc.status_code, content=exc.detail)
     return create_error_response(
         error="HTTP_ERROR", message=exc.detail, code=exc.status_code
     )
@@ -804,20 +1188,6 @@ async def general_exception_handler(request, exc):
     return create_error_response(
         error="INTERNAL_ERROR", message="An internal error occurred", code=500
     )
-
-
-# Startup and shutdown events
-@app.on_event("startup")
-async def startup_event():
-    logger.info("KoreNet API Gateway starting up...")
-    # Initialize services, database connections, etc.
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    logger.info("KoreNet API Gateway shutting down...")
-    # Cleanup resources
-
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, log_level="info")

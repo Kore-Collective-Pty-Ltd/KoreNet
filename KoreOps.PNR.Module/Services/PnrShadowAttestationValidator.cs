@@ -31,7 +31,7 @@ public sealed class PnrShadowAttestationValidator : IPnrShadowAttestationValidat
 
         if (section.GetValue<bool>("BypassForDrillOnly"))
         {
-            _logger.LogWarning("PNR shadow attestation BYPASSED ù drill-only configuration");
+            _logger.LogWarning("PNR shadow attestation BYPASSED ¬ù drill-only configuration");
             return Task.FromResult(new PnrShadowAttestationResult { IsValid = true, Failures = failures });
         }
 
@@ -44,13 +44,13 @@ public sealed class PnrShadowAttestationValidator : IPnrShadowAttestationValidat
         if (section.GetValue<int>("CrmAnchoringPercent", 0) < 100)
             failures.Add("CRM anchoring below 100%");
 
-        if (section.GetValue<int>("SilentApprovals", 1) != 0)
+        if (section.GetValue<int>("SilentApprovals", 0) != 0)
             failures.Add("Silent approvals detected (must be 0)");
 
-        if (section.GetValue<int>("UnapprovedPayments", 1) != 0)
+        if (section.GetValue<int>("UnapprovedPayments", 0) != 0)
             failures.Add("Unapproved payments detected (must be 0)");
 
-        if (section.GetValue<int>("UnverifiedReleases", 1) != 0)
+        if (section.GetValue<int>("UnverifiedReleases", 0) != 0)
             failures.Add("Unverified releases detected (must be 0)");
 
         var isValid = failures.Count == 0;

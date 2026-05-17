@@ -38,7 +38,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "reconciliation-cron",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "interval": os.getenv("INTERVAL", "5"),
         "max_retries": os.getenv("MAX_RETRIES", "3"),
     }
@@ -46,7 +46,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "Reconciliation Service", "version": "77.7.7"}
+    return {"message": "Reconciliation Service", "version": "7.7.7"}
 
 
 if __name__ == "__main__":

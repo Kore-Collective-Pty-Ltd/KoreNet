@@ -11,16 +11,17 @@ namespace KoreNet.API.Middleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<BofaApiKeyAuthenticationMiddleware> _logger;
-        private static string? _prologisApiKey;
-        private static string? _dstarApiKey;
-        private static string? _nvcApiKey;
-        private static string? _bhbApiKey;
-        private static string? _jpmApiKey;
-        private static string? _barclaysApiKey;
-        private static string? _boaApiKey;
-        private static string? _eliteApiKey;
-        private static DateTime _lastKeyRefresh = DateTime.MinValue;
+        private string? _prologisApiKey;
+        private string? _dstarApiKey;
+        private string? _nvcApiKey;
+        private string? _bhbApiKey;
+        private string? _jpmApiKey;
+        private string? _barclaysApiKey;
+        private string? _boaApiKey;
+        private string? _eliteApiKey;
+        private DateTime _lastKeyRefresh = DateTime.MinValue;
         private static readonly TimeSpan KeyRefreshInterval = TimeSpan.FromHours(1);
+        private readonly SemaphoreSlim _refreshLock = new(1, 1);
 
         public BofaApiKeyAuthenticationMiddleware(
             RequestDelegate next,
@@ -56,10 +57,22 @@ namespace KoreNet.API.Middleware
                 return;
             }
 
-            // Refresh keys if needed
+            // Refresh keys if needed (lock prevents concurrent Key Vault hammering)
             if (DateTime.UtcNow - _lastKeyRefresh > KeyRefreshInterval)
             {
-                await RefreshApiKeysAsync();
+                if (await _refreshLock.WaitAsync(0))
+                {
+                    try
+                    {
+                        // Double-check after acquiring lock
+                        if (DateTime.UtcNow - _lastKeyRefresh > KeyRefreshInterval)
+                            await RefreshApiKeysAsync();
+                    }
+                    finally
+                    {
+                        _refreshLock.Release();
+                    }
+                }
             }
 
             // Validate API key

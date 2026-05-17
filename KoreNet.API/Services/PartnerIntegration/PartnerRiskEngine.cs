@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.PartnerIntegration;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
@@ -27,20 +28,21 @@ namespace KoreNet.API.Services.PartnerIntegration
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<PartnerRiskEngine> _logger;
-
-        private static readonly HashSet<string> UsedNonces = new();
-        private static readonly object NonceLock = new();
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions NonceTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) };
 
         public PartnerRiskEngine(
             FabricDbContext db,
             IKoreIdService koreIdService,
             IAuditTrail auditTrail,
-            ILogger<PartnerRiskEngine> logger)
+            ILogger<PartnerRiskEngine> logger,
+            IDistributedCache cache)
         {
             _db = db;
             _koreIdService = koreIdService;
             _auditTrail = auditTrail;
             _logger = logger;
+            _cache = cache;
         }
 
         public async Task<PartnerRiskAssessmentEntity> AssessRiskAsync(string partnerId)
@@ -172,32 +174,31 @@ namespace KoreNet.API.Services.PartnerIntegration
                 .FirstOrDefaultAsync();
         }
 
-        public Task<bool> CheckThreatProtectionAsync(string partnerId, string requestSignature, long timestamp, string nonce)
+        public async Task<bool> CheckThreatProtectionAsync(string partnerId, string requestSignature, long timestamp, string nonce)
         {
             var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (Math.Abs(currentTimestamp - timestamp) > 300)
             {
                 _logger.LogWarning("Replay attack detected for partner {PartnerId}: timestamp drift {Drift}s", partnerId, Math.Abs(currentTimestamp - timestamp));
-                return Task.FromResult(false);
+                return false;
             }
 
-            lock (NonceLock)
+            var nonceKey = $"nonce:{partnerId}:{nonce}";
+            var existing = await _cache.GetStringAsync(nonceKey);
+            if (existing != null)
             {
-                if (UsedNonces.Contains(nonce))
-                {
-                    _logger.LogWarning("Replay attack detected for partner {PartnerId}: duplicate nonce {Nonce}", partnerId, nonce);
-                    return Task.FromResult(false);
-                }
-                UsedNonces.Add(nonce);
+                _logger.LogWarning("Replay attack detected for partner {PartnerId}: duplicate nonce {Nonce}", partnerId, nonce);
+                return false;
             }
+            await _cache.SetStringAsync(nonceKey, "1", NonceTtl);
 
             if (string.IsNullOrEmpty(requestSignature) || requestSignature.Length < 32)
             {
                 _logger.LogWarning("Invalid signature for partner {PartnerId}", partnerId);
-                return Task.FromResult(false);
+                return false;
             }
 
-            return Task.FromResult(true);
+            return true;
         }
 
         private static decimal ScoreBehavior(List<PartnerAuditTrailEntity> events)

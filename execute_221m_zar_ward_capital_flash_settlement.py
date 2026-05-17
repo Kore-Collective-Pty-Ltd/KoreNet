@@ -35,7 +35,7 @@ WARD_CAPITAL_CONFIG = {
     "currency": "ZAR",
 }
 
-WORKING_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+WORKING_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def get_auth_token():
@@ -68,7 +68,9 @@ def get_auth_token():
         return token
     except Exception as e:
         logger.error(f"❌ JWT generation failed: {e}")
-        return "fallback-server-side-execution"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] Server-side execution requires valid API credentials."
+        )
 
 
 def get_auth_headers():
@@ -133,7 +135,9 @@ def execute_kcsa_sasfin_vault_transfer():
 
     except Exception as e:
         logger.error(f"❌ KCSA-Sasfin vault transfer error: {e}")
-        return f"KCSA-SASFIN-FLASH-FALLBACK-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] Vault transfer API is required for flash settlement."
+        )
 
 
 def execute_flash_settlement_force_credit():

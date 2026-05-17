@@ -4,16 +4,17 @@ Execute 50 BTC Transfer to OVEX via KoreNet API
 Uses vault-to-crypto transfer endpoint with production authentication
 """
 
-import os
-import sys
-import json
-import requests
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any
+import json
+import os
+import sys
 import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
@@ -23,11 +24,11 @@ SOURCE_VAULT_ID = "kore-ai-fidelity-vault"  # Kore AI Fidelity Vault
 OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not LICK_HMAC_KEY:
 
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:
@@ -65,7 +66,7 @@ def execute_vault_to_crypto_transfer() -> Dict[str, Any]:
         "beneficiaryEmail": "bryan@korecollective.co.za",
     }
 
-    payload_json = json.dumps(transfer_payload)
+    payload_json = json.dumps(transfer_payload, default=str)
     signature = generate_lick_signature(payload_json, timestamp)
 
     headers = {
@@ -103,7 +104,7 @@ def execute_vault_to_crypto_transfer() -> Dict[str, Any]:
             result = response.json()
             print("✅ Transfer executed successfully!")
             print()
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, default=str))
             return {
                 "success": True,
                 "data": result,
@@ -285,7 +286,7 @@ def main():
 
     json_filename = f"50btc_ovex_korenet_api_record_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
-        json.dump(json_record, f, indent=2)
+        json.dump(json_record, f, indent=2, default=str)
 
     print(f"💾 JSON record saved to: {json_filename}")
 

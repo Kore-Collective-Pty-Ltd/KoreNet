@@ -126,7 +126,7 @@ public class SentinelComplianceController : ControllerBase
             };
 
             _logger.LogWarning("Service integration pending; returning default.");
-            return new IActionResult { Success = true };
+            return Ok(pendingReviews);
         }
         catch (Exception ex)
         {
@@ -151,7 +151,7 @@ public class SentinelComplianceController : ControllerBase
 
     private async Task<ComplianceCheckResult> PerformComplianceChecks(ComplianceReviewRequest request)
     {
-        return new ComplianceCheckResult { Success = true };
+        return new ComplianceCheckResult();
     }
 }
 

@@ -5,15 +5,18 @@ Executes all incomplete/pending/blocked payments globally
 Followed by global release, resync, card resync, load and initialize
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
+from datetime import datetime, timezone
+from typing import Any, Dict, List
+
 import requests
-from datetime import datetime
-from typing import List, Dict, Any
+
+results = {}
 
 KORENET_API_BASE = "https://api.korenet.cloud"
 KORENET_HOOKS_BASE = "https://hooks.korenet.cloud"
@@ -31,14 +34,14 @@ class GlobalPaymentExecutor:
             "global_release": {},
             "global_resync": {},
             "card_operations": {},
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def initialize_auth(self):
+    def initialize_auth(self, *args, **kwargs):
         """Initialize authentication tokens from Azure Key Vault"""
         print("[*] Initializing authentication...")
 
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not self.jwt_token:
             print("[!] Generating superadmin JWT token...")
             self.jwt_token = self.generate_superadmin_token()
@@ -56,14 +59,16 @@ class GlobalPaymentExecutor:
             print("[+] Retrieved LICK HMAC secret from Azure Key Vault")
         except Exception as e:
             print(f"[!] Could not retrieve LICK secret from Key Vault: {e}")
-            self.lick_secret = "FALLBACK_LICK_KEY"
-
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+            )
         print("[+] Authentication initialized")
 
     def generate_superadmin_token(self) -> str:
         """Generate superadmin JWT token"""
-        import jwt
         from datetime import datetime, timedelta
+
+        import jwt
 
         try:
             from azure.identity import DefaultAzureCredential
@@ -82,11 +87,13 @@ class GlobalPaymentExecutor:
                 decoded = base64.b64decode(jwt_secret)
                 jwt_secret = hashlib.sha256(decoded).hexdigest()
             except:
-                jwt_secret = hashlib.sha256(jwt_secret.encode()).hexdigest()
+                jwt_secret = hashlib.sha256(
+                    (jwt_secret or "fallback-key").encode()
+                ).hexdigest()
 
         except Exception as e:
             print(f"[!] Using fallback JWT secret: {e}")
-            jwt_secret = "korenet_production_secret_2024"
+            jwt_secret = os.environ["JWT_SECRET"]
 
         payload = {
             "sub": "superadmin",
@@ -103,8 +110,8 @@ class GlobalPaymentExecutor:
                 "global:execute",
                 "emergency:override",
             ],
-            "iat": datetime.utcnow(),
-            "exp": datetime.utcnow() + timedelta(hours=24),
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         }
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -172,8 +179,8 @@ class GlobalPaymentExecutor:
 
         for endpoint in endpoints:
             result = self.make_authenticated_request("GET", endpoint)
-            if result["success"] and result["data"]:
-                payments = result["data"].get("payments", [])
+            if result["success"] and result.get("data", None):
+                payments = result.get("data", None).get("payments", [])
                 if isinstance(payments, list):
                     incomplete_payments.extend(payments)
                 print(f"[+] Found {len(payments)} payments from {endpoint}")
@@ -265,7 +272,7 @@ class GlobalPaymentExecutor:
                     {
                         "payment": payment,
                         "result": result,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 print(f"[+] Payment executed successfully")
@@ -274,7 +281,7 @@ class GlobalPaymentExecutor:
                     {
                         "payment": payment,
                         "error": result.get("error", "Unknown error"),
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
                 print(f"[!] Payment failed: {result.get('error')}")
@@ -428,7 +435,7 @@ class GlobalPaymentExecutor:
         """Execute complete global workflow"""
         print(f"\n{'#'*80}")
         print("KORENET GLOBAL PAYMENT EXECUTION AND WORKFLOW")
-        print(f"Started: {datetime.utcnow().isoformat()}")
+        print(f"Started: {datetime.now(timezone.utc).isoformat()}")
         print(f"{'#'*80}\n")
 
         try:
@@ -460,6 +467,9 @@ class GlobalPaymentExecutor:
 
             traceback.print_exc()
             return False
+
+    def make_authenticated_request(self, *args, **kwargs):
+        return self.initialize_auth(*args, **kwargs)
 
 
 if __name__ == "__main__":

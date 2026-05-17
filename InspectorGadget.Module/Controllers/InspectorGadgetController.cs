@@ -41,7 +41,7 @@ public class InspectorGadgetController : ControllerBase
         {
             status = "healthy",
             module = "InspectorGadget",
-            version = "77.7.7",
+            version = "7.7.7",
             capabilities = new[]
             {
                 "SS7 Exploitation",

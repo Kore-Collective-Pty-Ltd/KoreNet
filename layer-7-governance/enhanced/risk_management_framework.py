@@ -26,62 +26,63 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
 import json
-import numpy as np
-import pandas as pd
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Union, Tuple, Callable
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-import uuid
+import logging
 import math
-from decimal import Decimal
 import statistics
-
-# Machine Learning libraries
-from sklearn.ensemble import RandomForestRegressor, IsolationForest
-from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error, accuracy_score
-import joblib
-
-# Financial risk libraries
-import quantlib as ql
-from scipy import stats
-from scipy.optimize import minimize
-import yfinance as yf
-
-# Database and storage
-import asyncpg
-import aioredis
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    DateTime,
-    JSON,
-    Text,
-    Boolean,
-    Integer,
-    Float,
-    Numeric,
-)
-from sqlalchemy.orm import sessionmaker
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary
-import opentelemetry
-from opentelemetry import trace, metrics
+import threading
+import time
+import uuid
 
 # Additional dependencies
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
+import aioredis
+
+# Database and storage
+import asyncpg
+import joblib
+import numpy as np
+import opentelemetry
+import pandas as pd
+
+# Financial risk libraries
+import quantlib as ql
 import requests
 import websocket
-import threading
-import time
+import yfinance as yf
+from opentelemetry import metrics, trace
+
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from scipy import stats
+from scipy.optimize import minimize
+
+# Machine Learning libraries
+from sklearn.ensemble import IsolationForest, RandomForestRegressor
+from sklearn.metrics import accuracy_score, mean_squared_error
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    Integer,
+    MetaData,
+    Numeric,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -114,6 +115,7 @@ risk_assessment_duration = Histogram(
     "risk_assessment_duration_seconds", "Risk assessment processing duration"
 )
 
+
 class RiskType(Enum):
     """Types of financial risks"""
 
@@ -130,6 +132,7 @@ class RiskType(Enum):
     REPUTATIONAL_RISK = "reputational_risk"
     SYSTEMIC_RISK = "systemic_risk"
 
+
 class RiskSeverity(Enum):
     """Risk severity levels"""
 
@@ -139,6 +142,7 @@ class RiskSeverity(Enum):
     CRITICAL = "critical"
     EXTREME = "extreme"
 
+
 class RiskStatus(Enum):
     """Risk status"""
 
@@ -147,6 +151,7 @@ class RiskStatus(Enum):
     ACCEPTED = "accepted"
     TRANSFERRED = "transferred"
     AVOIDED = "avoided"
+
 
 class StressScenario(Enum):
     """Stress testing scenarios"""
@@ -161,6 +166,7 @@ class StressScenario(Enum):
     GEOPOLITICAL_CRISIS = "geopolitical_crisis"
     INTEREST_RATE_SHOCK = "interest_rate_shock"
     CURRENCY_CRISIS = "currency_crisis"
+
 
 @dataclass
 class RiskFactor:
@@ -177,6 +183,7 @@ class RiskFactor:
     threshold_medium: Optional[float] = None
     threshold_high: Optional[float] = None
     threshold_critical: Optional[float] = None
+
 
 @dataclass
 class RiskAssessment:
@@ -197,6 +204,7 @@ class RiskAssessment:
     expires_at: Optional[datetime] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+
 @dataclass
 class RiskAlert:
     """Risk alert"""
@@ -215,6 +223,7 @@ class RiskAlert:
     resolved: bool = False
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+
 @dataclass
 class PortfolioPosition:
     """Portfolio position"""
@@ -227,6 +236,7 @@ class PortfolioPosition:
     cost_basis: Decimal
     currency: str
     last_updated: datetime
+
 
 @dataclass
 class StressTestResult:
@@ -241,6 +251,7 @@ class StressTestResult:
     scenario_parameters: Dict[str, float]
     risk_breakdown: Dict[RiskType, float]
     timestamp: datetime
+
 
 class RiskManagementFramework:
     """
@@ -314,7 +325,9 @@ class RiskManagementFramework:
                 Column("timestamp", DateTime, index=True),
                 Column("expires_at", DateTime),
                 Column("metadata", JSON),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Risk alerts table
@@ -353,7 +366,9 @@ class RiskManagementFramework:
                 Column("cost_basis", Numeric(20, 2)),
                 Column("currency", String),
                 Column("last_updated", DateTime, index=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Stress test results table
@@ -370,7 +385,9 @@ class RiskManagementFramework:
                 Column("scenario_parameters", JSON),
                 Column("risk_breakdown", JSON),
                 Column("timestamp", DateTime, index=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Risk factors table
@@ -389,7 +406,9 @@ class RiskManagementFramework:
                 Column("threshold_high", Float),
                 Column("threshold_critical", Float),
                 Column("last_updated", DateTime),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Risk limits table
@@ -408,7 +427,9 @@ class RiskManagementFramework:
                 Column("breach_count", Integer, default=0),
                 Column("last_breach", DateTime),
                 Column("active", Boolean, default=True),
-                Column("created_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             self.metadata.create_all(self.engine)
@@ -445,7 +466,10 @@ class RiskManagementFramework:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for risk caching")
@@ -633,8 +657,8 @@ class RiskManagementFramework:
                 confidence=confidence,
                 factors=factors,
                 recommendations=recommendations,
-                timestamp=datetime.utcnow(),
-                expires_at=datetime.utcnow() + timedelta(hours=24),
+                timestamp=datetime.now(timezone.utc),
+                expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             )
 
             return assessment
@@ -819,12 +843,16 @@ class RiskManagementFramework:
         """Get current value for a risk factor from governance API."""
         try:
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/governance/risk/factors/{factor.factor_id}/current",
@@ -833,9 +861,18 @@ class RiskManagementFramework:
                         ) as resp:
                             if resp.status == 200:
                                 result = await resp.json()
-                                return float(result.get("current_value", factor.current_value or 0.5))
+                                return float(
+                                    result.get(
+                                        "current_value", factor.current_value or 0.5
+                                    )
+                                )
                 except Exception as api_err:
-                    logger.warning(f"Risk factor API unavailable for {factor.factor_id}: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(
+                            f"Risk factor API unavailable for {factor.factor_id}: {api_err}"
+                        )
+                    )
 
             # Use factor midpoint when API unavailable
             return (factor.min_value + factor.max_value) / 2.0
@@ -913,13 +950,17 @@ class RiskManagementFramework:
         try:
             # Use historical operational metrics to detect anomalies
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             operational_metrics = None
 
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/governance/risk/operational-metrics",
@@ -932,22 +973,37 @@ class RiskManagementFramework:
                                 if metrics_list:
                                     operational_metrics = np.array(metrics_list)
                 except Exception as api_err:
-                    logger.warning(f"Operational metrics API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Operational metrics API unavailable: {api_err}")
+                    )
 
             if operational_metrics is None:
                 # Baseline metrics from factor data when API unavailable
-                operational_metrics = np.array([[f.current_value or 0.5 for f in factors]] * 100)
+                operational_metrics = np.array(
+                    [[f.current_value or 0.5 for f in factors]] * 100
+                )
                 if operational_metrics.shape[1] < 5:
-                    operational_metrics = np.pad(operational_metrics, ((0, 0), (0, 5 - operational_metrics.shape[1])), constant_values=0.5)
+                    operational_metrics = np.pad(
+                        operational_metrics,
+                        ((0, 0), (0, 5 - operational_metrics.shape[1])),
+                        constant_values=0.5,
+                    )
 
             if RiskType.OPERATIONAL_RISK in self.anomaly_detectors:
                 detector = self.anomaly_detectors[RiskType.OPERATIONAL_RISK]
                 detector.fit(operational_metrics)
 
                 # Current metrics from factors
-                current_metrics = np.array([[f.current_value or 0.5 for f in factors[:5]]])
+                current_metrics = np.array(
+                    [[f.current_value or 0.5 for f in factors[:5]]]
+                )
                 if current_metrics.shape[1] < 5:
-                    current_metrics = np.pad(current_metrics, ((0, 0), (0, 5 - current_metrics.shape[1])), constant_values=0.5)
+                    current_metrics = np.pad(
+                        current_metrics,
+                        ((0, 0), (0, 5 - current_metrics.shape[1])),
+                        constant_values=0.5,
+                    )
                 anomaly_score = detector.decision_function(current_metrics)[0]
 
                 # Convert to risk score (0-1)
@@ -1172,7 +1228,7 @@ class RiskManagementFramework:
                         risk_score=assessment.risk_score,
                         threshold_breached=limit["limit_type"],
                         recommendations=assessment.recommendations,
-                        created_at=datetime.utcnow(),
+                        created_at=datetime.now(timezone.utc),
                     )
 
                     await self._store_risk_alert(alert)
@@ -1283,7 +1339,7 @@ class RiskManagementFramework:
                     expected_shortfall=expected_shortfall,
                     scenario_parameters=parameters or {},
                     risk_breakdown=risk_breakdown,
-                    timestamp=datetime.utcnow(),
+                    timestamp=datetime.now(timezone.utc),
                 )
 
                 # Store result
@@ -1521,6 +1577,7 @@ class RiskManagementFramework:
         except Exception as e:
             logger.error(f"Failed periodic stress testing: {str(e)}")
 
+
 # Example usage
 async def main():
     """Main function for testing Risk Management Framework."""
@@ -1575,6 +1632,7 @@ async def main():
 
     except Exception as e:
         logger.error(f"Example execution failed: {str(e)}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -9,7 +9,7 @@ import sys
 import hmac
 import hashlib
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
 
 try:
@@ -94,8 +94,8 @@ class KoreNetAuth:
                     ],
                     "iss": "korenet.cloud",
                     "aud": "api.korenet.cloud",
-                    "iat": datetime.utcnow(),
-                    "exp": datetime.utcnow() + timedelta(hours=24)
+                    "iat": datetime.now(timezone.utc),
+                    "exp": datetime.now(timezone.utc) + timedelta(hours=24)
                 }
                 
                 self.jwt_token = jwt.encode(payload, jwt_secret, algorithm="HS256")

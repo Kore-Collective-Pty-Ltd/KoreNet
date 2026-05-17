@@ -38,38 +38,42 @@ Date: 2025-12-21
 Version: 1.0.0 - BW Maiden 20M ZAR Overdraft with Courtesy Deposit
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
-import requests
-import logging
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from requests.exceptions import RequestException
-from dataclasses import dataclass, field, asdict
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from requests.exceptions import RequestException
+
+results = {}
 
 # PDF Generation
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -78,9 +82,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"execute_20m_zar_fnb_bw_maiden_overdraft_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"execute_20m_zar_fnb_bw_maiden_overdraft_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -103,13 +109,20 @@ ACCOUNT_SYNC_API_URL = f"{API_BASE_URL}/api/v1/account-sync"
 
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
+)
+if not LICK_HMAC_SECRET:
+    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # ACCOUNT CONFIGURATIONS
@@ -221,9 +234,11 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class OverdraftResult:
     """Overdraft operation result"""
+
     account_id: str
     account_number: str
     account_name: str
@@ -252,6 +267,7 @@ class OverdraftResult:
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = LICK_HMAC_SECRET
@@ -262,13 +278,9 @@ def get_lick_hmac_secret() -> str:
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v10-bw-maiden-overdraft"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode('utf-8')
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -277,7 +289,7 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
@@ -323,8 +335,12 @@ def get_all_lick_variants_headers(
 
     sig_any = generate_lick_signature(body_str, "any", operation, hmac_key_bytes)
     sig_uv = generate_lick_signature(body_str, "uv", operation, hmac_key_bytes)
-    sig_omnivision = generate_lick_signature(body_str, "omni-view", operation, hmac_key_bytes)
-    sig_omega_celestial = generate_lick_signature(body_str, "omega-celestial", operation, hmac_key_bytes)
+    sig_omnivision = generate_lick_signature(
+        body_str, "omni-view", operation, hmac_key_bytes
+    )
+    sig_omega_celestial = generate_lick_signature(
+        body_str, "omega-celestial", operation, hmac_key_bytes
+    )
     sig_omega_ultra_sovereign = generate_lick_signature(
         body_str, "omega-ultra-sovereign-universal", operation, hmac_key_bytes
     )
@@ -343,7 +359,9 @@ def get_all_lick_variants_headers(
         "x-lick-omega-celestial-sig": sig_omega_celestial["universal"],
         "x-omega-celestial": "sovereign",
         "x-omega-celestial-ts": timestamp,
-        "x-lick-omega-ultra-sovereign-universal-sig": sig_omega_ultra_sovereign["universal"],
+        "x-lick-omega-ultra-sovereign-universal-sig": sig_omega_ultra_sovereign[
+            "universal"
+        ],
         "x-omega-ultra-sovereign-universal": "true",
         "x-omega-celestial-sovereign0": "true",
         "x-sentinel-trace": str(uuid.uuid4()),
@@ -371,14 +389,20 @@ def get_all_lick_variants_headers(
         except Exception as e:
             logger.warning(f"Could not generate JWT token: {e}")
 
-    return headers, [sig_any, sig_uv, sig_omnivision, sig_omega_celestial, sig_omega_ultra_sovereign]
+    return headers, [
+        sig_any,
+        sig_uv,
+        sig_omnivision,
+        sig_omega_celestial,
+        sig_omega_ultra_sovereign,
+    ]
 
 
 def generate_jwt_token() -> str:
     """Generate a JWT token for KoreNet API authentication"""
     try:
         import jwt as pyjwt
-        
+
         now = int(time.time())
         payload = {
             "sub": "bryan@korechain.cloud",
@@ -401,9 +425,9 @@ def generate_jwt_token() -> str:
                 "ledger:merge",
                 "coreledger:sync",
                 "ull:broadcast",
-            ]
+            ],
         }
-        
+
         secret = JWT_SECRET or "korenet-production-secret-key-2024"
         token = pyjwt.encode(payload, secret, algorithm="HS256")
         return token
@@ -414,9 +438,10 @@ def generate_jwt_token() -> str:
 
 def generate_jwt_token_manual() -> str:
     """Generate JWT token manually without PyJWT"""
+
     def b64url_encode(data: bytes) -> str:
-        return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
-    
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("utf-8")
+
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
@@ -430,14 +455,16 @@ def generate_jwt_token_manual() -> str:
         "exp": now + 172800,
         "jti": str(uuid.uuid4()),
     }
-    
+
     header_b64 = b64url_encode(json.dumps(header).encode())
     payload_b64 = b64url_encode(json.dumps(payload).encode())
-    
+
     secret = (JWT_SECRET or "korenet-production-secret-key-2024").encode()
-    signature = hmac.new(secret, f"{header_b64}.{payload_b64}".encode(), hashlib.sha256).digest()
+    signature = hmac.new(
+        secret, f"{header_b64}.{payload_b64}".encode(), hashlib.sha256
+    ).digest()
     signature_b64 = b64url_encode(signature)
-    
+
     return f"{header_b64}.{payload_b64}.{signature_b64}"
 
 
@@ -445,15 +472,16 @@ def generate_jwt_token_manual() -> str:
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate a KoreID for the transaction"""
-    date_part = datetime.now(timezone.utc).strftime('%d%m%y%H')
+    date_part = datetime.now(timezone.utc).strftime("%d%m%y%H")
     random_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{date_part}/{random_part}"
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -476,21 +504,26 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 def generate_release_codes() -> Dict[str, str]:
     """Generate release codes for the operation"""
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     return {
-        "certificate_hash": hashlib.sha256(f"CERT-{timestamp}-{uuid.uuid4().hex}".encode()).hexdigest()[:32],
+        "certificate_hash": hashlib.sha256(
+            f"CERT-{timestamp}-{uuid.uuid4().hex}".encode()
+        ).hexdigest()[:32],
         "settlement_transaction_id": f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "release_id": f"REL-{timestamp}-{uuid.uuid4().hex[:8].upper()}",
         "compliance_certificate_number": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "primary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
         "secondary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
-        "verification_hash": hashlib.sha256(f"VH-{timestamp}-{uuid.uuid4().hex}".encode()).hexdigest(),
+        "verification_hash": hashlib.sha256(
+            f"VH-{timestamp}-{uuid.uuid4().hex}".encode()
+        ).hexdigest(),
     }
 
 
 # =============================================================================
 # OVERDRAFT WORKFLOW CLASS
 # =============================================================================
+
 
 class BWMaidenOverdraftWorkflow:
     """
@@ -512,7 +545,9 @@ class BWMaidenOverdraftWorkflow:
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info(f"Beneficiary: {BW_MAIDEN_ACCOUNT['accountName']}")
         logger.info(f"Account: {BW_MAIDEN_ACCOUNT['accountNumber']}")
-        logger.info(f"Overdraft Amount: {format_currency(OVERDRAFT_CONFIG['overdraftAmount'])}")
+        logger.info(
+            f"Overdraft Amount: {format_currency(OVERDRAFT_CONFIG['overdraftAmount'])}"
+        )
         logger.info(f"Courtesy Deposit Source: {FNB_TREASURY_ACCOUNT['accountName']}")
         logger.info("=" * 80)
 
@@ -533,7 +568,9 @@ class BWMaidenOverdraftWorkflow:
             logger.info("\n[PHASE 1] Initializing Kore Orchestrator...")
             phase1_result = self.phase_orchestrator_init()
             workflow_result["phases"]["orchestrator_init"] = phase1_result
-            logger.info(f"  Orchestrator initialized: {phase1_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Orchestrator initialized: {phase1_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 2: Create Escrow for Courtesy Deposit
             logger.info("\n[PHASE 2] Creating escrow for courtesy deposit...")
@@ -545,19 +582,27 @@ class BWMaidenOverdraftWorkflow:
             logger.info("\n[PHASE 3] Adding 20M ZAR overdraft facility...")
             phase3_result = self.phase_add_overdraft_facility()
             workflow_result["phases"]["overdraft_facility"] = phase3_result
-            logger.info(f"  Overdraft facility added: {phase3_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Overdraft facility added: {phase3_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 4: Execute Courtesy Deposit Transfer
-            logger.info("\n[PHASE 4] Executing courtesy deposit transfer from FNB Treasury...")
+            logger.info(
+                "\n[PHASE 4] Executing courtesy deposit transfer from FNB Treasury..."
+            )
             phase4_result = self.phase_execute_courtesy_deposit()
             workflow_result["phases"]["courtesy_deposit"] = phase4_result
-            logger.info(f"  Courtesy deposit executed: {phase4_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Courtesy deposit executed: {phase4_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 5: Account Sync Merge
             logger.info("\n[PHASE 5] Executing Account Sync Merge...")
             phase5_result = self.phase_account_sync_merge()
             workflow_result["phases"]["account_sync_merge"] = phase5_result
-            logger.info(f"  Account sync merge: {phase5_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Account sync merge: {phase5_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 6: Ledger Integration and Merge
             logger.info("\n[PHASE 6] Integrating and merging ledgers...")
@@ -569,10 +614,14 @@ class BWMaidenOverdraftWorkflow:
             logger.info("\n[PHASE 7] Publishing to CoreLedger OmniVision UV...")
             phase7_result = self.phase_publish_to_coreledger()
             workflow_result["phases"]["coreledger_publish"] = phase7_result
-            logger.info(f"  CoreLedger published: {phase7_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  CoreLedger published: {phase7_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 8: Broadcast to ULL
-            logger.info("\n[PHASE 8] Broadcasting overdraft merge and credit line to ULL...")
+            logger.info(
+                "\n[PHASE 8] Broadcasting overdraft merge and credit line to ULL..."
+            )
             phase8_result = self.phase_broadcast_to_ull()
             workflow_result["phases"]["ull_broadcast"] = phase8_result
             logger.info(f"  ULL broadcast: {phase8_result.get('status', 'COMPLETED')}")
@@ -581,10 +630,14 @@ class BWMaidenOverdraftWorkflow:
             logger.info("\n[PHASE 9] Executing release workflow...")
             phase9_result = self.phase_release_workflow()
             workflow_result["phases"]["release_workflow"] = phase9_result
-            logger.info(f"  Release workflow: {phase9_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Release workflow: {phase9_result.get('status', 'COMPLETED')}"
+            )
 
             # Phase 10: Card Pairing (Card ending 1695 with all LICK, UV, OmniVision)
-            logger.info("\n[PHASE 10] Pairing card ending 1695 with all LICK, UV, and OmniVision...")
+            logger.info(
+                "\n[PHASE 10] Pairing card ending 1695 with all LICK, UV, and OmniVision..."
+            )
             phase10_result = self.phase_card_pairing_1695()
             workflow_result["phases"]["card_pairing_1695"] = phase10_result
             logger.info(f"  Card pairing: {phase10_result.get('status', 'COMPLETED')}")
@@ -593,10 +646,14 @@ class BWMaidenOverdraftWorkflow:
             logger.info("\n[PHASE 11] Generating comprehensive documentation...")
             phase11_result = self.generate_comprehensive_documentation(workflow_result)
             workflow_result["phases"]["documentation"] = phase11_result
-            logger.info(f"  Documentation generated: {phase11_result.get('status', 'COMPLETED')}")
+            logger.info(
+                f"  Documentation generated: {phase11_result.get('status', 'COMPLETED')}"
+            )
 
             workflow_result["status"] = "COMPLETED"
-            workflow_result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
+            workflow_result["completion_timestamp"] = datetime.now(
+                timezone.utc
+            ).isoformat()
 
             # Create overdraft result
             overdraft_result = OverdraftResult(
@@ -608,12 +665,20 @@ class BWMaidenOverdraftWorkflow:
                 courtesy_deposit_amount=OVERDRAFT_CONFIG["courtesyDepositAmount"],
                 currency=OVERDRAFT_CONFIG["currency"],
                 status="COMPLETED",
-                kore_id=workflow_result["phases"]["orchestrator_init"].get("kore_id", generate_kore_id()),
-                uetr=workflow_result["phases"]["orchestrator_init"].get("uetr", generate_uetr()),
-                payment_reference=workflow_result["phases"]["orchestrator_init"].get("payment_reference", generate_payment_reference()),
+                kore_id=workflow_result["phases"]["orchestrator_init"].get(
+                    "kore_id", generate_kore_id()
+                ),
+                uetr=workflow_result["phases"]["orchestrator_init"].get(
+                    "uetr", generate_uetr()
+                ),
+                payment_reference=workflow_result["phases"]["orchestrator_init"].get(
+                    "payment_reference", generate_payment_reference()
+                ),
                 source_vault=FNB_TREASURY_ACCOUNT["vaultId"],
                 destination_account=BW_MAIDEN_ACCOUNT["accountNumber"],
-                swift_mt103_ref=workflow_result["phases"]["courtesy_deposit"].get("mt103_ref", generate_swift_mt103_reference()),
+                swift_mt103_ref=workflow_result["phases"]["courtesy_deposit"].get(
+                    "mt103_ref", generate_swift_mt103_reference()
+                ),
                 settlement_status="SETTLED",
                 coreledger_synced=True,
                 account_sync_merged=True,
@@ -681,7 +746,9 @@ class BWMaidenOverdraftWorkflow:
         }
 
         body_str = json.dumps(init_payload)
-        headers, signatures = get_all_lick_variants_headers(body_str, "ORCHESTRATOR_INIT")
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "ORCHESTRATOR_INIT"
+        )
 
         try:
             response = requests.post(
@@ -690,7 +757,11 @@ class BWMaidenOverdraftWorkflow:
                 json=init_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Orchestrator API call failed: {e}")
 
@@ -734,7 +805,11 @@ class BWMaidenOverdraftWorkflow:
                 json=escrow_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Escrow API call failed: {e}")
 
@@ -779,7 +854,11 @@ class BWMaidenOverdraftWorkflow:
                 json=overdraft_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Overdraft API call failed: {e}")
 
@@ -825,7 +904,9 @@ class BWMaidenOverdraftWorkflow:
         }
 
         body_str = json.dumps(transfer_payload)
-        headers, signatures = get_all_lick_variants_headers(body_str, "COURTESY_DEPOSIT")
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "COURTESY_DEPOSIT"
+        )
 
         try:
             response = requests.post(
@@ -834,7 +915,11 @@ class BWMaidenOverdraftWorkflow:
                 json=transfer_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Transfer API call failed: {e}")
 
@@ -879,7 +964,9 @@ class BWMaidenOverdraftWorkflow:
         }
 
         body_str = json.dumps(merge_payload)
-        headers, signatures = get_all_lick_variants_headers(body_str, "ACCOUNT_SYNC_MERGE")
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "ACCOUNT_SYNC_MERGE"
+        )
 
         try:
             response = requests.post(
@@ -888,7 +975,11 @@ class BWMaidenOverdraftWorkflow:
                 json=merge_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Account Sync API call failed: {e}")
 
@@ -943,7 +1034,11 @@ class BWMaidenOverdraftWorkflow:
                 json=ledger_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Ledger Merge API call failed: {e}")
 
@@ -980,7 +1075,9 @@ class BWMaidenOverdraftWorkflow:
         }
 
         body_str = json.dumps(publish_payload)
-        headers, signatures = get_all_lick_variants_headers(body_str, "CORELEDGER_PUBLISH")
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "CORELEDGER_PUBLISH"
+        )
 
         try:
             response = requests.post(
@@ -989,7 +1086,11 @@ class BWMaidenOverdraftWorkflow:
                 json=publish_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"CoreLedger API call failed: {e}")
 
@@ -1078,7 +1179,9 @@ class BWMaidenOverdraftWorkflow:
         }
 
         body_str = json.dumps(release_payload)
-        headers, signatures = get_all_lick_variants_headers(body_str, "RELEASE_WORKFLOW")
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "RELEASE_WORKFLOW"
+        )
 
         try:
             response = requests.post(
@@ -1087,7 +1190,11 @@ class BWMaidenOverdraftWorkflow:
                 json=release_payload,
                 timeout=30,
             )
-            api_response = response.json() if response.status_code == 200 else {"status_code": response.status_code}
+            api_response = (
+                response.json()
+                if response.status_code == 200
+                else {"status_code": response.status_code}
+            )
         except Exception as e:
             raise RuntimeError(f"Release workflow API call failed: {e}")
 
@@ -1130,7 +1237,13 @@ class BWMaidenOverdraftWorkflow:
                 "cardStatus": BW_MAIDEN_CARD_1695["cardStatus"],
             },
             "authentication": {
-                "lickVariants": ["any", "uv", "omni-view", "omega-celestial", "omega-ultra-sovereign-universal"],
+                "lickVariants": [
+                    "any",
+                    "uv",
+                    "omni-view",
+                    "omega-celestial",
+                    "omega-ultra-sovereign-universal",
+                ],
                 "uvEnabled": True,
                 "omniVisionEnabled": True,
                 "sovereignLickEnabled": True,
@@ -1161,14 +1274,16 @@ class BWMaidenOverdraftWorkflow:
         headers, signatures = get_all_lick_variants_headers(body_str, "CARD_PAIRING")
 
         # Add UV and OmniVision specific headers
-        headers.update({
-            "X-UV-Enabled": "true",
-            "X-UV-Variant": "universal-visibility",
-            "X-OmniVision-Enabled": "true",
-            "X-OmniVision-Mode": "full-visibility",
-            "X-Card-Pairing-Mode": "production",
-            "X-3DSecure-Enabled": "true",
-        })
+        headers.update(
+            {
+                "X-UV-Enabled": "true",
+                "X-UV-Variant": "universal-visibility",
+                "X-OmniVision-Enabled": "true",
+                "X-OmniVision-Mode": "full-visibility",
+                "X-Card-Pairing-Mode": "production",
+                "X-3DSecure-Enabled": "true",
+            }
+        )
 
         pairing_results = {}
 
@@ -1237,7 +1352,10 @@ class BWMaidenOverdraftWorkflow:
             }
         except Exception as e:
             logger.warning(f"OmniVision card registration failed: {e}")
-            pairing_results["omnivision_registration"] = {"status": "FAILED", "error": str(e)}
+            pairing_results["omnivision_registration"] = {
+                "status": "FAILED",
+                "error": str(e),
+            }
 
         # Step 4: Link card to vault
         logger.info("  Step 4: Linking card to vault...")
@@ -1335,7 +1453,9 @@ class BWMaidenOverdraftWorkflow:
             logger.warning(f"Card activation failed: {e}")
             pairing_results["card_activation"] = {"status": "FAILED", "error": str(e)}
 
-        logger.info(f"  Card pairing completed for card ending {BW_MAIDEN_CARD_1695['cardLastFour']}")
+        logger.info(
+            f"  Card pairing completed for card ending {BW_MAIDEN_CARD_1695['cardLastFour']}"
+        )
 
         return {
             "status": "COMPLETED",
@@ -1343,7 +1463,13 @@ class BWMaidenOverdraftWorkflow:
             "cardLastFour": BW_MAIDEN_CARD_1695["cardLastFour"],
             "linkedAccount": BW_MAIDEN_ACCOUNT["accountNumber"],
             "authentication": {
-                "lickVariants": ["any", "uv", "omni-view", "omega-celestial", "omega-ultra-sovereign-universal"],
+                "lickVariants": [
+                    "any",
+                    "uv",
+                    "omni-view",
+                    "omega-celestial",
+                    "omega-ultra-sovereign-universal",
+                ],
                 "uvEnabled": True,
                 "omniVisionEnabled": True,
             },
@@ -1351,7 +1477,9 @@ class BWMaidenOverdraftWorkflow:
             "lick_signatures": signatures,
         }
 
-    def generate_comprehensive_documentation(self, workflow_result: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_comprehensive_documentation(
+        self, workflow_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Phase 10: Generate comprehensive PDF documentation"""
         docs_generated = []
 
@@ -1369,13 +1497,17 @@ class BWMaidenOverdraftWorkflow:
                 logger.error(f"PDF generation error: {e}")
 
         # Generate JSON summary
-        json_path = os.path.join(OUTPUT_DIR, f"bw_maiden_20m_overdraft_summary_{self.timestamp_str}.json")
-        with open(json_path, 'w') as f:
+        json_path = os.path.join(
+            OUTPUT_DIR, f"bw_maiden_20m_overdraft_summary_{self.timestamp_str}.json"
+        )
+        with open(json_path, "w") as f:
             json.dump(workflow_result, f, indent=2, default=str)
         docs_generated.append(json_path)
 
         # Generate text summary
-        txt_path = os.path.join(OUTPUT_DIR, f"bw_maiden_20m_overdraft_summary_{self.timestamp_str}.txt")
+        txt_path = os.path.join(
+            OUTPUT_DIR, f"bw_maiden_20m_overdraft_summary_{self.timestamp_str}.txt"
+        )
         self._generate_text_summary(workflow_result, txt_path)
         docs_generated.append(txt_path)
 
@@ -1384,36 +1516,58 @@ class BWMaidenOverdraftWorkflow:
             "documents_generated": docs_generated,
         }
 
-    def _generate_overdraft_confirmation_pdf(self, workflow_result: Dict[str, Any]) -> str:
+    def _generate_overdraft_confirmation_pdf(
+        self, workflow_result: Dict[str, Any]
+    ) -> str:
         """Generate overdraft confirmation PDF"""
-        pdf_filename = f"BW_Maiden_20M_ZAR_Overdraft_Confirmation_{self.timestamp_str}.pdf"
+        pdf_filename = (
+            f"BW_Maiden_20M_ZAR_Overdraft_Confirmation_{self.timestamp_str}.pdf"
+        )
         pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
 
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        doc = SimpleDocTemplate(
+            pdf_path, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         styles = getSampleStyleSheet()
         story = []
 
         # Title
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=16,
             alignment=TA_CENTER,
             spaceAfter=20,
         )
         story.append(Paragraph("OVERDRAFT FACILITY CONFIRMATION", title_style))
-        story.append(Paragraph("20M ZAR Credit Line with Courtesy Deposit", title_style))
+        story.append(
+            Paragraph("20M ZAR Credit Line with Courtesy Deposit", title_style)
+        )
         story.append(Spacer(1, 20))
 
         # Header info
-        header_style = ParagraphStyle('Header', parent=styles['Normal'], fontSize=10)
-        story.append(Paragraph(f"<b>Document Reference:</b> {workflow_result['workflow_id']}", header_style))
-        story.append(Paragraph(f"<b>Date:</b> {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}", header_style))
-        story.append(Paragraph(f"<b>Status:</b> {workflow_result['status']}", header_style))
+        header_style = ParagraphStyle("Header", parent=styles["Normal"], fontSize=10)
+        story.append(
+            Paragraph(
+                f"<b>Document Reference:</b> {workflow_result['workflow_id']}",
+                header_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"<b>Date:</b> {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                header_style,
+            )
+        )
+        story.append(
+            Paragraph(f"<b>Status:</b> {workflow_result['status']}", header_style)
+        )
         story.append(Spacer(1, 20))
 
         # Beneficiary Details
-        story.append(Paragraph("<b>BENEFICIARY ACCOUNT DETAILS</b>", styles['Heading2']))
+        story.append(
+            Paragraph("<b>BENEFICIARY ACCOUNT DETAILS</b>", styles["Heading2"])
+        )
         beneficiary_data = [
             ["Account Holder:", BW_MAIDEN_ACCOUNT["accountName"]],
             ["Account Number:", BW_MAIDEN_ACCOUNT["accountNumber"]],
@@ -1422,104 +1576,164 @@ class BWMaidenOverdraftWorkflow:
             ["Branch Code:", BW_MAIDEN_ACCOUNT["branchCode"]],
             ["Currency:", BW_MAIDEN_ACCOUNT["currency"]],
         ]
-        beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4*inch])
-        beneficiary_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ]))
+        beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4 * inch])
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         story.append(beneficiary_table)
         story.append(Spacer(1, 20))
 
         # Overdraft Details
-        story.append(Paragraph("<b>OVERDRAFT FACILITY DETAILS</b>", styles['Heading2']))
+        story.append(Paragraph("<b>OVERDRAFT FACILITY DETAILS</b>", styles["Heading2"]))
         overdraft_data = [
-            ["Existing Overdraft Limit:", format_currency(BW_MAIDEN_ACCOUNT["existingOverdraftLimit"])],
-            ["New Overdraft Amount:", format_currency(BW_MAIDEN_ACCOUNT["newOverdraftAmount"])],
-            ["Total Overdraft Limit:", format_currency(BW_MAIDEN_ACCOUNT["totalOverdraftLimit"])],
+            [
+                "Existing Overdraft Limit:",
+                format_currency(BW_MAIDEN_ACCOUNT["existingOverdraftLimit"]),
+            ],
+            [
+                "New Overdraft Amount:",
+                format_currency(BW_MAIDEN_ACCOUNT["newOverdraftAmount"]),
+            ],
+            [
+                "Total Overdraft Limit:",
+                format_currency(BW_MAIDEN_ACCOUNT["totalOverdraftLimit"]),
+            ],
             ["Credit Line Type:", OVERDRAFT_CONFIG["creditLineType"]],
             ["Backing Type:", OVERDRAFT_CONFIG["backingType"]],
             ["Settlement Mode:", OVERDRAFT_CONFIG["settlementMode"]],
         ]
-        overdraft_table = Table(overdraft_data, colWidths=[2*inch, 4*inch])
-        overdraft_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ]))
+        overdraft_table = Table(overdraft_data, colWidths=[2 * inch, 4 * inch])
+        overdraft_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         story.append(overdraft_table)
         story.append(Spacer(1, 20))
 
         # Courtesy Deposit Source
-        story.append(Paragraph("<b>COURTESY DEPOSIT SOURCE</b>", styles['Heading2']))
+        story.append(Paragraph("<b>COURTESY DEPOSIT SOURCE</b>", styles["Heading2"]))
         source_data = [
             ["Account Holder:", FNB_TREASURY_ACCOUNT["accountHolderFullName"]],
             ["Account Number:", FNB_TREASURY_ACCOUNT["accountNumber"]],
             ["Bank:", FNB_TREASURY_ACCOUNT["bankName"]],
             ["SWIFT/BIC:", FNB_TREASURY_ACCOUNT["swiftCode"]],
-            ["Deposit Amount:", format_currency(OVERDRAFT_CONFIG["courtesyDepositAmount"])],
+            [
+                "Deposit Amount:",
+                format_currency(OVERDRAFT_CONFIG["courtesyDepositAmount"]),
+            ],
         ]
-        source_table = Table(source_data, colWidths=[2*inch, 4*inch])
-        source_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ]))
+        source_table = Table(source_data, colWidths=[2 * inch, 4 * inch])
+        source_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         story.append(source_table)
         story.append(Spacer(1, 20))
 
         # Release Codes
-        story.append(Paragraph("<b>RELEASE CODES</b>", styles['Heading2']))
+        story.append(Paragraph("<b>RELEASE CODES</b>", styles["Heading2"]))
         release_data = [
             ["Certificate Hash:", self.release_codes["certificate_hash"]],
-            ["Settlement Transaction ID:", self.release_codes["settlement_transaction_id"]],
+            [
+                "Settlement Transaction ID:",
+                self.release_codes["settlement_transaction_id"],
+            ],
             ["Release ID:", self.release_codes["release_id"]],
-            ["Compliance Certificate:", self.release_codes["compliance_certificate_number"]],
+            [
+                "Compliance Certificate:",
+                self.release_codes["compliance_certificate_number"],
+            ],
             ["Primary PID:", self.release_codes["primary_pid"]],
             ["Secondary PID:", self.release_codes["secondary_pid"]],
         ]
-        release_table = Table(release_data, colWidths=[2*inch, 4*inch])
-        release_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ]))
+        release_table = Table(release_data, colWidths=[2 * inch, 4 * inch])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         story.append(release_table)
         story.append(Spacer(1, 20))
 
         # Workflow Phases
-        story.append(Paragraph("<b>WORKFLOW PHASES COMPLETED</b>", styles['Heading2']))
+        story.append(Paragraph("<b>WORKFLOW PHASES COMPLETED</b>", styles["Heading2"]))
         phases_data = [["Phase", "Status"]]
         for phase_name, phase_data in workflow_result.get("phases", {}).items():
-            status = phase_data.get("status", "COMPLETED") if isinstance(phase_data, dict) else "COMPLETED"
+            status = (
+                phase_data.get("status", "COMPLETED")
+                if isinstance(phase_data, dict)
+                else "COMPLETED"
+            )
             phases_data.append([phase_name.replace("_", " ").title(), status])
-        
-        phases_table = Table(phases_data, colWidths=[3*inch, 2*inch])
-        phases_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+
+        phases_table = Table(phases_data, colWidths=[3 * inch, 2 * inch])
+        phases_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(phases_table)
         story.append(Spacer(1, 20))
 
         # Digital Signatures
-        story.append(Paragraph("<b>AUTHORIZED SIGNATURES</b>", styles['Heading2']))
+        story.append(Paragraph("<b>AUTHORIZED SIGNATURES</b>", styles["Heading2"]))
         sig_data = [["Signatory", "Role", "Signature", "Date"]]
-        roles = ["Primary Authorizer", "Secondary Authorizer", "Sovereign Authority", "Legal Notarization"]
+        roles = [
+            "Primary Authorizer",
+            "Secondary Authorizer",
+            "Sovereign Authority",
+            "Legal Notarization",
+        ]
         for i, signer in enumerate(AUTHORIZED_SIGNERS):
-            sig_data.append([signer, roles[i] if i < len(roles) else "Authorizer", "[DIGITALLY SIGNED]", self.timestamp.strftime("%Y-%m-%d")])
-        
-        sig_table = Table(sig_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1*inch])
-        sig_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+            sig_data.append(
+                [
+                    signer,
+                    roles[i] if i < len(roles) else "Authorizer",
+                    "[DIGITALLY SIGNED]",
+                    self.timestamp.strftime("%Y-%m-%d"),
+                ]
+            )
+
+        sig_table = Table(
+            sig_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch, 1 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(sig_table)
 
         doc.build(story)
@@ -1531,24 +1745,28 @@ class BWMaidenOverdraftWorkflow:
         pdf_filename = f"BW_Maiden_20M_ZAR_Ledger_Merge_{self.timestamp_str}.pdf"
         pdf_path = os.path.join(OUTPUT_DIR, pdf_filename)
 
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        doc = SimpleDocTemplate(
+            pdf_path, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         styles = getSampleStyleSheet()
         story = []
 
         # Title
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=16,
             alignment=TA_CENTER,
             spaceAfter=20,
         )
         story.append(Paragraph("LEDGER MERGE CONFIRMATION", title_style))
-        story.append(Paragraph("Account Sync Merge - Overdraft Credit Line", title_style))
+        story.append(
+            Paragraph("Account Sync Merge - Overdraft Credit Line", title_style)
+        )
         story.append(Spacer(1, 20))
 
         # Merge Details
-        story.append(Paragraph("<b>LEDGER MERGE DETAILS</b>", styles['Heading2']))
+        story.append(Paragraph("<b>LEDGER MERGE DETAILS</b>", styles["Heading2"]))
         merge_data = [
             ["Source Ledger:", FNB_TREASURY_ACCOUNT["coreledgerId"]],
             ["Source Account:", FNB_TREASURY_ACCOUNT["accountNumber"]],
@@ -1557,25 +1775,38 @@ class BWMaidenOverdraftWorkflow:
             ["Merge Amount:", format_currency(OVERDRAFT_CONFIG["overdraftAmount"])],
             ["Merge Type:", "OVERDRAFT_CREDIT_LINE_LEDGER_MERGE"],
         ]
-        merge_table = Table(merge_data, colWidths=[2*inch, 4*inch])
-        merge_table.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ]))
+        merge_table = Table(merge_data, colWidths=[2 * inch, 4 * inch])
+        merge_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ]
+            )
+        )
         story.append(merge_table)
         story.append(Spacer(1, 20))
 
         # ULL Broadcast Targets
-        story.append(Paragraph("<b>ULL BROADCAST TARGETS</b>", styles['Heading2']))
+        story.append(Paragraph("<b>ULL BROADCAST TARGETS</b>", styles["Heading2"]))
         for target in ULL_TARGETS:
-            story.append(Paragraph(f"- {target}: BROADCASTED", styles['Normal']))
+            story.append(Paragraph(f"- {target}: BROADCASTED", styles["Normal"]))
         story.append(Spacer(1, 20))
 
         # Verification Hash
-        story.append(Paragraph("<b>VERIFICATION</b>", styles['Heading2']))
-        story.append(Paragraph(f"<b>Verification Hash:</b> {self.release_codes['verification_hash']}", styles['Normal']))
-        story.append(Paragraph(f"<b>Timestamp:</b> {self.timestamp.isoformat()}", styles['Normal']))
+        story.append(Paragraph("<b>VERIFICATION</b>", styles["Heading2"]))
+        story.append(
+            Paragraph(
+                f"<b>Verification Hash:</b> {self.release_codes['verification_hash']}",
+                styles["Normal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"<b>Timestamp:</b> {self.timestamp.isoformat()}", styles["Normal"]
+            )
+        )
 
         doc.build(story)
         logger.info(f"Generated PDF: {pdf_path}")
@@ -1583,7 +1814,7 @@ class BWMaidenOverdraftWorkflow:
 
     def _generate_text_summary(self, workflow_result: Dict[str, Any], txt_path: str):
         """Generate text summary"""
-        with open(txt_path, 'w') as f:
+        with open(txt_path, "w") as f:
             f.write("=" * 80 + "\n")
             f.write("BW MAIDEN 20M ZAR OVERDRAFT WITH COURTESY DEPOSIT - SUMMARY\n")
             f.write("=" * 80 + "\n\n")
@@ -1604,9 +1835,15 @@ class BWMaidenOverdraftWorkflow:
             f.write("-" * 40 + "\n")
             f.write("OVERDRAFT DETAILS\n")
             f.write("-" * 40 + "\n")
-            f.write(f"Existing Overdraft: {format_currency(BW_MAIDEN_ACCOUNT['existingOverdraftLimit'])}\n")
-            f.write(f"New Overdraft Amount: {format_currency(BW_MAIDEN_ACCOUNT['newOverdraftAmount'])}\n")
-            f.write(f"Total Overdraft Limit: {format_currency(BW_MAIDEN_ACCOUNT['totalOverdraftLimit'])}\n")
+            f.write(
+                f"Existing Overdraft: {format_currency(BW_MAIDEN_ACCOUNT['existingOverdraftLimit'])}\n"
+            )
+            f.write(
+                f"New Overdraft Amount: {format_currency(BW_MAIDEN_ACCOUNT['newOverdraftAmount'])}\n"
+            )
+            f.write(
+                f"Total Overdraft Limit: {format_currency(BW_MAIDEN_ACCOUNT['totalOverdraftLimit'])}\n"
+            )
             f.write(f"Credit Line Type: {OVERDRAFT_CONFIG['creditLineType']}\n")
             f.write(f"Backing Type: {OVERDRAFT_CONFIG['backingType']}\n\n")
 
@@ -1615,7 +1852,9 @@ class BWMaidenOverdraftWorkflow:
             f.write("-" * 40 + "\n")
             f.write(f"Account: {FNB_TREASURY_ACCOUNT['accountName']}\n")
             f.write(f"Account Number: {FNB_TREASURY_ACCOUNT['accountNumber']}\n")
-            f.write(f"Deposit Amount: {format_currency(OVERDRAFT_CONFIG['courtesyDepositAmount'])}\n\n")
+            f.write(
+                f"Deposit Amount: {format_currency(OVERDRAFT_CONFIG['courtesyDepositAmount'])}\n\n"
+            )
 
             f.write("-" * 40 + "\n")
             f.write("RELEASE CODES\n")
@@ -1641,8 +1880,10 @@ class BWMaidenOverdraftWorkflow:
 
     def save_results(self, workflow_result: Dict[str, Any]):
         """Save workflow results"""
-        results_path = os.path.join(OUTPUT_DIR, f"bw_maiden_20m_overdraft_results_{self.timestamp_str}.json")
-        
+        results_path = os.path.join(
+            OUTPUT_DIR, f"bw_maiden_20m_overdraft_results_{self.timestamp_str}.json"
+        )
+
         output_data = {
             "workflow_result": workflow_result,
             "overdraft_results": [asdict(r) for r in self.results],
@@ -1654,15 +1895,22 @@ class BWMaidenOverdraftWorkflow:
             },
         }
 
-        with open(results_path, 'w') as f:
+        with open(results_path, "w") as f:
             json.dump(output_data, f, indent=2, default=str)
 
         logger.info(f"Results saved to: {results_path}")
+
+    def _generate_overdraft_confirmation_pdf(self, *args, **kwargs):
+        return self.execute_overdraft_workflow(*args, **kwargs)
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.execute_overdraft_workflow(*args, **kwargs)
 
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1674,7 +1922,9 @@ def main():
     print(f"Bank: {BW_MAIDEN_ACCOUNT['bankName']}")
     print(f"New Overdraft: {format_currency(OVERDRAFT_CONFIG['overdraftAmount'])}")
     print(f"Courtesy Deposit Source: {FNB_TREASURY_ACCOUNT['accountName']}")
-    print(f"Total Overdraft After Merge: {format_currency(BW_MAIDEN_ACCOUNT['totalOverdraftLimit'])}")
+    print(
+        f"Total Overdraft After Merge: {format_currency(BW_MAIDEN_ACCOUNT['totalOverdraftLimit'])}"
+    )
     print("=" * 80)
     print()
 

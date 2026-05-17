@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KoreNet Universal Payment Gateway v77.7.7 - Integration Test Suite
+KoreNet Universal Payment Gateway v7.7.7 - Integration Test Suite
 ==================================================================
 Comprehensive test suite to validate hybrid ESC/legacy processing mode
 and ensure all system components are properly version-aligned.
@@ -28,9 +28,9 @@ from version_config import VersionConfig, should_use_escrow_for_transaction
 
 # Test configuration
 TEST_CONFIG = {
-    "korenet_version": "77.7.7",
-    "module_tag": "77.7.7",
-    "chart_version": "77.7.7",
+    "korenet_version": "7.7.7",
+    "module_tag": "7.7.7",
+    "chart_version": "7.7.7",
     "database_url": "sqlite:///test_korenet_777.db",
     "api_base_url": "http://api.korenet.cloud",
     "test_timeout": 300,  # 5 minutes
@@ -40,7 +40,7 @@ TEST_CONFIG = {
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
-    format="[%(asctime)s] [KoreNet v77.7.7 Test] %(levelname)s: %(message)s",
+    format="[%(asctime)s] [KoreNet v7.7.7 Test] %(levelname)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
 

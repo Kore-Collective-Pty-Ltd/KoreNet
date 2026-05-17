@@ -4,14 +4,19 @@ Wells Fargo Vault Withdrawal to CIS CZ Global INC Chase
 Withdraw funds from Wells Fargo vault to receiving account
 """
 
+import datetime
+import hashlib
+import hmac
+import json
 import os
+import subprocess
 import sys
 import time
-import json
 import uuid
-import datetime
-import subprocess
-from typing import Dict, Any
+from datetime import timezone
+from typing import Any, Dict
+
+import requests
 
 CIS_CZ_GLOBAL_RECEIVING = {
     "company_name": "CZ GLOBAL INC",
@@ -44,7 +49,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 def get_auth_headers():
     """Get authentication headers for KoreNet API"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -62,7 +67,7 @@ def execute_vault_withdrawal():
     print(f"SWIFT Code: {CIS_CZ_GLOBAL_RECEIVING['swift_code']}")
 
     withdrawal_id = str(uuid.uuid4())
-    transfer_id = f"WELLS-FARGO-WITHDRAWAL-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{withdrawal_id[:8].upper()}"
+    transfer_id = f"WELLS-FARGO-WITHDRAWAL-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{withdrawal_id[:8].upper()}"
 
     withdrawal_payload = {
         "withdrawalType": "VAULT_TO_BANK_TRANSFER",
@@ -133,7 +138,7 @@ def execute_vault_withdrawal():
             "force_credit": True,
             "mt103_generated": True,
             "status": "EXECUTED",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:
@@ -174,7 +179,7 @@ def execute_post_withdrawal_sync():
             "master_vault_sync": True,
             "balance_update": True,
             "status": "COMPLETED",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:
@@ -188,7 +193,7 @@ def generate_withdrawal_confirmation():
 
     confirmation_data = {
         "operation": "Wells Fargo Vault Withdrawal",
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "source_vault": WELLS_FARGO_VAULT,
         "receiving_account": CIS_CZ_GLOBAL_RECEIVING,
         "withdrawal_details": {
@@ -208,17 +213,60 @@ def generate_withdrawal_confirmation():
         },
         "authorization": {
             "authorized_signers": WELLS_FARGO_VAULT["authorized_signers"],
-            "approval_timestamp": datetime.datetime.utcnow().isoformat(),
+            "approval_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "approval_method": "MULTI_SIGNATURE_AUTHORIZATION",
         },
     }
 
-    confirmation_file = f"wells_fargo_vault_withdrawal_confirmation_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    confirmation_file = f"wells_fargo_vault_withdrawal_confirmation_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(confirmation_file, "w") as f:
         json.dump(confirmation_data, f, indent=2, default=str)
 
     print(f"✅ Withdrawal confirmation generated: {confirmation_file}")
     return confirmation_file
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -263,7 +311,7 @@ def main():
 
         final_summary = {
             "operation": "Wells Fargo Vault Withdrawal",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "withdrawal_result": withdrawal_result,
             "sync_result": sync_result,
             "confirmation_file": confirmation_file,
@@ -273,7 +321,7 @@ def main():
             "status": "COMPLETED_SUCCESSFULLY",
         }
 
-        summary_file = f"wells_fargo_vault_withdrawal_summary_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        summary_file = f"wells_fargo_vault_withdrawal_summary_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(summary_file, "w") as f:
             json.dump(final_summary, f, indent=2, default=str)
 
@@ -284,6 +332,23 @@ def main():
     except Exception as e:
         print(f"❌ Wells Fargo vault withdrawal failed: {e}")
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

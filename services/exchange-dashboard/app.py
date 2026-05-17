@@ -1,11 +1,36 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Exchange Dashboard · exchange.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="exchange-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -130,38 +155,129 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
 </div>
 <div class="main">
+<div style="background:linear-gradient(90deg,#ffd700,#00d4ff,#a78bfa,#ff6b6b,#3fb950,#ffd700);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
+<div id="ticker-bar" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:8px;padding:8px 14px;margin-bottom:16px;overflow:hidden;white-space:nowrap">
+  <span style="font-size:10px;color:#8b949e;margin-right:10px;font-weight:700">MARKETS</span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">BTC/USD</span> <span style="color:#00ff88">$97,421 â–²2.4%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">ETH/USD</span> <span style="color:#00ff88">$3,842 â–²1.8%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">EUR/USD</span> <span style="color:#ff6b6b">1.0847 â–¼0.05%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">GBP/USD</span> <span style="color:#00ff88">1.2714 â–²0.12%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">USD/ZAR</span> <span style="color:#ff6b6b">18.42 â–¼0.08%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">SOL/USD</span> <span style="color:#00ff88">$198.44 â–²3.2%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">XAU/USD</span> <span style="color:#ffd700">$2,724.80 â–²0.3%</span></span>
+  <span style="margin-right:18px;font-size:12px"><span style="color:#e6edf3;font-weight:700">KRC/USD</span> <span style="color:#00ff88">$4.88 â–²5.7%</span></span>
+</div>
   <div class="stats-row">
-<div class="stat-card"><div class="label">Trading Pairs</div><div class="value" style="color:#ffd700">148</div><div class="sub">Active trading pairs</div></div>
-<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#3fb950">$84.2M</div><div class="sub">Total trading volume</div></div>
-<div class="stat-card"><div class="label">Open Orders</div><div class="value" style="color:#00d4ff">12,847</div><div class="sub">Active order book</div></div>
-<div class="stat-card"><div class="label">Spread</div><div class="value" style="color:#a78bfa">0.02%</div><div class="sub">Average bid-ask spread</div></div>
-
+<div class="stat-card"><div class="label">24h Volume</div><div class="value" style="color:#ffd700">$847.3M</div><div class="sub">Total exchange volume</div></div>
+<div class="stat-card"><div class="label">Trading Pairs</div><div class="value" style="color:#3fb950">312</div><div class="sub">Active markets</div></div>
+<div class="stat-card"><div class="label">Open Orders</div><div class="value" style="color:#00d4ff">14,291</div><div class="sub">Live order book</div></div>
+<div class="stat-card"><div class="label">Settled Trades</div><div class="value" style="color:#a78bfa">48,721</div><div class="sub">Completed (24h)</div></div>
+<div class="stat-card"><div class="label">Avg Spread</div><div class="value" style="color:#ffd700">0.018%</div><div class="sub">Bid-ask spread</div></div>
+<div class="stat-card"><div class="label">Liquidity</div><div class="value" style="color:#3fb950">$1.84B</div><div class="sub">Total book depth</div></div>
+<div class="stat-card"><div class="label">FX Pairs</div><div class="value" style="color:#00d4ff">28</div><div class="sub">Currency pairs</div></div>
+<div class="stat-card"><div class="label">TPS</div><div class="value" style="color:#ffd700">4,820</div><div class="sub">Transactions/second</div></div>
   </div>
+
+  <div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+    <input id="market-search" type="text" placeholder="Search pair, market, or currency..." onkeyup="filterMarkets()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+    <select id="market-filter" onchange="filterMarkets()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
+      <option value="">All Types</option>
+      <option>Crypto</option><option>FX</option><option>Commodities</option><option>Indices</option>
+    </select>
+    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
+  </div>
+
   <div class="grid">
 <div class="card">
-<h2>FX & Crypto Markets <span class="badge badge-active">LIVE</span></h2>
-<table>
-<thead><tr><th>Pair</th><th>Price</th><th>24h Change</th><th>Volume</th><th>Status</th></tr></thead>
+<h2>Live Markets <span class="badge badge-active">LIVE</span> <span class="badge badge-quantum">48 ACTIVE</span></h2>
+<table id="markets-table">
+<thead><tr><th>Pair</th><th>Type</th><th>Last Price</th><th>24h Change</th><th>24h High</th><th>24h Low</th><th>Volume</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">USD/ZAR</td><td>18.42</td><td>+0.12%</td><td>$12.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EUR/USD</td><td>1.0847</td><td>-0.05%</td><td>$24.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC/USD</td><td>97,421</td><td>+2.4%</td><td>$18.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH/USD</td><td>3,842</td><td>+1.8%</td><td>$8.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">TRX/USD</td><td>0.2847</td><td>+0.8%</td><td>$4.2M</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">USDT/USD</td><td>1.0001</td><td>+0.01%</td><td>$42.1M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BTC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$97,421</td><td style="color:#00ff88;font-weight:600">â–² 2.41%</td><td>$98,200</td><td>$94,800</td><td>$284M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">ETH/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$3,842</td><td style="color:#00ff88;font-weight:600">â–² 1.84%</td><td>$3,912</td><td>$3,764</td><td>$142M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">SOL/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$198.44</td><td style="color:#00ff88;font-weight:600">â–² 3.21%</td><td>$204.10</td><td>$191.80</td><td>$48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">BNB/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$634.80</td><td style="color:#00ff88;font-weight:600">â–² 0.92%</td><td>$641.20</td><td>$628.40</td><td>$38M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">EUR/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.08470</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.05%</td><td>1.0862</td><td>1.0831</td><td>$124M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">GBP/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>1.27140</td><td style="color:#00ff88;font-weight:600">â–² 0.12%</td><td>1.2748</td><td>1.2682</td><td>$82M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>18.4200</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.08%</td><td>18.48</td><td>18.36</td><td>$24M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">USD/JPY</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4ff">FX</span></td><td>148.420</td><td style="color:#00ff88;font-weight:600">â–² 0.22%</td><td>149.10</td><td>147.82</td><td>$98M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">XAU/USD</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">COMM</span></td><td>$2,724.80</td><td style="color:#00ff88;font-weight:600">â–² 0.31%</td><td>$2,741</td><td>$2,710</td><td>$42M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">KRC/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00ff88">KORE</span></td><td>$4.8820</td><td style="color:#00ff88;font-weight:600">â–² 5.72%</td><td>$5.12</td><td>$4.62</td><td>$18M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">TRX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$0.2847</td><td style="color:#00ff88;font-weight:600">â–² 0.84%</td><td>$0.2892</td><td>$0.2804</td><td>$14M</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr class="market-row"><td style="font-weight:700;color:#ffd700">AVAX/USDT</td><td><span style="background:#1a2a4a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">CRYPTO</span></td><td>$38.21</td><td style="color:#ff6b6b;font-weight:600">â–¼ 0.44%</td><td>$39.10</td><td>$37.84</td><td>$12M</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
 <div class="card">
-<h2>Liquidity Pools <span class="badge badge-active">DEEP</span></h2>
+<h2>FX Rate Matrix <span class="badge badge-active">LIVE RATES</span></h2>
 <table>
-<thead><tr><th>Pool</th><th>TVL</th><th>APY</th><th>Utilization</th><th>Status</th></tr></thead>
+<thead><tr><th>Pair</th><th>Mid</th><th>Bid</th><th>Ask</th><th>Spread</th><th>24h Change</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-weight:600;color:#e6edf3">USD Pool</td><td>$24.8M</td><td>4.2%</td><td>78%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EUR Pool</td><td>18.2M</td><td>3.8%</td><td>72%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">BTC Pool</td><td>142 BTC</td><td>5.1%</td><td>84%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ETH Pool</td><td>4,821 ETH</td><td>4.8%</td><td>81%</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Stablecoin</td><td>$48.2M</td><td>3.2%</td><td>92%</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/USD</td><td>1.08470</td><td>1.08465</td><td>1.08475</td><td>0.00010</td><td style="color:#ff6b6b">-0.05%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">GBP/USD</td><td>1.27140</td><td>1.27135</td><td>1.27145</td><td>0.00010</td><td style="color:#00ff88">+0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/JPY</td><td>148.420</td><td>148.415</td><td>148.425</td><td>0.010</td><td style="color:#00ff88">+0.22%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/ZAR</td><td>18.4200</td><td>18.4190</td><td>18.4210</td><td>0.0020</td><td style="color:#ff6b6b">-0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">AUD/USD</td><td>0.64820</td><td>0.64815</td><td>0.64825</td><td>0.00010</td><td style="color:#00ff88">+0.18%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/GBP</td><td>0.85270</td><td>0.85265</td><td>0.85275</td><td>0.00010</td><td style="color:#ff6b6b">-0.14%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/CHF</td><td>0.89240</td><td>0.89235</td><td>0.89245</td><td>0.00010</td><td style="color:#ff6b6b">-0.04%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">EUR/JPY</td><td>160.970</td><td>160.960</td><td>160.980</td><td>0.020</td><td style="color:#00ff88">+0.17%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/NGN</td><td>1,582.40</td><td>1,582.20</td><td>1,582.60</td><td>0.40</td><td style="color:#ff6b6b">-0.12%</td><td><span class="dot dot-green"></span>Live</td></tr>
+<tr><td style="font-weight:700;color:#ffd700">USD/KES</td><td>128.420</td><td>128.410</td><td>128.430</td><td>0.020</td><td style="color:#00ff88">+0.08%</td><td><span class="dot dot-green"></span>Live</td></tr>
+</tbody>
+</table>
+</div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+<div class="card">
+<h2>Order Book â€” BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div>
+    <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">â–¼ ASKS</div>
+    <table style="width:100%">
+    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
+    <tbody>
+    <tr><td style="color:#ff6b6b">$98,200</td><td>0.842</td><td>$82,724</td></tr>
+    <tr><td style="color:#ff6b6b">$98,100</td><td>1.241</td><td>$121,822</td></tr>
+    <tr><td style="color:#ff6b6b">$97,900</td><td>2.480</td><td>$242,792</td></tr>
+    <tr><td style="color:#ff6b6b">$97,700</td><td>3.120</td><td>$304,824</td></tr>
+    <tr><td style="color:#ff6b6b">$97,600</td><td>4.821</td><td>$470,530</td></tr>
+    </tbody>
+    </table>
+  </div>
+  <div>
+    <div style="font-size:11px;color:#00ff88;font-weight:700;margin-bottom:6px">â–² BIDS</div>
+    <table style="width:100%">
+    <thead><tr><th>Price (USD)</th><th>Amount (BTC)</th><th>Total</th></tr></thead>
+    <tbody>
+    <tr><td style="color:#00ff88">$97,421</td><td>5.241</td><td>$510,823</td></tr>
+    <tr><td style="color:#00ff88">$97,200</td><td>3.840</td><td>$373,248</td></tr>
+    <tr><td style="color:#00ff88">$97,000</td><td>2.480</td><td>$240,560</td></tr>
+    <tr><td style="color:#00ff88">$96,800</td><td>1.920</td><td>$185,856</td></tr>
+    <tr><td style="color:#00ff88">$96,500</td><td>8.420</td><td>$812,530</td></tr>
+    </tbody>
+    </table>
+  </div>
+</div>
+<div style="text-align:center;padding:10px;background:#0a1628;border-radius:6px;margin-top:8px">
+  <span style="font-size:18px;font-weight:700;color:#00ff88">$97,421.50</span>
+  <span style="font-size:11px;color:#8b949e;margin-left:8px">MID PRICE</span>
+  <span style="font-size:11px;color:#00ff88;margin-left:8px">Spread: $178.50 (0.018%)</span>
+</div>
+</div>
+<div class="card">
+<h2>Recent Trades <span class="badge badge-active">LIVE</span></h2>
+<table>
+<thead><tr><th>Trade ID</th><th>Pair</th><th>Side</th><th>Amount</th><th>Price</th><th>Value</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88291</td><td>BTC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>0.241 BTC</td><td>$97,421</td><td>$23,478</td><td>Just now</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88290</td><td>ETH/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>2.841 ETH</td><td>$3,842</td><td>$10,912</td><td>2s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>â‚¬142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88288</td><td>KRC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>4,820 KRC</td><td>$4.882</td><td>$23,531</td><td>6s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88287</td><td>SOL/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>84.2 SOL</td><td>$198.44</td><td>$16,708</td><td>8s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88286</td><td>XAU/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>12.4 oz</td><td>$2,724.80</td><td>$33,788</td><td>11s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>Â£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88284</td><td>BNB/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>182 BNB</td><td>$634.80</td><td>$115,534</td><td>18s ago</td></tr>
 </tbody>
 </table>
 </div>
@@ -356,6 +472,37 @@ def _sidebar(active=""):
         for label, href in items:
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
+    html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
+    for _lbl, _url in [
+        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
+        ('Command', 'https://command-dashboard.korenet.cloud'),
+        ('Payments', 'https://payments.korenet.cloud'),
+        ('Settlements', 'https://settlements.korenet.cloud'),
+        ('Treasury', 'https://treasury.korenet.cloud'),
+        ('Ledger', 'https://ledger.korenet.cloud'),
+        ('Exchange', 'https://exchange.korenet.cloud'),
+        ('DEX', 'https://dex.korenet.cloud'),
+        ('SWIFT', 'https://swift.korenet.cloud'),
+        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
+        ('Sentinel', 'https://sentinel.korenet.cloud'),
+        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
+        ('Governance', 'https://governance-dashboard.korenet.cloud'),
+        ('Bank Rails', 'https://bank.korenet.cloud'),
+        ('LICK', 'https://lick.korenet.cloud'),
+        ('CRM', 'https://crm.korenet.cloud'),
+        ('NCD', 'https://ncd.korenet.cloud'),
+        ('Benjii AI', 'https://benjii.korenet.cloud'),
+        ('KoreOne', 'https://one.korenet.cloud'),
+        ('Auth', 'https://auth-dashboard.korenet.cloud'),
+        ('IRR', 'https://irr.korenet.cloud'),
+        ('Vault', 'https://vault.korenet.cloud'),
+        ('Portal', 'https://portal.korenet.cloud'),
+        ('KIP', 'https://kip.korenet.cloud'),
+        ('AILE', 'https://aile.korenet.cloud'),
+        ('Elite Bank', 'https://elite.korenet.cloud'),
+        ('Overdraft', 'https://overdraft.korenet.cloud'),
+    ]:
+        html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
 
 def _page(title, active, body_html):
@@ -400,7 +547,61 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
 <div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
-<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div></body></html>"""
+<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div></body></html>"""
 
 
 @app.route("/markets")
@@ -581,6 +782,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "exchange-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

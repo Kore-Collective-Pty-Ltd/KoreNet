@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import jwt
-import time
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import subprocess
-from datetime import datetime
+import time
+from datetime import datetime, timezone
+
+import jwt
+import requests
 
 
 def generate_superadmin_jwt_token():
     """Generate superadmin JWT token with all required permissions for transfers"""
 
-    jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
 
     payload = {
         "iss": "korenet.cloud",
@@ -287,7 +288,7 @@ def execute_blackstone_transfer(token, lick_key):
 def main():
     print("🎯 EXECUTING ALL TRANSFERS WITH SUPERADMIN JWT AUTHENTICATION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     token = generate_superadmin_jwt_token()
@@ -324,7 +325,7 @@ def main():
         print("❌ Additional investigation may be required")
         print("❌ Check individual transfer logs above for details")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

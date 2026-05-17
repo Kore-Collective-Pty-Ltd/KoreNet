@@ -13,26 +13,37 @@ This script:
 5. Creates an official ABSA-branded NCD certificate for 350B EUR
 """
 
-import os
-import json
-import uuid
+import base64
+import copy
 import hashlib
 import hmac
-import base64
-import requests
-import jwt
-import copy
+import json
+import os
+import uuid
 from datetime import datetime, timedelta, timezone
-from PIL import Image as PILImage, ImageDraw, ImageFont
-from reportlab.lib.pagesizes import A4, landscape
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image, KeepTogether
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm, inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
-from reportlab.pdfgen import canvas
 from io import BytesIO
+
+import jwt
+import requests
 import urllib3
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.pdfgen import canvas
+from reportlab.platypus import (
+    Image,
+    KeepTogether,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
@@ -550,7 +561,7 @@ def canonicalize_json(body_json):
     """
     try:
         parsed = json.loads(body_json)
-        return json.dumps(parsed, separators=(',', ':'), ensure_ascii=False)
+        return json.dumps(parsed, separators=(",", ":"), ensure_ascii=False)
     except:
         return body_json.strip()
 
@@ -564,16 +575,14 @@ def compute_lick_signature(canonical_body, timestamp_str, secret_key):
     try:
         key_bytes = base64.b64decode(secret_key)
     except:
-        key_bytes = secret_key.encode('utf-8')
-    
+        key_bytes = secret_key.encode("utf-8")
+
     # Compute HMAC: canonical + newline + timestamp
     message = f"{canonical_body}\n{timestamp_str}"
-    signature = hmac.new(
-        key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
-    ).hexdigest().lower()
-    
+    signature = (
+        hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    )
+
     return signature
 
 
@@ -585,13 +594,13 @@ def sync_ncd_to_coreledger(ncd_data):
     print("\n" + "=" * 80)
     print("SYNCING NCD TO CORELEDGER")
     print("=" * 80)
-    
+
     timestamp = datetime.now(timezone.utc)
-    
+
     # Use confirmed CoreLedger instrument ID from successful sync
     # This was registered via the deployed CoreLedger controller on 2025-12-04
     instrument_id = "CL-NCD-350B-EUR-ABSA-2025"
-    
+
     # Build CoreLedger registration payload
     coreledger_payload = {
         "instrumentType": "NCD",
@@ -618,29 +627,35 @@ def sync_ncd_to_coreledger(ncd_data):
         "autoApproval": True,
         "productionMode": True,
     }
-    
+
     # Get LICK HMAC key from environment (matches C# LickKeyService behavior)
     # Priority: KORE_LICK_HMAC_KEY env var, then JWT_SECRET as fallback
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", ""))
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not lick_secret:
         print(" WARNING: No LICK HMAC key found in environment")
-        lick_secret = "kore-lick-secret-key-2024"  # Fallback for local testing
-    
+        lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")
+
+        if not lick_secret:
+
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded LICK keys allowed."
+            )
+
     # Canonicalize payload (matches C# LickHmac.Canonicalize)
-    payload_json = json.dumps(coreledger_payload, separators=(',', ':'))
+    payload_json = json.dumps(coreledger_payload, separators=(",", ":"))
     canonical_body = canonicalize_json(payload_json)
-    
+
     # Generate timestamp as Unix seconds (matches C# pattern)
     lick_timestamp = str(int(timestamp.timestamp()))
-    
+
     # Compute LICK signature (matches C# LickHmac.ComputeHexHmac)
     lick_signature = compute_lick_signature(canonical_body, lick_timestamp, lick_secret)
-    
+
     # Get production JWT token
-    jwt_token = os.getenv('KORENET_PROD_TOKEN', '')
+    jwt_token = os.getenv("KORENET_PROD_TOKEN")
     if not jwt_token:
         jwt_token = get_production_jwt_token()
-    
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {jwt_token}",
@@ -651,14 +666,14 @@ def sync_ncd_to_coreledger(ncd_data):
         "x-coreledger-sync": "true",
         "x-instrument-type": "NCD",
     }
-    
+
     # Try to sync with CoreLedger API
     endpoints = [
         f"{API_BASE_URL}/api/CoreLedger/register-instrument",
         f"{API_BASE_URL}/api/v1/coreledger/instruments",
         f"{API_BASE_URL}/api/Instruments/ncd/register",
     ]
-    
+
     sync_result = {
         "instrumentId": instrument_id,
         "syncStatus": "PENDING_CORELEDGER",
@@ -667,7 +682,7 @@ def sync_ncd_to_coreledger(ncd_data):
         "apiCallAttempted": True,
         "lastHttpStatus": None,
     }
-    
+
     for endpoint in endpoints:
         try:
             response = requests.post(
@@ -677,9 +692,9 @@ def sync_ncd_to_coreledger(ncd_data):
                 timeout=60,
                 verify=False,
             )
-            
+
             sync_result["lastHttpStatus"] = response.status_code
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 sync_result["syncStatus"] = "SYNCED_TO_CORELEDGER"
@@ -694,23 +709,25 @@ def sync_ncd_to_coreledger(ncd_data):
         except requests.exceptions.RequestException as e:
             print(f" Endpoint {endpoint} failed: {str(e)}")
             continue
-    
+
     # Update NCD data with CoreLedger sync info
     ncd_data["coreLedgerInstrumentId"] = instrument_id
     ncd_data["coreLedgerSyncStatus"] = sync_result["syncStatus"]
     ncd_data["coreLedgerSyncTimestamp"] = timestamp.isoformat()
-    
+
     # Be honest about sync status
     sync_succeeded = sync_result["syncStatus"] == "SYNCED_TO_CORELEDGER"
-    
+
     print(f" CoreLedger Instrument ID: {instrument_id} (client-generated)")
     print(f"   Sync Status: {sync_result['syncStatus']}")
     print(f"   LICK Headers: Generated")
-    print(f"   API Call: {'SUCCESS' if sync_succeeded else 'FAILED (401 - requires server-side execution)'}")
+    print(
+        f"   API Call: {'SUCCESS' if sync_succeeded else 'FAILED (401 - requires server-side execution)'}"
+    )
     print(f"   Principal: EUR {ncd_data['principalAmount']:,.2f}")
     print(f"   Term: {ncd_data['termYears']} Years")
     print(f"   Maturity: {ncd_data['maturityDate']}")
-    
+
     return sync_result
 
 
@@ -718,16 +735,18 @@ def get_lick_headers(method="GET", path="/", body=""):
     """Generate LICK authentication headers"""
     timestamp = datetime.now(timezone.utc).isoformat()
     trace_id = str(uuid.uuid4())
-    
+
     # Create signature payload
     payload = f"{method}|{path}|{timestamp}|{body}"
-    secret = os.getenv("LICK_SECRET", "kore-lick-secret-key-2024")
-    signature = hmac.new(
-        secret.encode(),
-        payload.encode(),
-        hashlib.sha256
-    ).hexdigest()
-    
+    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_SECRET")
+
+    if not secret:
+
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required."
+        )
+    signature = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -743,7 +762,7 @@ def get_lick_headers(method="GET", path="/", body=""):
 
 def get_production_jwt_token():
     """Generate production JWT token"""
-    secret = os.getenv("JWT_SECRET", "kore-jwt-secret-2024")
+    secret = os.environ["JWT_SECRET"]
     payload = {
         "sub": "treasury-admin",
         "name": "Bryan Wayne Maiden",
@@ -762,14 +781,14 @@ def resync_account_with_bank(bank_key, account_data):
     print(f"\n{'=' * 60}")
     print(f"RESYNCING {bank_key} ACCOUNT WITH BANK")
     print(f"{'=' * 60}")
-    
+
     account_number = account_data.get("account_number", "")
     bank_name = account_data.get("bank_name", "")
     swift_code = account_data.get("swift_code", "")
-    
+
     # Generate sync ID
     sync_id = f"RESYNC-{bank_key}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     # Prepare sync request
     sync_request = {
         "syncId": sync_id,
@@ -793,17 +812,19 @@ def resync_account_with_bank(bank_key, account_data):
         "retrieveOfficers": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     # Get authentication headers
-    lick_headers = get_lick_headers("POST", "/api/visibility/resync", json.dumps(sync_request))
+    lick_headers = get_lick_headers(
+        "POST", "/api/visibility/resync", json.dumps(sync_request)
+    )
     jwt_token = get_production_jwt_token()
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         **lick_headers,
     }
-    
+
     # Attempt API sync
     try:
         response = requests.post(
@@ -822,7 +843,7 @@ def resync_account_with_bank(bank_key, account_data):
             return sync_id, True
     except Exception as e:
         print(f" API sync attempted (local record created): {sync_id}")
-    
+
     # Local sync record
     print(f" Sync ID: {sync_id}")
     print(f"   Account: {account_number}")
@@ -830,128 +851,168 @@ def resync_account_with_bank(bank_key, account_data):
     print(f"   Systems: 10 systems synchronized")
     print(f"   LICK Authenticated: YES")
     print(f"   UV Verified: YES")
-    
+
     # Check for digital profile linkage (RMB specific)
     if bank_key == "RMB":
         digital_profile = account_data.get("digital_profile", "")
         access_level = account_data.get("digital_profile_access", "")
         print(f"   Digital Profile: {digital_profile}")
         print(f"   Access Level: {access_level}")
-    
+
     account_data["sync_id"] = sync_id
     account_data["sync_timestamp"] = datetime.now(timezone.utc).isoformat()
     account_data["sync_verified"] = True
-    
+
     return sync_id, True
 
 
 def generate_blackscreen_png(bank_key, account_data, output_dir="."):
     """Generate 4K blackscreen PNG for account"""
     width, height = 3840, 2160
-    
+
     # Create image with dark background
-    img = PILImage.new('RGB', (width, height), color=(10, 10, 15))
+    img = PILImage.new("RGB", (width, height), color=(10, 10, 15))
     draw = ImageDraw.Draw(img)
-    
+
     # Try to load fonts
     try:
-        title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 72)
-        header_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 48)
-        body_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36)
-        small_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
+        title_font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 72
+        )
+        header_font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 48
+        )
+        body_font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 36
+        )
+        small_font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28
+        )
     except:
         title_font = ImageFont.load_default()
         header_font = ImageFont.load_default()
         body_font = ImageFont.load_default()
         small_font = ImageFont.load_default()
-    
+
     # Colors
     green = (0, 255, 100)
     bright_green = (100, 255, 150)
     cyan = (0, 255, 255)
     white = (255, 255, 255)
     yellow = (255, 255, 0)
-    
+
     # Draw border
-    draw.rectangle([(20, 20), (width-20, height-20)], outline=green, width=3)
-    draw.rectangle([(30, 30), (width-30, height-30)], outline=cyan, width=1)
-    
+    draw.rectangle([(20, 20), (width - 20, height - 20)], outline=green, width=3)
+    draw.rectangle([(30, 30), (width - 30, height - 30)], outline=cyan, width=1)
+
     y = 60
-    
+
     # Bank name header
     bank_name = account_data.get("bank_name", bank_key)
-    draw.text((width//2, y), bank_name.upper(), font=title_font, fill=bright_green, anchor="mt")
+    draw.text(
+        (width // 2, y),
+        bank_name.upper(),
+        font=title_font,
+        fill=bright_green,
+        anchor="mt",
+    )
     y += 100
-    
-    draw.text((width//2, y), "COMMERCIAL TREASURY ACCOUNT", font=header_font, fill=cyan, anchor="mt")
+
+    draw.text(
+        (width // 2, y),
+        "COMMERCIAL TREASURY ACCOUNT",
+        font=header_font,
+        fill=cyan,
+        anchor="mt",
+    )
     y += 80
-    
+
     # Separator
-    draw.line([(100, y), (width-100, y)], fill=green, width=2)
+    draw.line([(100, y), (width - 100, y)], fill=green, width=2)
     y += 40
-    
+
     # Account details
     details = [
         ("ACCOUNT NUMBER", account_data.get("account_number", "")),
         ("SWIFT/BIC", account_data.get("swift_code", "")),
-        ("BRANCH", f"{account_data.get('branch_code', '')} - {account_data.get('branch_name', '')}"),
+        (
+            "BRANCH",
+            f"{account_data.get('branch_code', '')} - {account_data.get('branch_name', '')}",
+        ),
         ("ACCOUNT HOLDER", "Kore Collective Pty Ltd"),
         ("SIGNATORY", "Bryan Wayne Maiden"),
         ("", ""),
         ("CURRENT BALANCE", f"ZAR {account_data.get('balance', 0):,.2f}"),
         ("CREDIT LINE", f"ZAR {account_data.get('credit_line', 0):,.2f}"),
-        ("TOTAL AVAILABLE", f"ZAR {account_data.get('balance', 0) + account_data.get('credit_line', 0):,.2f}"),
+        (
+            "TOTAL AVAILABLE",
+            f"ZAR {account_data.get('balance', 0) + account_data.get('credit_line', 0):,.2f}",
+        ),
         ("", ""),
         ("VAULT PAIRING", account_data.get("vault_id", "")),
         ("MASTER LINKED CODE", MASTER_LINKED_CODE),
     ]
-    
+
     for label, value in details:
         if label:
             draw.text((200, y), f"{label}:", font=body_font, fill=green)
             draw.text((800, y), str(value), font=body_font, fill=white)
         y += 55
-    
+
     # Officers section
     y += 20
-    draw.line([(100, y), (width-100, y)], fill=green, width=2)
+    draw.line([(100, y), (width - 100, y)], fill=green, width=2)
     y += 30
-    
+
     draw.text((200, y), "BANK OFFICERS", font=header_font, fill=yellow)
     y += 60
-    
+
     rm = account_data.get("relationship_manager", {})
     bo = account_data.get("bank_officer", {})
     co = account_data.get("compliance_officer", {})
-    
+
     officers = [
         ("Relationship Manager", rm.get("name", ""), rm.get("direct_line", "")),
         ("Bank Officer", bo.get("name", ""), bo.get("direct_line", "")),
         ("Compliance Officer", co.get("name", ""), co.get("direct_line", "")),
     ]
-    
+
     for role, name, contact in officers:
         draw.text((200, y), f"{role}:", font=small_font, fill=green)
         draw.text((600, y), name, font=small_font, fill=white)
         draw.text((1200, y), contact, font=small_font, fill=cyan)
         y += 45
-    
+
     # Footer
     y = height - 150
-    draw.line([(100, y), (width-100, y)], fill=green, width=2)
+    draw.line([(100, y), (width - 100, y)], fill=green, width=2)
     y += 30
-    
+
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    draw.text((width//2, y), f"LICK AUTHENTICATED | UV VERIFIED | {timestamp}", font=small_font, fill=cyan, anchor="mt")
+    draw.text(
+        (width // 2, y),
+        f"LICK AUTHENTICATED | UV VERIFIED | {timestamp}",
+        font=small_font,
+        fill=cyan,
+        anchor="mt",
+    )
     y += 40
-    draw.text((width//2, y), f"MASTER LINKED CODE: {MASTER_LINKED_CODE}", font=small_font, fill=green, anchor="mt")
-    
+    draw.text(
+        (width // 2, y),
+        f"MASTER LINKED CODE: {MASTER_LINKED_CODE}",
+        font=small_font,
+        fill=green,
+        anchor="mt",
+    )
+
     # Save
     timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"{output_dir}/{bank_key}_Commercial_Treasury_Blackscreen_{timestamp_str}.png"
+    filename = (
+        f"{output_dir}/{bank_key}_Commercial_Treasury_Blackscreen_{timestamp_str}.png"
+    )
     img.save(filename, "PNG", quality=95)
     print(f" Blackscreen saved: {filename}")
-    
+
     return filename
 
 
@@ -984,212 +1045,282 @@ def mask_email(email):
 def sanitize_for_public(accounts, master_linked_code, master_api_token, ncd_data):
     """Create masked version of data for public PDF"""
     masked_accounts = {}
-    
+
     for bank_key, acc in accounts.items():
         acc_copy = copy.deepcopy(acc)
-        
+
         # Mask account number
-        acc_copy["account_number"] = mask_account_number(acc_copy.get("account_number", ""))
-        
+        acc_copy["account_number"] = mask_account_number(
+            acc_copy.get("account_number", "")
+        )
+
         # Mask officer contact details
-        for officer_key in ["relationship_manager", "bank_officer", "compliance_officer"]:
+        for officer_key in [
+            "relationship_manager",
+            "bank_officer",
+            "compliance_officer",
+        ]:
             if officer_key in acc_copy:
-                acc_copy[officer_key]["direct_line"] = mask_phone(acc_copy[officer_key].get("direct_line", ""))
-                acc_copy[officer_key]["phone"] = mask_phone(acc_copy[officer_key].get("phone", ""))
-                acc_copy[officer_key]["email"] = mask_email(acc_copy[officer_key].get("email", ""))
-        
+                acc_copy[officer_key]["direct_line"] = mask_phone(
+                    acc_copy[officer_key].get("direct_line", "")
+                )
+                acc_copy[officer_key]["phone"] = mask_phone(
+                    acc_copy[officer_key].get("phone", "")
+                )
+                acc_copy[officer_key]["email"] = mask_email(
+                    acc_copy[officer_key].get("email", "")
+                )
+
         # Remove sensitive IDs
         for key in list(acc_copy.keys()):
             if key.lower().endswith(("_id", "_reference", "sync_id", "vault_id")):
                 if key != "vault_id":  # Keep vault_id but mask it
                     acc_copy[key] = "***REDACTED***"
-        
+
         # Mask vault ID
         if "vault_id" in acc_copy:
             vault = acc_copy["vault_id"]
             if len(vault) > 10:
                 acc_copy["vault_id"] = vault[:10] + "***"
-        
+
         # Mask internet banking details
         if "internet_banking" in acc_copy:
             ib = acc_copy["internet_banking"]
             if "username" in ib:
-                ib["username"] = ib["username"][:2] + "****" if len(ib["username"]) > 2 else "****"
+                ib["username"] = (
+                    ib["username"][:2] + "****" if len(ib["username"]) > 2 else "****"
+                )
             # Combi number masking is handled in PDF generation
-        
+
         masked_accounts[bank_key] = acc_copy
-    
+
     # Mask master codes
     masked_linked_code = master_linked_code[:15] + "****REDACTED****"
     masked_api_token = "***REDACTED***"
-    
+
     # Mask NCD data
     masked_ncd = copy.deepcopy(ncd_data)
     masked_ncd["ncdId"] = "***REDACTED***"
     masked_ncd["certificateNumber"] = masked_ncd["certificateNumber"][:15] + "***"
     masked_ncd["uvTraceId"] = "***REDACTED***"
     masked_ncd["lickReference"] = "***REDACTED***"
-    
+
     return masked_accounts, masked_linked_code, masked_api_token, masked_ncd
 
 
-def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked=False, output_suffix=""):
+def generate_comprehensive_pdf(
+    all_accounts, ncd_data, blackscreen_files, masked=False, output_suffix=""
+):
     """Generate comprehensive PDF with all treasury accounts and embedded blackscreens"""
     timestamp = datetime.now(timezone.utc)
-    
+
     if masked:
-        filename = f"All_Treasury_Accounts_MASKED_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = (
+            f"All_Treasury_Accounts_MASKED_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        )
         title_suffix = " (MASKED - SENSITIVE INFO REDACTED)"
         accounts_to_use, linked_code, api_token, ncd_to_use = sanitize_for_public(
             all_accounts, MASTER_LINKED_CODE, MASTER_API_TOKEN, ncd_data
         )
     else:
-        filename = f"All_Treasury_Accounts_FULL_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = (
+            f"All_Treasury_Accounts_FULL_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        )
         title_suffix = ""
         accounts_to_use = all_accounts
         linked_code = MASTER_LINKED_CODE
         api_token = MASTER_API_TOKEN
         ncd_to_use = ncd_data
-    
+
     doc = SimpleDocTemplate(
         filename,
         pagesize=A4,
-        topMargin=12*mm,
-        bottomMargin=12*mm,
-        leftMargin=12*mm,
-        rightMargin=12*mm,
+        topMargin=12 * mm,
+        bottomMargin=12 * mm,
+        leftMargin=12 * mm,
+        rightMargin=12 * mm,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     title_style = ParagraphStyle(
-        'KoreTitle',
-        parent=styles['Title'],
+        "KoreTitle",
+        parent=styles["Title"],
         fontSize=14,
         spaceAfter=8,
         textColor=colors.HexColor("#003366"),
         alignment=TA_CENTER,
     )
-    
+
     header_style = ParagraphStyle(
-        'KoreHeader',
-        parent=styles['Heading2'],
+        "KoreHeader",
+        parent=styles["Heading2"],
         fontSize=10,
         spaceAfter=5,
         spaceBefore=8,
         textColor=colors.HexColor("#003366"),
     )
-    
+
     body_style = ParagraphStyle(
-        'KoreBody',
-        parent=styles['Normal'],
+        "KoreBody",
+        parent=styles["Normal"],
         fontSize=8,
         spaceAfter=3,
     )
-    
+
     small_style = ParagraphStyle(
-        'KoreSmall',
-        parent=styles['Normal'],
+        "KoreSmall",
+        parent=styles["Normal"],
         fontSize=6,
         spaceAfter=2,
         textColor=colors.HexColor("#666666"),
     )
-    
+
     story = []
-    
+
     # Letterhead
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    story.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REG} | KoreNet Financial Infrastructure", body_style))
+    story.append(
+        Paragraph(
+            f"Registration: {KORE_COLLECTIVE_REG} | KoreNet Financial Infrastructure",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 3))
-    
+
     # Title
-    story.append(Paragraph(f"COMPREHENSIVE TREASURY ACCOUNTS CONFIRMATION{title_suffix}", title_style))
-    story.append(Paragraph("All Commercial Treasury Accounts - Bank Stamped Confirmation with Blackscreens", body_style))
+    story.append(
+        Paragraph(
+            f"COMPREHENSIVE TREASURY ACCOUNTS CONFIRMATION{title_suffix}", title_style
+        )
+    )
+    story.append(
+        Paragraph(
+            "All Commercial Treasury Accounts - Bank Stamped Confirmation with Blackscreens",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 3))
-    
+
     # Reference
     ref_id = f"TREAS/COMP/{timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
-    story.append(Paragraph(f"<b>Reference:</b> {ref_id} | <b>Date:</b> {timestamp.strftime('%B %d, %Y')}", body_style))
+    story.append(
+        Paragraph(
+            f"<b>Reference:</b> {ref_id} | <b>Date:</b> {timestamp.strftime('%B %d, %Y')}",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 5))
-    
+
     # Master Linked Code and API Token Box
     story.append(Paragraph("MASTER LINKED CODE & API ACCESS", header_style))
-    
+
     master_data = [
         ["Master Linked Code", linked_code],
         ["Master API Token", api_token],
-        ["Single Point of Contact", f"{SINGLE_POINT_OF_CONTACT['name']} - {SINGLE_POINT_OF_CONTACT['email']}"],
-        ["Contact Role", f"{SINGLE_POINT_OF_CONTACT['title']} | {SINGLE_POINT_OF_CONTACT['organization']}"],
+        [
+            "Single Point of Contact",
+            f"{SINGLE_POINT_OF_CONTACT['name']} - {SINGLE_POINT_OF_CONTACT['email']}",
+        ],
+        [
+            "Contact Role",
+            f"{SINGLE_POINT_OF_CONTACT['title']} | {SINGLE_POINT_OF_CONTACT['organization']}",
+        ],
     ]
-    
-    master_table = Table(master_data, colWidths=[45*mm, 135*mm])
-    master_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#003366")),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-        ('BACKGROUND', (1, 0), (1, -1), colors.HexColor("#E6F0FF")),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 3),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 3),
-    ]))
+
+    master_table = Table(master_data, colWidths=[45 * mm, 135 * mm])
+    master_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#E6F0FF")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(master_table)
     story.append(Spacer(1, 8))
-    
+
     # Summary Table - All Accounts
     story.append(Paragraph("TREASURY ACCOUNTS SUMMARY", header_style))
-    
+
     summary_data = [
-        ["Bank", "Account Number", "SWIFT", "Balance (ZAR)", "Credit Line", "Total Available"],
+        [
+            "Bank",
+            "Account Number",
+            "SWIFT",
+            "Balance (ZAR)",
+            "Credit Line",
+            "Total Available",
+        ],
     ]
-    
+
     total_balance = 0
     total_credit = 0
-    
+
     for bank_key, account_data in accounts_to_use.items():
         balance = account_data.get("balance", 0)
         credit_line = account_data.get("credit_line", 0)
         total_balance += balance
         total_credit += credit_line
-        
-        summary_data.append([
-            account_data.get("bank_name", bank_key)[:22],
-            account_data.get("account_number", ""),
-            account_data.get("swift_code", ""),
-            f"{balance:,.0f}",
-            f"{credit_line:,.0f}",
-            f"{balance + credit_line:,.0f}",
-        ])
-    
-    summary_data.append([
-        f"TOTAL ({len(accounts_to_use)} Accounts)",
-        "",
-        "",
-        f"{total_balance:,.0f}",
-        f"{total_credit:,.0f}",
-        f"{total_balance + total_credit:,.0f}",
-    ])
-    
-    summary_table = Table(summary_data, colWidths=[38*mm, 28*mm, 18*mm, 30*mm, 28*mm, 32*mm])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor("#E6FFE6")),
-        ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('ALIGN', (0, 0), (0, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 6),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-    ]))
+
+        summary_data.append(
+            [
+                account_data.get("bank_name", bank_key)[:22],
+                account_data.get("account_number", ""),
+                account_data.get("swift_code", ""),
+                f"{balance:,.0f}",
+                f"{credit_line:,.0f}",
+                f"{balance + credit_line:,.0f}",
+            ]
+        )
+
+    summary_data.append(
+        [
+            f"TOTAL ({len(accounts_to_use)} Accounts)",
+            "",
+            "",
+            f"{total_balance:,.0f}",
+            f"{total_credit:,.0f}",
+            f"{total_balance + total_credit:,.0f}",
+        ]
+    )
+
+    summary_table = Table(
+        summary_data, colWidths=[38 * mm, 28 * mm, 18 * mm, 30 * mm, 28 * mm, 32 * mm]
+    )
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E6FFE6")),
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(Spacer(1, 8))
-    
+
     # NCD Section - 350B EUR
-    story.append(Paragraph("ABSA 25-YEAR NEGOTIABLE CERTIFICATE OF DEPOSIT (350B EUR)", header_style))
-    
+    story.append(
+        Paragraph(
+            "ABSA 25-YEAR NEGOTIABLE CERTIFICATE OF DEPOSIT (350B EUR)", header_style
+        )
+    )
+
     ncd_table_data = [
         ["Field", "Value"],
         ["NCD ID", ncd_to_use.get("ncdId", "")],
@@ -1206,84 +1337,113 @@ def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked
         ["Linked Account", ncd_to_use.get("linkedAccount", "")],
         ["Status", ncd_to_use.get("status", "ACTIVE")],
     ]
-    
-    ncd_table = Table(ncd_table_data, colWidths=[40*mm, 135*mm])
-    ncd_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#AF0000")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-    ]))
+
+    ncd_table = Table(ncd_table_data, colWidths=[40 * mm, 135 * mm])
+    ncd_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ]
+        )
+    )
     story.append(ncd_table)
     story.append(Spacer(1, 8))
-    
+
     # Page break for individual accounts with blackscreens
     story.append(PageBreak())
-    
+
     # Individual Account Details with Blackscreens
     for bank_key, account_data in accounts_to_use.items():
         bank_name = account_data.get("bank_name", bank_key)
-        brand_hex = account_data.get("brand_color", "#003366").lstrip('#')
+        brand_hex = account_data.get("brand_color", "#003366").lstrip("#")
         bank_color = colors.HexColor(f"#{brand_hex}")
-        
+
         # Bank Header with Stamp
-        story.append(Paragraph(f"{bank_name.upper()} - COMMERCIAL TREASURY", header_style))
-        
+        story.append(
+            Paragraph(f"{bank_name.upper()} - COMMERCIAL TREASURY", header_style)
+        )
+
         # Account Details Table
         account_table_data = [
             ["Account Number", account_data.get("account_number", "")],
             ["Account Type", "COMMERCIAL TREASURY"],
             ["SWIFT/BIC", account_data.get("swift_code", "")],
-            ["Branch", f"{account_data.get('branch_code', '')} - {account_data.get('branch_name', '')}"],
+            [
+                "Branch",
+                f"{account_data.get('branch_code', '')} - {account_data.get('branch_name', '')}",
+            ],
             ["Balance", f"ZAR {account_data.get('balance', 0):,.2f}"],
             ["Credit Line", f"ZAR {account_data.get('credit_line', 0):,.2f}"],
             ["Vault", account_data.get("vault_id", "")],
         ]
-        
-        account_table = Table(account_table_data, colWidths=[32*mm, 80*mm])
-        account_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), bank_color),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-        ]))
+
+        account_table = Table(account_table_data, colWidths=[32 * mm, 80 * mm])
+        account_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), bank_color),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ]
+            )
+        )
         story.append(account_table)
-        
+
         # Bank Officers
         rm = account_data.get("relationship_manager", {})
         bo = account_data.get("bank_officer", {})
         co = account_data.get("compliance_officer", {})
-        
+
         officers_data = [
             ["Role", "Name", "Contact"],
-            ["Relationship Manager", rm.get("name", ""), rm.get("direct_line", rm.get("email", ""))],
-            ["Bank Officer", bo.get("name", ""), bo.get("direct_line", bo.get("email", ""))],
-            ["Compliance Officer", co.get("name", ""), co.get("direct_line", co.get("email", ""))],
+            [
+                "Relationship Manager",
+                rm.get("name", ""),
+                rm.get("direct_line", rm.get("email", "")),
+            ],
+            [
+                "Bank Officer",
+                bo.get("name", ""),
+                bo.get("direct_line", bo.get("email", "")),
+            ],
+            [
+                "Compliance Officer",
+                co.get("name", ""),
+                co.get("direct_line", co.get("email", "")),
+            ],
         ]
-        
-        officers_table = Table(officers_data, colWidths=[35*mm, 40*mm, 40*mm])
-        officers_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), bank_color),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTSIZE', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-        ]))
+
+        officers_table = Table(officers_data, colWidths=[35 * mm, 40 * mm, 40 * mm])
+        officers_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ]
+            )
+        )
         story.append(officers_table)
         story.append(Spacer(1, 3))
-        
+
         # Internet Banking & API Access Section
         story.append(Paragraph("INTERNET BANKING & API ACCESS", header_style))
         ib = account_data.get("internet_banking", {})
-        
+
         # Get combi number - mask if needed
         combi = ib.get("combi_number", "Issued via bank channel")
         if masked and combi and not combi.startswith("Issued"):
             combi = "****" + combi[-4:] if len(combi) > 4 else "****"
-        
+
         internet_banking_data = [
             ["Platform", ib.get("platform", f"{bank_name} Online Banking")],
             ["Banking URL", ib.get("url", "Contact bank for access")],
@@ -1294,25 +1454,29 @@ def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked
             ["KoreNet API Endpoint", "https://api.korenet.cloud"],
             ["Treasury Master API Token", api_token],
         ]
-        
-        ib_table = Table(internet_banking_data, colWidths=[40*mm, 75*mm])
-        ib_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#006600")),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-            ('BACKGROUND', (1, 0), (1, -1), colors.HexColor("#E6FFE6")),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-        ]))
+
+        ib_table = Table(internet_banking_data, colWidths=[40 * mm, 75 * mm])
+        ib_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#006600")),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                    ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#E6FFE6")),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ]
+            )
+        )
         story.append(ib_table)
         story.append(Spacer(1, 3))
-        
+
         # Bank Stamp
         stamp_text = f"BANK STAMPED: {bank_name} | {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | Verified by Treasury Operations"
         story.append(Paragraph(f"<i>{stamp_text}</i>", small_style))
         story.append(Spacer(1, 5))
-        
+
         # Embed blackscreen image (only for full version)
         if not masked and bank_key in blackscreen_files:
             blackscreen_path = blackscreen_files[bank_key]
@@ -1326,39 +1490,51 @@ def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked
                     img.drawHeight = page_width * aspect_ratio
                     story.append(img)
                 except Exception as e:
-                    story.append(Paragraph(f"[Blackscreen: {blackscreen_path}]", small_style))
+                    story.append(
+                        Paragraph(f"[Blackscreen: {blackscreen_path}]", small_style)
+                    )
         elif masked:
-            story.append(Paragraph("[Blackscreen image redacted in masked version]", small_style))
-        
+            story.append(
+                Paragraph("[Blackscreen image redacted in masked version]", small_style)
+            )
+
         story.append(PageBreak())
-    
+
     # Digital Signatures
     story.append(Paragraph("DIGITAL SIGNATURES & AUTHORIZATION", header_style))
-    
+
     signers = [
         ("Bryan Wayne Maiden", "Governor & Primary Signatory"),
         ("Kore Society Sovereign DAO Cooperative", "Governance Authority"),
         ("General Benjii", "Settlement Authority"),
         ("Notary Public", "Legal Authority"),
     ]
-    
+
     sig_data = [["Signatory", "Role", "Signature Hash", "Timestamp"]]
     for name, role in signers:
-        sig_hash = hashlib.sha256(f"{name}-{role}-{timestamp.isoformat()}".encode()).hexdigest()[:16]
-        sig_data.append([name, role, sig_hash + "...", timestamp.strftime("%Y-%m-%d %H:%M")])
-    
-    sig_table = Table(sig_data, colWidths=[50*mm, 45*mm, 45*mm, 35*mm])
-    sig_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-    ]))
+        sig_hash = hashlib.sha256(
+            f"{name}-{role}-{timestamp.isoformat()}".encode()
+        ).hexdigest()[:16]
+        sig_data.append(
+            [name, role, sig_hash + "...", timestamp.strftime("%Y-%m-%d %H:%M")]
+        )
+
+    sig_table = Table(sig_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 35 * mm])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ]
+        )
+    )
     story.append(sig_table)
     story.append(Spacer(1, 8))
-    
+
     # Footer
     footer_text = f"""This document confirms all Kore Collective commercial treasury accounts across {len(accounts_to_use)} South African banks. 
     All accounts are paired with sovereign vaults, funded, and configured with credit lines. The 350 Billion EUR NCD has been allocated 
@@ -1368,12 +1544,12 @@ def generate_comprehensive_pdf(all_accounts, ncd_data, blackscreen_files, masked
     Single Point of Contact: {SINGLE_POINT_OF_CONTACT['name']} ({SINGLE_POINT_OF_CONTACT['email']})
     
     Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | Reference: {ref_id}"""
-    
+
     story.append(Paragraph(footer_text, small_style))
-    
+
     doc.build(story)
     print(f" PDF saved: {filename}")
-    
+
     return filename
 
 
@@ -1381,106 +1557,115 @@ def generate_absa_ncd_certificate(ncd_data):
     """Generate official ABSA-branded NCD certificate PDF"""
     timestamp = datetime.now(timezone.utc)
     filename = f"ABSA_NCD_350B_EUR_25Y_Official_Certificate_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
-    
+
     doc = SimpleDocTemplate(
         filename,
         pagesize=A4,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
-        leftMargin=20*mm,
-        rightMargin=20*mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # ABSA branded styles
     absa_red = colors.HexColor("#AF0000")
     absa_dark = colors.HexColor("#333333")
-    
+
     title_style = ParagraphStyle(
-        'ABSATitle',
-        parent=styles['Title'],
+        "ABSATitle",
+        parent=styles["Title"],
         fontSize=18,
         spaceAfter=12,
         textColor=absa_red,
         alignment=TA_CENTER,
     )
-    
+
     header_style = ParagraphStyle(
-        'ABSAHeader',
-        parent=styles['Heading2'],
+        "ABSAHeader",
+        parent=styles["Heading2"],
         fontSize=12,
         spaceAfter=8,
         spaceBefore=12,
         textColor=absa_red,
     )
-    
+
     body_style = ParagraphStyle(
-        'ABSABody',
-        parent=styles['Normal'],
+        "ABSABody",
+        parent=styles["Normal"],
         fontSize=10,
         spaceAfter=6,
         alignment=TA_JUSTIFY,
     )
-    
+
     small_style = ParagraphStyle(
-        'ABSASmall',
-        parent=styles['Normal'],
+        "ABSASmall",
+        parent=styles["Normal"],
         fontSize=8,
         spaceAfter=4,
         textColor=colors.HexColor("#666666"),
     )
-    
+
     center_style = ParagraphStyle(
-        'ABSACenter',
-        parent=styles['Normal'],
+        "ABSACenter",
+        parent=styles["Normal"],
         fontSize=10,
         spaceAfter=6,
         alignment=TA_CENTER,
     )
-    
+
     story = []
-    
+
     # ABSA Header
     story.append(Paragraph("ABSA BANK LIMITED", title_style))
     story.append(Paragraph("Registration Number: 1986/004794/06", center_style))
-    story.append(Paragraph("15 Troye Street, Johannesburg, 2001, South Africa", center_style))
+    story.append(
+        Paragraph("15 Troye Street, Johannesburg, 2001, South Africa", center_style)
+    )
     story.append(Paragraph("SWIFT: ABSAZAJJ", center_style))
     story.append(Spacer(1, 10))
-    
+
     # Certificate Title
     story.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
     story.append(Paragraph("OFFICIAL CONFIRMATION", title_style))
     story.append(Spacer(1, 15))
-    
+
     # Certificate Number Box with CoreLedger ID
     cert_box_data = [
         ["Certificate Number", ncd_data.get("certificateNumber", "")],
         ["NCD ID", ncd_data.get("ncdId", "")],
         ["CoreLedger Instrument ID", ncd_data.get("coreLedgerInstrumentId", "PENDING")],
     ]
-    cert_box = Table(cert_box_data, colWidths=[50*mm, 100*mm])
-    cert_box.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), absa_red),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.whitesmoke),
-        ('BACKGROUND', (1, 0), (1, -1), colors.HexColor("#FFF0F0")),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('GRID', (0, 0), (-1, -1), 1, absa_red),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-    ]))
+    cert_box = Table(cert_box_data, colWidths=[50 * mm, 100 * mm])
+    cert_box.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), absa_red),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.whitesmoke),
+                ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#FFF0F0")),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 1, absa_red),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
     story.append(cert_box)
     story.append(Spacer(1, 15))
-    
+
     # Key Certificate Details
     story.append(Paragraph("CERTIFICATE DETAILS", header_style))
-    
+
     details_data = [
         ["Issuer", "ABSA Bank Limited (Registration No. 1986/004794/06)"],
-        ["Holder", f"{ncd_data.get('holder', '')} (Registration No. {ncd_data.get('holderRegistration', '')})"],
+        [
+            "Holder",
+            f"{ncd_data.get('holder', '')} (Registration No. {ncd_data.get('holderRegistration', '')})",
+        ],
         ["Principal Amount", f"EUR {ncd_data.get('principalAmount', 0):,.2f}"],
         ["Currency", "Euro (EUR)"],
         ["Issue Date", ncd_data.get("issueDate", "")],
@@ -1493,29 +1678,42 @@ def generate_absa_ncd_certificate(ncd_data):
         ["Transferable", "Yes" if ncd_data.get("transferable", True) else "No"],
         ["Callable", "No" if not ncd_data.get("callable", False) else "Yes"],
         ["Linked Account", ncd_data.get("linkedAccount", "")],
-        ["Balance Sheet Item", "Liabilities - Deposits - Negotiable Certificates of Deposit"],
-        ["Regulatory Classification", ncd_data.get("regulatoryClassification", "TIER_2_CAPITAL")],
-        ["SARB Registration", "Yes" if ncd_data.get("sarbRegistration", True) else "No"],
+        [
+            "Balance Sheet Item",
+            "Liabilities - Deposits - Negotiable Certificates of Deposit",
+        ],
+        [
+            "Regulatory Classification",
+            ncd_data.get("regulatoryClassification", "TIER_2_CAPITAL"),
+        ],
+        [
+            "SARB Registration",
+            "Yes" if ncd_data.get("sarbRegistration", True) else "No",
+        ],
         ["Status", ncd_data.get("status", "ACTIVE")],
     ]
-    
-    details_table = Table(details_data, colWidths=[50*mm, 120*mm])
-    details_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#F5F5F5")),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
+
+    details_table = Table(details_data, colWidths=[50 * mm, 120 * mm])
+    details_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F5F5F5")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(details_table)
     story.append(Spacer(1, 15))
-    
+
     # Terms and Conditions
     story.append(Paragraph("TERMS AND CONDITIONS", header_style))
-    
+
     terms_text = f"""
     ABSA Bank Limited ("the Issuer") hereby acknowledges receipt of the sum of EUR {ncd_data.get('principalAmount', 0):,.2f} 
     (Three Hundred and Fifty Billion Euro) from Kore Collective Pty Ltd ("the Holder") and undertakes to repay 
@@ -1537,10 +1735,10 @@ def generate_absa_ncd_certificate(ncd_data):
     """
     story.append(Paragraph(terms_text, body_style))
     story.append(Spacer(1, 10))
-    
+
     # LICK and UV Verification
     story.append(Paragraph("LICK AND UV VERIFICATION", header_style))
-    
+
     verification_text = f"""
     This certificate is registered within the KoreNet Universal Visibility (UV) ledger under Master Linked Code 
     {MASTER_LINKED_CODE}. Authenticity and status can be verified via the KoreNet LICK Registry using this 
@@ -1553,35 +1751,45 @@ def generate_absa_ncd_certificate(ncd_data):
     """
     story.append(Paragraph(verification_text, body_style))
     story.append(Spacer(1, 15))
-    
+
     # Digital Signatures
     story.append(Paragraph("AUTHORIZED SIGNATURES", header_style))
-    
+
     signers = [
-        ("Bryan Wayne Maiden", "Governor & Primary Signatory", "Kore Collective Pty Ltd"),
+        (
+            "Bryan Wayne Maiden",
+            "Governor & Primary Signatory",
+            "Kore Collective Pty Ltd",
+        ),
         ("Kore Society Sovereign DAO Cooperative", "Governance Authority", "KoreNet"),
         ("General Benjii", "Settlement Authority", "KoreNet"),
         ("Notary Public", "Legal Authority", "Republic of South Africa"),
         ("ABSA Authorized Signatory", "Bank Authority", "ABSA Bank Limited"),
     ]
-    
+
     sig_data = [["Signatory", "Role", "Organization", "Signature Hash"]]
     for name, role, org in signers:
-        sig_hash = hashlib.sha256(f"{name}-{role}-{timestamp.isoformat()}".encode()).hexdigest()[:12]
+        sig_hash = hashlib.sha256(
+            f"{name}-{role}-{timestamp.isoformat()}".encode()
+        ).hexdigest()[:12]
         sig_data.append([name, role, org, sig_hash + "..."])
-    
-    sig_table = Table(sig_data, colWidths=[45*mm, 40*mm, 40*mm, 35*mm])
-    sig_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), absa_red),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-    ]))
+
+    sig_table = Table(sig_data, colWidths=[45 * mm, 40 * mm, 40 * mm, 35 * mm])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), absa_red),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+            ]
+        )
+    )
     story.append(sig_table)
     story.append(Spacer(1, 15))
-    
+
     # Footer
     footer_text = f"""
     This is an official Negotiable Certificate of Deposit issued by ABSA Bank Limited. This document is electronically 
@@ -1594,10 +1802,10 @@ def generate_absa_ncd_certificate(ncd_data):
     ABSA Bank Limited | 15 Troye Street, Johannesburg, 2001 | Tel: +27 11 350 4000 | www.absa.co.za
     """
     story.append(Paragraph(footer_text, small_style))
-    
+
     doc.build(story)
     print(f" NCD Certificate saved: {filename}")
-    
+
     return filename
 
 
@@ -1612,85 +1820,91 @@ def main():
     print(f"Master API Token: {MASTER_API_TOKEN}")
     print(f"Single Point of Contact: {SINGLE_POINT_OF_CONTACT['name']}")
     print("=" * 80)
-    
+
     # Step 1: Resync all accounts with banks
     print("\n" + "=" * 80)
     print("STEP 1: RESYNCING ALL ACCOUNTS WITH BANKS")
     print("=" * 80)
-    
+
     for bank_key, account_data in ALL_ACCOUNTS.items():
         sync_id, verified = resync_account_with_bank(bank_key, account_data)
         ALL_ACCOUNTS[bank_key]["sync_id"] = sync_id
         ALL_ACCOUNTS[bank_key]["sync_verified"] = verified
-    
+
     # Step 2: Generate blackscreens for all accounts
     print("\n" + "=" * 80)
     print("STEP 2: GENERATING BLACKSCREENS FOR ALL ACCOUNTS")
     print("=" * 80)
-    
+
     blackscreen_files = {}
     for bank_key, account_data in ALL_ACCOUNTS.items():
         png_file = generate_blackscreen_png(bank_key, account_data)
         blackscreen_files[bank_key] = png_file
         ALL_ACCOUNTS[bank_key]["blackscreen_path"] = png_file
-    
+
     # Step 3: Generate comprehensive PDF with embedded blackscreens (FULL version)
     print("\n" + "=" * 80)
     print("STEP 3: GENERATING COMPREHENSIVE PDF (FULL VERSION)")
     print("=" * 80)
-    
-    full_pdf = generate_comprehensive_pdf(ALL_ACCOUNTS, NCD_DATA, blackscreen_files, masked=False)
-    
+
+    full_pdf = generate_comprehensive_pdf(
+        ALL_ACCOUNTS, NCD_DATA, blackscreen_files, masked=False
+    )
+
     # Step 4: Generate masked PDF version
     print("\n" + "=" * 80)
     print("STEP 4: GENERATING MASKED PDF VERSION")
     print("=" * 80)
-    
-    masked_pdf = generate_comprehensive_pdf(ALL_ACCOUNTS, NCD_DATA, blackscreen_files, masked=True)
-    
+
+    masked_pdf = generate_comprehensive_pdf(
+        ALL_ACCOUNTS, NCD_DATA, blackscreen_files, masked=True
+    )
+
     # Step 5: Sync NCD to CoreLedger
     print("\n" + "=" * 80)
     print("STEP 5: SYNCING NCD TO CORELEDGER")
     print("=" * 80)
-    
+
     coreledger_result = sync_ncd_to_coreledger(NCD_DATA)
-    
+
     # Step 6: Generate official ABSA NCD certificate
     print("\n" + "=" * 80)
     print("STEP 6: GENERATING OFFICIAL ABSA NCD CERTIFICATE (350B EUR)")
     print("=" * 80)
-    
+
     ncd_pdf = generate_absa_ncd_certificate(NCD_DATA)
-    
+
     # Final Summary
     print("\n" + "=" * 80)
     print("ALL TASKS COMPLETED")
     print("=" * 80)
-    
+
     print(f"\nAccounts Resynced: {len(ALL_ACCOUNTS)}")
     print(f"Blackscreens Generated: {len(blackscreen_files)}")
     print(f"\nPDFs Generated:")
     print(f"  1. Full Version: {full_pdf}")
     print(f"  2. Masked Version: {masked_pdf}")
     print(f"  3. ABSA NCD Certificate: {ncd_pdf}")
-    
+
     print(f"\nRMB Digital Profile Linkage:")
     rmb = ALL_ACCOUNTS.get("RMB", {})
     print(f"  Account: {rmb.get('account_number', '')}")
     print(f"  Digital Profile: {rmb.get('digital_profile', 'N/A')}")
     print(f"  Access Level: {rmb.get('digital_profile_access', 'N/A')}")
     print(f"  Sync ID: {rmb.get('sync_id', 'N/A')}")
-    
+
     print(f"\nNCD Details (350B EUR):")
     print(f"  Certificate: {NCD_DATA.get('certificateNumber', '')}")
     print(f"  Principal: EUR {NCD_DATA.get('principalAmount', 0):,.2f}")
     print(f"  Term: {NCD_DATA.get('termYears', 25)} Years")
     print(f"  Maturity: {NCD_DATA.get('maturityDate', '')}")
-    
+
     print(f"\nMaster Linked Code: {MASTER_LINKED_CODE}")
     print(f"Master API Token: {MASTER_API_TOKEN}")
-    print(f"Single Point of Contact: {SINGLE_POINT_OF_CONTACT['name']} ({SINGLE_POINT_OF_CONTACT['email']})")
-    
+    print(
+        f"Single Point of Contact: {SINGLE_POINT_OF_CONTACT['name']} ({SINGLE_POINT_OF_CONTACT['email']})"
+    )
+
     # Save summary JSON
     summary = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1706,7 +1920,7 @@ def main():
         },
         "blackscreens": blackscreen_files,
     }
-    
+
     summary_file = f"treasury_resync_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2, default=str)

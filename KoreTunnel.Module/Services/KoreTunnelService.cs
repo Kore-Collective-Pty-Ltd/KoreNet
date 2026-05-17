@@ -40,7 +40,7 @@ public class KoreTunnelModuleService : IKoreTunnelService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, _tunnels.Count, _connections.Count));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, _tunnels.Count, _connections.Count));
 
     // Tunnel Management
     public Task<Tunnel> CreateTunnelAsync(CreateTunnelRequest request)

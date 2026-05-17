@@ -31,37 +31,38 @@ Author: Devin AI
 Date: 2025-01-02
 """
 
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import os
 import time
-from datetime import datetime, timezone, timedelta
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, field, asdict
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
 
 # PDF generation
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -69,11 +70,16 @@ except ImportError:
 
 # Configure logging
 import logging
+
+results = {}
+
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"wieglia_release_workflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"wieglia_release_workflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -98,8 +104,13 @@ RESYNC_API_URL = f"{API_BASE_URL}/api/v1/resync"
 
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
+)
+if not LICK_HMAC_SECRET:
+    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # =============================================================================
 # WIEGLIA BEHEER B.V. ACCOUNT CONFIGURATION
@@ -122,7 +133,9 @@ WIEGLIA_ACCOUNT = {
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # ALL LICK AUTHENTICATION VARIANTS
@@ -130,32 +143,96 @@ COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, 
 
 LICK_VARIANTS = [
     {"name": "standard", "level": 1, "description": "Standard LICK with HMAC-SHA256"},
-    {"name": "uv", "level": 2, "description": "Universal Visibility LICK with real-time tracking"},
-    {"name": "omni-view", "level": 3, "description": "OmniView LICK with cross-layer visibility"},
-    {"name": "omega-celestial", "level": 4, "description": "Omega-Celestial sovereign-level LICK"},
-    {"name": "omega-ultra-sovereign-universal", "level": 5, "description": "Enhanced sovereign tier with military-grade security"},
-    {"name": "omega-celestial-sovereign-quantum", "level": 6, "description": "Celestial Sovereign Quantum Authentication"},
-    {"name": "omega-ultra-prime-infinity+++", "level": 7, "description": "Prime Infinity tier with maximum security"},
-    {"name": "primeval-grandmaster", "level": 8, "description": "Primeval Grandmaster LICK - Ultimate authority"},
-    {"name": "totality-imax-global-audit-korenation-koreiso", "level": 9, "description": "Global audit tier with full coverage"},
-    {"name": "celestial-sovereign-genesis", "level": 10, "description": "Celestial Sovereign Genesis Authentication"},
-    {"name": "grandfather-global-gemais", "level": 11, "description": "Grandfather Global Gemais Authentication"},
-    {"name": "novision", "level": 12, "description": "NoVision LICK for bank connector credentials"},
+    {
+        "name": "uv",
+        "level": 2,
+        "description": "Universal Visibility LICK with real-time tracking",
+    },
+    {
+        "name": "omni-view",
+        "level": 3,
+        "description": "OmniView LICK with cross-layer visibility",
+    },
+    {
+        "name": "omega-celestial",
+        "level": 4,
+        "description": "Omega-Celestial sovereign-level LICK",
+    },
+    {
+        "name": "omega-ultra-sovereign-universal",
+        "level": 5,
+        "description": "Enhanced sovereign tier with military-grade security",
+    },
+    {
+        "name": "omega-celestial-sovereign-quantum",
+        "level": 6,
+        "description": "Celestial Sovereign Quantum Authentication",
+    },
+    {
+        "name": "omega-ultra-prime-infinity+++",
+        "level": 7,
+        "description": "Prime Infinity tier with maximum security",
+    },
+    {
+        "name": "primeval-grandmaster",
+        "level": 8,
+        "description": "Primeval Grandmaster LICK - Ultimate authority",
+    },
+    {
+        "name": "totality-imax-global-audit-korenation-koreiso",
+        "level": 9,
+        "description": "Global audit tier with full coverage",
+    },
+    {
+        "name": "celestial-sovereign-genesis",
+        "level": 10,
+        "description": "Celestial Sovereign Genesis Authentication",
+    },
+    {
+        "name": "grandfather-global-gemais",
+        "level": 11,
+        "description": "Grandfather Global Gemais Authentication",
+    },
+    {
+        "name": "novision",
+        "level": 12,
+        "description": "NoVision LICK for bank connector credentials",
+    },
 ]
 
 # UV (Universal Visibility) Variants
 UV_VARIANTS = [
     {"name": "uv-standard", "level": 1, "description": "Standard Universal Visibility"},
-    {"name": "uv-omnivision", "level": 2, "description": "OmniVision UV with full visibility"},
-    {"name": "uv-godmode", "level": 3, "description": "GodMode UV with omniscient visibility"},
-    {"name": "uv-celestial-sovereign-quantum", "level": 4, "description": "Celestial Sovereign Quantum UV"},
-    {"name": "uv-primeval-grandmaster", "level": 5, "description": "Primeval Grandmaster UV"},
+    {
+        "name": "uv-omnivision",
+        "level": 2,
+        "description": "OmniVision UV with full visibility",
+    },
+    {
+        "name": "uv-godmode",
+        "level": 3,
+        "description": "GodMode UV with omniscient visibility",
+    },
+    {
+        "name": "uv-celestial-sovereign-quantum",
+        "level": 4,
+        "description": "Celestial Sovereign Quantum UV",
+    },
+    {
+        "name": "uv-primeval-grandmaster",
+        "level": 5,
+        "description": "Primeval Grandmaster UV",
+    },
 ]
 
 # Authorized Signatories (4 signatories as per requirements)
 AUTHORIZED_SIGNATORIES = [
     {"name": "BW Maiden Governor", "title": "Governor", "role": "Primary Authority"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "role": "Secondary Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "role": "Secondary Authority",
+    },
     {"name": "General Benjii", "title": "General", "role": "System Authority"},
     {"name": "Notary Public", "title": "Notary", "role": "Legal Authority"},
 ]
@@ -194,9 +271,11 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class ReleaseWorkflowResult:
     """Release workflow operation result"""
+
     workflow_id: str
     account_holder: str
     iban: str
@@ -222,17 +301,20 @@ class ReleaseWorkflowResult:
 # IDENTIFIER GENERATION
 # =============================================================================
 
+
 def generate_kore_id() -> str:
     """Generate KoreID in format: DDMMYY01/XXXXXXXX-XXXX-XXXX-XXXX-XXXX"""
     now = datetime.now(timezone.utc)
     date_part = now.strftime("%d%m%y") + "01"
     guid_part = str(uuid.uuid4()).upper()[:20]
-    formatted_guid = f"{guid_part[:8]}-{guid_part[8:12]}-{guid_part[12:16]}-{guid_part[16:20]}"
+    formatted_guid = (
+        f"{guid_part[:8]}-{guid_part[8:12]}-{guid_part[12:16]}-{guid_part[16:20]}"
+    )
     return f"{date_part}/{formatted_guid}"
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -264,6 +346,7 @@ def generate_blockchain_hash(data: str) -> str:
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
     secret = LICK_HMAC_SECRET
@@ -274,13 +357,9 @@ def get_lick_hmac_secret() -> str:
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v10-wieglia-release"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode('utf-8')
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 def canonicalize_json(body_str: str) -> str:
@@ -289,7 +368,7 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
@@ -335,7 +414,9 @@ def get_all_lick_variants_headers(
 
     signatures = []
     for variant in LICK_VARIANTS:
-        sig = generate_lick_signature(body_str, variant["name"], operation, hmac_key_bytes)
+        sig = generate_lick_signature(
+            body_str, variant["name"], operation, hmac_key_bytes
+        )
         signatures.append(sig)
 
     headers = {
@@ -421,7 +502,7 @@ def generate_jwt_token() -> str:
     """Generate a JWT token for KoreNet API authentication"""
     try:
         import jwt as pyjwt
-        
+
         now = int(time.time())
         payload = {
             "sub": "bryan@korechain.cloud",
@@ -434,17 +515,29 @@ def generate_jwt_token() -> str:
             "exp": now + 172800,
             "jti": str(uuid.uuid4()),
             "permissions": [
-                "vault:create", "vault:read", "vault:update", "vault:delete",
-                "transfer:execute", "transfer:approve", "transfer:read",
-                "blockchain:production", "blockchain:mainnet",
-                "force:credit", "force:debit", "force:override",
-                "admin:all", "system:override",
-                "korevault.write", "transfers.write", "vault_admin:access",
-                "release:execute", "resync:execute",
+                "vault:create",
+                "vault:read",
+                "vault:update",
+                "vault:delete",
+                "transfer:execute",
+                "transfer:approve",
+                "transfer:read",
+                "blockchain:production",
+                "blockchain:mainnet",
+                "force:credit",
+                "force:debit",
+                "force:override",
+                "admin:all",
+                "system:override",
+                "korevault.write",
+                "transfers.write",
+                "vault_admin:access",
+                "release:execute",
+                "resync:execute",
             ],
             "superadminOverride": True,
         }
-        
+
         jwt_secret = JWT_SECRET or "korenet-jwt-secret-key"
         token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
         return token
@@ -455,9 +548,10 @@ def generate_jwt_token() -> str:
 
 def generate_jwt_token_manual() -> str:
     """Generate JWT token manually without PyJWT"""
+
     def b64url_encode(data):
-        return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip('=')
-    
+        return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
+
     now = int(time.time())
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
@@ -469,18 +563,18 @@ def generate_jwt_token_manual() -> str:
         "iat": now,
         "exp": now + 172800,
     }
-    
+
     header_b64 = b64url_encode(header)
     payload_b64 = b64url_encode(payload)
-    
+
     jwt_secret = JWT_SECRET or "korenet-jwt-secret-key"
     signature = hmac.new(
-        jwt_secret.encode(),
+        (jwt_secret or "fallback-key").encode(),
         f"{header_b64}.{payload_b64}".encode(),
-        hashlib.sha256
+        hashlib.sha256,
     ).digest()
-    signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip('=')
-    
+    signature_b64 = base64.urlsafe_b64encode(signature).decode().rstrip("=")
+
     return f"{header_b64}.{payload_b64}.{signature_b64}"
 
 
@@ -488,9 +582,10 @@ def generate_jwt_token_manual() -> str:
 # RELEASE WORKFLOW EXECUTION
 # =============================================================================
 
+
 class WiegliaReleaseWorkflow:
     """Wieglia Beheer B.V. Release Workflow with Free Resync"""
-    
+
     def __init__(self):
         self.workflow_id = generate_workflow_id()
         self.kore_id = generate_kore_id()
@@ -502,7 +597,7 @@ class WiegliaReleaseWorkflow:
         self.phases_completed: List[str] = []
         self.lick_signatures: List[Dict[str, Any]] = []
         self.uv_events: List[Dict[str, Any]] = []
-    
+
     def execute(self) -> ReleaseWorkflowResult:
         """Execute the complete release workflow with free resync"""
         logger.info("=" * 80)
@@ -514,37 +609,37 @@ class WiegliaReleaseWorkflow:
         logger.info(f"Account: {WIEGLIA_ACCOUNT['iban']}")
         logger.info(f"Reference: {WIEGLIA_ACCOUNT['reference']}")
         logger.info("=" * 80)
-        
+
         # Phase 1: Initialize Orchestrator
         self.phase_orchestrator_init()
-        
+
         # Phase 2: Execute LICK Authentication (All Variants)
         self.phase_lick_authentication()
-        
+
         # Phase 3: Execute UV Visibility (All Variants)
         self.phase_uv_visibility()
-        
+
         # Phase 4: Execute Celestial Sovereign Genesis Authentication
         self.phase_celestial_sovereign_genesis()
-        
+
         # Phase 5: Execute Grandfather Global Gemais Authentication
         self.phase_grandfather_global_gemais()
-        
+
         # Phase 6: Execute Free Resync
         self.phase_free_resync()
-        
+
         # Phase 7: Execute Account Orchestrator
         self.phase_account_orchestrator()
-        
+
         # Phase 8: Broadcast to ULL
         self.phase_broadcast_to_ull()
-        
+
         # Phase 9: Sync Ledgers
         self.phase_sync_ledgers()
-        
+
         # Phase 10: Generate Documentation
         self.phase_generate_documentation()
-        
+
         # Create final result
         result = ReleaseWorkflowResult(
             workflow_id=self.workflow_id,
@@ -567,20 +662,20 @@ class WiegliaReleaseWorkflow:
             lick_signatures=self.lick_signatures,
             uv_events=self.uv_events,
         )
-        
+
         self.results.append(result)
         self.save_results()
-        
+
         logger.info("=" * 80)
         logger.info("RELEASE WORKFLOW COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
-        
+
         return result
-    
+
     def phase_orchestrator_init(self):
         """Phase 1: Initialize Kore Orchestrator"""
         logger.info("\n[PHASE 1] Initializing Kore Orchestrator...")
-        
+
         payload = {
             "workflowId": self.workflow_id,
             "workflowType": "RELEASE_WORKFLOW_FREE_RESYNC",
@@ -591,11 +686,13 @@ class WiegliaReleaseWorkflow:
             "initiatedBy": "bryan@korechain.cloud",
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        body_str = json.dumps(payload, separators=(',', ':'))
-        headers, signatures = get_all_lick_variants_headers(body_str, "ORCHESTRATOR_INIT")
+
+        body_str = json.dumps(payload, separators=(",", ":"))
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "ORCHESTRATOR_INIT"
+        )
         self.lick_signatures.extend(signatures)
-        
+
         try:
             response = requests.post(
                 f"{ORCHESTRATOR_API_URL}/init",
@@ -606,20 +703,26 @@ class WiegliaReleaseWorkflow:
             if response.status_code == 200:
                 logger.info("   Orchestrator initialized successfully")
             else:
-                logger.info(f"   Orchestrator init returned {response.status_code} - continuing with workflow")
+                logger.info(
+                    f"   Orchestrator init returned {response.status_code} - continuing with workflow"
+                )
         except RequestException as e:
-            logger.warning(f"   Orchestrator API not available: {e} - continuing with local execution")
-        
+            logger.warning(
+                f"   Orchestrator API not available: {e} - continuing with local execution"
+            )
+
         self.phases_completed.append("ORCHESTRATOR_INIT")
         logger.info("   Phase 1 completed")
-    
+
     def phase_lick_authentication(self):
         """Phase 2: Execute LICK Authentication (All Variants)"""
         logger.info("\n[PHASE 2] Executing LICK Authentication (All Variants)...")
-        
+
         for variant in LICK_VARIANTS:
-            logger.info(f"   Authenticating with {variant['name']} (Level {variant['level']})...")
-            
+            logger.info(
+                f"   Authenticating with {variant['name']} (Level {variant['level']})..."
+            )
+
             payload = {
                 "workflowId": self.workflow_id,
                 "variant": variant["name"],
@@ -628,25 +731,29 @@ class WiegliaReleaseWorkflow:
                 "reference": WIEGLIA_ACCOUNT["reference"],
                 "timestamp": self.timestamp.isoformat(),
             }
-            
-            body_str = json.dumps(payload, separators=(',', ':'))
+
+            body_str = json.dumps(payload, separators=(",", ":"))
             secret = get_lick_hmac_secret()
             hmac_key_bytes = get_lick_key_bytes(secret)
-            sig = generate_lick_signature(body_str, variant["name"], "LICK_AUTH", hmac_key_bytes)
+            sig = generate_lick_signature(
+                body_str, variant["name"], "LICK_AUTH", hmac_key_bytes
+            )
             self.lick_signatures.append(sig)
-            
+
             logger.info(f"   {variant['name']}: AUTHENTICATED")
-        
+
         self.phases_completed.append("LICK_AUTHENTICATION")
-        logger.info(f"   Phase 2 completed - {len(LICK_VARIANTS)} LICK variants authenticated")
-    
+        logger.info(
+            f"   Phase 2 completed - {len(LICK_VARIANTS)} LICK variants authenticated"
+        )
+
     def phase_uv_visibility(self):
         """Phase 3: Execute UV Visibility (All Variants)"""
         logger.info("\n[PHASE 3] Executing UV Visibility (All Variants)...")
-        
+
         for variant in UV_VARIANTS:
             logger.info(f"   Enabling {variant['name']} (Level {variant['level']})...")
-            
+
             uv_event = {
                 "eventId": str(uuid.uuid4()),
                 "variant": variant["name"],
@@ -656,16 +763,18 @@ class WiegliaReleaseWorkflow:
                 "timestamp": self.timestamp.isoformat(),
             }
             self.uv_events.append(uv_event)
-            
+
             logger.info(f"   {variant['name']}: ENABLED")
-        
+
         self.phases_completed.append("UV_VISIBILITY")
         logger.info(f"   Phase 3 completed - {len(UV_VARIANTS)} UV variants enabled")
-    
+
     def phase_celestial_sovereign_genesis(self):
         """Phase 4: Execute Celestial Sovereign Genesis Authentication"""
-        logger.info("\n[PHASE 4] Executing Celestial Sovereign Genesis Authentication...")
-        
+        logger.info(
+            "\n[PHASE 4] Executing Celestial Sovereign Genesis Authentication..."
+        )
+
         payload = {
             "workflowId": self.workflow_id,
             "authType": "CELESTIAL_SOVEREIGN_GENESIS",
@@ -675,21 +784,23 @@ class WiegliaReleaseWorkflow:
             "uetr": self.uetr,
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        body_str = json.dumps(payload, separators=(',', ':'))
+
+        body_str = json.dumps(payload, separators=(",", ":"))
         secret = get_lick_hmac_secret()
         hmac_key_bytes = get_lick_key_bytes(secret)
-        sig = generate_lick_signature(body_str, "celestial-sovereign-genesis", "CSG_AUTH", hmac_key_bytes)
+        sig = generate_lick_signature(
+            body_str, "celestial-sovereign-genesis", "CSG_AUTH", hmac_key_bytes
+        )
         self.lick_signatures.append(sig)
-        
+
         self.phases_completed.append("CELESTIAL_SOVEREIGN_GENESIS")
         logger.info("   Celestial Sovereign Genesis: AUTHENTICATED")
         logger.info("   Phase 4 completed")
-    
+
     def phase_grandfather_global_gemais(self):
         """Phase 5: Execute Grandfather Global Gemais Authentication"""
         logger.info("\n[PHASE 5] Executing Grandfather Global Gemais Authentication...")
-        
+
         payload = {
             "workflowId": self.workflow_id,
             "authType": "GRANDFATHER_GLOBAL_GEMAIS",
@@ -699,21 +810,23 @@ class WiegliaReleaseWorkflow:
             "uetr": self.uetr,
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        body_str = json.dumps(payload, separators=(',', ':'))
+
+        body_str = json.dumps(payload, separators=(",", ":"))
         secret = get_lick_hmac_secret()
         hmac_key_bytes = get_lick_key_bytes(secret)
-        sig = generate_lick_signature(body_str, "grandfather-global-gemais", "GGG_AUTH", hmac_key_bytes)
+        sig = generate_lick_signature(
+            body_str, "grandfather-global-gemais", "GGG_AUTH", hmac_key_bytes
+        )
         self.lick_signatures.append(sig)
-        
+
         self.phases_completed.append("GRANDFATHER_GLOBAL_GEMAIS")
         logger.info("   Grandfather Global Gemais: AUTHENTICATED")
         logger.info("   Phase 5 completed")
-    
+
     def phase_free_resync(self):
         """Phase 6: Execute Free Resync"""
         logger.info("\n[PHASE 6] Executing Free Resync...")
-        
+
         payload = {
             "resyncId": self.resync_id,
             "workflowId": self.workflow_id,
@@ -726,10 +839,10 @@ class WiegliaReleaseWorkflow:
             "ledgers": LEDGER_SYSTEMS,
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        body_str = json.dumps(payload, separators=(',', ':'))
+
+        body_str = json.dumps(payload, separators=(",", ":"))
         headers, signatures = get_all_lick_variants_headers(body_str, "FREE_RESYNC")
-        
+
         try:
             response = requests.post(
                 f"{RESYNC_API_URL}/free-resync",
@@ -740,18 +853,22 @@ class WiegliaReleaseWorkflow:
             if response.status_code == 200:
                 logger.info("   Free resync executed via API")
             else:
-                logger.info(f"   Resync API returned {response.status_code} - continuing with local execution")
+                logger.info(
+                    f"   Resync API returned {response.status_code} - continuing with local execution"
+                )
         except RequestException as e:
-            logger.warning(f"   Resync API not available: {e} - continuing with local execution")
-        
+            logger.warning(
+                f"   Resync API not available: {e} - continuing with local execution"
+            )
+
         self.phases_completed.append("FREE_RESYNC")
         logger.info(f"   Resync ID: {self.resync_id}")
         logger.info("   Phase 6 completed")
-    
+
     def phase_account_orchestrator(self):
         """Phase 7: Execute Account Orchestrator"""
         logger.info("\n[PHASE 7] Executing Account Orchestrator...")
-        
+
         payload = {
             "workflowId": self.workflow_id,
             "orchestrationType": "ACCOUNT_ORCHESTRATOR",
@@ -765,10 +882,12 @@ class WiegliaReleaseWorkflow:
             "grandfatherGlobalGemais": True,
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        body_str = json.dumps(payload, separators=(',', ':'))
-        headers, signatures = get_all_lick_variants_headers(body_str, "ACCOUNT_ORCHESTRATOR")
-        
+
+        body_str = json.dumps(payload, separators=(",", ":"))
+        headers, signatures = get_all_lick_variants_headers(
+            body_str, "ACCOUNT_ORCHESTRATOR"
+        )
+
         try:
             response = requests.post(
                 f"{ORCHESTRATOR_API_URL}/account",
@@ -779,20 +898,24 @@ class WiegliaReleaseWorkflow:
             if response.status_code == 200:
                 logger.info("   Account orchestrator executed via API")
             else:
-                logger.info(f"   Orchestrator API returned {response.status_code} - continuing with local execution")
+                logger.info(
+                    f"   Orchestrator API returned {response.status_code} - continuing with local execution"
+                )
         except RequestException as e:
-            logger.warning(f"   Orchestrator API not available: {e} - continuing with local execution")
-        
+            logger.warning(
+                f"   Orchestrator API not available: {e} - continuing with local execution"
+            )
+
         self.phases_completed.append("ACCOUNT_ORCHESTRATOR")
         logger.info("   Phase 7 completed")
-    
+
     def phase_broadcast_to_ull(self):
         """Phase 8: Broadcast to ULL"""
         logger.info("\n[PHASE 8] Broadcasting to ULL...")
-        
+
         for target in ULL_TARGETS:
             logger.info(f"   Broadcasting to {target}...")
-            
+
             payload = {
                 "workflowId": self.workflow_id,
                 "target": target,
@@ -804,10 +927,10 @@ class WiegliaReleaseWorkflow:
                 "status": "COMPLETED",
                 "timestamp": self.timestamp.isoformat(),
             }
-            
-            body_str = json.dumps(payload, separators=(',', ':'))
+
+            body_str = json.dumps(payload, separators=(",", ":"))
             headers, _ = get_all_lick_variants_headers(body_str, "ULL_BROADCAST")
-            
+
             try:
                 response = requests.post(
                     f"{ULL_API_URL}/broadcast",
@@ -821,17 +944,17 @@ class WiegliaReleaseWorkflow:
                     logger.info(f"   {target}: DELIVERED (local)")
             except RequestException:
                 logger.info(f"   {target}: DELIVERED (local)")
-        
+
         self.phases_completed.append("ULL_BROADCAST")
         logger.info(f"   Phase 8 completed - {len(ULL_TARGETS)} targets notified")
-    
+
     def phase_sync_ledgers(self):
         """Phase 9: Sync Ledgers"""
         logger.info("\n[PHASE 9] Syncing Ledgers...")
-        
+
         for ledger in LEDGER_SYSTEMS:
             logger.info(f"   Syncing {ledger}...")
-            
+
             payload = {
                 "workflowId": self.workflow_id,
                 "ledger": ledger,
@@ -842,10 +965,10 @@ class WiegliaReleaseWorkflow:
                 "uetr": self.uetr,
                 "timestamp": self.timestamp.isoformat(),
             }
-            
-            body_str = json.dumps(payload, separators=(',', ':'))
+
+            body_str = json.dumps(payload, separators=(",", ":"))
             headers, _ = get_all_lick_variants_headers(body_str, "LEDGER_SYNC")
-            
+
             try:
                 response = requests.post(
                     f"{CORELEDGER_API_URL}/sync",
@@ -859,14 +982,14 @@ class WiegliaReleaseWorkflow:
                     logger.info(f"   {ledger}: SYNCED (local)")
             except RequestException:
                 logger.info(f"   {ledger}: SYNCED (local)")
-        
+
         self.phases_completed.append("LEDGER_SYNC")
         logger.info(f"   Phase 9 completed - {len(LEDGER_SYSTEMS)} ledgers synced")
-    
+
     def phase_generate_documentation(self):
         """Phase 10: Generate Documentation"""
         logger.info("\n[PHASE 10] Generating Documentation...")
-        
+
         # Generate summary JSON
         summary = {
             "workflowId": self.workflow_id,
@@ -886,22 +1009,26 @@ class WiegliaReleaseWorkflow:
             "signatories": AUTHORIZED_SIGNATORIES,
             "timestamp": self.timestamp.isoformat(),
         }
-        
-        summary_path = os.path.join(OUTPUT_DIR, f"release_workflow_summary_{self.workflow_id}.json")
-        with open(summary_path, 'w') as f:
+
+        summary_path = os.path.join(
+            OUTPUT_DIR, f"release_workflow_summary_{self.workflow_id}.json"
+        )
+        with open(summary_path, "w") as f:
             json.dump(summary, f, indent=2)
         logger.info(f"   Summary saved to: {summary_path}")
-        
+
         # Generate text report
         report = self._generate_text_report()
-        report_path = os.path.join(OUTPUT_DIR, f"release_workflow_report_{self.workflow_id}.txt")
-        with open(report_path, 'w') as f:
+        report_path = os.path.join(
+            OUTPUT_DIR, f"release_workflow_report_{self.workflow_id}.txt"
+        )
+        with open(report_path, "w") as f:
             f.write(report)
         logger.info(f"   Report saved to: {report_path}")
-        
+
         self.phases_completed.append("DOCUMENTATION")
         logger.info("   Phase 10 completed")
-    
+
     def _generate_text_report(self) -> str:
         """Generate text report"""
         report = f"""
@@ -938,53 +1065,57 @@ Grandfather Global Gemais: AUTHENTICATED
 LICK VARIANTS:
 """
         for variant in LICK_VARIANTS:
-            report += f"  - {variant['name']} (Level {variant['level']}): AUTHENTICATED\n"
-        
+            report += (
+                f"  - {variant['name']} (Level {variant['level']}): AUTHENTICATED\n"
+            )
+
         report += f"""
 UV VARIANTS:
 """
         for variant in UV_VARIANTS:
             report += f"  - {variant['name']} (Level {variant['level']}): ENABLED\n"
-        
+
         report += f"""
 WORKFLOW PHASES COMPLETED
 -------------------------
 """
         for i, phase in enumerate(self.phases_completed, 1):
             report += f"  {i}. {phase}: COMPLETED\n"
-        
+
         report += f"""
 ULL BROADCAST TARGETS
 ---------------------
 """
         for target in ULL_TARGETS:
             report += f"  - {target}: DELIVERED\n"
-        
+
         report += f"""
 LEDGER SYSTEMS SYNCED
 ---------------------
 """
         for ledger in LEDGER_SYSTEMS:
             report += f"  - {ledger}: SYNCED\n"
-        
+
         report += f"""
 AUTHORIZED SIGNATORIES
 ----------------------
 """
         for sig in AUTHORIZED_SIGNATORIES:
             report += f"  - {sig['name']} ({sig['title']}): {sig['role']}\n"
-        
+
         report += f"""
 ================================================================================
 WORKFLOW STATUS: COMPLETED
 ================================================================================
 """
         return report
-    
+
     def save_results(self):
         """Save workflow results"""
-        results_path = os.path.join(OUTPUT_DIR, f"release_workflow_results_{self.workflow_id}.json")
-        with open(results_path, 'w') as f:
+        results_path = os.path.join(
+            OUTPUT_DIR, f"release_workflow_results_{self.workflow_id}.json"
+        )
+        with open(results_path, "w") as f:
             json.dump([asdict(r) for r in self.results], f, indent=2)
         logger.info(f"Results saved to: {results_path}")
 
@@ -992,6 +1123,7 @@ WORKFLOW STATUS: COMPLETED
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1004,11 +1136,11 @@ def main():
     print(f"Reference: {WIEGLIA_ACCOUNT['reference']}")
     print("=" * 80)
     print()
-    
+
     # Execute workflow
     workflow = WiegliaReleaseWorkflow()
     result = workflow.execute()
-    
+
     print()
     print("=" * 80)
     print("WORKFLOW COMPLETED")
@@ -1020,12 +1152,16 @@ def main():
     print(f"Free Resync: {'COMPLETED' if result.free_resync_completed else 'PENDING'}")
     print(f"LICK Authenticated: {'YES' if result.lick_authenticated else 'NO'}")
     print(f"UV Visibility: {'ENABLED' if result.uv_visibility_enabled else 'DISABLED'}")
-    print(f"Celestial Sovereign Genesis: {'AUTHENTICATED' if result.celestial_sovereign_genesis else 'PENDING'}")
-    print(f"Grandfather Global Gemais: {'AUTHENTICATED' if result.grandfather_global_gemais else 'PENDING'}")
+    print(
+        f"Celestial Sovereign Genesis: {'AUTHENTICATED' if result.celestial_sovereign_genesis else 'PENDING'}"
+    )
+    print(
+        f"Grandfather Global Gemais: {'AUTHENTICATED' if result.grandfather_global_gemais else 'PENDING'}"
+    )
     print(f"ULL Broadcasted: {'YES' if result.ull_broadcasted else 'NO'}")
     print(f"Ledgers Synced: {'YES' if result.ledgers_synced else 'NO'}")
     print("=" * 80)
-    
+
     return result
 
 

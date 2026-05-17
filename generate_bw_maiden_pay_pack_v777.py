@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pay Pack v77.7.7 PDF Generator for BW Maiden R10,000 ZAR Payment"""
+"""Pay Pack v7.7.7 PDF Generator for BW Maiden R10,000 ZAR Payment"""
 import hashlib, json, uuid, sys, os
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -73,18 +73,18 @@ TX_BW_MAIDEN = {
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("PAY PACK V77.7.7 - BW MAIDEN R10,000 ZAR PAYMENT")
+    print("PAY PACK V7.7.7 - BW MAIDEN R10,000 ZAR PAYMENT")
     print("Capitec Sender Branding - Locked In")
     print("=" * 80)
     
     output_path = generate_final_pack_for_transaction(TX_BW_MAIDEN, str(EXEC_DIR))
     
-    # Rename to Pay Pack v77.7.7 format
+    # Rename to Pay Pack v7.7.7 format
     new_name = f"PAY_PACK_V777_R10K_ZAR_BW_Maiden_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
     new_path = EXEC_DIR / new_name
     os.rename(output_path, new_path)
     
-    print(f"\nPay Pack v77.7.7 Generated: {new_path}")
+    print(f"\nPay Pack v7.7.7 Generated: {new_path}")
     print(f"Pages: 22 (Locked-In Template)")
     print(f"Sender Branding: Capitec Bank Limited (#003087)")
     print(f"KoreID: {TX_BW_MAIDEN['kore_id']}")

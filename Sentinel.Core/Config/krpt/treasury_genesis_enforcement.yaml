@@ -1,5 +1,5 @@
 # Treasury Genesis Enforcement KRPT Configuration
-# Version: 77.7.7
+# Version: 7.7.7
 # Event type for Treasury Genesis operational enablement enforcement
 
 apiVersion: krpt.korenet.cloud/v1
@@ -10,7 +10,7 @@ metadata:
   labels:
     app: korenet
     module: treasury-genesis
-    version: "77.7.7"
+    version: "7.7.7"
   annotations:
     description: "KRPT event type for Treasury Genesis operational enablement enforcement"
     author: "Treasury Office"

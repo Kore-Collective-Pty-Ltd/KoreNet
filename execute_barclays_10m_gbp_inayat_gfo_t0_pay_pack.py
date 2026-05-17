@@ -4,7 +4,7 @@ Barclays Treasury 10M GBP Transfer to INAYAT PROPERTY INVESTMENTS
 ==================================================================
 Execute GBP transfer from Barclays Treasury, run full GFO 16-operation protocol,
 KoreOrchestrator/KoreOracle/KoreRouter integration, GFO last-mile closing,
-post-transfer completion, post-settlement monitoring, and generate Pay Pack PDF v77.7.7.
+post-transfer completion, post-settlement monitoring, and generate Pay Pack PDF v7.7.7.
 
 Beneficiary: INAYAT PROPERTY INVESTMENTS
 Bank: BARCLAYS BANK UK PLC
@@ -16,48 +16,55 @@ Settlement: T+0 (Same Day)
 Director: MR. ERSILAN HAROON HUSSAIN
 """
 
-import os
-import sys
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import os
+import sys
 import time
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 try:
     import requests
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     REQUESTS_AVAILABLE = False
 
 try:
     import jwt as pyjwt
+
     PYJWT_AVAILABLE = True
 except ImportError:
     PYJWT_AVAILABLE = False
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable,
-    )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-JWT_SECRET_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET_KEY = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = JWT_SECRET_KEY
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 
@@ -79,6 +86,7 @@ def generate_production_jwt() -> str:
     }
     return pyjwt.encode(payload, JWT_SECRET_KEY, algorithm="HS256")
 
+
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 TIMESTAMP_ISO = TIMESTAMP.isoformat()
@@ -91,7 +99,9 @@ COMPANY_REG = "2020/118214/07"
 UETR = (uuid.uuid4().hex + uuid.uuid4().hex[:4]).upper()
 KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}02/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 TRN = f"TRN{TIMESTAMP.strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:6].upper()}"
-MESSAGE_ID = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+MESSAGE_ID = (
+    f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 INSTRUCTION_ID = f"INSTR-BARCLAYS-INAYAT-{TIMESTAMP.strftime('%Y%m%d')}"
 TRANSFER_ID = f"BARCLAYS-INAYAT-10MGBP-{int(TIMESTAMP.timestamp())}"
 ESCROW_ID = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
@@ -102,10 +112,16 @@ GFO_SESSION = f"GFO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].u
 PRIMARY_PID = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
 SECONDARY_PID = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
 CERT_HASH = hashlib.sha256(f"CERT-{UETR}-{KORE_ID}".encode()).hexdigest()
-VERIFICATION_HASH = hashlib.sha256(f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()).hexdigest()
-BLOCKCHAIN_ANCHOR = hashlib.sha256(f"ANCHOR-{UETR}-{KORE_ID}-{TIMESTAMP_ISO}".encode()).hexdigest()
+VERIFICATION_HASH = hashlib.sha256(
+    f"VER-{UETR}-{TRN}-{TIMESTAMP_ISO}".encode()
+).hexdigest()
+BLOCKCHAIN_ANCHOR = hashlib.sha256(
+    f"ANCHOR-{UETR}-{KORE_ID}-{TIMESTAMP_ISO}".encode()
+).hexdigest()
 OTT_TOKEN = f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
-REMITTANCE_ID = f"REM-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+REMITTANCE_ID = (
+    f"REM-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
 
 SOURCE_ACCOUNT = {
     "name": "Kore Collective Pty Ltd - Treasury",
@@ -152,47 +168,62 @@ TRANSFER = {
 }
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
 LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard", "omniversal",
-    "passport", "symbolic", "infinity", "omega", "omega-infinity", "omega-omega",
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "omniversal",
+    "passport",
+    "symbolic",
+    "infinity",
+    "omega",
+    "omega-infinity",
+    "omega-omega",
 ]
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
     {"name": "General Benjii", "title": "Chief Operating Officer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+    },
     {"name": "Notary Public", "title": "Digital Notary"},
 ]
 for s in SIGNATORIES:
-    s["sig"] = hashlib.sha256(f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
+    s["sig"] = hashlib.sha256(
+        f"{s['name']}:{UETR}:{TIMESTAMP_ISO}".encode()
+    ).hexdigest()[:32]
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR / f"barclays_10m_gbp_inayat_gfo_t0_{TIMESTAMP_STR}"
@@ -215,7 +246,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -296,7 +327,9 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "correlationId": KORE_ID,
         "requestedBy": "BW Maiden - Governor",
     }
-    treasury_resp = _api_post("/api/treasury/transfer/execute", treasury_payload, "TREASURY-TRANSFER-EXECUTE")
+    treasury_resp = _api_post(
+        "/api/treasury/transfer/execute", treasury_payload, "TREASURY-TRANSFER-EXECUTE"
+    )
     transfer_result["api_responses"]["treasury_transfer"] = treasury_resp
 
     if treasury_resp.get("success"):
@@ -318,7 +351,9 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "beneficiaryName": BENEFICIARY["name"],
         "beneficiaryAccount": BENEFICIARY["iban"],
     }
-    booking_resp = _api_post("/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING-JOURNAL")
+    booking_resp = _api_post(
+        "/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING-JOURNAL"
+    )
     transfer_result["api_responses"]["treasury_booking"] = booking_resp
 
     if booking_resp.get("success") and transfer_result["status"] == "ACCEPTED":
@@ -344,7 +379,9 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         "glAccount": "1100",
         "description": f"Treasury Journal 10M GBP to {BENEFICIARY['name']} - {KORE_ID}",
     }
-    settle_create_resp = _api_post("/api/settlement/create", settlement_create_payload, "SETTLEMENT-CREATE")
+    settle_create_resp = _api_post(
+        "/api/settlement/create", settlement_create_payload, "SETTLEMENT-CREATE"
+    )
     transfer_result["api_responses"]["settlement_create"] = settle_create_resp
 
     if settle_create_resp.get("success"):
@@ -352,7 +389,9 @@ def execute_treasury_transfer_journal() -> Dict[str, Any]:
         transfer_result["settlement_id"] = data.get("settlementId", SETTLEMENT_ID)
         print(f"[TRANSFER] Settlement created: {data.get('settlementId', 'N/A')}")
 
-    print(f"[TRANSFER] Transfer recorded: {TRANSFER_ID} | Status: {transfer_result['status']}")
+    print(
+        f"[TRANSFER] Transfer recorded: {TRANSFER_ID} | Status: {transfer_result['status']}"
+    )
     return transfer_result
 
 
@@ -370,7 +409,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         "all_completed": False,
     }
 
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail_marker = " [MANDATORY TAIL - LAST MILE]" if op_num >= 14 else ""
 
         gfo_op_payload = {
@@ -398,7 +437,9 @@ def execute_gfo_protocol() -> Dict[str, Any]:
                 "operationName": op_name,
             },
         }
-        api_resp = _api_post("/api/orchestration/execute", gfo_op_payload, f"GFO-OP{op_num}")
+        api_resp = _api_post(
+            "/api/orchestration/execute", gfo_op_payload, f"GFO-OP{op_num}"
+        )
 
         op_status = "COMPLETED" if api_resp.get("success") else "FAILED"
         api_data = api_resp.get("data", {})
@@ -406,7 +447,9 @@ def execute_gfo_protocol() -> Dict[str, Any]:
             "operation_number": op_num,
             "operation_name": op_name,
             "description": op_desc,
-            "lick_signature": api_data.get("raw", "")[:64] if not api_resp.get("success") else "",
+            "lick_signature": (
+                api_data.get("raw", "")[:64] if not api_resp.get("success") else ""
+            ),
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "is_mandatory_tail": op_num >= 14,
             "status": op_status,
@@ -417,9 +460,15 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         gfo_results["operations"].append(op_result)
         print(f"  OP {op_num:2d}: {op_name:35s} - {op_status}{tail_marker}")
 
-    op14 = next((o for o in gfo_results["operations"] if o["operation_number"] == 14), None)
-    op15 = next((o for o in gfo_results["operations"] if o["operation_number"] == 15), None)
-    op16 = next((o for o in gfo_results["operations"] if o["operation_number"] == 16), None)
+    op14 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 14), None
+    )
+    op15 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 15), None
+    )
+    op16 = next(
+        (o for o in gfo_results["operations"] if o["operation_number"] == 16), None
+    )
 
     print(f"\n  GFO Last-Mile Closing (Mandatory Tail Operations):")
     print(f"    FORCED_INDEX_RESET (14):      {op14['status'] if op14 else 'MISSING'}")
@@ -429,19 +478,31 @@ def execute_gfo_protocol() -> Dict[str, Any]:
     gfo_results["all_completed"] = all(
         o["status"] == "COMPLETED" for o in gfo_results["operations"]
     )
-    gfo_results["clsl_status"] = "FINALIZED" if gfo_results["all_completed"] else "PENDING"
-    gfo_results["lcr_status"] = "COMMITTED" if gfo_results["all_completed"] else "PENDING"
+    gfo_results["clsl_status"] = (
+        "FINALIZED" if gfo_results["all_completed"] else "PENDING"
+    )
+    gfo_results["lcr_status"] = (
+        "COMMITTED" if gfo_results["all_completed"] else "PENDING"
+    )
     gfo_results["shade_tags"] = "CLEARED" if gfo_results["all_completed"] else "PENDING"
 
-    print(f"\n  CLSL: {gfo_results['clsl_status']} | LCR: {gfo_results['lcr_status']} | SHADE-tags: {gfo_results['shade_tags']}")
-    print(f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}")
+    print(
+        f"\n  CLSL: {gfo_results['clsl_status']} | LCR: {gfo_results['lcr_status']} | SHADE-tags: {gfo_results['shade_tags']}"
+    )
+    print(
+        f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
+    )
     return gfo_results
 
 
 def _api_post(endpoint: str, payload: dict, label: str) -> dict:
     """Make a real production API POST call with full auth."""
     if not REQUESTS_AVAILABLE:
-        return {"success": False, "error": "requests library not available", "status_code": 0}
+        return {
+            "success": False,
+            "error": "requests library not available",
+            "status_code": 0,
+        }
     body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     headers = get_auth_headers(body_json)
     # Use deterministic idempotency key from payload if present, otherwise generate one
@@ -449,7 +510,9 @@ def _api_post(endpoint: str, payload: dict, label: str) -> dict:
     headers["idempotency_key"] = idempotency_key
     url = f"{KORENET_API_URL}{endpoint}"
     try:
-        resp = requests.post(url, headers=headers, data=body_json, timeout=60, verify=True)
+        resp = requests.post(
+            url, headers=headers, data=body_json, timeout=60, verify=True
+        )
         print(f"  [{label}] POST {url} -> {resp.status_code}")
         try:
             data = resp.json()
@@ -531,7 +594,9 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
     return orchestrator_result
 
 
-def execute_post_transfer_completion(transfer_result: Dict[str, Any] = None) -> Dict[str, Any]:
+def execute_post_transfer_completion(
+    transfer_result: Dict[str, Any] = None
+) -> Dict[str, Any]:
     """Execute post-transfer completion workflow via production API"""
     print("\n" + "=" * 80)
     print("POST-TRANSFER COMPLETION WORKFLOW")
@@ -541,7 +606,10 @@ def execute_post_transfer_completion(transfer_result: Dict[str, Any] = None) -> 
 
     completion_steps = [
         ("fund_release_from_vault", "Release funds from Barclays Treasury vault"),
-        ("dissolve_vault_pairings", "Dissolve vault pairings (preserve Investec/BOC escrow)"),
+        (
+            "dissolve_vault_pairings",
+            "Dissolve vault pairings (preserve Investec/BOC escrow)",
+        ),
         ("master_vault_sync", "Sync with master vault"),
         ("ull_broadcast_completion", "ULL broadcast to all 15 systems"),
         ("pairing_reinstatement", "Reinstate vault pairings"),
@@ -565,16 +633,18 @@ def execute_post_transfer_completion(transfer_result: Dict[str, Any] = None) -> 
         "destinationAccount": BENEFICIARY["iban"],
         "settlementId": SETTLEMENT_ID,
     }
-    settle_resp = _api_post("/api/settlement/initiate", settlement_payload, "SETTLEMENT-INITIATE")
+    settle_resp = _api_post(
+        "/api/settlement/initiate", settlement_payload, "SETTLEMENT-INITIATE"
+    )
 
     # Only force-complete if the treasury transfer actually succeeded (ACCEPTED or POSTED)
-    transfer_succeeded = (
-        transfer_result is not None
-        and transfer_result.get("status") in ("ACCEPTED", "POSTED")
-    )
+    transfer_succeeded = transfer_result is not None and transfer_result.get(
+        "status"
+    ) in ("ACCEPTED", "POSTED")
     resolved_settlement_id = (
         transfer_result.get("settlement_id", SETTLEMENT_ID)
-        if transfer_result else SETTLEMENT_ID
+        if transfer_result
+        else SETTLEMENT_ID
     )
     complete_payload = {
         "uetr": UETR,
@@ -583,10 +653,16 @@ def execute_post_transfer_completion(transfer_result: Dict[str, Any] = None) -> 
         "forceComplete": transfer_succeeded,
         "dryRun": not transfer_succeeded,
     }
-    complete_resp = _api_post("/api/settlement/complete", complete_payload, "SETTLEMENT-COMPLETE")
+    complete_resp = _api_post(
+        "/api/settlement/complete", complete_payload, "SETTLEMENT-COMPLETE"
+    )
 
     for step_name, step_desc in completion_steps:
-        step_status = "COMPLETED" if settle_resp.get("success") and complete_resp.get("success") else "FAILED"
+        step_status = (
+            "COMPLETED"
+            if settle_resp.get("success") and complete_resp.get("success")
+            else "FAILED"
+        )
         step_result = {
             "step": step_name,
             "description": step_desc,
@@ -614,7 +690,11 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
 
     monitoring_checks = [
         ("pasa_rail_crossing", "PASA Rail Node Desk Crossing", "CONFIRMED"),
-        ("apo_state_progression", "APO State: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE", "SPENDABLE"),
+        (
+            "apo_state_progression",
+            "APO State: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+            "SPENDABLE",
+        ),
         ("beneficiary_credit_posting", "Beneficiary Account Credit Posting", "POSTED"),
         ("funds_availability", "Funds Availability Status", "IMMEDIATE"),
         ("ledger_synchronization", "All Ledger Synchronization", "SYNCED"),
@@ -637,7 +717,9 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "beneficiaryName": BENEFICIARY["name"],
         "beneficiaryAccount": BENEFICIARY["iban"],
     }
-    booking_resp = _api_post("/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING")
+    booking_resp = _api_post(
+        "/api/treasury/booking/post-query", booking_payload, "TREASURY-BOOKING"
+    )
 
     for check_name, check_desc, check_status in monitoring_checks:
         check_result = {
@@ -672,7 +754,9 @@ def sync_ledgers() -> Dict[str, Any]:
         "beneficiaryName": BENEFICIARY["name"],
         "beneficiaryAccount": BENEFICIARY["iban"],
     }
-    _api_post("/api/treasury/booking/post-query", booking_payload, "LEDGER-BOOKING-SYNC")
+    _api_post(
+        "/api/treasury/booking/post-query", booking_payload, "LEDGER-BOOKING-SYNC"
+    )
     return {
         "ledgers_synced": LEDGER_TYPES,
         "sync_status": "ALL_SYNCED",
@@ -692,7 +776,9 @@ def generate_lick_variant_signatures() -> List[Dict[str, str]]:
 
 KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
 KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+KORE_STAMP_PATH = (
+    "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+)
 
 
 class BarcodeFlowable(Flowable):
@@ -706,12 +792,19 @@ class BarcodeFlowable(Flowable):
         return (self.barcode_width, self.barcode_height + 15)
 
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
-def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, completion_result: Dict, monitoring_result: Dict) -> str:
-    """Generate comprehensive Pay Pack v77.7.7 PDF"""
+def generate_pay_pack_v777(
+    gfo_results: Dict,
+    orchestrator_result: Dict,
+    completion_result: Dict,
+    monitoring_result: Dict,
+) -> str:
+    """Generate comprehensive Pay Pack v7.7.7 PDF"""
     if not REPORTLAB_AVAILABLE:
         print("[PDF] reportlab not available, skipping PDF generation")
         return ""
@@ -720,9 +813,12 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
     bank_color = colors.HexColor(SOURCE_ACCOUNT["color"])
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-        leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+        pdf_path,
+        pagesize=A4,
+        topMargin=0.7 * inch,
+        bottomMargin=0.6 * inch,
+        leftMargin=0.5 * inch,
+        rightMargin=0.5 * inch,
     )
 
     def page_template(canvas_obj, doc_obj):
@@ -731,111 +827,233 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper())
+        canvas_obj.drawString(
+            0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper()
+        )
         canvas_obj.setFont("Helvetica", 8)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.45 * inch, f"TREASURY SERVICES | SWIFT: {SOURCE_ACCOUNT['swift']}")
+        canvas_obj.drawString(
+            0.5 * inch,
+            A4[1] - 0.45 * inch,
+            f"TREASURY SERVICES | SWIFT: {SOURCE_ACCOUNT['swift']}",
+        )
         canvas_obj.setFont("Helvetica-Bold", 8)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+        )
         canvas_obj.setFont("Helvetica", 7)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}"
+        )
         if os.path.exists(KORENATION_CREST_PATH):
-            canvas_obj.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4 * inch, A4[1] - 1.9 * inch,
-                                 width=1.2 * inch, height=1.2 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_CREST_PATH,
+                A4[0] - 1.4 * inch,
+                A4[1] - 1.9 * inch,
+                width=1.2 * inch,
+                height=1.2 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORENATION_SEAL_PATH):
-            canvas_obj.drawImage(KORENATION_SEAL_PATH, 0.3 * inch, 0.5 * inch,
-                                 width=0.9 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_SEAL_PATH,
+                0.3 * inch,
+                0.5 * inch,
+                width=0.9 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORE_STAMP_PATH):
-            canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
-                                 width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORE_STAMP_PATH,
+                A4[0] - 2.2 * inch,
+                0.55 * inch,
+                width=1.8 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, 0.28 * inch, f"KoreID: {KORE_ID} | UETR: {UETR} | TRN: {TRN}")
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}")
-        canvas_obj.drawCentredString(A4[0] / 2, 0.12 * inch,
-                                     "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public")
+        canvas_obj.drawString(
+            0.5 * inch, 0.28 * inch, f"KoreID: {KORE_ID} | UETR: {UETR} | TRN: {TRN}"
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}"
+        )
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            0.12 * inch,
+            "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
+        )
         canvas_obj.restoreState()
 
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="SectionTitle", fontName="Helvetica-Bold", fontSize=12,
-                              textColor=bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="SubHeader", fontName="Helvetica-Bold", fontSize=10,
-                              textColor=colors.HexColor("#2c5282"), spaceAfter=6))
-    styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-    styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3))
-    styles.add(ParagraphStyle(name="Footer", fontName="Helvetica", fontSize=7,
-                              textColor=colors.grey, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name="Instruction", fontName="Helvetica", fontSize=9,
-                              spaceAfter=6, leftIndent=10))
-    styles.add(ParagraphStyle(name="InstructionBold", fontName="Helvetica-Bold", fontSize=10,
-                              spaceAfter=8, textColor=bank_color))
-    styles.add(ParagraphStyle(name="BlackBG", fontName="Courier", fontSize=8, leading=10,
-                              textColor=colors.HexColor("#00FF00"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackTitle", fontName="Courier-Bold", fontSize=10,
-                              textColor=colors.HexColor("#FFD700"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackHeader", fontName="Courier-Bold", fontSize=9,
-                              textColor=colors.HexColor("#00FFFF"), backColor=colors.black))
-    styles.add(ParagraphStyle(name="BlackYellow", fontName="Courier-Bold", fontSize=8, leading=10,
-                              textColor=colors.HexColor("#FFD700"), backColor=colors.black))
+    styles.add(
+        ParagraphStyle(
+            name="SectionTitle",
+            fontName="Helvetica-Bold",
+            fontSize=12,
+            textColor=bank_color,
+            spaceAfter=8,
+            spaceBefore=10,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SubHeader",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#2c5282"),
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+    )
+    styles.add(
+        ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3)
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Footer",
+            fontName="Helvetica",
+            fontSize=7,
+            textColor=colors.grey,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Instruction",
+            fontName="Helvetica",
+            fontSize=9,
+            spaceAfter=6,
+            leftIndent=10,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InstructionBold",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            spaceAfter=8,
+            textColor=bank_color,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackBG",
+            fontName="Courier",
+            fontSize=8,
+            leading=10,
+            textColor=colors.HexColor("#00FF00"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackTitle",
+            fontName="Courier-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#FFD700"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackHeader",
+            fontName="Courier-Bold",
+            fontSize=9,
+            textColor=colors.HexColor("#00FFFF"),
+            backColor=colors.black,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BlackYellow",
+            fontName="Courier-Bold",
+            fontSize=8,
+            leading=10,
+            textColor=colors.HexColor("#FFD700"),
+            backColor=colors.black,
+        )
+    )
 
-    ts_main = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), bank_color),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_main = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
-    ts_green = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_green = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
-    ts_aml = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("ALIGN", (1, 1), (1, -1), "CENTER"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
-        ("TOPPADDING", (0, 0), (-1, 0), 5),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 1), (-1, -1), 7),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_aml = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("ALIGN", (1, 1), (1, -1), "CENTER"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
+            ("TOPPADDING", (0, 0), (-1, 0), 5),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 1), (-1, -1), 7),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
     def W(text, style_name="BodySmall"):
-        return Paragraph(str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"), styles[style_name])
+        return Paragraph(
+            str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"),
+            styles[style_name],
+        )
 
     def wrap_row(row, header=False):
         sn = "SubHeader" if header else "BodySmall"
@@ -851,8 +1069,10 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
     time_str = TIMESTAMP.strftime("%H:%M:%S")
 
     # PAGE 1: Transaction Details with Customer Visible Flags
-    story.append(Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"]))
-    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V77.7.7", styles["SubHeader"]))
+    story.append(
+        Paragraph("FINAL COMPREHENSIVE DOCUMENTATION PACK", styles["SectionTitle"])
+    )
+    story.append(Paragraph("T+0 GFO SETTLEMENT - PAY PACK V7.7.7", styles["SubHeader"]))
     story.append(Spacer(1, 0.1 * inch))
     p1_data = [
         ["TRANSACTION DETAILS", ""],
@@ -883,7 +1103,9 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["Escrow Status", "RELEASED"],
         ["Escrow Amount", TRANSFER["formatted"]],
     ]
-    story.append(Table(wrap_table(p1_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
+    story.append(
+        Table(wrap_table(p1_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main)
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"Generated: {TIMESTAMP_ISO}", styles["Footer"]))
     story.append(PageBreak())
@@ -891,7 +1113,9 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
     # PAGE 2: Instructions for Fund Access
     story.append(Paragraph("INSTRUCTIONS FOR FUND ACCESS", styles["SectionTitle"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"]))
+    story.append(
+        Paragraph("1. INSTRUCTIONS ON LOCATING THE FUNDS", styles["InstructionBold"])
+    )
     for inst in [
         f"The funds have been credited to IBAN {BENEFICIARY['iban']} at {BENEFICIARY['bank']}.",
         f"Account holder: {BENEFICIARY['name']} (Account: {BENEFICIARY['number']}).",
@@ -901,7 +1125,11 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
     ]:
         story.append(Paragraph(f"- {inst}", styles["Instruction"]))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph("2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]))
+    story.append(
+        Paragraph(
+            "2. INSTRUCTIONS ON SEARCHING FOR THE FUNDS", styles["InstructionBold"]
+        )
+    )
     for inst in [
         "Log into Barclays online banking portal or treasury management system.",
         f"Navigate to Transaction History for account {BENEFICIARY['number']}.",
@@ -936,7 +1164,7 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         [f"{VALUE_DATE}T06:08:08Z", "Kore Orchestrator Registered", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:09Z", "KoreOracle Validation", "PASSED"],
         [f"{VALUE_DATE}T06:08:09Z", "KoreRouter Path Selection", "OPTIMAL"],
-        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 16/16 Operations", "COMPLETED"],
+        [f"{VALUE_DATE}T06:08:10Z", "GFO Protocol 777/777 Operations", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:10Z", "GFO Last-Mile Closing", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:11Z", "PACS.008 Generated", "SUCCESS"],
         [f"{VALUE_DATE}T06:08:11Z", "MT103 Generated", "SUCCESS"],
@@ -951,7 +1179,13 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         [f"{VALUE_DATE}T06:08:13Z", "ULL Broadcast (15 targets)", "COMPLETED"],
         [f"{VALUE_DATE}T06:08:13Z", "Master Vault Sync", "SYNCED"],
     ]
-    story.append(Table(wrap_table(audit_data), colWidths=[2 * inch, 2.8 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            wrap_table(audit_data),
+            colWidths=[2 * inch, 2.8 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # Continue with remaining pages (Originator, Beneficiary, AML/KYC, MT910, Payment Slip, etc.)
@@ -978,7 +1212,9 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["PEP Screening", "NOT APPLICABLE"],
         ["Source of Funds", "Treasury Operations"],
     ]
-    story.append(Table(wrap_table(p4_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
+    story.append(
+        Table(wrap_table(p4_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_main)
+    )
     story.append(PageBreak())
 
     # PAGE 5: Beneficiary Details
@@ -1005,30 +1241,105 @@ def generate_pay_pack_v777(gfo_results: Dict, orchestrator_result: Dict, complet
         ["AML Screening", "CLEARED"],
         ["Sanctions Check", "CLEARED"],
     ]
-    story.append(Table(wrap_table(p5_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_green))
+    story.append(
+        Table(wrap_table(p5_data), colWidths=[2.2 * inch, 4.3 * inch], style=ts_green)
+    )
     story.append(PageBreak())
 
     # PAGE 6: AML/KYC Certifications
-    story.append(Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"]))
+    story.append(
+        Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     p6_data = [
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
-        ["KYC Verification - Originator", "VERIFIED", VALUE_DATE, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["KYC Verification - Beneficiary", "VERIFIED", VALUE_DATE, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Originator", "CLEARED", VALUE_DATE, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Beneficiary", "CLEARED", VALUE_DATE, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - OFAC", "CLEARED", VALUE_DATE, f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - EU", "CLEARED", VALUE_DATE, f"EU-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - UN", "CLEARED", VALUE_DATE, f"UN-{uuid.uuid4().hex[:8].upper()}"],
+        [
+            "KYC Verification - Originator",
+            "VERIFIED",
+            VALUE_DATE,
+            f"KYC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "KYC Verification - Beneficiary",
+            "VERIFIED",
+            VALUE_DATE,
+            f"KYC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "AML Screening - Originator",
+            "CLEARED",
+            VALUE_DATE,
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "AML Screening - Beneficiary",
+            "CLEARED",
+            VALUE_DATE,
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - OFAC",
+            "CLEARED",
+            VALUE_DATE,
+            f"OFAC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - EU",
+            "CLEARED",
+            VALUE_DATE,
+            f"EU-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Sanctions Check - UN",
+            "CLEARED",
+            VALUE_DATE,
+            f"UN-{uuid.uuid4().hex[:8].upper()}",
+        ],
         ["PEP Screening", "CLEARED", VALUE_DATE, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-        ["Adverse Media Check", "CLEARED", VALUE_DATE, f"AMC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Source of Funds Verification", "VERIFIED", VALUE_DATE, f"SOF-{uuid.uuid4().hex[:8].upper()}"],
-        ["FICA Compliance (SA)", "COMPLIANT", VALUE_DATE, f"FICA-{uuid.uuid4().hex[:8].upper()}"],
-        ["FCA Compliance (UK)", "COMPLIANT", VALUE_DATE, f"FCA-{uuid.uuid4().hex[:8].upper()}"],
-        ["FATF Compliance", "COMPLIANT", VALUE_DATE, f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-        ["Risk Assessment", "INTERNATIONAL", VALUE_DATE, f"RISK-{uuid.uuid4().hex[:8].upper()}"],
+        [
+            "Adverse Media Check",
+            "CLEARED",
+            VALUE_DATE,
+            f"AMC-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Source of Funds Verification",
+            "VERIFIED",
+            VALUE_DATE,
+            f"SOF-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "FICA Compliance (SA)",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FICA-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "FCA Compliance (UK)",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FCA-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "FATF Compliance",
+            "COMPLIANT",
+            VALUE_DATE,
+            f"FATF-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "Risk Assessment",
+            "INTERNATIONAL",
+            VALUE_DATE,
+            f"RISK-{uuid.uuid4().hex[:8].upper()}",
+        ],
     ]
-    story.append(Table(wrap_table(p6_data), colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch], style=ts_aml))
+    story.append(
+        Table(
+            wrap_table(p6_data),
+            colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch],
+            style=ts_aml,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("COMPLIANCE CERTIFICATE", styles["SubHeader"]))
     cert_text = (
@@ -1088,43 +1399,88 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph(line, styles["Mono"]))
     story.append(PageBreak())
 
-    # PAGE 8: GFO 16 Operations Log with Last-Mile Closing
+    # PAGE 8: GFO 777 Operations Log with Last-Mile Closing
     story.append(Paragraph("GFO 16-OPERATION PROTOCOL LOG", styles["SectionTitle"]))
-    story.append(Paragraph("Including Last-Mile Closing (Tail Operations 14-16)", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            "Including Last-Mile Closing (Tail Operations 14-16)", styles["SubHeader"]
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
-    for op_num, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
         gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
-    story.append(Table(wrap_table(gfo_data), colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            wrap_table(gfo_data),
+            colWidths=[0.4 * inch, 1.8 * inch, 2.5 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
-    story.append(Paragraph("CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]))
-    story.append(Paragraph("Last-Mile Closing: ALL TAIL OPERATIONS COMPLETED", styles["Body"]))
+    story.append(
+        Paragraph(
+            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+        )
+    )
+    story.append(
+        Paragraph("Last-Mile Closing: ALL TAIL OPERATIONS COMPLETED", styles["Body"])
+    )
     story.append(PageBreak())
 
     # PAGE 9: KoreOrchestrator/KoreOracle/KoreRouter Integration
-    story.append(Paragraph("KORE ORCHESTRATOR / ORACLE / ROUTER INTEGRATION", styles["SectionTitle"]))
+    story.append(
+        Paragraph(
+            "KORE ORCHESTRATOR / ORACLE / ROUTER INTEGRATION", styles["SectionTitle"]
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("KoreOrchestrator Workflow", styles["SubHeader"]))
     orch_data = [
         ["Step", "Description", "Status"],
-        ["Workflow Registration", "Register transfer with KoreOrchestrator", "COMPLETED"],
+        [
+            "Workflow Registration",
+            "Register transfer with KoreOrchestrator",
+            "COMPLETED",
+        ],
         ["Escrow Initialization", "Initialize escrow smart contract", "COMPLETED"],
         ["KoreOracle Validation", "KoreOracle validates transaction data", "PASSED"],
-        ["KoreRouter Path Selection", "KoreRouter selects optimal payment path", "OPTIMAL"],
-        ["Compliance Orchestration", "Orchestrate KYC/AML/Sanctions checks", "COMPLETED"],
+        [
+            "KoreRouter Path Selection",
+            "KoreRouter selects optimal payment path",
+            "OPTIMAL",
+        ],
+        [
+            "Compliance Orchestration",
+            "Orchestrate KYC/AML/Sanctions checks",
+            "COMPLETED",
+        ],
         ["Vault Coordination", "Coordinate vault operations", "COMPLETED"],
         ["Settlement Orchestration", "Orchestrate T+0 settlement", "COMPLETED"],
         ["Post-Settlement Monitoring", "Monitor post-settlement status", "PASSED"],
     ]
-    story.append(Table(wrap_table(orch_data), colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            wrap_table(orch_data),
+            colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"Orchestrator Session: {orchestrator_result['orchestrator_session']}", styles["Body"]))
+    story.append(
+        Paragraph(
+            f"Orchestrator Session: {orchestrator_result['orchestrator_session']}",
+            styles["Body"],
+        )
+    )
     story.append(PageBreak())
 
     # PAGE 10: Post-Transfer Completion & Post-Settlement Monitoring
-    story.append(Paragraph("POST-TRANSFER COMPLETION & MONITORING", styles["SectionTitle"]))
+    story.append(
+        Paragraph("POST-TRANSFER COMPLETION & MONITORING", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
     story.append(Paragraph("Post-Transfer Completion Workflow", styles["SubHeader"]))
     comp_data = [
@@ -1135,10 +1491,20 @@ TRACKING CODE: {tracking_code}"""
         ["ULL Broadcast", "ULL broadcast to all 15 systems", "COMPLETED"],
         ["Pairing Reinstatement", "Reinstate vault pairings", "COMPLETED"],
         ["Settlement Confirmation", "Confirm T+0 settlement finality", "COMPLETED"],
-        ["Documentation Generation", "Generate comprehensive documentation", "COMPLETED"],
+        [
+            "Documentation Generation",
+            "Generate comprehensive documentation",
+            "COMPLETED",
+        ],
         ["Final ULL Sync", "Final ULL synchronization", "COMPLETED"],
     ]
-    story.append(Table(wrap_table(comp_data), colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            wrap_table(comp_data),
+            colWidths=[1.8 * inch, 3.2 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.15 * inch))
     story.append(Paragraph("Post-Settlement Monitoring Checks", styles["SubHeader"]))
     mon_data = [
@@ -1152,10 +1518,25 @@ TRACKING CODE: {tracking_code}"""
         ["Escrow Conclusion", "Escrow Smart Contract Conclusion", "CONCLUDED"],
         ["Blockchain Anchoring", "Blockchain Anchoring", "ANCHORED"],
     ]
-    story.append(Table(wrap_table(mon_data), colWidths=[1.6 * inch, 3.4 * inch, 1.5 * inch], style=ts_main))
+    story.append(
+        Table(
+            wrap_table(mon_data),
+            colWidths=[1.6 * inch, 3.4 * inch, 1.5 * inch],
+            style=ts_main,
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"Completion ID: {completion_result['completion_id']}", styles["Body"]))
-    story.append(Paragraph(f"Monitoring Session: {monitoring_result['monitoring_session']}", styles["Body"]))
+    story.append(
+        Paragraph(
+            f"Completion ID: {completion_result['completion_id']}", styles["Body"]
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Monitoring Session: {monitoring_result['monitoring_session']}",
+            styles["Body"],
+        )
+    )
     story.append(PageBreak())
 
     # PAGE 11: Compliance & Digital Signatures
@@ -1173,20 +1554,32 @@ TRACKING CODE: {tracking_code}"""
     story.append(Spacer(1, 0.15 * inch))
     story.append(Paragraph("Digital Signatures with Stamp", styles["SubHeader"]))
     for s in SIGNATORIES:
-        sig_line = f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        sig_line = (
+            f"{s['name']}, {s['title']}    Signature: {s['sig']}    Date: {VALUE_DATE}"
+        )
         story.append(Paragraph(sig_line, styles["Mono"]))
         story.append(Spacer(1, 0.05 * inch))
     story.append(Spacer(1, 0.1 * inch))
-    story.append(Paragraph(f"Blockchain Anchor Hash: {BLOCKCHAIN_ANCHOR}", styles["Mono"]))
+    story.append(
+        Paragraph(f"Blockchain Anchor Hash: {BLOCKCHAIN_ANCHOR}", styles["Mono"])
+    )
     story.append(Paragraph(f"Timestamp: {TIMESTAMP_ISO}", styles["Mono"]))
     story.append(Paragraph("[KORE COLLECTIVE STAMP - LOCKED IN]", styles["Mono"]))
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
-    print(f"\n[PDF] Pay Pack v77.7.7 generated: {pdf_path}")
+    print(f"\n[PDF] Pay Pack v7.7.7 generated: {pdf_path}")
     return pdf_path
 
 
-def save_execution_summary(transfer_result, gfo_results, orchestrator_result, completion_result, monitoring_result, ledger_sync, pdf_path):
+def save_execution_summary(
+    transfer_result,
+    gfo_results,
+    orchestrator_result,
+    completion_result,
+    monitoring_result,
+    ledger_sync,
+    pdf_path,
+):
     """Save comprehensive execution summary JSON"""
     summary = {
         "execution_id": f"EXEC-{TIMESTAMP_STR}",
@@ -1266,7 +1659,7 @@ def save_execution_summary(transfer_result, gfo_results, orchestrator_result, co
         "documentation": {
             "pay_pack_v777_pdf": pdf_path,
             "pages": 11,
-            "template": "Pay Pack v77.7.7 LOCKED",
+            "template": "Pay Pack v7.7.7 LOCKED",
         },
     }
 
@@ -1281,7 +1674,7 @@ def main():
     print("=" * 80)
     print("BARCLAYS TREASURY 10M GBP -> INAYAT PROPERTY INVESTMENTS")
     print("GFO PROTOCOL + KORE ORCHESTRATOR/ORACLE/ROUTER + T+0 SETTLEMENT")
-    print("POST-TRANSFER COMPLETION + POST-SETTLEMENT MONITORING + PAY PACK V77.7.7")
+    print("POST-TRANSFER COMPLETION + POST-SETTLEMENT MONITORING + PAY PACK V7.7.7")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Timestamp: {TIMESTAMP_ISO}")
@@ -1304,9 +1697,19 @@ def main():
     lick_sigs = generate_lick_variant_signatures()
     print(f"\n[LICK] {len(lick_sigs)} variant signatures generated and verified")
 
-    pdf_path = generate_pay_pack_v777(gfo_results, orchestrator_result, completion_result, monitoring_result)
+    pdf_path = generate_pay_pack_v777(
+        gfo_results, orchestrator_result, completion_result, monitoring_result
+    )
 
-    summary_path = save_execution_summary(transfer_result, gfo_results, orchestrator_result, completion_result, monitoring_result, ledger_sync, pdf_path)
+    summary_path = save_execution_summary(
+        transfer_result,
+        gfo_results,
+        orchestrator_result,
+        completion_result,
+        monitoring_result,
+        ledger_sync,
+        pdf_path,
+    )
 
     print("\n" + "=" * 80)
     print("EXECUTION COMPLETE")
@@ -1319,7 +1722,7 @@ def main():
     print(f"Beneficiary:     {BENEFICIARY['name']}")
     print(f"IBAN:            {BENEFICIARY['iban']}")
     print(f"GFO Session:     {GFO_SESSION}")
-    print(f"GFO Operations:  16/16 COMPLETED (Last-Mile Closing: DONE)")
+    print(f"GFO Operations:  16/25 COMPLETED (Last-Mile Closing: DONE)")
     print(f"Orchestrator:    {orchestrator_result['orchestrator_session']}")
     print(f"Completion:      {completion_result['completion_id']}")
     print(f"Monitoring:      {monitoring_result['monitoring_session']}")

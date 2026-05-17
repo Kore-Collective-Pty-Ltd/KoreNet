@@ -1,5 +1,6 @@
 using KoreNet.Approvals.Application;
 using KoreNet.Approvals.Infrastructure;
+using KoreNet.Approvals.Host.Services;
 using Common.Fabric.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OpenTelemetry.Trace;
@@ -11,6 +12,11 @@ builder.Services.AddApprovalsApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.Configure<SearchabilityOptions>(builder.Configuration.GetSection("Searchability"));
+builder.Services.AddHttpClient<IInstrumentSearchabilityService, InstrumentSearchabilityService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
 
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -47,10 +53,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "approvals", version = "77.7.7" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "approvals", version = "77.7.7" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "approvals", version = "77.7.7" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "approvals", version = "7.7.7" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "approvals", version = "7.7.7" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "approvals", version = "7.7.7" }));
 
-Console.WriteLine("KoreNet v77.7.7 approvals service starting...");
+Console.WriteLine("KoreNet v7.7.7 approvals service starting...");
 
 app.Run();

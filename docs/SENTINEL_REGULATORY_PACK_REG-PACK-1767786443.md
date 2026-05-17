@@ -106,6 +106,6 @@ All actions recorded with immutable audit logging:
 This regulatory pack has been authorized and submitted by Bryan Maiden (bryan@korenet.cloud) through the Sentinel Escalation Workflow human gate mechanism. All evidence, authorizations, and audit trails are cryptographically secured and immutable.
 
 **Generated**: 2026-01-07T11:47:23Z
-**System**: Sentinel Escalation Workflow v77.7.7
+**System**: Sentinel Escalation Workflow v7.7.7
 **Environment**: Production (AKS - akskoreneet)
 

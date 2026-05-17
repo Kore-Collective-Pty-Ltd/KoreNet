@@ -5,7 +5,7 @@ import hashlib
 import hmac
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 # LICK HMAC key from Helm values
 LICK_HMAC_KEY = "GENERAL_BENJII_LICK_AUTH_2025"
@@ -127,7 +127,7 @@ email_data = {
 </html>""",
     "headers": {
         "message_id": f"<{uuid.uuid4()}@investec.co.za>",
-        "date": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S +0000"),
+        "date": datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000"),
     },
 }
 

@@ -65,7 +65,7 @@ public class ULLService : IULLService, IDisposable
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Ledger Operations - PRODUCTION: Real Fabric.Data REST/gRPC integration
     public async Task<LedgerEntry> CreateEntryAsync(CreateEntryRequest request)

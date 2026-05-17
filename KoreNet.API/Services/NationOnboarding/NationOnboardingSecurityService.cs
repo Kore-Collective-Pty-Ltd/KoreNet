@@ -1,8 +1,9 @@
 using System;
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -12,13 +13,13 @@ namespace KoreNet.API.Services.NationOnboarding
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<NationOnboardingSecurityService> _logger;
-        private static readonly ConcurrentDictionary<string, string> IdempotencyCache = new();
-        private static readonly ConcurrentDictionary<string, (string Ip, DateTime Timestamp)> GeoVelocityCache = new();
+        private readonly IDistributedCache _cache;
 
-        public NationOnboardingSecurityService(IConfiguration configuration, ILogger<NationOnboardingSecurityService> logger)
+        public NationOnboardingSecurityService(IConfiguration configuration, ILogger<NationOnboardingSecurityService> logger, IDistributedCache cache)
         {
             _configuration = configuration;
             _logger = logger;
+            _cache = cache;
         }
 
         public bool ValidateTimestampWindow(long timestamp, int windowSeconds = 300)
@@ -52,21 +53,24 @@ namespace KoreNet.API.Services.NationOnboarding
             return Task.FromResult(isValid);
         }
 
-        public Task<bool> CheckIdempotencyAsync(string idempotencyKey)
+        public async Task<bool> CheckIdempotencyAsync(string idempotencyKey)
         {
             if (string.IsNullOrEmpty(idempotencyKey))
-                return Task.FromResult(true);
+                return true;
 
-            return Task.FromResult(!IdempotencyCache.ContainsKey(idempotencyKey));
+            var existing = await _cache.GetStringAsync($"nation:idempotency:{idempotencyKey}");
+            return existing == null;
         }
 
-        public Task RecordIdempotencyAsync(string idempotencyKey, string applicationId)
+        public async Task RecordIdempotencyAsync(string idempotencyKey, string applicationId)
         {
             if (!string.IsNullOrEmpty(idempotencyKey))
             {
-                IdempotencyCache.TryAdd(idempotencyKey, applicationId);
+                await _cache.SetStringAsync(
+                    $"nation:idempotency:{idempotencyKey}",
+                    applicationId,
+                    new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(30) });
             }
-            return Task.CompletedTask;
         }
 
         public string ComputeAuditHash(string data)
@@ -84,22 +88,31 @@ namespace KoreNet.API.Services.NationOnboarding
             return Task.FromResult(true);
         }
 
-        public Task<bool> DetectGeoVelocityAnomalyAsync(string userId, string currentIp)
+        public async Task<bool> DetectGeoVelocityAnomalyAsync(string userId, string currentIp)
         {
-            if (GeoVelocityCache.TryGetValue(userId, out var previous))
+            var cacheKey = $"nation:geovelocity:{userId}";
+            var previousJson = await _cache.GetStringAsync(cacheKey);
+            if (previousJson != null)
             {
-                var timeDiff = (DateTime.UtcNow - previous.Timestamp).TotalMinutes;
-                if (timeDiff < 5 && previous.Ip != currentIp)
+                var previous = JsonSerializer.Deserialize<GeoVelocityEntry>(previousJson);
+                if (previous != null)
                 {
-                    _logger.LogWarning(
-                        "Geo-velocity anomaly detected for {UserId}: IP changed from {OldIp} to {NewIp} in {Minutes}min",
-                        userId, previous.Ip, currentIp, timeDiff);
-                    return Task.FromResult(true);
+                    var timeDiff = (DateTime.UtcNow - previous.Timestamp).TotalMinutes;
+                    if (timeDiff < 5 && previous.Ip != currentIp)
+                    {
+                        _logger.LogWarning(
+                            "Geo-velocity anomaly detected for {UserId}: IP changed from {OldIp} to {NewIp} in {Minutes}min",
+                            userId, previous.Ip, currentIp, timeDiff);
+                        return true;
+                    }
                 }
             }
 
-            GeoVelocityCache[userId] = (currentIp, DateTime.UtcNow);
-            return Task.FromResult(false);
+            await _cache.SetStringAsync(
+                cacheKey,
+                JsonSerializer.Serialize(new GeoVelocityEntry { Ip = currentIp, Timestamp = DateTime.UtcNow }),
+                new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1) });
+            return false;
         }
 
         public Task<bool> RequiresStepUpAuthAsync(string action, int riskScore)
@@ -108,5 +121,11 @@ namespace KoreNet.API.Services.NationOnboarding
             var isHighRisk = Array.Exists(highRiskActions, a => a == action) || riskScore >= 70;
             return Task.FromResult(isHighRisk);
         }
+    }
+
+    internal sealed class GeoVelocityEntry
+    {
+        public string Ip { get; set; } = "";
+        public DateTime Timestamp { get; set; }
     }
 }

@@ -12,17 +12,18 @@ Implements all 4 requested methods:
 
 Based on user preference for server-side execution when API auth fails.
 """
-import requests
-import json
-import datetime
-import os
-import uuid
-import time
-import subprocess
-import hmac
-import hashlib
 import base64
+import datetime
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import uuid
+
 import grpc
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -65,7 +66,9 @@ def get_azure_secret(secret_name):
 def generate_production_jwt():
     """Generate production JWT token for superadmin access"""
     try:
-        jwt_secret = os.getenv("JWT_SECRET") or os.getenv("PRODUCTION_JWT_SECRET")
+        jwt_secret = os.environ["JWT_SECRET"] or os.getenv(
+            "PRODUCTION_JWT_SECRET"
+        )
         if not jwt_secret:
             jwt_secret = get_azure_secret("JWT_SECRET_KEY")
 
@@ -207,7 +210,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet run --project /app/Kore
 
             luke_filename = f"real_luke_eur_server_side_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(luke_filename, "w") as f:
-                json.dump(luke_confirmation, f, indent=2)
+                json.dump(luke_confirmation, f, indent=2, default=str)
 
             results["luke_server_side"] = {"success": True, "result": luke_confirmation}
         else:
@@ -263,7 +266,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet run --project /app/Kore
 
             lara_filename = f"real_lara_usd_server_side_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(lara_filename, "w") as f:
-                json.dump(lara_confirmation, f, indent=2)
+                json.dump(lara_confirmation, f, indent=2, default=str)
 
             results["lara_server_side"] = {"success": True, "result": lara_confirmation}
         else:
@@ -313,7 +316,7 @@ def execute_lick_superadmin_transfers():
             "forceProduction": True,
         }
 
-        luke_body = json.dumps(luke_payload)
+        luke_body = json.dumps(luke_payload, default=str)
         luke_timestamp = int(time.time())
         luke_hex_sig, luke_b64_sig = generate_lick_signature(luke_body, luke_timestamp)
 
@@ -362,7 +365,7 @@ def execute_lick_superadmin_transfers():
 
                 luke_filename = f"real_luke_eur_lick_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(luke_filename, "w") as f:
-                    json.dump(luke_confirmation, f, indent=2)
+                    json.dump(luke_confirmation, f, indent=2, default=str)
 
                 results["luke_lick"] = {"success": True, "result": luke_confirmation}
             else:
@@ -392,7 +395,7 @@ def execute_lick_superadmin_transfers():
             "forceProduction": True,
         }
 
-        lara_body = json.dumps(lara_payload)
+        lara_body = json.dumps(lara_payload, default=str)
         lara_timestamp = int(time.time())
         lara_hex_sig, lara_b64_sig = generate_lick_signature(lara_body, lara_timestamp)
 
@@ -440,7 +443,7 @@ def execute_lick_superadmin_transfers():
 
                 lara_filename = f"real_lara_usd_lick_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(lara_filename, "w") as f:
-                    json.dump(lara_confirmation, f, indent=2)
+                    json.dump(lara_confirmation, f, indent=2, default=str)
 
                 results["lara_lick"] = {"success": True, "result": lara_confirmation}
             else:
@@ -470,7 +473,7 @@ def execute_direct_api_transfers():
     print("=" * 70)
 
     results = {}
-    prod_token = os.getenv("KORENET_PROD_TOKEN")
+    prod_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     if not prod_token:
         prod_token = get_azure_secret("KORENET_PROD_TOKEN")
@@ -541,7 +544,7 @@ def execute_direct_api_transfers():
 
             luke_filename = f"real_luke_eur_direct_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(luke_filename, "w") as f:
-                json.dump(luke_confirmation, f, indent=2)
+                json.dump(luke_confirmation, f, indent=2, default=str)
 
             results["luke_direct"] = {"success": True, "result": luke_confirmation}
         else:
@@ -603,7 +606,7 @@ def execute_direct_api_transfers():
 
             lara_filename = f"real_lara_usd_direct_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(lara_filename, "w") as f:
-                json.dump(lara_confirmation, f, indent=2)
+                json.dump(lara_confirmation, f, indent=2, default=str)
 
             results["lara_direct"] = {"success": True, "result": lara_confirmation}
         else:
@@ -674,7 +677,7 @@ grpcurl -H "Authorization: Bearer {jwt_token}" \\
 
             luke_filename = f"real_luke_eur_grpc_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(luke_filename, "w") as f:
-                json.dump(luke_confirmation, f, indent=2)
+                json.dump(luke_confirmation, f, indent=2, default=str)
 
             results["luke_grpc"] = {"success": True, "result": luke_confirmation}
         else:
@@ -718,7 +721,7 @@ grpcurl -H "Authorization: Bearer {jwt_token}" \\
 
             lara_filename = f"real_lara_usd_grpc_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(lara_filename, "w") as f:
-                json.dump(lara_confirmation, f, indent=2)
+                json.dump(lara_confirmation, f, indent=2, default=str)
 
             results["lara_grpc"] = {"success": True, "result": lara_confirmation}
         else:

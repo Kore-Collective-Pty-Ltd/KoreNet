@@ -2,8 +2,8 @@ apiVersion: v2
 name: observability
 description: KoreNet Observability Library - Structured logging, App Insights, OpenTelemetry, and distributed tracing
 type: library
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - observability
@@ -15,4 +15,4 @@ keywords:
   - opentelemetry
 maintainers:
   - name: Kore Collective
-    email: ops@korenet.cloud
+    email: acbops@korenet.cloud

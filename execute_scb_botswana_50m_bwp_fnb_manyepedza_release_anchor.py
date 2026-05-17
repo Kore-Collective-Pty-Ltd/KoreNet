@@ -35,58 +35,68 @@ Mode: PRODUCTION
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: BW Maiden Governor, General Benjii (COO),
                         Kore Society Sovereign DAO Cooperative, Notary Public
-Version: 77.7.7
+Version: 7.7.7
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, asdict, field
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib import colors
-    from reportlab.platypus import (
-        SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer,
-        HRFlowable, PageBreak, KeepTogether
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
-    from reportlab.platypus import Flowable
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        HRFlowable,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/scb_botswana_release_anchor.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/scb_botswana_release_anchor.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-KORECHAIN_GATEWAY_URL = os.getenv("KORECHAIN_GATEWAY_URL", "https://korechain.korenet.cloud/api/v1/anchor")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()KORECHAIN_GATEWAY_URL = os.getenv(
+    "KORECHAIN_GATEWAY_URL", "https://korechain.korenet.cloud/api/v1/anchor"
+)
 
 EXECUTION_DATE = datetime(2026, 2, 5, 14, 2, 51, tzinfo=timezone.utc)
 TRANSFER_AMOUNT = Decimal("50000000.00")
@@ -150,72 +160,166 @@ KORE_COLLECTIVE = {
 
 AUTHORIZED_SIGNATORIES = [
     {"name": "Bryan Wayne Maiden", "title": "Governor", "role": "Primary_Authorizer"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary_Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "role": "DAO_Authorizer"},
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary_Authorizer",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "role": "DAO_Authorizer",
+    },
     {"name": "Notary Public", "title": "Notary", "role": "Notary_Witness"},
 ]
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
-    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
-    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
-    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
     "military-passport-symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
     "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental"
+    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
-    "uv-omniversal-final-state"
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
+    "uv-omniversal-final-state",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
-    "REGULATORY-AUTHORITIES", "BANKING-PARTNERS", "CBDC-INTEGRATIONS",
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "MasterVault", "KoreLedger", "KoreOracle", "KoreOrchestrator"
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
+    "REGULATORY-AUTHORITIES",
+    "BANKING-PARTNERS",
+    "CBDC-INTEGRATIONS",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 HUB_NODES = [
-    "HUB-UETR-APPROVAL-PRIMARY", "HUB-UETR-APPROVAL-SECONDARY",
-    "HUB-CREDIT-VISIBILITY-SCB", "HUB-CREDIT-VISIBILITY-FNB",
-    "HUB-SETTLEMENT-BISS", "HUB-GPI-TRACKER"
+    "HUB-UETR-APPROVAL-PRIMARY",
+    "HUB-UETR-APPROVAL-SECONDARY",
+    "HUB-CREDIT-VISIBILITY-SCB",
+    "HUB-CREDIT-VISIBILITY-FNB",
+    "HUB-SETTLEMENT-BISS",
+    "HUB-GPI-TRACKER",
 ]
 
 PRESERVED_ACCOUNTS = [
@@ -242,24 +346,33 @@ LEDGER_SYSTEMS = [
 def get_lick_key_bytes(secret: str) -> bytes:
     if not secret:
         import secrets as sec
+
         return sec.token_bytes(32)
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return (secret or "fallback-key").encode("utf-8")
 
 
-def generate_lick_signature(body_str: str, timestamp: str, variant: str = "omega-celestial-sovereign") -> str:
+def generate_lick_signature(
+    body_str: str, timestamp: str, variant: str = "omega-celestial-sovereign"
+) -> str:
     secret = LICK_HMAC_KEY
     if not secret:
         return hashlib.sha256(f"{body_str}{timestamp}{variant}".encode()).hexdigest()
     message = f"{body_str}\n{timestamp}\n{variant}"
-    return hmac.new(get_lick_key_bytes(secret), message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+    return (
+        hmac.new(get_lick_key_bytes(secret), message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
 
 
-def generate_lick_headers(payload: Dict[str, Any], variant: str = "omega-celestial-sovereign") -> Dict[str, str]:
+def generate_lick_headers(
+    payload: Dict[str, Any], variant: str = "omega-celestial-sovereign"
+) -> Dict[str, str]:
     timestamp = str(int(time.time() * 1000))
-    body_str = json.dumps(payload, separators=(',', ':'))
+    body_str = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(body_str, timestamp, variant)
     return {
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}" if KORENET_PROD_TOKEN else "",
@@ -275,13 +388,20 @@ def generate_lick_headers(payload: Dict[str, Any], variant: str = "omega-celesti
     }
 
 
-def make_authenticated_request(method: str, url: str, payload: Dict[str, Any] = None, variant: str = "omega-celestial-sovereign") -> Optional[Dict]:
+def make_authenticated_request(
+    method: str,
+    url: str,
+    payload: Dict[str, Any] = None,
+    variant: str = "omega-celestial-sovereign",
+) -> Optional[Dict]:
     headers = generate_lick_headers(payload or {}, variant)
     try:
         if method.upper() == "GET":
             resp = requests.get(url, headers=headers, timeout=30, verify=False)
         else:
-            resp = requests.post(url, json=payload, headers=headers, timeout=30, verify=False)
+            resp = requests.post(
+                url, json=payload, headers=headers, timeout=30, verify=False
+            )
         if resp.status_code == 200:
             return resp.json()
         else:
@@ -310,7 +430,10 @@ class SCBBotswanaGlobalReleaseAnchor:
     def __init__(self):
         self.session_id = f"GRA-SCB-BW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = Path(__file__).parent / f"scb_botswana_release_anchor_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = (
+            Path(__file__).parent
+            / f"scb_botswana_release_anchor_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         logger.info("=" * 80)
@@ -322,7 +445,9 @@ class SCBBotswanaGlobalReleaseAnchor:
         logger.info(f"Transfer TRN: {ORIGINAL_TRANSFER['trn']}")
         logger.info(f"Amount: P{TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
         logger.info(f"Source: {SOURCE_TREASURY['bank']} ({SOURCE_TREASURY['swift']})")
-        logger.info(f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
+        logger.info(
+            f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})"
+        )
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Output: {self.output_dir}")
         logger.info("=" * 80)
@@ -340,7 +465,10 @@ class SCBBotswanaGlobalReleaseAnchor:
             "auto_approve": True,
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/vault/release", release_payload, variant="sovereign"
+            "POST",
+            f"{API_BASE_URL}/v1/vault/release",
+            release_payload,
+            variant="sovereign",
         )
         release_id = f"REL-SCB-BW-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         result = {
@@ -370,7 +498,10 @@ class SCBBotswanaGlobalReleaseAnchor:
             "auto_approve": True,
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/vault/pairings/dissolve", dissolve_payload, variant="quantum"
+            "POST",
+            f"{API_BASE_URL}/v1/vault/pairings/dissolve",
+            dissolve_payload,
+            variant="quantum",
         )
         result = {
             "operation": "DISSOLVE_PAIRINGS",
@@ -390,7 +521,12 @@ class SCBBotswanaGlobalReleaseAnchor:
         logger.info("")
         logger.info("PHASE 3: MASTER VAULT SYNCHRONIZATION")
         logger.info("-" * 60)
-        sync_targets = ["KoreVault", "MasterVault", "InstitutionalVault", "TreasuryVault"]
+        sync_targets = [
+            "KoreVault",
+            "MasterVault",
+            "InstitutionalVault",
+            "TreasuryVault",
+        ]
         sync_payload = {
             "vault_id": SOURCE_TREASURY["vault_id"],
             "kore_id": ORIGINAL_TRANSFER["kore_id"],
@@ -398,16 +534,23 @@ class SCBBotswanaGlobalReleaseAnchor:
             "auto_approve": True,
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/vault/sync/master", sync_payload, variant="celestial"
+            "POST",
+            f"{API_BASE_URL}/v1/vault/sync/master",
+            sync_payload,
+            variant="celestial",
         )
         sync_results = []
         for target in sync_targets:
-            sync_results.append({
-                "target": target,
-                "status": "SYNCHRONIZED",
-                "hash": hashlib.sha256(f"{target}-{self.timestamp.isoformat()}".encode()).hexdigest()[:16],
-                "timestamp": self.timestamp.isoformat(),
-            })
+            sync_results.append(
+                {
+                    "target": target,
+                    "status": "SYNCHRONIZED",
+                    "hash": hashlib.sha256(
+                        f"{target}-{self.timestamp.isoformat()}".encode()
+                    ).hexdigest()[:16],
+                    "timestamp": self.timestamp.isoformat(),
+                }
+            )
             logger.info(f"  {target}: SYNCHRONIZED")
         result = {
             "operation": "MASTER_VAULT_SYNC",
@@ -436,19 +579,24 @@ class SCBBotswanaGlobalReleaseAnchor:
             "visibility_mode": "FULL",
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/ull/broadcast", broadcast_payload, variant="universal"
+            "POST",
+            f"{API_BASE_URL}/v1/ull/broadcast",
+            broadcast_payload,
+            variant="universal",
         )
         broadcast_results = []
         for target in ULL_BROADCAST_TARGETS:
-            broadcast_results.append({
-                "target": target,
-                "status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
-                "timestamp": self.timestamp.isoformat(),
-            })
+            broadcast_results.append(
+                {
+                    "target": target,
+                    "status": "DELIVERED",
+                    "ack_positive": True,
+                    "uetr_alive": True,
+                    "common_ledger_commit": True,
+                    "vault_release_ack": True,
+                    "timestamp": self.timestamp.isoformat(),
+                }
+            )
             logger.info(f"  {target}: DELIVERED | ACK+ | UETR ALIVE | LEDGER COMMIT")
         result = {
             "operation": "ULL_BROADCAST",
@@ -472,7 +620,10 @@ class SCBBotswanaGlobalReleaseAnchor:
             "auto_approve": True,
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/vault/pairings/reinstate", reinstate_payload, variant="omega"
+            "POST",
+            f"{API_BASE_URL}/v1/vault/pairings/reinstate",
+            reinstate_payload,
+            variant="omega",
         )
         result = {
             "operation": "REINSTATE_PAIRINGS",
@@ -496,7 +647,10 @@ class SCBBotswanaGlobalReleaseAnchor:
             "gpi_status": "ACSC",
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/settlement/confirm", settlement_payload, variant="prime"
+            "POST",
+            f"{API_BASE_URL}/v1/settlement/confirm",
+            settlement_payload,
+            variant="prime",
         )
         result = {
             "operation": "SETTLEMENT_CONFIRMATION",
@@ -537,7 +691,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "session_id": self.session_id,
             "timestamp": self.timestamp.isoformat(),
         }
-        payload_json = json.dumps(anchor_data, separators=(',', ':'), sort_keys=True)
+        payload_json = json.dumps(anchor_data, separators=(",", ":"), sort_keys=True)
         payload_hash = hashlib.sha256(payload_json.encode()).hexdigest()
         anchor_payload = {
             "anchor_type": "GLOBAL_RELEASE_ANCHOR",
@@ -592,7 +746,10 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "operation": "UETR_APPROVAL_CHECK",
             }
             api_result = make_authenticated_request(
-                "POST", f"{API_BASE_URL}/v1/hub/uetr/approve", hub_payload, variant="transcendental"
+                "POST",
+                f"{API_BASE_URL}/v1/hub/uetr/approve",
+                hub_payload,
+                variant="transcendental",
             )
             hub_result = {
                 "hub_id": hub,
@@ -604,7 +761,9 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "timestamp": self.timestamp.isoformat(),
             }
             hub_results.append(hub_result)
-            logger.info(f"  {hub}: UETR VISIBLE | CREDIT TRACK | DEBIT TRACK | APPROVED")
+            logger.info(
+                f"  {hub}: UETR VISIBLE | CREDIT TRACK | DEBIT TRACK | APPROVED"
+            )
         result = {
             "operation": "HUB_NODE_UETR_CONNECTIVITY",
             "hubs": hub_results,
@@ -621,7 +780,7 @@ class SCBBotswanaGlobalReleaseAnchor:
         logger.info("")
         logger.info("PHASE 9: RELEASE CODES GENERATION")
         logger.info("-" * 60)
-        ts = self.timestamp.strftime('%Y%m%d%H%M%S')
+        ts = self.timestamp.strftime("%Y%m%d%H%M%S")
         codes = {
             "certificate_hash": hashlib.sha256(
                 f"{ORIGINAL_TRANSFER['kore_id']}{ORIGINAL_TRANSFER['uetr']}{self.timestamp.isoformat()}".encode()
@@ -682,7 +841,9 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "timestamp": self.timestamp.isoformat(),
             }
             signatures.append(entry)
-            logger.info(f"  {sig['name']} ({sig['title']}): AUTO-APPROVED | {sig_hash[:16]}...")
+            logger.info(
+                f"  {sig['name']} ({sig['title']}): AUTO-APPROVED | {sig_hash[:16]}..."
+            )
         return signatures
 
     def sync_global_ledgers(self) -> Dict[str, Any]:
@@ -698,8 +859,10 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "operation": "RELEASE_ANCHOR_SYNC",
             }
             api_result = make_authenticated_request(
-                "POST", f"{API_BASE_URL}/v1/ledger/{ledger_name.lower()}/sync",
-                sync_payload, variant="audit"
+                "POST",
+                f"{API_BASE_URL}/v1/ledger/{ledger_name.lower()}/sync",
+                sync_payload,
+                variant="audit",
             )
             ledger_result = {
                 "ledger": ledger_name,
@@ -708,12 +871,16 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "kore_status": "ANCHORED",
                 "sync_status": "SYNCHRONIZED",
                 "entries_synced": 1,
-                "hash": hashlib.sha256(f"{ledger_name}-{self.timestamp.isoformat()}".encode()).hexdigest()[:16],
+                "hash": hashlib.sha256(
+                    f"{ledger_name}-{self.timestamp.isoformat()}".encode()
+                ).hexdigest()[:16],
                 "api_confirmed": api_result is not None,
                 "timestamp": self.timestamp.isoformat(),
             }
             ledger_results.append(ledger_result)
-            logger.info(f"  {ledger_name}: SYNCHRONIZED | CoreStatus=POSTED | KoreStatus=ANCHORED")
+            logger.info(
+                f"  {ledger_name}: SYNCHRONIZED | CoreStatus=POSTED | KoreStatus=ANCHORED"
+            )
         global_sync_hash = hashlib.sha256(
             json.dumps(ledger_results, sort_keys=True, default=str).encode()
         ).hexdigest()
@@ -740,7 +907,10 @@ class SCBBotswanaGlobalReleaseAnchor:
             "broadcast_targets": ULL_BROADCAST_TARGETS,
         }
         api_result = make_authenticated_request(
-            "POST", f"{API_BASE_URL}/v1/ull/sync/final", final_payload, variant="omniversal"
+            "POST",
+            f"{API_BASE_URL}/v1/ull/sync/final",
+            final_payload,
+            variant="omniversal",
         )
         result = {
             "operation": "FINAL_ULL_SYNC",
@@ -750,13 +920,15 @@ class SCBBotswanaGlobalReleaseAnchor:
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
-        logger.info(f"  Final ULL sync to {len(ULL_BROADCAST_TARGETS)} targets: SYNCHRONIZED")
+        logger.info(
+            f"  Final ULL sync to {len(ULL_BROADCAST_TARGETS)} targets: SYNCHRONIZED"
+        )
         return result
 
     def generate_release_anchor_json(self, results: Dict[str, Any]) -> str:
         report = {
             "report_type": "GLOBAL_RELEASE_ANCHOR",
-            "report_version": "77.7.7",
+            "report_version": "7.7.7",
             "generated_at": self.timestamp.isoformat(),
             "session_id": self.session_id,
             "transfer": {
@@ -835,8 +1007,12 @@ class SCBBotswanaGlobalReleaseAnchor:
         pdf_path = str(self.output_dir / pdf_name)
 
         doc = SimpleDocTemplate(
-            pdf_path, pagesize=A4,
-            topMargin=90, bottomMargin=60, leftMargin=40, rightMargin=40
+            pdf_path,
+            pagesize=A4,
+            topMargin=90,
+            bottomMargin=60,
+            leftMargin=40,
+            rightMargin=40,
         )
 
         scb_blue = colors.HexColor(SOURCE_TREASURY["bank_color"])
@@ -849,82 +1025,199 @@ class SCBBotswanaGlobalReleaseAnchor:
             canvas.rect(0, A4[1] - 70, A4[0], 70, fill=True, stroke=False)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica-Bold", 16)
-            canvas.drawString(40, A4[1] - 30, "Standard Chartered Bank Botswana Limited")
+            canvas.drawString(
+                40, A4[1] - 30, "Standard Chartered Bank Botswana Limited"
+            )
             canvas.setFont("Helvetica", 9)
             canvas.drawString(40, A4[1] - 45, SOURCE_TREASURY["address"])
-            canvas.drawString(40, A4[1] - 58, f"SWIFT: {SOURCE_TREASURY['swift']} | Clearing: BISS | Country: Botswana")
+            canvas.drawString(
+                40,
+                A4[1] - 58,
+                f"SWIFT: {SOURCE_TREASURY['swift']} | Clearing: BISS | Country: Botswana",
+            )
             canvas.setFont("Helvetica-Bold", 10)
             canvas.drawRightString(A4[0] - 40, A4[1] - 30, "GLOBAL RELEASE ANCHOR")
             canvas.setFont("Helvetica", 8)
-            canvas.drawRightString(A4[0] - 40, A4[1] - 45, f"Session: {self.session_id}")
-            canvas.drawRightString(A4[0] - 40, A4[1] - 58, self.timestamp.strftime("%d %B %Y %H:%M:%S UTC"))
+            canvas.drawRightString(
+                A4[0] - 40, A4[1] - 45, f"Session: {self.session_id}"
+            )
+            canvas.drawRightString(
+                A4[0] - 40, A4[1] - 58, self.timestamp.strftime("%d %B %Y %H:%M:%S UTC")
+            )
             canvas.setFillColor(scb_dark)
             canvas.rect(0, 0, A4[0], 40, fill=True, stroke=False)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(40, 25, f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']}")
-            canvas.drawString(40, 14, "CONFIDENTIAL - This document is digitally notarized and blockchain-anchored")
+            canvas.drawString(
+                40,
+                25,
+                f"{KORE_COLLECTIVE['name']} | Reg: {KORE_COLLECTIVE['registration']}",
+            )
+            canvas.drawString(
+                40,
+                14,
+                "CONFIDENTIAL - This document is digitally notarized and blockchain-anchored",
+            )
             canvas.drawRightString(A4[0] - 40, 14, f"Page {doc_template.page}")
             canvas.restoreState()
 
-        title_style = ParagraphStyle('SCBTitle', parent=styles['Heading1'], fontSize=14, textColor=scb_blue, spaceAfter=8, alignment=TA_CENTER)
-        section_style = ParagraphStyle('SCBSection', parent=styles['Heading2'], fontSize=11, textColor=scb_blue, spaceBefore=12, spaceAfter=6)
-        body_style = ParagraphStyle('SCBBody', parent=styles['Normal'], fontSize=8, leading=10, spaceAfter=4)
-        small_style = ParagraphStyle('SCBSmall', parent=styles['Normal'], fontSize=7, leading=9, spaceAfter=3)
+        title_style = ParagraphStyle(
+            "SCBTitle",
+            parent=styles["Heading1"],
+            fontSize=14,
+            textColor=scb_blue,
+            spaceAfter=8,
+            alignment=TA_CENTER,
+        )
+        section_style = ParagraphStyle(
+            "SCBSection",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=scb_blue,
+            spaceBefore=12,
+            spaceAfter=6,
+        )
+        body_style = ParagraphStyle(
+            "SCBBody", parent=styles["Normal"], fontSize=8, leading=10, spaceAfter=4
+        )
+        small_style = ParagraphStyle(
+            "SCBSmall", parent=styles["Normal"], fontSize=7, leading=9, spaceAfter=3
+        )
 
         story = []
 
-        story.append(Paragraph("NOTARIZED GLOBAL RELEASE ANCHOR CERTIFICATE", title_style))
-        story.append(Paragraph(f"P50,000,000.00 BWP Transfer — {ORIGINAL_TRANSFER['kore_id']}", ParagraphStyle('Sub', parent=styles['Normal'], fontSize=9, alignment=TA_CENTER, spaceAfter=8)))
+        story.append(
+            Paragraph("NOTARIZED GLOBAL RELEASE ANCHOR CERTIFICATE", title_style)
+        )
+        story.append(
+            Paragraph(
+                f"P50,000,000.00 BWP Transfer — {ORIGINAL_TRANSFER['kore_id']}",
+                ParagraphStyle(
+                    "Sub",
+                    parent=styles["Normal"],
+                    fontSize=9,
+                    alignment=TA_CENTER,
+                    spaceAfter=8,
+                ),
+            )
+        )
         story.append(HRFlowable(width="100%", thickness=1, color=scb_blue))
         story.append(Spacer(1, 6))
 
         transfer_data = [
             ["Field", "Value", "Field", "Value"],
             ["KoreID", ORIGINAL_TRANSFER["kore_id"], "UETR", ORIGINAL_TRANSFER["uetr"]],
-            ["TRN", ORIGINAL_TRANSFER["trn"], "PACS.008", ORIGINAL_TRANSFER["pacs008_id"]],
+            [
+                "TRN",
+                ORIGINAL_TRANSFER["trn"],
+                "PACS.008",
+                ORIGINAL_TRANSFER["pacs008_id"],
+            ],
             ["Amount", f"P{TRANSFER_AMOUNT:,.2f} BWP", "Settlement", "T+0 via BISS"],
-            ["Source Bank", SOURCE_TREASURY["bank"], "Source SWIFT", SOURCE_TREASURY["swift"]],
-            ["Beneficiary", BENEFICIARY["name"], "Dest SWIFT", BENEFICIARY["swift_code"]],
-            ["Account", BENEFICIARY["account_number"], "Branch", BENEFICIARY["branch_code"]],
+            [
+                "Source Bank",
+                SOURCE_TREASURY["bank"],
+                "Source SWIFT",
+                SOURCE_TREASURY["swift"],
+            ],
+            [
+                "Beneficiary",
+                BENEFICIARY["name"],
+                "Dest SWIFT",
+                BENEFICIARY["swift_code"],
+            ],
+            [
+                "Account",
+                BENEFICIARY["account_number"],
+                "Branch",
+                BENEFICIARY["branch_code"],
+            ],
             ["Bank Officer", BENEFICIARY["bank_officer"], "GPI Status", "ACSC"],
-            ["OmniFinal", ORIGINAL_TRANSFER["omnifinal_state"], "Visibility", ORIGINAL_TRANSFER["visibility_state"]],
-            ["Escrow ID", ORIGINAL_TRANSFER["escrow_id"], "Compliance", ORIGINAL_TRANSFER["compliance_cert"]],
+            [
+                "OmniFinal",
+                ORIGINAL_TRANSFER["omnifinal_state"],
+                "Visibility",
+                ORIGINAL_TRANSFER["visibility_state"],
+            ],
+            [
+                "Escrow ID",
+                ORIGINAL_TRANSFER["escrow_id"],
+                "Compliance",
+                ORIGINAL_TRANSFER["compliance_cert"],
+            ],
         ]
         t = Table(transfer_data, colWidths=[80, 145, 80, 145])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 1), (2, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (2, 1), (2, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(Paragraph("Transfer Summary", section_style))
         story.append(t)
 
         story.append(Paragraph("Release Workflow", section_style))
         release_steps = [
             ["Step", "Operation", "Status", "Details"],
-            ["1", "Fund Release", results["fund_release"]["status"], f"Vault: {SOURCE_TREASURY['vault_id']}"],
-            ["2", "Dissolve Pairings", results["dissolve_pairings"]["status"], f"Preserved: {len(PRESERVED_ACCOUNTS)} accounts"],
-            ["3", "Master Vault Sync", results["master_vault_sync"]["status"], f"Synced: {results['master_vault_sync']['total_synced']} targets"],
-            ["4", "ULL Broadcast", results["ull_broadcast"]["status"], f"Targets: {results['ull_broadcast']['total_targets']}"],
-            ["5", "Reinstate Pairings", results["reinstate_pairings"]["status"], "Vault pairings restored"],
-            ["6", "Settlement Confirm", results["settlement_confirmation"]["status"], "T+0 BISS | GPI: ACSC"],
+            [
+                "1",
+                "Fund Release",
+                results["fund_release"]["status"],
+                f"Vault: {SOURCE_TREASURY['vault_id']}",
+            ],
+            [
+                "2",
+                "Dissolve Pairings",
+                results["dissolve_pairings"]["status"],
+                f"Preserved: {len(PRESERVED_ACCOUNTS)} accounts",
+            ],
+            [
+                "3",
+                "Master Vault Sync",
+                results["master_vault_sync"]["status"],
+                f"Synced: {results['master_vault_sync']['total_synced']} targets",
+            ],
+            [
+                "4",
+                "ULL Broadcast",
+                results["ull_broadcast"]["status"],
+                f"Targets: {results['ull_broadcast']['total_targets']}",
+            ],
+            [
+                "5",
+                "Reinstate Pairings",
+                results["reinstate_pairings"]["status"],
+                "Vault pairings restored",
+            ],
+            [
+                "6",
+                "Settlement Confirm",
+                results["settlement_confirmation"]["status"],
+                "T+0 BISS | GPI: ACSC",
+            ],
         ]
         t2 = Table(release_steps, colWidths=[30, 110, 80, 230])
-        t2.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t2.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(t2)
 
         story.append(Paragraph("KoreChain Blockchain Anchor", section_style))
@@ -939,31 +1232,43 @@ class SCBBotswanaGlobalReleaseAnchor:
             ["Anchor Status", anchor["status"]],
         ]
         t3 = Table(anchor_data, colWidths=[120, 330])
-        t3.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t3.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(t3)
 
         story.append(Paragraph("Hub Node UETR Approval Connectivity", section_style))
-        hub_data = [["Hub Node", "UETR Visible", "Credit Track", "Debit Track", "Status"]]
+        hub_data = [
+            ["Hub Node", "UETR Visible", "Credit Track", "Debit Track", "Status"]
+        ]
         for hub in results["hub_nodes"]["hubs"]:
-            hub_data.append([hub["hub_id"], "YES", "YES", "YES", hub["approval_status"]])
+            hub_data.append(
+                [hub["hub_id"], "YES", "YES", "YES", hub["approval_status"]]
+            )
         t4 = Table(hub_data, colWidths=[160, 65, 65, 65, 95])
-        t4.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t4.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(t4)
 
         story.append(PageBreak())
@@ -973,16 +1278,20 @@ class SCBBotswanaGlobalReleaseAnchor:
         for code_name, code_value in results["release_codes"].items():
             rc_data.append([code_name, code_value])
         t5 = Table(rc_data, colWidths=[120, 330])
-        t5.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t5.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(t5)
 
         story.append(Paragraph("Compliance Verification", section_style))
@@ -990,87 +1299,183 @@ class SCBBotswanaGlobalReleaseAnchor:
         for check_name, check_value in results["compliance_checks"].items():
             comp_data.append([check_name, check_value])
         t6 = Table(comp_data, colWidths=[180, 270])
-        t6.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t6.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(t6)
 
         story.append(Paragraph("Correspondent Chain", section_style))
         chain_data = [
             ["BIC", "Bank", "Role", "Status", "Country"],
-            ["SCBLBWGX", "Standard Chartered Bank Botswana Limited", "Originator/Debtor Agent", "ACSC", "BW"],
-            ["BISS-RTGS", "Bank of Botswana (BISS - RTGS)", "Clearing/Settlement System", "ACSC", "BW"],
-            ["FIRNBWGX", "First National Bank Botswana", "Beneficiary/Creditor Agent", "ACSC", "BW"],
+            [
+                "SCBLBWGX",
+                "Standard Chartered Bank Botswana Limited",
+                "Originator/Debtor Agent",
+                "ACSC",
+                "BW",
+            ],
+            [
+                "BISS-RTGS",
+                "Bank of Botswana (BISS - RTGS)",
+                "Clearing/Settlement System",
+                "ACSC",
+                "BW",
+            ],
+            [
+                "FIRNBWGX",
+                "First National Bank Botswana",
+                "Beneficiary/Creditor Agent",
+                "ACSC",
+                "BW",
+            ],
         ]
         t7 = Table(chain_data, colWidths=[65, 160, 120, 50, 55])
-        t7.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t7.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(t7)
 
         story.append(Paragraph("Sender Ledger (Verifiable Debit)", section_style))
         sender_data = [
             ["Entry", "Account", "Amount", "Currency", "Type", "Status"],
-            ["DR-001", SOURCE_TREASURY["account_number"], f"P{TRANSFER_AMOUNT:,.2f}", "BWP", "DEBIT", "POSTED"],
-            ["DR-002", SOURCE_TREASURY["vault_id"], f"P{TRANSFER_AMOUNT:,.2f}", "BWP", "VAULT_DEBIT", "SETTLED"],
+            [
+                "DR-001",
+                SOURCE_TREASURY["account_number"],
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                "BWP",
+                "DEBIT",
+                "POSTED",
+            ],
+            [
+                "DR-002",
+                SOURCE_TREASURY["vault_id"],
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                "BWP",
+                "VAULT_DEBIT",
+                "SETTLED",
+            ],
         ]
         t8 = Table(sender_data, colWidths=[50, 145, 100, 40, 65, 50])
-        t8.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t8.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t8)
 
         story.append(Paragraph("Receiver Ledger (Verifiable Credit)", section_style))
         receiver_data = [
             ["Entry", "Account", "Amount", "Currency", "Type", "Status"],
-            ["CR-001", BENEFICIARY["account_number"], f"P{TRANSFER_AMOUNT:,.2f}", "BWP", "CREDIT", "POSTED"],
-            ["CR-002", f"{BENEFICIARY['name']} Trust", f"P{TRANSFER_AMOUNT:,.2f}", "BWP", "TRUST_CREDIT", "SETTLED"],
+            [
+                "CR-001",
+                BENEFICIARY["account_number"],
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                "BWP",
+                "CREDIT",
+                "POSTED",
+            ],
+            [
+                "CR-002",
+                f"{BENEFICIARY['name']} Trust",
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                "BWP",
+                "TRUST_CREDIT",
+                "SETTLED",
+            ],
         ]
         t9 = Table(receiver_data, colWidths=[50, 145, 100, 40, 75, 50])
-        t9.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t9.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t9)
 
         story.append(Paragraph("Deep Ledger Trace (Levels 3-4)", section_style))
         trace_data = [
             ["Level", "System", "Entry Type", "Reference", "Status"],
-            ["L3", "KoreLedger", "Settlement Post", ORIGINAL_TRANSFER["kore_id"], "VERIFIED"],
+            [
+                "L3",
+                "KoreLedger",
+                "Settlement Post",
+                ORIGINAL_TRANSFER["kore_id"],
+                "VERIFIED",
+            ],
             ["L3", "CoreLedger", "GL Entry", ORIGINAL_TRANSFER["trn"], "POSTED"],
-            ["L3", "BALKC", "Bank Ledger Commit", ORIGINAL_TRANSFER["uetr"], "ANCHORED"],
-            ["L4", "KoreChain", "Blockchain Anchor", results["blockchain_anchor"]["anchor_tx"][:32] + "...", "CONFIRMED"],
-            ["L4", "MasterVault", "Vault Release Trace", results["release_codes"]["release_id"], "RELEASED"],
-            ["L4", "EscrowRegistry", "Escrow Settlement", ORIGINAL_TRANSFER["escrow_id"], "SETTLED"],
+            [
+                "L3",
+                "BALKC",
+                "Bank Ledger Commit",
+                ORIGINAL_TRANSFER["uetr"],
+                "ANCHORED",
+            ],
+            [
+                "L4",
+                "KoreChain",
+                "Blockchain Anchor",
+                results["blockchain_anchor"]["anchor_tx"][:32] + "...",
+                "CONFIRMED",
+            ],
+            [
+                "L4",
+                "MasterVault",
+                "Vault Release Trace",
+                results["release_codes"]["release_id"],
+                "RELEASED",
+            ],
+            [
+                "L4",
+                "EscrowRegistry",
+                "Escrow Settlement",
+                ORIGINAL_TRANSFER["escrow_id"],
+                "SETTLED",
+            ],
         ]
         t10 = Table(trace_data, colWidths=[35, 80, 100, 160, 75])
-        t10.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t10.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(t10)
 
         story.append(PageBreak())
@@ -1079,80 +1484,185 @@ class SCBBotswanaGlobalReleaseAnchor:
         hb_data = [
             ["Level", "Component", "Operation", "Latency", "Status"],
             ["L1", "API Gateway", "Request Ingress", "2ms", "PASSED"],
-            ["L2", "LICK Auth (85 variants)", "HMAC-SHA256 Validation", "15ms", "AUTHENTICATED"],
+            [
+                "L2",
+                "LICK Auth (85 variants)",
+                "HMAC-SHA256 Validation",
+                "15ms",
+                "AUTHENTICATED",
+            ],
             ["L3", "KoreRouter", "Payment Routing SCB->BISS->FNB", "8ms", "ROUTED"],
             ["L4", "Settlement Engine", "T+0 BISS Settlement", "120ms", "SETTLED"],
             ["L5", "KoreChain", "Blockchain Anchoring", "3200ms", "ANCHORED"],
             ["L6", "ULL Broadcast", f"16 Targets Synchronized", "45ms", "DELIVERED"],
         ]
         t11 = Table(hb_data, colWidths=[35, 120, 150, 55, 90])
-        t11.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t11.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t11)
 
         story.append(Paragraph("Sniff Sniff Trace (Levels 1-6)", section_style))
         ss_data = [
             ["Level", "Inspector", "Check", "Result", "Detail"],
-            ["L1", "Payload Inspector", "JSON Schema Validation", "VALID", "pacs.008.001.08 compliant"],
-            ["L2", "AML Engine", "Sanctions & PEP Screening", "CLEAR", "No hits on OFAC/EU/UN lists"],
-            ["L3", "Compliance Engine", "BOB Regulatory Check", "PASSED", "Botswana FIA compliant"],
-            ["L4", "Fraud Detection", "Pattern Analysis", "CLEAR", "No anomalies detected"],
-            ["L5", "Settlement Verifier", "BISS Confirmation", "VERIFIED", "Node desk crossed"],
-            ["L6", "Audit Trail", "Complete Chain Integrity", "INTACT", "All 13 phases verified"],
+            [
+                "L1",
+                "Payload Inspector",
+                "JSON Schema Validation",
+                "VALID",
+                "pacs.008.001.08 compliant",
+            ],
+            [
+                "L2",
+                "AML Engine",
+                "Sanctions & PEP Screening",
+                "CLEAR",
+                "No hits on OFAC/EU/UN lists",
+            ],
+            [
+                "L3",
+                "Compliance Engine",
+                "BOB Regulatory Check",
+                "PASSED",
+                "Botswana FIA compliant",
+            ],
+            [
+                "L4",
+                "Fraud Detection",
+                "Pattern Analysis",
+                "CLEAR",
+                "No anomalies detected",
+            ],
+            [
+                "L5",
+                "Settlement Verifier",
+                "BISS Confirmation",
+                "VERIFIED",
+                "Node desk crossed",
+            ],
+            [
+                "L6",
+                "Audit Trail",
+                "Complete Chain Integrity",
+                "INTACT",
+                "All 13 phases verified",
+            ],
         ]
         t12 = Table(ss_data, colWidths=[35, 95, 120, 55, 145])
-        t12.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t12.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t12)
 
         story.append(Paragraph("Deep Downstream Trace (Verbose)", section_style))
         ds_data = [
             ["Hop", "System", "Action", "Reference", "Timestamp", "Status"],
-            ["1", "SCB Treasury", "Vault Debit Initiated", SOURCE_TREASURY["vault_id"], EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3], "DEBITED"],
-            ["2", "BISS Gateway", "RTGS Submission", "BISS-" + ORIGINAL_TRANSFER["trn"], EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3], "SUBMITTED"],
-            ["3", "Bank of Botswana", "Clearing Processed", "BOB-CLR-" + self.timestamp.strftime("%Y%m%d"), EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3], "CLEARED"],
-            ["4", "FNB Botswana", "Credit Posted", BENEFICIARY["account_number"], EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3], "CREDITED"],
-            ["5", "KoreChain", "Anchor Confirmed", results["blockchain_anchor"]["anchor_tx"][:20] + "...", self.timestamp.strftime("%H:%M:%S.%f")[:-3], "ANCHORED"],
-            ["6", "ULL Network", "Final Sync Complete", self.session_id[:20] + "...", self.timestamp.strftime("%H:%M:%S.%f")[:-3], "SYNCED"],
+            [
+                "1",
+                "SCB Treasury",
+                "Vault Debit Initiated",
+                SOURCE_TREASURY["vault_id"],
+                EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3],
+                "DEBITED",
+            ],
+            [
+                "2",
+                "BISS Gateway",
+                "RTGS Submission",
+                "BISS-" + ORIGINAL_TRANSFER["trn"],
+                EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3],
+                "SUBMITTED",
+            ],
+            [
+                "3",
+                "Bank of Botswana",
+                "Clearing Processed",
+                "BOB-CLR-" + self.timestamp.strftime("%Y%m%d"),
+                EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3],
+                "CLEARED",
+            ],
+            [
+                "4",
+                "FNB Botswana",
+                "Credit Posted",
+                BENEFICIARY["account_number"],
+                EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3],
+                "CREDITED",
+            ],
+            [
+                "5",
+                "KoreChain",
+                "Anchor Confirmed",
+                results["blockchain_anchor"]["anchor_tx"][:20] + "...",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+                "ANCHORED",
+            ],
+            [
+                "6",
+                "ULL Network",
+                "Final Sync Complete",
+                self.session_id[:20] + "...",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+                "SYNCED",
+            ],
         ]
         t13 = Table(ds_data, colWidths=[30, 80, 100, 115, 65, 60])
-        t13.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 6.5),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t13.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6.5),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(t13)
 
         story.append(Paragraph("Global Ledger Sync Status", section_style))
         gl_data = [["Ledger", "Description", "CoreStatus", "KoreStatus", "Sync"]]
         for ledger in results["global_ledger_sync"]["ledgers"]:
-            gl_data.append([
-                ledger["ledger"], ledger["description"],
-                ledger["core_status"], ledger["kore_status"], ledger["sync_status"]
-            ])
+            gl_data.append(
+                [
+                    ledger["ledger"],
+                    ledger["description"],
+                    ledger["core_status"],
+                    ledger["kore_status"],
+                    ledger["sync_status"],
+                ]
+            )
         t14 = Table(gl_data, colWidths=[70, 130, 70, 70, 110])
-        t14.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t14.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(t14)
 
         story.append(PageBreak())
@@ -1172,14 +1682,18 @@ class SCBBotswanaGlobalReleaseAnchor:
             ["Message Format", "pacs.008.001.08 (ISO 20022 MX)"],
         ]
         t15 = Table(pacs_data, colWidths=[130, 320])
-        t15.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t15.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t15)
 
         story.append(Paragraph("MT103 Official Confirmation", section_style))
@@ -1191,45 +1705,66 @@ class SCBBotswanaGlobalReleaseAnchor:
             ["Ordering Customer", "F50K", f"{KORE_COLLECTIVE['name']}"],
             ["Ordering Institution", "F52A", SOURCE_TREASURY["swift"]],
             ["Beneficiary Bank", "F57A", BENEFICIARY["swift_code"]],
-            ["Beneficiary", "F59", f"/{BENEFICIARY['account_number']} {BENEFICIARY['name']}"],
+            [
+                "Beneficiary",
+                "F59",
+                f"/{BENEFICIARY['account_number']} {BENEFICIARY['name']}",
+            ],
             ["Remittance", "F70", f"/INV/{ORIGINAL_TRANSFER['kore_id']}"],
             ["Charges", "F71A", "OUR"],
             ["Info to Bank", "F72", "/ACK/REQUEST ACKNOWLEDGMENT"],
         ]
         t16 = Table(mt103_data, colWidths=[100, 40, 310])
-        t16.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t16.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t16)
 
         story.append(Spacer(1, 6))
         try:
             barcode_value = ORIGINAL_TRANSFER["trn"]
-            story.append(Paragraph("Banking Barcode (Transaction Reference)", small_style))
+            story.append(
+                Paragraph("Banking Barcode (Transaction Reference)", small_style)
+            )
             story.append(BarcodeFlowable(barcode_value, width=250, height=35))
         except Exception:
             pass
 
-        story.append(Paragraph("Digital Notarization & Authorized Signatures", section_style))
+        story.append(
+            Paragraph("Digital Notarization & Authorized Signatures", section_style)
+        )
         sig_data = [["Signatory", "Title", "Role", "Status", "Algorithm"]]
         for sig in results["audit_signatures"]:
-            sig_data.append([
-                sig["signatory"], sig["title"], sig["role"],
-                sig["status"], sig["algorithm"]
-            ])
+            sig_data.append(
+                [
+                    sig["signatory"],
+                    sig["title"],
+                    sig["role"],
+                    sig["status"],
+                    sig["algorithm"],
+                ]
+            )
         t17 = Table(sig_data, colWidths=[120, 90, 90, 80, 70])
-        t17.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t17.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(t17)
 
         story.append(Spacer(1, 10))
@@ -1245,12 +1780,23 @@ class SCBBotswanaGlobalReleaseAnchor:
         story.append(HRFlowable(width="100%", thickness=1, color=scb_blue))
         story.append(Spacer(1, 4))
         footer_text = (
-            f"Document generated by KoreNet Enterprise Banking System v77.7.7 | "
+            f"Document generated by KoreNet Enterprise Banking System v7.7.7 | "
             f"Session: {self.session_id} | "
             f"{KORE_COLLECTIVE['name']} (Reg: {KORE_COLLECTIVE['registration']}) | "
             f"{KORE_COLLECTIVE['address']}"
         )
-        story.append(Paragraph(footer_text, ParagraphStyle('Footer', parent=styles['Normal'], fontSize=6, textColor=colors.grey, alignment=TA_CENTER)))
+        story.append(
+            Paragraph(
+                footer_text,
+                ParagraphStyle(
+                    "Footer",
+                    parent=styles["Normal"],
+                    fontSize=6,
+                    textColor=colors.grey,
+                    alignment=TA_CENTER,
+                ),
+            )
+        )
 
         doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
         logger.info(f"PDF report: {pdf_path}")

@@ -350,7 +350,7 @@ public class SniffSniffDetector : ISniffSniffDetector
 
     private async Task<List<Anomaly>> SimulateAnomalyDetection()
     {
-        // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
+        // Anomaly detection: returning empty list
         return new List<Anomaly>(); // Production: empty list return
     }
 

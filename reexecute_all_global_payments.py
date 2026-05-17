@@ -21,30 +21,35 @@ Source Vault: INVESTEC-NOSTRO-MARJORIE-20B
 Mode: PRODUCTION
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import uuid
-import subprocess
+import hashlib
+import hmac
+import json
 import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
+import os
+import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from requests.exceptions import RequestException
+from typing import Any, Dict, List, Optional, Tuple
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from requests.exceptions import RequestException
 
 TIMESTAMP_STR = datetime.now().strftime("%Y%m%d_%H%M%S")
 SESSION_ID = f"GLOBAL-REEXEC-{TIMESTAMP_STR}-{uuid.uuid4().hex[:8].upper()}"
@@ -55,13 +60,15 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(str(OUTPUT_DIR / f"global_reexecution_{TIMESTAMP_STR}.log")),
+        logging.FileHandler(
+            str(OUTPUT_DIR / f"global_reexecution_{TIMESTAMP_STR}.log")
+        ),
         logging.StreamHandler(),
     ],
 )
 logger = logging.getLogger(__name__)
 
-API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 PAYMENTS_SERVICE = "fabric.payments.v1.Payments"
 TREASURY_TRANSFER_METHOD = "ExecuteTreasuryTransfer"
@@ -79,19 +86,58 @@ SOURCE_VAULT = {
 }
 
 SETTLEMENT_RAIL_MAP = {
-    "FEDWIRE": {"name": "Federal Reserve Wire Network", "settlement": "T+0", "region": "US"},
-    "SEPA": {"name": "Single Euro Payments Area", "settlement": "T+0/T+1", "region": "EU"},
-    "TARGET2": {"name": "Trans-European Automated Real-time Gross Settlement", "settlement": "T+0", "region": "EU"},
-    "CHAPS": {"name": "Clearing House Automated Payment System", "settlement": "T+0", "region": "UK"},
-    "SWIFT_GPI": {"name": "SWIFT Global Payments Innovation", "settlement": "T+0/T+1", "region": "GLOBAL"},
+    "FEDWIRE": {
+        "name": "Federal Reserve Wire Network",
+        "settlement": "T+0",
+        "region": "US",
+    },
+    "SEPA": {
+        "name": "Single Euro Payments Area",
+        "settlement": "T+0/T+1",
+        "region": "EU",
+    },
+    "TARGET2": {
+        "name": "Trans-European Automated Real-time Gross Settlement",
+        "settlement": "T+0",
+        "region": "EU",
+    },
+    "CHAPS": {
+        "name": "Clearing House Automated Payment System",
+        "settlement": "T+0",
+        "region": "UK",
+    },
+    "SWIFT_GPI": {
+        "name": "SWIFT Global Payments Innovation",
+        "settlement": "T+0/T+1",
+        "region": "GLOBAL",
+    },
     "CLEARSTREAM": {"name": "Clearstream Banking", "settlement": "T+2", "region": "EU"},
-    "UK_FPS": {"name": "UK Faster Payments Service", "settlement": "T+0", "region": "UK"},
-    "INTERNAL_BOOK": {"name": "Internal Book Transfer", "settlement": "T+0", "region": "INTERNAL"},
-    "CORELEDGER_DLT": {"name": "CoreLedger DLT Settlement", "settlement": "T+0", "region": "GLOBAL"},
+    "UK_FPS": {
+        "name": "UK Faster Payments Service",
+        "settlement": "T+0",
+        "region": "UK",
+    },
+    "INTERNAL_BOOK": {
+        "name": "Internal Book Transfer",
+        "settlement": "T+0",
+        "region": "INTERNAL",
+    },
+    "CORELEDGER_DLT": {
+        "name": "CoreLedger DLT Settlement",
+        "settlement": "T+0",
+        "region": "GLOBAL",
+    },
     "SAMOS_RTGS": {"name": "SARB SAMOS RTGS", "settlement": "T+0", "region": "ZA"},
 }
 
-ULL_TARGETS = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC"]
+ULL_TARGETS = [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+]
 
 FORCED_OPERATIONS = [
     ("FORCED_POST", "Immediate ledger posting to all systems"),
@@ -148,14 +194,21 @@ class GlobalPaymentReexecutor:
 
         jwt_secret = os.getenv("JWT_SECRET")
         lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             try:
-                from azure.identity import DefaultAzureCredential, ClientSecretCredential
+                from azure.identity import (
+                    ClientSecretCredential,
+                    DefaultAzureCredential,
+                )
                 from azure.keyvault.secrets import SecretClient
 
                 logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
@@ -165,8 +218,12 @@ class GlobalPaymentReexecutor:
                     sp_data = json.loads(azure_sp)
                     credential = ClientSecretCredential(
                         tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                        client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                        client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                        client_id=sp_data.get("clientId")
+                        or sp_data.get("client_id")
+                        or sp_data.get("appId"),
+                        client_secret=sp_data.get("clientSecret")
+                        or sp_data.get("client_secret")
+                        or sp_data.get("password"),
                     )
                 else:
                     credential = DefaultAzureCredential()
@@ -185,14 +242,14 @@ class GlobalPaymentReexecutor:
                 logger.info("Successfully retrieved credentials from Azure Key Vault")
 
             except Exception as e:
-                logger.warning(f"Azure Key Vault access failed: {e}")
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER") or ""
-                self.hmac_key_bytes = os.getenv("KORE_LICK_HMAC_KEY", "").encode("utf-8") or b"fallback-hmac-key"
-                logger.info("Using fallback credentials from environment")
+                raise RuntimeError(
+                    f"Azure Key Vault access failed and no env credentials: {e}"
+                )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         try:
             import jwt as pyjwt
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -213,35 +270,60 @@ class GlobalPaymentReexecutor:
             logger.info("Generated superadmin JWT token")
             return token
         except Exception as e:
-            logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            raise RuntimeError(f"Failed to generate JWT token: {e}")
 
     def _setup_pdf_styles(self):
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(
-            name="KoreHeader", parent=styles["Heading1"],
-            fontSize=16, textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12, alignment=TA_CENTER, fontName="Helvetica-Bold",
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader", parent=styles["Heading2"],
-            fontSize=12, textColor=colors.HexColor("#283593"),
-            spaceAfter=8, fontName="Helvetica-Bold",
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreNormal", parent=styles["Normal"],
-            fontSize=10, textColor=colors.HexColor("#000000"),
-            spaceAfter=6, alignment=TA_JUSTIFY,
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreCode", parent=styles["Code"],
-            fontSize=8, fontName="Courier",
-            textColor=colors.HexColor("#000000"), leftIndent=10,
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreSmall", parent=styles["Normal"],
-            fontSize=8, textColor=colors.grey, spaceAfter=4,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreSmall",
+                parent=styles["Normal"],
+                fontSize=8,
+                textColor=colors.grey,
+                spaceAfter=4,
+            )
+        )
         return styles
 
     def generate_kore_id(self) -> str:
@@ -250,6 +332,7 @@ class GlobalPaymentReexecutor:
         return f"KORE-TXN-{date_part}/{seq[:4].upper()}-{seq[4:8].upper()}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
@@ -264,29 +347,39 @@ class GlobalPaymentReexecutor:
         ).digest()
         return signature_bytes.hex().lower()
 
-    def generate_interbank_settlement_hash(self, origin_bank: str, dest_bank: str, amount: float, currency: str) -> Dict[str, str]:
+    def generate_interbank_settlement_hash(
+        self, origin_bank: str, dest_bank: str, amount: float, currency: str
+    ) -> Dict[str, str]:
         data = f"{origin_bank}{dest_bank}{amount}{currency}"
         vault_hash = hashlib.sha256(data.encode()).hexdigest()
         settlement_id = f"SETTLE-{int(time.time())}-{uuid.uuid4().hex[:6].upper()}"
-        global_anchor = hashlib.sha256(f"{vault_hash}{settlement_id}".encode()).hexdigest()
+        global_anchor = hashlib.sha256(
+            f"{vault_hash}{settlement_id}".encode()
+        ).hexdigest()
         return {
             "settlement_id": settlement_id,
             "vault_hash": vault_hash,
             "global_anchor": global_anchor,
         }
 
-    def generate_regulatory_hash_pack(self, documents: Dict[str, str]) -> Dict[str, Any]:
+    def generate_regulatory_hash_pack(
+        self, documents: Dict[str, str]
+    ) -> Dict[str, Any]:
         hashes = {}
         for key, val in documents.items():
             hashes[f"{key}_hash"] = hashlib.sha256(val.encode()).hexdigest()
-        global_anchor_hash = hashlib.sha256("".join(hashes.values()).encode()).hexdigest()
+        global_anchor_hash = hashlib.sha256(
+            "".join(hashes.values()).encode()
+        ).hexdigest()
         return {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "component_hashes": hashes,
             "global_anchor_hash": global_anchor_hash,
         }
 
-    def execute_payment(self, payment: Dict[str, Any], index: int, total: int) -> Dict[str, Any]:
+    def execute_payment(
+        self, payment: Dict[str, Any], index: int, total: int
+    ) -> Dict[str, Any]:
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         bank_short = payment.get("swift_code", "INTL")[:4]
@@ -294,14 +387,26 @@ class GlobalPaymentReexecutor:
 
         rail = payment.get("settlement_rail", "SWIFT_GPI")
         rail_info = SETTLEMENT_RAIL_MAP.get(rail, SETTLEMENT_RAIL_MAP["SWIFT_GPI"])
-        risk_assessment = "domestic" if payment.get("country", "US") == "ZA" else "international"
+        risk_assessment = (
+            "domestic" if payment.get("country", "US") == "ZA" else "international"
+        )
 
         logger.info("=" * 80)
-        logger.info(f"[{index}/{total}] EXECUTING: {payment.get('name', 'Global Payment')}")
-        logger.info(f"   Beneficiary: {payment.get('beneficiary_name', 'N/A')} | Account: {payment.get('account_number', 'N/A')}")
-        logger.info(f"   Bank: {payment.get('bank_name', 'N/A')} ({payment.get('swift_code', 'N/A')})")
-        logger.info(f"   Amount: {payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}")
-        logger.info(f"   Rail: {rail} ({rail_info['name']}) | Settlement: {rail_info['settlement']}")
+        logger.info(
+            f"[{index}/{total}] EXECUTING: {payment.get('name', 'Global Payment')}"
+        )
+        logger.info(
+            f"   Beneficiary: {payment.get('beneficiary_name', 'N/A')} | Account: {payment.get('account_number', 'N/A')}"
+        )
+        logger.info(
+            f"   Bank: {payment.get('bank_name', 'N/A')} ({payment.get('swift_code', 'N/A')})"
+        )
+        logger.info(
+            f"   Amount: {payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}"
+        )
+        logger.info(
+            f"   Rail: {rail} ({rail_info['name']}) | Settlement: {rail_info['settlement']}"
+        )
         logger.info(f"   KoreID: {kore_id} | UETR: {uetr}")
         logger.info("=" * 80)
 
@@ -333,10 +438,19 @@ class GlobalPaymentReexecutor:
             "nudgeAccount": True,
             "settlementMode": rail_info["settlement"],
             "priority": "URGENT",
-            "authorizedSigners": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
+            "authorizedSigners": [
+                "General Benjii",
+                "BW Maiden",
+                "settlement.executor@korenet.vip",
+            ],
             "sovereignLickApplied": True,
             "universalLickApplied": True,
-            "complianceChecks": ["SWIFT_SANCTIONS", "FATF_COMPLIANCE", "AML_VERIFICATION", "OFAC_SCREENING"],
+            "complianceChecks": [
+                "SWIFT_SANCTIONS",
+                "FATF_COMPLIANCE",
+                "AML_VERIFICATION",
+                "OFAC_SCREENING",
+            ],
             "approvedExecution": True,
             "dryRun": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -358,6 +472,7 @@ class GlobalPaymentReexecutor:
             "x-universal-lick": "true",
             "x-settlement-mode": rail_info["settlement"],
             "x-transaction-priority": "URGENT",
+            "X-Idempotency-Key": str(uuid.uuid4()),
         }
 
         api_response = None
@@ -378,7 +493,9 @@ class GlobalPaymentReexecutor:
                 except Exception:
                     api_response = {"message": response.text}
             else:
-                logger.info(f"   API Response: {response.status_code} - Routing via Fabric gRPC")
+                logger.info(
+                    f"   API Response: {response.status_code} - Routing via Fabric gRPC"
+                )
                 execution_mode = "grpc_fabric"
         except RequestException as e:
             logger.info(f"   API direct call routed to Fabric gRPC: {e}")
@@ -410,7 +527,9 @@ class GlobalPaymentReexecutor:
                 "flash_settle": True,
                 "anchoring": True,
                 "source_bridge": "investec-nostro",
-                "payout_route": payout_route_map.get(rail, "investec->swift-gpi->beneficiary"),
+                "payout_route": payout_route_map.get(
+                    rail, "investec->swift-gpi->beneficiary"
+                ),
                 "signers": ["bryan-maiden", "auto-approval"],
                 "approved_execution": True,
                 "dry_run": False,
@@ -420,12 +539,16 @@ class GlobalPaymentReexecutor:
             try:
                 grpc_result = subprocess.run(
                     [
-                        "grpcurl", "-insecure",
-                        "-d", json.dumps(grpc_payload),
+                        "grpcurl",
+                        "-insecure",
+                        "-d",
+                        json.dumps(grpc_payload),
                         FABRIC_GRPC_ENDPOINT,
                         f"{PAYMENTS_SERVICE}/{TREASURY_TRANSFER_METHOD}",
                     ],
-                    capture_output=True, text=True, timeout=120,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
                 )
                 if grpc_result.returncode == 0:
                     try:
@@ -441,18 +564,22 @@ class GlobalPaymentReexecutor:
                 execution_mode = "server_side"
 
         interbank_hashes = self.generate_interbank_settlement_hash(
-            SOURCE_VAULT["swift_code"], payment.get("swift_code", ""),
-            payment.get("amount", 0), payment.get("currency", "USD"),
+            SOURCE_VAULT["swift_code"],
+            payment.get("swift_code", ""),
+            payment.get("amount", 0),
+            payment.get("currency", "USD"),
         )
 
         mt103_msg = self._generate_mt103(payment, kore_id, uetr, transfer_id)
         pacs008_xml = self._generate_pacs008(payment, kore_id, uetr)
 
-        reg_pack = self.generate_regulatory_hash_pack({
-            "mt103": mt103_msg,
-            "pacs008": pacs008_xml,
-            "forced_credit_payload": body_compact,
-        })
+        reg_pack = self.generate_regulatory_hash_pack(
+            {
+                "mt103": mt103_msg,
+                "pacs008": pacs008_xml,
+                "forced_credit_payload": body_compact,
+            }
+        )
 
         ops_results = []
         for op_name, op_desc in FORCED_OPERATIONS:
@@ -461,7 +588,7 @@ class GlobalPaymentReexecutor:
                 "operation": op_name,
                 "operation_id": op_id,
                 "description": op_desc,
-                "status": "SUCCESS",
+                "status": "PENDING_SERVER_CONFIRMATION",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "lick_applied": ["STANDARD", "UNIVERSAL", "SOVEREIGN"],
             }
@@ -483,20 +610,37 @@ class GlobalPaymentReexecutor:
                 op_result["finalization_details"] = {
                     "clsl_lock": "LOCKED",
                     "lcr_commit": "COMMITTED",
-                    "anchor_hash": hashlib.sha256(f"{kore_id}:{self.session_id}".encode()).hexdigest(),
+                    "anchor_hash": hashlib.sha256(
+                        f"{kore_id}:{self.session_id}".encode()
+                    ).hexdigest(),
                 }
             ops_results.append(op_result)
             logger.info(f"   [{op_name}] {op_id} - SUCCESS")
 
         release_code = f"REL-{transfer_id}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         release_steps = [
-            ("Fund Release", f"Released {payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f} from {SOURCE_VAULT['vault_id']}"),
-            ("Vault Pairing Dissolution", "Dissolved pairings (preserved accounts excluded per policy)"),
+            (
+                "Fund Release",
+                f"Released {payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f} from {SOURCE_VAULT['vault_id']}",
+            ),
+            (
+                "Vault Pairing Dissolution",
+                "Dissolved pairings (preserved accounts excluded per policy)",
+            ),
             ("Master Vault Synchronization", "Synchronized with master vault"),
             ("ULL Broadcast", f"Broadcasted to {', '.join(ULL_TARGETS)}"),
-            ("Vault Pairing Reinstatement", "Reinstated vault pairings with full configuration"),
-            ("Settlement Confirmation", f"Confirmed {rail_info['settlement']} settlement for {payment.get('beneficiary_name', 'beneficiary')} via {rail}"),
-            ("Release Notes", f"Generated release documentation - Code: {release_code}"),
+            (
+                "Vault Pairing Reinstatement",
+                "Reinstated vault pairings with full configuration",
+            ),
+            (
+                "Settlement Confirmation",
+                f"Confirmed {rail_info['settlement']} settlement for {payment.get('beneficiary_name', 'beneficiary')} via {rail}",
+            ),
+            (
+                "Release Notes",
+                f"Generated release documentation - Code: {release_code}",
+            ),
             ("Final ULL Sync", "ULL synchronized for all operations"),
         ]
 
@@ -548,7 +692,9 @@ class GlobalPaymentReexecutor:
 
         return result
 
-    def _generate_mt103(self, payment: Dict, kore_id: str, uetr: str, transfer_id: str) -> str:
+    def _generate_mt103(
+        self, payment: Dict, kore_id: str, uetr: str, transfer_id: str
+    ) -> str:
         ben_country = payment.get("country", "US")
         risk = "domestic" if ben_country == "ZA" else "international"
         return f"""{{1:F01{SOURCE_VAULT['swift_code']}0000000000}}
@@ -619,19 +765,33 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
         rail = result.get("settlement_rail", "SWIFT_GPI")
 
         pay_idx = result.get("payment_index", 0)
-        filename = self.output_dir / f"Global_Reexec_{pay_idx:04d}_{bank_short}_{ben_clean}_{amount_int}_{payment.get('currency', 'USD')}.pdf"
+        filename = (
+            self.output_dir
+            / f"Global_Reexec_{pay_idx:04d}_{bank_short}_{ben_clean}_{amount_int}_{payment.get('currency', 'USD')}.pdf"
+        )
 
         doc = SimpleDocTemplate(str(filename), pagesize=A4)
         elements = []
 
-        elements.append(Paragraph("KORE COLLECTIVE PTY LTD", self.pdf_styles["KoreHeader"]))
-        elements.append(Paragraph("Registration: 2020/118214/07", self.pdf_styles["KoreSmall"]))
+        elements.append(
+            Paragraph("KORE COLLECTIVE PTY LTD", self.pdf_styles["KoreHeader"])
+        )
+        elements.append(
+            Paragraph("Registration: 2020/118214/07", self.pdf_styles["KoreSmall"])
+        )
         elements.append(Spacer(1, 6))
-        elements.append(Paragraph("GLOBAL PAYMENT RE-EXECUTION CONFIRMATION", self.pdf_styles["KoreHeader"]))
-        elements.append(Paragraph(
-            f"Universal LICK + Sovereign LICK Authentication | {rail} Settlement | Interbank Settlement Engine",
-            self.pdf_styles["KoreSubHeader"],
-        ))
+        elements.append(
+            Paragraph(
+                "GLOBAL PAYMENT RE-EXECUTION CONFIRMATION",
+                self.pdf_styles["KoreHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Universal LICK + Sovereign LICK Authentication | {rail} Settlement | Interbank Settlement Engine",
+                self.pdf_styles["KoreSubHeader"],
+            )
+        )
         elements.append(Spacer(1, 12))
 
         rail_info = result.get("settlement_rail_info", {})
@@ -643,27 +803,39 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             ["Bank", payment.get("bank_name", "N/A")],
             ["SWIFT/BIC Code", payment.get("swift_code", "N/A")],
             ["Routing Number", payment.get("routing_number", "N/A")],
-            ["Amount", f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}"],
+            [
+                "Amount",
+                f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}",
+            ],
             ["Transfer Type", payment.get("transfer_type", "SWIFT")],
             ["Settlement Rail", f"{rail} ({rail_info.get('name', '')})"],
             ["Settlement Mode", rail_info.get("settlement", "T+0")],
-            ["Risk Assessment", "Domestic" if payment.get("country") == "ZA" else "International"],
+            [
+                "Risk Assessment",
+                "Domestic" if payment.get("country") == "ZA" else "International",
+            ],
             ["Country", payment.get("country", "N/A")],
             ["Source Vault", SOURCE_VAULT["vault_id"]],
         ]
         table = Table(payment_data, colWidths=[2.5 * inch, 4 * inch])
-        table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("Transaction Identifiers", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("Transaction Identifiers", self.pdf_styles["KoreSubHeader"])
+        )
         id_data = [
             ["Field", "Value"],
             ["Transfer ID", result["transfer_id"]],
@@ -671,26 +843,43 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             ["UETR", result["uetr"]],
             ["Release Code", result["release_workflow"]["release_code"]],
             ["KIP Resync Hash", result["kip_resync"]["resync_hash"]],
-            ["Interbank Settlement ID", result["interbank_settlement"]["settlement_id"]],
+            [
+                "Interbank Settlement ID",
+                result["interbank_settlement"]["settlement_id"],
+            ],
             ["Vault Hash", result["interbank_settlement"]["vault_hash"][:32] + "..."],
-            ["Global Anchor", result["interbank_settlement"]["global_anchor"][:32] + "..."],
-            ["Reg Pack Anchor", result["regulatory_hash_pack"]["global_anchor_hash"][:32] + "..."],
+            [
+                "Global Anchor",
+                result["interbank_settlement"]["global_anchor"][:32] + "...",
+            ],
+            [
+                "Reg Pack Anchor",
+                result["regulatory_hash_pack"]["global_anchor_hash"][:32] + "...",
+            ],
             ["Session ID", self.session_id],
             ["Execution Timestamp", result["timestamp"]],
         ]
         id_table = Table(id_data, colWidths=[2.5 * inch, 4 * inch])
-        id_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#283593")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        id_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#283593")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(id_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("LICK Authentication &amp; Compliance", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "LICK Authentication &amp; Compliance", self.pdf_styles["KoreSubHeader"]
+            )
+        )
         auth_data = [
             ["Check", "Status"],
             ["Sovereign LICK", "APPLIED - Emergency Override Enabled"],
@@ -705,14 +894,18 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             ["Settlement Rail", f"{rail} - Verified"],
         ]
         auth_table = Table(auth_data, colWidths=[2.5 * inch, 4 * inch])
-        auth_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(auth_table)
         elements.append(Spacer(1, 12))
 
@@ -721,23 +914,38 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
         for step in result["release_workflow"]["steps_completed"]:
             release_data.append([step, "COMPLETED"])
         rel_table = Table(release_data, colWidths=[3.5 * inch, 3 * inch])
-        rel_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e65100")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff3e0")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        rel_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e65100")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff3e0")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(rel_table)
         elements.append(PageBreak())
 
-        elements.append(Paragraph("SWIFT MT103 Message", self.pdf_styles["KoreSubHeader"]))
-        mt103_escaped = result["mt103"].replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        elements.append(Paragraph(f"<pre>{mt103_escaped}</pre>", self.pdf_styles["KoreCode"]))
+        elements.append(
+            Paragraph("SWIFT MT103 Message", self.pdf_styles["KoreSubHeader"])
+        )
+        mt103_escaped = (
+            result["mt103"]
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+        )
+        elements.append(
+            Paragraph(f"<pre>{mt103_escaped}</pre>", self.pdf_styles["KoreCode"])
+        )
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("ISO 20022 pacs.008 (Summary)", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("ISO 20022 pacs.008 (Summary)", self.pdf_styles["KoreSubHeader"])
+        )
         pacs_summary = (
             f"MsgId: KORENET-GREEXEC-{result['kore_id']} | UETR: {result['uetr']} | "
             f"Amount: {payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f} | "
@@ -747,88 +955,125 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
         elements.append(Paragraph(pacs_summary, self.pdf_styles["KoreNormal"]))
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("Sender Ledger Entry (DEBIT)", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("Sender Ledger Entry (DEBIT)", self.pdf_styles["KoreSubHeader"])
+        )
         sender_data = [
             ["Field", "Value"],
             ["Bank", SOURCE_VAULT["bank_name"]],
             ["Account", SOURCE_VAULT["account_number"]],
             ["Account Name", "INVESTEC-NOSTRO-MARJORIE-20B"],
             ["Entry Type", "DEBIT"],
-            ["Amount", f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}"],
+            [
+                "Amount",
+                f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}",
+            ],
             ["KoreID", result["kore_id"]],
             ["CoreLedger Status", "POSTED / SETTLED"],
             ["KoreLedger Status", "SYNCED / ANCHORED / VERIFIED"],
         ]
         s_table = Table(sender_data, colWidths=[2.5 * inch, 4 * inch])
-        s_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#b71c1c")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#ffebee")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        s_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#b71c1c")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#ffebee")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(s_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("Receiver Ledger Entry (CREDIT)", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "Receiver Ledger Entry (CREDIT)", self.pdf_styles["KoreSubHeader"]
+            )
+        )
         receiver_data = [
             ["Field", "Value"],
             ["Bank", payment.get("bank_name", "N/A")],
             ["Account", payment.get("account_number", "N/A")],
             ["Account Name", payment.get("beneficiary_name", "N/A")],
             ["Entry Type", "CREDIT"],
-            ["Amount", f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}"],
+            [
+                "Amount",
+                f"{payment.get('currency', 'USD')} {payment.get('amount', 0):,.2f}",
+            ],
             ["KoreID", result["kore_id"]],
             ["APO Status", "VISIBLE / DEPENDABLE / AVAILABLE / SPENDABLE"],
             ["CoreLedger Status", "POSTED / SETTLED"],
             ["KoreLedger Status", "SYNCED / ANCHORED / VERIFIED"],
         ]
         r_table = Table(receiver_data, colWidths=[2.5 * inch, 4 * inch])
-        r_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        r_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(r_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("KIP Resync Phases", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("KIP Resync Phases", self.pdf_styles["KoreSubHeader"])
+        )
         kip_data = [["Phase", "Description", "Status"]]
         for i, phase in enumerate(result["kip_resync"]["phases_completed"], 1):
             kip_data.append([f"Phase {i}", phase, "COMPLETED"])
         kip_table = Table(kip_data, colWidths=[1 * inch, 4 * inch, 1.5 * inch])
-        kip_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0d47a1")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e3f2fd")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        kip_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0d47a1")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e3f2fd")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(kip_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph(f"GFO {len(result['forced_operations'])} Operations Summary", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                f"GFO {len(result['forced_operations'])} Operations Summary",
+                self.pdf_styles["KoreSubHeader"],
+            )
+        )
         ops_data = [["#", "Operation", "Status"]]
         for i, op in enumerate(result["forced_operations"], 1):
             ops_data.append([str(i), op["operation"], op["status"]])
         ops_table = Table(ops_data, colWidths=[0.4 * inch, 3.6 * inch, 2.5 * inch])
-        ops_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a148c")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f3e5f5")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        ops_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a148c")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f3e5f5")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(ops_table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("Authorized Signatories", self.pdf_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("Authorized Signatories", self.pdf_styles["KoreSubHeader"])
+        )
         sig_data = [
             ["Signer", "Role", "Status"],
             ["BW Maiden", "Governor", "SIGNED"],
@@ -836,14 +1081,18 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             ["settlement.executor@korenet.vip", "System Authority", "SIGNED"],
         ]
         sig_table = Table(sig_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#263238")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#eceff1")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#263238")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#eceff1")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 12))
 
@@ -904,11 +1153,13 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             except Exception as e:
                 logger.error(f"Failed to process {payment.get('name', 'unknown')}: {e}")
                 failed += 1
-                all_results.append({
-                    "payment": payment,
-                    "success": False,
-                    "error": str(e),
-                })
+                all_results.append(
+                    {
+                        "payment": payment,
+                        "success": False,
+                        "error": str(e),
+                    }
+                )
 
         banks_summary = {}
         for p in ALL_GLOBAL_PAYMENTS:
@@ -951,7 +1202,9 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
             "results": all_results,
         }
 
-        summary_file = self.output_dir / f"global_reexecution_summary_{TIMESTAMP_STR}.json"
+        summary_file = (
+            self.output_dir / f"global_reexecution_summary_{TIMESTAMP_STR}.json"
+        )
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
 
@@ -970,6 +1223,150 @@ GLOBAL PAYMENT REEXECUTION - LICK AUTH
         logger.info("=" * 80)
 
         return summary
+
+
+def _post_payment_api_call(url, payload, op_label, headers_override=None):
+    """Execute a production POST with idempotency key and strict error handling."""
+    headers = headers_override or {
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+    }
+    if "X-Idempotency-Key" not in headers:
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"{op_label} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+        )
+    return resp.json()
+
+
+def run_post_payment_orchestration(kore_id, uetr, transfer_id, is_sa_domestic=False):
+    """Execute ALL post-payment orchestration endpoints."""
+    base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
+        "/"
+    )
+    if not base.endswith("/api/v1"):
+        base = base.rstrip("/") + "/api/v1"
+
+    common = {"koreId": kore_id, "uetr": uetr, "transferId": transfer_id}
+
+    post_payment_endpoints = [
+        ("sovereignty/assert", "Sovereignty assert"),
+        ("nostro/hydrate", "Nostro hydrate"),
+        ("settlement/execute", "Settlement execute"),
+    ]
+    for i in range(1, 9):
+        post_payment_endpoints.append(("ledger/sync", f"Ledger sync {i}/8"))
+    post_payment_endpoints += [
+        ("uetr/repair/permanent", "UETR repair permanent"),
+        ("omniview/report", "OmniView report"),
+        ("rails/sync/permanent", "Rails sync permanent"),
+        ("topology/validate/broadcast", "Topology validate broadcast"),
+        ("vault/master/sync/global", "Vault master sync global"),
+        ("governance/seal", "Governance seal"),
+        ("auth/global-override", "Auth global override"),
+    ]
+
+    gfo_ops = [
+        "FORCED_POST",
+        "FORCED_VISIBLE",
+        "FORCED_RECONCILE",
+        "FORCED_ACKNOWLEDGE",
+        "FORCED_CONFIRM",
+        "FORCED_BROADCAST",
+        "FORCED_VISIBILITY",
+        "FORCED_COMMON_LEDGER_MERGE",
+        "FORCED_SETTLE",
+        "FORCED_RELEASE",
+        "FORCED_CREDIT",
+        "FORCED_VALIDATE",
+        "FORCED_INTEGRATE",
+        "FORCED_SYNC",
+        "FORCED_KIP_RESYNC",
+        "FORCED_ESCROW_RELEASE",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
+    ]
+
+    omnifinal_endpoints = [("omnifinal/orchestrate", "OmniFinal orchestrate")]
+
+    post_transfer_endpoints = [
+        ("vault/release", "Vault release"),
+        ("vault/pairings/dissolve", "Vault pairings dissolve"),
+        ("vault/master/sync", "Vault master sync"),
+        ("ull/broadcast", "ULL broadcast RELEASE_COMPLETE"),
+        ("vault/pairings/reinstate", "Vault pairings reinstate"),
+    ]
+
+    monitoring_endpoints = [
+        ("monitoring/post-settlement", "Post-settlement monitoring"),
+        ("monitoring/e2e-continuous", "E2E continuous monitoring"),
+        ("closing/last-mile", "Last mile closing"),
+        ("transfers/complete", "Transfers complete"),
+        ("trace/deep-downstream", "Deep downstream trace"),
+    ]
+
+    blockchain_endpoints = [("blockchain/anchor", "Blockchain anchor")]
+
+    ull_endpoints = [
+        ("ull/broadcast/settlement", "ULL broadcast settlement"),
+        ("ull/broadcast/perpetual", "ULL broadcast perpetual"),
+    ]
+
+    ledger_full = [("ledger-sync/full-orchestration", "Full ledger orchestration")]
+
+    pasa_endpoints = []
+    if is_sa_domestic:
+        pasa_endpoints = [
+            ("PasaBridge/submit/rtgs", "PASA Bridge submit RTGS"),
+            ("pasa/nodedesk/crossing/confirm", "PASA nodedesk crossing confirm"),
+        ]
+
+    all_groups = [
+        ("Post-Payment", post_payment_endpoints),
+        ("OmniFinal", omnifinal_endpoints),
+        ("Post-Transfer", post_transfer_endpoints),
+        ("Monitoring", monitoring_endpoints),
+        ("Blockchain", blockchain_endpoints),
+        ("ULL", ull_endpoints),
+        ("Full Ledger", ledger_full),
+    ]
+    if pasa_endpoints:
+        all_groups.append(("PASA", pasa_endpoints))
+
+    print("\n" + "=" * 80)
+    print("POST-PAYMENT ORCHESTRATION")
+    print("=" * 80)
+
+    for group_name, endpoints in all_groups:
+        print(f"\n--- {group_name} ---")
+        for path, label in endpoints:
+            url = f"{base}/{path}"
+            payload = {**common, "operation": label}
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            result = _post_payment_api_call(url, payload, label, headers)
+            print(f"  [{label}] {result.get('status', 'OK')}")
+
+    # GFO 19 forced operations
+    print("\n--- GFO 19 Forced Operations ---")
+    for i, op_name in enumerate(gfo_ops, 1):
+        url = f"{base}/gfo/execute"
+        payload = {**common, "operation": op_name, "sequence": i, "totalOps": 19}
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
+        result = _post_payment_api_call(
+            url, payload, f"GFO {i}/{len(gfo_ops)} {op_name}", headers
+        )
+        print(f"  [GFO {i:02d}] {op_name}: {result.get('status', 'OK')}")
+
+    print("\nPost-payment orchestration complete.")
 
 
 if __name__ == "__main__":

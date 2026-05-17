@@ -126,7 +126,7 @@ HOLDER = {
 RECIPIENT_BANK = {
     "bank_name": "Chase Bank",
     "swift_bic": "CHASUS33",
-    "aba_routing": "04400037",
+    "aba_routing": "044000037",
     "account_name": "Genesis Solutions A&P LLC",
     "bank_address": "1401 S. Breile Blvd., Middletown, Ohio 45044, USA",
     "bank_officer_1": "Nick Snider (+1 513-985-5095)",

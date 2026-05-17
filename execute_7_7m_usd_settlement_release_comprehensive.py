@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 import base64
 import hashlib
@@ -24,6 +24,7 @@ logging.basicConfig(
     ],
 )
 
+
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault"""
     try:
@@ -44,10 +45,12 @@ def fetch_azure_lick_hmac_key():
         logging.error(f"âŒ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
         return None
 
+
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
     components = snake_str.split("_")
     return components[0] + "".join(word.capitalize() for word in components[1:])
+
 
 def convert_keys_to_camel_case(data):
     """Convert dictionary keys to camelCase recursively"""
@@ -59,6 +62,7 @@ def convert_keys_to_camel_case(data):
         return [convert_keys_to_camel_case(item) for item in data]
     else:
         return data
+
 
 def canonicalize_body(payload):
     """Canonicalize JSON body for LICK signature"""
@@ -72,6 +76,7 @@ def canonicalize_body(payload):
         logging.error(f"âŒ Error canonicalizing body: {e}")
         return json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
+
 def generate_lick_signature(body, timestamp, hmac_key_bytes):
     """Generate LICK HMAC-SHA256 signature"""
     try:
@@ -84,6 +89,7 @@ def generate_lick_signature(body, timestamp, hmac_key_bytes):
     except Exception as e:
         logging.error(f"âŒ Error generating LICK signature: {e}")
         return None
+
 
 def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     """Execute API call with LICK authentication"""
@@ -146,6 +152,7 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
     logging.error(f"\nâŒ {description} EXECUTION FAILED")
     logging.error("ðŸ” All endpoints failed - check connectivity and authentication")
     return False, None
+
 
 def execute_settlement_release_comprehensive():
     """Execute comprehensive settlement release with LICK, reconciliation, broadcast, and KIP reporting"""
@@ -225,6 +232,7 @@ def execute_settlement_release_comprehensive():
 
     return overall_success
 
+
 def execute_lick_settlement(
     kore_id, escrow_id, vault_id, transaction_ref, hmac_key_bytes
 ):
@@ -262,6 +270,7 @@ def execute_lick_settlement(
     else:
         logging.warning("âš ï¸ Settlement with LICK authentication failed")
         return False
+
 
 def execute_settlement_reconciliation(vault_id, hmac_key_bytes):
     """Execute settlement reconciliation checks"""
@@ -318,6 +327,7 @@ def execute_settlement_reconciliation(vault_id, hmac_key_bytes):
 
     return overall_recon_success
 
+
 def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
     """Execute DNN broadcast to all KoreNet systems"""
     logging.info("\nðŸ“¡ PHASE 3: EXECUTING DNN BROADCAST")
@@ -373,6 +383,7 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
         logging.warning("âš ï¸ DNN broadcast had issues")
 
     return overall_broadcast_success
+
 
 def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
     """Generate KIP Transaction Report Pack"""
@@ -501,6 +512,7 @@ def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
         logging.error(f"âŒ KIP report generation failed: {str(e)}")
         return False
 
+
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     """Execute vault release workflow after settlement"""
     logging.info("\nðŸ”“ PHASE 5: EXECUTING VAULT RELEASE WORKFLOW")
@@ -599,6 +611,7 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
         logging.warning("âš ï¸ Vault release workflow had issues")
 
     return overall_workflow_success
+
 
 def generate_comprehensive_summary(
     kore_id,
@@ -733,12 +746,70 @@ def generate_comprehensive_summary(
     except Exception as e:
         logging.error(f"âŒ Summary generation failed: {str(e)}")
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 if __name__ == "__main__":
     # Production mode only
-    logging.info("PRODUCTION MODE - Executing real comprehensive settlement release workflow")
+    logging.info(
+        "PRODUCTION MODE - Executing real comprehensive settlement release workflow"
+    )
     success = execute_settlement_release_comprehensive()
 
     if success:
-        logging.info("COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
+        logging.info(
+            "COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!"
+        )
     else:
         logging.error("COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

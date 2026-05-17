@@ -13,7 +13,7 @@ using Common.Fabric.Models;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Sentinel Live-Fire Service - Version 77.7.7
+    /// Sentinel Live-Fire Service - Version 7.7.7
     /// Implements deterministic controls for the Omega Prompt requirements.
     /// 
     /// TRIGGER A: Acknowledged but not posted

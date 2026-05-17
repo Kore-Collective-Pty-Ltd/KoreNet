@@ -8,7 +8,7 @@ namespace KoreNet.Genesis;
 /// <summary>
 /// Canonical JSON Serializer for Genesis Anchoring.
 /// Provides deterministic JSON serialization with stable key ordering for cryptographic hashing.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public static class CanonicalJsonSerializer
 {

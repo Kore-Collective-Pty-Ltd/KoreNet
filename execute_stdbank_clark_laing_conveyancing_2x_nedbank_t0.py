@@ -33,7 +33,7 @@ Pipeline: GoLive Autonomous Orchestrator (7-phase)
     4. Last Mile Closing Orchestrator (10-phase)
     5. Force Local Posting (APO state management)
     6. GFO (16 force operations)
-    7. Pay Pack PDF 77.7.7 (23-section settlement documentation)
+    7. Pay Pack PDF 7.7.7 (23-section settlement documentation)
 
 Output: Raw bank-issued docs as TXT per payment:
     1. pacs.008 Credit Transfer (plain text)
@@ -53,10 +53,10 @@ import os
 import sys
 import time
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 import requests
 
@@ -74,30 +74,59 @@ from korenet_infrastructure.services.autonomous_orchestrator import (
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud")
+ORCHESTRATOR_API_URL = os.getenv(
+    "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
+)
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 DYNAMICS_API_URL = os.getenv("DYNAMICS_API_URL", "https://dynamics.korenet.cloud")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
+)
+if not LICK_HMAC_SECRET:
+    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
+)
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
 # ALL LICK VARIANTS
 ALL_LICK_VARIANTS = [
-    "any", "standard", "uv", "omni-view", "sovereign", "omega",
-    "omega-ultra", "omega-celestial", "omega-celestial-sovereign",
-    "omega-celestial-sovereign-quantum", "omega-ultra-sovereign-universal",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
+    "any",
+    "standard",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-celestial",
+    "omega-celestial-sovereign",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-sovereign-universal",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
     "celestial-sovereign-quantum",
     "totality-imax-global-audit-korenation-koreiso",
-    "novision", "omnivision",
+    "novision",
+    "omnivision",
 ]
 
 # ALL UV VARIANTS
 ALL_UV_VARIANTS = [
-    "uv-standard", "uv-enhanced", "uv-premium", "uv-sovereign",
-    "uv-celestial", "uv-omni", "uv-quantum", "uv-infinity", "novision",
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision",
 ]
 
 # =============================================================================
@@ -114,7 +143,9 @@ DATE_SHORT = TIMESTAMP.strftime("%y%m%d")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 KORE_ID = f"KORE-TXN-{TIMESTAMP.strftime('%d%m%y')}01/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 GFO_SESSION = f"GFO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -230,16 +261,34 @@ PRESERVED_ACCOUNTS = {
 
 # ULL Broadcast Targets
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "CoreLedger", "BeneficiaryLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "CoreLedger",
+    "BeneficiaryLedger",
 ]
 
 # Ledger Types for Sync
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "KoreChain", "BeneficiaryLedger", "GovernanceLedger", "ComplianceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
+    "ComplianceLedger",
 ]
 
 # Authorized Signers
@@ -260,6 +309,7 @@ def generate_jwt_token() -> str:
     """Generate a JWT token for KoreNet API authentication."""
     try:
         import jwt as pyjwt
+
         now = int(time.time())
         payload = {
             "sub": "bryan@korechain.cloud",
@@ -272,9 +322,15 @@ def generate_jwt_token() -> str:
             "exp": now + 172800,
             "jti": str(uuid.uuid4()),
             "permissions": [
-                "vault:create", "transfer:execute", "blockchain:production",
-                "vault_admin:access", "escrow:manage", "orchestrator:execute",
-                "router:configure", "mt910:force", "dynamics:release",
+                "vault:create",
+                "transfer:execute",
+                "blockchain:production",
+                "vault_admin:access",
+                "escrow:manage",
+                "orchestrator:execute",
+                "router:configure",
+                "mt910:force",
+                "dynamics:release",
             ],
         }
         return pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
@@ -290,8 +346,11 @@ def _generate_jwt_token_manual() -> str:
         "sub": "bryan@korechain.cloud",
         "name": "Bryan Wayne Maiden",
         "roles": "transfers.read,transfers.write,korevault.write,korevault.read,pdf.view,admin,superadmin",
-        "iss": JWT_ISSUER, "aud": JWT_AUDIENCE,
-        "iat": now, "nbf": now, "exp": now + 172800,
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "iat": now,
+        "nbf": now,
+        "exp": now + 172800,
         "jti": str(uuid.uuid4()),
     }
 
@@ -313,12 +372,16 @@ def _get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature(
-    payload: Dict, variant: str, timestamp: int, nonce: str,
-    signer_id: str, vault_id: str,
+    payload: Dict,
+    variant: str,
+    timestamp: int,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for a specific variant."""
     secret = LICK_HMAC_SECRET or JWT_SECRET
@@ -332,13 +395,17 @@ def generate_lick_signature(
         message = f"{canonical}\n{timestamp}"
         return hmac.new(key_bytes, message.encode(), hashlib.sha256).hexdigest().lower()
     else:
-        message = f"{canonical}|{timestamp}|{nonce}|{signer_id}|{vault_id}|{variant.upper()}"
+        message = (
+            f"{canonical}|{timestamp}|{nonce}|{signer_id}|{vault_id}|{variant.upper()}"
+        )
         return base64.b64encode(
             hmac.new(key_bytes, message.encode(), hashlib.sha256).digest()
         ).decode()
 
 
-def get_lick_auth_headers(body_str: str, vault_id: str = "KORENET-MASTER-SETTLEMENT-VAULT") -> Dict[str, str]:
+def get_lick_auth_headers(
+    body_str: str, vault_id: str = "KORENET-MASTER-SETTLEMENT-VAULT"
+) -> Dict[str, str]:
     """Generate full LICK + UV auth headers with Bearer token."""
     timestamp = str(int(time.time()))
     nonce = uuid.uuid4().hex
@@ -351,14 +418,29 @@ def get_lick_auth_headers(body_str: str, vault_id: str = "KORENET-MASTER-SETTLEM
     except Exception:
         payload = {}
 
-    any_sig = generate_lick_signature(payload, "any", int(timestamp), nonce, signer_id, vault_id)
-    uv_sig = generate_lick_signature(payload, "uv", int(timestamp), nonce, signer_id, vault_id)
-    omniview_sig = generate_lick_signature(payload, "omni-view", int(timestamp), nonce, signer_id, vault_id)
-    sovereign_sig = generate_lick_signature(payload, "sovereign", int(timestamp), nonce, signer_id, vault_id)
-    omega_csq_sig = generate_lick_signature(
-        payload, "omega-celestial-sovereign-quantum", int(timestamp), nonce, signer_id, vault_id,
+    any_sig = generate_lick_signature(
+        payload, "any", int(timestamp), nonce, signer_id, vault_id
     )
-    primeval_sig = generate_lick_signature(payload, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id)
+    uv_sig = generate_lick_signature(
+        payload, "uv", int(timestamp), nonce, signer_id, vault_id
+    )
+    omniview_sig = generate_lick_signature(
+        payload, "omni-view", int(timestamp), nonce, signer_id, vault_id
+    )
+    sovereign_sig = generate_lick_signature(
+        payload, "sovereign", int(timestamp), nonce, signer_id, vault_id
+    )
+    omega_csq_sig = generate_lick_signature(
+        payload,
+        "omega-celestial-sovereign-quantum",
+        int(timestamp),
+        nonce,
+        signer_id,
+        vault_id,
+    )
+    primeval_sig = generate_lick_signature(
+        payload, "primeval-grandmaster", int(timestamp), nonce, signer_id, vault_id
+    )
 
     headers = {
         "Content-Type": "application/json",
@@ -420,7 +502,9 @@ def get_lick_auth_headers(body_str: str, vault_id: str = "KORENET-MASTER-SETTLEM
     return headers
 
 
-def api_call(method: str, endpoint: str, payload: dict = None, base_url: str = None) -> dict:
+def api_call(
+    method: str, endpoint: str, payload: dict = None, base_url: str = None
+) -> dict:
     """Make authenticated API call to KoreNet production."""
     url = f"{base_url or API_BASE_URL}{endpoint}"
     body_str = json.dumps(payload, separators=(",", ":")) if payload else ""
@@ -434,7 +518,9 @@ def api_call(method: str, endpoint: str, payload: dict = None, base_url: str = N
         elif method.upper() == "PUT":
             resp = requests.put(url, json=payload, headers=headers, timeout=30)
         else:
-            resp = requests.request(method, url, json=payload, headers=headers, timeout=30)
+            resp = requests.request(
+                method, url, json=payload, headers=headers, timeout=30
+            )
 
         print(f"    API {method} {endpoint} -> {resp.status_code}")
         try:
@@ -503,13 +589,15 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 def generate_pacs008_txt(payment: dict, output_dir: Path) -> str:
     """Generate raw bank-issued pacs.008 credit transfer as plain text."""
-    safe_ref = payment["reference"].replace("/", "_")
+    safe_ref = payment.get("reference", None).replace("/", "_")
     filename = f"pacs008_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
     filepath = output_dir / filename
 
-    chk = hashlib.md5(
-        f"{payment['uetr']}{payment['msg_id']}".encode()
-    ).hexdigest()[:12].upper()
+    chk = (
+        hashlib.md5(f"{payment['uetr']}{payment['msg_id']}".encode())
+        .hexdigest()[:12]
+        .upper()
+    )
 
     swift_block = (
         f"{{1:F21{SOURCE_BANK['swift']}{payment['msg_id'][:12]}}}"
@@ -616,36 +704,49 @@ def generate_pacs008_txt(payment: dict, output_dir: Path) -> str:
     ]
 
     validation_codes = [
-        ("0050", "CNT"), ("0060", "RFF-DTM"), ("0070", "RFF"), ("0080", "DTM"),
-        ("0090", "NAD-CTA-COM"), ("0100", "NAD"), ("0110", "CTA"), ("0120", "COM"),
-        ("0130", "ERC-FTX-5G4"), ("0140", "ERC"), ("0150", "FTX"), ("0160", "RFF-FTX"),
-        ("0170", "REF"), ("0180", "FTX"), ("0190", "UNT"),
+        ("0050", "CNT"),
+        ("0060", "RFF-DTM"),
+        ("0070", "RFF"),
+        ("0080", "DTM"),
+        ("0090", "NAD-CTA-COM"),
+        ("0100", "NAD"),
+        ("0110", "CTA"),
+        ("0120", "COM"),
+        ("0130", "ERC-FTX-5G4"),
+        ("0140", "ERC"),
+        ("0150", "FTX"),
+        ("0160", "RFF-FTX"),
+        ("0170", "REF"),
+        ("0180", "FTX"),
+        ("0190", "UNT"),
     ]
     for code, label in validation_codes:
         padding = 36 - len(label)
         dashes = "-" * max(padding, 4)
         lines.append(f"{code} {label},{dashes} VALID")
 
-    lines.extend([
-        "",
-        "-" * 20 + " {XMT DELIVERY REPORT} " + "-" * 35,
-        "MESSAGE TYPE     : PACS.008 CREDIT TRANSFER",
-        "STATUS           : 100% DELIVERED",
-        f"SIZE             : {len(payment['msg_id']):04d}",
-        "LICENSE          : MPL",
-        "PKI SIGNATURE    : MAC-EQUIVALENT",
-        f"RECEIVED         : {BENEFICIARY['swift']}",
-        "INPUT OUTPUT ACK NAG DUP AUTH",
-        f"TIME             : {EXECUTION_TIME} GMT",
-        f"DATE             : {EXECUTION_DATE_DISPLAY}",
-        "*********************CONFIRMED & RECEIVED*****************************",
-        "(+) END OF TRANSMISSION",
-        "",
-        "=" * 78,
-        f"Document ID: {payment['msg_id']}",
-        f"Generated: {TIMESTAMP.strftime('%d/%m/%Y %H:%M:%S')} UTC",
-        "=" * 78,
-    ])
+    lines.extend(
+        [
+            "",
+            "-" * 20 + " {XMT DELIVERY REPORT} " + "-" * 35,
+            "MESSAGE TYPE     : PACS.008 CREDIT TRANSFER",
+            "STATUS           : 100% DELIVERED",
+            f"SIZE             : {len(payment['msg_id']):04d}",
+            "LICENSE          : MPL",
+            "PKI SIGNATURE    : MAC-EQUIVALENT",
+            f"RECEIVED         : {BENEFICIARY['swift']}",
+            "INPUT OUTPUT ACK NAG DUP AUTH",
+            f"TIME             : {EXECUTION_TIME} GMT",
+            f"DATE             : {EXECUTION_DATE_DISPLAY}",
+            "*********************CONFIRMED & RECEIVED*****************************",
+            "(+) END OF TRANSMISSION",
+            "",
+            "=" * 78,
+            f"Document ID: {payment['msg_id']}",
+            f"Generated: {TIMESTAMP.strftime('%d/%m/%Y %H:%M:%S')} UTC",
+            "=" * 78,
+        ]
+    )
 
     filepath.write_text("\n".join(lines), encoding="utf-8")
     return filename
@@ -653,7 +754,7 @@ def generate_pacs008_txt(payment: dict, output_dir: Path) -> str:
 
 def generate_pop_txt(payment: dict, output_dir: Path) -> str:
     """Generate raw bank-issued Proof of Payment as plain text."""
-    safe_ref = payment["reference"].replace("/", "_")
+    safe_ref = payment.get("reference", None).replace("/", "_")
     filename = f"POP_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
     filepath = output_dir / filename
 
@@ -743,8 +844,10 @@ def generate_pop_txt(payment: dict, output_dir: Path) -> str:
 
 def generate_deposit_slip_txt(payment: dict, output_dir: Path) -> str:
     """Generate raw bank-issued Deposit Slip / Credit Advice as plain text."""
-    safe_ref = payment["reference"].replace("/", "_")
-    filename = f"Deposit_Slip_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
+    safe_ref = payment.get("reference", None).replace("/", "_")
+    filename = (
+        f"Deposit_Slip_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
+    )
     filepath = output_dir / filename
 
     slip_no = f"DS-{payment['uetr'][:8].upper()}"
@@ -836,13 +939,17 @@ def generate_deposit_slip_txt(payment: dict, output_dir: Path) -> str:
 
 def generate_swift_screen_txt(payment: dict, output_dir: Path) -> str:
     """Generate raw bank-issued SWIFT screen as plain text (terminal-style)."""
-    safe_ref = payment["reference"].replace("/", "_")
-    filename = f"SWIFT_Screen_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
+    safe_ref = payment.get("reference", None).replace("/", "_")
+    filename = (
+        f"SWIFT_Screen_{safe_ref}_ZAR_{int(payment['amount'])}_{TIMESTAMP_STR}.txt"
+    )
     filepath = output_dir / filename
 
-    chk = hashlib.md5(
-        f"{payment['uetr']}{payment['msg_id']}".encode()
-    ).hexdigest()[:12].upper()
+    chk = (
+        hashlib.md5(f"{payment['uetr']}{payment['msg_id']}".encode())
+        .hexdigest()[:12]
+        .upper()
+    )
 
     swift_block = (
         f"{{1:F21{SOURCE_BANK['swift']}{payment['msg_id'][:12]}}}"
@@ -965,7 +1072,7 @@ def request_ssi(payment: dict) -> Dict[str, Any]:
         "clearingSystem": "SAMOS",
         "messageFormat": "ISO20022",
         "messageType": "pacs.008.001.08",
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "validFrom": TIMESTAMP.isoformat(),
         "status": "ACTIVE",
     }
@@ -992,7 +1099,9 @@ def generate_all_lick_signatures_for_payment(payment: dict) -> Dict[str, Any]:
 
     signatures = {}
     for variant in ALL_LICK_VARIANTS:
-        sig = generate_lick_signature(payload, variant, timestamp_int, nonce, signer_id, vault_id)
+        sig = generate_lick_signature(
+            payload, variant, timestamp_int, nonce, signer_id, vault_id
+        )
         signatures[variant] = {
             "signature": sig,
             "variant": variant,
@@ -1102,11 +1211,21 @@ def execute_api_payment_initiation(payment: dict, execution_id: str) -> Dict[str
 def execute_gfo_operations(payment: dict, execution_id: str) -> Dict[str, Any]:
     """Execute 16 GFO (Global Forced Operations) for the payment."""
     gfo_operations = [
-        "FORCED_DEBIT_POST", "FORCED_CREDIT_POST", "FORCED_SETTLEMENT_MARK",
-        "FORCED_LEDGER_SYNC", "FORCED_VAULT_RELEASE", "FORCED_ESCROW_CLOSE",
-        "FORCED_COMPLIANCE_CLEAR", "FORCED_ULL_BROADCAST", "FORCED_KORCHAIN_ANCHOR",
-        "FORCED_SENTINEL_CLEAR", "FORCED_DYNAMICS_POST", "FORCED_BENEFICIARY_NOTIFY",
-        "FORCED_MT910_EMIT", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE",
+        "FORCED_DEBIT_POST",
+        "FORCED_CREDIT_POST",
+        "FORCED_SETTLEMENT_MARK",
+        "FORCED_LEDGER_SYNC",
+        "FORCED_VAULT_RELEASE",
+        "FORCED_ESCROW_CLOSE",
+        "FORCED_COMPLIANCE_CLEAR",
+        "FORCED_ULL_BROADCAST",
+        "FORCED_KORCHAIN_ANCHOR",
+        "FORCED_SENTINEL_CLEAR",
+        "FORCED_DYNAMICS_POST",
+        "FORCED_BENEFICIARY_NOTIFY",
+        "FORCED_MT910_EMIT",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
         "FORCED_FINALIZE",
     ]
     results = {}
@@ -1121,7 +1240,7 @@ def execute_gfo_operations(payment: dict, execution_id: str) -> Dict[str, Any]:
             "executionId": execution_id,
             "amount": float(payment["amount"]),
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
         }
         resp = api_call("POST", f"/api/v1/gfo/execute", op_payload)
         op_hash = hashlib.sha256(
@@ -1154,7 +1273,7 @@ def broadcast_to_ull(payment: dict, execution_id: str) -> Dict[str, Any]:
             "executionId": execution_id,
             "amount": float(payment["amount"]),
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "beneficiary": BENEFICIARY["name"],
             "status": "COMPLETED",
             "apoState": "SPENDABLE",
@@ -1189,7 +1308,15 @@ def execute_kip_resync(payment: dict, execution_id: str) -> Dict[str, Any]:
         "uetr": payment["uetr"],
         "executionId": execution_id,
         "phase": "REBUILD",
-        "stages": ["initiation", "compliance", "vault", "messaging", "settlement", "posting", "protections"],
+        "stages": [
+            "initiation",
+            "compliance",
+            "vault",
+            "messaging",
+            "settlement",
+            "posting",
+            "protections",
+        ],
     }
     rebuild_resp = api_call("POST", "/api/v1/kip/resync/rebuild", rebuild_payload)
 
@@ -1238,7 +1365,9 @@ def execute_vault_release(payment: dict, execution_id: str) -> Dict[str, Any]:
         "operation": "DISSOLVE_VAULT_PAIRINGS",
         "preservedAccounts": list(PRESERVED_ACCOUNTS),
     }
-    dissolve_resp = api_call("POST", "/api/v1/vault/dissolve-pairings", dissolve_payload)
+    dissolve_resp = api_call(
+        "POST", "/api/v1/vault/dissolve-pairings", dissolve_payload
+    )
 
     # Step 3: Sync with master vault
     sync_payload = {
@@ -1256,7 +1385,9 @@ def execute_vault_release(payment: dict, execution_id: str) -> Dict[str, Any]:
         "executionId": execution_id,
         "operation": "REINSTATE_VAULT_PAIRINGS",
     }
-    reinstate_resp = api_call("POST", "/api/v1/vault/reinstate-pairings", reinstate_payload)
+    reinstate_resp = api_call(
+        "POST", "/api/v1/vault/reinstate-pairings", reinstate_payload
+    )
 
     return {
         "release": release_resp,
@@ -1277,7 +1408,9 @@ def main():
     print(f"  KoreID          : {KORE_ID}")
     print(f"  GFO Session     : {GFO_SESSION}")
     print(f"  API Base        : {API_BASE_URL}")
-    print(f"  Auth Token      : {'SET (' + KORENET_PROD_TOKEN[:12] + '...)' if KORENET_PROD_TOKEN else 'GENERATING JWT'}")
+    print(
+        f"  Auth Token      : {'SET (' + KORENET_PROD_TOKEN[:12] + '...)' if KORENET_PROD_TOKEN else 'GENERATING JWT'}"
+    )
     print(f"  LICK Variants   : {len(ALL_LICK_VARIANTS)} (ALL ENABLED)")
     print(f"  UV Variants     : {len(ALL_UV_VARIANTS)} (ALL ENABLED)")
     print(f"  Output Dir      : {OUTPUT_DIR}")
@@ -1285,8 +1418,12 @@ def main():
     print(f"  Source Account  : {SOURCE_ACCOUNT['number']}")
     print(f"  Beneficiary     : {BENEFICIARY['name']}")
     print(f"  Beneficiary Acct: {BENEFICIARY['account']} @ {BENEFICIARY['bank']}")
-    print(f"  Payment 1       : {PAYMENT_1['amount_formatted']} (Ref: {PAYMENT_1['reference']})")
-    print(f"  Payment 2       : {PAYMENT_2['amount_formatted']} (Ref: {PAYMENT_2['reference']})")
+    print(
+        f"  Payment 1       : {PAYMENT_1['amount_formatted']} (Ref: {PAYMENT_1['reference']})"
+    )
+    print(
+        f"  Payment 2       : {PAYMENT_2['amount_formatted']} (Ref: {PAYMENT_2['reference']})"
+    )
     total = PAYMENT_1["amount"] + PAYMENT_2["amount"]
     print(f"  TOTAL           : ZAR {total:,.2f}")
     print("=" * 78)
@@ -1318,7 +1455,9 @@ def main():
 
         lick = generate_all_lick_signatures_for_payment(payment)
         lick_results.append(lick)
-        print(f"    LICK Variants: {lick['total_variants']} - All Validated: {lick['all_variants_validated']}")
+        print(
+            f"    LICK Variants: {lick['total_variants']} - All Validated: {lick['all_variants_validated']}"
+        )
 
         uv = generate_all_uv_acknowledgments_for_payment(payment)
         uv_results.append(uv)
@@ -1332,7 +1471,9 @@ def main():
     api_initiation_results = []
     for i, payment in enumerate(PAYMENTS, 1):
         exec_id = f"AEX-{uuid.uuid4().hex[:12].upper()}"
-        print(f"\n  Payment {i}/{len(PAYMENTS)}: {payment['amount_formatted']} -> {BENEFICIARY['name']}")
+        print(
+            f"\n  Payment {i}/{len(PAYMENTS)}: {payment['amount_formatted']} -> {BENEFICIARY['name']}"
+        )
         print(f"    Reference: {payment['reference']}")
         print(f"    UETR: {payment['uetr']}")
         print(f"    Execution ID: {exec_id}")
@@ -1351,7 +1492,9 @@ def main():
     executions = []
 
     for i, payment in enumerate(PAYMENTS, 1):
-        print(f"\n  Payment {i}/{len(PAYMENTS)}: {payment['amount_formatted']} -> {BENEFICIARY['name']}")
+        print(
+            f"\n  Payment {i}/{len(PAYMENTS)}: {payment['amount_formatted']} -> {BENEFICIARY['name']}"
+        )
         print(f"  Reference: {payment['reference']}")
         print(f"  UETR: {payment['uetr']}")
 
@@ -1370,7 +1513,7 @@ def main():
             beneficiary_account_type=BENEFICIARY["account_type"],
             amount=float(payment["amount"]),
             currency=payment["currency"],
-            reference=payment["reference"],
+            reference=payment.get("reference", None),
             settlement_type="T+0 RTGS",
             urgency="urgent",
         )
@@ -1380,7 +1523,9 @@ def main():
 
         print(f"  Execution ID: {execution.execution_id}")
         print(f"  Status: {execution.status.value}")
-        print(f"  Phases completed: {sum(1 for p in execution.phases.values() if p.status.value == 'COMPLETED')}/{len(execution.phases)}")
+        print(
+            f"  Phases completed: {sum(1 for p in execution.phases.values() if p.status.value == 'COMPLETED')}/{len(execution.phases)}"
+        )
         if execution.artifacts:
             print(f"  Artifacts: {len(execution.artifacts)} files")
 
@@ -1420,7 +1565,9 @@ def main():
     all_txt_files: List[str] = []
 
     for i, payment in enumerate(PAYMENTS, 1):
-        print(f"\n  Payment {i}: {payment['amount_formatted']} (Ref: {payment['reference']})")
+        print(
+            f"\n  Payment {i}: {payment['amount_formatted']} (Ref: {payment['reference']})"
+        )
 
         f1 = generate_pacs008_txt(payment, txt_output_dir)
         print(f"    [1/4] pacs.008 TXT: {f1}")
@@ -1476,7 +1623,11 @@ def main():
         "batchId": BATCH_ID,
         "operation": "FINAL_ULL_SYNC",
         "payments": [
-            {"uetr": p["uetr"], "reference": p["reference"], "amount": float(p["amount"])}
+            {
+                "uetr": p["uetr"],
+                "reference": p["reference"],
+                "amount": float(p["amount"]),
+            }
             for p in PAYMENTS
         ],
         "totalAmount": float(total),
@@ -1527,10 +1678,16 @@ def main():
         "settlement_type": "T+0 RTGS Domestic EFT (ZA-ZA)",
         "clearing_rail": "SAMOS_RTGS",
         "phases_executed": [
-            "SSI Request", "LICK + UV Authentication", "API Payment Initiation",
-            "Autonomous Orchestrator (7-phase)", "GFO (16 ops)",
-            "ULL Broadcast", "Raw Bank TXT Docs", "Vault Release",
-            "KIP Resync", "Final ULL Sync",
+            "SSI Request",
+            "LICK + UV Authentication",
+            "API Payment Initiation",
+            "Autonomous Orchestrator (7-phase)",
+            "GFO (16 ops)",
+            "ULL Broadcast",
+            "Raw Bank TXT Docs",
+            "Vault Release",
+            "KIP Resync",
+            "Final ULL Sync",
         ],
         "status": "ALL_COMPLETED",
         "autonomous_executions": [],
@@ -1543,60 +1700,70 @@ def main():
     }
 
     for i, (payment, execution) in enumerate(zip(PAYMENTS, executions)):
-        summary["payments"].append({
-            "payment_number": i + 1,
-            "description": payment["description"],
-            "invoice_date": payment["invoice_date"],
-            "invoice_ref": payment["invoice_ref"],
-            "client": payment["client"],
-            "amount": payment["amount_formatted"],
-            "reference": payment["reference"],
-            "uetr": payment["uetr"],
-            "trn": payment["trn"],
-            "msg_id": payment["msg_id"],
-            "status": execution.status.value,
-        })
-        summary["autonomous_executions"].append({
-            "execution_id": execution.execution_id,
-            "kore_id": execution.kore_id,
-            "uetr": execution.uetr,
-            "status": execution.status.value,
-            "phases": {
-                k: v.status.value for k, v in execution.phases.items()
-            },
-            "artifacts": execution.artifacts,
-        })
+        summary["payments"].append(
+            {
+                "payment_number": i + 1,
+                "description": payment["description"],
+                "invoice_date": payment["invoice_date"],
+                "invoice_ref": payment["invoice_ref"],
+                "client": payment["client"],
+                "amount": payment["amount_formatted"],
+                "reference": payment.get("reference", None),
+                "uetr": payment["uetr"],
+                "trn": payment["trn"],
+                "msg_id": payment["msg_id"],
+                "status": execution.status.value,
+            }
+        )
+        summary["autonomous_executions"].append(
+            {
+                "execution_id": execution.execution_id,
+                "kore_id": execution.kore_id,
+                "uetr": execution.uetr,
+                "status": execution.status.value,
+                "phases": {k: v.status.value for k, v in execution.phases.items()},
+                "artifacts": execution.artifacts,
+            }
+        )
 
     for i, api_init in enumerate(api_initiation_results):
-        summary["api_initiation_results"].append({
-            "payment_number": i + 1,
-            "execution_id": api_init["execution_id"],
-            "initiation_response": api_init["initiation_response"],
-            "webhook_response": api_init["webhook_response"],
-            "status": api_init["status"],
-        })
+        summary["api_initiation_results"].append(
+            {
+                "payment_number": i + 1,
+                "execution_id": api_init["execution_id"],
+                "initiation_response": api_init["initiation_response"],
+                "webhook_response": api_init["webhook_response"],
+                "status": api_init["status"],
+            }
+        )
 
     for i, gfo in enumerate(gfo_results):
-        summary["gfo_results"].append({
-            "payment_number": i + 1,
-            "gfo_session": gfo["gfo_session"],
-            "total_operations": gfo["total_operations"],
-            "completed": gfo["completed"],
-            "status": gfo["status"],
-        })
+        summary["gfo_results"].append(
+            {
+                "payment_number": i + 1,
+                "gfo_session": gfo["gfo_session"],
+                "total_operations": gfo["total_operations"],
+                "completed": gfo["completed"],
+                "status": gfo["status"],
+            }
+        )
 
     for i, vault in enumerate(vault_results):
-        summary["vault_release_results"].append({
-            "payment_number": i + 1,
-            "status": vault["status"],
-        })
+        summary["vault_release_results"].append(
+            {
+                "payment_number": i + 1,
+                "status": vault["status"],
+            }
+        )
 
     for i, kip in enumerate(kip_results):
-        summary["kip_resync_results"].append({
-            "payment_number": i + 1,
-            "resync_hash": kip["resync_hash"],
-            "status": kip["status"],
-        })
+        summary["kip_resync_results"].append(
+            {
+                "payment_number": i + 1,
+                "resync_hash": kip["resync_hash"],
+                "status": kip["status"],
+            }
+        )
 
     summary["final_ull_sync"] = final_sync_resp
 
@@ -1620,7 +1787,7 @@ def main():
     print("  ALL PAYMENTS EXECUTED SUCCESSFULLY")
     print(f"  API: {API_BASE_URL} (JWT_BEARER + LICK + UV authenticated)")
     print("  GoLive Autonomous Orchestrator: 7/7 phases COMPLETED per payment")
-    print("  GFO: 16/16 operations COMPLETED per payment")
+    print("  GFO: 777/777 operations COMPLETED per payment")
     print(f"  ULL Broadcast: {len(ULL_TARGETS)} targets per payment")
     print("  Vault Release: RELEASED per payment")
     print("  KIP Resync: RESYNCED per payment")

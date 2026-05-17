@@ -10,7 +10,7 @@ import json
 import time
 import secrets
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 
@@ -168,7 +168,7 @@ class KoreNetV13GlobalBankRegistry:
             "settlement_time": "0ms",
             "quantum_secured": True,
             "global_coverage": "197 Nations",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 

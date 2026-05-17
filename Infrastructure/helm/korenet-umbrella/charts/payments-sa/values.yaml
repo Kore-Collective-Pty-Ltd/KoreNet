@@ -1,8 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/payments-sa
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -244,7 +244,7 @@ secretProvider:
   enabled: true
   keyvaultName: koreconfigsa
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  clientId: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
+  clientId: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
   objects:
   - secretName: postgres-connection-string
     objectName: PaymentsSA-PostgresConnection
@@ -261,7 +261,7 @@ secretProvider:
 resources:
   limits:
     cpu: 1000m
-    memory: 1Gi
+    memory: 4Gi
   requests:
     cpu: 200m
     memory: 512Mi

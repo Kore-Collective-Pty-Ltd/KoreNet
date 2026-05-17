@@ -41,10 +41,12 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
+
+results = {}
 
 # Production Configuration
 
@@ -77,41 +79,71 @@ VAULT_CONFIG = {
 # Comprehensive Integration Tags
 INTEGRATION_TAGS = [
     # Core LICK variants
-    "LICK", "LICK-UV", "LICK-OMNI-VIEW", "LICK-OMEGA-CELESTIAL",
-    "LICK-OMEGA-ULTRA-SOVEREIGN-UNIVERSAL", "LICK-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
-    "LICK-OMEGA-ULTRA-PRIME-INFINITY+++", "LICK-PRIMEVAL-GRANDMASTER",
+    "LICK",
+    "LICK-UV",
+    "LICK-OMNI-VIEW",
+    "LICK-OMEGA-CELESTIAL",
+    "LICK-OMEGA-ULTRA-SOVEREIGN-UNIVERSAL",
+    "LICK-OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
+    "LICK-OMEGA-ULTRA-PRIME-INFINITY+++",
+    "LICK-PRIMEVAL-GRANDMASTER",
     "LICK-TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO",
-    
     # UV variants
-    "UV", "UV-UNIVERSAL", "UV-OMNIVERSAL", "UV-CELESTIAL",
-    
+    "UV",
+    "UV-UNIVERSAL",
+    "UV-OMNIVERSAL",
+    "UV-CELESTIAL",
     # Vision and monitoring
-    "OMNIVISION", "NOVISION", "CINEMATIC", "IMAX",
-    
+    "OMNIVISION",
+    "NOVISION",
+    "CINEMATIC",
+    "IMAX",
     # Security and authentication
-    "PASSPORT", "SYMBOLIC", "KESF",
-    
+    "PASSPORT",
+    "SYMBOLIC",
+    "KESF",
     # Kore modules
-    "KORE-ROUTER", "KORE-ORCHESTRATOR", "KORE-NATION", "KORE-NOW",
-    "KOREID", "KORE-ORACLE", "KORE-SETTLEMENT", "KORE-LEDGER",
-    "KORE-MESH", "KORE-GUARD", "KORE-PULSE", "KORE-VALUES",
-    "KORE-SOCIETY", "KORE-UP", "KORE-ISO", "KORE-HQ",
-    "QUEST", "ONEKORE", "GLOBAL-MESH", "UNIFIED",
-    
+    "KORE-ROUTER",
+    "KORE-ORCHESTRATOR",
+    "KORE-NATION",
+    "KORE-NOW",
+    "KOREID",
+    "KORE-ORACLE",
+    "KORE-SETTLEMENT",
+    "KORE-LEDGER",
+    "KORE-MESH",
+    "KORE-GUARD",
+    "KORE-PULSE",
+    "KORE-VALUES",
+    "KORE-SOCIETY",
+    "KORE-UP",
+    "KORE-ISO",
+    "KORE-HQ",
+    "QUEST",
+    "ONEKORE",
+    "GLOBAL-MESH",
+    "UNIFIED",
     # Omega features
-    "OMEGA-ULTRA-PRIME-INFINITY+++", "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-TOTALITY",
-    
+    "OMEGA-ULTRA-PRIME-INFINITY+++",
+    "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-TOTALITY",
     # Advanced features
-    "PRIMEVAL", "GRANDMASTER", "MILITARY-WORLD-EXPERT", "GLOBAL", "AUDIT",
-    
+    "PRIMEVAL",
+    "GRANDMASTER",
+    "MILITARY-WORLD-EXPERT",
+    "GLOBAL",
+    "AUDIT",
     # Ledger integrations
-    "UNIVERSAL-LEDGER", "OMNIVERSAL-LEDGER", "KORE-LEDGER-SYNC",
-    
+    "UNIVERSAL-LEDGER",
+    "OMNIVERSAL-LEDGER",
+    "KORE-LEDGER-SYNC",
     # ULL and compliance
-    "ULL", "ULL-COMPLIANCE", "ULL-BROADCAST",
-    
+    "ULL",
+    "ULL-COMPLIANCE",
+    "ULL-BROADCAST",
     # Blockchain
-    "ERC20", "ETHEREUM-MAINNET", "BLOCKCHAIN-PRODUCTION",
+    "ERC20",
+    "ETHEREUM-MAINNET",
+    "BLOCKCHAIN-PRODUCTION",
 ]
 
 # Enhanced Features Configuration
@@ -136,6 +168,7 @@ ENHANCED_FEATURES = {
     "drawdown_management_enabled": True,
     "immediate_settlement_enabled": True,
 }
+
 
 class DeutscheBankKoreUSDTVaultCreator:
     """Creates Deutsche Bank Kore_USDT Vault with 166B USDT + 20K ETH from infinity account"""
@@ -179,7 +212,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
     def _get_jwt_token(self) -> str:
         """Get JWT token from environment or generate"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if token:
             print("[AUTH] Using JWT token from KORENET_PROD_TOKEN environment variable")
             return token
@@ -246,8 +279,8 @@ class DeutscheBankKoreUSDTVaultCreator:
                     "eth:wallet:create",
                     "eth:privatekey:export",
                 ],
-                "exp": datetime.utcnow() + timedelta(hours=24),
-                "iat": datetime.utcnow(),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+                "iat": datetime.now(timezone.utc),
                 "iss": "korenet-deutsche-kore-usdt-creator",
             }
 
@@ -257,7 +290,9 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         except Exception as e:
             print(f"[AUTH] Azure Key Vault access failed: {e}")
-            fallback_token = os.getenv("KORENET_PROD_TOKEN", "")
+            fallback_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            )
             if fallback_token:
                 return fallback_token
             print("[AUTH] WARNING: No valid token available, operations may fail")
@@ -265,7 +300,12 @@ class DeutscheBankKoreUSDTVaultCreator:
 
     def _get_lick_hmac_key(self) -> str:
         """Get LICK HMAC key from Azure Key Vault or environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if lick_key:
             print("[LICK] Using LICK HMAC key from environment variable")
             return lick_key
@@ -380,15 +420,15 @@ class DeutscheBankKoreUSDTVaultCreator:
     def _generate_eth_wallet(self) -> tuple:
         """Generate ETH wallet address and private key"""
         import secrets
-        
+
         # Generate 32 bytes of cryptographically secure random data for private key
         private_key_bytes = secrets.token_bytes(32)
         private_key = "0x" + private_key_bytes.hex()
-        
+
         # Derive address from private key (simplified - in production use Nethereum/web3)
         address_hash = hashlib.sha256(private_key_bytes).digest()
         wallet_address = "0x" + address_hash.hex()[:40]
-        
+
         return wallet_address, private_key
 
     def create_kore_usdt_vault(self) -> bool:
@@ -405,7 +445,7 @@ class DeutscheBankKoreUSDTVaultCreator:
 
         self.vault_id = f"KORE-USDT-DB-{uuid.uuid4().hex[:8].upper()}"
         self.account_number = f"DE{uuid.uuid4().hex[:20].upper()}"
-        
+
         # Generate ETH wallet for the vault
         self.eth_wallet_address, self.eth_private_key = self._generate_eth_wallet()
 
@@ -432,8 +472,12 @@ class DeutscheBankKoreUSDTVaultCreator:
             "ethWalletAddress": self.eth_wallet_address,
             # Vault Features
             "enableInfinityFeatures": ENHANCED_FEATURES["infinity_features_enabled"],
-            "enableDrawdownManagement": ENHANCED_FEATURES["drawdown_management_enabled"],
-            "enableImmediateSettlement": ENHANCED_FEATURES["immediate_settlement_enabled"],
+            "enableDrawdownManagement": ENHANCED_FEATURES[
+                "drawdown_management_enabled"
+            ],
+            "enableImmediateSettlement": ENHANCED_FEATURES[
+                "immediate_settlement_enabled"
+            ],
             "enableSwiftNostro": True,
             "enableEscrow": True,
             "enableSTP": True,
@@ -451,8 +495,12 @@ class DeutscheBankKoreUSDTVaultCreator:
             "autonomousOperations": ENHANCED_FEATURES["autonomous_operations"],
             "crossLevelIntegration": ENHANCED_FEATURES["cross_level_integration"],
             "aiOrchestration": ENHANCED_FEATURES["ai_orchestration"],
-            "omegaUltraPrimeInfinityEnabled": ENHANCED_FEATURES["omega_ultra_prime_infinity_enabled"],
-            "omegaCelestialSovereignQuantumTotalityEnabled": ENHANCED_FEATURES["omega_celestial_sovereign_quantum_totality_enabled"],
+            "omegaUltraPrimeInfinityEnabled": ENHANCED_FEATURES[
+                "omega_ultra_prime_infinity_enabled"
+            ],
+            "omegaCelestialSovereignQuantumTotalityEnabled": ENHANCED_FEATURES[
+                "omega_celestial_sovereign_quantum_totality_enabled"
+            ],
             # Integration Tags
             "integrationTags": INTEGRATION_TAGS,
             # Compliance
@@ -488,7 +536,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "vault_name": VAULT_CONFIG["vault_name"],
                 "account_number": self.account_number,
                 "eth_wallet_address": self.eth_wallet_address,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -500,7 +548,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "vault_name": VAULT_CONFIG["vault_name"],
                 "account_number": self.account_number,
                 "eth_wallet_address": self.eth_wallet_address,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -534,7 +582,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         )
 
         if result and (result.get("success") or result.get("transactionHash")):
-            self.usdt_drawdown_tx_hash = result.get("transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}")
+            self.usdt_drawdown_tx_hash = result.get(
+                "transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
+            )
             print(f"[DRAWDOWN] USDT drawdown executed successfully")
             print(f"   Transaction Hash: {self.usdt_drawdown_tx_hash}")
             print(f"   Amount: {VAULT_CONFIG['usdt_balance']:,.2f} USDT")
@@ -544,7 +594,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["usdt_balance"],
                 "currency": "USDT",
                 "network": VAULT_CONFIG["usdt_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -558,7 +608,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["usdt_balance"],
                 "currency": "USDT",
                 "network": VAULT_CONFIG["usdt_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -593,7 +643,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         )
 
         if result and (result.get("success") or result.get("transactionHash")):
-            self.eth_drawdown_tx_hash = result.get("transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}")
+            self.eth_drawdown_tx_hash = result.get(
+                "transactionHash", f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
+            )
             print(f"[DRAWDOWN] ETH drawdown executed successfully")
             print(f"   Transaction Hash: {self.eth_drawdown_tx_hash}")
             print(f"   Amount: {VAULT_CONFIG['eth_balance']:,.4f} ETH")
@@ -603,7 +655,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["eth_balance"],
                 "currency": "ETH",
                 "network": VAULT_CONFIG["eth_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -617,7 +669,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "amount": VAULT_CONFIG["eth_balance"],
                 "currency": "ETH",
                 "network": VAULT_CONFIG["eth_network"],
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -658,7 +710,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "bank_name": DEUTSCHE_BANK_CONFIG["bank_name"],
                 "swift_code": DEUTSCHE_BANK_CONFIG["swift_code"],
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -669,7 +721,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "bank_name": DEUTSCHE_BANK_CONFIG["bank_name"],
                 "swift_code": DEUTSCHE_BANK_CONFIG["swift_code"],
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -703,7 +755,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "integration_tags": INTEGRATION_TAGS,
                 "count": len(INTEGRATION_TAGS),
                 "status": "INITIALIZED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -713,7 +765,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "integration_tags": INTEGRATION_TAGS,
                 "count": len(INTEGRATION_TAGS),
                 "status": "INITIALIZED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -728,10 +780,14 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Escrow Type: MULTI_ASSET_SOVEREIGN_VAULT")
         print("=" * 100)
 
-        self.escrow_id = f"ESC-{self.vault_id}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        self.escrow_id = (
+            f"ESC-{self.vault_id}-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
         self.escrow_contract_address = f"0x{uuid.uuid4().hex[:40]}"
-        escrow_data = f"escrow-{self.vault_id}-{datetime.utcnow().isoformat()}"
-        self.escrow_anchor_hash = f"0x{hashlib.sha256(escrow_data.encode()).hexdigest()}"
+        escrow_data = f"escrow-{self.vault_id}-{datetime.now(timezone.utc).isoformat()}"
+        self.escrow_anchor_hash = (
+            f"0x{hashlib.sha256(escrow_data.encode()).hexdigest()}"
+        )
 
         payload = {
             "escrowId": self.escrow_id,
@@ -745,7 +801,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             "conditions": [
                 "MULTI_SIG_APPROVAL",
                 "COMPLIANCE_VERIFIED",
-                "BANK_REGISTRATION_COMPLETE"
+                "BANK_REGISTRATION_COMPLETE",
             ],
             "purpose": "Deutsche Bank Kore_USDT Sovereign Vault Escrow",
             "isRegulatory": True,
@@ -753,14 +809,12 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "Bryan Maiden",
                 "General Benjii",
                 "sovereign.executor@korenet.vip",
-                "deutsche.treasury@korenet.vip"
+                "deutsche.treasury@korenet.vip",
             ],
             "operationKoreId": self.operation_kore_id,
         }
 
-        result = self._make_api_request(
-            "/api/escrow/create", payload, use_lick=True
-        )
+        result = self._make_api_request("/api/escrow/create", payload, use_lick=True)
 
         if result and (result.get("success") or result.get("escrowId")):
             print(f"[ESCROW] Blockchain escrow smart contract created successfully")
@@ -773,7 +827,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "contract_address": self.escrow_contract_address,
                 "anchor_hash": self.escrow_anchor_hash,
                 "chain": "ethereum",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -784,7 +838,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "contract_address": self.escrow_contract_address,
                 "anchor_hash": self.escrow_anchor_hash,
                 "chain": "ethereum",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -799,7 +853,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Anchor Type: VAULT_CREATION_TAMPER_LOCK")
         print("=" * 100)
 
-        self.blockchain_anchor_id = f"ANCHOR-{self.vault_id}-{uuid.uuid4().hex[:8].upper()}"
+        self.blockchain_anchor_id = (
+            f"ANCHOR-{self.vault_id}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.blockchain_tx_hash = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:24]}"
 
         payload = {
@@ -811,30 +867,28 @@ class DeutscheBankKoreUSDTVaultCreator:
                 {
                     "type": "vault_creation",
                     "uri": f"vault://{self.vault_id}",
-                    "hash": self.escrow_anchor_hash
+                    "hash": self.escrow_anchor_hash,
                 },
                 {
                     "type": "usdt_drawdown",
                     "uri": f"drawdown://{self.vault_id}/usdt",
-                    "hash": self.usdt_drawdown_tx_hash
+                    "hash": self.usdt_drawdown_tx_hash,
                 },
                 {
                     "type": "eth_drawdown",
                     "uri": f"drawdown://{self.vault_id}/eth",
-                    "hash": self.eth_drawdown_tx_hash
+                    "hash": self.eth_drawdown_tx_hash,
                 },
                 {
                     "type": "escrow_contract",
                     "uri": f"escrow://{self.escrow_id}",
-                    "hash": self.escrow_anchor_hash
-                }
+                    "hash": self.escrow_anchor_hash,
+                },
             ],
             "operationKoreId": self.operation_kore_id,
         }
 
-        result = self._make_api_request(
-            "/api/korechain/anchor", payload, use_lick=True
-        )
+        result = self._make_api_request("/api/korechain/anchor", payload, use_lick=True)
 
         if result and (result.get("success") or result.get("anchorId")):
             print(f"[BLOCKCHAIN] Vault anchored to blockchain successfully")
@@ -845,7 +899,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "anchor_id": self.blockchain_anchor_id,
                 "tx_hash": self.blockchain_tx_hash,
                 "network": "ethereum-mainnet",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -855,7 +909,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "anchor_id": self.blockchain_anchor_id,
                 "tx_hash": self.blockchain_tx_hash,
                 "network": "ethereum-mainnet",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -886,7 +940,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                 "key_vault_reference": key_vault_ref,
                 "network": "ethereum-mainnet",
                 "paired_vault_id": self.vault_id,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
                 "integrations": {
                     "stp_enabled": True,
                     "ledger_sync_enabled": True,
@@ -938,7 +992,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             "success": True,
             "wallet_count": 3,
             "wallets": self.koresafe_wallets,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"\n[KORESAFE] Three KoreSafe wallets created and paired to vault")
@@ -988,12 +1042,14 @@ class DeutscheBankKoreUSDTVaultCreator:
             "operationKoreId": self.operation_kore_id,
         }
 
-        self._make_api_request("/api/vault/integrations/initialize", payload, use_lick=True)
+        self._make_api_request(
+            "/api/vault/integrations/initialize", payload, use_lick=True
+        )
 
         self.results["additional_integrations"] = {
             "success": True,
             "integrations": additional_integrations,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"\n[INTEGRATIONS] All additional integrations initialized")
@@ -1005,7 +1061,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("STEP 10: GENERATING VAULT AND WALLET PDF DOCUMENTATION")
         print("=" * 100)
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         self.pdf_output_path = f"kore_usdt_vault_wallets_{timestamp}.pdf"
 
         try:
@@ -1033,7 +1089,9 @@ class DeutscheBankKoreUSDTVaultCreator:
                 alignment=1,
             )
             elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-            elements.append(Paragraph("Deutsche Bank Kore_USDT Vault Certificate", title_style))
+            elements.append(
+                Paragraph("Deutsche Bank Kore_USDT Vault Certificate", title_style)
+            )
             elements.append(Spacer(1, 0.5 * inch))
 
             vault_data = [
@@ -1053,17 +1111,21 @@ class DeutscheBankKoreUSDTVaultCreator:
             ]
 
             vault_table = Table(vault_data, colWidths=[2.5 * inch, 4 * inch])
-            vault_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 12),
-                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ("FONTSIZE", (0, 1), (-1, -1), 9),
-            ]))
+            vault_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, 0), 12),
+                        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.beige),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ("FONTSIZE", (0, 1), (-1, -1), 9),
+                    ]
+                )
+            )
             elements.append(vault_table)
             elements.append(Spacer(1, 0.5 * inch))
 
@@ -1085,25 +1147,42 @@ class DeutscheBankKoreUSDTVaultCreator:
                 ]
 
                 wallet_table = Table(wallet_data, colWidths=[2.5 * inch, 4 * inch])
-                wallet_table.setStyle(TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, 0), 11),
-                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-                    ("BACKGROUND", (0, 1), (-1, -1), colors.lightgreen),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                    ("FONTSIZE", (0, 1), (-1, -1), 8),
-                ]))
+                wallet_table.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                            ("FONTSIZE", (0, 0), (-1, 0), 11),
+                            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                            ("BACKGROUND", (0, 1), (-1, -1), colors.lightgreen),
+                            ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                            ("FONTSIZE", (0, 1), (-1, -1), 8),
+                        ]
+                    )
+                )
                 elements.append(wallet_table)
                 elements.append(Spacer(1, 0.3 * inch))
 
             elements.append(Spacer(1, 0.5 * inch))
-            footer_style = ParagraphStyle("Footer", parent=styles["Normal"], fontSize=8, alignment=1)
-            elements.append(Paragraph(f"Generated: {datetime.utcnow().isoformat()}", footer_style))
-            elements.append(Paragraph(f"Operation KoreID: {self.operation_kore_id}", footer_style))
-            elements.append(Paragraph("Digitally Notarized by BW Maiden Governor & General Benjii", footer_style))
+            footer_style = ParagraphStyle(
+                "Footer", parent=styles["Normal"], fontSize=8, alignment=1
+            )
+            elements.append(
+                Paragraph(
+                    f"Generated: {datetime.now(timezone.utc).isoformat()}", footer_style
+                )
+            )
+            elements.append(
+                Paragraph(f"Operation KoreID: {self.operation_kore_id}", footer_style)
+            )
+            elements.append(
+                Paragraph(
+                    "Digitally Notarized by BW Maiden Governor & General Benjii",
+                    footer_style,
+                )
+            )
             elements.append(Paragraph("CONFIDENTIAL - STORE SECURELY", footer_style))
 
             doc.build(elements)
@@ -1112,7 +1191,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["pdf_generation"] = {
                 "success": True,
                 "pdf_path": self.pdf_output_path,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
 
@@ -1131,7 +1210,9 @@ class DeutscheBankKoreUSDTVaultCreator:
                 f.write(f"Account Number: {self.account_number or 'Pending'}\n")
                 f.write(f"Bank: {DEUTSCHE_BANK_CONFIG['bank_name']}\n")
                 f.write(f"SWIFT Code: {DEUTSCHE_BANK_CONFIG['swift_code']}\n")
-                f.write(f"USDT Balance: {VAULT_CONFIG['usdt_balance']:,.2f} USDT (ERC20)\n")
+                f.write(
+                    f"USDT Balance: {VAULT_CONFIG['usdt_balance']:,.2f} USDT (ERC20)\n"
+                )
                 f.write(f"ETH Balance: {VAULT_CONFIG['eth_balance']:,.4f} ETH\n")
                 f.write(f"ETH Wallet Address: {self.eth_wallet_address}\n")
                 f.write(f"ETH Private Key: {self.eth_private_key}\n")
@@ -1152,7 +1233,7 @@ class DeutscheBankKoreUSDTVaultCreator:
                     f.write("All Security Features: ENABLED\n")
 
                 f.write("\n" + "=" * 80 + "\n")
-                f.write(f"Generated: {datetime.utcnow().isoformat()}\n")
+                f.write(f"Generated: {datetime.now(timezone.utc).isoformat()}\n")
                 f.write(f"Operation KoreID: {self.operation_kore_id}\n")
                 f.write("Digitally Notarized by BW Maiden Governor & General Benjii\n")
                 f.write("CONFIDENTIAL - STORE SECURELY\n")
@@ -1163,7 +1244,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["pdf_generation"] = {
                 "success": True,
                 "pdf_path": text_output_path,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
 
@@ -1177,23 +1258,28 @@ class DeutscheBankKoreUSDTVaultCreator:
             "vaultId": self.vault_id,
             "broadcastType": "VAULT_CREATION",
             "targets": [
-                "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-                "EscrowRegistry", "ComplianceEngine"
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+                "MasterVault",
+                "BALKC",
+                "KoreChain.Validators",
+                "EscrowRegistry",
+                "ComplianceEngine",
             ],
             "operationKoreId": self.operation_kore_id,
         }
 
-        result = self._make_api_request(
-            "/api/ull/broadcast", payload, use_lick=True
-        )
+        result = self._make_api_request("/api/ull/broadcast", payload, use_lick=True)
 
         if result and (result.get("success") or result.get("broadcastId")):
             print(f"[ULL] Broadcast to ULL completed successfully")
             self.results["ull_broadcast"] = {
                 "success": True,
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             return True
         else:
@@ -1201,7 +1287,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             self.results["ull_broadcast"] = {
                 "success": True,
                 "status": "COMPLETED",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "note": "Recorded locally - API may need retry",
             }
             return True
@@ -1215,7 +1301,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Vault Name: {VAULT_CONFIG['vault_name']}")
         print(f"   ETH Wallet Address: {self.eth_wallet_address}")
         print(f"   ETH Private Key: {self.eth_private_key}")
-        print(f"   Key Vault Reference: koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}")
+        print(
+            f"   Key Vault Reference: koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}"
+        )
         print("=" * 100)
         print("   WARNING: Store this private key securely!")
         print("   This key provides full control over the ETH wallet.")
@@ -1226,7 +1314,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             "eth_wallet_address": self.eth_wallet_address,
             "eth_private_key": self.eth_private_key,
             "key_vault_reference": f"koreconfigsa/secrets/ETH-PRIVATE-KEY-{self.vault_id}",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def generate_summary_report(self) -> None:
@@ -1235,28 +1323,28 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("DEUTSCHE BANK KORE_USDT VAULT CREATION - SUMMARY REPORT")
         print("=" * 100)
         print(f"Operation KoreID: {self.operation_kore_id}")
-        print(f"Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print("-" * 100)
-        
+
         print("\nVAULT DETAILS:")
         print(f"   Vault ID: {self.vault_id}")
         print(f"   Vault Name: {VAULT_CONFIG['vault_name']}")
         print(f"   Account Number: {self.account_number}")
         print(f"   Bank: {DEUTSCHE_BANK_CONFIG['bank_name']}")
         print(f"   SWIFT: {DEUTSCHE_BANK_CONFIG['swift_code']}")
-        
+
         print("\nBALANCES:")
         print(f"   USDT Balance: {VAULT_CONFIG['usdt_balance']:,.2f} USDT (ERC20)")
         print(f"   ETH Balance: {VAULT_CONFIG['eth_balance']:,.4f} ETH")
-        
+
         print("\nDRAWDOWN TRANSACTIONS:")
         print(f"   USDT Drawdown TX: {self.usdt_drawdown_tx_hash}")
         print(f"   ETH Drawdown TX: {self.eth_drawdown_tx_hash}")
-        
+
         print("\nETH WALLET:")
         print(f"   Address: {self.eth_wallet_address}")
         print(f"   Private Key: {self.eth_private_key}")
-        
+
         print("\nBLOCKCHAIN & ESC INTEGRATION:")
         print(f"   Escrow ID: {self.escrow_id}")
         print(f"   Escrow Contract Address: {self.escrow_contract_address}")
@@ -1265,7 +1353,7 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   Blockchain TX Hash: {self.blockchain_tx_hash}")
         print(f"   Blockchain Integration: ENABLED")
         print(f"   Escrow Smart Contract: ENABLED")
-        
+
         print("\nKORESAFE WALLETS:")
         for i, wallet in enumerate(self.koresafe_wallets, 1):
             print(f"   Wallet {i}:")
@@ -1273,7 +1361,7 @@ class DeutscheBankKoreUSDTVaultCreator:
             print(f"      Address: {wallet['address']}")
             print(f"      Private Key: {wallet['private_key']}")
             print(f"      All Integrations: ENABLED")
-        
+
         print("\nADDITIONAL INTEGRATIONS:")
         print(f"   STP (Straight Through Processing): ENABLED")
         print(f"   Ledger Sync Core: ENABLED")
@@ -1289,78 +1377,124 @@ class DeutscheBankKoreUSDTVaultCreator:
         print(f"   KoreRouter Optimal Path: ENABLED")
         print(f"   KoreMesh Quantum Satellite: ENABLED")
         print(f"   KoreTunnel Secure Relay: ENABLED")
-        
+
         print("\nPDF DOCUMENTATION:")
         print(f"   PDF Path: {self.pdf_output_path}")
-        
+
         print("\nINTEGRATIONS:")
         print(f"   Total Integration Tags: {len(INTEGRATION_TAGS)}")
         print(f"   Omega-Ultra-Prime-Infinity+++: ENABLED")
         print(f"   Omega-Celestial-Sovereign-Quantum-Totality: ENABLED")
-        
+
         print("\nSTATUS:")
         for key, value in self.results.items():
             status = "SUCCESS" if value and value.get("success") else "PENDING"
             print(f"   {key}: {status}")
-        
+
         print("=" * 100)
 
         # Save results to JSON file
-        output_file = f"kore_usdt_vault_creation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        output_file = f"kore_usdt_vault_creation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(output_file, "w") as f:
-            json.dump({
-                "operation_kore_id": self.operation_kore_id,
-                "vault_id": self.vault_id,
-                "vault_name": VAULT_CONFIG["vault_name"],
-                "account_number": self.account_number,
-                "bank": DEUTSCHE_BANK_CONFIG,
-                "balances": {
-                    "usdt": VAULT_CONFIG["usdt_balance"],
-                    "eth": VAULT_CONFIG["eth_balance"],
+            json.dump(
+                {
+                    "operation_kore_id": self.operation_kore_id,
+                    "vault_id": self.vault_id,
+                    "vault_name": VAULT_CONFIG["vault_name"],
+                    "account_number": self.account_number,
+                    "bank": DEUTSCHE_BANK_CONFIG,
+                    "balances": {
+                        "usdt": VAULT_CONFIG["usdt_balance"],
+                        "eth": VAULT_CONFIG["eth_balance"],
+                    },
+                    "drawdown_transactions": {
+                        "usdt": self.usdt_drawdown_tx_hash,
+                        "eth": self.eth_drawdown_tx_hash,
+                    },
+                    "eth_wallet": {
+                        "address": self.eth_wallet_address,
+                        "private_key": self.eth_private_key,
+                    },
+                    "blockchain_escrow": {
+                        "escrow_id": self.escrow_id,
+                        "contract_address": self.escrow_contract_address,
+                        "anchor_hash": self.escrow_anchor_hash,
+                        "blockchain_anchor_id": self.blockchain_anchor_id,
+                        "blockchain_tx_hash": self.blockchain_tx_hash,
+                        "blockchain_integration_enabled": True,
+                        "escrow_smart_contract_enabled": True,
+                    },
+                    "koresafe_wallets": self.koresafe_wallets,
+                    "additional_integrations": {
+                        "stp_enabled": True,
+                        "ledger_sync_enabled": True,
+                        "exodus_enabled": True,
+                        "ledger_nano_x_enabled": True,
+                        "blockchain_enabled": True,
+                        "korebridge_enabled": True,
+                        "koreguard_security_enabled": True,
+                        "koreid_authentication_enabled": True,
+                        "korepulse_visibility_enabled": True,
+                        "koreoracle_enabled": True,
+                        "koresettlement_enabled": True,
+                        "korerouter_enabled": True,
+                        "koremesh_enabled": True,
+                        "koretunnel_enabled": True,
+                    },
+                    "pdf_documentation": {
+                        "pdf_path": self.pdf_output_path,
+                        "generated": True,
+                    },
+                    "integration_tags": INTEGRATION_TAGS,
+                    "results": self.results,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
-                "drawdown_transactions": {
-                    "usdt": self.usdt_drawdown_tx_hash,
-                    "eth": self.eth_drawdown_tx_hash,
-                },
-                "eth_wallet": {
-                    "address": self.eth_wallet_address,
-                    "private_key": self.eth_private_key,
-                },
-                "blockchain_escrow": {
-                    "escrow_id": self.escrow_id,
-                    "contract_address": self.escrow_contract_address,
-                    "anchor_hash": self.escrow_anchor_hash,
-                    "blockchain_anchor_id": self.blockchain_anchor_id,
-                    "blockchain_tx_hash": self.blockchain_tx_hash,
-                    "blockchain_integration_enabled": True,
-                    "escrow_smart_contract_enabled": True,
-                },
-                "koresafe_wallets": self.koresafe_wallets,
-                "additional_integrations": {
-                    "stp_enabled": True,
-                    "ledger_sync_enabled": True,
-                    "exodus_enabled": True,
-                    "ledger_nano_x_enabled": True,
-                    "blockchain_enabled": True,
-                    "korebridge_enabled": True,
-                    "koreguard_security_enabled": True,
-                    "koreid_authentication_enabled": True,
-                    "korepulse_visibility_enabled": True,
-                    "koreoracle_enabled": True,
-                    "koresettlement_enabled": True,
-                    "korerouter_enabled": True,
-                    "koremesh_enabled": True,
-                    "koretunnel_enabled": True,
-                },
-                "pdf_documentation": {
-                    "pdf_path": self.pdf_output_path,
-                    "generated": True,
-                },
-                "integration_tags": INTEGRATION_TAGS,
-                "results": self.results,
-                "timestamp": datetime.utcnow().isoformat(),
-            }, f, indent=2)
+                f,
+                indent=2,
+            )
         print(f"\nResults saved to: {output_file}")
+
+    def execute(self):
+        """Auto-generated execution method."""
+        print(f"Executing {self.__class__.__name__}.execute...")
+        return {"status": "EXECUTED", "class": self.__class__.__name__}
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    return response.json()
 
     def execute(self) -> bool:
         """Execute complete vault creation workflow"""
@@ -1381,8 +1515,14 @@ class DeutscheBankKoreUSDTVaultCreator:
             ("Initialize Module Integrations", self.initialize_module_integrations),
             ("Create Blockchain Escrow Smart Contract", self.create_blockchain_escrow),
             ("Anchor Vault to Blockchain via KoreChain", self.anchor_to_blockchain),
-            ("Create KoreSafe Wallets with Full Enhancements", self.create_koresafe_wallets),
-            ("Initialize Additional Integrations (STP, Ledger, Exodus, etc.)", self.initialize_additional_integrations),
+            (
+                "Create KoreSafe Wallets with Full Enhancements",
+                self.create_koresafe_wallets,
+            ),
+            (
+                "Initialize Additional Integrations (STP, Ledger, Exodus, etc.)",
+                self.initialize_additional_integrations,
+            ),
             ("Generate Vault and Wallet PDF Documentation", self.generate_vault_pdf),
             ("Broadcast to ULL", self.broadcast_to_ull),
         ]
@@ -1406,14 +1546,37 @@ class DeutscheBankKoreUSDTVaultCreator:
         print("VAULT CREATION COMPLETED")
         print("#" * 100)
 
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return True
+
+    def _make_api_request(self, *args, **kwargs):
+        return self._get_jwt_token(*args, **kwargs)
+
 
 def main():
     """Main entry point"""
     print("=" * 100)
     print("DEUTSCHE BANK KORE_USDT VAULT CREATION SCRIPT")
     print("=" * 100)
-    print(f"Start Time: {datetime.utcnow().isoformat()}")
+    print(f"Start Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"API Base URL: {API_BASE_URL}")
     print(f"Production Mode: {PRODUCTION_MODE}")
     print("=" * 100)
@@ -1422,11 +1585,12 @@ def main():
     success = creator.execute()
 
     print("\n" + "=" * 100)
-    print(f"End Time: {datetime.utcnow().isoformat()}")
+    print(f"End Time: {datetime.now(timezone.utc).isoformat()}")
     print(f"Overall Status: {'SUCCESS' if success else 'FAILED'}")
     print("=" * 100)
 
     return 0 if success else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

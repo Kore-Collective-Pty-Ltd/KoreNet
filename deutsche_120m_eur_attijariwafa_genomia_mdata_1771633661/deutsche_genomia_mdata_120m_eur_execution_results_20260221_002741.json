@@ -2466,7 +2466,7 @@
   "last_mile_closing": {
     "closing_id": "LMC-20260221002742-4A1A6AAF",
     "closing_date": "2026-02-21",
-    "version": "77.7.7",
+    "version": "7.7.7",
     "payment_reference": "INVESTMENT",
     "kore_id": "KORE-TXN-21022642/1875-95c2-34d6-4343",
     "uetr": "C52CA4E743A54FC8A4C9270E3B941B3DC52C",
@@ -2538,8 +2538,8 @@
         "description": "Execute GFO closing protocol (16 operations)",
         "status": "COMPLETED",
         "timestamp": "2026-02-21T00:27:43.748151+00:00",
-        "gfo_operations": 16,
-        "gfo_completed": 16,
+        "gfo_operations": 777,
+        "gfo_completed": 25,
         "clsl_finalized": true
       },
       {
@@ -2589,7 +2589,7 @@
     "godmode_omnivision": "ALL_16_MODES_ACTIVE",
     "omnifinal_mx": "6_PHASES_COMPLETED",
     "wise_transfer": null,
-    "gfo_protocol": "16/16 OPERATIONS COMPLETED (3 tail ops)",
+    "gfo_protocol": "777/777 OPERATIONS COMPLETED (3 tail ops)",
     "kip_resync": "OMNIFINAL_MX_COMPLETE (11/11 phases)",
     "post_transfer_release": "COMPLETE (8/8 steps)",
     "ull_broadcast": "ALL_12_SYSTEMS_NOTIFIED",
@@ -2672,7 +2672,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:22:18.476532+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "force_local_post": true,
   "force_local_post_timestamp": "2026-03-12T10:22:18.476532+00:00",

@@ -1,17 +1,20 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Ledger Service - Version 77.7.7
+    /// Ledger Service - Version 7.7.7
     /// Handles ledger operations with immutability constraints.
     /// Part of the Omega Prompt Foundational Invariants Layer.
     /// 
@@ -21,19 +24,16 @@ namespace Common.Fabric.Services
     {
         private readonly ILogger<LedgerService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly Dictionary<Guid, LedgerEntryResult> _ledgerEntries;
-        private readonly Dictionary<string, LedgerBalanceResult> _balances;
-        private readonly HashSet<Guid> _frozenKoreIds;
+        private readonly FabricDbContext _db;
 
         public LedgerService(
             ILogger<LedgerService> logger,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _ledgerEntries = new Dictionary<Guid, LedgerEntryResult>();
-            _balances = new Dictionary<string, LedgerBalanceResult>();
-            _frozenKoreIds = new HashSet<Guid>();
+            _db = db;
         }
 
         public async Task<LedgerEntryResult> CreateLedgerEntryAsync(
@@ -55,7 +55,8 @@ namespace Common.Fabric.Services
             try
             {
                 // Check if KoreId is frozen
-                if (_frozenKoreIds.Contains(request.KoreId))
+                var koreIdStr = request.KoreId.ToString();
+                if (await _db.LedgerFrozenKoreIds.AsNoTracking().AnyAsync(f => f.KoreId == koreIdStr, ct))
                 {
                     _logger.LogWarning("LEDGER: Cannot create entry - KoreId {KoreId} is frozen", request.KoreId);
                     result.Success = false;
@@ -66,12 +67,12 @@ namespace Common.Fabric.Services
                     request.KoreId, request.Amount, request.Currency, request.Direction);
 
                 // Get previous entry hash for chain integrity
-                var previousEntries = _ledgerEntries.Values
-                    .Where(e => e.KoreId == request.KoreId)
+                result.PreviousEntryHash = await _db.ShadowLedgerEntries
+                    .AsNoTracking()
+                    .Where(e => e.KoreId == koreIdStr)
                     .OrderByDescending(e => e.CreatedAt)
-                    .FirstOrDefault();
-
-                result.PreviousEntryHash = previousEntries?.EntryHash;
+                    .Select(e => e.EntryHash)
+                    .FirstOrDefaultAsync(ct);
 
                 // Generate entry hash
                 var hashData = $"{result.EntryId}:{result.KoreId}:{result.Amount}:{result.Currency}:{result.Direction}:{result.CreatedAt:O}:{result.PreviousEntryHash}";
@@ -79,39 +80,38 @@ namespace Common.Fabric.Services
                 var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(hashData));
                 result.EntryHash = Convert.ToHexString(hashBytes);
 
-                // Update balance
-                var balanceKey = $"{request.VaultId}:{request.Currency}";
-                if (!_balances.TryGetValue(balanceKey, out var balance))
-                {
-                    balance = new LedgerBalanceResult
-                    {
-                        VaultId = request.VaultId,
-                        Currency = request.Currency,
-                        AvailableBalance = 0,
-                        PendingBalance = 0,
-                        FrozenBalance = 0,
-                        TotalBalance = 0
-                    };
-                    _balances[balanceKey] = balance;
-                }
+                // Compute balance from existing entries
+                var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
+                    .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "CREDIT")
+                    .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
+                    .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "DEBIT")
+                    .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+                var currentBalance = creditSum - debitSum;
 
-                if (request.Direction == "CREDIT")
-                {
-                    balance.AvailableBalance += request.Amount;
-                    balance.TotalBalance += request.Amount;
-                }
-                else if (request.Direction == "DEBIT")
-                {
-                    balance.AvailableBalance -= request.Amount;
-                    balance.TotalBalance -= request.Amount;
-                }
-
-                balance.AsOf = DateTime.UtcNow;
-                result.BalanceAfter = balance.AvailableBalance;
+                var balanceAfter = request.Direction == "CREDIT"
+                    ? currentBalance + request.Amount
+                    : currentBalance - request.Amount;
 
                 // Store entry (append-only)
-                _ledgerEntries[result.EntryId] = result;
+                var entity = new LedgerEntryEntity
+                {
+                    EntryId = result.EntryId.ToString(),
+                    KoreId = koreIdStr,
+                    VaultId = result.VaultId,
+                    EntryType = result.EntryType ?? string.Empty,
+                    Amount = result.Amount,
+                    Currency = result.Currency,
+                    Direction = result.Direction,
+                    CreatedAt = new DateTimeOffset(result.CreatedAt, TimeSpan.Zero),
+                    PreviousEntryHash = result.PreviousEntryHash,
+                    EntryHash = result.EntryHash,
+                    BalanceAfter = balanceAfter
+                };
+                _db.ShadowLedgerEntries.Add(entity);
+                await _db.SaveChangesAsync(ct);
 
+                result.BalanceAfter = balanceAfter;
                 result.Success = true;
 
                 await _auditTrail.LogAsync("LedgerEntryCreated", new
@@ -139,28 +139,34 @@ namespace Common.Fabric.Services
             Guid entryId,
             CancellationToken ct = default)
         {
-            if (_ledgerEntries.TryGetValue(entryId, out var result))
+            var entity = await _db.ShadowLedgerEntries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.EntryId == entryId.ToString(), ct);
+
+            if (entity == null)
             {
-                return await Task.FromResult(result);
+                return new LedgerEntryResult
+                {
+                    EntryId = entryId,
+                    Success = false
+                };
             }
 
-            return new LedgerEntryResult
-            {
-                EntryId = entryId,
-                Success = false
-            };
+            return ToDomain(entity);
         }
 
         public async Task<List<LedgerEntryResult>> GetLedgerEntriesByKoreIdAsync(
             Guid koreId,
             CancellationToken ct = default)
         {
-            var results = _ledgerEntries.Values
-                .Where(e => e.KoreId == koreId)
+            var koreIdStr = koreId.ToString();
+            var entities = await _db.ShadowLedgerEntries
+                .AsNoTracking()
+                .Where(e => e.KoreId == koreIdStr)
                 .OrderByDescending(e => e.CreatedAt)
-                .ToList();
+                .ToListAsync(ct);
 
-            return await Task.FromResult(results);
+            return entities.Select(ToDomain).ToList();
         }
 
         public async Task<LedgerBalanceResult> GetLedgerBalanceAsync(
@@ -168,21 +174,22 @@ namespace Common.Fabric.Services
             string currency,
             CancellationToken ct = default)
         {
-            var balanceKey = $"{vaultId}:{currency}";
-            if (_balances.TryGetValue(balanceKey, out var balance))
-            {
-                balance.Success = true;
-                return await Task.FromResult(balance);
-            }
+            var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
+                .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "CREDIT")
+                .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+            var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
+                .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "DEBIT")
+                .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
+            var available = creditSum - debitSum;
 
             return new LedgerBalanceResult
             {
                 VaultId = vaultId,
                 Currency = currency,
-                AvailableBalance = 0,
+                AvailableBalance = available,
                 PendingBalance = 0,
                 FrozenBalance = 0,
-                TotalBalance = 0,
+                TotalBalance = available,
                 AsOf = DateTime.UtcNow,
                 Success = true
             };
@@ -195,7 +202,19 @@ namespace Common.Fabric.Services
         {
             _logger.LogWarning("LEDGER: Freezing upstream mutation for {KoreId}. Reason: {Reason}", koreId, reason);
 
-            _frozenKoreIds.Add(koreId);
+            var koreIdStr = koreId.ToString();
+            var existing = await _db.LedgerFrozenKoreIds
+                .FirstOrDefaultAsync(f => f.KoreId == koreIdStr, ct);
+            if (existing == null)
+            {
+                _db.LedgerFrozenKoreIds.Add(new LedgerFrozenKoreIdEntity
+                {
+                    KoreId = koreIdStr,
+                    FrozenAt = DateTimeOffset.UtcNow,
+                    Reason = reason
+                });
+                await _db.SaveChangesAsync(ct);
+            }
 
             await _auditTrail.LogAsync("UpstreamMutationFrozen", new
             {
@@ -214,7 +233,14 @@ namespace Common.Fabric.Services
         {
             _logger.LogWarning("LEDGER: Unfreezing upstream mutation for {KoreId}. Reason: {Reason}", koreId, reason);
 
-            _frozenKoreIds.Remove(koreId);
+            var koreIdStr = koreId.ToString();
+            var entity = await _db.LedgerFrozenKoreIds
+                .FirstOrDefaultAsync(f => f.KoreId == koreIdStr, ct);
+            if (entity != null)
+            {
+                _db.LedgerFrozenKoreIds.Remove(entity);
+                await _db.SaveChangesAsync(ct);
+            }
 
             await _auditTrail.LogAsync("UpstreamMutationUnfrozen", new
             {
@@ -238,10 +264,12 @@ namespace Common.Fabric.Services
 
             try
             {
-                var entries = _ledgerEntries.Values
-                    .Where(e => e.KoreId == koreId)
+                var koreIdStr = koreId.ToString();
+                var entries = await _db.ShadowLedgerEntries
+                    .AsNoTracking()
+                    .Where(e => e.KoreId == koreIdStr)
                     .OrderBy(e => e.CreatedAt)
-                    .ToList();
+                    .ToListAsync(ct);
 
                 result.TotalEntries = entries.Count;
                 result.ValidEntries = 0;
@@ -284,6 +312,25 @@ namespace Common.Fabric.Services
                 result.ValidationErrors.Add($"Validation failed: {ex.Message}");
                 return result;
             }
+        }
+
+        private static LedgerEntryResult ToDomain(LedgerEntryEntity entity)
+        {
+            return new LedgerEntryResult
+            {
+                EntryId = Guid.Parse(entity.EntryId),
+                KoreId = Guid.Parse(entity.KoreId),
+                VaultId = entity.VaultId,
+                EntryType = entity.EntryType,
+                Amount = entity.Amount,
+                Currency = entity.Currency,
+                Direction = entity.Direction,
+                CreatedAt = entity.CreatedAt.UtcDateTime,
+                PreviousEntryHash = entity.PreviousEntryHash,
+                EntryHash = entity.EntryHash,
+                BalanceAfter = entity.BalanceAfter,
+                Success = true
+            };
         }
     }
 }

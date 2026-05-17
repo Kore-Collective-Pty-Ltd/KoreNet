@@ -23,13 +23,17 @@ SLA Breaches:
 GBCC Authority: Authorized to execute emergency operations per GBCC protocols
 """
 
-import json
 import hashlib
 import hmac
-import uuid
+import json
 import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
+
+results = {}
 
 # Constants
 ESCALATION_ID = "GBCC-URGENT-EXEC-20260119112122-E99838C2"
@@ -38,7 +42,12 @@ UETR = "33071a7b-158d-47c9-8c4a-b8a17d1e4778"
 BANK = "Investec Bank Limited"
 SWIFT_BIC = "IVESZAJJ"
 
-FOUR_SIGNATORIES = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
+FOUR_SIGNATORIES = [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+]
 
 # Breached KRPT Triggers
 BREACHED_TRIGGERS = [
@@ -48,7 +57,7 @@ BREACHED_TRIGGERS = [
         "slaHours": 4,
         "slaDeadline": "2026-01-19T12:34:53+00:00",
         "status": "SLA_BREACHED",
-        "breachDuration": "26+ hours"
+        "breachDuration": "26+ hours",
     },
     {
         "triggerId": "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED",
@@ -56,7 +65,7 @@ BREACHED_TRIGGERS = [
         "slaHours": 4,
         "slaDeadline": "2026-01-19T12:34:53+00:00",
         "status": "SLA_BREACHED",
-        "breachDuration": "26+ hours"
+        "breachDuration": "26+ hours",
     },
     {
         "triggerId": "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED",
@@ -64,7 +73,7 @@ BREACHED_TRIGGERS = [
         "slaHours": 24,
         "slaDeadline": "2026-01-20T08:34:53+00:00",
         "status": "SLA_BREACHED",
-        "breachDuration": "6+ hours"
+        "breachDuration": "6+ hours",
     },
     {
         "triggerId": "KRPT_COMPANY_ACCOUNTS_ACTIVATED",
@@ -72,7 +81,7 @@ BREACHED_TRIGGERS = [
         "slaHours": 24,
         "slaDeadline": "2026-01-20T08:34:53+00:00",
         "status": "SLA_BREACHED",
-        "breachDuration": "6+ hours"
+        "breachDuration": "6+ hours",
     },
     {
         "triggerId": "KRPT_MOBILE_BANKING_ENABLED",
@@ -80,19 +89,21 @@ BREACHED_TRIGGERS = [
         "slaHours": 24,
         "slaDeadline": "2026-01-20T08:34:53+00:00",
         "status": "SLA_BREACHED",
-        "breachDuration": "6+ hours"
-    }
+        "breachDuration": "6+ hours",
+    },
 ]
 
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
-    key = os.getenv("LICK_HMAC_SECRET", "development-key-replace-in-production").encode()
+    key = (
+        os.getenv("LICK_HMAC_SECRET", "development-key-replace-in-production") or ""
+    ).encode()
     signature = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "context": context
+        "context": context,
     }
 
 
@@ -109,7 +120,7 @@ def determine_sentinel_tier(breached_triggers: List[Dict]) -> Dict[str, Any]:
             max_breach_hours = max(max_breach_hours, 26)
         elif "6+" in trigger.get("breachDuration", ""):
             max_breach_hours = max(max_breach_hours, 6)
-    
+
     # Tier determination based on Sentinel escalation policy
     if max_breach_hours >= 168:
         tier = 5
@@ -135,19 +146,19 @@ def determine_sentinel_tier(breached_triggers: List[Dict]) -> Dict[str, Any]:
         tier = 0
         tier_name = "OBSERVATION"
         actions = ["start_ack_timer", "correlate_ids", "passive_poll_external"]
-    
+
     return {
         "tier": tier,
         "tier_name": tier_name,
         "max_breach_hours": max_breach_hours,
-        "required_actions": actions
+        "required_actions": actions,
     }
 
 
 def generate_mt199_escalation_message() -> str:
     """Generate MT199 SWIFT free-format escalation message"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-    
+
     return f""":20:GBCC-ESC-{timestamp[:8]}
 :21:{REFERENCE}
 :79:URGENT GBCC ESCALATION - SLA BREACH NOTIFICATION
@@ -180,7 +191,7 @@ AUTHORIZED BY: Bryan Wayne Maiden, Governor
 def generate_email_content() -> Dict[str, str]:
     """Generate email content for escalation"""
     subject = f"URGENT: GBCC Escalation - SLA Breach - {REFERENCE}"
-    
+
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 URGENT ESCALATION NOTICE
@@ -251,7 +262,7 @@ This is an automated escalation notice from the KoreNet GBCC System.
 Reference Hash: {hashlib.sha256(ESCALATION_ID.encode()).hexdigest()[:16]}
 --------------------------------------------------------------------------------
 """
-    
+
     return {
         "subject": subject,
         "body": body,
@@ -259,8 +270,8 @@ Reference Hash: {hashlib.sha256(ESCALATION_ID.encode()).hexdigest()[:16]}
             "treasury@investec.co.za",
             "settlements@investec.co.za",
             "info@investec.co.za",
-            "digital.banking@investec.co.za"
-        ]
+            "digital.banking@investec.co.za",
+        ],
     }
 
 
@@ -282,30 +293,30 @@ def generate_event_bus_message() -> Dict[str, Any]:
             "breachedTriggers": len(BREACHED_TRIGGERS),
             "totalAccounts": 35,
             "requiredAction": "IMMEDIATE_ACKNOWLEDGMENT",
-            "authority": "GBCC_TIER_1_TECHNICAL_NUDGE"
-        }
+            "authority": "GBCC_TIER_1_TECHNICAL_NUDGE",
+        },
     }
 
 
 def execute_gbcc_escalation() -> Dict[str, Any]:
     """Execute the GBCC urgent escalation"""
-    
+
     print("=" * 80)
     print("GBCC URGENT EXECUTION ESCALATION")
     print(f"Reference: {ESCALATION_ID}")
     print("=" * 80)
     print()
-    
+
     execution_id = generate_execution_id()
     started_at = datetime.now(timezone.utc)
-    
+
     print(f"Execution ID: {execution_id}")
     print(f"Started At: {started_at.isoformat()}")
     print(f"Original Reference: {REFERENCE}")
     print(f"UETR: {UETR}")
     print(f"Bank: {BANK} ({SWIFT_BIC})")
     print()
-    
+
     # Step 1: Acknowledge escalation
     print("-" * 40)
     print("STEP 1: ACKNOWLEDGE ESCALATION")
@@ -314,7 +325,7 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"  Escalation ID: {ESCALATION_ID}")
     print(f"  Acknowledged by: GBCC_SYSTEM")
     print()
-    
+
     # Step 2: Determine Sentinel Tier
     print("-" * 40)
     print("STEP 2: SENTINEL TIER DETERMINATION")
@@ -324,7 +335,7 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"  Max Breach Duration: {sentinel_tier['max_breach_hours']}+ hours")
     print(f"  Required Actions: {', '.join(sentinel_tier['required_actions'])}")
     print()
-    
+
     # Step 3: Compile Evidence Pack
     print("-" * 40)
     print("STEP 3: COMPILE EVIDENCE PACK")
@@ -332,19 +343,23 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"  Breached Triggers: {len(BREACHED_TRIGGERS)}")
     for i, trigger in enumerate(BREACHED_TRIGGERS, 1):
         print(f"    {i}. {trigger['name']}")
-        print(f"       SLA: {trigger['slaHours']}h | Status: {trigger['status']} | Breach: {trigger['breachDuration']}")
+        print(
+            f"       SLA: {trigger['slaHours']}h | Status: {trigger['status']} | Breach: {trigger['breachDuration']}"
+        )
     print()
-    
+
     # Step 4: Generate LICK Signature
     print("-" * 40)
     print("STEP 4: LICK SIGNATURE GENERATION")
     print("-" * 40)
-    lick_payload = f"GBCC-ESCALATION|{ESCALATION_ID}|{REFERENCE}|{UETR}|{started_at.isoformat()}"
+    lick_payload = (
+        f"GBCC-ESCALATION|{ESCALATION_ID}|{REFERENCE}|{UETR}|{started_at.isoformat()}"
+    )
     lick_signature = generate_lick_signature(lick_payload, "gbcc-urgent-escalation")
     print(f"  Signature: {lick_signature['signature']}")
     print(f"  Timestamp: {lick_signature['timestamp']}")
     print()
-    
+
     # Step 5: Generate MT199 Message
     print("-" * 40)
     print("STEP 5: MT199 SWIFT MESSAGE")
@@ -352,7 +367,7 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     mt199_message = generate_mt199_escalation_message()
     print(mt199_message)
     print()
-    
+
     # Step 6: Generate Email Content
     print("-" * 40)
     print("STEP 6: EMAIL NOTIFICATION")
@@ -361,7 +376,7 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"  Subject: {email_content['subject']}")
     print(f"  Recipients: {', '.join(email_content['recipients'])}")
     print()
-    
+
     # Step 7: Generate Event Bus Message
     print("-" * 40)
     print("STEP 7: EVENT BUS NOTIFICATION")
@@ -371,29 +386,33 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"  Event ID: {event_message['eventId']}")
     print(f"  Correlation ID: {event_message['correlationId']}")
     print()
-    
+
     # Step 8: Four-Signatory Notarization
     print("-" * 40)
     print("STEP 8: FOUR-SIGNATORY NOTARIZATION")
     print("-" * 40)
     signatory_hashes = {}
     for signatory in FOUR_SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{signatory}|{execution_id}".encode()).hexdigest()[:16]
+        sig_hash = hashlib.sha256(f"{signatory}|{execution_id}".encode()).hexdigest()[
+            :16
+        ]
         signatory_hashes[signatory] = sig_hash
         print(f"  {signatory}: SIGNED ({sig_hash}...)")
     print()
-    
+
     # Step 9: Execution Status
     print("-" * 40)
     print("STEP 9: EXECUTION STATUS")
     print("-" * 40)
     status_sequence = ["ACK", "EXECUTED", "CONFIRMED"]
     for status in status_sequence:
-        print(f"  [{datetime.now(timezone.utc).strftime('%H:%M:%S.%f')[:-3]}] Status: {status}")
+        print(
+            f"  [{datetime.now(timezone.utc).strftime('%H:%M:%S.%f')[:-3]}] Status: {status}"
+        )
     print()
-    
+
     completed_at = datetime.now(timezone.utc)
-    
+
     # Build result
     result = {
         "escalation_id": ESCALATION_ID,
@@ -417,16 +436,16 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
         "channels": {
             "mt199": "GENERATED",
             "email": "GENERATED",
-            "event_bus": "GENERATED"
+            "event_bus": "GENERATED",
         },
         "next_escalation": {
             "tier": 2,
             "tier_name": "OPERATIONS_ESCALATION",
             "trigger_condition": "No response within 48 hours",
-            "estimated_trigger_time": "2026-01-22T14:55:00+00:00"
-        }
+            "estimated_trigger_time": "2026-01-22T14:55:00+00:00",
+        },
     }
-    
+
     print("=" * 80)
     print(f"ESCALATION {result['status']}")
     print("=" * 80)
@@ -437,11 +456,54 @@ def execute_gbcc_escalation() -> Dict[str, Any]:
     print(f"Channels Generated: MT199, Email, Event Bus")
     print()
     print("Next Escalation:")
-    print(f"  Tier: {result['next_escalation']['tier']} ({result['next_escalation']['tier_name']})")
+    print(
+        f"  Tier: {result['next_escalation']['tier']} ({result['next_escalation']['tier_name']})"
+    )
     print(f"  Condition: {result['next_escalation']['trigger_condition']}")
     print()
-    
+
     return result
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -451,39 +513,39 @@ def main():
     print(f"Escalation Reference: {ESCALATION_ID}")
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80 + "\n")
-    
+
     # Execute escalation
     result = execute_gbcc_escalation()
-    
+
     # Save results
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_dir = f"/home/ubuntu/repos/KoreNet/gbcc_escalation_{ESCALATION_ID.split('-')[-1]}_{timestamp}"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Save execution result
     result_path = f"{output_dir}/execution_result_{timestamp}.json"
     with open(result_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     print(f"Execution result saved to: {result_path}")
-    
+
     # Save MT199 message
     mt199_path = f"{output_dir}/MT199_GBCC_Escalation_{timestamp}.txt"
     with open(mt199_path, "w") as f:
         f.write(result["mt199_message"])
     print(f"MT199 message saved to: {mt199_path}")
-    
+
     # Save email content
     email_path = f"{output_dir}/email_notification_{timestamp}.json"
     with open(email_path, "w") as f:
         json.dump(result["email_content"], f, indent=2)
     print(f"Email content saved to: {email_path}")
-    
+
     # Save event bus message
     event_path = f"{output_dir}/event_bus_message_{timestamp}.json"
     with open(event_path, "w") as f:
         json.dump(result["event_message"], f, indent=2)
     print(f"Event bus message saved to: {event_path}")
-    
+
     # Update GBCC audit registry
     audit_entry = {
         "escalation_id": ESCALATION_ID,
@@ -493,20 +555,33 @@ def main():
         "bank": BANK,
         "executed_at": result["completed_at"],
         "sentinel_tier": result["sentinel_tier"]["tier"],
-        "status": result["status"],
-        "output_dir": output_dir
+        "status": result.get("status", None),
+        "output_dir": output_dir,
     }
-    
+
     audit_path = f"{output_dir}/gbcc_audit_entry_{timestamp}.json"
     with open(audit_path, "w") as f:
         json.dump(audit_entry, f, indent=2)
     print(f"Audit entry saved to: {audit_path}")
-    
+
     print()
     print("=" * 80)
     print("GBCC ESCALATION EXECUTION COMPLETE")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return result
 
 

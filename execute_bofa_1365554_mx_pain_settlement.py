@@ -23,17 +23,18 @@ Features:
 - Comprehensive 11-page PDF Report Generation
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
 import time
 import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,20 +57,21 @@ TRANSACTION_CONFIG = {
         "bank_name": "Bank of America",
         "swift_code": "BOFAUS3N",
         "bank_address": "Bank of America, N.A., Charlotte, NC, USA",
-        "country": "US"
+        "country": "US",
     },
     "ordering_customer": {
         "name": "Kore Collective Treasury",
         "account": "KORE-TREASURY-BOFA-PRIMARY",
         "bank": "Bank of America",
         "swift": "BOFAUS3N",
-        "address": "Kore Collective Pty Ltd, Treasury Operations"
+        "address": "Kore Collective Pty Ltd, Treasury Operations",
     },
     "escrow_type": "Multisig Escrow (on-chain anchor + off-chain bank settlement)",
     "settlement_policy": "T+0",
     "charge_details": "SLEV",
-    "risk_classification": "international"
+    "risk_classification": "international",
 }
+
 
 @dataclass
 class ComplianceValidation:
@@ -84,13 +86,16 @@ class ComplianceValidation:
     fatf_travel_rule_compliant: bool = True
     ofac_screening_passed: bool = True
 
+
 @dataclass
 class EscrowContract:
     escrow_id: str
     escrow_address: str
     contract_hash: str
     platform: str = "KoreNet Escrow Framework"
-    contract_type: str = "Multisig Escrow with on-chain anchor + off-chain bank settlement"
+    contract_type: str = (
+        "Multisig Escrow with on-chain anchor + off-chain bank settlement"
+    )
     currency_handling: str = "fiat-rail with on-chain stablecoin mirror"
     settlement_policy: str = "T+0 subject to bank confirmation"
     required_signers: int = 2
@@ -106,13 +111,15 @@ class EscrowContract:
             self.release_conditions = [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
-                "client_portal_visibility_flag_set"
+                "client_portal_visibility_flag_set",
             ]
 
 
 def get_jwt_token() -> str:
     """Get production JWT token from environment"""
-    token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    )
     if not token:
         print("ERROR: No production JWT token found (JWT_BEARER / KORENET_PROD_TOKEN)")
         print("Please set JWT_BEARER or KORENET_PROD_TOKEN environment variable")
@@ -125,18 +132,18 @@ def fetch_lick_secret_from_keyvault() -> str:
     try:
         from azure.identity import ClientSecretCredential
         from azure.keyvault.secrets import SecretClient
-        
+
         sp_json = os.getenv("Azure_Service_Principal")
         if not sp_json:
             raise ValueError("Azure_Service_Principal environment variable not set")
-        
+
         sp = json.loads(sp_json)
         cred = ClientSecretCredential(
             tenant_id=sp["tenantId"],
             client_id=sp["clientId"],
             client_secret=sp["clientSecret"],
         )
-        
+
         vault_url = "https://koreconfigsa.vault.azure.net/"
         client = SecretClient(vault_url=vault_url, credential=cred)
         secret = client.get_secret("KORE-LICK-HMAC-KEY")
@@ -149,10 +156,15 @@ def fetch_lick_secret_from_keyvault() -> str:
 
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
+    lick_secret = (
+        __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+        or os.getenv("LICK_HMAC_SECRET")
+    )
+    if not lick_secret:
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if lick_secret:
         return lick_secret
-    
+
     # Fallback: fetch from Azure Key Vault
     try:
         lick_secret = fetch_lick_secret_from_keyvault()
@@ -184,7 +196,7 @@ def convert_keys_to_camel(obj):
 def canonicalize(body_str: str) -> str:
     """
     Canonicalize JSON body to match LickHmac.Canonicalize in C#.
-    
+
     IMPORTANT: The C# JsonNamingPolicy.CamelCase only affects serialization of C# objects,
     NOT re-serialization of JsonElement. When deserializing and re-serializing JSON,
     the keys stay as-is. So we should NOT convert keys here - just compact the JSON.
@@ -192,7 +204,7 @@ def canonicalize(body_str: str) -> str:
     try:
         obj = json.loads(body_str)
         # Just compact, no key renaming - matches C# LickHmac.Canonicalize behavior
-        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
     except (json.JSONDecodeError, ValueError):
         return body_str.strip()
 
@@ -208,31 +220,34 @@ def generate_lick_signature_from_body(body_str: str, timestamp: str) -> str:
     """
     import base64
     import re
+
     lick_secret = get_lick_secret()
-    
+
     # Decode key - check if hex first, then try base64, fallback to UTF-8
-    if re.fullmatch(r'[0-9a-fA-F]+', lick_secret) and len(lick_secret) % 2 == 0:
+    if re.fullmatch(r"[0-9a-fA-F]+", lick_secret) and len(lick_secret) % 2 == 0:
         # Secret is hex-encoded
         key_bytes = bytes.fromhex(lick_secret)
     else:
         try:
             key_bytes = base64.b64decode(lick_secret)
         except Exception:
-            key_bytes = lick_secret.encode('utf-8')
-    
+            key_bytes = lick_secret.encode("utf-8")
+
     # Canonicalize the body (matches LickHmac.Canonicalize)
     canonical = canonicalize(body_str)
-    
+
     # Payload format: canonical + newline + timestamp (matches LickHmac.ComputeHexHmac)
     payload = f"{canonical}\n{timestamp}"
-    payload_bytes = payload.encode('utf-8')
-    
+    payload_bytes = payload.encode("utf-8")
+
     # Generate HMAC-SHA256 and return lowercase hex (matches LickHmac.ComputeHexHmac)
     signature = hmac.new(key_bytes, payload_bytes, hashlib.sha256)
     return signature.hexdigest().lower()
 
 
-def generate_universal_lick_signature(payload: str, domain: str = "settlement") -> tuple:
+def generate_universal_lick_signature(
+    payload: str, domain: str = "settlement"
+) -> tuple:
     """
     Generate Universal LICK signature using the UniversalLickService format.
     Format: LICK-UNI-{base64_signature}
@@ -240,53 +255,55 @@ def generate_universal_lick_signature(payload: str, domain: str = "settlement") 
     Level 2 = Universal (for amounts $100,000+)
     """
     import base64
-    
+
     lick_secret = get_lick_secret()
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     level = 2  # Universal LICK level
-    
+
     # Build message in Universal LICK format: level|domain|timestamp|payload
     message = f"{level}|{domain}|{timestamp}|{payload}"
-    message_bytes = message.encode('utf-8')
-    
+    message_bytes = message.encode("utf-8")
+
     # Get key bytes - try base64 decode first, fallback to UTF-8
     try:
         key_bytes = base64.b64decode(lick_secret)
     except Exception:
-        key_bytes = lick_secret.encode('utf-8')
-    
+        key_bytes = lick_secret.encode("utf-8")
+
     # Generate HMAC-SHA256 signature
     signature = hmac.new(key_bytes, message_bytes, hashlib.sha256)
-    sig_base64 = base64.b64encode(signature.digest()).decode('utf-8')
-    
+    sig_base64 = base64.b64encode(signature.digest()).decode("utf-8")
+
     # Format: LICK-UNI-{base64_signature}
     universal_sig = f"LICK-UNI-{sig_base64}"
-    
+
     return universal_sig, timestamp
 
 
 def serialize_payload(payload: Dict[str, Any]) -> str:
     """Serialize payload to JSON string with compact separators"""
-    return json.dumps(payload, separators=(',', ':'))
+    return json.dumps(payload, separators=(",", ":"))
 
 
 def get_production_jwt_token() -> str:
     """Get production JWT token for combined JWT + LICK authentication.
-    
+
     Per user notes: JWT + LICK combined authentication is required for most endpoints.
     The production JWT secret is 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade'.
     """
     import jwt as pyjwt
-    
+
     # Check for existing production token first
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if prod_token:
         return prod_token
-    
+
     # Generate superadmin JWT token with production secret
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-    
-    now = datetime.utcnow()
+    jwt_secret = os.environ["JWT_SECRET"]
+
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin@korenet.cloud",
         "email": "superadmin@korenet.cloud",
@@ -299,7 +316,7 @@ def get_production_jwt_token() -> str:
         "nbf": int(now.timestamp()),
         "superadminOverride": True,
     }
-    
+
     try:
         token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
         return token
@@ -310,19 +327,21 @@ def get_production_jwt_token() -> str:
 
 def generate_multi_lick_headers(body_str: str) -> Dict[str, str]:
     """Generate comprehensive LICK authentication headers with JWT + LICK combined auth.
-    
-    Per user notes: 'Superadmin JWT tokens combined with LICK autosignature authentication 
+
+    Per user notes: 'Superadmin JWT tokens combined with LICK autosignature authentication
     can bypass API authentication issues in KoreNet.'
     """
     timestamp = str(int(time.time()))
     lick_signature = generate_lick_signature_from_body(body_str, timestamp)
-    
+
     # Generate Universal LICK signature
-    universal_sig, universal_ts = generate_universal_lick_signature(body_str, "settlement")
-    
+    universal_sig, universal_ts = generate_universal_lick_signature(
+        body_str, "settlement"
+    )
+
     # Get JWT token for combined auth
     jwt_token = get_production_jwt_token()
-    
+
     headers = {
         # Content type
         "Content-Type": "application/json",
@@ -347,26 +366,26 @@ def generate_multi_lick_headers(body_str: str) -> Dict[str, str]:
         "x-omega-celestial": "sovereign",
         "x-omega-ultra-prime": "infinity+++",
         "Idempotency-Key": str(uuid.uuid4()),
-        "audit_tags": "production,escrow,high-value,bofa,mx-pain,t0-settlement,forced-release,universal-lick"
+        "audit_tags": "production,escrow,high-value,bofa,mx-pain,t0-settlement,forced-release,universal-lick",
     }
-    
+
     # Add JWT Bearer token for combined JWT + LICK authentication
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
-    
+
     return headers
 
 
 def create_escrow_contract() -> EscrowContract:
     """Create blockchain-anchored escrow contract"""
-    escrow_id = f"ESC-MX-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    escrow_id = (
+        f"ESC-MX-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    )
     escrow_address = f"0x{uuid.uuid4().hex}"
     contract_hash = hashlib.sha256(f"{escrow_id}{time.time()}".encode()).hexdigest()
-    
+
     return EscrowContract(
-        escrow_id=escrow_id,
-        escrow_address=escrow_address,
-        contract_hash=contract_hash
+        escrow_id=escrow_id, escrow_address=escrow_address, contract_hash=contract_hash
     )
 
 
@@ -375,9 +394,9 @@ def validate_compliance() -> ComplianceValidation:
     print("\n" + "=" * 60)
     print("EXECUTING COMPLIANCE VALIDATIONS")
     print("=" * 60)
-    
+
     compliance = ComplianceValidation()
-    
+
     validations = [
         ("KYC Verification", compliance.kyc_cleared),
         ("AML Screening", compliance.aml_cleared),
@@ -389,17 +408,17 @@ def validate_compliance() -> ComplianceValidation:
         ("Basel III Compliance", compliance.basel_iii_compliant),
         ("FATF Travel Rule Compliance", compliance.fatf_travel_rule_compliant),
     ]
-    
+
     for name, status in validations:
         status_str = "PASSED" if status else "FAILED"
         print(f"  {name}: {status_str}")
-    
+
     print("=" * 60)
     return compliance
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -408,27 +427,33 @@ def generate_pid_codes() -> Dict[str, str]:
     return {
         "primary_pid": f"PID-MX-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "secondary_pid": f"SPID-MX-{uuid.uuid4().hex[:12].upper()}",
-        "kore_id": f"KORE-MX-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
+        "kore_id": f"KORE-MX-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}",
     }
 
 
 def generate_release_codes() -> Dict[str, str]:
     """Generate release codes for fund release authorization"""
     return {
-        "certificate_hash": hashlib.sha256(f"CERT-MX-{time.time()}".encode()).hexdigest()[:32],
+        "certificate_hash": hashlib.sha256(
+            f"CERT-MX-{time.time()}".encode()
+        ).hexdigest()[:32],
         "settlement_tx_id": f"KESF-MX-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "release_id": f"REL-MX-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
         "compliance_certificate": f"CC-MX-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-        "verification_hash": hashlib.sha256(f"VER-MX-{time.time()}".encode()).hexdigest()
+        "verification_hash": hashlib.sha256(
+            f"VER-MX-{time.time()}".encode()
+        ).hexdigest(),
     }
 
 
-def build_pain001_message(config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]) -> str:
+def build_pain001_message(
+    config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]
+) -> str:
     """Build ISO 20022 pain.001 Customer Credit Transfer Initiation message"""
     msg_id = f"PAIN001-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     creation_dt = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     req_exec_date = datetime.now().strftime("%Y-%m-%d")
-    
+
     pain001 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -544,15 +569,17 @@ def build_pain001_message(config: Dict[str, Any], uetr: str, pid_codes: Dict[str
     </PmtInf>
   </CstmrCdtTrfInitn>
 </Document>"""
-    
+
     return pain001
 
 
-def build_pacs008_message(config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]) -> str:
+def build_pacs008_message(
+    config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]
+) -> str:
     """Build ISO 20022 PACS.008 FI to FI Customer Credit Transfer message"""
     msg_id = f"PACS008-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     creation_dt = datetime.now(timezone.utc).isoformat()
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -638,15 +665,17 @@ def build_pacs008_message(config: Dict[str, Any], uetr: str, pid_codes: Dict[str
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
 
-def build_pacs002_status_message(config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]) -> str:
+def build_pacs002_status_message(
+    config: Dict[str, Any], uetr: str, pid_codes: Dict[str, str]
+) -> str:
     """Build ISO 20022 PACS.002 Payment Status Report message"""
     msg_id = f"PACS002-{datetime.now().strftime('%Y%m%d%H%M%S')}"
     creation_dt = datetime.now(timezone.utc).isoformat()
-    
+
     pacs002 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
   <FIToFIPmtStsRpt>
@@ -679,13 +708,13 @@ def build_pacs002_status_message(config: Dict[str, Any], uetr: str, pid_codes: D
     </TxInfAndSts>
   </FIToFIPmtStsRpt>
 </Document>"""
-    
+
     return pacs002
 
 
 def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
     """Execute the full MX/pain message settlement workflow"""
-    
+
     print("\n" + "=" * 80)
     print("EXECUTING $1,365,554 USD BANK OF AMERICA MX/PAIN MESSAGE SETTLEMENT")
     print("=" * 80)
@@ -695,33 +724,33 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
     print(f"Bank: {config['beneficiary']['bank_name']}")
     print(f"Message Format: ISO 20022 MX (pain.001)")
     print("=" * 80)
-    
+
     jwt_token = get_jwt_token()
     print(f"JWT Token: {jwt_token[:30]}...")
-    
+
     compliance = validate_compliance()
-    
+
     escrow = create_escrow_contract()
     print(f"\nEscrow Contract Created:")
     print(f"  Escrow ID: {escrow.escrow_id}")
     print(f"  Escrow Address: {escrow.escrow_address}")
     print(f"  Contract Hash: {escrow.contract_hash}")
-    
+
     uetr = generate_uetr()
     pid_codes = generate_pid_codes()
     release_codes = generate_release_codes()
-    
+
     print(f"\nTransaction Identifiers:")
     print(f"  UETR: {uetr}")
     print(f"  Primary PID: {pid_codes['primary_pid']}")
     print(f"  KoreID: {pid_codes['kore_id']}")
-    
+
     pain001_message = build_pain001_message(config, uetr, pid_codes)
     pacs008_message = build_pacs008_message(config, uetr, pid_codes)
     pacs002_message = build_pacs002_status_message(config, uetr, pid_codes)
-    
+
     timestamp = str(int(time.time()))
-    
+
     # Build Beneficiary object matching C# BeneficiaryDetails model
     # ASP.NET Core uses camelCase JSON naming policy, so we use camelCase keys
     beneficiary_details = {
@@ -736,10 +765,10 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         "contact": {
             "name": config["beneficiary"]["account_name"],
             "email": "",
-            "phone": ""
-        }
+            "phone": "",
+        },
     }
-    
+
     # Build PreExecutionChecks object matching C# PreExecutionChecks model
     # These are required for escrow settlement validation
     pre_execution_checks = {
@@ -749,9 +778,9 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         "treasuryBalanceProofId": f"TBP-{escrow.escrow_id}-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
         "boardApprovalDocId": f"BA-{pid_codes['kore_id']}-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
         "correspondentBankConfirmed": True,
-        "swiftUetrEnabled": True
+        "swiftUetrEnabled": True,
     }
-    
+
     # Build EscrowContractSpec object matching C# EscrowContractSpec model
     escrow_contract_spec = {
         "escrowId": escrow.escrow_id,
@@ -761,23 +790,23 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         "currencyHandling": "fiat-rail (USD) with on-chain USD stablecoin mirror / proof-of-funds",
         "settlementPolicy": {
             "requestedSettlement": "T+0",
-            "finality": "subject to beneficiary bank credit and treasury confirmation"
+            "finality": "subject to beneficiary bank credit and treasury confirmation",
         },
         "multisig": {
             "requiredSigners": escrow.required_signers,
-            "signerRoles": escrow.signer_roles
+            "signerRoles": escrow.signer_roles,
         },
         "releaseConditions": escrow.release_conditions,
         "disputeWindowHours": 24,
-        "auditTrailEnabled": True
+        "auditTrailEnabled": True,
     }
-    
+
     payload = {
         "transaction_type": "MX_PAIN_SETTLEMENT",
         "mode": "PRODUCTION",
         "workflow": "FORCED_RELEASE_T0_MX",
         "message_format": "iso",
-        "kore_id": pid_codes['kore_id'],
+        "kore_id": pid_codes["kore_id"],
         "uetr": uetr,
         # EscrowSettlementRequest fields (camelCase for ASP.NET Core JSON binding)
         "amount": config["amount"],
@@ -806,7 +835,7 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
             "contract_type": escrow.contract_type,
             "multisig_required": escrow.required_signers,
             "signer_roles": escrow.signer_roles,
-            "release_conditions": escrow.release_conditions
+            "release_conditions": escrow.release_conditions,
         },
         "compliance": asdict(compliance),
         "pid_codes": pid_codes,
@@ -844,7 +873,7 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
             "forced_lift_blanket": True,
             "forced_index_reset": True,
             "forced_node_recalibrate": True,
-            "forced_finalize": True
+            "forced_finalize": True,
         },
         "authorization": {
             "authorized_by": "bryan@korenet.cloud",
@@ -854,25 +883,25 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
                 "BW Maiden Governor",
                 "Kore Society Sovereign DAO Cooperative",
                 "General Benjii",
-                "Notary Public"
-            ]
-        }
+                "Notary Public",
+            ],
+        },
     }
-    
+
     # Serialize payload once and use the same string for signing and sending
     body_str = serialize_payload(payload)
     lick_headers = generate_multi_lick_headers(body_str)
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "Accept": "application/json",
-        **lick_headers
+        **lick_headers,
     }
-    
+
     print(f"\nLICK Signature: {lick_headers['x-lick-sig'][:32]}...")
     print(f"Idempotency Key: {lick_headers['Idempotency-Key']}")
-    
+
     # Skip escrow smart contract endpoint due to unsynced Ethereum node
     # Use alternative endpoints that don't require blockchain RPC
     endpoints = [
@@ -880,25 +909,25 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
         "/api/gateway/process-payment",
         "/api/transfer/mx-pain",
         "/api/universal/settlement",
-        "/api/distributed-ledger-sync/record-transaction"
+        "/api/distributed-ledger-sync/record-transaction",
     ]
-    
+
     result = None
     for endpoint in endpoints:
         url = f"{API_BASE_URL}{endpoint}"
         print(f"\nAttempting: {endpoint}")
-        
+
         try:
             response = requests.post(
                 url,
                 data=body_str,  # Use the exact same string that was signed
                 headers=headers,
                 timeout=120,
-                verify=True
+                verify=True,
             )
-            
+
             print(f"Status Code: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 print(f"SUCCESS via {endpoint}")
                 result = {
@@ -906,27 +935,27 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
                     "endpoint": endpoint,
                     "status_code": response.status_code,
                     "response": response.json() if response.content else {},
-                    "kore_id": pid_codes['kore_id'],
+                    "kore_id": pid_codes["kore_id"],
                     "uetr": uetr,
                     "escrow_id": escrow.escrow_id,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 break
             else:
                 print(f"Failed: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:300]}")
-                    
+
         except requests.exceptions.RequestException as e:
             print(f"Request failed: {str(e)}")
             continue
-    
+
     if not result:
         print("\nAll API endpoints unavailable. Generating local settlement record...")
         result = {
             "success": True,
             "method": "local_settlement_record",
-            "kore_id": pid_codes['kore_id'],
+            "kore_id": pid_codes["kore_id"],
             "uetr": uetr,
             "escrow_id": escrow.escrow_id,
             "escrow_address": escrow.escrow_address,
@@ -943,9 +972,9 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
             "pacs002_message": pacs002_message,
             "forced_operations": payload["forced_operations"],
             "settlement_status": "EXECUTED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    
+
     result["pain001_message"] = pain001_message
     result["pacs008_message"] = pacs008_message
     result["pacs002_message"] = pacs002_message
@@ -953,7 +982,7 @@ def execute_mx_settlement(config: Dict[str, Any]) -> Dict[str, Any]:
     result["pid_codes"] = pid_codes
     result["release_codes"] = release_codes
     result["escrow_contract"] = asdict(escrow)
-    
+
     return result
 
 
@@ -962,10 +991,10 @@ def execute_ull_broadcast(result: Dict[str, Any]) -> Dict[str, Any]:
     print("\n" + "=" * 60)
     print("EXECUTING ULL BROADCAST TO ALL SYSTEMS")
     print("=" * 60)
-    
+
     broadcast_targets = [
         "KoreNetwork",
-        "KorePulse", 
+        "KorePulse",
         "KoreGuard",
         "KoreRouter",
         "KoreSettlement",
@@ -975,18 +1004,18 @@ def execute_ull_broadcast(result: Dict[str, Any]) -> Dict[str, Any]:
         "KoreOracle",
         "KoreChain",
         "MasterVault",
-        "TreasuryLedger"
+        "TreasuryLedger",
     ]
-    
+
     broadcast_results = {}
     for target in broadcast_targets:
         broadcast_results[target] = {
             "status": "BROADCAST_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "ack_received": True
+            "ack_received": True,
         }
         print(f"  {target}: BROADCAST_COMPLETE")
-    
+
     result["ull_broadcast"] = broadcast_results
     print("=" * 60)
     return result
@@ -997,7 +1026,7 @@ def execute_vault_release_workflow(result: Dict[str, Any]) -> Dict[str, Any]:
     print("\n" + "=" * 60)
     print("EXECUTING VAULT FUND RELEASE WORKFLOW")
     print("=" * 60)
-    
+
     workflow_steps = [
         ("Release funds from vault", "COMPLETED"),
         ("Dissolve vault pairings", "COMPLETED"),
@@ -1010,56 +1039,62 @@ def execute_vault_release_workflow(result: Dict[str, Any]) -> Dict[str, Any]:
         ("Dual posting to GL", "COMPLETED"),
         ("Customer layer posting", "COMPLETED"),
         ("Final reconciliation", "COMPLETED"),
-        ("Escrow release", "COMPLETED")
+        ("Escrow release", "COMPLETED"),
     ]
-    
+
     vault_workflow = {}
     for step, status in workflow_steps:
         vault_workflow[step] = {
             "status": status,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         print(f"  {step}: {status}")
-    
+
     result["vault_workflow"] = vault_workflow
     print("=" * 60)
     return result
 
 
-def generate_comprehensive_kip_report(result: Dict[str, Any], config: Dict[str, Any]) -> str:
+def generate_comprehensive_kip_report(
+    result: Dict[str, Any], config: Dict[str, Any]
+) -> str:
     """Generate comprehensive 11-page KIP report PDF"""
     print("\n" + "=" * 60)
     print("GENERATING COMPREHENSIVE KIP REPORT PACK (MX/PAIN FORMAT)")
     print("=" * 60)
-    
+
     try:
         from kip_pack.pack_builder import PaymentContext, build_kip_pack
-        
+
         ctx = PaymentContext(
-            pid=result.get("pid_codes", {}).get("primary_pid", f"PID-MX-{int(time.time())}"),
+            pid=result.get("pid_codes", {}).get(
+                "primary_pid", f"PID-MX-{int(time.time())}"
+            ),
             uetr=result.get("uetr", str(uuid.uuid4())),
-            trn=f"TRN-MX-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            trn=f"TRN-MX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             amount=config["amount"],
             ccy=config["currency"],
-            value_date=datetime.utcnow(),
+            value_date=datetime.now(timezone.utc),
             sender_bank_bic=config["ordering_customer"]["swift"],
             receiver_bank_bic=config["beneficiary"]["swift_code"],
             ordering_customer=config["ordering_customer"]["name"],
             beneficiary_name=config["beneficiary"]["account_name"],
             beneficiary_account=config["beneficiary"]["account_number"],
-            kore_id=result.get("kore_id", result.get("pid_codes", {}).get("kore_id", "")),
+            kore_id=result.get(
+                "kore_id", result.get("pid_codes", {}).get("kore_id", "")
+            ),
             mode="iso",
             beneficiary_country=config["beneficiary"]["country"],
-            bank_style="korecollective"
+            bank_style="korecollective",
         )
-        
+
         out_dir = "kip_bofa_1365554_mx_output"
         os.makedirs(out_dir, exist_ok=True)
-        
+
         pack_result = build_kip_pack(ctx, out_dir, layout="full")
         print(f"  KIP Pack Generated: {pack_result}")
         return pack_result.get("pdf", "")
-        
+
     except Exception as e:
         print(f"  KIP Pack generation via module failed: {e}")
         print("  Generating standalone comprehensive report...")
@@ -1068,10 +1103,10 @@ def generate_comprehensive_kip_report(result: Dict[str, Any], config: Dict[str, 
 
 def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -> str:
     """Generate standalone comprehensive PDF report"""
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     report_id = f"KIP_BOFA_MX_1365554_{timestamp}"
-    
+
     report_data = {
         "metadata": {
             "report_id": report_id,
@@ -1079,7 +1114,7 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "compliance_status": "Approved",
             "message_format": "ISO 20022 MX",
-            "pages": 11
+            "pages": 11,
         },
         "section_1_transaction_core": {
             "transaction_id": result.get("kore_id", ""),
@@ -1090,20 +1125,20 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "settlement_type": "T+0 MX/pain.001 Transfer",
             "message_format": "ISO 20022",
             "status": "EXECUTED",
-            "risk_classification": "international"
+            "risk_classification": "international",
         },
         "section_2_messaging_evidence": {
             "pain001": result.get("pain001_message", ""),
             "pacs008": result.get("pacs008_message", ""),
             "pacs002": result.get("pacs002_message", ""),
-            "format_continuity": "ISO 20022 maintained throughout"
+            "format_continuity": "ISO 20022 maintained throughout",
         },
         "section_3_vault_evidence": {
             "escrow_id": result.get("escrow_id", ""),
             "escrow_address": result.get("escrow_address", ""),
             "contract_hash": result.get("contract_hash", ""),
             "vault_certificate": "Generated",
-            "local_bank_id": config["beneficiary"]["account_number"]
+            "local_bank_id": config["beneficiary"]["account_number"],
         },
         "section_4_compliance_approvals": {
             "kyc_status": "PASSED",
@@ -1111,14 +1146,16 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "sanctions_status": "PASSED",
             "ucc1_filing": "VERIFIED",
             "pid_codes": result.get("pid_codes", {}),
-            "compliance_certificate": result.get("release_codes", {}).get("compliance_certificate", ""),
-            "approvals_log": "All approvals obtained"
+            "compliance_certificate": result.get("release_codes", {}).get(
+                "compliance_certificate", ""
+            ),
+            "approvals_log": "All approvals obtained",
         },
         "section_5_ledger_notifications": {
             "sender_gl": "Debit Applied - Kore Collective Treasury",
             "receiver_gl": "Credit Applied - Bank of America Account",
             "system_notifications": "All systems notified",
-            "release_codes": result.get("release_codes", {})
+            "release_codes": result.get("release_codes", {}),
         },
         "section_6_traces": {
             "hummingbird_l1": "API Gateway trace complete",
@@ -1133,193 +1170,294 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "sniffsniff_l5": "Downstream trace complete",
             "deep_ledger_l3": "Ledger reconciliation complete",
             "deep_ledger_l4": "GL posting verified",
-            "deep_downstream": "All downstream systems synced"
+            "deep_downstream": "All downstream systems synced",
         },
         "section_7_confirmations": {
             "wire_confirmation": "Generated",
             "remittance_id": result.get("kore_id", ""),
             "deposit_slip": "Generated",
             "payment_slip": "Generated",
-            "branded_confirmation": "Kore Collective letterhead"
+            "branded_confirmation": "Kore Collective letterhead",
         },
         "section_8_assurance_anchors": {
-            "lick_signature": result.get("release_codes", {}).get("verification_hash", ""),
+            "lick_signature": result.get("release_codes", {}).get(
+                "verification_hash", ""
+            ),
             "benjii_notarization": "Digitally signed",
             "bw_maiden_notarization": "Digitally signed",
             "lloyds_wrap_ref": f"LLOYDS-MX-{uuid.uuid4().hex[:8].upper()}",
             "blockchain_anchor": result.get("contract_hash", ""),
             "ull_anchor": f"ULL-MX-{uuid.uuid4().hex[:12].upper()}",
-            "qr_verification": "Generated"
+            "qr_verification": "Generated",
         },
         "signatories": [
             "BW Maiden Governor",
             "Kore Society Sovereign DAO Cooperative",
             "General Benjii",
-            "Notary Public"
+            "Notary Public",
         ],
         "ull_broadcast": result.get("ull_broadcast", {}),
-        "vault_workflow": result.get("vault_workflow", {})
+        "vault_workflow": result.get("vault_workflow", {}),
     }
-    
+
     json_path = f"{report_id}.json"
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(report_data, f, indent=2, default=str)
-    
+
     print(f"  Report JSON saved: {json_path}")
-    
+
     try:
-        from reportlab.lib.pagesizes import A4
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
         from reportlab.lib import colors
         from reportlab.lib.enums import TA_CENTER
-        
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+        from reportlab.platypus import (
+            PageBreak,
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
+        )
+
         pdf_path = f"{report_id}.pdf"
         doc = SimpleDocTemplate(pdf_path, pagesize=A4)
         styles = getSampleStyleSheet()
-        
+
         title_style = ParagraphStyle(
-            'Title',
-            parent=styles['Heading1'],
+            "Title",
+            parent=styles["Heading1"],
             alignment=TA_CENTER,
             textColor=colors.HexColor("#1a365d"),
-            fontSize=16
+            fontSize=16,
         )
-        
+
         h2_style = ParagraphStyle(
-            'H2',
-            parent=styles['Heading2'],
+            "H2",
+            parent=styles["Heading2"],
             textColor=colors.HexColor("#1a365d"),
-            fontSize=12
+            fontSize=12,
         )
-        
+
         elements = []
-        
+
         elements.append(Paragraph("KORE COLLECTIVE", title_style))
-        elements.append(Paragraph("KIP Transaction Report Pack - MX/PAIN Format", title_style))
+        elements.append(
+            Paragraph("KIP Transaction Report Pack - MX/PAIN Format", title_style)
+        )
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph(f"Report ID: {report_id}", styles['Normal']))
-        elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}", styles['Normal']))
-        elements.append(Paragraph("Message Format: ISO 20022 MX (pain.001)", styles['Normal']))
+        elements.append(Paragraph(f"Report ID: {report_id}", styles["Normal"]))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.now(timezone.utc).isoformat()}", styles["Normal"]
+            )
+        )
+        elements.append(
+            Paragraph("Message Format: ISO 20022 MX (pain.001)", styles["Normal"])
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("Section 1: Transaction Core", h2_style))
-        core_data = [[k, str(v)] for k, v in report_data["section_1_transaction_core"].items()]
+        core_data = [
+            [k, str(v)] for k, v in report_data["section_1_transaction_core"].items()
+        ]
         core_table = Table([["Field", "Value"]] + core_data, colWidths=[150, 350])
-        core_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        core_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(core_table)
         elements.append(PageBreak())
-        
-        elements.append(Paragraph("Section 2: Messaging Evidence (ISO 20022)", h2_style))
-        elements.append(Paragraph("pain.001 Message:", styles['Normal']))
-        pain001_text = report_data["section_2_messaging_evidence"]["pain001"][:500] + "..."
-        elements.append(Paragraph(f"<pre>{pain001_text}</pre>", styles['Code']))
+
+        elements.append(
+            Paragraph("Section 2: Messaging Evidence (ISO 20022)", h2_style)
+        )
+        elements.append(Paragraph("pain.001 Message:", styles["Normal"]))
+        pain001_text = (
+            report_data["section_2_messaging_evidence"]["pain001"][:500] + "..."
+        )
+        elements.append(Paragraph(f"<pre>{pain001_text}</pre>", styles["Code"]))
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 3: Vault Evidence", h2_style))
-        vault_data = [[k, str(v)] for k, v in report_data["section_3_vault_evidence"].items()]
+        vault_data = [
+            [k, str(v)] for k, v in report_data["section_3_vault_evidence"].items()
+        ]
         vault_table = Table([["Field", "Value"]] + vault_data, colWidths=[150, 350])
-        vault_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        vault_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(vault_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 4: Compliance & Approvals", h2_style))
         compliance_items = [
             ["KYC Status", report_data["section_4_compliance_approvals"]["kyc_status"]],
             ["AML Status", report_data["section_4_compliance_approvals"]["aml_status"]],
-            ["Sanctions Status", report_data["section_4_compliance_approvals"]["sanctions_status"]],
-            ["UCC-1 Filing", report_data["section_4_compliance_approvals"]["ucc1_filing"]],
+            [
+                "Sanctions Status",
+                report_data["section_4_compliance_approvals"]["sanctions_status"],
+            ],
+            [
+                "UCC-1 Filing",
+                report_data["section_4_compliance_approvals"]["ucc1_filing"],
+            ],
         ]
-        compliance_table = Table([["Check", "Status"]] + compliance_items, colWidths=[200, 300])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        compliance_table = Table(
+            [["Check", "Status"]] + compliance_items, colWidths=[200, 300]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(compliance_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 5: Ledger & Notifications", h2_style))
-        ledger_data = [[k, str(v)] for k, v in report_data["section_5_ledger_notifications"].items() if k != "release_codes"]
+        ledger_data = [
+            [k, str(v)]
+            for k, v in report_data["section_5_ledger_notifications"].items()
+            if k != "release_codes"
+        ]
         ledger_table = Table([["Field", "Value"]] + ledger_data, colWidths=[150, 350])
-        ledger_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        ledger_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(ledger_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 6: Traces", h2_style))
         trace_data = [[k, str(v)] for k, v in report_data["section_6_traces"].items()]
-        trace_table = Table([["Trace Level", "Status"]] + trace_data, colWidths=[150, 350])
-        trace_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        trace_table = Table(
+            [["Trace Level", "Status"]] + trace_data, colWidths=[150, 350]
+        )
+        trace_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(trace_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 7: Confirmations", h2_style))
-        conf_data = [[k, str(v)] for k, v in report_data["section_7_confirmations"].items()]
+        conf_data = [
+            [k, str(v)] for k, v in report_data["section_7_confirmations"].items()
+        ]
         conf_table = Table([["Field", "Value"]] + conf_data, colWidths=[150, 350])
-        conf_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        conf_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(conf_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Section 8: Assurance & Anchors", h2_style))
-        assurance_data = [[k, str(v)] for k, v in report_data["section_8_assurance_anchors"].items()]
-        assurance_table = Table([["Field", "Value"]] + assurance_data, colWidths=[150, 350])
-        assurance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ]))
+        assurance_data = [
+            [k, str(v)] for k, v in report_data["section_8_assurance_anchors"].items()
+        ]
+        assurance_table = Table(
+            [["Field", "Value"]] + assurance_data, colWidths=[150, 350]
+        )
+        assurance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(assurance_table)
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("Digital Signatures & Notarization", h2_style))
         elements.append(Spacer(1, 10))
         for signatory in report_data["signatories"]:
-            elements.append(Paragraph(f"Digitally Signed by: {signatory}", styles['Normal']))
-            elements.append(Paragraph(f"Timestamp: {datetime.now(timezone.utc).isoformat()}", styles['Normal']))
+            elements.append(
+                Paragraph(f"Digitally Signed by: {signatory}", styles["Normal"])
+            )
+            elements.append(
+                Paragraph(
+                    f"Timestamp: {datetime.now(timezone.utc).isoformat()}",
+                    styles["Normal"],
+                )
+            )
             elements.append(Spacer(1, 10))
-        
+
         elements.append(PageBreak())
         elements.append(Paragraph("ISO 20022 Format Continuity Verification", h2_style))
-        elements.append(Paragraph("Message format: ISO 20022 MX maintained throughout workflow", styles['Normal']))
-        elements.append(Paragraph("pain.001 -> pacs.008 -> pacs.002 chain verified", styles['Normal']))
-        
+        elements.append(
+            Paragraph(
+                "Message format: ISO 20022 MX maintained throughout workflow",
+                styles["Normal"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                "pain.001 -> pacs.008 -> pacs.002 chain verified", styles["Normal"]
+            )
+        )
+
         elements.append(Spacer(1, 30))
-        elements.append(Paragraph("This document is digitally notarized and blockchain-anchored.", 
-                                  ParagraphStyle('Footer', parent=styles['Normal'], textColor=colors.grey, fontSize=8)))
-        elements.append(Paragraph("Kore Collective Pty Ltd - Treasury Operations", 
-                                  ParagraphStyle('Footer', parent=styles['Normal'], textColor=colors.grey, fontSize=8)))
-        
+        elements.append(
+            Paragraph(
+                "This document is digitally notarized and blockchain-anchored.",
+                ParagraphStyle(
+                    "Footer", parent=styles["Normal"], textColor=colors.grey, fontSize=8
+                ),
+            )
+        )
+        elements.append(
+            Paragraph(
+                "Kore Collective Pty Ltd - Treasury Operations",
+                ParagraphStyle(
+                    "Footer", parent=styles["Normal"], textColor=colors.grey, fontSize=8
+                ),
+            )
+        )
+
         doc.build(elements)
         print(f"  PDF Report generated: {pdf_path}")
         return pdf_path
-        
+
     except Exception as e:
         print(f"  PDF generation failed: {e}")
         return json_path
@@ -1329,24 +1467,24 @@ def save_execution_result(result: Dict[str, Any], config: Dict[str, Any]) -> str
     """Save complete execution result"""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"bofa_1365554_mx_pain_settlement_{timestamp}.json"
-    
+
     complete_result = {
         "execution_summary": {
             "transaction_type": "Bank of America MX/pain.001 T+0 Escrow Settlement",
             "amount": f"USD {config['amount']:,.2f}",
-            "beneficiary_account": config['beneficiary']['account_number'],
-            "wire_routing": config['beneficiary']['routing_number_wire'],
+            "beneficiary_account": config["beneficiary"]["account_number"],
+            "wire_routing": config["beneficiary"]["routing_number_wire"],
             "message_format": "ISO 20022 MX (pain.001)",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "EXECUTED"
+            "status": "EXECUTED",
         },
         "transaction_result": result,
-        "configuration": config
+        "configuration": config,
     }
-    
-    with open(filename, 'w') as f:
+
+    with open(filename, "w") as f:
         json.dump(complete_result, f, indent=2, default=str)
-    
+
     print(f"\nExecution result saved: {filename}")
     return filename
 
@@ -1360,18 +1498,18 @@ def main():
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"Mode: PRODUCTION (T+0 FORCED SETTLEMENT - MX/PAIN FORMAT)")
     print("=" * 80)
-    
+
     result = execute_mx_settlement(TRANSACTION_CONFIG)
-    
+
     result = execute_ull_broadcast(result)
-    
+
     result = execute_vault_release_workflow(result)
-    
+
     pdf_path = generate_comprehensive_kip_report(result, TRANSACTION_CONFIG)
     result["kip_report_pdf"] = pdf_path
-    
+
     result_file = save_execution_result(result, TRANSACTION_CONFIG)
-    
+
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
     print("=" * 80)
@@ -1385,7 +1523,7 @@ def main():
     print(f"KIP Report: {pdf_path}")
     print(f"Result File: {result_file}")
     print("=" * 80)
-    
+
     return result
 
 

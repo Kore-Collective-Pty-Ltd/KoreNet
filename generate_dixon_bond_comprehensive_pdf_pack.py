@@ -9,6 +9,7 @@ on Kore Collective letterhead with proper formatting and digital signatures.
 
 import json
 import datetime
+from datetime import timezone
 import os
 import sys
 from xml.sax.saxutils import escape as xml_escape
@@ -40,7 +41,7 @@ class DixonBondComprehensivePDFGenerator:
         self.authorization = self.production_record['authorization']
         self.release_codes = self.production_record['release_codes']
         
-        self.timestamp = datetime.datetime.utcnow()
+        self.timestamp = datetime.datetime.now(timezone.utc)
         
     def create_kore_letterhead(self, canvas_obj, doc):
         """Create Kore Collective letterhead on each page using template images"""
@@ -693,7 +694,7 @@ def main():
         
         generator = DixonBondComprehensivePDFGenerator(production_record_path)
         
-        timestamp_str = datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')
+        timestamp_str = datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')
         output_filename = f"dixon_attorneys_500m_zar_bond_comprehensive_kip_report_pack_{timestamp_str}.pdf"
         
         generator.generate_comprehensive_pdf(output_filename)

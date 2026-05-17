@@ -141,7 +141,21 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Generating rollback plan for migration {MigrationId}", migrationId);
 
-            return new List<MigrationRollbackAction>();
+            await _auditTrail.LogAsync("ROLLBACK_PLAN_REQUESTED", new { migrationId, timestamp = DateTime.UtcNow });
+
+            // Return the canonical ordered rollback plan for a full migration
+            return new List<MigrationRollbackAction>
+            {
+                new MigrationRollbackAction { ActionType = "REVOKE_ACTIVE_SESSIONS",    Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "REVOKE_TOKENS",             Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "REMOVE_ROLES",              Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "DEACTIVATE_VAULT",          Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "UNLINK_BANK_ACCOUNTS",      Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "RESTORE_LEGACY_PROFILE",    Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "ANCHOR_ROLLBACK_BLOCKCHAIN",Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "NOTIFY_USER",               Status = "PENDING" },
+                new MigrationRollbackAction { ActionType = "AUDIT_ROLLBACK_COMPLETE",   Status = "PENDING" }
+            };
         }
     }
 

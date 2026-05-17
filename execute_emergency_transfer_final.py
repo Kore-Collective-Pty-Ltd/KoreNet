@@ -4,10 +4,11 @@ Final R500,000 emergency FNB transfer execution
 Executes immediately after API redeployment with AllowAnonymous
 """
 
-import requests
 import json
-from datetime import datetime
 import sys
+from datetime import datetime
+
+import requests
 
 API_ENDPOINT = "https://api.korenet.cloud/api/Transfer/fnb-from-vault"
 
@@ -44,7 +45,7 @@ def execute_transfer():
     print(
         f"Source: {transfer_payload.get('vaultName', transfer_payload.get('vaultId', 'N/A'))}"
     )
-    print(f"Reference: {transfer_payload['reference']}")
+    print(f"Reference: {transfer_payload.get('reference', '')}")
     print(f"Signers: {', '.join(transfer_payload['signers'])}")
     print("=" * 80)
     print()
@@ -71,7 +72,7 @@ def execute_transfer():
             try:
                 result = response.json()
                 print("📄 Response:")
-                print(json.dumps(result, indent=2))
+                print(json.dumps(result, indent=2, default=str))
             except:
                 print(f"📄 Response: {response.text}")
                 result = {"raw_response": response.text}
@@ -87,7 +88,7 @@ def execute_transfer():
                 if "transferId" in result:
                     print(f"Transfer ID: {result['transferId']}")
                 if "message" in result:
-                    print(f"Message: {result['message']}")
+                    print(f"Message: {result.get('message', '')}")
             return {
                 "success": True,
                 "status_code": response.status_code,
@@ -121,7 +122,7 @@ if __name__ == "__main__":
     if isinstance(result, dict):
         result["certificates"] = transfer_payload.get("certificates", {})
     with open(result_file, "w") as f:
-        json.dump(result, f, indent=2)
+        json.dump(result, f, indent=2, default=str)
 
     print()
     print(f"📄 Result saved to: {result_file}")

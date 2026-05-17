@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Liquidity
 {
     /// <summary>
     /// Phase 4: Liquidity Enablement Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - 8 Liquidity state flags: VISIBLE, POSTED, SPENDABLE, RESTRICTED, HELD, PENDING_RELEASE, COMPLIANCE_BLOCKED, SOFT_LOCKED

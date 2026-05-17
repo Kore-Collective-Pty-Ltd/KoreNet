@@ -308,7 +308,7 @@ Retro-ops does not modify source data. To "rollback":
 
 ## Contact Information
 
-- **Level 1 (Ops Team)**: ops@korenet.cloud
+- **Level 1 (Ops Team)**: acbops@korenet.cloud
 - **Level 2 (Engineering)**: engineering@korenet.cloud
 - **Level 3 (On-Call)**: oncall@korenet.cloud
 

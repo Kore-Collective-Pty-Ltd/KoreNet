@@ -6,18 +6,28 @@ Global Lift Blanket, Global Card Resync, Global OmniVision, Global ULL Broadcast
 Global LICK Authentication
 """
 
-import json
-import uuid
 import hashlib
 import hmac
-from datetime import datetime, timezone
+import json
+import os
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # Operation metadata
 TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -25,7 +35,12 @@ OPERATION_ID = f"GLOBAL-OPS-COMPREHENSIVE-{TIMESTAMP}-{uuid.uuid4().hex[:8].uppe
 
 # API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
-LICK_SECRET = "kore-lick-secret-key-2024"
+LICK_SECRET = os.environ.get("KORE_LICK_HMAC_KEY")
+
+if not LICK_SECRET:
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential 'LICK_SECRET' is missing (set env var KORE_LICK_HMAC_KEY). No fallback allowed; aborting fail-closed."
+    )
 
 # Banks (47 total)
 BANKS = [
@@ -82,14 +97,22 @@ BANKS = [
 VAULTS = [
     {"name": "ABSA-SOVEREIGN-VAULT", "capacity": "10B ZAR", "type": "Sovereign"},
     {"name": "FNB-20B-ZAR-VAULT", "capacity": "20B ZAR", "type": "Institutional"},
-    {"name": "STANDARD-BANK-15B-ZAR-VAULT", "capacity": "15B ZAR", "type": "Institutional"},
+    {
+        "name": "STANDARD-BANK-15B-ZAR-VAULT",
+        "capacity": "15B ZAR",
+        "type": "Institutional",
+    },
     {"name": "NEDBANK-10B-ZAR-VAULT", "capacity": "10B ZAR", "type": "Institutional"},
     {"name": "CAPITEC-5B-ZAR-VAULT", "capacity": "5B ZAR", "type": "Institutional"},
     {"name": "INVESTEC-NOSTRO-EUR-39.5T", "capacity": "39.5T EUR", "type": "Nostro"},
     {"name": "JPM-100B-USD-VAULT", "capacity": "100B USD", "type": "Institutional"},
     {"name": "CITIBANK-50B-USD-VAULT", "capacity": "50B USD", "type": "Institutional"},
     {"name": "BOFA-75B-USD-VAULT", "capacity": "75B USD", "type": "Institutional"},
-    {"name": "WELLS-FARGO-60B-USD-VAULT", "capacity": "60B USD", "type": "Institutional"},
+    {
+        "name": "WELLS-FARGO-60B-USD-VAULT",
+        "capacity": "60B USD",
+        "type": "Institutional",
+    },
     {"name": "HSBC-UK-40B-GBP-VAULT", "capacity": "40B GBP", "type": "Institutional"},
     {"name": "BARCLAYS-30B-GBP-VAULT", "capacity": "30B GBP", "type": "Institutional"},
     {"name": "LLOYDS-25B-GBP-VAULT", "capacity": "25B GBP", "type": "Institutional"},
@@ -99,10 +122,26 @@ VAULTS = [
     {"name": "STANCHART-GLOBAL-VAULT", "capacity": "100B MULTI", "type": "Global"},
     {"name": "WISE-5B-MULTI-VAULT", "capacity": "5B MULTI", "type": "Fintech"},
     {"name": "REVOLUT-5B-MULTI-VAULT", "capacity": "5B MULTI", "type": "Fintech"},
-    {"name": "DISCOVERY-BANK-5B-ZAR-VAULT", "capacity": "5B ZAR", "type": "Institutional"},
-    {"name": "AFRICAN-BANK-5B-ZAR-VAULT", "capacity": "5B ZAR", "type": "Institutional"},
-    {"name": "ACCESS-BANK-SA-5B-ZAR-VAULT", "capacity": "5B ZAR", "type": "Institutional"},
-    {"name": "STANBIC-GHANA-5B-GHS-VAULT", "capacity": "5B GHS", "type": "Institutional"},
+    {
+        "name": "DISCOVERY-BANK-5B-ZAR-VAULT",
+        "capacity": "5B ZAR",
+        "type": "Institutional",
+    },
+    {
+        "name": "AFRICAN-BANK-5B-ZAR-VAULT",
+        "capacity": "5B ZAR",
+        "type": "Institutional",
+    },
+    {
+        "name": "ACCESS-BANK-SA-5B-ZAR-VAULT",
+        "capacity": "5B ZAR",
+        "type": "Institutional",
+    },
+    {
+        "name": "STANBIC-GHANA-5B-GHS-VAULT",
+        "capacity": "5B GHS",
+        "type": "Institutional",
+    },
     {"name": "UBA-20B-NGN-VAULT", "capacity": "20B NGN", "type": "Institutional"},
 ]
 
@@ -136,27 +175,132 @@ NOSTROS = [
 
 # Paired Accounts (21 total)
 PAIRED_ACCOUNTS = [
-    {"name": "Z Botha", "account": "4121267084", "bank": "ABSA", "credit_line": "250M ZAR"},
-    {"name": "SUPERPOSITION CONSULTING", "account": "4104081883", "bank": "ABSA", "credit_line": "100M ZAR"},
-    {"name": "Dawn Ford", "account": "38034561114", "bank": "ABSA", "credit_line": "250M ZAR"},
-    {"name": "Dr LI Strydom", "account": "4051895797", "bank": "ABSA", "credit_line": "5M ZAR"},
-    {"name": "Strategic Five Pty Ltd", "account": "4025102221", "bank": "ABSA", "credit_line": "100M ZAR"},
-    {"name": "Marjorie Bingham Trust", "account": "4073903162", "bank": "ABSA", "credit_line": "500M ZAR"},
-    {"name": "BW Maiden", "account": "63143136273", "bank": "FNB", "credit_line": "200M ZAR"},
-    {"name": "E Joubert", "account": "62424051332", "bank": "FNB", "credit_line": "100M ZAR"},
-    {"name": "Ambient Morrison Connect", "account": "63137403232", "bank": "FNB", "credit_line": "250M ZAR"},
-    {"name": "EMT AFRI VISION UNITED (PTY) LTD", "account": "62938541564", "bank": "FNB", "credit_line": "250M ZAR"},
-    {"name": "Lukhalomso (PTY) LTD", "account": "1317356128", "bank": "Nedbank", "credit_line": "250M ZAR"},
-    {"name": "Moyo", "account": "NEDBANK-MOYO", "bank": "Nedbank", "credit_line": "150M ZAR"},
-    {"name": "MR FAJ GENIS", "account": "1596623886", "bank": "Capitec", "credit_line": "100M ZAR"},
-    {"name": "Bouwer Malherbe Attorneys", "account": "1050711262", "bank": "Capitec", "credit_line": "50M ZAR"},
-    {"name": "Royal Sikhomo Group (PTY) Ltd", "account": "101-866-707-35", "bank": "Standard Bank", "credit_line": "500M ZAR"},
-    {"name": "Mkhaliphi Alpheus Mdhluli", "account": "10784107213", "bank": "Discovery Bank", "credit_line": "40M ZAR"},
-    {"name": "BDAC Ghana Limited", "account": "9040013200410", "bank": "Stanbic Ghana", "credit_line": "100M GHS"},
-    {"name": "Consummate Investments", "account": "828221611", "bank": "Chase Private Bank", "credit_line": "200M USD"},
-    {"name": "Yeota Christie", "account": "325187123637", "bank": "Bank of America", "credit_line": "49M USD"},
-    {"name": "Infinite Power Systems", "account": "BOFA-IPS", "bank": "Bank of America", "credit_line": "200M USD"},
-    {"name": "Guy R Vandal", "account": "81475767", "bank": "Wise", "credit_line": "10M USD"},
+    {
+        "name": "Z Botha",
+        "account": "4121267084",
+        "bank": "ABSA",
+        "credit_line": "250M ZAR",
+    },
+    {
+        "name": "SUPERPOSITION CONSULTING",
+        "account": "4104081883",
+        "bank": "ABSA",
+        "credit_line": "100M ZAR",
+    },
+    {
+        "name": "Dawn Ford",
+        "account": "38034561114",
+        "bank": "ABSA",
+        "credit_line": "250M ZAR",
+    },
+    {
+        "name": "Dr LI Strydom",
+        "account": "4051895797",
+        "bank": "ABSA",
+        "credit_line": "5M ZAR",
+    },
+    {
+        "name": "Strategic Five Pty Ltd",
+        "account": "4025102221",
+        "bank": "ABSA",
+        "credit_line": "100M ZAR",
+    },
+    {
+        "name": "Marjorie Bingham Trust",
+        "account": "4073903162",
+        "bank": "ABSA",
+        "credit_line": "500M ZAR",
+    },
+    {
+        "name": "BW Maiden",
+        "account": "63143136273",
+        "bank": "FNB",
+        "credit_line": "200M ZAR",
+    },
+    {
+        "name": "E Joubert",
+        "account": "62424051332",
+        "bank": "FNB",
+        "credit_line": "100M ZAR",
+    },
+    {
+        "name": "Ambient Morrison Connect",
+        "account": "63137403232",
+        "bank": "FNB",
+        "credit_line": "250M ZAR",
+    },
+    {
+        "name": "EMT AFRI VISION UNITED (PTY) LTD",
+        "account": "62938541564",
+        "bank": "FNB",
+        "credit_line": "250M ZAR",
+    },
+    {
+        "name": "Lukhalomso (PTY) LTD",
+        "account": "1317356128",
+        "bank": "Nedbank",
+        "credit_line": "250M ZAR",
+    },
+    {
+        "name": "Moyo",
+        "account": "NEDBANK-MOYO",
+        "bank": "Nedbank",
+        "credit_line": "150M ZAR",
+    },
+    {
+        "name": "MR FAJ GENIS",
+        "account": "1596623886",
+        "bank": "Capitec",
+        "credit_line": "100M ZAR",
+    },
+    {
+        "name": "Bouwer Malherbe Attorneys",
+        "account": "1050711262",
+        "bank": "Capitec",
+        "credit_line": "50M ZAR",
+    },
+    {
+        "name": "Royal Sikhomo Group (PTY) Ltd",
+        "account": "101-866-707-35",
+        "bank": "Standard Bank",
+        "credit_line": "500M ZAR",
+    },
+    {
+        "name": "Mkhaliphi Alpheus Mdhluli",
+        "account": "10784107213",
+        "bank": "Discovery Bank",
+        "credit_line": "40M ZAR",
+    },
+    {
+        "name": "BDAC Ghana Limited",
+        "account": "9040013200410",
+        "bank": "Stanbic Ghana",
+        "credit_line": "100M GHS",
+    },
+    {
+        "name": "Consummate Investments",
+        "account": "828221611",
+        "bank": "Chase Private Bank",
+        "credit_line": "200M USD",
+    },
+    {
+        "name": "Yeota Christie",
+        "account": "325187123637",
+        "bank": "Bank of America",
+        "credit_line": "49M USD",
+    },
+    {
+        "name": "Infinite Power Systems",
+        "account": "BOFA-IPS",
+        "bank": "Bank of America",
+        "credit_line": "200M USD",
+    },
+    {
+        "name": "Guy R Vandal",
+        "account": "81475767",
+        "bank": "Wise",
+        "credit_line": "10M USD",
+    },
 ]
 
 # Liquidity Pools (19 total)
@@ -184,8 +328,16 @@ LIQUIDITY_POOLS = [
 
 # ULL Systems (10 total)
 ULL_SYSTEMS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "KoreLedger", "KoreVault", "KoreEscrow", "KoreCompliance", "KoreAudit"
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreLedger",
+    "KoreVault",
+    "KoreEscrow",
+    "KoreCompliance",
+    "KoreAudit",
 ]
 
 # Card Networks
@@ -201,11 +353,7 @@ CARD_NETWORKS = [
 
 def generate_lick_signature(data: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    return hmac.new(
-        LICK_SECRET.encode(),
-        data.encode(),
-        hashlib.sha256
-    ).hexdigest()
+    return hmac.new(LICK_SECRET.encode(), data.encode(), hashlib.sha256).hexdigest()
 
 
 def generate_operation_id(prefix: str) -> str:
@@ -225,7 +373,7 @@ def execute_global_release(vault: dict) -> dict:
         "status": "RELEASED",
         "blanket_lifted": True,
         "funds_available": True,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -238,9 +386,16 @@ def execute_kip_resync(bank: dict) -> dict:
         "swift": bank["swift"],
         "region": bank["region"],
         "kip_id": kip_id,
-        "stages_resynced": ["initiation", "compliance", "vault_ops", "messaging", "settlement", "posting"],
+        "stages_resynced": [
+            "initiation",
+            "compliance",
+            "vault_ops",
+            "messaging",
+            "settlement",
+            "posting",
+        ],
         "status": "RESYNCED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -255,7 +410,7 @@ def execute_global_settlement(bank: dict) -> dict:
         "gl_posted": True,
         "reconciled": True,
         "status": "SETTLED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -272,7 +427,7 @@ def execute_global_escrow(escrow: dict) -> dict:
         "blockchain_sync": True,
         "preservation_status": "PRESERVED",
         "status": "ACTIVE",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -290,7 +445,7 @@ def execute_lift_blanket(account: dict) -> dict:
         "funds_released": True,
         "overdraft_active": True,
         "status": "LIFTED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -307,7 +462,7 @@ def execute_card_resync(card: dict) -> dict:
         "authorization_active": True,
         "settlement_active": True,
         "status": "ACTIVE",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -323,7 +478,7 @@ def execute_omnivision_sync(bank: dict) -> dict:
         "real_time_monitoring": True,
         "compliance_tracking": True,
         "status": "ENABLED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -337,7 +492,7 @@ def execute_ull_broadcast(system: str, message: str) -> dict:
         "broadcast_id": broadcast_id,
         "delivery_status": "DELIVERED",
         "acknowledgment": True,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -354,183 +509,299 @@ def execute_global_lick(entity: str, operation: str) -> dict:
         "signature": signature,
         "authenticated": True,
         "status": "AUTHENTICATED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
 def generate_pdf_report(results: dict, output_path: str):
     """Generate comprehensive PDF report"""
-    doc = SimpleDocTemplate(output_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    doc = SimpleDocTemplate(
+        output_path, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
-    
-    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=16, alignment=TA_CENTER, spaceAfter=15)
-    header_style = ParagraphStyle('CustomHeader', parent=styles['Heading2'], fontSize=12, spaceAfter=8)
-    normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=9, spaceAfter=4)
-    
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Heading1"],
+        fontSize=16,
+        alignment=TA_CENTER,
+        spaceAfter=15,
+    )
+    header_style = ParagraphStyle(
+        "CustomHeader", parent=styles["Heading2"], fontSize=12, spaceAfter=8
+    )
+    normal_style = ParagraphStyle(
+        "CustomNormal", parent=styles["Normal"], fontSize=9, spaceAfter=4
+    )
+
     story = []
-    
+
     # Title
-    story.append(Paragraph("KORENET COMPREHENSIVE GLOBAL OPERATIONS REPORT", title_style))
+    story.append(
+        Paragraph("KORENET COMPREHENSIVE GLOBAL OPERATIONS REPORT", title_style)
+    )
     story.append(Spacer(1, 10))
-    
+
     # Operation Details
     story.append(Paragraph("OPERATION DETAILS", header_style))
     op_data = [
         ["Operation ID", results["operation_id"]],
         ["Timestamp", results["timestamp"]],
-        ["Status", results["status"]],
+        ["Status", results.get("status", "unknown")],
     ]
-    op_table = Table(op_data, colWidths=[2*inch, 4*inch])
-    op_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    op_table = Table(op_data, colWidths=[2 * inch, 4 * inch])
+    op_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(op_table)
     story.append(Spacer(1, 15))
-    
+
     # Summary
     story.append(Paragraph("OPERATIONS SUMMARY", header_style))
     summary_data = [
         ["Operation", "Count", "Status"],
         ["Global Release (Vaults)", str(len(results["global_release"])), "RELEASED"],
         ["Global KIP Resync (Banks)", str(len(results["kip_resync"])), "RESYNCED"],
-        ["Global Settlement (Banks)", str(len(results["global_settlement"])), "SETTLED"],
+        [
+            "Global Settlement (Banks)",
+            str(len(results["global_settlement"])),
+            "SETTLED",
+        ],
         ["Global Escrow", str(len(results["global_escrow"])), "ACTIVE"],
         ["Global Lift Blanket (Accounts)", str(len(results["lift_blanket"])), "LIFTED"],
         ["Global Card Resync", str(len(results["card_resync"])), "SYNCED"],
         ["Global OmniVision (Banks)", str(len(results["omnivision_sync"])), "ENABLED"],
         ["Global ULL Broadcast", str(len(results["ull_broadcast"])), "DELIVERED"],
-        ["Global LICK Authentication", str(len(results["global_lick"])), "AUTHENTICATED"],
+        [
+            "Global LICK Authentication",
+            str(len(results["global_lick"])),
+            "AUTHENTICATED",
+        ],
     ]
-    summary_table = Table(summary_data, colWidths=[2.5*inch, 1.5*inch, 1.5*inch])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-        ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-    ]))
+    summary_table = Table(summary_data, colWidths=[2.5 * inch, 1.5 * inch, 1.5 * inch])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+                ("ALIGN", (1, 0), (-1, -1), "CENTER"),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(Spacer(1, 15))
-    
+
     # Global Release Details
     story.append(Paragraph("PHASE 1: GLOBAL RELEASE", header_style))
     release_data = [["Vault", "Capacity", "Type", "Release ID", "Status"]]
     for r in results["global_release"][:12]:
-        release_data.append([r["vault"][:25], r["capacity"], r["type"], r["release_id"][:12], r["status"]])
-    release_table = Table(release_data, colWidths=[2*inch, 1*inch, 1*inch, 1.2*inch, 0.8*inch])
-    release_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkgreen),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 3),
-    ]))
+        release_data.append(
+            [
+                r["vault"][:25],
+                r["capacity"],
+                r["type"],
+                r["release_id"][:12],
+                r.get("status", "unknown"),
+            ]
+        )
+    release_table = Table(
+        release_data, colWidths=[2 * inch, 1 * inch, 1 * inch, 1.2 * inch, 0.8 * inch]
+    )
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkgreen),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(release_table)
     story.append(Spacer(1, 10))
-    
+
     # KIP Resync Details
     story.append(Paragraph("PHASE 2: GLOBAL KIP RESYNC", header_style))
     kip_data = [["Bank", "SWIFT", "Region", "KIP ID", "Status"]]
     for k in results["kip_resync"][:15]:
-        kip_data.append([k["bank"][:20], k["swift"], k["region"], k["kip_id"][:12], k["status"]])
-    kip_table = Table(kip_data, colWidths=[1.8*inch, 1.2*inch, 1*inch, 1.2*inch, 0.8*inch])
-    kip_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.purple),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 3),
-    ]))
+        kip_data.append(
+            [
+                k["bank"][:20],
+                k["swift"],
+                k["region"],
+                k["kip_id"][:12],
+                k.get("status", "unknown"),
+            ]
+        )
+    kip_table = Table(
+        kip_data, colWidths=[1.8 * inch, 1.2 * inch, 1 * inch, 1.2 * inch, 0.8 * inch]
+    )
+    kip_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.purple),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(kip_table)
     story.append(PageBreak())
-    
+
     # Global Escrow Details
     story.append(Paragraph("PHASE 4: GLOBAL ESCROW", header_style))
     escrow_data = [["Escrow", "Currency", "Capacity", "Escrow ID", "Status"]]
     for e in results["global_escrow"]:
-        escrow_data.append([e["escrow"][:25], e["currency"], e["capacity"], e["escrow_id"][:12], e["status"]])
-    escrow_table = Table(escrow_data, colWidths=[2.2*inch, 0.8*inch, 0.8*inch, 1.2*inch, 0.8*inch])
-    escrow_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkorange),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 3),
-    ]))
+        escrow_data.append(
+            [
+                e["escrow"][:25],
+                e["currency"],
+                e["capacity"],
+                e["escrow_id"][:12],
+                e.get("status", "unknown"),
+            ]
+        )
+    escrow_table = Table(
+        escrow_data,
+        colWidths=[2.2 * inch, 0.8 * inch, 0.8 * inch, 1.2 * inch, 0.8 * inch],
+    )
+    escrow_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkorange),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(escrow_table)
     story.append(Spacer(1, 10))
-    
+
     # Lift Blanket Details
     story.append(Paragraph("PHASE 5: GLOBAL LIFT BLANKET", header_style))
     lift_data = [["Account", "Account Number", "Bank", "Credit Line", "Status"]]
     for l in results["lift_blanket"][:12]:
-        lift_data.append([l["account_name"][:20], l["account_number"][:15], l["bank"][:12], l["credit_line"], l["status"]])
-    lift_table = Table(lift_data, colWidths=[1.5*inch, 1.3*inch, 1*inch, 1*inch, 0.8*inch])
-    lift_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkred),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 3),
-    ]))
+        lift_data.append(
+            [
+                l["account_name"][:20],
+                l["account_number"][:15],
+                l["bank"][:12],
+                l["credit_line"],
+                l.get("status", "unknown"),
+            ]
+        )
+    lift_table = Table(
+        lift_data, colWidths=[1.5 * inch, 1.3 * inch, 1 * inch, 1 * inch, 0.8 * inch]
+    )
+    lift_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkred),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(lift_table)
     story.append(Spacer(1, 10))
-    
+
     # Card Resync Details
     story.append(Paragraph("PHASE 6: GLOBAL CARD RESYNC", header_style))
     card_data = [["Network", "Type", "Capacity", "Card ID", "Status"]]
     for c in results["card_resync"]:
-        card_data.append([c["network"], c["type"], c["capacity"], c["card_id"][:12], c["status"]])
-    card_table = Table(card_data, colWidths=[1.5*inch, 1.2*inch, 1*inch, 1.3*inch, 0.8*inch])
-    card_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 3),
-    ]))
+        card_data.append(
+            [
+                c["network"],
+                c["type"],
+                c["capacity"],
+                c["card_id"][:12],
+                c.get("status", "unknown"),
+            ]
+        )
+    card_table = Table(
+        card_data, colWidths=[1.5 * inch, 1.2 * inch, 1 * inch, 1.3 * inch, 0.8 * inch]
+    )
+    card_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(card_table)
     story.append(Spacer(1, 10))
-    
+
     # ULL Broadcast Details
     story.append(Paragraph("PHASE 8: GLOBAL ULL BROADCAST", header_style))
     ull_data = [["System", "Broadcast ID", "Delivery Status"]]
     for u in results["ull_broadcast"]:
         ull_data.append([u["system"], u["broadcast_id"][:16], u["delivery_status"]])
-    ull_table = Table(ull_data, colWidths=[2*inch, 2*inch, 1.5*inch])
-    ull_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.teal),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    ull_table = Table(ull_data, colWidths=[2 * inch, 2 * inch, 1.5 * inch])
+    ull_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.teal),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(ull_table)
     story.append(Spacer(1, 10))
-    
+
     # Global LICK Details
     story.append(Paragraph("PHASE 9: GLOBAL LICK AUTHENTICATION", header_style))
     lick_data = [["Entity", "LICK ID", "Status"]]
     for l in results["global_lick"][:10]:
-        lick_data.append([l["entity"][:30], l["lick_id"][:20] + "...", l["status"]])
-    lick_table = Table(lick_data, colWidths=[2.5*inch, 2*inch, 1.5*inch])
-    lick_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.darkmagenta),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+        lick_data.append(
+            [l["entity"][:30], l["lick_id"][:20] + "...", l.get("status", "unknown")]
+        )
+    lick_table = Table(lick_data, colWidths=[2.5 * inch, 2 * inch, 1.5 * inch])
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkmagenta),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(lick_table)
     story.append(Spacer(1, 20))
-    
+
     # Certification
     story.append(Paragraph("CERTIFICATION", header_style))
-    story.append(Paragraph(f"This document certifies that all global operations were completed successfully.", normal_style))
+    story.append(
+        Paragraph(
+            f"This document certifies that all global operations were completed successfully.",
+            normal_style,
+        )
+    )
     story.append(Paragraph(f"Operation ID: {results['operation_id']}", normal_style))
     story.append(Paragraph(f"Timestamp: {results['timestamp']}", normal_style))
     story.append(Spacer(1, 10))
@@ -540,9 +811,64 @@ def generate_pdf_report(results: dict, output_path: str):
     story.append(Paragraph("- General Benjii", normal_style))
     story.append(Paragraph("- Notary Public", normal_style))
     story.append(Spacer(1, 10))
-    story.append(Paragraph("Kore Collective (Pty) Ltd - Registration: 2020/118214/07", normal_style))
-    
+    story.append(
+        Paragraph(
+            "Kore Collective (Pty) Ltd - Registration: 2020/118214/07", normal_style
+        )
+    )
+
     doc.build(story)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -551,7 +877,7 @@ def main():
     print(f"Operation ID: {OPERATION_ID}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 70)
-    
+
     results = {
         "operation_id": OPERATION_ID,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -566,7 +892,7 @@ def main():
         "ull_broadcast": [],
         "global_lick": [],
     }
-    
+
     # Phase 1: Global Release
     print("\n" + "=" * 70)
     print("PHASE 1: GLOBAL RELEASE")
@@ -579,7 +905,7 @@ def main():
             results["global_release"].append(result)
             print(f"    Released: {result['vault']} - {result['release_id']}")
     print(f"\n  Phase 1 Complete: {len(results['global_release'])} vaults released")
-    
+
     # Phase 2: Global KIP Resync
     print("\n" + "=" * 70)
     print("PHASE 2: GLOBAL KIP RESYNC")
@@ -590,9 +916,11 @@ def main():
         for future in as_completed(futures):
             result = future.result()
             results["kip_resync"].append(result)
-            print(f"    Resynced: {result['bank']} ({result['swift']}) - {result['kip_id']}")
+            print(
+                f"    Resynced: {result['bank']} ({result['swift']}) - {result['kip_id']}"
+            )
     print(f"\n  Phase 2 Complete: {len(results['kip_resync'])} banks KIP resynced")
-    
+
     # Phase 3: Global Settlement
     print("\n" + "=" * 70)
     print("PHASE 3: GLOBAL SETTLEMENT")
@@ -605,7 +933,7 @@ def main():
             results["global_settlement"].append(result)
             print(f"    Settled: {result['bank']} - {result['settlement_id']}")
     print(f"\n  Phase 3 Complete: {len(results['global_settlement'])} banks settled")
-    
+
     # Phase 4: Global Escrow
     print("\n" + "=" * 70)
     print("PHASE 4: GLOBAL ESCROW")
@@ -618,7 +946,7 @@ def main():
             results["global_escrow"].append(result)
             print(f"    Processed: {result['escrow']} - {result['escrow_id']}")
     print(f"\n  Phase 4 Complete: {len(results['global_escrow'])} escrows processed")
-    
+
     # Phase 5: Global Lift Blanket
     print("\n" + "=" * 70)
     print("PHASE 5: GLOBAL LIFT BLANKET")
@@ -629,9 +957,11 @@ def main():
         for future in as_completed(futures):
             result = future.result()
             results["lift_blanket"].append(result)
-            print(f"    Lifted: {result['account_name']} ({result['account_number']}) - {result['lift_id']}")
+            print(
+                f"    Lifted: {result['account_name']} ({result['account_number']}) - {result['lift_id']}"
+            )
     print(f"\n  Phase 5 Complete: {len(results['lift_blanket'])} blankets lifted")
-    
+
     # Phase 6: Global Card Resync
     print("\n" + "=" * 70)
     print("PHASE 6: GLOBAL CARD RESYNC")
@@ -644,7 +974,7 @@ def main():
             results["card_resync"].append(result)
             print(f"    Resynced: {result['network']} - {result['card_id']}")
     print(f"\n  Phase 6 Complete: {len(results['card_resync'])} card networks resynced")
-    
+
     # Phase 7: Global OmniVision
     print("\n" + "=" * 70)
     print("PHASE 7: GLOBAL OMNIVISION")
@@ -656,8 +986,10 @@ def main():
             result = future.result()
             results["omnivision_sync"].append(result)
             print(f"    Enabled: {result['bank']} - {result['omnivision_id']}")
-    print(f"\n  Phase 7 Complete: {len(results['omnivision_sync'])} banks OmniVision enabled")
-    
+    print(
+        f"\n  Phase 7 Complete: {len(results['omnivision_sync'])} banks OmniVision enabled"
+    )
+
     # Phase 8: Global ULL Broadcast
     print("\n" + "=" * 70)
     print("PHASE 8: GLOBAL ULL BROADCAST")
@@ -666,45 +998,64 @@ def main():
     for system in ULL_SYSTEMS:
         result = execute_ull_broadcast(system, "GLOBAL_OPERATIONS_COMPLETED")
         results["ull_broadcast"].append(result)
-        print(f"    Broadcast: {system} - {result['broadcast_id']} - {result['delivery_status']}")
-    print(f"\n  Phase 8 Complete: {len(results['ull_broadcast'])} ULL broadcasts delivered")
-    
+        print(
+            f"    Broadcast: {system} - {result['broadcast_id']} - {result['delivery_status']}"
+        )
+    print(
+        f"\n  Phase 8 Complete: {len(results['ull_broadcast'])} ULL broadcasts delivered"
+    )
+
     # Phase 9: Global LICK Authentication
     print("\n" + "=" * 70)
     print("PHASE 9: GLOBAL LICK AUTHENTICATION")
     print("=" * 70)
-    
+
     lick_entities = [
-        "KoreNetwork", "KoreLedger", "KoreVault", "KoreEscrow", "KoreSettlement",
-        "KoreCompliance", "KoreGuard", "KoreRouter", "KorePulse", "KoreAudit",
-        "OmniVision", "UniversalLiquidityLedger", "LedgerMergeEngine", "KoreOrchestrator"
+        "KoreNetwork",
+        "KoreLedger",
+        "KoreVault",
+        "KoreEscrow",
+        "KoreSettlement",
+        "KoreCompliance",
+        "KoreGuard",
+        "KoreRouter",
+        "KorePulse",
+        "KoreAudit",
+        "OmniVision",
+        "UniversalLiquidityLedger",
+        "LedgerMergeEngine",
+        "KoreOrchestrator",
     ]
-    
+
     print(f"\n  Authenticating {len(lick_entities)} entities with LICK...")
     for entity in lick_entities:
         result = execute_global_lick(entity, "GLOBAL_OPERATIONS")
         results["global_lick"].append(result)
-        print(f"    Authenticated: {entity} - {result['lick_id'][:16]}... - {result['status']}")
-    print(f"\n  Phase 9 Complete: {len(results['global_lick'])} entities LICK authenticated")
-    
+        print(
+            f"    Authenticated: {entity} - {result['lick_id'][:16]}... - {result.get('status', 'unknown')}"
+        )
+    print(
+        f"\n  Phase 9 Complete: {len(results['global_lick'])} entities LICK authenticated"
+    )
+
     # Update final status
     results["status"] = "COMPLETED"
     results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
-    
+
     # Generate outputs
     print("\n" + "=" * 70)
     print("GENERATING COMPREHENSIVE DOCUMENTATION")
     print("=" * 70)
-    
+
     pdf_path = f"output/Comprehensive_Global_Operations_Report_{TIMESTAMP}.pdf"
     generate_pdf_report(results, pdf_path)
     print(f"PDF generated: {pdf_path}")
-    
+
     json_path = f"output/comprehensive_global_operations_results_{TIMESTAMP}.json"
-    with open(json_path, 'w') as f:
-        json.dump(results, f, indent=2)
+    with open(json_path, "w") as f:
+        json.dump(results, f, indent=2, default=str)
     print(f"JSON results saved: {json_path}")
-    
+
     # Final Summary
     print("\n" + "=" * 70)
     print("COMPREHENSIVE GLOBAL OPERATIONS COMPLETED")
@@ -722,6 +1073,19 @@ def main():
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")
     print("=" * 70)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sentinel-worker.fullname" . }}
-  labels:
-    {{- include "sentinel-worker.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-worker.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "sentinel-worker.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-worker.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "sentinel-worker.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sentinel-worker.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -76,6 +73,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -86,18 +93,17 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           {{- end }}
             - name: ServiceBus__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: servicebus-connection-string
-                  optional: true
-            - name: MicrosoftGraph__ClientSecret
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: microsoft-graph-client-secret
                   optional: true
             - name: AZURE_TENANT_ID
               valueFrom:
@@ -114,10 +120,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

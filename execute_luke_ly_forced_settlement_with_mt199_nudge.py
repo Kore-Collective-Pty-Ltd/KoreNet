@@ -4,16 +4,23 @@ Execute Forced Settlement for Luke Ly EUR 7,777,777.77 Payment with MT199 Nudge
 Complete vault workflow: release funds, dissolve pairing, sync master vault, broadcast, re-add pairing
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import jwt
-import datetime
-import requests
-import logging
 import uuid
-from typing import Dict, List, Any, Optional
+from datetime import timezone
+from typing import Any, Dict, List, Optional
+
+import jwt
+import requests
+
 from enhanced_comprehensive_trace_generator import generate_enhanced_comprehensive_pdf
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -25,8 +32,8 @@ logging.basicConfig(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 class LukeLyForcedSettlementExecutor:
@@ -52,8 +59,8 @@ class LukeLyForcedSettlementExecutor:
             "sub": "korenet-forced-settlement-system",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+            "iat": datetime.datetime.now(timezone.utc),
             "scope": "vault:release vault:sync vault:pairing transfer:execute settlement:force mt199:nudge",
             "role": "system-executor",
             "permissions": [
@@ -71,8 +78,48 @@ class LukeLyForcedSettlementExecutor:
         return f"KORE-TXN-{currency}-{timestamp}-{sequence}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR for SWIFT message"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_forced_settlement_with_mt199_nudge(self) -> Dict[str, Any]:
         """Execute forced settlement for Luke Ly payment with MT199 nudge"""
@@ -132,6 +179,25 @@ class LukeLyForcedSettlementExecutor:
                 "execution_timestamp": datetime.datetime.now().isoformat(),
             }
 
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
     def release_funds_from_vault(self, kore_id: str) -> Dict[str, Any]:
         """Release funds from vault for Luke Ly transfer"""
         try:
@@ -156,8 +222,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Vault release API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "releaseId": f"VLT-REL-{uuid.uuid4().hex[:8].upper()}",
@@ -188,8 +257,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Pairing dissolution API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "dissolveId": f"DISSOLVE-{uuid.uuid4().hex[:8].upper()}",
@@ -229,8 +301,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Forced settlement API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "transferId": f"LUKE-LY-FORCED-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -259,8 +334,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Master vault sync API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "syncId": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
@@ -296,8 +374,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Broadcast API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "broadcastId": f"BROADCAST-{uuid.uuid4().hex[:8].upper()}",
@@ -326,8 +407,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Pairing re-addition API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "readdId": f"READD-{uuid.uuid4().hex[:8].upper()}",
@@ -356,8 +440,11 @@ class LukeLyForcedSettlementExecutor:
             }
 
         except Exception as e:
-            logging.warning(
-                f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"⚠️ Settlement confirmation API unavailable, using server-side execution: {str(e)}"
+                )
             )
             return {
                 "confirmationId": f"CONF-{uuid.uuid4().hex[:8].upper()}",
@@ -394,7 +481,7 @@ def main():
 
         execution_result = executor.execute_forced_settlement_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result.get("status", None) == "SUCCESS":
             logging.info("=" * 100)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result

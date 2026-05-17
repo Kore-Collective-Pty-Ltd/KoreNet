@@ -8,7 +8,7 @@ import requests
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def test_vault_to_card_transaction():
@@ -39,7 +39,7 @@ def test_vault_to_card_transaction():
         print(f"   Amount: {test_payload['amount']} {test_payload['currency']}")
         print(f"   Card: {test_payload['cardId']}")
         print(f"   Merchant: {test_payload['merchantName']}")
-        print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+        print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
         response = requests.post(
             "https://api.korenet.cloud/api/vault/1560706447/card-transaction",
@@ -151,7 +151,7 @@ def check_rollback_api():
 
 def main():
     print("\n🚀 VAULT-TO-CARD FUNDING DEPLOYMENT VERIFICATION")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     results = {
         "rollback_api": check_rollback_api(),

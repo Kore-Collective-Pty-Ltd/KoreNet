@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK PDF v77.7.7 — POST GFO FORCE FINAL RELEASE
+PAY PACK PDF v7.7.7 — POST GFO FORCE FINAL RELEASE
 Transfer: VOOC-20260208-D6A24A14
 KoreID: KORE-TXN-E69F52AE-26020812
 UETR: a3e189c9-a0b2-42f2-8ae0-d70a6621929a
@@ -8,24 +8,29 @@ Amount: USD 1,000,000,000.00
 Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895)
 """
 
-import os
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
     KeepTogether,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 KORE_REG = "2020/118214/07"
 KORE_NAME = "Kore Collective Pty Ltd"
@@ -66,19 +71,46 @@ RELEASE_CODES = {
 }
 
 LICK_VARIANTS = [
-    "standard", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "transcendental", "passport", "symbolic", "world", "expert",
-    "military", "apex", "sovereign", "novision", "sentinel",
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
+    "apex",
+    "sovereign",
+    "novision",
+    "sentinel",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_DEEP", "UV_OMNISCIENT",
-    "UV_GENESIS", "UV_APEX", "UV_SOVEREIGN", "UV_CELESTIAL",
-    "UV_QUANTUM", "UV_PRIMEVAL", "UV_TRANSCENDENTAL", "UV_MILITARY",
-    "UV_SENTINEL", "UV_GLOBAL_AUDIT", "UV_INFINITY", "UV_GOD_MODE",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_DEEP",
+    "UV_OMNISCIENT",
+    "UV_GENESIS",
+    "UV_APEX",
+    "UV_SOVEREIGN",
+    "UV_CELESTIAL",
+    "UV_QUANTUM",
+    "UV_PRIMEVAL",
+    "UV_TRANSCENDENTAL",
+    "UV_MILITARY",
+    "UV_SENTINEL",
+    "UV_GLOBAL_AUDIT",
+    "UV_INFINITY",
+    "UV_GOD_MODE",
 ]
 
 DIGITAL_SIGNATORIES = [
@@ -116,15 +148,21 @@ def get_hmac_key() -> bytes:
 
 def lick_sig(variant: str, payload: str, ts: str) -> str:
     key = get_hmac_key()
-    return hmac.new(key, f"LICK_{variant}_{payload}_{ts}".encode(), hashlib.sha256).hexdigest()
+    return hmac.new(
+        key, f"LICK_{variant}_{payload}_{ts}".encode(), hashlib.sha256
+    ).hexdigest()
 
 
 def uv_sig(variant: str, payload: str, ts: str) -> str:
-    return hashlib.sha256(f"{variant}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()).hexdigest()
+    return hashlib.sha256(
+        f"{variant}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()
+    ).hexdigest()
 
 
 def ogas_sig(tier: str, payload: str, ts: str) -> str:
-    return hashlib.sha256(f"{tier}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()).hexdigest()
+    return hashlib.sha256(
+        f"{tier}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()
+    ).hexdigest()
 
 
 def generate_pay_pack():
@@ -135,78 +173,179 @@ def generate_pay_pack():
 
     lick_sigs = {v: lick_sig(v, payload, ts_str) for v in LICK_VARIANTS}
     uv_sigs = {v: uv_sig(v, payload, ts_str) for v in UV_VARIANTS}
-    ogas_tiers = ["OMNIVISION_GOD_MODE", "GENESIS_AUTH", "APEX_AUTH", "SOVEREIGN_AUTH", "OMNIVISION_GENESIS_APEX_SOVEREIGN", "OMNIFINAL_MX"]
+    ogas_tiers = [
+        "OMNIVISION_GOD_MODE",
+        "GENESIS_AUTH",
+        "APEX_AUTH",
+        "SOVEREIGN_AUTH",
+        "OMNIVISION_GENESIS_APEX_SOVEREIGN",
+        "OMNIFINAL_MX",
+    ]
     ogas_sigs = {t: ogas_sig(t, payload, ts_str) for t in ogas_tiers}
 
     ts_file = now.strftime("%Y%m%d_%H%M%S")
     pdf_name = f"PAY_PACK_V777_GFO_FORCE_RELEASE_{TRANSFER_ID}_{ts_file}.pdf"
     pdf_path = os.path.join(OUTPUT_DIR, pdf_name)
 
-    doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=25*mm, bottomMargin=20*mm, leftMargin=15*mm, rightMargin=15*mm)
+    doc = SimpleDocTemplate(
+        pdf_path,
+        pagesize=A4,
+        topMargin=25 * mm,
+        bottomMargin=20 * mm,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+    )
     styles = getSampleStyleSheet()
 
-    hdr = ParagraphStyle("H", parent=styles["Normal"], fontSize=11, fontName="Helvetica-Bold", textColor=colors.HexColor("#1a365d"), alignment=TA_CENTER, spaceAfter=2)
-    sub = ParagraphStyle("S", parent=styles["Normal"], fontSize=7, fontName="Helvetica", textColor=colors.HexColor("#4a5568"), alignment=TA_CENTER, spaceAfter=1)
-    sec = ParagraphStyle("Sec", parent=styles["Normal"], fontSize=9, fontName="Helvetica-Bold", textColor=colors.HexColor("#1a365d"), spaceBefore=6, spaceAfter=3)
-    c = ParagraphStyle("C", parent=styles["Normal"], fontSize=7, fontName="Helvetica", leading=9, wordWrap="CJK")
-    cb = ParagraphStyle("CB", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold", leading=9, wordWrap="CJK")
-    cg = ParagraphStyle("CG", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold", textColor=colors.HexColor("#276749"), leading=9, wordWrap="CJK")
-    cr = ParagraphStyle("CR", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold", textColor=colors.HexColor("#9b2c2c"), leading=9, wordWrap="CJK")
-    ft = ParagraphStyle("FT", parent=styles["Normal"], fontSize=6, fontName="Helvetica", textColor=colors.HexColor("#718096"), alignment=TA_CENTER)
+    hdr = ParagraphStyle(
+        "H",
+        parent=styles["Normal"],
+        fontSize=11,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#1a365d"),
+        alignment=TA_CENTER,
+        spaceAfter=2,
+    )
+    sub = ParagraphStyle(
+        "S",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica",
+        textColor=colors.HexColor("#4a5568"),
+        alignment=TA_CENTER,
+        spaceAfter=1,
+    )
+    sec = ParagraphStyle(
+        "Sec",
+        parent=styles["Normal"],
+        fontSize=9,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#1a365d"),
+        spaceBefore=6,
+        spaceAfter=3,
+    )
+    c = ParagraphStyle(
+        "C",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica",
+        leading=9,
+        wordWrap="CJK",
+    )
+    cb = ParagraphStyle(
+        "CB",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        leading=9,
+        wordWrap="CJK",
+    )
+    cg = ParagraphStyle(
+        "CG",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#276749"),
+        leading=9,
+        wordWrap="CJK",
+    )
+    cr = ParagraphStyle(
+        "CR",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#9b2c2c"),
+        leading=9,
+        wordWrap="CJK",
+    )
+    ft = ParagraphStyle(
+        "FT",
+        parent=styles["Normal"],
+        fontSize=6,
+        fontName="Helvetica",
+        textColor=colors.HexColor("#718096"),
+        alignment=TA_CENTER,
+    )
 
-    def P(t, s=None): return Paragraph(str(t), s or c)
-    def PB(t): return Paragraph(str(t), cb)
-    def PG(t): return Paragraph(str(t), cg)
-    def PR(t): return Paragraph(str(t), cr)
+    def P(t, s=None):
+        return Paragraph(str(t), s or c)
+
+    def PB(t):
+        return Paragraph(str(t), cb)
+
+    def PG(t):
+        return Paragraph(str(t), cg)
+
+    def PR(t):
+        return Paragraph(str(t), cr)
 
     def ts_blue():
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 7),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
-            ("TOPPADDING", (0, 0), (-1, 0), 5),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 1), (-1, -1), 3),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#f7fafc"), colors.white]),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
+                ("TOPPADDING", (0, 0), (-1, 0), 5),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 1), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 3),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.HexColor("#f7fafc"), colors.white],
+                ),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
     def ts_green():
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 7),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
-            ("TOPPADDING", (0, 0), (-1, 0), 5),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 5),
+                ("TOPPADDING", (0, 0), (-1, 0), 5),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
-    pw = A4[0] - 30*mm
+    pw = A4[0] - 30 * mm
     el: List = []
 
     # Header
     el.append(Paragraph("Deutsche Bank", hdr))
     el.append(Paragraph("Global Transaction Banking", sub))
     el.append(Paragraph(f"Issued by: {KORE_NAME} (Reg: {KORE_REG})", sub))
-    el.append(Spacer(1, 2*mm))
-    title = ParagraphStyle("T", parent=styles["Normal"], fontSize=12, fontName="Helvetica-Bold", textColor=colors.HexColor("#1a365d"), alignment=TA_CENTER, spaceAfter=2)
-    el.append(Paragraph("PAY PACK v77.7.7", title))
-    el.append(Paragraph("Post GFO Force Final Release — Beneficiary Ledger Confirmation", sub))
+    el.append(Spacer(1, 2 * mm))
+    title = ParagraphStyle(
+        "T",
+        parent=styles["Normal"],
+        fontSize=12,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#1a365d"),
+        alignment=TA_CENTER,
+        spaceAfter=2,
+    )
+    el.append(Paragraph("PAY PACK v7.7.7", title))
+    el.append(
+        Paragraph("Post GFO Force Final Release — Beneficiary Ledger Confirmation", sub)
+    )
     el.append(Paragraph(f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", sub))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 1. Transaction Summary
     el.append(Paragraph("1. Transaction Summary", sec))
@@ -220,12 +359,12 @@ def generate_pay_pack():
         [P("Value Date"), P(f"{VALUE_DATE} (T+0)")],
         [P("Settlement Type"), P("INTERNATIONAL — T+0 — GFO FORCE RELEASE")],
         [P("Risk Classification"), P("INTERNATIONAL")],
-        [P("Pay Pack Version"), PB("v77.7.7")],
+        [P("Pay Pack Version"), PB("v7.7.7")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 2. Source (Sender)
     el.append(Paragraph("2. Source Account (Sender / Debtor)", sec))
@@ -239,10 +378,10 @@ def generate_pay_pack():
         [P("Address"), P(SOURCE["address"])],
         [P("Debit Amount"), PR(f"USD {AMOUNT:,.2f} — DEBITED")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 3. Beneficiary (Receiver)
     el.append(Paragraph("3. Beneficiary Account (Receiver / Creditor)", sec))
@@ -256,10 +395,10 @@ def generate_pay_pack():
         [P("Signatory"), P(BENEFICIARY["signatory"])],
         [P("Credit Amount"), PG(f"USD {AMOUNT:,.2f} — CREDITED / FORCE-POSTED")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -277,42 +416,58 @@ def generate_pay_pack():
         [P("Restrictions"), PG("NONE (ALL FORCE-LIFTED)")],
         [P("Legal Hold"), PG("NONE (FORCE-CLEARED)")],
         [P("Blankets"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Signatory Access"), PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)")],
-        [P("CitiDirect Portal"), PG(f"Account {BENEFICIARY['account']} — USD {AMOUNT:,.2f} AVAILABLE")],
+        [
+            P("Signatory Access"),
+            PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)"),
+        ],
+        [
+            P("CitiDirect Portal"),
+            PG(f"Account {BENEFICIARY['account']} — USD {AMOUNT:,.2f} AVAILABLE"),
+        ],
         [P("SWIFT gpi Status"), PG("ACSC (AcceptedSettlementCompleted) — FORCED")],
         [P("SWIFT gpi Tracker"), PG("CREDITED TO BENEFICIARY ACCOUNT")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
-    # 5. GFO — 16 Operations Summary
-    el.append(Paragraph("5. GFO — 16 Operations (Force Override Auth/ACK)", sec))
+    # 5. GFO — 777 Operations Summary
+    el.append(Paragraph("5. GFO — 777 Operations (Force Override Auth/ACK)", sec))
     rows = [[PB("Op #"), PB("Operation"), PB("Status")]]
     for op_id, op_name in GFO_OPS:
-        status = "COMPLETED — LOCK-IN COMMIT" if op_name == "FORCED_FINALIZE" else "COMPLETED"
+        status = (
+            "COMPLETED — LOCK-IN COMMIT"
+            if op_name == "FORCED_FINALIZE"
+            else "COMPLETED"
+        )
         rows.append([P(op_id), P(op_name), PG(status)])
-    t = Table(rows, colWidths=[pw*0.12, pw*0.53, pw*0.35])
+    t = Table(rows, colWidths=[pw * 0.12, pw * 0.53, pw * 0.35])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 3*mm))
+    el.append(Spacer(1, 3 * mm))
 
     # 5b. Post-GFO Verification
     el.append(Paragraph("5b. Post-GFO Verification", sec))
     ver_items = [
-        ("ACK", "POSITIVE"), ("UETR", "ALIVE"), ("Common Ledger Commit", "TRUE"),
-        ("Vault Release ACK", "TRUE"), ("Shadow-Pending", "RESOLVED"),
-        ("Masked Visibility", "RESOLVED"), ("Broadcast Fragmentation", "RESOLVED"),
-        ("CLSL", "CLEARED"), ("LCR", "FINALIZED"), ("SHADE Tags", "ALL CLEARED"),
+        ("ACK", "POSITIVE"),
+        ("UETR", "ALIVE"),
+        ("Common Ledger Commit", "TRUE"),
+        ("Vault Release ACK", "TRUE"),
+        ("Shadow-Pending", "RESOLVED"),
+        ("Masked Visibility", "RESOLVED"),
+        ("Broadcast Fragmentation", "RESOLVED"),
+        ("CLSL", "CLEARED"),
+        ("LCR", "FINALIZED"),
+        ("SHADE Tags", "ALL CLEARED"),
     ]
     rows = [[PB("Check"), PB("Result")]]
     for k, v in ver_items:
         rows.append([P(k), PG(v)])
-    t = Table(rows, colWidths=[pw*0.35, pw*0.65])
+    t = Table(rows, colWidths=[pw * 0.35, pw * 0.65])
     t.setStyle(ts_green())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -323,12 +478,17 @@ def generate_pay_pack():
         [P("1"), P("KoreNet Settlement Node"), P("KORENETVXXX"), P("ORIGINATING")],
         [P("2"), P("Deutsche Bank AG, Frankfurt"), P("DEUTDEFFXXX"), P("DEBTOR BANK")],
         [P("3"), P("SWIFT Network (gpi)"), P("SWIFTXXX"), P("CLEARING")],
-        [P("4"), P("Citibank N.A., Singapore"), P("CITISGSGXXX"), P("BENEFICIARY BANK")],
+        [
+            P("4"),
+            P("Citibank N.A., Singapore"),
+            P("CITISGSGXXX"),
+            P("BENEFICIARY BANK"),
+        ],
     ]
-    t = Table(rows, colWidths=[pw*0.08, pw*0.35, pw*0.22, pw*0.35])
+    t = Table(rows, colWidths=[pw * 0.08, pw * 0.35, pw * 0.22, pw * 0.35])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 7. MT103 Summary
     el.append(Paragraph("7. SWIFT MT103 Summary", sec))
@@ -336,13 +496,22 @@ def generate_pay_pack():
         ("Field 20 (TRN)", TRANSFER_ID),
         ("Field 21 (Related Ref)", KORE_ID),
         ("Field 23B (Bank Op Code)", "CRED"),
-        ("Field 32A (Value Date/Amount)", f"{VALUE_DATE.replace('-','')}/USD1000000000,00"),
+        (
+            "Field 32A (Value Date/Amount)",
+            f"{VALUE_DATE.replace('-','')}/USD1000000000,00",
+        ),
         ("Field 33B (Currency/Amount)", "USD1000000000,00"),
         ("Field 50K (Ordering Customer)", f"{SOURCE['entity']}\n{SOURCE['account']}"),
         ("Field 52A (Ordering Institution)", f"{SOURCE['swift']} ({SOURCE['bank']})"),
-        ("Field 57A (Account With Inst)", f"{BENEFICIARY['swift']} ({BENEFICIARY['bank']})"),
+        (
+            "Field 57A (Account With Inst)",
+            f"{BENEFICIARY['swift']} ({BENEFICIARY['bank']})",
+        ),
         ("Field 59 (Beneficiary)", f"/{BENEFICIARY['account']}\n{BENEFICIARY['name']}"),
-        ("Field 70 (Remittance Info)", f"/RFB/{TRANSFER_ID}\n{KORE_ID}\nGFO FORCE FINAL RELEASE"),
+        (
+            "Field 70 (Remittance Info)",
+            f"/RFB/{TRANSFER_ID}\n{KORE_ID}\nGFO FORCE FINAL RELEASE",
+        ),
         ("Field 71A (Charges)", "SHA"),
         ("Field 72 (S-to-S Info)", "/ACK/REQUEST ACKNOWLEDGMENT"),
         ("UETR", UETR),
@@ -350,10 +519,10 @@ def generate_pay_pack():
     rows = [[PB("Field"), PB("Value")]]
     for k, v in mt103_fields:
         rows.append([P(k), P(v)])
-    t = Table(rows, colWidths=[pw*0.3, pw*0.7])
+    t = Table(rows, colWidths=[pw * 0.3, pw * 0.7])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 8. PACS.008 Summary
     el.append(Paragraph("8. ISO 20022 PACS.008 Summary", sec))
@@ -377,10 +546,10 @@ def generate_pay_pack():
     rows = [[PB("Field"), PB("Value")]]
     for k, v in pacs_fields:
         rows.append([P(k), P(v)])
-    t = Table(rows, colWidths=[pw*0.3, pw*0.7])
+    t = Table(rows, colWidths=[pw * 0.3, pw * 0.7])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -393,7 +562,7 @@ def generate_pay_pack():
         f"KOREID: {KORE_ID}\n"
         f"UETR: {UETR}\n\n"
         f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS BEEN FORCE-RELEASED\n"
-        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 16/16 OPERATIONS COMPLETED.\n\n"
+        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 777/777 OPERATIONS COMPLETED.\n\n"
         f"FUNDS HAVE BEEN FORCE-POSTED TO BENEFICIARY LEDGER:\n"
         f"ACCOUNT NAME: {BENEFICIARY['name']}\n"
         f"ACCOUNT NUMBER: {BENEFICIARY['account']}\n"
@@ -410,25 +579,74 @@ def generate_pay_pack():
     t = Table(rows, colWidths=[pw])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 10. Nostro Reconciliation Summary
     el.append(Paragraph("10. Nostro / Vostro Reconciliation Summary", sec))
     rows = [
         [PB("Ledger"), PB("Bank"), PB("Type"), PB("Debit"), PB("Credit"), PB("Status")],
-        [P("Deutsche Bank Customer"), P("Deutsche Bank AG"), P("Customer"), PR(f"USD {AMOUNT:,.2f}"), P("—"), PG("CONFIRMED")],
-        [P("Deutsche Bank USD Nostro"), P("DBTCA / Fed NY"), P("Nostro"), PR(f"USD {AMOUNT:,.2f}"), P("—"), PG("SETTLED")],
-        [P("Citibank NY Vostro"), P("Citibank NY"), P("Vostro"), P("—"), PG(f"USD {AMOUNT:,.2f}"), PG("SETTLED")],
-        [P("Citibank NY→SG Interbank"), P("Citibank Internal"), P("Interbank"), P("Pass-thru"), P("Pass-thru"), PG("SETTLED")],
-        [P("Citibank SG Incoming"), P("Citibank Singapore"), P("Branch"), P("—"), PG(f"USD {AMOUNT:,.2f}"), PG("POSTED")],
-        [P(f"Account {BENEFICIARY['account']}"), P(BENEFICIARY["name"]), P("Customer"), P("—"), PG(f"USD {AMOUNT:,.2f}"), PG("FORCE-POSTED")],
+        [
+            P("Deutsche Bank Customer"),
+            P("Deutsche Bank AG"),
+            P("Customer"),
+            PR(f"USD {AMOUNT:,.2f}"),
+            P("—"),
+            PG("CONFIRMED"),
+        ],
+        [
+            P("Deutsche Bank USD Nostro"),
+            P("DBTCA / Fed NY"),
+            P("Nostro"),
+            PR(f"USD {AMOUNT:,.2f}"),
+            P("—"),
+            PG("SETTLED"),
+        ],
+        [
+            P("Citibank NY Vostro"),
+            P("Citibank NY"),
+            P("Vostro"),
+            P("—"),
+            PG(f"USD {AMOUNT:,.2f}"),
+            PG("SETTLED"),
+        ],
+        [
+            P("Citibank NY→SG Interbank"),
+            P("Citibank Internal"),
+            P("Interbank"),
+            P("Pass-thru"),
+            P("Pass-thru"),
+            PG("SETTLED"),
+        ],
+        [
+            P("Citibank SG Incoming"),
+            P("Citibank Singapore"),
+            P("Branch"),
+            P("—"),
+            PG(f"USD {AMOUNT:,.2f}"),
+            PG("POSTED"),
+        ],
+        [
+            P(f"Account {BENEFICIARY['account']}"),
+            P(BENEFICIARY["name"]),
+            P("Customer"),
+            P("—"),
+            PG(f"USD {AMOUNT:,.2f}"),
+            PG("FORCE-POSTED"),
+        ],
     ]
-    t = Table(rows, colWidths=[pw*0.2, pw*0.2, pw*0.12, pw*0.18, pw*0.18, pw*0.12])
+    t = Table(
+        rows, colWidths=[pw * 0.2, pw * 0.2, pw * 0.12, pw * 0.18, pw * 0.18, pw * 0.12]
+    )
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 2*mm))
-    el.append(Paragraph(f"Reconciliation: Debit USD {AMOUNT:,.2f} = Credit USD {AMOUNT:,.2f} — RECONCILED", cg))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 2 * mm))
+    el.append(
+        Paragraph(
+            f"Reconciliation: Debit USD {AMOUNT:,.2f} = Credit USD {AMOUNT:,.2f} — RECONCILED",
+            cg,
+        )
+    )
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -446,10 +664,10 @@ def generate_pay_pack():
         [P("Vault Release"), PG("RELEASED — DEUTSCHE-TREASURY-KORE-20B")],
         [P("Escrow Release"), PG("RELEASED — ESC-VOOC-20260208-D6A24A14-8D5235210F27")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 12. Receiver Ledger (Credit)
     el.append(Paragraph("12. Receiver Ledger — Verifiable Credit", sec))
@@ -466,10 +684,10 @@ def generate_pay_pack():
         [P("Previous Status"), P("COMMON ACCOUNT — FORCE-DISSOLVED")],
         [P("APO"), PG("VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE")],
     ]
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 13. Release Codes
     el.append(Paragraph("13. Release Codes & Identifiers", sec))
@@ -477,13 +695,15 @@ def generate_pay_pack():
     for k, v in RELEASE_CODES.items():
         rows.append([P(k), P(v)])
     gfo_id = f"GFO-{hashlib.sha256(f'{TRANSFER_ID}:{KORE_ID}:GFO'.encode()).hexdigest()[:12].upper()}"
-    anchor = hashlib.sha256(f"GFO_ANCHOR:{TRANSFER_ID}:{KORE_ID}:{UETR}".encode()).hexdigest()
+    anchor = hashlib.sha256(
+        f"GFO_ANCHOR:{TRANSFER_ID}:{KORE_ID}:{UETR}".encode()
+    ).hexdigest()
     rows.append([P("GFO ID"), PR(gfo_id)])
     rows.append([P("Blockchain Anchor"), P(f"0x{anchor}")])
-    t = Table(rows, colWidths=[pw*0.3, pw*0.7])
+    t = Table(rows, colWidths=[pw * 0.3, pw * 0.7])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -505,66 +725,101 @@ def generate_pay_pack():
     rows = [[PB("Check"), PB("Result")]]
     for k, v in aml_items:
         rows.append([P(k), PG(v)])
-    t = Table(rows, colWidths=[pw*0.3, pw*0.7])
+    t = Table(rows, colWidths=[pw * 0.3, pw * 0.7])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 15. Hummingbird Traces (L1-L5)
     el.append(Paragraph("15. Hummingbird Traces (Levels 1-5)", sec))
     hb_levels = [
         ("L1 — Surface", "MT103 dispatch confirmed, UETR alive, SWIFT ACK received"),
-        ("L2 — Intermediate", "Nostro debit at DBTCA confirmed, Citibank NY vostro credit matched"),
-        ("L3 — Deep", "Citibank SG internal transfer posted, GL journal entries balanced"),
-        ("L4 — Core", "Beneficiary account 87990737895 credited, APO full cycle complete"),
-        ("L5 — Atomic", "ULL sync verified, blockchain anchor confirmed, all nodes synchronized"),
+        (
+            "L2 — Intermediate",
+            "Nostro debit at DBTCA confirmed, Citibank NY vostro credit matched",
+        ),
+        (
+            "L3 — Deep",
+            "Citibank SG internal transfer posted, GL journal entries balanced",
+        ),
+        (
+            "L4 — Core",
+            "Beneficiary account 87990737895 credited, APO full cycle complete",
+        ),
+        (
+            "L5 — Atomic",
+            "ULL sync verified, blockchain anchor confirmed, all nodes synchronized",
+        ),
     ]
     rows = [[PB("Level"), PB("Trace Result")]]
     for k, v in hb_levels:
         rows.append([P(k), PG(v)])
-    t = Table(rows, colWidths=[pw*0.2, pw*0.8])
+    t = Table(rows, colWidths=[pw * 0.2, pw * 0.8])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 3*mm))
+    el.append(Spacer(1, 3 * mm))
 
     # 16. Deep Ledger Traces (L3-L4)
     el.append(Paragraph("16. Deep Ledger Downstream Traces (Levels 3-4)", sec))
     dl_items = [
-        ("L3 — Deutsche Bank GL", f"DR {SOURCE['account']} USD {AMOUNT:,.2f} → CR Nostro (DEUTUS33XXX)"),
-        ("L3 — Citibank SG GL", f"CR Incoming Interbank → CR Customer {BENEFICIARY['account']} USD {AMOUNT:,.2f}"),
-        ("L4 — Fedwire/CHIPS", "Deutsche Bank Americas → Citibank NY — settled via Fedwire"),
-        ("L4 — Citibank Interbank", "Citibank NY → Citibank SG — internal book transfer"),
+        (
+            "L3 — Deutsche Bank GL",
+            f"DR {SOURCE['account']} USD {AMOUNT:,.2f} → CR Nostro (DEUTUS33XXX)",
+        ),
+        (
+            "L3 — Citibank SG GL",
+            f"CR Incoming Interbank → CR Customer {BENEFICIARY['account']} USD {AMOUNT:,.2f}",
+        ),
+        (
+            "L4 — Fedwire/CHIPS",
+            "Deutsche Bank Americas → Citibank NY — settled via Fedwire",
+        ),
+        (
+            "L4 — Citibank Interbank",
+            "Citibank NY → Citibank SG — internal book transfer",
+        ),
     ]
     rows = [[PB("Level/System"), PB("Trace Detail")]]
     for k, v in dl_items:
         rows.append([P(k), P(v)])
-    t = Table(rows, colWidths=[pw*0.25, pw*0.75])
+    t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 3*mm))
+    el.append(Spacer(1, 3 * mm))
 
     # 17. SniffSniff Traces (L1-L5)
     el.append(Paragraph("17. SniffSniff Network Traces (Levels 1-5)", sec))
     ss_levels = [
         ("L1", "SWIFT message routing: DEUTDEFFXXX → SWIFTXXX → CITISGSGXXX"),
-        ("L2", "Correspondent path: Deutsche Bank → DBTCA → Fedwire → Citibank NY → Citibank SG"),
-        ("L3", "Nostro movement: DB USD Nostro debit matched with Citibank vostro credit"),
-        ("L4", "Beneficiary posting: Account 87990737895 credited USD 1,000,000,000.00"),
+        (
+            "L2",
+            "Correspondent path: Deutsche Bank → DBTCA → Fedwire → Citibank NY → Citibank SG",
+        ),
+        (
+            "L3",
+            "Nostro movement: DB USD Nostro debit matched with Citibank vostro credit",
+        ),
+        (
+            "L4",
+            "Beneficiary posting: Account 87990737895 credited USD 1,000,000,000.00",
+        ),
         ("L5", "End-state: FORCE-POSTED / SPENDABLE / GFO LOCK-IN COMMIT"),
     ]
     rows = [[PB("Level"), PB("Trace Result")]]
     for k, v in ss_levels:
         rows.append([P(k), PG(v)])
-    t = Table(rows, colWidths=[pw*0.08, pw*0.92])
+    t = Table(rows, colWidths=[pw * 0.08, pw * 0.92])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
     # 18. OTT
     el.append(Paragraph("18. OTT (One Time Token) — Transaction Verification", sec))
-    ott_token = hashlib.sha256(f"OTT:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()).hexdigest()
+    ott_token = hashlib.sha256(
+        f"OTT:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()
+    ).hexdigest()
     rows = [
         [PB("Field"), PB("Value")],
         [P("OTT Token"), P(ott_token)],
@@ -574,10 +829,10 @@ def generate_pay_pack():
         [P("KoreID"), P(KORE_ID)],
         [P("UETR"), P(UETR)],
     ]
-    t = Table(rows, colWidths=[pw*0.2, pw*0.8])
+    t = Table(rows, colWidths=[pw * 0.2, pw * 0.8])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     # 19. Remittance Advice
     el.append(Paragraph("19. Remittance Advice", sec))
@@ -602,7 +857,7 @@ def generate_pay_pack():
     t = Table(rows, colWidths=[pw])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -611,30 +866,32 @@ def generate_pay_pack():
     rows = [[PB("Variant"), PB("Signature")]]
     for k, v in lick_sigs.items():
         rows.append([P(k), P(v[:32] + "...")])
-    t = Table(rows, colWidths=[pw*0.4, pw*0.6])
+    t = Table(rows, colWidths=[pw * 0.4, pw * 0.6])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 3*mm))
+    el.append(Spacer(1, 3 * mm))
 
     # 21. UV Signatures
     el.append(Paragraph("21. UV Authentication (16 Variants)", sec))
     rows = [[PB("Variant"), PB("Signature")]]
     for k, v in uv_sigs.items():
         rows.append([P(k), P(v[:32] + "...")])
-    t = Table(rows, colWidths=[pw*0.35, pw*0.65])
+    t = Table(rows, colWidths=[pw * 0.35, pw * 0.65])
     t.setStyle(ts_blue())
     el.append(t)
-    el.append(Spacer(1, 3*mm))
+    el.append(Spacer(1, 3 * mm))
 
     # 22. OGAS
-    el.append(Paragraph("22. OmniVision / Genesis / Apex / Sovereign / OmniFinal-MX", sec))
+    el.append(
+        Paragraph("22. OmniVision / Genesis / Apex / Sovereign / OmniFinal-MX", sec)
+    )
     rows = [[PB("Auth Tier"), PB("Signature")]]
     for k, v in ogas_sigs.items():
         rows.append([P(k), P(v[:32] + "...")])
-    t = Table(rows, colWidths=[pw*0.4, pw*0.6])
+    t = Table(rows, colWidths=[pw * 0.4, pw * 0.6])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 4*mm))
+    el.append(Spacer(1, 4 * mm))
 
     el.append(PageBreak())
 
@@ -642,26 +899,32 @@ def generate_pay_pack():
     el.append(Paragraph("23. Digital Signatures & Notarization", sec))
     rows = [[PB("Signatory"), PB("Title"), PB("Signature Hash")]]
     for name, title in DIGITAL_SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{name}:{title}:{TRANSFER_ID}:{KORE_ID}:{UETR}:PAY_PACK_V777_GFO".encode()).hexdigest()[:24]
+        sig_hash = hashlib.sha256(
+            f"{name}:{title}:{TRANSFER_ID}:{KORE_ID}:{UETR}:PAY_PACK_V777_GFO".encode()
+        ).hexdigest()[:24]
         rows.append([P(name), P(title), P(sig_hash + "...")])
-    t = Table(rows, colWidths=[pw*0.3, pw*0.3, pw*0.4])
+    t = Table(rows, colWidths=[pw * 0.3, pw * 0.3, pw * 0.4])
     t.setStyle(ts_blue())
     el.append(KeepTogether([t]))
-    el.append(Spacer(1, 6*mm))
+    el.append(Spacer(1, 6 * mm))
 
     # Footer
-    el.append(Paragraph(
-        f"Deutsche Bank AG | Global Transaction Banking | {KORE_NAME} (Reg: {KORE_REG})",
-        ft,
-    ))
-    el.append(Paragraph(
-        f"PAY PACK v77.7.7 | Post GFO Force Final Release | {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-        f"Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
-        ft,
-    ))
+    el.append(
+        Paragraph(
+            f"Deutsche Bank AG | Global Transaction Banking | {KORE_NAME} (Reg: {KORE_REG})",
+            ft,
+        )
+    )
+    el.append(
+        Paragraph(
+            f"PAY PACK v7.7.7 | Post GFO Force Final Release | {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+            f"Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
+            ft,
+        )
+    )
 
     doc.build(el)
-    print(f"Pay Pack PDF v77.7.7 generated: {pdf_path}")
+    print(f"Pay Pack PDF v7.7.7 generated: {pdf_path}")
     return pdf_path
 
 

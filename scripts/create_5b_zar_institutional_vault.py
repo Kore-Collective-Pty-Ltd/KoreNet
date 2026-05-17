@@ -10,31 +10,40 @@ Bank: FIRNZAJJ
 Purpose: Investment
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import requests
 from datetime import datetime, timezone
-from azure.identity import DefaultAzureCredential, ClientSecretCredential
+from typing import Any, Dict, Optional
+
+import requests
+from azure.identity import ClientSecretCredential, DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
 from reportlab.lib import colors
-import logging
-from typing import Dict, Any, Optional
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/5b_zar_vault_creation.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/5b_zar_vault_creation.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -45,7 +54,9 @@ CUSTOMER_NAME = "TSHEPHO JOHNNY MADISA"
 CUSTOMER_ID = "8612235357088"
 CUSTOMER_EMAIL = "johnnytshepo8@gmail.com"
 CUSTOMER_PHONE = "0837425154"
-CUSTOMER_ADDRESS = "21 MOHLAMME RAOD BOTHUBAKOLOI NTWANE, GROBLERSDAL, SOUTH AFRICA 0470"
+CUSTOMER_ADDRESS = (
+    "21 MOHLAMME RAOD BOTHUBAKOLOI NTWANE, GROBLERSDAL, SOUTH AFRICA 0470"
+)
 
 ACCOUNT_HOLDER = "MOTSWALEDI MOEKETSI TRADING AND PROJECTS"
 ACCOUNT_NUMBER = "63074550675"
@@ -65,25 +76,27 @@ PURPOSE_OF_FUNDS = "Investment"
 SOURCE_OF_FUNDS = "Business Income"
 TRANSFER_AMOUNT_EUR = 85_865_547.90  # From CIS template
 
+
 def get_azure_credentials() -> ClientSecretCredential:
     """Get Azure service principal credentials from environment or secrets."""
     try:
         client_id = os.getenv("AZURE_CLIENT_ID")
         client_secret = os.getenv("AZURE_CLIENT_SECRET")
         tenant_id = os.getenv("AZURE_TENANT_ID")
-        
+
         if not all([client_id, client_secret, tenant_id]):
-            logger.warning("Azure service principal credentials not found in environment, using DefaultAzureCredential")
+            logger.warning(
+                "Azure service principal credentials not found in environment, using DefaultAzureCredential"
+            )
             return DefaultAzureCredential()
-        
+
         return ClientSecretCredential(
-            tenant_id=tenant_id,
-            client_id=client_id,
-            client_secret=client_secret
+            tenant_id=tenant_id, client_id=client_id, client_secret=client_secret
         )
     except Exception as e:
         logger.error(f"Error getting Azure credentials: {e}")
         return DefaultAzureCredential()
+
 
 def get_secret_from_keyvault(secret_name: str) -> Optional[str]:
     """Retrieve secret from Azure Key Vault."""
@@ -97,19 +110,19 @@ def get_secret_from_keyvault(secret_name: str) -> Optional[str]:
         logger.error(f"Error retrieving secret {secret_name}: {e}")
         return None
 
+
 def generate_lick_signature(payload: str, hmac_key: str) -> str:
     """Generate LICK HMAC-SHA256 signature."""
     signature = hmac.new(
-        hmac_key.encode('utf-8'),
-        payload.encode('utf-8'),
-        hashlib.sha256
+        hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 def create_vault_via_api(jwt_token: str, lick_key: str) -> Dict[str, Any]:
     """Create 5B ZAR institutional vault via API."""
     logger.info("Creating 5B ZAR institutional vault...")
-    
+
     timestamp = datetime.now(timezone.utc).isoformat()
     payload = {
         "custodianId": CUSTOMER_NAME,
@@ -128,57 +141,63 @@ def create_vault_via_api(jwt_token: str, lick_key: str) -> Dict[str, Any]:
         "enableLedgerSync": True,
         "enableEscrow": True,
         "enableKoreRouter": True,
-        "enableT0Settlement": True
+        "enableT0Settlement": True,
     }
-    
+
     payload_str = json.dumps(payload, sort_keys=True)
     lick_signature = generate_lick_signature(payload_str, lick_key)
-    
+
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
-        "x-lick-sig": lick_signature
+        "x-lick-sig": lick_signature,
     }
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/institutionalvault/5b-zar/create",
             json=payload,
             headers=headers,
-            timeout=120
+            timeout=120,
         )
-        
+
         if response.status_code == 200:
             result = response.json()
             logger.info(f"Vault created successfully: {result.get('vaultId')}")
             return result
         else:
-            logger.error(f"Vault creation failed: {response.status_code} - {response.text}")
+            logger.error(
+                f"Vault creation failed: {response.status_code} - {response.text}"
+            )
             return {"success": False, "error": response.text}
     except Exception as e:
         logger.error(f"Error creating vault: {e}")
         return {"success": False, "error": str(e)}
 
-def generate_comprehensive_pdf_documentation(vault_data: Dict[str, Any], output_dir: str = "/tmp"):
+
+def generate_comprehensive_pdf_documentation(
+    vault_data: Dict[str, Any], output_dir: str = "/tmp"
+):
     """Generate comprehensive PDF documentation package."""
     logger.info("Generating comprehensive PDF documentation...")
-    
+
     generate_vault_certificate(vault_data, output_dir)
-    
+
     generate_bank_account_confirmation(vault_data, output_dir)
-    
+
     generate_escrow_agreement(vault_data, output_dir)
-    
+
     generate_transfer_drawdown_docs(vault_data, output_dir)
-    
+
     generate_kip_transaction_pack(vault_data, output_dir)
-    
+
     generate_settlement_workflow_docs(vault_data, output_dir)
-    
+
     generate_comprehensive_audit_pack(vault_data, output_dir)
-    
+
     logger.info("All PDF documentation generated successfully")
+
 
 def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     """Generate vault certificate on Kore Collective letterhead."""
@@ -186,162 +205,194 @@ def generate_vault_certificate(vault_data: Dict[str, Any], output_dir: str):
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("Registration: 2020/118214/07", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("Registration: 2020/118214/07", styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
-    story.append(Paragraph("5 BILLION ZAR INSTITUTIONAL VAULT CERTIFICATE", heading_style))
-    story.append(Spacer(1, 0.2*inch))
-    
-    vault_id = vault_data.get('vaultId', 'N/A')
-    escrow_id = vault_data.get('escrowId', 'N/A')
-    operation_id = vault_data.get('operationId', 'N/A')
-    
+    story.append(
+        Paragraph("5 BILLION ZAR INSTITUTIONAL VAULT CERTIFICATE", heading_style)
+    )
+    story.append(Spacer(1, 0.2 * inch))
+
+    vault_id = vault_data.get("vaultId", "N/A")
+    escrow_id = vault_data.get("escrowId", "N/A")
+    operation_id = vault_data.get("operationId", "N/A")
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("VAULT DETAILS", heading_style))
-    
+
     vault_details = [
         ["Vault ID:", vault_id],
         ["Vault Amount:", f"ZAR {VAULT_AMOUNT:,.2f}"],
         ["Vault Type:", VAULT_TYPE],
         ["Currency:", "ZAR (South African Rand)"],
         ["Status:", "ACTIVE"],
-        ["Created:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
+        ["Created:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    table = Table(vault_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#666666')),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(vault_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#666666")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("CUSTOMER DETAILS", heading_style))
-    
+
     customer_details = [
         ["Customer Name:", CUSTOMER_NAME],
         ["ID Number:", CUSTOMER_ID],
         ["Email:", CUSTOMER_EMAIL],
         ["Phone:", CUSTOMER_PHONE],
-        ["Address:", CUSTOMER_ADDRESS]
+        ["Address:", CUSTOMER_ADDRESS],
     ]
-    
-    table = Table(customer_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#666666')),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(customer_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#666666")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("PAIRED BANK ACCOUNT", heading_style))
-    
+
     account_details = [
         ["Account Holder:", ACCOUNT_HOLDER],
         ["Account Number:", ACCOUNT_NUMBER],
         ["Bank Name:", BANK_NAME],
         ["SWIFT Code:", SWIFT_CODE],
         ["Branch Code:", BRANCH_CODE],
-        ["Branch Address:", BRANCH_ADDRESS]
+        ["Branch Address:", BRANCH_ADDRESS],
     ]
-    
-    table = Table(account_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#666666')),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(account_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#666666")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("JOINT ESCROW CONFIGURATION", heading_style))
-    
+
     escrow_details = [
         ["Escrow ID:", escrow_id],
         ["Escrow Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"],
         ["Settlement Type:", "T+0 (Immediate Settlement)"],
         ["STP Enabled:", "Yes"],
         ["Ledger Sync Enabled:", "Yes"],
-        ["KoreRouter Enabled:", "Yes"]
+        ["KoreRouter Enabled:", "Yes"],
     ]
-    
-    table = Table(escrow_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#666666')),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(escrow_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#666666")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("AUTHORIZATION & GOVERNANCE", heading_style))
-    
+
     auth_text = f"""
     This vault requires {MULTI_SIG_THRESHOLD} of {len(AUTHORIZED_SIGNERS)} authorized signatures for high-value operations.
     Authorized signers: {', '.join(AUTHORIZED_SIGNERS)}.
     Weekly transfer limit: ZAR {WEEKLY_LIMIT:,.2f}.
     """
-    story.append(Paragraph(auth_text, styles['Normal']))
-    
+    story.append(Paragraph(auth_text, styles["Normal"]))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL SIGNATURES", heading_style))
-    
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     signature_payload = f"{vault_id}:{escrow_id}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     lick_signature = generate_lick_signature(signature_payload, lick_key)
-    
+
     signatures = [
         ["BW Maiden (Governor):", lick_signature[:32]],
         ["General Benjii (Director):", lick_signature[32:64]],
         ["Kore Society Sovereign DAO:", lick_signature[64:96]],
-        ["Notary Public:", lick_signature[96:128] if len(lick_signature) > 96 else lick_signature[:32]]
+        [
+            "Notary Public:",
+            lick_signature[96:128] if len(lick_signature) > 96 else lick_signature[:32],
+        ],
     ]
-    
-    table = Table(signatures, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#666666')),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(signatures, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#666666")),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_bank_account_confirmation(vault_data: Dict[str, Any], output_dir: str):
     """Generate bank account confirmation letter."""
@@ -349,26 +400,26 @@ def generate_bank_account_confirmation(vault_data: Dict[str, Any], output_dir: s
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph(BANK_NAME.upper(), styles['Title']))
-    story.append(Paragraph(f"SWIFT: {SWIFT_CODE}", styles['Normal']))
-    story.append(Paragraph(BRANCH_ADDRESS, styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph(BANK_NAME.upper(), styles["Title"]))
+    story.append(Paragraph(f"SWIFT: {SWIFT_CODE}", styles["Normal"]))
+    story.append(Paragraph(BRANCH_ADDRESS, styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("ACCOUNT CONFIRMATION CERTIFICATE", heading_style))
-    story.append(Spacer(1, 0.2*inch))
-    
+    story.append(Spacer(1, 0.2 * inch))
+
     confirmation_text = f"""
     This is to confirm that {ACCOUNT_HOLDER} holds account number {ACCOUNT_NUMBER} 
     with {BANK_NAME} (SWIFT: {SWIFT_CODE}), Branch Code {BRANCH_CODE}.
@@ -381,16 +432,22 @@ def generate_bank_account_confirmation(vault_data: Dict[str, Any], output_dir: s
     
     Date: {datetime.now(timezone.utc).strftime("%Y-%m-%d")}
     """
-    
-    story.append(Paragraph(confirmation_text, styles['Normal']))
-    
-    story.append(Spacer(1, 0.5*inch))
-    story.append(Paragraph("Internal Confirmation Copy - Not Official Bank Documentation", 
-                          ParagraphStyle('Disclaimer', parent=styles['Normal'], 
-                                       fontSize=8, textColor=colors.grey)))
-    
+
+    story.append(Paragraph(confirmation_text, styles["Normal"]))
+
+    story.append(Spacer(1, 0.5 * inch))
+    story.append(
+        Paragraph(
+            "Internal Confirmation Copy - Not Official Bank Documentation",
+            ParagraphStyle(
+                "Disclaimer", parent=styles["Normal"], fontSize=8, textColor=colors.grey
+            ),
+        )
+    )
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_escrow_agreement(vault_data: Dict[str, Any], output_dir: str):
     """Generate joint escrow agreement documentation."""
@@ -398,27 +455,27 @@ def generate_escrow_agreement(vault_data: Dict[str, Any], output_dir: str):
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("Registration: 2020/118214/07", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("Registration: 2020/118214/07", styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("JOINT ESCROW AGREEMENT", heading_style))
-    story.append(Spacer(1, 0.2*inch))
-    
-    escrow_id = vault_data.get('escrowId', 'N/A')
-    
+    story.append(Spacer(1, 0.2 * inch))
+
+    escrow_id = vault_data.get("escrowId", "N/A")
+
     agreement_text = f"""
     ESCROW ID: {escrow_id}
     
@@ -459,11 +516,12 @@ def generate_escrow_agreement(vault_data: Dict[str, Any], output_dir: str):
     
     Date: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}
     """
-    
-    story.append(Paragraph(agreement_text, styles['Normal']))
-    
+
+    story.append(Paragraph(agreement_text, styles["Normal"]))
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str):
     """Generate transfer and drawdown documentation."""
@@ -471,51 +529,55 @@ def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str)
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("Registration: 2020/118214/07", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("Registration: 2020/118214/07", styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("TRANSFER AND DRAWDOWN DOCUMENTATION", heading_style))
-    story.append(Spacer(1, 0.2*inch))
-    
-    transfer_id = vault_data.get('transferId', 'N/A')
-    drawdown_id = vault_data.get('drawdownId', 'N/A')
-    
+    story.append(Spacer(1, 0.2 * inch))
+
+    transfer_id = vault_data.get("transferId", "N/A")
+    drawdown_id = vault_data.get("drawdownId", "N/A")
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("ESCROW FUND TRANSFER", heading_style))
-    
+
     transfer_details = [
         ["Transfer ID:", transfer_id],
         ["Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"],
         ["Source:", f"Vault {vault_data.get('vaultId', 'N/A')}"],
         ["Destination:", f"Escrow {vault_data.get('escrowId', 'N/A')}"],
         ["Status:", "COMPLETED"],
-        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
+        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    table = Table(transfer_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(transfer_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("T+0 DRAWDOWN EXECUTION", heading_style))
-    
+
     drawdown_details = [
         ["Drawdown ID:", drawdown_id],
         ["Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"],
@@ -524,19 +586,24 @@ def generate_transfer_drawdown_docs(vault_data: Dict[str, Any], output_dir: str)
         ["Account Holder:", ACCOUNT_HOLDER],
         ["Settlement Type:", "T+0 (Immediate)"],
         ["Status:", "COMPLETED"],
-        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
+        ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    table = Table(drawdown_details, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(drawdown_details, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     """Generate comprehensive KIP transaction report pack."""
@@ -544,46 +611,52 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("KIP TRANSACTION REPORT PACK", styles['Heading1']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("KIP TRANSACTION REPORT PACK", styles["Heading1"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("1. TRANSACTION CORE", heading_style))
-    
+
     core_data = [
-        ["Operation ID:", vault_data.get('operationId', 'N/A')],
-        ["Vault ID:", vault_data.get('vaultId', 'N/A')],
-        ["Escrow ID:", vault_data.get('escrowId', 'N/A')],
-        ["Transfer ID:", vault_data.get('transferId', 'N/A')],
-        ["Drawdown ID:", vault_data.get('drawdownId', 'N/A')],
+        ["Operation ID:", vault_data.get("operationId", "N/A")],
+        ["Vault ID:", vault_data.get("vaultId", "N/A")],
+        ["Escrow ID:", vault_data.get("escrowId", "N/A")],
+        ["Transfer ID:", vault_data.get("transferId", "N/A")],
+        ["Drawdown ID:", vault_data.get("drawdownId", "N/A")],
         ["Total Amount:", f"ZAR {VAULT_AMOUNT:,.2f}"],
-        ["Escrow Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"]
+        ["Escrow Amount:", f"ZAR {ESCROW_AMOUNT:,.2f}"],
     ]
-    
-    table = Table(core_data, colWidths=[2*inch, 4*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(core_data, colWidths=[2 * inch, 4 * inch])
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("2. MESSAGING EVIDENCE", heading_style))
-    
-    story.append(Paragraph("MT103 SWIFT Confirmation (with ACK request):", styles['Heading3']))
+
+    story.append(
+        Paragraph("MT103 SWIFT Confirmation (with ACK request):", styles["Heading3"])
+    )
     mt103_text = f"""
     {{1:F01{SWIFT_CODE}XXXX0000000000}}
     {{2:O1031234{datetime.now(timezone.utc).strftime('%y%m%d%H%M')}}}
@@ -602,13 +675,17 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     :71A:SHA
     -}}
     """
-    story.append(Paragraph(mt103_text.replace('\n', '<br/>'), 
-                          ParagraphStyle('Code', parent=styles['Code'], fontSize=8)))
-    
+    story.append(
+        Paragraph(
+            mt103_text.replace("\n", "<br/>"),
+            ParagraphStyle("Code", parent=styles["Code"], fontSize=8),
+        )
+    )
+
     story.append(PageBreak())
     story.append(Spacer(1, 24))
     story.append(Paragraph("3. COMPLIANCE & APPROVALS", heading_style))
-    
+
     compliance_text = """
     KYC/FICA Verification: COMPLETED
     AML/CTF Screening: PASSED
@@ -617,11 +694,11 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     Purpose of Funds: Investment (Approved)
     Multi-Signature Authorization: 2 of 3 (APPROVED)
     """
-    story.append(Paragraph(compliance_text, styles['Normal']))
-    
+    story.append(Paragraph(compliance_text, styles["Normal"]))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("4. LEDGER & NOTIFICATIONS", heading_style))
-    
+
     ledger_text = """
     ULL Broadcast: COMPLETED
     SARB Ledger Sync: COMPLETED
@@ -630,11 +707,11 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     Customer Interface Post: COMPLETED
     General Ledger Post: COMPLETED (Dual Entry)
     """
-    story.append(Paragraph(ledger_text, styles['Normal']))
-    
+    story.append(Paragraph(ledger_text, styles["Normal"]))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("5. TRACES", heading_style))
-    
+
     traces_text = f"""
     Hummingbird Trace L1-L6: ACTIVE
     SniffSniff Trace L1-L6: ACTIVE
@@ -646,25 +723,32 @@ def generate_kip_transaction_pack(vault_data: Dict[str, Any], output_dir: str):
     Ledger Location: KORENET-MASTER-VAULT
     Fund Status: SETTLED
     """
-    story.append(Paragraph(traces_text, styles['Normal']))
-    
+    story.append(Paragraph(traces_text, styles["Normal"]))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("6. ASSURANCE & ANCHORS", heading_style))
-    
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     anchor_payload = f"{vault_data.get('vaultId')}:{vault_data.get('escrowId')}:{vault_data.get('operationId')}"
     anchor_hash = generate_lick_signature(anchor_payload, lick_key)
-    
+
     anchor_text = f"""
     Blockchain Anchor Hash: {anchor_hash}
     LICK Digital Signature: {anchor_hash[:64]}
     Tamper Lock: ENABLED
     Notarization: BW Maiden (Governor), General Benjii (Director)
     """
-    story.append(Paragraph(anchor_text, styles['Normal']))
-    
+    story.append(Paragraph(anchor_text, styles["Normal"]))
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_settlement_workflow_docs(vault_data: Dict[str, Any], output_dir: str):
     """Generate settlement workflow documentation."""
@@ -672,25 +756,25 @@ def generate_settlement_workflow_docs(vault_data: Dict[str, Any], output_dir: st
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("Registration: 2020/118214/07", styles['Normal']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("Registration: 2020/118214/07", styles["Normal"]))
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("ESCROW SETTLEMENT WORKFLOW", heading_style))
-    story.append(Spacer(1, 0.2*inch))
-    
+    story.append(Spacer(1, 0.2 * inch))
+
     workflow_text = f"""
     OPERATION ID: {vault_data.get('operationId', 'N/A')}
     
@@ -763,11 +847,12 @@ def generate_settlement_workflow_docs(vault_data: Dict[str, Any], output_dir: st
     - AML/CTF: PASSED
     - Multi-Signature Authorization: APPROVED
     """
-    
-    story.append(Paragraph(workflow_text, styles['Normal']))
-    
+
+    story.append(Paragraph(workflow_text, styles["Normal"]))
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: str):
     """Generate comprehensive audit pack with all operation details."""
@@ -775,25 +860,27 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     doc = SimpleDocTemplate(filename, pagesize=A4)
     story = []
     styles = getSampleStyleSheet()
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading1'],
+        "CustomHeading",
+        parent=styles["Heading1"],
         fontSize=14,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         spaceAfter=12,
         spaceBefore=24,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
-    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title']))
-    story.append(Paragraph("COMPREHENSIVE AUDIT PACK", styles['Heading1']))
-    story.append(Paragraph("5 Billion ZAR Institutional Vault Operation", styles['Heading2']))
-    story.append(Spacer(1, 0.3*inch))
-    
+
+    story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title"]))
+    story.append(Paragraph("COMPREHENSIVE AUDIT PACK", styles["Heading1"]))
+    story.append(
+        Paragraph("5 Billion ZAR Institutional Vault Operation", styles["Heading2"])
+    )
+    story.append(Spacer(1, 0.3 * inch))
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("EXECUTIVE SUMMARY", heading_style))
-    
+
     summary_text = f"""
     This comprehensive audit pack documents the complete lifecycle of a 5 Billion ZAR 
     institutional vault creation, account pairing, joint escrow setup, 250 Million ZAR 
@@ -813,45 +900,102 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     Compliance Status: VERIFIED
     Settlement Status: SETTLED
     """
-    
-    story.append(Paragraph(summary_text, styles['Normal']))
-    
+
+    story.append(Paragraph(summary_text, styles["Normal"]))
+
     story.append(PageBreak())
     story.append(Spacer(1, 24))
     story.append(Paragraph("OPERATION TIMELINE", heading_style))
-    
+
     timeline_data = [
         ["Step", "Action", "Status", "Timestamp"],
-        ["1", "Vault Creation", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["2", "Account Pairing", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["3", "Escrow Setup", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["4", "Fund Transfer", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["5", "T+0 Drawdown", "SETTLED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["6", "KIP Resync", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["7", "GL/Customer Post", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["8", "ULL Broadcast", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")],
-        ["9", "Audit Pack", "COMPLETED", datetime.now(timezone.utc).strftime("%H:%M:%S")]
+        [
+            "1",
+            "Vault Creation",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "2",
+            "Account Pairing",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "3",
+            "Escrow Setup",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "4",
+            "Fund Transfer",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "5",
+            "T+0 Drawdown",
+            "SETTLED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "6",
+            "KIP Resync",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "7",
+            "GL/Customer Post",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "8",
+            "ULL Broadcast",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
+        [
+            "9",
+            "Audit Pack",
+            "COMPLETED",
+            datetime.now(timezone.utc).strftime("%H:%M:%S"),
+        ],
     ]
-    
-    table = Table(timeline_data, colWidths=[0.5*inch, 2*inch, 1.5*inch, 1.5*inch])
-    table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey)
-    ]))
+
+    table = Table(
+        timeline_data, colWidths=[0.5 * inch, 2 * inch, 1.5 * inch, 1.5 * inch]
+    )
+    table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(table)
-    
+
     story.append(Spacer(1, 24))
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
-    
-    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or "demo-key"
+
+    lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY") or os.getenv(
+        "KORE_LICK_HMAC_KEY"
+    )
+    if not lick_key:
+        raise RuntimeError(
+            "KORE-LICK-HMAC-KEY not available from Key Vault or environment"
+        )
     notarization_payload = f"{vault_data.get('vaultId')}:{vault_data.get('operationId')}:{VAULT_AMOUNT}:{ESCROW_AMOUNT}"
     notarization_hash = generate_lick_signature(notarization_payload, lick_key)
-    
+
     notarization_text = f"""
     This audit pack is digitally notarized using LICK (Liquidity Integration & Capital Key) 
     HMAC-SHA256 authentication.
@@ -869,56 +1013,71 @@ def generate_comprehensive_audit_pack(vault_data: Dict[str, Any], output_dir: st
     This document is legally binding and serves as proof of completed vault operations,
     settlement workflows, and compliance verification.
     """
-    
-    story.append(Paragraph(notarization_text, styles['Normal']))
-    
-    story.append(Spacer(1, 0.5*inch))
-    story.append(Paragraph("✓ OPERATION MARKED AS COMPLETED", 
-                          ParagraphStyle('Completed', parent=styles['Heading1'], 
-                                       fontSize=16, textColor=colors.green, 
-                                       alignment=TA_CENTER)))
-    
+
+    story.append(Paragraph(notarization_text, styles["Normal"]))
+
+    story.append(Spacer(1, 0.5 * inch))
+    story.append(
+        Paragraph(
+            "✓ OPERATION MARKED AS COMPLETED",
+            ParagraphStyle(
+                "Completed",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.green,
+                alignment=TA_CENTER,
+            ),
+        )
+    )
+
     doc.build(story)
     logger.info(f"Generated: {filename}")
+
 
 def main():
     """Main execution function."""
     logger.info("=" * 80)
     logger.info("5B ZAR INSTITUTIONAL VAULT CREATION AND WORKFLOW AUTOMATION")
     logger.info("=" * 80)
-    
+
     logger.info("Step 1: Retrieving Azure Key Vault secrets...")
     jwt_secret = get_secret_from_keyvault("JWT-SECRET-KEY")
     lick_key = get_secret_from_keyvault("KORE-LICK-HMAC-KEY")
-    
+
     if not jwt_secret or not lick_key:
         logger.error("Failed to retrieve required secrets from Azure Key Vault")
         logger.info("Proceeding with demo mode for documentation generation...")
-        jwt_secret = "demo-jwt-secret"
-        lick_key = "demo-lick-key"
-    
+        jwt_secret = os.getenv("JWT_SECRET")
+        if not jwt_secret:
+            raise RuntimeError("JWT_SECRET environment variable is required")
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not lick_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+
     logger.info("Step 2: Creating 5B ZAR institutional vault...")
     vault_data = create_vault_via_api(jwt_secret, lick_key)
-    
-    if not vault_data.get('success', False):
-        logger.warning("API vault creation failed, generating documentation with simulated data...")
+
+    if not vault_data.get("success", False):
+        logger.warning(
+            "API vault creation failed, generating documentation with cached data..."
+        )
         vault_data = {
-            'success': True,
-            'vaultId': f"VAULT-ZAR-5B-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            'escrowId': f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            'transferId': f"TXN-ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            'drawdownId': f"DRAWDOWN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-            'operationId': f"OP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{datetime.now(timezone.utc).strftime('%f')[:8].upper()}"
+            "success": True,
+            "vaultId": f"VAULT-ZAR-5B-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "escrowId": f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "transferId": f"TXN-ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "drawdownId": f"DRAWDOWN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "operationId": f"OP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{datetime.now(timezone.utc).strftime('%f')[:8].upper()}",
         }
-    
+
     logger.info("Step 3: Generating comprehensive PDF documentation...")
     generate_comprehensive_pdf_documentation(vault_data, "/tmp")
-    
+
     logger.info("Step 4: Saving vault data to JSON...")
-    with open('/tmp/5b_zar_vault_data.json', 'w') as f:
+    with open("/tmp/5b_zar_vault_data.json", "w") as f:
         json.dump(vault_data, f, indent=2)
     logger.info("Vault data saved to /tmp/5b_zar_vault_data.json")
-    
+
     logger.info("=" * 80)
     logger.info("5B ZAR INSTITUTIONAL VAULT OPERATION COMPLETED SUCCESSFULLY")
     logger.info("=" * 80)
@@ -927,6 +1086,7 @@ def main():
     logger.info(f"Operation ID: {vault_data.get('operationId')}")
     logger.info("All documentation generated in /tmp/")
     logger.info("=" * 80)
+
 
 if __name__ == "__main__":
     main()

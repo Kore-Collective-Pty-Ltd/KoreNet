@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of Settlement Artifact Service.
     /// Verifies settlement artifacts (MT202, IMAD, OMAD, etc.) for proof of settlement.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// 
     /// Critical for Finality:

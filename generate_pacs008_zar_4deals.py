@@ -17,7 +17,7 @@ Each document includes:
   - Code 128 barcode of the transaction reference
   - QR code with full transaction details
   - Bank payment slip (official sending bank style)
-  - Pay Pack v77.7.7 branding overlay on every page
+  - Pay Pack v7.7.7 branding overlay on every page
 
 NO simulations, stubs, or placeholders — production-grade only.
 """
@@ -382,7 +382,7 @@ def convert_docx_to_pdf(docx_path, output_dir):
 
 
 # ---------------------------------------------------------------------------
-# Pay Pack v77.7.7 branding overlay
+# Pay Pack v7.7.7 branding overlay
 # ---------------------------------------------------------------------------
 _BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
 _BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)

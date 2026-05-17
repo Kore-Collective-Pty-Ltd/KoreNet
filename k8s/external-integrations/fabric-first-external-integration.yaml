@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
       - name: external-integration-service
-        image: korenet/fabric-first-external-integration:77.7.7
+        image: korenet/fabric-first-external-integration:7.7.7
         ports:
         - containerPort: 8000
         env:
@@ -97,13 +97,20 @@ metadata:
     nginx.ingress.kubernetes.io/rewrite-target: /
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   tls:
   - hosts:
-    - external-integration.korenet.io
+    - external-integration.korenet.cloud
     secretName: external-integration-tls
   rules:
-  - host: external-integration.korenet.io
+  - host: external-integration.korenet.cloud
     http:
       paths:
       - path: /

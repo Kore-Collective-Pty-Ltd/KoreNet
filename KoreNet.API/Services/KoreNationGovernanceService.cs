@@ -1,11 +1,14 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -23,15 +26,32 @@ namespace KoreNet.API.Services
         private readonly ILogger<KoreNationGovernanceService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions AuditTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7) };
+        private static string EntityAuditKey(string entityId) => $"gov:audit:{entityId}";
 
         public KoreNationGovernanceService(
             ILogger<KoreNationGovernanceService> logger, 
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _cache = cache;
+        }
+
+        private async Task PersistAuditRecordAsync(ULLAuditRecord record)
+        {
+            var key = EntityAuditKey(record.EntityId);
+            var raw = await _cache.GetStringAsync(key);
+            var records = raw != null ? JsonSerializer.Deserialize<List<ULLAuditRecord>>(raw) ?? new() : new List<ULLAuditRecord>();
+            records.Add(record);
+            if (records.Count > 500) records = records.Skip(records.Count - 500).ToList();
+            await _cache.SetStringAsync(key, JsonSerializer.Serialize(records), AuditTtl);
         }
 
         public async Task<GovernanceResult> CreateImmutableAuditRecordAsync(ULLAuditRecord record)
@@ -39,6 +59,7 @@ namespace KoreNet.API.Services
             var recordId = _koreIdService.GenerateKoreId(KoreIdType.Message);
             record.RecordId = recordId;
             record.ImmutableHash = await GenerateImmutableHashAsync(record);
+            await PersistAuditRecordAsync(record);
             
             await _auditTrail.LogAsync("ULLAuditRecordCreated", new
             {
@@ -81,8 +102,10 @@ namespace KoreNet.API.Services
         public async Task<List<ULLAuditRecord>> GetAuditTrailAsync(string entityId)
         {
             _logger.LogInformation("Retrieving audit trail for entity {EntityId}", entityId);
-
-            return new List<ULLAuditRecord>();
+            var raw = await _cache.GetStringAsync(EntityAuditKey(entityId));
+            if (raw == null) return new List<ULLAuditRecord>();
+            var records = JsonSerializer.Deserialize<List<ULLAuditRecord>>(raw) ?? new();
+            return records.OrderByDescending(r => r.Timestamp).ToList();
         }
 
         public async Task<GovernanceResult> ProcessFinalSettlementGovernanceAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
@@ -112,6 +135,7 @@ namespace KoreNet.API.Services
                 };
 
                 auditRecord.ImmutableHash = await GenerateImmutableHashAsync(auditRecord);
+                await PersistAuditRecordAsync(auditRecord);
 
                 await _auditTrail.LogAsync("FinalSettlementGovernanceProcessed", new
                 {

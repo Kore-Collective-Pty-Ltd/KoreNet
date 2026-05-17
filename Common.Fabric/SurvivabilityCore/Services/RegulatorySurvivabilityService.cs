@@ -1,5 +1,5 @@
 // RegulatorySurvivabilityService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Regulatory Survivability - Capital ratios, liquidity metrics, audit trails, forensic reconstruction
 // No regulatory truth may rely on human processes
 
@@ -23,7 +23,7 @@ public class RegulatorySurvivabilityService : IRegulatorySurvivabilityService
     private readonly ILogger<RegulatorySurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     private static readonly List<RegulatoryRequirement> CoreRequirements = new()
     {

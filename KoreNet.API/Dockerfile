@@ -1,21 +1,17 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS base
-LABEL version="77.7.7"
+LABEL version="77.7.38" \
+      org.opencontainers.image.title="KoreNet API" \
+      org.opencontainers.image.vendor="KoreNet" \
+      org.opencontainers.image.licenses="Proprietary"
 WORKDIR /app
-EXPOSE 80
-EXPOSE 443
 EXPOSE 8080
 
-# Install debugging tools
-RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    netcat-openbsd \
-    dnsutils \
-    iputils-ping \
+# curl is needed for the HEALTHCHECK instruction and k8s probe fallback
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install grpcurl for gRPC debugging
-RUN curl -sSL "https://github.com/fullstorydev/grpcurl/releases/download/v1.8.9/grpcurl_1.8.9_linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin
+# Create non-root user (UID 10001) — avoids conflict with dotnet base image app user (UID 1000)
+RUN groupadd -r korenet && useradd -r -g korenet -u 10001 korenet
 
 # Set environment variables for .NET
 ENV DOTNET_RUNNING_IN_CONTAINER=true
@@ -34,25 +30,30 @@ COPY . .
 RUN find . -name "packages.lock.json" -delete
 
 # Restore all projects (ignore lock files to ensure clean restore)
-RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false
+RUN dotnet restore "KoreNet.API/KoreNet.API.csproj" -p:RestorePackagesWithLockFile=false -p:NuGetAuditMode=direct -p:TreatWarningsAsErrors=false
 
-# Build Common.Fabric and Fabric.Data first (required dependencies)
+# Pre-build foundational libraries so their DLLs are available when KoreNet.API builds
 WORKDIR "/src/Common.Fabric"
-RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "Common.Fabric.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 WORKDIR "/src/Fabric.Data"
-RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "Fabric.Data.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 # Build the API (no -o flag so dependency DLLs stay in default bin/Release locations)
+ARG BUILD_DATE=unknown
 WORKDIR "/src/KoreNet.API"
-RUN dotnet build "KoreNet.API.csproj" -c Release -p:RestorePackagesWithLockFile=false
+RUN dotnet build "KoreNet.API.csproj" -c Release -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM build AS publish
 # Remove conflicting appsettings.json files from modules to avoid publish conflicts
 RUN find /src -mindepth 2 -name "appsettings.json" ! -path "*/KoreNet.API/*" -delete || true
-RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false
+RUN dotnet publish "KoreNet.API.csproj" -c Release -o /app/publish -p:ErrorOnDuplicatePublishOutputFiles=false -p:RestorePackagesWithLockFile=false -p:TreatWarningsAsErrors=false
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+# Drop to non-root user before process starts
+USER 10001
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/health/live || exit 1
 ENTRYPOINT ["dotnet", "KoreNet.API.dll"]

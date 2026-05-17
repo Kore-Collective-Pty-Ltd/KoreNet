@@ -34,7 +34,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_HOST = "fabric.korenet.com:443"
+FABRIC_GRPC_HOST = "fabric.korenet.cloud:443"
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
 
 BENEFICIARY_CONFIG = {
@@ -120,7 +120,9 @@ def generate_lick_signature(body_dict, timestamp):
 
 def get_auth_token():
     """Get production authentication token"""
-    token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")) or os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    )
     if not token:
         token = get_azure_secret("JWT-API-KEY")
 

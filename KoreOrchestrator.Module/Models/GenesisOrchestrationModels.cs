@@ -7,7 +7,7 @@ namespace KoreOrchestrator.Module.Models;
 /// Complete ecosystem integration, validation, monitoring, and deployment
 /// for KoreNet sovereignty and korenation completion.
 /// 
-/// Version: 77.7.7 Genesis-Final
+/// Version: 7.7.7 Genesis-Final
 /// </summary>
 
 #region Request Models
@@ -39,7 +39,7 @@ public class GenesisConfiguration
     public bool EnableBroadcast { get; set; } = true;
     public int ParallelConcurrency { get; set; } = 10;
     public string Environment { get; set; } = "Production";
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
 }
 
 public class GenesisValidationOptions
@@ -213,7 +213,7 @@ public class GenesisDeploymentResult
     public string TargetCluster { get; set; } = string.Empty;
     public string TargetNamespace { get; set; } = string.Empty;
     public string HelmRelease { get; set; } = string.Empty;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalServices { get; set; }
     public int DeployedServices { get; set; }
@@ -227,7 +227,7 @@ public class GenesisDeploymentResult
 public class ServiceDeploymentStatus
 {
     public string ServiceName { get; set; } = string.Empty;
-    public string ImageTag { get; set; } = "77.7.7";
+    public string ImageTag { get; set; } = "7.7.7";
     public bool IsDeployed { get; set; }
     public string Status { get; set; } = "Unknown";
     public int Replicas { get; set; }
@@ -884,6 +884,7 @@ public class SentinelIntegrationResult
     public string Status { get; set; } = "Pending";
     public DateTime CompletedAt { get; set; } = DateTime.UtcNow;
     
+    public bool SentinelArmed { get; set; }
     public bool SentinelActive { get; set; }
     public bool HummingbirdActive { get; set; }
     public bool WatchdogActive { get; set; }

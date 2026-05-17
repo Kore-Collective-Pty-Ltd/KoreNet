@@ -23,7 +23,7 @@ public class AlieEngineService : IAlieEngineService
     private AliePolicyRuleset? _activePolicy;
     private readonly List<AlieDecisionRecord> _decisionTrail = new();
     private static readonly object _engineLock = new();
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public AlieEngineService(
         ILogger<AlieEngineService> logger,

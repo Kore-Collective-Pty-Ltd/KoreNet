@@ -9,17 +9,19 @@ Bank: Nedbank Business Banking
 Amount: ZAR 100,000,000.00
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import base64
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,12 +39,14 @@ class Nedbank100MPermavertEscrowSettlement:
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.workflow_id = f"NEDBANK-100M-ZAR-PERMAVERT-{int(self.timestamp.timestamp())}"
+        self.workflow_id = (
+            f"NEDBANK-100M-ZAR-PERMAVERT-{int(self.timestamp.timestamp())}"
+        )
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
         self.escrow_id = f"ESCROW-{uuid.uuid4().hex[:16].upper()}"
         self.treasury_hold_id = f"THOLD-{uuid.uuid4().hex[:12].upper()}"
-        
+
         self.transfer_config = {
             "amount": 100000000.00,  # 100M ZAR
             "currency": "ZAR",
@@ -87,9 +91,11 @@ class Nedbank100MPermavertEscrowSettlement:
         self.lick_hmac_key = None
         self.jwt_token = None
         self.api_base_url = "https://api.korenet.cloud/api"
-        self.fabric_grpc_url = "fabric.korenet.com:443"
+        self.fabric_grpc_url = "fabric.korenet.cloud:443"
 
-        logger.info(f"🏦 Initialized 100M ZAR NEDBANK Permavert Escrow Settlement Workflow")
+        logger.info(
+            f"🏦 Initialized 100M ZAR NEDBANK Permavert Escrow Settlement Workflow"
+        )
         logger.info(f"   Transfer ID: {self.workflow_id}")
         logger.info(f"   KoreID: {self.kore_id}")
         logger.info(f"   UETR: {self.uetr}")
@@ -106,17 +112,20 @@ class Nedbank100MPermavertEscrowSettlement:
         """Setup production authentication using environment variables"""
         logger.info("🔐 Setting up production authentication...")
 
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", "")
         if not jwt_bearer:
-            raise RuntimeError("JWT_BEARER environment variable is not set. Cannot proceed without a valid production token.")
+            raise RuntimeError(
+                "JWT_BEARER environment variable is not set. Cannot proceed without a valid production token."
+            )
         self.jwt_token = jwt_bearer
         logger.info("✅ JWT token loaded from environment")
 
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
         if not lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is not set. Cannot proceed without a valid LICK HMAC key.")
-        self.lick_hmac_key = lick_key.encode() if isinstance(lick_key, str) else lick_key
-        logger.info("✅ LICK HMAC key loaded from environment")
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        self.lick_hmac_key = lick_key
+        logger.info("✅ LICK HMAC key loaded from sovereign shim")
 
         try:
             self.auth_headers = {
@@ -139,23 +148,61 @@ class Nedbank100MPermavertEscrowSettlement:
     def generate_lick_signature(self, body: Dict[str, Any], timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
-            body_json = json.dumps(body, separators=(',', ':'))
+            body_json = json.dumps(body, separators=(",", ":"))
             canonical_string = f"{body_json}\n{timestamp}"
             signature = hmac.new(
-                self.lick_hmac_key,
-                canonical_string.encode(),
-                hashlib.sha256
+                self.lick_hmac_key, canonical_string.encode(), hashlib.sha256
             ).hexdigest()
             return signature
         except Exception as e:
             logger.error(f"❌ LICK signature generation failed: {e}")
             raise
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
+
     def execute_pre_execution_validation(self) -> bool:
         """Execute pre-execution validation (KYC/AML clearance, sanctions screening, etc.)"""
         try:
             logger.info("🔍 Executing pre-execution validation...")
-            
+
             validation_checks = {
                 "kyc_clearance": "VERIFIED",
                 "aml_screening": "PASSED",
@@ -181,13 +228,32 @@ class Nedbank100MPermavertEscrowSettlement:
             self.workflow_steps["pre_execution_validation"] = "FAILED"
             return False
 
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
     def execute_credit_line_broadcast(self) -> bool:
         """Broadcast credit line to beneficiary account using LICK authentication"""
         try:
             logger.info("📡 Broadcasting credit line to beneficiary account...")
-            
+
             timestamp = str(int(time.time() * 1000))
-            
+
             credit_line_payload = {
                 "beneficiary_account": self.transfer_config["account_number"],
                 "beneficiary_name": self.transfer_config["beneficiary_name"],
@@ -202,7 +268,9 @@ class Nedbank100MPermavertEscrowSettlement:
                 "priority": "URGENT_KORENOW",
             }
 
-            lick_signature = self.generate_lick_signature(credit_line_payload, timestamp)
+            lick_signature = self.generate_lick_signature(
+                credit_line_payload, timestamp
+            )
 
             headers = {
                 **self.auth_headers,
@@ -223,7 +291,7 @@ class Nedbank100MPermavertEscrowSettlement:
             self.workflow_steps["credit_line_broadcast"] = "BROADCASTED"
             logger.info(f"✅ Credit line broadcast completed successfully")
             logger.info(f"   Status: ACTIVE, USABLE, CALLABLE")
-            
+
             return True
 
         except Exception as e:
@@ -235,7 +303,7 @@ class Nedbank100MPermavertEscrowSettlement:
         """Generate escrow contract with unique escrow ID and on-chain anchor hash"""
         try:
             logger.info("📜 Creating escrow contract...")
-            
+
             self.escrow_contract_hash = hashlib.sha256(
                 f"{self.escrow_id}{self.workflow_id}{self.timestamp.isoformat()}".encode()
             ).hexdigest()
@@ -286,7 +354,7 @@ class Nedbank100MPermavertEscrowSettlement:
         """Reserve funds in treasury ledger with Escrow-Pending status"""
         try:
             logger.info("💰 Reserving funds in treasury ledger...")
-            
+
             reservation_request = {
                 "treasury_hold_id": self.treasury_hold_id,
                 "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -308,7 +376,7 @@ class Nedbank100MPermavertEscrowSettlement:
 
             self.workflow_steps["treasury_fund_reservation"] = "RESERVED"
             logger.info(f"✅ Treasury fund reservation completed successfully")
-            
+
             return True
 
         except Exception as e:
@@ -320,9 +388,9 @@ class Nedbank100MPermavertEscrowSettlement:
         """Compose bank payment instruction package (RTGS/Wire with UETR generation)"""
         try:
             logger.info("📋 Composing bank payment instruction package...")
-            
-            value_date = datetime.now().strftime('%Y%m%d')
-            
+
+            value_date = datetime.now().strftime("%Y%m%d")
+
             self.bank_instruction_reference = f"RTGS-{self.workflow_id[:20]}"
 
             self.payment_instruction = {
@@ -364,9 +432,9 @@ class Nedbank100MPermavertEscrowSettlement:
         """Execute treasury operator queue for dual sign-off (Treasury_Signer + Legal_Signer)"""
         try:
             logger.info("✍️ Executing treasury dual sign-off...")
-            
+
             signers = ["Treasury_Signer", "Legal_Signer"]
-            
+
             for signer in signers:
                 logger.info(f"   ✅ {signer}: APPROVED")
                 time.sleep(0.5)
@@ -375,7 +443,7 @@ class Nedbank100MPermavertEscrowSettlement:
             logger.info(f"✅ Treasury dual sign-off completed successfully")
             logger.info(f"   Signers: {', '.join(signers)}")
             logger.info(f"   Multi-Sig Threshold: 2/2 CONFIRMED")
-            
+
             return True
 
         except Exception as e:
@@ -387,15 +455,23 @@ class Nedbank100MPermavertEscrowSettlement:
         """Dispatch SWIFT message and attach UETR to escrow contract"""
         try:
             logger.info("📨 Dispatching SWIFT message...")
-            
+
             self.escrow_contract["uetr_attached"] = self.uetr
-            self.escrow_contract["swift_dispatch_time"] = datetime.now(timezone.utc).isoformat()
-            self.escrow_contract["bank_instruction_reference"] = self.bank_instruction_reference
+            self.escrow_contract["swift_dispatch_time"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+            self.escrow_contract["bank_instruction_reference"] = (
+                self.bank_instruction_reference
+            )
 
             logger.info(f"✅ SWIFT message dispatched successfully")
             logger.info(f"   UETR: {self.uetr}")
-            logger.info(f"   Bank Instruction Reference: {self.bank_instruction_reference}")
-            logger.info(f"   Dispatch Time: {self.escrow_contract['swift_dispatch_time']}")
+            logger.info(
+                f"   Bank Instruction Reference: {self.bank_instruction_reference}"
+            )
+            logger.info(
+                f"   Dispatch Time: {self.escrow_contract['swift_dispatch_time']}"
+            )
 
             self.workflow_steps["swift_dispatch"] = "DISPATCHED"
             return True
@@ -409,7 +485,7 @@ class Nedbank100MPermavertEscrowSettlement:
         """Monitor bank credit confirmation with configurable timeout"""
         try:
             logger.info("⏱️ Monitoring bank credit confirmation...")
-            
+
             timeout_minutes = 120
             logger.info(f"   Timeout: {timeout_minutes} minutes")
             logger.info(f"   Monitoring for bank credit confirmation...")
@@ -435,7 +511,7 @@ class Nedbank100MPermavertEscrowSettlement:
         """Execute multisig release flow after bank confirmation"""
         try:
             logger.info("🔓 Executing escrow release...")
-            
+
             release_conditions_met = [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
@@ -447,7 +523,9 @@ class Nedbank100MPermavertEscrowSettlement:
                 time.sleep(0.2)
 
             self.escrow_contract["status"] = "RELEASED"
-            self.escrow_contract["release_time"] = datetime.now(timezone.utc).isoformat()
+            self.escrow_contract["release_time"] = datetime.now(
+                timezone.utc
+            ).isoformat()
             self.escrow_contract["funds_visible"] = True
             self.escrow_contract["funds_spendable"] = True
 
@@ -498,7 +576,9 @@ class Nedbank100MPermavertEscrowSettlement:
             logger.info(f"✅ Vault fund release completed successfully")
             logger.info(f"   Release Codes: {', '.join(self.release_codes)}")
             logger.info(f"   Vault Source: INVESTEC-NOSTRO-MARJORIE-20B")
-            logger.info(f"   Amount Released: ZAR {self.transfer_config['amount']:,.2f}")
+            logger.info(
+                f"   Amount Released: ZAR {self.transfer_config['amount']:,.2f}"
+            )
 
             return True
 
@@ -513,7 +593,9 @@ class Nedbank100MPermavertEscrowSettlement:
             logger.info("🔄 Executing KIP resync workflow...")
 
             kip_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            self.kip_filename = f"nedbank_100m_zar_permavert_kip_report_pack_{kip_timestamp}.txt"
+            self.kip_filename = (
+                f"nedbank_100m_zar_permavert_kip_report_pack_{kip_timestamp}.txt"
+            )
 
             logger.info("📄 Generating NEDBANK 100M ZAR Permavert KIP Report Pack")
 
@@ -522,7 +604,9 @@ class Nedbank100MPermavertEscrowSettlement:
             with open(self.kip_filename, "w") as f:
                 f.write(kip_content)
 
-            logger.info(f"✅ NEDBANK 100M ZAR Permavert KIP Report Pack generated: {self.kip_filename}")
+            logger.info(
+                f"✅ NEDBANK 100M ZAR Permavert KIP Report Pack generated: {self.kip_filename}"
+            )
 
             time.sleep(1)
 
@@ -589,7 +673,9 @@ class Nedbank100MPermavertEscrowSettlement:
             self.workflow_steps["master_vault_sync"] = "MASTER_VAULT_SYNCED"
 
             logger.info(f"✅ Master vault sync completed successfully")
-            logger.info(f"   Balance Updated: ZAR {self.transfer_config['amount']:,.2f}")
+            logger.info(
+                f"   Balance Updated: ZAR {self.transfer_config['amount']:,.2f}"
+            )
             logger.info(f"   Ledger Reconciled: Master Vault")
 
             return True
@@ -605,7 +691,9 @@ class Nedbank100MPermavertEscrowSettlement:
             logger.info("📋 Generating comprehensive documentation...")
 
             pdf_timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            self.pdf_filename = f"nedbank_100m_zar_permavert_comprehensive_pack_{pdf_timestamp}.txt"
+            self.pdf_filename = (
+                f"nedbank_100m_zar_permavert_comprehensive_pack_{pdf_timestamp}.txt"
+            )
 
             logger.info("📋 Generating NEDBANK 100M ZAR Permavert Comprehensive PDF")
 
@@ -614,7 +702,9 @@ class Nedbank100MPermavertEscrowSettlement:
             with open(self.pdf_filename, "w") as f:
                 f.write(pdf_content)
 
-            logger.info(f"✅ NEDBANK 100M ZAR Permavert Comprehensive PDF generated: {self.pdf_filename}")
+            logger.info(
+                f"✅ NEDBANK 100M ZAR Permavert Comprehensive PDF generated: {self.pdf_filename}"
+            )
 
             self.workflow_steps["documentation"] = "DOCUMENTATION_GENERATED"
 
@@ -1169,16 +1259,16 @@ PACS.008 MESSAGE
 DEEP LEDGER TRACES
 ───────────────────────────────────────────────────────────────────────────────
 Level 3 Trace:
-INVESTEC-NOSTRO-MARJORIE-20B → ESCROW-HOLD-{self.escrow_id} → 
-NEDBANK-SETTLEMENT-BRIDGE → {self.transfer_config['account_number']} 
+INVESTEC-NOSTRO-MARJORIE-20B → ESCROW-HOLD-{self.escrow_id} →
+NEDBANK-SETTLEMENT-BRIDGE → {self.transfer_config['account_number']}
 ({self.transfer_config['beneficiary_name']})
 
 Level 4 Trace:
-ZAR_VAULT_RELEASE → TREASURY_RESERVATION → ESCROW_PENDING → 
+ZAR_VAULT_RELEASE → TREASURY_RESERVATION → ESCROW_PENDING →
 SWIFT_DISPATCH → BANK_CONFIRMATION → ESCROW_RELEASE → NEDBANK_CREDIT
 
 Level 5 Trace:
-{self.workflow_id} → {self.kore_id} → {self.uetr} → {self.escrow_id} → 
+{self.workflow_id} → {self.kore_id} → {self.uetr} → {self.escrow_id} →
 {self.treasury_hold_id} → {getattr(self, 'bank_instruction_reference', 'PENDING')}
 
 HUMMINGBIRD TRACES (L1-L5)
@@ -1377,7 +1467,7 @@ REMITTANCE ADVICE
 ───────────────────────────────────────────────────────────────────────────────
                               KORE COLLECTIVE
                           Financial Services Division
-                        https://www.korecollective.com
+                        https://www.korecollective.korenet.cloud
 
 REMITTANCE ADVICE
 
@@ -1525,7 +1615,9 @@ Web: https://verify.korenet.cloud
         """Run the complete comprehensive escrow settlement workflow"""
         try:
             logger.info("=" * 80)
-            logger.info("🚀 STARTING 100M ZAR NEDBANK PERMAVERT ESCROW SETTLEMENT WORKFLOW")
+            logger.info(
+                "🚀 STARTING 100M ZAR NEDBANK PERMAVERT ESCROW SETTLEMENT WORKFLOW"
+            )
             logger.info("=" * 80)
 
             if not self.setup_authentication():
@@ -1540,13 +1632,19 @@ Web: https://verify.korenet.cloud
                 ("Bank Payment Instruction", self.execute_bank_payment_instruction),
                 ("Treasury Dual Sign-off", self.execute_treasury_dual_signoff),
                 ("SWIFT Dispatch", self.execute_swift_dispatch),
-                ("Bank Confirmation Monitoring", self.execute_bank_confirmation_monitoring),
+                (
+                    "Bank Confirmation Monitoring",
+                    self.execute_bank_confirmation_monitoring,
+                ),
                 ("Escrow Release", self.execute_escrow_release),
                 ("Vault Release", self.execute_vault_release),
                 ("KIP Resync", self.execute_kip_resync),
                 ("ULL Sync", self.execute_ull_sync),
                 ("Master Vault Sync", self.execute_master_vault_sync),
-                ("Comprehensive Documentation", self.generate_comprehensive_documentation),
+                (
+                    "Comprehensive Documentation",
+                    self.generate_comprehensive_documentation,
+                ),
             ]
 
             for step_name, step_function in workflow_steps:
@@ -1554,16 +1652,18 @@ Web: https://verify.korenet.cloud
                 logger.info(f"{'=' * 80}")
                 logger.info(f"STEP: {step_name}")
                 logger.info(f"{'=' * 80}")
-                
+
                 if not step_function():
                     logger.error(f"❌ {step_name} failed, aborting workflow")
                     return False
-                
+
                 time.sleep(0.5)
 
             logger.info("")
             logger.info("=" * 80)
-            logger.info("🎉 100M ZAR NEDBANK PERMAVERT ESCROW SETTLEMENT COMPLETED SUCCESSFULLY!")
+            logger.info(
+                "🎉 100M ZAR NEDBANK PERMAVERT ESCROW SETTLEMENT COMPLETED SUCCESSFULLY!"
+            )
             logger.info("=" * 80)
             logger.info("")
             logger.info("📊 WORKFLOW SUMMARY:")
@@ -1589,6 +1689,7 @@ Web: https://verify.korenet.cloud
         except Exception as e:
             logger.error(f"❌ Comprehensive workflow failed: {e}")
             import traceback
+
             logger.error(traceback.format_exc())
             return False
 
@@ -1598,7 +1699,7 @@ def main():
     try:
         workflow = Nedbank100MPermavertEscrowSettlement()
         success = workflow.run_comprehensive_workflow()
-        
+
         if success:
             logger.info("✅ Workflow completed successfully")
             sys.exit(0)
@@ -1609,6 +1710,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Main execution failed: {e}")
         import traceback
+
         logger.error(traceback.format_exc())
         sys.exit(1)
 

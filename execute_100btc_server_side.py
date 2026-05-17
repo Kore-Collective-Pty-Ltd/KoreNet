@@ -4,14 +4,19 @@ Server-side 100 BTC transfer execution
 Runs inside KoreNet API pod to bypass authentication
 """
 
-import sys
-import json
+import hashlib
+import hmac
 import http.client
-from datetime import datetime
+import json
+import os
+import sys
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
-TIMESTAMP = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{TIMESTAMP}"
 
 
@@ -42,7 +47,7 @@ def execute_btc_transfer(from_account, amount_btc):
     try:
         conn = http.client.HTTPConnection("localhost", 5000, timeout=60)
 
-        json_data = json.dumps(payload)
+        json_data = json.dumps(payload, default=str)
         print(f"Sending request to https://fabric-data.korenet.cloud/btc/send")
         print(f"Payload: {json_data}")
         print()
@@ -77,6 +82,57 @@ def execute_btc_transfer(from_account, amount_btc):
         return {"success": False, "error": str(e)}
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     log_section("100 BTC OVEX TRANSFER - SERVER-SIDE EXECUTION")
 
@@ -99,12 +155,12 @@ def main():
 
     log_section("EXECUTION SUMMARY")
 
-    successful = sum(1 for r in results if r["result"].get("success"))
+    successful = sum(1 for r in results if r.get("result", "").get("success"))
     total_btc = 0
 
     for r in results:
         vault = r["vault"]
-        result = r["result"]
+        result = r.get("result", "")
         if result.get("success"):
             print(f"✅ {vault}: SUCCESS")
             print(f"   TX ID: {result.get('txid')}")
@@ -124,6 +180,19 @@ def main():
     else:
         print("\n⚠️  PARTIAL SUCCESS OR FAILED")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

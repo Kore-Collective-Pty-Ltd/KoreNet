@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume VII: Integration & Deployment
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025
@@ -111,7 +111,7 @@ helm upgrade --install kore-jpm-gateway-v2 \
   ./helm/kore-jpm-gateway-v2 \
   --namespace korenet \
   --values ./helm/kore-jpm-gateway-v2/values.yaml \
-  --set image.tag=77.7.7
+  --set image.tag=7.7.7
 ```
 
 #### 2.2.2 Deploy All Services
@@ -119,7 +119,7 @@ helm upgrade --install kore-jpm-gateway-v2 \
 ```bash
 #!/bin/bash
 NAMESPACE="korenet"
-VERSION="77.7.7"
+VERSION="7.7.7"
 
 SERVICES=(
   "kore-jpm-gateway-v2"
@@ -148,7 +148,7 @@ done
 ```yaml
 global:
   imageRegistry: korenetsacr.azurecr.io
-  imageTag: "77.7.7"
+  imageTag: "7.7.7"
   imagePullSecrets:
     - name: acr-secret
   
@@ -217,7 +217,7 @@ on:
 
 env:
   REGISTRY: korenetsacr.azurecr.io
-  VERSION: 77.7.7
+  VERSION: 7.7.7
 
 jobs:
   build:
@@ -700,7 +700,7 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2:77.7.77.7.6
+          image: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2:7.7.77.7.6
 
 ---
 # Green deployment
@@ -723,7 +723,7 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2:77.7.7
+          image: korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2:7.7.7
 ```
 
 ---

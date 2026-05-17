@@ -1076,9 +1076,9 @@ echo "KoreVault API: https://vault.korenet.cloud"
 
 echo "KoreNet API: https://api.korenet.cloud"
 
-echo "System Health: https://health.korevault.com/api/v3"
+echo "System Health: https://health.korevault.korenet.cloud/api/v3"
 
-echo "Compliance Status: https://compliance.korevault.com/active-checks"
+echo "Compliance Status: https://compliance.korevault.korenet.cloud/active-checks"
 
 echo ""
 

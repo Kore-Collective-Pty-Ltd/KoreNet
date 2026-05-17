@@ -1,3 +1,5 @@
+extern alias FabricDataRef;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +14,7 @@ using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
-using static Fabric.Data.Protos.FabricData;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
 
 namespace KoreNet.API.Handlers
 {
@@ -38,13 +40,13 @@ namespace KoreNet.API.Handlers
 
     public class MorrisonHandler : IMorrisonHandler
     {
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDataClient _client;
         private readonly FabricDbContext _dbContext;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
         public MorrisonHandler(
-            Fabric.Data.Protos.FabricData.FabricDataClient client,
+            FabricDataClient client,
             FabricDbContext dbContext,
             IEncryptionService encryption,
             IAuditTrail auditTrail)
@@ -180,35 +182,23 @@ namespace KoreNet.API.Handlers
             if (cardRecord != null)
             {
                 var pairing = await _dbContext.CardVaultPairings
-                    .FirstOrDefaultAsync(p => p.CardId == cardId && p.PairingStatus == "ACTIVE");
+                    .FirstOrDefaultAsync(p => p.CardId == cardId && p.Status == "ACTIVE");
 
-                var provider = "TymeBank"; // Default
-                if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
-                {
-                    try
-                    {
-                        var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
-                        if (auditData != null && auditData.ContainsKey("provider"))
-                        {
-                            provider = auditData["provider"].ToString();
-                        }
-                    }
-                    catch { }
-                }
-
-                // Extract expiry date from audit trail metadata
+                var provider = "TymeBank";
                 var expiryDate = DateTime.UtcNow.AddYears(3).ToString("MM/yy");
+
+                // Try to extract provider/expiryDate from AuditTrail JSON if available
                 if (!string.IsNullOrEmpty(cardRecord.AuditTrail))
                 {
                     try
                     {
-                        var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
-                        if (auditData != null && auditData.ContainsKey("expiryDate"))
-                        {
-                            expiryDate = auditData["expiryDate"].ToString() ?? expiryDate;
-                        }
+                        var audit = JsonSerializer.Deserialize<JsonElement>(cardRecord.AuditTrail);
+                        if (audit.TryGetProperty("provider", out var prov))
+                            provider = prov.GetString() ?? provider;
+                        if (audit.TryGetProperty("expiryDate", out var exp))
+                            expiryDate = exp.GetString() ?? expiryDate;
                     }
-                    catch { }
+                    catch { /* skip malformed audit trail */ }
                 }
 
                 return new MorrisonCardDetails
@@ -245,7 +235,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            Guid.NewGuid().ToString("N"); // Generated card ID
+            var cardId = Guid.NewGuid().ToString("N"); // Generated card ID
             var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
 
             try
@@ -298,7 +288,7 @@ namespace KoreNet.API.Handlers
 
                 var pairing = new CardVaultPairing
                 {
-                    Id = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    Id = Guid.NewGuid(),
                     CardId = cardId,
                     VaultId = vaultId.ToString(),
                     IsPrimaryFunding = true,
@@ -426,7 +416,7 @@ namespace KoreNet.API.Handlers
             {
             }
 
-            Guid.NewGuid().ToString("N"); // Generated card ID
+            var cardId = Guid.NewGuid().ToString("N"); // Generated card ID
             
             try
             {
@@ -542,7 +532,7 @@ namespace KoreNet.API.Handlers
                 var last4 = cardNumber.Length >= 4 ? cardNumber.Substring(cardNumber.Length - 4) : cardNumber;
                 
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardLast4 == last4 && c.CardNetwork == "TymeBank");
+                    .FirstOrDefaultAsync(c => c.LastFourDigits == last4 && c.CardBrand == "TymeBank");
 
                 if (cardRecord == null)
                 {
@@ -555,16 +545,9 @@ namespace KoreNet.API.Handlers
                     return false;
                 }
 
-                var auditData = string.IsNullOrEmpty(cardRecord.AuditTrail)
-                    ? new Dictionary<string, object>()
-                    : JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
-
-                auditData["threeDSecurePhone"] = phoneNumber;
-                auditData["phoneUpdatedAt"] = DateTime.UtcNow.ToString("o");
-                auditData["phoneUpdatedBy"] = "morrison-handler";
-
-                cardRecord.AuditTrail = JsonSerializer.Serialize(auditData);
-                cardRecord.LastModified = DateTime.UtcNow;
+                // AuditTrail is [NotMapped] — store 3DS phone in CardholderPhone (mapped column)
+                cardRecord.CardholderPhone = phoneNumber;
+                cardRecord.UpdatedAt = DateTime.UtcNow;
 
                 await _dbContext.SaveChangesAsync();
 
@@ -599,7 +582,7 @@ namespace KoreNet.API.Handlers
             try
             {
                 var cardRecord = await _dbContext.CardRecords
-                    .FirstOrDefaultAsync(c => c.CardLast4 == last4Digits && c.CardNetwork == "TymeBank");
+                    .FirstOrDefaultAsync(c => c.LastFourDigits == last4Digits && c.CardBrand == "TymeBank");
 
                 await _auditTrail.LogAsync("MorrisonFindTymeCardByPan", new
                 {
@@ -641,10 +624,8 @@ namespace KoreNet.API.Handlers
                     return false;
                 }
 
-                cardRecord.Balance += (double)amount;
-                cardRecord.AvailableBalance += (double)amount;
-                cardRecord.LastModified = DateTime.UtcNow;
-                cardRecord.LastTransactionDate = DateTime.UtcNow;
+                // Balance is tracked via transactions, not on the card record
+                cardRecord.UpdatedAt = DateTime.UtcNow;
 
                 var transaction = new CardTransaction
                 {
@@ -714,18 +695,8 @@ namespace KoreNet.API.Handlers
                 var cardRecord = await _dbContext.CardRecords
                     .FirstOrDefaultAsync(c => c.Id == cardId);
 
-                if (cardRecord == null || string.IsNullOrEmpty(cardRecord.AuditTrail))
-                {
-                    return string.Empty; // Production: empty string return
-                }
-
-                var auditData = JsonSerializer.Deserialize<Dictionary<string, object>>(cardRecord.AuditTrail);
-                if (auditData != null && auditData.ContainsKey("threeDSecurePhone"))
-                {
-                    return auditData["threeDSecurePhone"].ToString();
-                }
-
-                return string.Empty; // Production: empty string return
+                // 3DS phone is now stored in the mapped CardholderPhone column
+                return cardRecord?.CardholderPhone ?? string.Empty;
             }
             catch (Exception)
             {

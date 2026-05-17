@@ -47,12 +47,12 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
         {
             listenOptions.Protocols = HttpProtocols.Http2;
         });
-        
+
         options.ListenAnyIP(8080, listenOptions =>
         {
             listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
         });
-        
+
         options.Limits.MinRequestBodyDataRate = null;
         options.Limits.MinResponseDataRate = null;
         options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
@@ -67,13 +67,21 @@ else
         {
             listenOptions.Protocols = HttpProtocols.Http2;
         });
-        
+
         options.Limits.MinRequestBodyDataRate = null;
         options.Limits.MinResponseDataRate = null;
         options.Limits.KeepAliveTimeout = TimeSpan.FromMinutes(2);
         options.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(30);
     });
 }
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -113,10 +121,10 @@ logger.LogInformation("Fabric.Data startup: build=7.7.9, mapping=Vault+Payments+
 app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
 
 // Enhanced health endpoints for production monitoring
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
     service = "Fabric.Data",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
@@ -127,21 +135,21 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
         using var scope = services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
         var canConnect = await dbContext.Database.CanConnectAsync();
-        
+
         if (canConnect)
         {
-            return Results.Ok(new { 
-                status = "ready", 
+            return Results.Ok(new {
+                status = "ready",
                 service = "Fabric.Data",
-                version = "77.7.7",
+                version = "7.7.7",
                 database = "connected",
                 grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
                 timestamp = DateTime.UtcNow.ToString("o")
             });
         }
-        
-        return Results.Json(new { 
-            status = "not_ready", 
+
+        return Results.Json(new {
+            status = "not_ready",
             service = "Fabric.Data",
             database = "disconnected",
             timestamp = DateTime.UtcNow.ToString("o")
@@ -149,8 +157,8 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
     }
     catch (Exception ex)
     {
-        return Results.Json(new { 
-            status = "not_ready", 
+        return Results.Json(new {
+            status = "not_ready",
             service = "Fabric.Data",
             error = ex.Message,
             timestamp = DateTime.UtcNow.ToString("o")
@@ -158,17 +166,17 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
     }
 });
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "alive", 
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "alive",
     service = "Fabric.Data",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Fabric.Data",
-    version = "77.7.7",
+    version = "7.7.7",
     uptime = Environment.TickCount64 / 1000,
     grpcServicesCount = 5,
     timestamp = DateTime.UtcNow.ToString("o")
@@ -177,7 +185,7 @@ app.MapGet("/metrics", () => Results.Ok(new {
 // Cross-integration endpoint for Sentinel monitoring
 app.MapGet("/api/fabric/status", () => Results.Ok(new {
     service = "Fabric.Data",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     grpcServices = new {
         vault = "active",

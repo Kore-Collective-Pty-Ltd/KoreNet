@@ -1,22 +1,22 @@
 # Build stage
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="77.7.7"
+LABEL version="77.7.30"
 WORKDIR /src
 
 # Copy project files and restore dependencies
-COPY Sentinel.Core/Sentinel.Core.csproj Sentinel.Core/
-COPY SentinelWebApp/SentinelWebApp.csproj SentinelWebApp/
-RUN dotnet restore SentinelWebApp/SentinelWebApp.csproj
+COPY Core/Sentinel.Core.csproj Sentinel.Core/
+COPY Web/SentinelWebApp.csproj Web/
+RUN dotnet restore Web/SentinelWebApp.csproj
 
 # Copy source code and build
-COPY Sentinel.Core/ Sentinel.Core/
-COPY SentinelWebApp/ SentinelWebApp/
-WORKDIR /src/SentinelWebApp
+COPY Core/ Sentinel.Core/
+COPY Web/ Web/
+WORKDIR /src/Web
 RUN dotnet build -c Release -o /app/build
 
 # Publish stage
 FROM build AS publish
-WORKDIR /src/SentinelWebApp
+WORKDIR /src/Web
 RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
@@ -32,7 +32,7 @@ RUN apk update && apk upgrade && apk add --no-cache \
 COPY --from=publish /app/publish/wwwroot .
 
 # Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY Web/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Create non-root user
 RUN addgroup -g 1001 -S appgroup && \

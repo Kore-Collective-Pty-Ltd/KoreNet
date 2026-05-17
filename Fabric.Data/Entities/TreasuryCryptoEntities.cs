@@ -7,7 +7,7 @@ namespace Fabric.Data.Entities
     /// <summary>
     /// Treasury Crypto Payment Intent - Main orchestration entity for Citi NY Treasury USD -> USDT TRC20 workflow.
     /// Tracks the complete lifecycle from Fedwire initiation through USDT withdrawal.
-    /// Version: 77.7.7 - Production Grade
+    /// Version: 7.7.7 - Production Grade
     /// </summary>
     [Table("TreasuryCryptoPaymentIntents")]
     public class TreasuryCryptoPaymentIntentEntity

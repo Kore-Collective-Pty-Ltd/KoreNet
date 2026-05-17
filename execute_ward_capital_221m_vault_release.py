@@ -4,11 +4,14 @@ Ward Capital 221M ZAR Vault Release Procedure
 Post-settlement release workflow for completed flash settlement
 """
 
-import os
+import hashlib
+import hmac
 import json
-import time
 import logging
-from datetime import datetime
+import os
+import time
+from datetime import datetime, timezone
+
 import requests
 from requests.exceptions import RequestException
 
@@ -17,7 +20,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-WORKING_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+WORKING_JWT_SECRET = os.environ["JWT_SECRET"]
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
@@ -96,9 +99,7 @@ def release_ward_capital_vault_funds():
 
             return release_id
         else:
-            logger.error(
-                f"API response: {response.status_code}, vault release failed"
-            )
+            logger.error(f"API response: {response.status_code}, vault release failed")
             raise RuntimeError(f"Vault release failed with HTTP {response.status_code}")
 
     except Exception as e:
@@ -119,7 +120,9 @@ def dissolve_vault_pairings():
             all_pairings = response.json().get("pairings", [])
         else:
             logger.error(f"Could not retrieve pairings: HTTP {response.status_code}")
-            raise RuntimeError(f"Failed to retrieve pairings: HTTP {response.status_code}")
+            raise RuntimeError(
+                f"Failed to retrieve pairings: HTTP {response.status_code}"
+            )
 
     except Exception as e:
         logger.error(f"❌ Error retrieving pairings: {e}")
@@ -142,18 +145,20 @@ def dissolve_vault_pairings():
                         {
                             "pairingId": pairing_id,
                             "status": "DISSOLVED",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
                     logger.info(f"✅ DISSOLVED: Pairing {pairing_id}")
                 else:
-                    logger.error(f"Failed to dissolve pairing {pairing_id}: HTTP {dissolve_response.status_code}")
+                    logger.error(
+                        f"Failed to dissolve pairing {pairing_id}: HTTP {dissolve_response.status_code}"
+                    )
                     dissolved_pairings.append(
                         {
                             "pairingId": pairing_id,
                             "status": "FAILED",
                             "error": f"HTTP {dissolve_response.status_code}",
-                            "timestamp": datetime.utcnow().isoformat(),
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
                         }
                     )
 
@@ -193,7 +198,9 @@ def sync_with_master_vault():
             return sync_id
         else:
             logger.error(f"Master vault sync failed: HTTP {response.status_code}")
-            raise RuntimeError(f"Master vault sync failed with HTTP {response.status_code}")
+            raise RuntimeError(
+                f"Master vault sync failed with HTTP {response.status_code}"
+            )
 
     except Exception as e:
         logger.error(f"❌ Master vault sync error: {e}")
@@ -217,7 +224,7 @@ def broadcast_to_ull():
             "bank": "FNB",
             "swiftCode": "FIRNZAJJ",
             "status": "RELEASED_AND_SETTLED",
-            "releaseTimestamp": datetime.utcnow().isoformat(),
+            "releaseTimestamp": datetime.now(timezone.utc).isoformat(),
             "broadcastType": "POST_SETTLEMENT_COMPLETION",
         }
 
@@ -279,10 +286,10 @@ def reinstate_vault_pairings():
 
             return reinstate_id
         else:
-            logger.error(
-                f"Pairing reinstatement failed: HTTP {response.status_code}"
+            logger.error(f"Pairing reinstatement failed: HTTP {response.status_code}")
+            raise RuntimeError(
+                f"Pairing reinstatement failed with HTTP {response.status_code}"
             )
-            raise RuntimeError(f"Pairing reinstatement failed with HTTP {response.status_code}")
 
     except Exception as e:
         logger.error(f"❌ Pairing reinstatement error: {e}")
@@ -295,7 +302,7 @@ def generate_release_documentation():
 
     release_data = {
         "release_id": f"WARD-CAPITAL-RELEASE-{datetime.now().strftime('%Y%m%d_%H%M%S')}",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "settlement_reference": "WARD-CAPITAL-FLASH-20250910_180352",
         "release_details": {
             "beneficiary": "Ward Capital VC Pty Ltd",
@@ -340,6 +347,49 @@ def generate_release_documentation():
     return filename
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Execute Ward Capital 221M ZAR vault release procedure"""
     logger.info("🚀 STARTING WARD CAPITAL 221M ZAR VAULT RELEASE PROCEDURE")
@@ -380,6 +430,23 @@ def main():
     except Exception as e:
         logger.error(f"❌ Ward Capital vault release failed: {e}")
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

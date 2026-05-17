@@ -166,5 +166,5 @@ If you encounter issues:
 ---
 
 *Generated on: September 19, 2025*
-*For KoreNet Blockchain v77.7.7*</content>
+*For KoreNet Blockchain v7.7.7*</content>
 <parameter name="filePath">C:\Users\bryan\OneDrive - Kore Collective Pty Ltd\4 ONE 7 CONTENT\Documents 1\GitHub\KoreNet\KoreNet.Blockchain\MAINNET_DEPLOYMENT_GUIDE.md

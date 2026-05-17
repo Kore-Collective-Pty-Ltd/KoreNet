@@ -67,7 +67,7 @@ namespace KoreNet.API.Services.CorePlatform
                 TenantId = tenantId,
                 ModuleName = moduleName,
                 ModuleType = moduleType,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 Status = "registered",
                 Configuration = configuration,
                 Metrics = defaultMetrics,

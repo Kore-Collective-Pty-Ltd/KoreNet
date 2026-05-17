@@ -34,7 +34,7 @@ public class LICKModuleService : ILICKService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Authentication - PRODUCTION: Requires real LICK key service
     public async Task<AuthenticationResult> AuthenticateAsync(AuthenticationRequest request)

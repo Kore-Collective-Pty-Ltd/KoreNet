@@ -2,8 +2,6 @@ using System;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Messaging;
-using Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Audit
@@ -12,19 +10,13 @@ namespace Common.Fabric.Audit
     {
         private readonly ILogger<TripleAuditService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IMessageBus _messageBus;
-        private readonly ILickSigner _lickSigner;
 
         public TripleAuditService(
             ILogger<TripleAuditService> logger,
-            IAuditTrail auditTrail,
-            IMessageBus messageBus,
-            ILickSigner lickSigner)
+            IAuditTrail auditTrail)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _messageBus = messageBus;
-            _lickSigner = lickSigner;
         }
 
         public async Task LogToAllChannelsAsync(
@@ -62,7 +54,7 @@ namespace Common.Fabric.Audit
                 Immutable = true
             };
 
-            await _messageBus.PublishAsync("korenet.audit.korepulse", entry);
+            await _auditTrail.LogAsync("TRIPLE_AUDIT_KOREPULSE", entry);
 
             _logger.LogInformation(
                 "TRIPLE_AUDIT [KorePulse] Action={Action} TxnId={TransactionId} LickTs={LickTimestamp}",
@@ -89,7 +81,7 @@ namespace Common.Fabric.Audit
                 Immutable = true
             };
 
-            await _messageBus.PublishAsync("korenet.audit.krpt", entry);
+            await _auditTrail.LogAsync("TRIPLE_AUDIT_KRPT", entry);
 
             _logger.LogInformation(
                 "TRIPLE_AUDIT [KRPT] Action={Action} TxnId={TransactionId} LickTs={LickTimestamp}",
@@ -117,7 +109,6 @@ namespace Common.Fabric.Audit
             };
 
             await _auditTrail.LogAsync($"UNIVERSAL_SETTLEMENT_AUDIT: {action}", entry);
-            await _messageBus.PublishAsync("korenet.audit.universal-settlement", entry);
 
             _logger.LogInformation(
                 "TRIPLE_AUDIT [UniversalSettlement] Action={Action} TxnId={TransactionId} LickTs={LickTimestamp}",

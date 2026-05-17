@@ -13,7 +13,7 @@ namespace Common.Fabric.GAPA
     /// System Clearance Certificate (SCC) and System Invalidation Record (SIR) API Controller
     /// Provides read-only endpoints for certificate retrieval, verification, and export.
     /// No update/delete endpoints are permitted - SCC and SIR are immutable.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     [ApiController]
     [Authorize]

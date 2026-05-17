@@ -4,15 +4,16 @@ Comprehensive KoreNet Vault-Card Operations for E Joubert, BFJ Consulting, and B
 Includes: Loading, Pairing, Master Vault Sync, Broadcast to All, and Vault-Card Resync
 """
 
-import os
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import time
 import uuid
-import hmac
-import hashlib
-import grpc
 from datetime import datetime
-import subprocess
+
+import grpc
 
 
 def get_azure_secret(secret_name, vault_name="koreconfigsa"):
@@ -47,7 +48,9 @@ def generate_lick_signature(payload_json, hmac_key, timestamp):
     """Generate LICK HMAC signature for authentication"""
     message = f"{timestamp}{payload_json}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 

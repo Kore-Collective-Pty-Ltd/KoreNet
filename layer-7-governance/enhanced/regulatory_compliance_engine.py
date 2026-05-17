@@ -24,57 +24,58 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Union, Tuple
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
 import re
+import time
+import uuid
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
 
-# Regulatory and compliance libraries
-import regulatory_apis
-from compliance_frameworks import sox, pci_dss, gdpr, basel_iii, mifid_ii
-from aml_screening import WorldCheckAPI, OFACSanctionsAPI, FATFListAPI
-from kyc_verification import JumioAPI, IDNowAPI, TruliooAPI
+import aiohttp
+import aioredis
 
 # Database and storage
 import asyncpg
-import aioredis
-from sqlalchemy import (
-    create_engine,
-    MetaData,
-    Table,
-    Column,
-    String,
-    DateTime,
-    JSON,
-    Text,
-    Boolean,
-    Integer,
-)
-from sqlalchemy.orm import sessionmaker
-
-# Document generation and reporting
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import letter, A4
-import xlsxwriter
 import jinja2
-
-# Monitoring and observability
-from prometheus_client import Counter, Histogram, Gauge, Summary
 import opentelemetry
-from opentelemetry import trace, metrics
+
+# Regulatory and compliance libraries
+import regulatory_apis
 
 # Additional dependencies
 import requests
-import aiohttp
+import xlsxwriter
+from aml_screening import FATFListAPI, OFACSanctionsAPI, WorldCheckAPI
+from compliance_frameworks import basel_iii, gdpr, mifid_ii, pci_dss, sox
 from cryptography.fernet import Fernet
-import xml.etree.ElementTree as ET
 from dateutil import parser as date_parser
+from kyc_verification import IDNowAPI, JumioAPI, TruliooAPI
+from opentelemetry import metrics, trace
+
+# Monitoring and observability
+from prometheus_client import Counter, Gauge, Histogram, Summary
+from reportlab.lib.pagesizes import A4, letter
+
+# Document generation and reporting
+from reportlab.pdfgen import canvas
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    create_engine,
+)
+from sqlalchemy.orm import sessionmaker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -177,7 +178,7 @@ class ComplianceRule:
     rule_logic: str  # Python expression or SQL query
     severity: ViolationSeverity
     enabled: bool = True
-    effective_date: datetime = field(default_factory=datetime.utcnow)
+    effective_date: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     expiry_date: Optional[datetime] = None
     parameters: Dict[str, Any] = field(default_factory=dict)
     remediation_guidance: str = ""
@@ -307,8 +308,12 @@ class RegulatoryComplianceEngine:
                 Column("parameters", JSON),
                 Column("remediation_guidance", Text),
                 Column("regulatory_reference", String),
-                Column("created_at", DateTime, default=datetime.utcnow),
-                Column("updated_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "created_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
+                Column(
+                    "updated_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             # Compliance violations table
@@ -364,7 +369,9 @@ class RegulatoryComplianceEngine:
                 Column("priority", String),
                 Column("source", String),
                 Column("published_at", DateTime),
-                Column("processed_at", DateTime, default=datetime.utcnow),
+                Column(
+                    "processed_at", DateTime, default=lambda: datetime.now(timezone.utc)
+                ),
             )
 
             self.metadata.create_all(self.engine)
@@ -403,7 +410,10 @@ class RegulatoryComplianceEngine:
     async def _initialize_redis(self):
         """Initialize Redis client."""
         try:
-            redis_url = self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+            redis_url = self.config.get(
+                "redis_url",
+                "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+            )
             self.redis_client = await aioredis.from_url(redis_url)
             await self.redis_client.ping()
             logger.info("Redis client initialized for compliance caching")
@@ -533,7 +543,10 @@ class RegulatoryComplianceEngine:
                     )
                     and rule.regulation_type == regulation_type
                     and rule.enabled
-                    and (not rule.expiry_date or rule.expiry_date > datetime.utcnow())
+                    and (
+                        not rule.expiry_date
+                        or rule.expiry_date > datetime.now(timezone.utc)
+                    )
                 ]
 
                 violations = []
@@ -599,9 +612,9 @@ class RegulatoryComplianceEngine:
                     status=status,
                     score=total_score,
                     violations=violations,
-                    assessed_at=datetime.utcnow(),
+                    assessed_at=datetime.now(timezone.utc),
                     assessor="automated_system",
-                    next_assessment_due=datetime.utcnow() + timedelta(days=90),
+                    next_assessment_due=datetime.now(timezone.utc) + timedelta(days=90),
                     recommendations=recommendations,
                 )
 
@@ -681,7 +694,7 @@ class RegulatoryComplianceEngine:
                     violation_type=rule.regulation_type.value,
                     severity=rule.severity,
                     description=f"{rule.rule_name}: {violation_details}",
-                    detected_at=datetime.utcnow(),
+                    detected_at=datetime.now(timezone.utc),
                     remediation_actions=(
                         [rule.remediation_guidance] if rule.remediation_guidance else []
                     ),
@@ -772,7 +785,7 @@ class RegulatoryComplianceEngine:
                 doc_expiry = entity_data.get("document_expiry")
                 if doc_expiry:
                     expiry_date = date_parser.parse(doc_expiry)
-                    if expiry_date < datetime.utcnow():
+                    if expiry_date < datetime.now(timezone.utc):
                         return True, f"Identity document expired on {expiry_date}"
 
             elif rule.rule_name == "beneficial_ownership":
@@ -864,23 +877,75 @@ class RegulatoryComplianceEngine:
     async def _evaluate_generic_rule(
         self, entity_data: Dict[str, Any], rule: ComplianceRule
     ) -> Tuple[bool, str]:
-        """Evaluate generic compliance rule."""
-        try:
-            # Execute rule logic as Python expression
-            # This is a simplified implementation - in production, use a secure sandboxed environment
-            rule_context = {
-                "entity_data": entity_data,
-                "parameters": rule.parameters,
-                "datetime": datetime,
-                "timedelta": timedelta,
-            }
+        """Evaluate generic compliance rule using safe field-based checks.
 
-            try:
-                result = eval(rule.rule_logic, {"__builtins__": {}}, rule_context)
-                if result:
-                    return True, f"Rule violation: {rule.description}"
-            except Exception as e:
-                logger.error(f"Error executing rule logic for {rule.rule_id}: {str(e)}")
+        Rules are evaluated by comparing entity_data fields against
+        rule parameters using a declarative approach. No arbitrary code
+        execution is permitted.
+        """
+        try:
+            # Safe declarative rule evaluation — no eval() / exec()
+            # Rule parameters define: field, operator, threshold
+            field = rule.parameters.get("field")
+            operator = rule.parameters.get("operator")
+            threshold = rule.parameters.get("threshold")
+
+            if not field or not operator:
+                logger.warning(
+                    f"Rule {rule.rule_id} missing 'field' or 'operator' in parameters, skipping"
+                )
+                return False, ""
+
+            value = entity_data.get(field)
+            if value is None:
+                return False, ""
+
+            violation = False
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                threshold, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a numeric 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if operator in ("gt", "lt", "gte", "lte") and not isinstance(
+                value, (int, float)
+            ):
+                logger.warning(
+                    f"Rule {rule.rule_id} operator '{operator}' requires a numeric value, "
+                    f"got {type(value).__name__} for field '{field}', skipping"
+                )
+                return False, ""
+            elif operator == "gt":
+                violation = value > threshold
+            elif operator == "lt":
+                violation = value < threshold
+            elif operator == "gte":
+                violation = value >= threshold
+            elif operator == "lte":
+                violation = value <= threshold
+            elif operator in ("eq", "neq") and threshold is None:
+                logger.warning(
+                    f"Rule {rule.rule_id} requires a 'threshold' for operator '{operator}', skipping"
+                )
+                return False, ""
+            elif operator == "eq":
+                violation = value == threshold
+            elif operator == "neq":
+                violation = value != threshold
+            elif operator == "is_false":
+                violation = not value
+            elif operator == "is_true":
+                violation = bool(value)
+            else:
+                logger.warning(
+                    f"Rule {rule.rule_id} has unsupported operator '{operator}', skipping"
+                )
+                return False, ""
+
+            if violation:
+                return True, f"Rule violation: {rule.description}"
 
             return False, ""
 
@@ -901,46 +966,60 @@ class RegulatoryComplianceEngine:
 
             # Production: Query entity data from Fabric.Data via SQLAlchemy
             from sqlalchemy import text as sa_text
+
             session = self.Session()
             try:
                 if entity_type == "customer":
                     result = session.execute(
-                        sa_text("SELECT customer_id, customer_name, identity_verified, document_expiry, "
-                                "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
-                                "FROM compliance_customers WHERE customer_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT customer_id, customer_name, identity_verified, document_expiry, "
+                            "risk_score, beneficial_ownership_disclosed, data_consent_given, retention_compliant "
+                            "FROM compliance_customers WHERE customer_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "customer_id": row[0], "customer_name": row[1],
-                            "identity_verified": row[2], "document_expiry": str(row[3]) if row[3] else None,
-                            "risk_score": row[4], "beneficial_ownership_disclosed": row[5],
-                            "data_consent_given": row[6], "retention_compliant": row[7],
+                            "customer_id": row[0],
+                            "customer_name": row[1],
+                            "identity_verified": row[2],
+                            "document_expiry": str(row[3]) if row[3] else None,
+                            "risk_score": row[4],
+                            "beneficial_ownership_disclosed": row[5],
+                            "data_consent_given": row[6],
+                            "retention_compliant": row[7],
                         }
                 elif entity_type == "transaction":
                     result = session.execute(
-                        sa_text("SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
-                                "FROM compliance_transactions WHERE transaction_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT transaction_id, amount, currency, card_data_encrypted, access_control_implemented "
+                            "FROM compliance_transactions WHERE transaction_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "transaction_id": row[0], "amount": float(row[1]),
-                            "currency": row[2], "card_data_encrypted": row[3],
+                            "transaction_id": row[0],
+                            "amount": float(row[1]),
+                            "currency": row[2],
+                            "card_data_encrypted": row[3],
                             "access_control_implemented": row[4],
                         }
                 elif entity_type == "system":
                     result = session.execute(
-                        sa_text("SELECT system_id, internal_controls_tested, segregation_of_duties "
-                                "FROM compliance_systems WHERE system_id = :eid"),
-                        {"eid": entity_id}
+                        sa_text(
+                            "SELECT system_id, internal_controls_tested, segregation_of_duties "
+                            "FROM compliance_systems WHERE system_id = :eid"
+                        ),
+                        {"eid": entity_id},
                     )
                     row = result.fetchone()
                     if row:
                         return {
-                            "system_id": row[0], "internal_controls_tested": row[1],
+                            "system_id": row[0],
+                            "internal_controls_tested": row[1],
                             "segregation_of_duties": row[2],
                         }
             finally:
@@ -1078,11 +1157,15 @@ class RegulatoryComplianceEngine:
 
             # Query Federal Reserve regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/fed",
@@ -1091,9 +1174,14 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} Fed updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} Fed updates"
+                                )
                 except Exception as api_err:
-                    logger.warning(f"Fed regulatory API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Fed regulatory API unavailable: {api_err}")
+                    )
             regulatory_updates_processed.labels(source="federal_reserve").inc()
 
         except Exception as e:
@@ -1104,11 +1192,15 @@ class RegulatoryComplianceEngine:
         try:
             # Query ECB regulatory feed
             import os
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
             api_token = os.environ.get("KORENET_PROD_TOKEN", "")
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.get(
                             f"{api_url}/compliance/regulatory-updates/ecb",
@@ -1117,9 +1209,14 @@ class RegulatoryComplianceEngine:
                         ) as resp:
                             if resp.status == 200:
                                 updates = await resp.json()
-                                logger.info(f"Fetched {len(updates.get('updates', []))} ECB updates")
+                                logger.info(
+                                    f"Fetched {len(updates.get('updates', []))} ECB updates"
+                                )
                 except Exception as api_err:
-                    logger.warning(f"ECB regulatory API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"ECB regulatory API unavailable: {api_err}")
+                    )
             regulatory_updates_processed.labels(source="ecb").inc()
 
         except Exception as e:
@@ -1186,7 +1283,7 @@ class RegulatoryComplianceEngine:
                 await self._generate_daily_summary()
 
                 # Generate weekly detailed report
-                now = datetime.utcnow()
+                now = datetime.now(timezone.utc)
                 if now.weekday() == 0:  # Monday
                     await self._generate_weekly_report()
 
@@ -1211,13 +1308,13 @@ class RegulatoryComplianceEngine:
                     session.query(self.violations_table)
                     .filter(
                         self.violations_table.c.detected_at
-                        >= datetime.utcnow() - timedelta(days=1)
+                        >= datetime.now(timezone.utc) - timedelta(days=1)
                     )
                     .all()
                 )
 
                 summary = {
-                    "date": datetime.utcnow().date().isoformat(),
+                    "date": datetime.now(timezone.utc).date().isoformat(),
                     "total_violations": len(violations),
                     "critical_violations": len(
                         [v for v in violations if v.severity == "critical"]
@@ -1285,7 +1382,7 @@ class RegulatoryComplianceEngine:
                 )
 
                 metrics = {
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "active_rules": len(self.compliance_rules),
                     "total_violations": total_violations,
                     "open_violations": open_violations,
@@ -1317,7 +1414,7 @@ async def main():
         config = {
             "database_url": "postgresql://localhost/korenet_compliance",
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "worldcheck_api_key": "test-key",
+            "worldcheck_api_key": os.getenv("WORLDCHECK_API_KEY", ""),
             "ofac_api_endpoint": "https://api.ofac.gov",
             "fed_api_key": "test-fed-key",
             "ecb_api_key": "test-ecb-key",

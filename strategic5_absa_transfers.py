@@ -22,7 +22,7 @@ Generate comprehensive consolidated PDF with:
 import json
 import requests
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -46,7 +46,7 @@ API_KEY = "kore_prod_7x7x7x7x7x7x7"
 HEADERS = {
     "Authorization": f"Bearer {API_KEY}",
     "Content-Type": "application/json",
-    "X-KoreNet-Version": "77.7.7",
+    "X-KoreNet-Version": "7.7.7",
 }
 
 VAULT_CONFIG = {
@@ -89,7 +89,7 @@ TRANSFER_2 = {
 
 def generate_transaction_ids():
     """Generate unique transaction IDs for both transfers"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 
     transfer1_ids = {
         "uetr": f"UETR-{uuid.uuid4()}",
@@ -139,7 +139,7 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
         "transfer_type": transfer_config["transfer_type"],
         "purpose": transfer_config["purpose"],
         "transaction_ids": transaction_ids,
-        "execution_time": datetime.utcnow().isoformat(),
+        "execution_time": datetime.now(timezone.utc).isoformat(),
     }
 
     print(f"📋 Transfer Details:")
@@ -210,7 +210,7 @@ def generate_blackscreen_png(
     y += 60
     draw.text(
         (60, y),
-        f"Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
         fill="#00FF00",
         font=font_small,
     )
@@ -487,7 +487,7 @@ def generate_blackscreen_png(
         font=font_medium,
     )
 
-    filename = f"strategic5_absa_transfers_blackscreen_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.png"
+    filename = f"strategic5_absa_transfers_blackscreen_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.png"
     img.save(filename)
     print(f"✅ Blackscreen PNG generated: {filename}")
     return filename
@@ -500,7 +500,7 @@ def generate_comprehensive_pdf(
     print(f"GENERATING COMPREHENSIVE CONSOLIDATED PDF")
     print(f"{'='*80}\n")
 
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"strategic5_absa_transfers_complete_package_{timestamp}.pdf"
 
     doc = SimpleDocTemplate(
@@ -549,13 +549,13 @@ def generate_comprehensive_pdf(
     story.append(Spacer(1, 0.5 * inch))
     story.append(
         Paragraph(
-            f"Execution Date: {datetime.utcnow().strftime('%d %B %Y')}",
+            f"Execution Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
             ParagraphStyle("center", parent=normal_style, alignment=TA_CENTER),
         )
     )
     story.append(
         Paragraph(
-            f"Execution Time: {datetime.utcnow().strftime('%H:%M:%S UTC')}",
+            f"Execution Time: {datetime.now(timezone.utc).strftime('%H:%M:%S UTC')}",
             ParagraphStyle("center", parent=normal_style, alignment=TA_CENTER),
         )
     )
@@ -641,7 +641,7 @@ def generate_comprehensive_pdf(
         ["Transfer Type", TRANSFER_1["transfer_type"]],
         ["Purpose", TRANSFER_1["purpose"]],
         ["Status", transfer1_data.get("status", "COMPLETED")],
-        ["Execution Time", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Execution Time", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
     cert_table = Table(transfer1_cert_data, colWidths=[2.5 * inch, 4 * inch])
@@ -701,7 +701,7 @@ def generate_comprehensive_pdf(
     sender_ledger1_data = [
         ["Date", "Account", "Description", "Debit", "Credit", "Balance"],
         [
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             VAULT_CONFIG["account_number"],
             f"Transfer to {TRANSFER_1['beneficiary_name']}",
             f"R {TRANSFER_1['amount']:,.2f}",
@@ -736,7 +736,7 @@ def generate_comprehensive_pdf(
     receiver_ledger1_data = [
         ["Date", "Account", "Description", "Debit", "Credit", "Balance"],
         [
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "ABSA-STRYDOM",
             f"Transfer from Strategic Five Vault",
             "-",
@@ -781,7 +781,7 @@ def generate_comprehensive_pdf(
         ["Transfer Type", TRANSFER_2["transfer_type"]],
         ["Purpose", TRANSFER_2["purpose"]],
         ["Status", transfer2_data.get("status", "COMPLETED")],
-        ["Execution Time", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Execution Time", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
     cert_table2 = Table(transfer2_cert_data, colWidths=[2.5 * inch, 4 * inch])
@@ -842,7 +842,7 @@ def generate_comprehensive_pdf(
     sender_ledger2_data = [
         ["Date", "Account", "Description", "Debit", "Credit", "Balance"],
         [
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             VAULT_CONFIG["account_number"],
             f"Transfer to {TRANSFER_2['beneficiary_name']}",
             f"R {TRANSFER_2['amount']:,.2f}",
@@ -879,7 +879,7 @@ def generate_comprehensive_pdf(
     receiver_ledger2_data = [
         ["Date", "Account", "Description", "Debit", "Credit", "Balance"],
         [
-            datetime.utcnow().strftime("%Y-%m-%d"),
+            datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "ABSA-BINGHAM-TRUST",
             f"Transfer from Strategic Five Vault",
             "-",
@@ -939,7 +939,7 @@ def generate_comprehensive_pdf(
     absa_cert_text = f"""
     This is to certify that ABSA Bank Limited has successfully executed two (2) T+0 local domestic transfers 
     on behalf of Strategic Five Pty Ltd from vault account {VAULT_CONFIG['account_number']} on 
-    {datetime.utcnow().strftime('%d %B %Y')} at {datetime.utcnow().strftime('%H:%M:%S UTC')}.
+    {datetime.now(timezone.utc).strftime('%d %B %Y')} at {datetime.now(timezone.utc).strftime('%H:%M:%S UTC')}.
     <br/><br/>
     <b>Transfer 1:</b> R {TRANSFER_1['amount']:,.2f} to {TRANSFER_1['beneficiary_name']}<br/>
     <b>Transfer 2:</b> R {TRANSFER_2['amount']:,.2f} to {TRANSFER_2['beneficiary_name']}<br/>
@@ -964,13 +964,13 @@ def generate_comprehensive_pdf(
     )
     story.append(
         Paragraph(
-            f"Date: {datetime.utcnow().strftime('%d %B %Y')}",
+            f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
             ParagraphStyle("sig", parent=normal_style, fontSize=9),
         )
     )
     story.append(
         Paragraph(
-            f"Certificate Number: ABSA-CERT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            f"Certificate Number: ABSA-CERT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             ParagraphStyle("sig", parent=normal_style, fontSize=9),
         )
     )
@@ -1016,11 +1016,11 @@ def generate_comprehensive_pdf(
             f"R {VAULT_CONFIG['current_balance_zar'] - TRANSFER_1['amount'] - TRANSFER_2['amount']:,.2f}",
         ],
         ["", ""],
-        ["Authorization Date", datetime.utcnow().strftime("%d %B %Y")],
-        ["Authorization Time", datetime.utcnow().strftime("%H:%M:%S UTC")],
+        ["Authorization Date", datetime.now(timezone.utc).strftime("%d %B %Y")],
+        ["Authorization Time", datetime.now(timezone.utc).strftime("%H:%M:%S UTC")],
         [
             "Certificate Number",
-            f"VAULT-CERT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            f"VAULT-CERT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         ],
     ]
 
@@ -1078,7 +1078,7 @@ def generate_comprehensive_pdf(
     <b>Escrow Details:</b><br/>
     Escrow ID: ESCROW-STRATEGIC5-96ae5c70<br/>
     Original Escrow Balance: R 25,000,000,000.00 ZAR + $5,000,000,000.00 USD<br/>
-    Dissolution Date: {datetime.utcnow().strftime('%d %B %Y')}<br/>
+    Dissolution Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}<br/>
     <br/>
     <b>Fund Consolidation:</b><br/>
     All escrow funds were successfully transferred to the Strategic Five vault, increasing the vault balance 
@@ -1102,13 +1102,13 @@ def generate_comprehensive_pdf(
     )
     story.append(
         Paragraph(
-            f"Date: {datetime.utcnow().strftime('%d %B %Y')}",
+            f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
             ParagraphStyle("sig", parent=normal_style, fontSize=9),
         )
     )
     story.append(
         Paragraph(
-            f"Certificate Number: ESCROW-CERT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            f"Certificate Number: ESCROW-CERT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             ParagraphStyle("sig", parent=normal_style, fontSize=9),
         )
     )
@@ -1122,7 +1122,7 @@ def generate_comprehensive_pdf(
     mt103_1_text = f"""
     :20:{transfer1_ids['mt103_ref']}<br/>
     :23B:CRED<br/>
-    :32A:{datetime.utcnow().strftime('%y%m%d')}ZAR{TRANSFER_1['amount']:.2f}<br/>
+    :32A:{datetime.now(timezone.utc).strftime('%y%m%d')}ZAR{TRANSFER_1['amount']:.2f}<br/>
     :50K:/{VAULT_CONFIG['account_number']}<br/>
     Strategic Five Pty Ltd<br/>
     ABSA Bank Limited<br/>
@@ -1148,7 +1148,7 @@ def generate_comprehensive_pdf(
     mt103_2_text = f"""
     :20:{transfer2_ids['mt103_ref']}<br/>
     :23B:CRED<br/>
-    :32A:{datetime.utcnow().strftime('%y%m%d')}ZAR{TRANSFER_2['amount']:.2f}<br/>
+    :32A:{datetime.now(timezone.utc).strftime('%y%m%d')}ZAR{TRANSFER_2['amount']:.2f}<br/>
     :50K:/{VAULT_CONFIG['account_number']}<br/>
     Strategic Five Pty Ltd<br/>
     ABSA Bank Limited<br/>
@@ -1175,8 +1175,8 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("Anti-Money Laundering Screening Results", subheading_style))
 
     aml_text = f"""
-    <b>Screening Date:</b> {datetime.utcnow().strftime('%d %B %Y %H:%M:%S UTC')}<br/>
-    <b>Screening System:</b> KoreNet AML Compliance Engine v77.7.7<br/>
+    <b>Screening Date:</b> {datetime.now(timezone.utc).strftime('%d %B %Y %H:%M:%S UTC')}<br/>
+    <b>Screening System:</b> KoreNet AML Compliance Engine v7.7.7<br/>
     <br/>
     <b>Transfer 1 - Dr Li Strydom:</b><br/>
     • Beneficiary Name Screening: CLEAR<br/>
@@ -1204,7 +1204,7 @@ def generate_comprehensive_pdf(
     • Financial Intelligence Centre Act (FICA) 38 of 2001<br/>
     • South African Reserve Bank Regulations<br/>
     • ABSA Bank Limited AML Policy<br/>
-    • KoreNet Compliance Standards v77.7.7<br/>
+    • KoreNet Compliance Standards v7.7.7<br/>
     """
 
     story.append(Paragraph(aml_text, normal_style))
@@ -1219,7 +1219,7 @@ def generate_comprehensive_pdf(
     )
     story.append(
         Paragraph(
-            f"Date: {datetime.utcnow().strftime('%d %B %Y')}",
+            f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
             ParagraphStyle("sig", parent=normal_style, fontSize=9),
         )
     )
@@ -1332,8 +1332,8 @@ def generate_comprehensive_pdf(
     from the Strategic Five Pty Ltd Sovereign Perpetual Vault at ABSA Bank Limited.
     <br/><br/>
     <b>Transfer Authorization:</b><br/>
-    Date: {datetime.utcnow().strftime('%d %B %Y')}<br/>
-    Time: {datetime.utcnow().strftime('%H:%M:%S UTC')}<br/>
+    Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}<br/>
+    Time: {datetime.now(timezone.utc).strftime('%H:%M:%S UTC')}<br/>
     <br/>
     <b>Transfer 1:</b><br/>
     Beneficiary: {TRANSFER_1['beneficiary_name']}<br/>
@@ -1369,8 +1369,8 @@ def generate_comprehensive_pdf(
         ["Kore Society Sovereign DAO Cooperative", "Notary Public"],
         ["", ""],
         [
-            f"Date: {datetime.utcnow().strftime('%d %B %Y')}",
-            f"Date: {datetime.utcnow().strftime('%d %B %Y')}",
+            f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
+            f"Date: {datetime.now(timezone.utc).strftime('%d %B %Y')}",
         ],
     ]
 
@@ -1414,7 +1414,7 @@ def main():
     print(f"\n{'='*80}")
     print(f"STRATEGIC FIVE PTY LTD - ABSA T+0 LOCAL TRANSFERS")
     print(f"{'='*80}")
-    print(f"Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(f"Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print(f"{'='*80}\n")
 
     transfer1_ids, transfer2_ids = generate_transaction_ids()

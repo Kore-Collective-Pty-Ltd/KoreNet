@@ -6,17 +6,18 @@ Test JWT authentication and crypto transfer endpoint
 import requests
 import jwt
 import datetime
+from datetime import timezone
 import json
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_jwt():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "crypto-transfer-test",
         "role": "superadmin",
         "permissions": ["blockchain:mainnet", "transfer:execute", "liquidity:bridge"],

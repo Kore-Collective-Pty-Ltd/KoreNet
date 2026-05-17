@@ -14,6 +14,8 @@ public class GSSCDbContext : DbContext
     public DbSet<SystemicDirective> SystemicDirectives { get; set; } = null!;
     public DbSet<SystemicIncident> SystemicIncidents { get; set; } = null!;
     public DbSet<SystemicEvidencePacket> SystemicEvidencePackets { get; set; } = null!;
+    public DbSet<StabilityReportRecord> StabilityReports { get; set; } = null!;
+    public DbSet<ReportSubscriptionRecord> ReportSubscriptions { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -99,6 +101,24 @@ public class GSSCDbContext : DbContext
             entity.HasIndex(e => e.GeneratedAt);
             entity.Property(e => e.SriAtGeneration).HasPrecision(10, 4);
             entity.HasIndex(e => e.IsSimulation).HasDatabaseName("IX_evidence_simulation");
+        });
+
+        modelBuilder.Entity<StabilityReportRecord>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasIndex(e => e.ReportId).IsUnique();
+            entity.HasIndex(e => e.GeneratedAt);
+            entity.HasIndex(e => e.ReportType);
+        });
+
+        modelBuilder.Entity<ReportSubscriptionRecord>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasIndex(e => e.SubscriptionId).IsUnique();
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.SubscriberId);
         });
     }
 }

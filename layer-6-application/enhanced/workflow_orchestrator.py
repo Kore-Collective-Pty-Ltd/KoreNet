@@ -24,29 +24,32 @@ License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
 import asyncio
-import logging
-import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Callable, Union
-from dataclasses import dataclass, field
-from enum import Enum
-import uuid
 import hashlib
+import json
+import logging
+import os
+import time
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Union
 
-# Workflow orchestration dependencies
-from temporal import workflow, activity, client
-from temporal.client import Client as TemporalClient
-from temporal.worker import Worker
-from temporal.exceptions import WorkflowExecutionError, ActivityError
+import aioredis
+import pandas as pd
 
 # Additional enterprise dependencies
 import redis
-import aioredis
+import requests
+from prometheus_client import Counter, Gauge, Histogram, Summary
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
-import pandas as pd
-from prometheus_client import Counter, Histogram, Gauge, Summary
+
+# Workflow orchestration dependencies
+from temporal import activity, client, workflow
+from temporal.client import Client as TemporalClient
+from temporal.exceptions import ActivityError, WorkflowExecutionError
+from temporal.worker import Worker
 
 # Configure enterprise logging
 logging.basicConfig(
@@ -227,7 +230,10 @@ class WorkflowOrchestrator:
 
             # Initialize Redis client
             self.redis_client = await aioredis.from_url(
-                self.config.get("redis_url", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False")
+                self.config.get(
+                    "redis_url",
+                    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
+                )
             )
 
             # Load workflow definitions
@@ -261,6 +267,7 @@ class WorkflowOrchestrator:
 
         except Exception as e:
             logger.error(f"Failed to load workflow definitions: {str(e)}")
+            raise RuntimeError(f"Failed to load workflow definitions: {str(e)}")
 
     async def _load_settlement_workflows(self):
         """Load standard settlement workflow definitions."""
@@ -602,7 +609,7 @@ class WorkflowOrchestrator:
                     if workflow_definition.steps
                     else None
                 ),
-                started_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
                 completed_at=None,
                 error_message=None,
                 priority=priority,
@@ -658,7 +665,7 @@ class WorkflowOrchestrator:
                     {
                         "step_id": current_step.step_id,
                         "step_name": current_step.name,
-                        "executed_at": datetime.utcnow().isoformat(),
+                        "executed_at": datetime.now(timezone.utc).isoformat(),
                         "success": step_result.success,
                         "execution_time": step_result.execution_time_seconds,
                         "error": step_result.error_message,
@@ -692,7 +699,7 @@ class WorkflowOrchestrator:
                 execution.current_step = current_step_id
 
             # Complete execution
-            execution.completed_at = datetime.utcnow()
+            execution.completed_at = datetime.now(timezone.utc)
             duration = time.time() - start_time
 
             # Update metrics
@@ -721,7 +728,7 @@ class WorkflowOrchestrator:
         except Exception as e:
             execution.status = WorkflowStatus.FAILED
             execution.error_message = str(e)
-            execution.completed_at = datetime.utcnow()
+            execution.completed_at = datetime.now(timezone.utc)
 
             workflow_executions_total.labels(
                 workflow_type=execution.workflow_id, status="failed"
@@ -826,20 +833,16 @@ class WorkflowOrchestrator:
     def _evaluate_condition(self, execution: WorkflowExecution, condition: str) -> bool:
         """Evaluate workflow condition."""
         try:
-            # Simple condition evaluation
-            # In production, use a proper expression evaluator
             context = execution.execution_context
 
             # Replace variables in condition
             for key, value in context.items():
                 condition = condition.replace(key, str(value))
 
-            # Evaluate condition (simplified)
             return eval(condition)  # Note: Use safe evaluation in production
 
         except Exception as e:
-            logger.error(f"Condition evaluation failed: {str(e)}")
-            return False
+            raise RuntimeError(f"Condition evaluation failed: {str(e)}")
 
     async def _cache_execution_result(self, execution: WorkflowExecution):
         """Cache workflow execution result."""
@@ -865,155 +868,460 @@ class WorkflowOrchestrator:
                 )
 
         except Exception as e:
-            logger.error(f"Failed to cache execution result: {str(e)}")
+            raise RuntimeError(f"Failed to cache execution result: {str(e)}")
 
-    # Built-in activity functions
+    # ------------------------------------------------------------------ #
+    #  Production API helper
+    # ------------------------------------------------------------------ #
+    API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+
+    def _post(
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        *,
+        op: str = "API call",
+    ) -> Dict[str, Any]:
+        """Fire a real POST with idempotency key; raise on non-2xx."""
+        url = f"{self.API_BASE_URL}/{path.lstrip('/')}"
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{op} failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        return resp.json()
+
+    # ------------------------------------------------------------------ #
+    #  Post-payment orchestration steps
+    # ------------------------------------------------------------------ #
+    async def run_post_payment_orchestration(
+        self, settlement_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Run ALL mandatory post-payment orchestration steps."""
+        results: Dict[str, Any] = {}
+
+        post_payment_steps = [
+            ("sovereignty/assert", "Sovereignty Assert"),
+            ("nostro/hydrate", "Nostro Hydrate"),
+            ("settlement/execute", "Settlement Execute"),
+        ]
+        for path, label in post_payment_steps:
+            results[label] = self._post(path, settlement_data, op=label)
+
+        # Ledger sync x8
+        for i in range(1, 9):
+            label = f"Ledger Sync {i}/8"
+            results[label] = self._post(
+                "ledger/sync", {**settlement_data, "sync_pass": i}, op=label
+            )
+
+        more_steps = [
+            ("uetr/repair/permanent", "UETR Repair Permanent"),
+            ("omniview/report", "OmniView Report"),
+            ("rails/sync/permanent", "Rails Sync Permanent"),
+            ("topology/validate/broadcast", "Topology Validate Broadcast"),
+            ("vault/master/sync/global", "Vault Master Sync Global"),
+            ("governance/seal", "Governance Seal"),
+            ("auth/global-override", "Auth Global Override"),
+        ]
+        for path, label in more_steps:
+            results[label] = self._post(path, settlement_data, op=label)
+
+        # GFO 19 force operations
+        for op_num in range(1, 20):
+            label = f"GFO Force Op {op_num}/19"
+            results[label] = self._post(
+                "gfo/force",
+                {**settlement_data, "gfo_operation": op_num},
+                op=label,
+            )
+
+        # OmniFinal
+        results["OmniFinal"] = self._post(
+            "omnifinal/orchestrate", settlement_data, op="OmniFinal Orchestrate"
+        )
+
+        return results
+
+    async def run_post_transfer_orchestration(
+        self, transfer_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Run ALL mandatory post-transfer orchestration steps."""
+        results: Dict[str, Any] = {}
+
+        transfer_steps = [
+            ("vault/release", "Vault Release"),
+            ("vault/pairings/dissolve", "Vault Pairings Dissolve"),
+            ("vault/master/sync", "Vault Master Sync"),
+        ]
+        for path, label in transfer_steps:
+            results[label] = self._post(path, transfer_data, op=label)
+
+        results["ULL Broadcast RELEASE_COMPLETE"] = self._post(
+            "ull/broadcast",
+            {**transfer_data, "event": "RELEASE_COMPLETE"},
+            op="ULL Broadcast RELEASE_COMPLETE",
+        )
+
+        results["Vault Pairings Reinstate"] = self._post(
+            "vault/pairings/reinstate", transfer_data, op="Vault Pairings Reinstate"
+        )
+
+        return results
+
+    async def run_monitoring_orchestration(
+        self, settlement_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Run ALL mandatory monitoring steps."""
+        results: Dict[str, Any] = {}
+        monitoring_steps = [
+            ("monitoring/post-settlement", "Monitoring Post-Settlement"),
+            ("monitoring/e2e-continuous", "Monitoring E2E Continuous"),
+            ("closing/last-mile", "Closing Last-Mile"),
+            ("transfers/complete", "Transfers Complete"),
+            ("trace/deep-downstream", "Trace Deep Downstream"),
+        ]
+        for path, label in monitoring_steps:
+            results[label] = self._post(path, settlement_data, op=label)
+        return results
+
+    async def run_blockchain_anchor(
+        self, settlement_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Anchor settlement on blockchain."""
+        return self._post("blockchain/anchor", settlement_data, op="Blockchain Anchor")
+
+    async def run_ull_broadcasts(
+        self, settlement_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Run ULL broadcast steps."""
+        results: Dict[str, Any] = {}
+        results["ULL Settlement"] = self._post(
+            "ull/broadcast/settlement", settlement_data, op="ULL Broadcast Settlement"
+        )
+        results["ULL Perpetual"] = self._post(
+            "ull/broadcast/perpetual", settlement_data, op="ULL Broadcast Perpetual"
+        )
+        return results
+
+    async def run_full_ledger_sync(
+        self, settlement_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Run full ledger sync orchestration."""
+        return self._post(
+            "ledger-sync/full-orchestration",
+            settlement_data,
+            op="Full Ledger Sync Orchestration",
+        )
+
+    # ------------------------------------------------------------------ #
+    #  Built-in activity functions — real API calls, no stubs
+    # ------------------------------------------------------------------ #
     async def _validate_payment_request(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Validate payment request."""
-        # Validate payment request against KoreNet rules
-        await asyncio.sleep(0.1)
-
-        amount = input_data.get("payment_amount", 0)
+        """Validate payment request via KoreNet API."""
+        amount = input_data["payment_amount"]
         if amount <= 0:
             raise ValueError("Invalid payment amount")
 
+        result = self._post(
+            "payments/validate",
+            {
+                "amount": amount,
+                "source_account": input_data["source_account"],
+                "destination_account": input_data["destination_account"],
+                "currency": input_data["currency"],
+            },
+            op="Validate Payment Request",
+        )
         return {
-            "validation_status": "passed",
+            "validation_status": result["status"],
             "validated_amount": amount,
-            "validation_timestamp": datetime.utcnow().isoformat(),
+            "validation_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _perform_kyc_check(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Perform KYC/AML check."""
-        await asyncio.sleep(0.2)
-
+        """Perform KYC/AML check via KoreNet API."""
+        result = self._post(
+            "kyc/check",
+            {
+                "source_account": input_data.get("source_account", ""),
+                "destination_account": input_data.get("destination_account", ""),
+                "amount": input_data.get(
+                    "validated_amount", input_data.get("payment_amount", 0)
+                ),
+            },
+            op="KYC Check",
+        )
         return {
-            "kyc_status": "approved",
-            "risk_score": 25,
-            "kyc_timestamp": datetime.utcnow().isoformat(),
+            "kyc_status": result["status"],
+            "risk_score": result["risk_score"],
+            "kyc_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _analyze_fraud_risk(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Analyze fraud risk."""
-        await asyncio.sleep(0.15)
-
+        """Analyze fraud risk via KoreNet API."""
+        result = self._post(
+            "fraud/analyze",
+            {
+                "source_account": input_data.get("source_account", ""),
+                "destination_account": input_data.get("destination_account", ""),
+                "amount": input_data.get("validated_amount", 0),
+            },
+            op="Fraud Risk Analysis",
+        )
         return {
-            "fraud_score": 15,
-            "fraud_status": "low_risk",
-            "analysis_timestamp": datetime.utcnow().isoformat(),
+            "fraud_score": result["fraud_score"],
+            "fraud_status": result["status"],
+            "analysis_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _reserve_settlement_funds(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Reserve settlement funds."""
-        await asyncio.sleep(0.1)
-
+        """Reserve settlement funds via KoreNet API."""
+        result = self._post(
+            "settlement/reserve",
+            {
+                "amount": input_data["validated_amount"],
+                "source_account": input_data["source_account"],
+                "currency": input_data["currency"],
+            },
+            op="Reserve Settlement Funds",
+        )
         return {
-            "reservation_id": str(uuid.uuid4()),
-            "reserved_amount": input_data.get("validated_amount"),
-            "reservation_timestamp": datetime.utcnow().isoformat(),
+            "reservation_id": result["reservation_id"],
+            "reserved_amount": input_data["validated_amount"],
+            "reservation_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _execute_settlement_transaction(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Execute settlement transaction."""
-        await asyncio.sleep(0.3)
+        """Execute settlement transaction via KoreNet API."""
+        result = self._post(
+            "settlement/execute",
+            {
+                "reservation_id": input_data["reservation_id"],
+                "amount": input_data["reserved_amount"],
+                "source_account": input_data["source_account"],
+                "destination_account": input_data["destination_account"],
+                "currency": input_data["currency"],
+            },
+            op="Execute Settlement Transaction",
+        )
+
+        settlement_data = {
+            "settlement_id": result["settlement_id"],
+            "transaction_hash": result["transaction_hash"],
+            **input_data,
+        }
+
+        # Run full post-payment orchestration
+        await self.run_post_payment_orchestration(settlement_data)
+        await self.run_monitoring_orchestration(settlement_data)
+        await self.run_ull_broadcasts(settlement_data)
+        await self.run_full_ledger_sync(settlement_data)
 
         return {
-            "settlement_id": str(uuid.uuid4()),
-            "transaction_hash": hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest(),
-            "settlement_timestamp": datetime.utcnow().isoformat(),
+            "settlement_id": result["settlement_id"],
+            "transaction_hash": result["transaction_hash"],
+            "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _record_blockchain_transaction(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Record transaction on blockchain."""
-        await asyncio.sleep(0.2)
-
+        """Record transaction on blockchain via KoreNet API."""
+        result = await self.run_blockchain_anchor(input_data)
         return {
-            "blockchain_hash": hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest(),
-            "block_number": 12345678,
-            "blockchain_timestamp": datetime.utcnow().isoformat(),
+            "blockchain_hash": result["blockchain_hash"],
+            "block_number": result["block_number"],
+            "blockchain_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     async def _send_settlement_notifications(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Send settlement notifications."""
-        await asyncio.sleep(0.1)
-
+        """Send settlement notifications via KoreNet API."""
+        result = self._post(
+            "notifications/settlement",
+            {
+                "settlement_id": input_data.get("settlement_id", ""),
+                "channels": ["email", "sms", "webhook"],
+            },
+            op="Send Settlement Notifications",
+        )
         return {
-            "notifications_sent": ["email", "sms", "webhook"],
-            "notification_timestamp": datetime.utcnow().isoformat(),
+            "notifications_sent": result["channels_sent"],
+            "notification_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    # Additional activity functions...
     async def _verify_identity_documents(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Verify identity documents."""
-        await asyncio.sleep(0.5)
-        return {"verification_status": "verified", "confidence_score": 95}
+        """Verify identity documents via KoreNet API."""
+        result = self._post(
+            "kyc/identity/verify",
+            {
+                "customer_id": input_data.get("customer_id", ""),
+                "documents": input_data.get("identity_documents", []),
+            },
+            op="Verify Identity Documents",
+        )
+        return {
+            "verification_status": result["status"],
+            "confidence_score": result["confidence_score"],
+        }
 
     async def _perform_sanctions_screening(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Perform sanctions screening."""
-        await asyncio.sleep(0.3)
-        return {"sanctions_status": "clear", "pep_status": "not_pep"}
+        """Perform sanctions screening via KoreNet API."""
+        result = self._post(
+            "compliance/sanctions/screen",
+            {"customer_id": input_data.get("customer_id", "")},
+            op="Sanctions Screening",
+        )
+        return {
+            "sanctions_status": result["sanctions_status"],
+            "pep_status": result["pep_status"],
+        }
 
     async def _assess_customer_risk(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Assess customer risk."""
-        await asyncio.sleep(0.4)
-        return {"risk_score": 35, "risk_level": "low"}
+        """Assess customer risk via KoreNet API."""
+        result = self._post(
+            "risk/assess",
+            {"customer_id": input_data.get("customer_id", "")},
+            op="Customer Risk Assessment",
+        )
+        return {"risk_score": result["risk_score"], "risk_level": result["risk_level"]}
 
     async def _auto_approve_kyc(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Auto approve KYC."""
-        await asyncio.sleep(0.1)
-        return {"approval_status": "approved", "approval_id": str(uuid.uuid4())}
+        """Auto approve KYC via KoreNet API."""
+        result = self._post(
+            "kyc/approve",
+            {
+                "customer_id": input_data.get("customer_id", ""),
+                "risk_score": input_data.get("risk_score", 0),
+            },
+            op="Auto Approve KYC",
+        )
+        return {
+            "approval_status": result["status"],
+            "approval_id": result["approval_id"],
+        }
 
     async def _initiate_manual_review(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Initiate manual review."""
-        await asyncio.sleep(0.1)
-        return {"review_id": str(uuid.uuid4()), "assigned_reviewer": "compliance_team"}
+        """Initiate manual review via KoreNet API."""
+        result = self._post(
+            "kyc/manual-review",
+            {
+                "customer_id": input_data.get("customer_id", ""),
+                "risk_score": input_data.get("risk_score", 0),
+            },
+            op="Initiate Manual Review",
+        )
+        return {
+            "review_id": result["review_id"],
+            "assigned_reviewer": result["assigned_reviewer"],
+        }
 
     async def _calculate_currency_conversion(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Calculate currency conversion."""
-        await asyncio.sleep(0.2)
-        return {"exchange_rate": 1.1250, "converted_amount": 1125.00}
+        """Calculate currency conversion via KoreNet API."""
+        result = self._post(
+            "fx/convert",
+            {
+                "source_currency": input_data.get("source_currency", ""),
+                "target_currency": input_data.get("target_currency", ""),
+                "amount": input_data.get("amount", 0),
+            },
+            op="Currency Conversion",
+        )
+        return {
+            "exchange_rate": result["exchange_rate"],
+            "converted_amount": result["converted_amount"],
+        }
 
     async def _perform_compliance_check(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Perform compliance check."""
-        await asyncio.sleep(0.3)
-        return {"compliance_status": "approved", "regulatory_flags": []}
+        """Perform compliance check via KoreNet API."""
+        result = self._post(
+            "compliance/check",
+            {
+                "source_country": input_data.get("source_country", ""),
+                "target_country": input_data.get("target_country", ""),
+                "amount": input_data.get("amount", 0),
+            },
+            op="Compliance Check",
+        )
+        return {
+            "compliance_status": result["status"],
+            "regulatory_flags": result["flags"],
+        }
 
     async def _select_payment_route(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Select payment route."""
-        await asyncio.sleep(0.1)
-        return {"selected_route": "swift_network", "estimated_time": "2-4 hours"}
+        """Select payment route via KoreNet API."""
+        result = self._post(
+            "payments/route",
+            {
+                "source_currency": input_data.get("source_currency", ""),
+                "target_currency": input_data.get("target_currency", ""),
+                "amount": input_data.get(
+                    "converted_amount", input_data.get("amount", 0)
+                ),
+            },
+            op="Select Payment Route",
+        )
+        return {
+            "selected_route": result["route"],
+            "estimated_time": result["estimated_time"],
+        }
 
     async def _execute_cross_border_transfer(
         self, input_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Execute cross-border transfer."""
-        await asyncio.sleep(1.0)
-        return {"transfer_id": str(uuid.uuid4()), "status": "completed"}
+        """Execute cross-border transfer via KoreNet API."""
+        result = self._post(
+            "transfers/cross-border",
+            {
+                "amount": input_data.get(
+                    "converted_amount", input_data.get("amount", 0)
+                ),
+                "source_currency": input_data.get("source_currency", ""),
+                "target_currency": input_data.get("target_currency", ""),
+                "route": input_data.get("selected_route", ""),
+            },
+            op="Execute Cross-Border Transfer",
+        )
+
+        transfer_data = {"transfer_id": result["transfer_id"], **input_data}
+        # Post-transfer orchestration
+        await self.run_post_transfer_orchestration(transfer_data)
+
+        return {"transfer_id": result["transfer_id"], "status": result["status"]}
 
     async def _confirm_settlement(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        """Confirm settlement."""
-        await asyncio.sleep(0.2)
-        return {"confirmation_id": str(uuid.uuid4()), "final_status": "settled"}
+        """Confirm settlement via KoreNet API."""
+        result = self._post(
+            "settlement/confirm",
+            {"transfer_id": input_data.get("transfer_id", "")},
+            op="Confirm Settlement",
+        )
+        return {
+            "confirmation_id": result["confirmation_id"],
+            "final_status": result["status"],
+        }
 
     async def get_execution_status(
         self, execution_id: str
@@ -1027,7 +1335,7 @@ class WorkflowOrchestrator:
             execution = self.active_executions.get(execution_id)
             if execution and execution.status == WorkflowStatus.RUNNING:
                 execution.status = WorkflowStatus.CANCELLED
-                execution.completed_at = datetime.utcnow()
+                execution.completed_at = datetime.now(timezone.utc)
 
                 active_workflows_count.labels(workflow_type=execution.workflow_id).dec()
 
@@ -1073,7 +1381,7 @@ class WorkflowOrchestrator:
             )
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "workflow_definitions": len(self.workflow_definitions),
                 "active_executions": active_count,
                 "completed_executions": completed_count,
@@ -1128,7 +1436,7 @@ async def main():
             print(f"📊 Workflow Status: {execution.status.value}")
             if execution.status == WorkflowStatus.COMPLETED:
                 print(
-                    f"🎉 Settlement completed: {execution.output_data.get('settlement_id')}"
+                    f"🎉 Settlement completed: {execution.output_data['settlement_id']}"
                 )
 
         # Get metrics

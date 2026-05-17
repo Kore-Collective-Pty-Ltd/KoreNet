@@ -1,6 +1,8 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.Security
@@ -9,11 +11,22 @@ namespace Common.Fabric.Security
     {
         readonly byte[] _key;
         readonly int _skewSecs;
+        readonly IKoreEventHubPublisher? _eventHub;
 
-        public LickSigner(IConfiguration cfg)
+        public LickSigner(IConfiguration cfg, IKoreEventHubPublisher? eventHub = null)
         {
-            var secret = cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
-            _key = Encoding.UTF8.GetBytes(secret);
+            _eventHub = eventHub;
+            // LICK__HmacKey env var maps to cfg["LICK:HmacKey"] via .NET config normalisation
+            var secret = cfg["LICK:HmacKey"] ?? cfg["KORE_LICK_HMAC_KEY"] ?? cfg["Lick:HmacKey"] ?? string.Empty;
+            try
+            {
+                // Key is stored as a base64-encoded string — decode to raw bytes
+                _key = Convert.FromBase64String(secret);
+            }
+            catch
+            {
+                _key = Encoding.UTF8.GetBytes(secret);
+            }
             var skew = cfg["LICK_TIMESTAMP_SKEW_SECS"] ?? cfg["LICK:TimestampSkewSeconds"];
             _skewSecs = int.TryParse(skew, out var v) ? v : 120;
         }
@@ -21,7 +34,10 @@ namespace Common.Fabric.Security
         public string Sign(string body, long ts)
         {
             using var hmac = new HMACSHA256(_key);
-            var msg = $"{body}\n{ts}";
+            // Canonicalise before signing so the HMAC matches the "any" variant
+            // used by Python callers and by LickHmac.ComputeHexHmac in the middleware
+            var canonical = LickHmac.Canonicalize(body);
+            var msg = $"{canonical}\n{ts}";
             var sig = hmac.ComputeHash(Encoding.UTF8.GetBytes(msg));
             return Convert.ToHexString(sig).ToLowerInvariant();
         }
@@ -29,9 +45,33 @@ namespace Common.Fabric.Security
         public bool Verify(string body, long ts, string hexSignature)
         {
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Math.Abs(now - ts) > _skewSecs) return false;
+            if (Math.Abs(now - ts) > _skewSecs)
+            {
+                _ = EmitLickErrorAsync("LICK_TIMESTAMP_SKEW",
+                    $"ts={ts} now={now} delta={Math.Abs(now - ts)}s skewLimit={_skewSecs}s");
+                return false;
+            }
             var expected = Sign(body, ts);
-            return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(hexSignature ?? ""));
+            var valid = CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(expected),
+                Encoding.UTF8.GetBytes(hexSignature ?? ""));
+            if (!valid)
+                _ = EmitLickErrorAsync("LICK_SIGNATURE_INVALID", "HMAC mismatch on verification");
+            return valid;
+        }
+
+        private Task EmitLickErrorAsync(string errorType, string detail)
+        {
+            if (_eventHub is null || !_eventHub.IsEnabled) return Task.CompletedTask;
+            var payload = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                event_type = errorType,
+                severity = "CRITICAL",
+                detail,
+                source = "LickSigner",
+                timestamp = DateTimeOffset.UtcNow.ToString("O"),
+            });
+            return _eventHub.SendAsync("security-events", errorType, payload);
         }
     }
 }

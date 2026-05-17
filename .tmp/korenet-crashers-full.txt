@@ -1,0 +1,85 @@
+﻿bank-dashboard-67659d4bb5-7zw9v                                   0/1     CrashLoopBackOff                  6 (3m10s ago)      8m57s
+bank-onboarding-7b56cfd7d5-55fbb                                  0/1     CrashLoopBackOff                  5 (44s ago)        7m48s
+bank-onboarding-7b56cfd7d5-5gpmc                                  0/1     CrashLoopBackOff                  5 (72s ago)        8m53s
+bank-onboarding-7b56cfd7d5-65czg                                  0/1     CrashLoopBackOff                  5 (59s ago)        7m49s
+bank-onboarding-7b56cfd7d5-f494p                                  0/1     CrashLoopBackOff                  4 (85s ago)        7m47s
+bank-onboarding-7b56cfd7d5-jgsv6                                  0/1     CrashLoopBackOff                  5 (2m16s ago)      8m53s
+bank-onboarding-7b56cfd7d5-l9qz4                                  0/1     CrashLoopBackOff                  5 (68s ago)        8m53s
+bank-onboarding-7b56cfd7d5-nkbfm                                  0/1     CrashLoopBackOff                  5 (36s ago)        8m53s
+bank-onboarding-7b56cfd7d5-qpb27                                  0/1     CrashLoopBackOff                  5 (81s ago)        8m2s
+bank-onboarding-7b56cfd7d5-vhccn                                  0/1     CrashLoopBackOff                  5 (2m17s ago)      8m53s
+blockchain-monitor-6ddfd75c9f-bbdlz                               0/1     CrashLoopBackOff                  6 (2m31s ago)      8m37s
+cardportal-6476f775-wn59f                                         0/1     CrashLoopBackOff                  5 (2m10s ago)      8m32s
+command-dashboard-c9fcf749f-9ndhf                                 0/1     CrashLoopBackOff                  6 (2m24s ago)      8m27s
+command-dashboard-c9fcf749f-hhrz9                                 0/1     CrashLoopBackOff                  6 (2m30s ago)      8m27s
+command-dashboard-c9fcf749f-mm5fp                                 0/1     CrashLoopBackOff                  6 (2m18s ago)      8m27s
+command-dashboard-c9fcf749f-plhwv                                 0/1     CrashLoopBackOff                  6 (2m20s ago)      8m27s
+command-dashboard-c9fcf749f-rdqrs                                 0/1     CrashLoopBackOff                  6 (2m30s ago)      8m27s
+configmap-governance-65b6bfc5bd-52w4m                             0/1     Error                             5 (2m8s ago)       8m18s
+dex-dashboard-9995d8cfd-st6gl                                     0/1     CrashLoopBackOff                  6 (2m6s ago)       8m6s
+exchange-dashboard-58db46c7c4-n2rbn                               0/1     CrashLoopBackOff                  6 (119s ago)       8m2s
+financialdataproviders-9665fdf59-fhjfr                            0/1     ImagePullBackOff                  0                  7m57s
+genesis-reconcile-68c98944c-nj8dn                                 0/1     CrashLoopBackOff                  6 (106s ago)       7m47s
+grandmaster-5f4c495d46-st8gf                                      0/1     CrashLoopBackOff                  4 (47s ago)        7m43s
+grandmaster-5f4c495d46-znv6g                                      0/1     CrashLoopBackOff                  2 (7s ago)         6m2s
+ifich-57848f46cc-dx2p6                                            0/1     ImagePullBackOff                  0                  7m38s
+kesf-8497f8675d-p7v9k                                             0/1     ImagePullBackOff                  0                  7m12s
+kma-7d76f7845d-tkfbx                                              0/1     CrashLoopBackOff                  6 (59s ago)        7m8s
+kore-jpm-ledger-oracle-655cc5bcd-ldbf6                            0/1     CrashLoopBackOff                  4 (50s ago)        6m55s
+kore-jpm-ledger-oracle-655cc5bcd-llzt2                            0/1     Error                             4 (83s ago)        4m21s
+kore-jpm-liquidity-turbine-69ddd4fc69-8pc8d                       0/1     CrashLoopBackOff                  3 (28s ago)        6m51s
+kore-jpm-liquidity-turbine-69ddd4fc69-qdm57                       0/1     CrashLoopBackOff                  2 (11s ago)        3m23s
+kore-jpm-regulator-hologram-64bd579dbd-2rcdn                      0/1     CrashLoopBackOff                  4 (9s ago)         5m31s
+kore-jpm-simulator-multiverse-7bd857b6d6-zscv7                    0/1     CrashLoopBackOff                  4 (19s ago)        6m42s
+kore-jpm-visibility-godmode-b849f46bd-kqm58                       0/1     CrashLoopBackOff                  4 (58s ago)        6m38s
+koreiso20022-7db4c8f75c-zqwlm                                     0/1     CrashLoopBackOff                  5 (34s ago)        6m14s
+korenet-akskoreneet-admin-portal-bc5bfdf94-lxglv                  0/1     CrashLoopBackOff                  9 (55s ago)        22m
+korenet-akskoreneet-africa-dashboard-77f896bcf6-tvjpv             0/1     CrashLoopBackOff                  5 (31s ago)        5m49s
+korenet-akskoreneet-azureaifoundry-7c86cd87b6-gjqdj               0/1     CrashLoopBackOff                  4 (64s ago)        5m25s
+korenet-akskoreneet-balkc-ledger-d699d55b-7wcdj                   0/1     CrashLoopBackOff                  4 (47s ago)        5m13s
+korenet-akskoreneet-banking-f86cfdc44-fpv9h                       0/1     CrashLoopBackOff                  4 (57s ago)        5m9s
+korenet-akskoreneet-banks-798b75878f-sfhjp                        0/1     CrashLoopBackOff                  5 (96s ago)        5m5s
+korenet-akskoreneet-bankserv-sa-646657fd64-krgz2                  0/1     CrashLoopBackOff                  5 (91s ago)        5m1s
+korenet-akskoreneet-benjii-allocation-64ccc5f44f-gkph9            0/1     CrashLoopBackOff                  5 (78s ago)        4m57s
+korenet-akskoreneet-benjii-commandcenter-756955b4b6-hg677         0/1     CrashLoopBackOff                  5 (103s ago)       4m53s
+korenet-akskoreneet-binance-865cb88c5c-zpm2j                      0/1     CrashLoopBackOff                  5 (40s ago)        4m49s
+korenet-akskoreneet-blockchainmonitor-64cdcd997d-5t4z6            0/1     CrashLoopBackOff                  4 (11s ago)        4m39s
+korenet-akskoreneet-blockchainswiftbridge-7d95f9f7f4-9x9fb        0/1     CrashLoopBackOff                  4 (6s ago)         4m35s
+korenet-akskoreneet-bridge-deployment-59bcd4995f-cr9hl            0/1     CrashLoopBackOff                  4 (80s ago)        4m21s
+korenet-akskoreneet-cardprocessor-655fb4869f-762ck                0/1     CrashLoopBackOff                  2 (31s ago)        3m59s
+korenet-akskoreneet-certifications-55947c669f-prtrq               0/1     CrashLoopBackOff                  3 (27s ago)        3m43s
+korenet-akskoreneet-chain-deployment-5b7c7c5cc9-6z9nx             0/1     CrashLoopBackOff                  4 (17s ago)        3m37s
+korenet-akskoreneet-compliance-policy-f75ff8f9d-9dhkw             0/1     CrashLoopBackOff                  2 (18s ago)        3m19s
+korenet-akskoreneet-corridor-management-6fbfd78f76-kj69l          0/1     CrashLoopBackOff                  3 (49s ago)        3m
+korenet-akskoreneet-dead-man-switch-69466d56b6-7rxcl              0/1     ImagePullBackOff                  0                  2m29s
+korenet-akskoreneet-deployment-orchestrator-759b7bc8b9-dqcck      0/1     ImagePullBackOff                  0                  2m21s
+korenet-akskoreneet-diamond-certification-8c695c547-dj99b         0/1     CrashLoopBackOff                  2 (4s ago)         2m13s
+korenet-akskoreneet-elite-bank-78655c57b8-dd8pf                   0/1     CrashLoopBackOff                  4 (21s ago)        2m5s
+korenet-akskoreneet-emirates-islamic-bank-module-645c54666qdwkn   0/1     CrashLoopBackOff                  4 (9s ago)         2m
+korenet-akskoreneet-enterprise-orchestration-768dc8c5bc-gldcw     0/1     CrashLoopBackOff                  3 (7s ago)         112s
+korenet-akskoreneet-ethereum-node-76cfdb8c77-t4bzk                0/1     CrashLoopBackOff                  1 (16s ago)        103s
+korenet-akskoreneet-financialdataproviders-78685d94fc-2rcvm       0/1     ImagePullBackOff                  0                  88s
+korenet-akskoreneet-flashloan-service-9cb6db67b-df5hz             0/1     CrashLoopBackOff                  3 (30s ago)        84s
+korenet-akskoreneet-gbcc-transactionflow-7b68bb767b-9wcz2         0/1     CrashLoopBackOff                  13 (3m52s ago)     44m
+korenet-akskoreneet-governance-7c58b58448-z6msr                   0/1     CrashLoopBackOff                  1 (12s ago)        23s
+korenet-akskoreneet-kore-orch-6754564f6c-mmjtn                    0/1     CrashLoopBackOff                  39 (3m7s ago)      3h
+korenet-akskoreneet-kore-orch-6754564f6c-r75b2                    0/1     CrashLoopBackOff                  39 (2m44s ago)     3h
+korenet-akskoreneet-kore-orch-6754564f6c-s48rr                    0/1     CrashLoopBackOff                  39 (2m51s ago)     3h
+korenet-akskoreneet-korebtc-node-0                                0/1     Init:CreateContainerConfigError   0                  100m
+korenet-akskoreneet-ledger-layers-7f6bdd9784-cn55n                0/1     CrashLoopBackOff                  29 (2m38s ago)     177m
+korenet-akskoreneet-ledger-layers-9f4f4c576-xcxst                 0/1     CrashLoopBackOff                  1229 (97s ago)     5d12h
+korenet-akskoreneet-ledger-layers-cb6b55d86-6v6lm                 0/1     CrashLoopBackOff                  15 (3s ago)        84m
+korenet-akskoreneet-lick-6c5f858978-v4q5z                         0/1     CrashLoopBackOff                  7 (26s ago)        8m17s
+korenet-akskoreneet-quest-5bc95b5448-vlj8d                        0/1     CrashLoopBackOff                  20 (5m7s ago)      85m
+korenet-akskoreneet-quest-77bcf67b9c-8wwlf                        0/1     CrashLoopBackOff                  9 (2m32s ago)      23m
+korenet-akskoreneet-sa-payment-visibility-5d87cff5db-mq9xx        0/1     ImagePullBackOff                  0                  135m
+korenet-akskoreneet-sa-payment-visibility-67c85b6cc7-dcm7v        0/1     CreateContainerConfigError        0                  20m
+korenet-akskoreneet-sa-payment-visibility-6b8849f9b6-hr94s        0/1     ImagePullBackOff                  0                  100m
+korenet-akskoreneet-sentinel-576d859874-44b2v                     0/1     CrashLoopBackOff                  27 (69s ago)       84m
+korenet-akskoreneet-sentinel-d8c78c454-h2p5j                      0/1     CrashLoopBackOff                  9 (3m49s ago)      23m
+korenet-akskoreneet-settlement-authority-57884fcc6b-4gpjt         0/1     ImagePullBackOff                  0                  100m
+korenet-akskoreneet-settlement-authority-65cc5869b-7kjhq          0/1     CreateContainerConfigError        0                  19m
+korenet-akskoreneet-topology-5974b7c6cd-mgpn8                     0/1     CrashLoopBackOff                  22 (16s ago)       84m
+korenet-akskoreneet-topology-76c755cdd8-lr2ff                     0/1     CrashLoopBackOff                  7 (4m45s ago)      23m
+korenet-akskoreneet-transaction-gate-5b7c47664f-rmmxs             0/1     CrashLoopBackOff                  21 (2m42s ago)     84m
+korenet-akskoreneet-transaction-gate-7f84b5b58f-kpdxx             0/1     CrashLoopBackOff                  8 (2m9s ago)       23m

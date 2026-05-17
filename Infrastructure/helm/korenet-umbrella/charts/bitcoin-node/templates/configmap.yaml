@@ -1,0 +1,22 @@
+## NOTE: bitcoin.conf is generated at runtime by docker-entrypoint.sh from env vars.
+## This ConfigMap supplies supplement settings that do NOT contain credentials.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "bitcoin-node.fullname" . }}-conf
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "bitcoin-node.labels" . | nindent 4 }}
+data:
+  ## Non-credential bitcoin.conf additions; injected via KOREBTC_EXTRA_CONF env var
+  ## RPC user/password MUST come from K8s secret bitcoin-node-rpc-credentials
+  bitcoin-extra.conf: |
+    server={{ if .Values.bitcoin.server }}1{{ else }}0{{ end }}
+    txindex={{ if .Values.bitcoin.txIndex }}1{{ else }}0{{ end }}
+    daemon=0
+    printtoconsole=1
+    dbcache={{ .Values.bitcoin.dbCache | default 4096 }}
+    maxmempool={{ .Values.bitcoin.maxMempool | default 1024 }}
+    maxconnections={{ .Values.bitcoin.maxConnections | default 128 }}
+    rpcallowip={{ .Values.bitcoin.rpcAllowIp | default "127.0.0.1" }}
+    rpcbind={{ .Values.bitcoin.rpcBind | default "0.0.0.0" }}:{{ .Values.service.rpcPort }}

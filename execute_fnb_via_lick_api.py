@@ -4,20 +4,21 @@ Execute R500,000 emergency FNB transfer via KoreNet LICK API
 Uses LICK HMAC-SHA256 authentication with Azure Key Vault secrets
 """
 
-import os
-import requests
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
 import uuid
 from datetime import datetime
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+import requests
+
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not LICK_HMAC_KEY:
 
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 JWT_TOKEN = "FqZ4zNkaQ4eWOGNWsJsKHf2cdzYd7Dioa9Mf+/vAwlg="
 
 API_ENDPOINT = "http://korenet-korenet-api/api/Transfer/fnb-vault-transfer"
@@ -63,7 +64,7 @@ def execute_transfer():
     )
     print(f"Amount: {transfer_payload['currency']} {transfer_payload['amount']:,.2f}")
     print(f"Source: {transfer_payload['vaultId']}")
-    print(f"Reference: {transfer_payload['reference']}")
+    print(f"Reference: {transfer_payload.get('reference', '')}")
     print("=" * 80)
     print()
 

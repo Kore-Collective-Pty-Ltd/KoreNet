@@ -6,6 +6,7 @@ Post-processing: Confirm KoreChain block sync and perform ITT posting for transf
 import json
 import os
 import datetime
+from datetime import timezone
 import uuid
 
 FILES = [
@@ -25,7 +26,7 @@ def save(path, data):
 
 
 def confirm_block_sync(data):
-    now = datetime.datetime.utcnow().isoformat() + "Z"
+    now = datetime.datetime.now(timezone.utc).isoformat() + "Z"
     anchor = data.get("escrowContract", {}).get("blockchainAnchor", {})
     if not anchor:
         anchor = (
@@ -35,7 +36,7 @@ def confirm_block_sync(data):
         )
 
     block_number = anchor.get(
-        "blockNumber", int(datetime.datetime.utcnow().timestamp())
+        "blockNumber", int(datetime.datetime.now(timezone.utc).timestamp())
     )
     tx_hash = anchor.get("transactionHash") or "0x" + uuid.uuid4().hex * 2
 
@@ -50,14 +51,14 @@ def confirm_block_sync(data):
 
 
 def post_itt_entries(data):
-    now = datetime.datetime.utcnow().isoformat() + "Z"
+    now = datetime.datetime.now(timezone.utc).isoformat() + "Z"
     amt = data.get("transferExecution", {}).get("amount")
     ccy = data.get("transferExecution", {}).get("currency")
     uetr = data.get("transferExecution", {}).get("uetr")
     trn = data.get("transferExecution", {}).get("trn")
     ben = data.get("beneficiaryDetails", {})
 
-    posting_id = f"ITT-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    posting_id = f"ITT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     data["ittPosting"] = {
         "status": "POSTED",

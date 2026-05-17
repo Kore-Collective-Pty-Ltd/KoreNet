@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Common.Fabric.Persistence;
 
 namespace Common.Fabric.GBCC
 {
@@ -31,6 +32,7 @@ namespace Common.Fabric.GBCC
         private readonly ILogger<GBCCHandoverService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
+        private readonly PostgresJsonStateStore? _stateStore;
 
         private GBCCSystemControlConfig _systemControlConfig = new();
         private readonly List<SentinelRuleBinding> _activeSentinelRules = new();
@@ -43,6 +45,11 @@ namespace Common.Fabric.GBCC
         private readonly List<BankACKMessage> _receivedACKs = new();
         private readonly List<SLABreachItem> _slaBreaches = new();
         private readonly object _stateLock = new();
+        private readonly SemaphoreSlim _stateLoadGate = new(1, 1);
+        private bool _stateLoaded;
+
+        private const string StateKey = "gbcc:handover:state";
+        private static readonly JsonSerializerOptions StateJsonOptions = new(JsonSerializerDefaults.Web);
 
         public GBCCHandoverService(
             ILogger<GBCCHandoverService> logger,
@@ -52,6 +59,7 @@ namespace Common.Fabric.GBCC
             _logger = logger;
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _stateStore = PostgresJsonStateStore.TryCreate(configuration);
             InitializeDefaultWhitelistedDomains();
         }
 
@@ -91,6 +99,8 @@ namespace Common.Fabric.GBCC
             GBCCHandoverRequest request,
             CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             var result = new GBCCHandoverResult
             {
                 HandoverId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -202,6 +212,8 @@ namespace Common.Fabric.GBCC
             GBCCRevokeRequest request,
             CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             var result = new GBCCRevokeResult
             {
                 RevokeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -272,6 +284,8 @@ namespace Common.Fabric.GBCC
                     }
                 }
 
+                await PersistStateAsync(ct);
+
                 result.CurrentState = await GetVerificationSummaryAsync(ct);
                 result.LickSignature = GenerateLickSignature(result);
                 result.Success = true;
@@ -299,6 +313,8 @@ namespace Common.Fabric.GBCC
 
         public Task<GBCCVerificationSummary> GetVerificationSummaryAsync(CancellationToken ct = default)
         {
+            EnsureStateLoadedAsync(ct).GetAwaiter().GetResult();
+
             lock (_stateLock)
             {
                 var summary = new GBCCVerificationSummary
@@ -325,6 +341,8 @@ namespace Common.Fabric.GBCC
 
         public Task<GBCCSystemControlConfig> GetSystemControlConfigAsync(CancellationToken ct = default)
         {
+            EnsureStateLoadedAsync(ct).GetAwaiter().GetResult();
+
             lock (_stateLock)
             {
                 return Task.FromResult(_systemControlConfig); // Production: sync result wrapped
@@ -333,6 +351,8 @@ namespace Common.Fabric.GBCC
 
         public Task<List<SentinelRuleBinding>> GetActiveSentinelRulesAsync(CancellationToken ct = default)
         {
+            EnsureStateLoadedAsync(ct).GetAwaiter().GetResult();
+
             lock (_stateLock)
             {
                 return Task.FromResult(_activeSentinelRules.Where(r => r.IsActive).ToList());
@@ -347,6 +367,8 @@ namespace Common.Fabric.GBCC
             bool dmarcPass,
             CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             var ack = new BankACKMessage
             {
                 MessageId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -379,6 +401,8 @@ namespace Common.Fabric.GBCC
                     {
                         demand.State = OpsLatchState.OPS_LATCH_RELEASED;
                     }
+
+                    await PersistStateAsync(ct);
 
                     await _auditTrail.LogAsync("BankACKReceived", new
                     {
@@ -420,6 +444,8 @@ namespace Common.Fabric.GBCC
             ExecutionDemand demand,
             CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             demand.DemandId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
             demand.CreatedAt = DateTime.UtcNow;
             demand.State = OpsLatchState.OPS_LATCH_PENDING;
@@ -431,6 +457,8 @@ namespace Common.Fabric.GBCC
             {
                 _executionDemands.Add(demand);
             }
+
+            await PersistStateAsync(ct);
 
             await _auditTrail.LogAsync("ExecutionDemandIssued", new
             {
@@ -454,6 +482,8 @@ namespace Common.Fabric.GBCC
             DateTime reportDate,
             CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             var report = new GBCCDailyReport
             {
                 ReportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -504,6 +534,8 @@ namespace Common.Fabric.GBCC
 
         public async Task<bool> CheckSLABreachAsync(string demandId, CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             ExecutionDemand? demand;
             lock (_stateLock)
             {
@@ -544,6 +576,8 @@ namespace Common.Fabric.GBCC
                     _slaBreaches.Add(breach);
                 }
 
+                await PersistStateAsync(ct);
+
                 await _auditTrail.LogAsync("SLABreachDetected", new
                 {
                     breach.BreachId,
@@ -562,6 +596,8 @@ namespace Common.Fabric.GBCC
 
         public async Task<bool> ExecuteFallbackAsync(string demandId, CancellationToken ct = default)
         {
+            await EnsureStateLoadedAsync(ct);
+
             if (!_fallbackRule.Enabled)
             {
                 _logger.LogWarning("GBCC FALLBACK: Fallback is disabled");
@@ -602,6 +638,8 @@ namespace Common.Fabric.GBCC
                 breach.FallbackMethod = _fallbackRule.PostingMethod;
             }
 
+            await PersistStateAsync(ct);
+
             await _auditTrail.LogAsync("FallbackExecuted", new
             {
                 DemandId = demandId,
@@ -624,7 +662,7 @@ namespace Common.Fabric.GBCC
             {
                 OpsController = "GBCC",
                 OpsAuthority = "GLOBAL_BANKING_COMMAND_CENTRE",
-                OpsMailbox = "ops@korenet.cloud",
+                OpsMailbox = "acbops@korenet.cloud",
                 ControlMode = OpsControlMode.EXCLUSIVE,
                 DisableHumanOpsOverrides = true,
                 EffectiveFrom = DateTime.UtcNow,
@@ -638,6 +676,8 @@ namespace Common.Fabric.GBCC
             {
                 _systemControlConfig = config;
             }
+
+            await PersistStateAsync(ct);
 
             await _auditTrail.LogAsync("SystemControlConfigured", new
             {
@@ -678,6 +718,8 @@ namespace Common.Fabric.GBCC
                 _activeSentinelRules.AddRange(rules);
             }
 
+            await PersistStateAsync(ct);
+
             await _auditTrail.LogAsync("SentinelRulesBound", new
             {
                 RuleCount = rules.Count,
@@ -713,6 +755,8 @@ namespace Common.Fabric.GBCC
                 _fallbackRule = fallback;
             }
 
+            await PersistStateAsync(ct);
+
             await _auditTrail.LogAsync("FallbackEnabled", new
             {
                 fallback.RuleId,
@@ -730,7 +774,7 @@ namespace Common.Fabric.GBCC
         {
             var mailbox = new OpsMailboxConfig
             {
-                MailboxAddress = "ops@korenet.cloud",
+                MailboxAddress = "acbops@korenet.cloud",
                 IsAuthoritative = true,
                 AutoReceiptEnabled = true,
                 AutoReceiptTemplate = "Received by GBCC Ops – Reference {GBCC_REF}",
@@ -746,6 +790,8 @@ namespace Common.Fabric.GBCC
             {
                 _opsMailboxConfig = mailbox;
             }
+
+            await PersistStateAsync(ct);
 
             await _auditTrail.LogAsync("OpsMailboxConfigured", new
             {
@@ -792,6 +838,8 @@ namespace Common.Fabric.GBCC
                 _ackIngressConfig = config;
             }
 
+            await PersistStateAsync(ct);
+
             await _auditTrail.LogAsync("ACKIngressHardened", new
             {
                 config.EnforceDomainWhitelist,
@@ -804,7 +852,7 @@ namespace Common.Fabric.GBCC
             return config;
         }
 
-        private Task<LICKIntegrationConfig> ConfigureLICKIntegrationAsync(
+        private async Task<LICKIntegrationConfig> ConfigureLICKIntegrationAsync(
             GBCCHandoverRequest request,
             CancellationToken ct)
         {
@@ -824,7 +872,97 @@ namespace Common.Fabric.GBCC
                 _lickConfig = config;
             }
 
-            return Task.FromResult(config); // Production: sync result wrapped
+            await PersistStateAsync(ct);
+
+            return config;
+        }
+
+        private async Task EnsureStateLoadedAsync(CancellationToken ct)
+        {
+            if (_stateLoaded || _stateStore == null)
+            {
+                return;
+            }
+
+            await _stateLoadGate.WaitAsync(ct);
+            try
+            {
+                if (_stateLoaded)
+                {
+                    return;
+                }
+
+                var snapshot = await _stateStore.LoadAsync<GBCCStateSnapshot>(StateKey, StateJsonOptions, ct);
+                if (snapshot != null)
+                {
+                    lock (_stateLock)
+                    {
+                        ApplySnapshot(snapshot);
+                    }
+                }
+
+                _stateLoaded = true;
+            }
+            finally
+            {
+                _stateLoadGate.Release();
+            }
+        }
+
+        private async Task PersistStateAsync(CancellationToken ct)
+        {
+            if (_stateStore == null)
+            {
+                return;
+            }
+
+            GBCCStateSnapshot snapshot;
+            lock (_stateLock)
+            {
+                snapshot = CreateSnapshot();
+            }
+            await _stateStore.SaveAsync(StateKey, snapshot, StateJsonOptions, ct);
+        }
+
+        private GBCCStateSnapshot CreateSnapshot()
+        {
+            return new GBCCStateSnapshot
+            {
+                SystemControlConfig = _systemControlConfig,
+                ActiveSentinelRules = _activeSentinelRules.ToList(),
+                FallbackRule = _fallbackRule,
+                OpsMailboxConfig = _opsMailboxConfig,
+                AckIngressConfig = _ackIngressConfig,
+                LickConfig = _lickConfig,
+                WhitelistedDomains = _whitelistedDomains.ToList(),
+                ExecutionDemands = _executionDemands.ToList(),
+                ReceivedAcks = _receivedACKs.ToList(),
+                SlaBreaches = _slaBreaches.ToList()
+            };
+        }
+
+        private void ApplySnapshot(GBCCStateSnapshot snapshot)
+        {
+            _systemControlConfig = snapshot.SystemControlConfig ?? new GBCCSystemControlConfig();
+            _activeSentinelRules.Clear();
+            _activeSentinelRules.AddRange(snapshot.ActiveSentinelRules ?? new List<SentinelRuleBinding>());
+            _fallbackRule = snapshot.FallbackRule ?? new AutoManualCreditFallbackRule();
+            _opsMailboxConfig = snapshot.OpsMailboxConfig ?? new OpsMailboxConfig();
+            _ackIngressConfig = snapshot.AckIngressConfig ?? new BankACKIngressConfig();
+            _lickConfig = snapshot.LickConfig ?? new LICKIntegrationConfig();
+            _whitelistedDomains.Clear();
+            _whitelistedDomains.AddRange(snapshot.WhitelistedDomains ?? new List<WhitelistedBankDomain>());
+            _executionDemands.Clear();
+            _executionDemands.AddRange(snapshot.ExecutionDemands ?? new List<ExecutionDemand>());
+            _receivedACKs.Clear();
+            _receivedACKs.AddRange(snapshot.ReceivedAcks ?? new List<BankACKMessage>());
+            _slaBreaches.Clear();
+            _slaBreaches.AddRange(snapshot.SlaBreaches ?? new List<SLABreachItem>());
+
+            if (_whitelistedDomains.Count == 0)
+            {
+                InitializeDefaultWhitelistedDomains();
+            }
         }
 
         private async Task<List<GBCCNotification>> SendHandoverNotificationsAsync(
@@ -840,7 +978,7 @@ namespace Common.Fabric.GBCC
                 NotificationType = "INTERNAL_HANDOVER",
                 Recipient = "internal_stakeholders",
                 Subject = "KoreNet Operational Control Transfer to GBCC",
-                Body = "Operational control transferred to GBCC. All execution now routed via ops@korenet.cloud.",
+                Body = "Operational control transferred to GBCC. All execution now routed via acbops@korenet.cloud.",
                 IsInternal = true,
                 AutoSend = true,
                 CreatedAt = DateTime.UtcNow,
@@ -861,7 +999,7 @@ This notice confirms that KoreNet operational control has been transferred to th
 
 Effective immediately:
 - All execution demands will be issued under GBCC authority
-- Operations correspondence should be directed to: ops@korenet.cloud
+- Operations correspondence should be directed to: acbops@korenet.cloud
 - Bank acknowledgments must conform to the specified ACK format
 - SLA monitoring is active with automated fallback procedures
 
@@ -945,8 +1083,8 @@ KoreNet Treasury Operations",
             var timestamp = DateTime.UtcNow.ToString("O");
             var payload = $"{json}|{timestamp}|GBCC_SOVEREIGN_LICK";
 
-            var hmacKey = _configuration["KORE_LICK_HMAC_KEY"] 
-                ?? _configuration["LICK:HmacKey"] 
+            var hmacKey = _configuration["KORE_LICK_HMAC_KEY"]
+                ?? _configuration["LICK:HmacKey"]
                 ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured. Set via configuration or environment variable."); // Production: operation guard
 

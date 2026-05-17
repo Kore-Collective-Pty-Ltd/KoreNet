@@ -74,4 +74,4 @@ For integration support, contact:
 ## Version
 
 Package Version: 1.0.0
-Compatible with KoreNet API: v77.7.7+
+Compatible with KoreNet API: v7.7.7+

@@ -1,6 +1,6 @@
 # KoreNation Country Onboarding Application Form
 
-**Form Version**: 77.7.7 | **Entity Type**: Country | **Classification**: CONFIDENTIAL
+**Form Version**: 7.7.7 | **Entity Type**: Country | **Classification**: CONFIDENTIAL
 
 ---
 

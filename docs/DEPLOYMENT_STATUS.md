@@ -54,7 +54,7 @@ All ingresses are configured with:
 ## Version Information
 
 - **Kubernetes Version:** v1.32.6
-- **KoreNet Version:** 77.7.7
+- **KoreNet Version:** 7.7.7
 - **Container Registry:** korenetsacr.azurecr.io
 
 ## Last Verified

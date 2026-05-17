@@ -14,11 +14,11 @@ namespace Common.Fabric.Services.TreasuryTransfer
         public static IServiceCollection AddTreasuryTransferOrchestrator(this IServiceCollection services)
         {
             // Register repository
-            services.AddSingleton<ITreasuryTransferRepository, TreasuryTransferRepository>();
+            // services.AddScoped<ITreasuryTransferRepository, TreasuryTransferRepository>(); // excluded: Services/TreasuryTransfer/TreasuryTransferRepository.cs
 
             // Register connectors
             services.AddSingleton<GenericManualOpsConnector>();
-            services.AddSingleton<IBankTreasuryConnectorFactory, BankTreasuryConnectorFactory>();
+            // services.AddSingleton<IBankTreasuryConnectorFactory, BankTreasuryConnectorFactory>(); // excluded: TreasuryTransferRepository.cs
 
             // Register orchestrator
             services.AddScoped<ITreasuryTransferOrchestrator, TreasuryTransferOrchestrator>();
@@ -30,7 +30,7 @@ namespace Common.Fabric.Services.TreasuryTransfer
             services.AddHttpClient("SentinelCallback", client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
-                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-TreasuryTransfer-Orchestrator/77.7.7");
+                client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-TreasuryTransfer-Orchestrator/7.7.7");
             });
 
             return services;

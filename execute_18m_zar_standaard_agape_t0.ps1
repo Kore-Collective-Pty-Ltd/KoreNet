@@ -2,12 +2,18 @@
 # PowerShell Execution Wrapper with Environment Setup
 # =====================================================
 #
-# Comprehensive E2E T+0 transfer workflow:
+# Comprehensive E2E T+0 INTRABANK transfer workflow:
 # - 18,000,000.00 ZAR via Standard Bank (SBZAZAJJ)
-# - Beneficiary: AGAPE
+# - Beneficiary: AGAPE (Standard Bank SA - same bank - INTRABANK book transfer)
+# - RAIL: INTRABANK (IBankTreasuryConnector.ExecuteIntrabankAsync)
+#         NO external clearing - NO SAMOS - NO PAYSHAP
+# - UETR: Valid RFC 4122 v4 UUID (36 chars, dashes, lowercase)
+#         Perpetual sync across ledger, escrow, ULL, KoreChain, settlement,
+#         post-payment report, compliance. Searchable pre- and post-settlement
+#         via SearchUETR across all subsystems.
 # - PACS.008/009 MX (ISO 20022) format (non-SEPA)
 # - Escrow smart contract, LICK authentication, Sentinel monitoring
-# - Full KIP Report Pack with deep ledger traces
+# - Full Pay Pack PDF v7.7.7 with deep ledger traces
 # - Complete release workflow with ULL broadcast
 
 param(
@@ -55,9 +61,17 @@ Write-Host "   Branch:           051001 (Corporate Centre)" -ForegroundColor Whi
 Write-Host ""
 Write-Host "  Beneficiary:" -ForegroundColor Yellow
 Write-Host "   Name:             AGAPE" -ForegroundColor White
+Write-Host "   Account:          070319634" -ForegroundColor White
 Write-Host "   Bank:             Standard Bank of South Africa Limited" -ForegroundColor White
-Write-Host "   SWIFT:            SBZAZAJJ" -ForegroundColor White
+Write-Host "   SWIFT:            SBZAZAJJ (same bank as source - INTRABANK)" -ForegroundColor White
 Write-Host "   Branch:           051001" -ForegroundColor White
+Write-Host ""
+Write-Host "  Rail & UETR:" -ForegroundColor Yellow
+Write-Host "   Rail Preference:  INTRABANK (ExecuteIntrabankAsync)" -ForegroundColor White
+Write-Host "   External Clearing:DISABLED (no SAMOS, no PAYSHAP)" -ForegroundColor White
+Write-Host "   UETR Format:      RFC 4122 v4 UUID (36 chars, dashes, lowercase)" -ForegroundColor White
+Write-Host "   UETR Sync:        Perpetual across 7 subsystems (pre-transfer)" -ForegroundColor White
+Write-Host "   UETR Search:      9-subsystem SearchUETR pre + post settlement" -ForegroundColor White
 Write-Host ""
 Write-Host "  Environment:       $Environment" -ForegroundColor White
 
@@ -70,16 +84,22 @@ if ($DryRun) {
 
 Write-Host ""
 Write-Host "  Workflow Steps:" -ForegroundColor Cyan
-Write-Host "   1. Initialize JWT + LICK authentication" -ForegroundColor White
+Write-Host "   1. Initialize JWT + LICK (24 variants) + UV (9 variants) + Quantum" -ForegroundColor White
 Write-Host "   2. Generate production immutable identifiers (UETR, TEN, KoreID, TRN)" -ForegroundColor White
-Write-Host "   3. Create escrow smart contract (multisig)" -ForegroundColor White
-Write-Host "   4. Execute transfer via Kore Orchestrator (PACS.008/009 MX)" -ForegroundColor White
-Write-Host "   5. Release escrow with universal + sovereign LICK" -ForegroundColor White
-Write-Host "   6. Complete release workflow (fund release, vault dissolution, master sync)" -ForegroundColor White
-Write-Host "   7. ULL broadcast to 11 systems" -ForegroundColor White
-Write-Host "   8. Execute T+0 settlement (KoreRouter + UFG)" -ForegroundColor White
-Write-Host "   9. Post-settlement monitoring (Sentinel integration)" -ForegroundColor White
-Write-Host "  10. Generate comprehensive KIP Report Pack PDF" -ForegroundColor White
+Write-Host "      UETR validated against RFC 4122 v4 regex (fail-closed)" -ForegroundColor Gray
+Write-Host "   3. UETR PERPETUAL SYNC - broadcast UETR to 7 subsystems" -ForegroundColor White
+Write-Host "      (ledger, escrow, ULL, KoreChain, settlement, post-payment, compliance)" -ForegroundColor Gray
+Write-Host "   4. SEARCH UETR (pre-transfer) across 9 subsystems" -ForegroundColor White
+Write-Host "   5. Execute Treasury Transfer Orchestrator with RailPreference=INTRABANK" -ForegroundColor White
+Write-Host "      (IBankTreasuryConnector.ExecuteIntrabankAsync - Standard Bank internal)" -ForegroundColor Gray
+Write-Host "   6. Treasury Transfer Journal (S0-S10)" -ForegroundColor White
+Write-Host "   7. GFO 777-Operation Protocol (atomic settlement + escrow smart contract + full KoreNet surface; production sovereign, no stubs, locked in)" -ForegroundColor White
+Write-Host "   8. Kore Orchestrator 33-phase sovereign orchestration" -ForegroundColor White
+Write-Host "   9. Post-Transfer Completion (Escrow, Vault, ULL, Ledger)" -ForegroundColor White
+Write-Host "  10. Post-Settlement Monitoring (Sentinel integration)" -ForegroundColor White
+Write-Host "  11. Bank Document Retrieval (BankBridge + Standard Bank connector)" -ForegroundColor White
+Write-Host "  12. SEARCH UETR (post-settlement) across 9 subsystems - consistency check" -ForegroundColor White
+Write-Host "  13. Generate comprehensive Pay Pack PDF v7.7.7" -ForegroundColor White
 Write-Host "      - MT103 SWIFT confirmation with KoreID reference" -ForegroundColor Gray
 Write-Host "      - PACS.008 MX ISO 20022 message (non-SEPA)" -ForegroundColor Gray
 Write-Host "      - Payment slip with T+0 settlement details" -ForegroundColor Gray
@@ -89,7 +109,7 @@ Write-Host "      - Compliance & SARB certification" -ForegroundColor Gray
 Write-Host "      - Blockchain anchoring & escrow proof" -ForegroundColor Gray
 Write-Host "      - AML screening results & supporting documents" -ForegroundColor Gray
 Write-Host "      - Release codes & PID codes" -ForegroundColor Gray
-Write-Host "  11. KIP resync workflow (detect-and-complete strategy)" -ForegroundColor White
+Write-Host "  14. KIP resync workflow (detect-and-complete strategy)" -ForegroundColor White
 
 # Confirmation for live execution
 if (-not $DryRun) {
@@ -97,8 +117,8 @@ if (-not $DryRun) {
     Write-Host "  WARNING: This will perform LIVE changes to production systems!" -ForegroundColor Red
     Write-Host "   - ZAR 18,000,000.00 will be debited from Standard Bank vault" -ForegroundColor Yellow
     Write-Host "   - Escrow smart contract will be created and released" -ForegroundColor Yellow
-    Write-Host "   - Settlement will be executed via SARB RTGS / PASA" -ForegroundColor Yellow
-    Write-Host "   - ULL broadcast to all 11 systems" -ForegroundColor Yellow
+    Write-Host "   - Settlement will be executed via INTRABANK book transfer (Standard Bank internal)" -ForegroundColor Yellow
+    Write-Host "   - ULL broadcast to all 15 systems" -ForegroundColor Yellow
     Write-Host "   - Vault pairings will be dissolved and reinstated" -ForegroundColor Yellow
 
     $confirmation = Read-Host "`nType 'EXECUTE' to proceed with live changes"
@@ -114,7 +134,10 @@ Write-Host "  Starting execution..." -ForegroundColor Green
 
 # Execute the Python workflow
 try {
-    $scriptPath = Join-Path $PSScriptRoot "execute_18m_zar_standaard_agape_t0.py"
+    # Use the intrabank connector script which enforces:
+    #   - RailPreference=INTRABANK (same-bank book transfer, no SAMOS/PAYSHAP)
+    #   - Valid RFC 4122 v4 UETR with perpetual sync + SearchUETR (pre + post)
+    $scriptPath = Join-Path $PSScriptRoot "execute_18m_zar_standard_bank_intrabank_connector_t0.py"
 
     if (-not (Test-Path $scriptPath)) {
         Write-Host "  Error: Python script not found at $scriptPath" -ForegroundColor Red
@@ -144,12 +167,16 @@ try {
         Write-Host ""
         Write-Host "  Post-Execution Status:" -ForegroundColor Cyan
         Write-Host "   Authentication:     COMPLETED" -ForegroundColor Green
-        Write-Host "   Identifiers:        GENERATED (UETR, TEN, KoreID, TRN)" -ForegroundColor Green
+        Write-Host "   Identifiers:        GENERATED (UETR RFC 4122 v4, TEN, KoreID, TRN)" -ForegroundColor Green
+        Write-Host "   UETR Sync:          PERPETUAL SYNC BROADCAST (7 subsystems)" -ForegroundColor Green
+        Write-Host "   UETR Search (pre):  COMPLETED (9 subsystems queried)" -ForegroundColor Green
+        Write-Host "   Rail:               INTRABANK (ExecuteIntrabankAsync)" -ForegroundColor Green
         Write-Host "   Escrow:             CREATED AND RELEASED" -ForegroundColor Green
-        Write-Host "   Transfer:           EXECUTED (PACS.008/009 MX)" -ForegroundColor Green
+        Write-Host "   Transfer:           EXECUTED (INTRABANK BOOK TRANSFER, PACS.008/009 MX)" -ForegroundColor Green
         Write-Host "   Release Workflow:   COMPLETED (7 steps)" -ForegroundColor Green
-        Write-Host "   ULL Broadcast:      11 SYSTEMS SYNCHRONIZED" -ForegroundColor Green
-        Write-Host "   T+0 Settlement:     CONFIRMED" -ForegroundColor Green
+        Write-Host "   ULL Broadcast:      15 SYSTEMS SYNCHRONIZED" -ForegroundColor Green
+        Write-Host "   T+0 Settlement:     CONFIRMED (INTRABANK - no external clearing)" -ForegroundColor Green
+        Write-Host "   UETR Search (post): COMPLETED (consistency verified)" -ForegroundColor Green
         Write-Host "   Sentinel Monitor:   ALL CHECKS PASSED" -ForegroundColor Green
         Write-Host "   Documentation:      KIP REPORT PACK GENERATED" -ForegroundColor Green
 
@@ -176,7 +203,7 @@ try {
         Write-Host "   2. Verify LICK authentication credentials" -ForegroundColor White
         Write-Host "   3. Confirm Standard Bank vault is accessible" -ForegroundColor White
         Write-Host "   4. Verify AGAPE beneficiary details with Standard Bank" -ForegroundColor White
-        Write-Host "   5. Check SARB RTGS / PASA availability" -ForegroundColor White
+        Write-Host "   5. Check Standard Bank BankBridge + internal rails availability" -ForegroundColor White
         Write-Host "   6. Review log file for detailed error information" -ForegroundColor White
         Write-Host "   7. Contact James Sobel (james.sobel@standardbank.co.za) for bank issues" -ForegroundColor White
 

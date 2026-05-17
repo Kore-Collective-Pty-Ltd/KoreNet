@@ -124,7 +124,7 @@
     {
       "file": "generate_dixon_hsbc_kip_reports.py",
       "keyword": "production",
-      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v77.7.7 | KIP Transaction Report Pack')                  canvas.restore"
+      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v7.7.7 | KIP Transaction Report Pack')                  canvas.restore"
     },
     {
       "file": "execute_kore_fnb_vault_grpc.py",
@@ -944,7 +944,7 @@
     {
       "file": "generate_lepus_minerals_deep_root_trace.py",
       "keyword": "production",
-      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v77.7.7 | Deep Root Trace Analysis')                  canvas.restoreSta"
+      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 58, 'KoreNet Production Platform v7.7.7 | Deep Root Trace Analysis')                  canvas.restoreSta"
     },
     {
       "file": "koreoracle-secure-deployment.yaml",
@@ -1524,7 +1524,7 @@
     {
       "file": "generate_swift_tracer_delivery_report.py",
       "keyword": "production",
-      "snippet": ".drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v77.7.7')                  canvas.restoreState()          def _add_foot"
+      "snippet": ".drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v7.7.7')                  canvas.restoreState()          def _add_foot"
     },
     {
       "file": "execute_comprehensive_kipp_resync.py",
@@ -2344,12 +2344,12 @@
     {
       "file": "orchestrate_genesis_omega_final.py",
       "keyword": "production",
-      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7\"   class"
+      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7\"   class"
     },
     {
       "file": "orchestrate_genesis_omega_final.py",
       "keyword": "production",
-      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7\"   class GenesisLevel(Enum):     \"\"\"Genesis orchestration le"
+      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7\"   class GenesisLevel(Enum):     \"\"\"Genesis orchestration le"
     },
     {
       "file": "orchestrate_genesis_omega_final.py",
@@ -2439,12 +2439,12 @@
     {
       "file": "integrated-ledger-transaction-processor-korenet.yaml",
       "keyword": "production",
-      "snippet": " app: integrated-ledger-transaction-processor     version: v77.7.7 data:   .env.production: |     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transacti"
+      "snippet": " app: integrated-ledger-transaction-processor     version: v7.7.7 data:   .env.production: |     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transacti"
     },
     {
       "file": "integrated-ledger-transaction-processor-korenet.yaml",
       "keyword": "production",
-      "snippet": "nsaction-processor     version: v77.7.7 data:   .env.production: |     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transaction-processor     VERSION=v1"
+      "snippet": "nsaction-processor     version: v7.7.7 data:   .env.production: |     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transaction-processor     VERSION=v1"
     },
     {
       "file": "korenet-cli.py",
@@ -4759,7 +4759,7 @@
     {
       "file": "TRANSFER_EXECUTION_COMPLETE.md",
       "keyword": "production",
-      "snippet": "Both cryptocurrency transfers have been executed through the UFG Gateway v77.7.7 production infrastructure.  ## Transfers Executed  ### Transfer 1: 1,000,000 USDT (TRC20) "
+      "snippet": "Both cryptocurrency transfers have been executed through the UFG Gateway v7.7.7 production infrastructure.  ## Transfers Executed  ### Transfer 1: 1,000,000 USDT (TRC20) "
     },
     {
       "file": "TRANSFER_EXECUTION_COMPLETE.md",
@@ -5364,12 +5364,12 @@
     {
       "file": "rbac-korenet-v777.yaml",
       "keyword": "production",
-      "snippet": " Standards enforcement apiVersion: v1 kind: Namespace metadata:   name: korenet-production   labels:     app: korenet     version: v77.7.7     environment: production    "
+      "snippet": " Standards enforcement apiVersion: v1 kind: Namespace metadata:   name: korenet-production   labels:     app: korenet     version: v7.7.7     environment: production    "
     },
     {
       "file": "rbac-korenet-v777.yaml",
       "keyword": "production",
-      "snippet": "net-production   labels:     app: korenet     version: v77.7.7     environment: production     tier: financial-services     # Enforce restricted Pod Security Standards   "
+      "snippet": "net-production   labels:     app: korenet     version: v7.7.7     environment: production     tier: financial-services     # Enforce restricted Pod Security Standards   "
     },
     {
       "file": "deploy-sahara-sands.sh",
@@ -5609,12 +5609,12 @@
     {
       "file": "orchestrate_genesis_omega_enhanced.py",
       "keyword": "production",
-      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-ENHANCED"
+      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-ENHANCED"
     },
     {
       "file": "orchestrate_genesis_omega_enhanced.py",
       "keyword": "production",
-      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-ENHANCED\"  SUPPORTED_CURRENCIES = [\"EUR\", \"USD\", \"ZAR\", \"USD"
+      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-ENHANCED\"  SUPPORTED_CURRENCIES = [\"EUR\", \"USD\", \"ZAR\", \"USD"
     },
     {
       "file": "orchestrate_genesis_omega_enhanced.py",
@@ -5674,7 +5674,7 @@
     {
       "file": "DUAL_VALIDATION_SYSTEM_README.md",
       "keyword": "production",
-      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.io/ledger\""
+      "snippet": "S certificates for mutual TLS  ### Configuration  Set environment variables for production endpoints:  ```bash export KORE_LEDGER_ENDPOINT=\"https://api.korenet.cloud/ledger\""
     },
     {
       "file": "KoreNet_Settlement_Report_2500M_USD_Manuel_Portes_Medina_Dominican_Republic.md",
@@ -6334,7 +6334,7 @@
     {
       "file": "OMEGA777_INTEGRATION_PLAN.md",
       "keyword": "production",
-      "snippet": "lues-omniversal.yaml alphaomega:   enabled: false  # Set to true when ready for production   version: 77.7.7   grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:5"
+      "snippet": "lues-omniversal.yaml alphaomega:   enabled: false  # Set to true when ready for production   version: 7.7.7   grpcEndpoint: alphaomega-service.korenet.svc.cluster.local:5"
     },
     {
       "file": "OMEGA777_INTEGRATION_PLAN.md",
@@ -6489,7 +6489,7 @@
     {
       "file": "UFG_DEPLOYMENT_SUMMARY.md",
       "keyword": "production",
-      "snippet": "- **Framework**: .NET 9.0 - **Environment**: Production (ASPNETCORE_ENVIRONMENT=Production) - **Registry**: korenetsacr.azurecr.io - **Image Tag**: 77.7.7 - **TLS Secret**"
+      "snippet": "- **Framework**: .NET 9.0 - **Environment**: Production (ASPNETCORE_ENVIRONMENT=Production) - **Registry**: korenetsacr.azurecr.io - **Image Tag**: 7.7.7 - **TLS Secret**"
     },
     {
       "file": "UFG_DEPLOYMENT_SUMMARY.md",
@@ -6684,7 +6684,7 @@
     {
       "file": "execute_flashmint_50000_kore_coin.py",
       "keyword": "production",
-      "snippet": "/env python3 \"\"\" FlashMint Execution Script - 50,000 Kore Coin Version: 77.7.7 - Production Grade  This script executes a flash mint operation for 50,000 KORE coin through"
+      "snippet": "/env python3 \"\"\" FlashMint Execution Script - 50,000 Kore Coin Version: 7.7.7 - Production Grade  This script executes a flash mint operation for 50,000 KORE coin through"
     },
     {
       "file": "execute_flashmint_50000_kore_coin.py",
@@ -6724,7 +6724,7 @@
     {
       "file": "execute_bofa_1_3t_internal_treasury_transfer.py",
       "keyword": "production",
-      "snippet": "-KoreNet-Client\": \"treasury-transfer/v77.7.7\",         \"X-KoreNet-Environment\": \"PRODUCTION\",         \"X-KoreNet-Mode\": \"TREASURY_OPERATIONS\",         \"X-OmniVision-Enable"
+      "snippet": "-KoreNet-Client\": \"treasury-transfer/v7.7.7\",         \"X-KoreNet-Environment\": \"PRODUCTION\",         \"X-KoreNet-Mode\": \"TREASURY_OPERATIONS\",         \"X-OmniVision-Enable"
     },
     {
       "file": "register_tony_vault_comprehensive_integration.py",
@@ -7059,7 +7059,7 @@
     {
       "file": "KOREISO_SUPERPAK_ARCHITECTURE.md",
       "keyword": "production",
-      "snippet": "# KoreISO SuperPak - Full Production Architecture **Version 77.7.7 - Patented by Livinci Codex & General Benjii Comma"
+      "snippet": "# KoreISO SuperPak - Full Production Architecture **Version 7.7.7 - Patented by Livinci Codex & General Benjii Comma"
     },
     {
       "file": "KOREISO_SUPERPAK_ARCHITECTURE.md",
@@ -7074,12 +7074,12 @@
     {
       "file": "KOREISO_SUPERPAK_ARCHITECTURE.md",
       "keyword": "production",
-      "snippet": "operations    ---  ## Version History  - **77.7.7** (Current) - KoreISO SuperPak Production Release - **77.7.7** (Legacy) - Previous production version - **2.0.0** (Depreca"
+      "snippet": "operations    ---  ## Version History  - **7.7.7** (Current) - KoreISO SuperPak Production Release - **7.7.7** (Legacy) - Previous production version - **2.0.0** (Depreca"
     },
     {
       "file": "KOREISO_SUPERPAK_ARCHITECTURE.md",
       "keyword": "production",
-      "snippet": "(Current) - KoreISO SuperPak Production Release - **77.7.7** (Legacy) - Previous production version - **2.0.0** (Deprecated) - Initial production release  ---  ## Patents "
+      "snippet": "(Current) - KoreISO SuperPak Production Release - **7.7.7** (Legacy) - Previous production version - **2.0.0** (Deprecated) - Initial production release  ---  ## Patents "
     },
     {
       "file": "KOREISO_SUPERPAK_ARCHITECTURE.md",
@@ -7099,7 +7099,7 @@
     {
       "file": "execute_real_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
       "keyword": "production",
-      "snippet": "r/bin/env python3 \"\"\" KORE Coin Real Transfer Execution Script Version: 77.7.7 - Production Grade  This script executes a REAL transfer of 50,000 KORE coin using the KoreN"
+      "snippet": "r/bin/env python3 \"\"\" KORE Coin Real Transfer Execution Script Version: 7.7.7 - Production Grade  This script executes a REAL transfer of 50,000 KORE coin using the KoreN"
     },
     {
       "file": "execute_real_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
@@ -7139,7 +7139,7 @@
     {
       "file": "execute_real_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
       "keyword": "production",
-      "snippet": "\"operation\": \"KORE_REAL_TRANSFER\",         \"version\": \"77.7.7\",         \"mode\": \"PRODUCTION\",         \"timestamp\": datetime.now(timezone.utc).isoformat(),         \"paramet"
+      "snippet": "\"operation\": \"KORE_REAL_TRANSFER\",         \"version\": \"7.7.7\",         \"mode\": \"PRODUCTION\",         \"timestamp\": datetime.now(timezone.utc).isoformat(),         \"paramet"
     },
     {
       "file": "execute_real_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
@@ -8449,7 +8449,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "# KoreNet v77.7.7 Production Deployment Guide # Complete step-by-step deployment guide for enterprise Azure "
+      "snippet": "# KoreNet v7.7.7 Production Deployment Guide # Complete step-by-step deployment guide for enterprise Azure "
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8644,12 +8644,12 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": " > **Note**: Azure Functions are optional for basic KoreNet deployment. Current production (v77.7.7) runs successfully with just the AKS-based transaction processor.  ### "
+      "snippet": " > **Note**: Azure Functions are optional for basic KoreNet deployment. Current production (v7.7.7) runs successfully with just the AKS-based transaction processor.  ### "
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "**Note**: Advanced monitoring is optional for basic KoreNet deployment. Current production (v77.7.7) includes basic Kubernetes monitoring and operates successfully with mi"
+      "snippet": "**Note**: Advanced monitoring is optional for basic KoreNet deployment. Current production (v7.7.7) includes basic Kubernetes monitoring and operates successfully with mi"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8659,7 +8659,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ": Advanced security features are optional for basic KoreNet deployment. Current production (v77.7.7) uses AKS built-in security features and operates securely with default"
+      "snippet": ": Advanced security features are optional for basic KoreNet deployment. Current production (v7.7.7) uses AKS built-in security features and operates securely with default"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8694,7 +8694,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "*: Advanced backup solutions are optional for basic KoreNet deployment. Current production (v77.7.7) relies on AKS built-in backups and Azure storage redundancy for data p"
+      "snippet": "*: Advanced backup solutions are optional for basic KoreNet deployment. Current production (v7.7.7) relies on AKS built-in backups and Azure storage redundancy for data p"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8704,7 +8704,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": " > **Note**: CI/CD pipelines are optional for basic KoreNet deployment. Current production (v77.7.7) can be managed manually or with existing deployment processes.  ### St"
+      "snippet": " > **Note**: CI/CD pipelines are optional for basic KoreNet deployment. Current production (v7.7.7) can be managed manually or with existing deployment processes.  ### St"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8719,12 +8719,12 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ".\" -ForegroundColor Yellow             az devops project create --name \"KoreNet-Production\" --description \"KoreNet v77.7.7 Production Deployment and Management\"           "
+      "snippet": ".\" -ForegroundColor Yellow             az devops project create --name \"KoreNet-Production\" --description \"KoreNet v7.7.7 Production Deployment and Management\"           "
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "devops project create --name \"KoreNet-Production\" --description \"KoreNet v77.7.7 Production Deployment and Management\"                          if ($LASTEXITCODE -eq 0) { "
+      "snippet": "devops project create --name \"KoreNet-Production\" --description \"KoreNet v7.7.7 Production Deployment and Management\"                          if ($LASTEXITCODE -eq 0) { "
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8749,7 +8749,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "uration)             az pipelines create `                 --name \"KoreNet-v777-Production\" `                 --description \"Complete CI/CD pipeline for KoreNet v77.7.7\" `"
+      "snippet": "uration)             az pipelines create `                 --name \"KoreNet-v777-Production\" `                 --description \"Complete CI/CD pipeline for KoreNet v7.7.7\" `"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8764,7 +8764,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "            \"KEY_VAULT_NAME\" = $keyVaultName             \"NAMESPACE\" = \"korenet-production\"             \"VERSION\" = \"77.7.7\"         }                  foreach ($var in $v"
+      "snippet": "            \"KEY_VAULT_NAME\" = $keyVaultName             \"NAMESPACE\" = \"korenet-production\"             \"VERSION\" = \"7.7.7\"         }                  foreach ($var in $v"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8784,7 +8784,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "hase 9: Validation and Testing  > **Current Status**: KoreNet v77.7.7 is LIVE in production with 91.3% validation success rate (21/23 tests passed)  ### Step 1: Run Compre"
+      "snippet": "hase 9: Validation and Testing  > **Current Status**: KoreNet v7.7.7 is LIVE in production with 91.3% validation success rate (21/23 tests passed)  ### Step 1: Run Compre"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8799,12 +8799,12 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "..\" -ForegroundColor Yellow     .\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -VerboseOutput          # Cap"
+      "snippet": "..\" -ForegroundColor Yellow     .\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -VerboseOutput          # Cap"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ".\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -VerboseOutput          # Capture validation results     $val"
+      "snippet": ".\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -VerboseOutput          # Capture validation results     $val"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8904,12 +8904,12 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "ly with AKS built-in security features\" -ForegroundColor Cyan ```  ## Phase 10: Production Readiness  > **Status**: KoreNet v77.7.7 is PRODUCTION READY and LIVE! Service e"
+      "snippet": "ly with AKS built-in security features\" -ForegroundColor Cyan ```  ## Phase 10: Production Readiness  > **Status**: KoreNet v7.7.7 is PRODUCTION READY and LIVE! Service e"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "or Cyan ```  ## Phase 10: Production Readiness  > **Status**: KoreNet v77.7.7 is PRODUCTION READY and LIVE! Service endpoint: 10.0.93.208:80  ### Step 1: Verify or Configu"
+      "snippet": "or Cyan ```  ## Phase 10: Production Readiness  > **Status**: KoreNet v7.7.7 is PRODUCTION READY and LIVE! Service endpoint: 10.0.93.208:80  ### Step 1: Verify or Configu"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -8929,7 +8929,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ".k8s.io/v1 kind: Ingress metadata:   name: korenet-ingress   namespace: korenet-production spec:   rules:   - host: api.korenet.com     http:       paths:       - path: /"
+      "snippet": ".k8s.io/v1 kind: Ingress metadata:   name: korenet-ingress   namespace: korenet-production spec:   rules:   - host: api.korenet.cloud     http:       paths:       - path: /"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -9014,17 +9014,17 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "..\" -ForegroundColor Yellow     .\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -VerboseOutput          if ($"
+      "snippet": "..\" -ForegroundColor Yellow     .\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -VerboseOutput          if ($"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": ".\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -VerboseOutput          if ($LASTEXITCODE -le 1) {         Wr"
+      "snippet": ".\\validate-korenet-deployment.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -VerboseOutput          if ($LASTEXITCODE -le 1) {         Wr"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "oundColor Green         Write-Host \"\ud83c\udf89 KoreNet v77.7.7 IS LIVE AND OPERATIONAL IN PRODUCTION!\" -ForegroundColor Green     } }  Write-Host \"\" Write-Host \"\ud83c\udf1f PRODUCTION DEPLOY"
+      "snippet": "oundColor Green         Write-Host \"\ud83c\udf89 KoreNet v7.7.7 IS LIVE AND OPERATIONAL IN PRODUCTION!\" -ForegroundColor Green     } }  Write-Host \"\" Write-Host \"\ud83c\udf1f PRODUCTION DEPLOY"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -9079,17 +9079,17 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": " Team**: devops@korenet.com - **Emergency Hotline**: +1-XXX-XXX-XXXX  ---  ## \u2705 PRODUCTION DEPLOYMENT STATUS - LIVE  **Deployment Status**: \u2705 **COMPLETE AND LIVE**   **La"
+      "snippet": " Team**: devops@korenet.cloud - **Emergency Hotline**: +1-XXX-XXX-XXXX  ---  ## \u2705 PRODUCTION DEPLOYMENT STATUS - LIVE  **Deployment Status**: \u2705 **COMPLETE AND LIVE**   **La"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "E**   **Last Updated**: October 8, 2025   **Version**: 77.7.7   **Environment**: Production    ### Current Production Configuration: - **Resource Group**: `korenet-product"
+      "snippet": "E**   **Last Updated**: October 8, 2025   **Version**: 7.7.7   **Environment**: Production    ### Current Production Configuration: - **Resource Group**: `korenet-product"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "tober 8, 2025   **Version**: 77.7.7   **Environment**: Production    ### Current Production Configuration: - **Resource Group**: `korenet-production-rg` (eastus2) - **Cont"
+      "snippet": "tober 8, 2025   **Version**: 7.7.7   **Environment**: Production    ### Current Production Configuration: - **Resource Group**: `korenet-production-rg` (eastus2) - **Cont"
     },
     {
       "file": "DEPLOYMENT-GUIDE.md",
@@ -9104,7 +9104,7 @@
     {
       "file": "DEPLOYMENT-GUIDE.md",
       "keyword": "production",
-      "snippet": "d**: 0 - **Success Rate**: 91.3%  **\ud83c\udf89 KoreNet v77.7.7 is LIVE and operational in production!**"
+      "snippet": "d**: 0 - **Success Rate**: 91.3%  **\ud83c\udf89 KoreNet v7.7.7 is LIVE and operational in production!**"
     },
     {
       "file": "execute_absa_treasury_20m_zar_kgori_core_holdings_fnb_omnifinal_mx_t0.py",
@@ -9219,7 +9219,7 @@
     {
       "file": "GLOBAL_ACCOUNT_CREATION_REPORT.md",
       "keyword": "production",
-      "snippet": " IMAX)  **Deployment PRs:** - PR #2169: AccountsOrchestrator module - PR #2172: Production deployment (v77.7.7) - PR #2175: Bank connector authentication  ---  ## Data Mig"
+      "snippet": " IMAX)  **Deployment PRs:** - PR #2169: AccountsOrchestrator module - PR #2172: Production deployment (v7.7.7) - PR #2175: Bank connector authentication  ---  ## Data Mig"
     },
     {
       "file": "execute_scb_botswana_50m_pula_fnb_manyepedza_omnifinal_mx_t0.py",
@@ -9339,7 +9339,7 @@
     {
       "file": "generate-missing-services.sh",
       "keyword": "production",
-      "snippet": "() => new {     service = \"$SERVICE_NAME\",     version = \"77.7.7\",     status = \"PRODUCTION\",     mode = \"MILITARY_GRADE\",     description = \"$SERVICE_DESC\" });  app.Run()"
+      "snippet": "() => new {     service = \"$SERVICE_NAME\",     version = \"7.7.7\",     status = \"PRODUCTION\",     mode = \"MILITARY_GRADE\",     description = \"$SERVICE_DESC\" });  app.Run()"
     },
     {
       "file": "generate-missing-services.sh",
@@ -9404,7 +9404,7 @@
     {
       "file": "COMPREHENSIVE_WORKFLOW_EXECUTION_SUMMARY.md",
       "keyword": "production",
-      "snippet": "r Status**: Operational (api.korenet.cloud) - **Health Check**: \u2705 Version 77.7.7 Production - **Swagger Documentation**: 200+ endpoints available - **Authentication**: Req"
+      "snippet": "r Status**: Operational (api.korenet.cloud) - **Health Check**: \u2705 Version 7.7.7 Production - **Swagger Documentation**: 200+ endpoints available - **Authentication**: Req"
     },
     {
       "file": "COMPREHENSIVE_WORKFLOW_EXECUTION_SUMMARY.md",
@@ -10489,7 +10489,7 @@
     {
       "file": "generate_aks_recommendations_report.py",
       "keyword": "production",
-      "snippet": "scrow:77.7.7<br/>     \u2022 Resources: 2-4 CPU, 4-8Gi memory<br/>     \u2022 Environment: Production mode with smart contracts, multi-signature, time locks, AI verification enabled"
+      "snippet": "scrow:7.7.7<br/>     \u2022 Resources: 2-4 CPU, 4-8Gi memory<br/>     \u2022 Environment: Production mode with smart contracts, multi-signature, time locks, AI verification enabled"
     },
     {
       "file": "execute_20m_zar_fnb_bw_maiden_overdraft_courtesy_deposit.py",
@@ -10659,7 +10659,7 @@
     {
       "file": "execute_treasury_booking_post_query.py",
       "keyword": "production",
-      "snippet": "ry ledger for all transactions released to beneficiary ledger.  Version 77.7.7 - Production Ready \"\"\"  import os import sys import json import hmac import hashlib import t"
+      "snippet": "ry ledger for all transactions released to beneficiary ledger.  Version 7.7.7 - Production Ready \"\"\"  import os import sys import json import hmac import hashlib import t"
     },
     {
       "file": "execute_treasury_booking_post_query.py",
@@ -10674,7 +10674,7 @@
     {
       "file": "execute_treasury_booking_post_query.py",
       "keyword": "production",
-      "snippet": "   print(\"TREASURY BOOKING POST QUERY EXECUTOR\")         print(\"Version 77.7.7 - Production Ready\")         print(f\"Execution Time: {datetime.now(timezone.utc).isoformat()"
+      "snippet": "   print(\"TREASURY BOOKING POST QUERY EXECUTOR\")         print(\"Version 7.7.7 - Production Ready\")         print(f\"Execution Time: {datetime.now(timezone.utc).isoformat()"
     },
     {
       "file": "50btc_ovex_production_transfer_20251018_152414.txt",
@@ -10877,32 +10877,32 @@
       "snippet": "LL broadcasting and synchronization complete   1. Deploy updated Helm charts to production 2. Execute train_all_personas.py to train all personas 3. Verify all personas r"
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": " final WORKDIR /app COPY --from=build /app/publish . ENV ASPNETCORE_ENVIRONMENT=Production ENV ASPNETCORE_URLS=http://+:80 ENTRYPOINT [\"dotnet\", \"$DLL\"] EOF          if d"
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": "OF FROM node:20-alpine AS build WORKDIR /app COPY package*.json ./ RUN npm ci --production COPY . .  FROM node:20-alpine WORKDIR /app COPY --from=build /app . EXPOSE 3000"
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": "e:20-alpine WORKDIR /app COPY --from=build /app . EXPOSE 3000 8080 ENV NODE_ENV=production CMD [\"npm\", \"start\"] EOF         DOCKERFILE_PATH=\"$DIR/Dockerfile.v7\"     else "
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": "licas: 10   targetCPUUtilizationPercentage: 75  env:   ASPNETCORE_ENVIRONMENT: \"Production\"   ASPNETCORE_URLS: \"http://+:80;http://+:50051;http://+:8080\" VALUESEOF       "
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": "/Chart.yaml <<UMBEOF apiVersion: v2 name: korenet-umbrella description: KoreNet Production Platform - All Workloads v${VERSION} version: $VERSION appVersion: \"$VERSION\" d"
     },
     {
-      "file": "comprehensive-build-deploy-v77.7.7.sh",
+      "file": "comprehensive-build-deploy-v7.7.7.sh",
       "keyword": "production",
       "snippet": "korenet-umbrella helm dependency update || true  helm upgrade --install korenet-production . \\   --namespace $NAMESPACE \\   --create-namespace \\   --timeout 30m \\   --wai"
     },
@@ -11139,7 +11139,7 @@
     {
       "file": "execute_multi_bank_treasury_ncd_transfers_comprehensive.py",
       "keyword": "production",
-      "snippet": "ow settlement smart contracts - KoreChain blockchain anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 77.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
+      "snippet": "ow settlement smart contracts - KoreChain blockchain anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
     },
     {
       "file": "execute_multi_bank_treasury_ncd_transfers_comprehensive.py",
@@ -12174,7 +12174,7 @@
     {
       "file": "validate-korenet-deployment.ps1",
       "keyword": "production",
-      "snippet": "ction\",          [Parameter(Mandatory=$true)]     [string]$Namespace = \"korenet-production\",          [Parameter(Mandatory=$false)]     [string]$Version = \"77.7.7\",       "
+      "snippet": "ction\",          [Parameter(Mandatory=$true)]     [string]$Namespace = \"korenet-production\",          [Parameter(Mandatory=$false)]     [string]$Version = \"7.7.7\",       "
     },
     {
       "file": "validate-korenet-deployment.ps1",
@@ -12859,7 +12859,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "v1 kind: ConfigMap metadata:   name: korenet-backup-config   namespace: korenet-production   labels:     app: korenet     component: backup     version: v77.7.7 data:   #"
+      "snippet": "v1 kind: ConfigMap metadata:   name: korenet-backup-config   namespace: korenet-production   labels:     app: korenet     component: backup     version: v7.7.7 data:   #"
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -12874,7 +12874,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "          --soft-delete-feature-state Enabled \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \"Compliance=PCI-DSS\" \\             || e"
+      "snippet": "          --soft-delete-feature-state Enabled \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \"Compliance=PCI-DSS\" \\             || e"
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -12899,7 +12899,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "-vault \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \\             || echo \"Site Recovery va"
+      "snippet": "-vault \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \\             || echo \"Site Recovery va"
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -12909,7 +12909,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "ion Deny \\             --bypass AzureServices \\             --tags \"Environment=Production\" \"Purpose=Backup\" \"Version=77.7.7\" \\             || echo \"Backup storage accoun"
+      "snippet": "ion Deny \\             --bypass AzureServices \\             --tags \"Environment=Production\" \"Purpose=Backup\" \"Version=7.7.7\" \\             || echo \"Backup storage accoun"
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -12939,7 +12939,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "ays     metadata:       labels:         backup-type: daily         environment: production         version: v77.7.7  --- # Weekly full backup schedule apiVersion: velero."
+      "snippet": "ays     metadata:       labels:         backup-type: daily         environment: production         version: v7.7.7  --- # Weekly full backup schedule apiVersion: velero."
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -12949,7 +12949,7 @@
     {
       "file": "backup-disaster-recovery-v777.yaml",
       "keyword": "production",
-      "snippet": "ar     metadata:       labels:         backup-type: weekly         environment: production         version: v77.7.7  --- # Backup Monitoring and Alerting apiVersion: batc"
+      "snippet": "ar     metadata:       labels:         backup-type: weekly         environment: production         version: v7.7.7  --- # Backup Monitoring and Alerting apiVersion: batc"
     },
     {
       "file": "backup-disaster-recovery-v777.yaml",
@@ -13004,12 +13004,12 @@
     {
       "file": "FINAL_STATUS_REPORT.md",
       "keyword": "production",
-      "snippet": "althy - **Health Check**: `{\"status\":\"healthy\",\"version\":\"77.7.7\",\"environment\":\"Production\"}` - **Database**: Successfully connected to PostgreSQL - **Port**: Listening o"
+      "snippet": "althy - **Health Check**: `{\"status\":\"healthy\",\"version\":\"7.7.7\",\"environment\":\"Production\"}` - **Database**: Successfully connected to PostgreSQL - **Port**: Listening o"
     },
     {
       "file": "FINAL_STATUS_REPORT.md",
       "keyword": "production",
-      "snippet": "TIMESTAMP ); ```  ### API Configuration - **Version**: 77.7.7 - **Environment**: Production - **Listen Port**: 8080 - **Service Port**: 80 \u2192 8080 - **Ingress Hosts**: api."
+      "snippet": "TIMESTAMP ); ```  ### API Configuration - **Version**: 7.7.7 - **Environment**: Production - **Listen Port**: 8080 - **Service Port**: 80 \u2192 8080 - **Ingress Hosts**: api."
     },
     {
       "file": "wells_fargo_25m_e2e_execution_report.md",
@@ -13074,7 +13074,7 @@
     {
       "file": "execute_global_apex_sovereign_and_account_orchestrator.py",
       "keyword": "production",
-      "snippet": "ntrol - KRPT: Listening mode only - LICK: Validation-only mode  NO SIMULATION - PRODUCTION MODE ONLY Version: 77.7.7 - Omega Ultra Sovereign Edition  Author: Devin AI Date"
+      "snippet": "ntrol - KRPT: Listening mode only - LICK: Validation-only mode  NO SIMULATION - PRODUCTION MODE ONLY Version: 7.7.7 - Omega Ultra Sovereign Edition  Author: Devin AI Date"
     },
     {
       "file": "execute_global_apex_sovereign_and_account_orchestrator.py",
@@ -14694,7 +14694,7 @@
     {
       "file": "execute_korenet_global_operational_fix_v777.py",
       "keyword": "production",
-      "snippet": "os.getenv(\"KORENET_API_URL\", \"https://api.korenet.cloud/api/v1\") ENVIRONMENT = \"PRODUCTION\" VERSION = \"77.7.7\"   class KoreNetEmergencyFix:     \"\"\"KoreNet Global Operation"
+      "snippet": "os.getenv(\"KORENET_API_URL\", \"https://api.korenet.cloud/api/v1\") ENVIRONMENT = \"PRODUCTION\" VERSION = \"7.7.7\"   class KoreNetEmergencyFix:     \"\"\"KoreNet Global Operation"
     },
     {
       "file": "execute_korenet_global_operational_fix_v777.py",
@@ -14819,7 +14819,7 @@
     {
       "file": "generate_emergency_krpt_godmode_trigger.py",
       "keyword": "production",
-      "snippet": "PT Trigger System\",             \"version\": \"77.7.7\",             \"environment\": \"PRODUCTION\",             \"classification\": \"SOVEREIGN - TOP SECRET\",             \"uv_modes"
+      "snippet": "PT Trigger System\",             \"version\": \"7.7.7\",             \"environment\": \"PRODUCTION\",             \"classification\": \"SOVEREIGN - TOP SECRET\",             \"uv_modes"
     },
     {
       "file": "PRODUCTION_DEPLOYMENT_GUIDE.md",
@@ -15614,12 +15614,12 @@
     {
       "file": "execute_genesis_mode_full_ultra_orchestrator.py",
       "keyword": "production",
-      "snippet": "MODE\", \"FULL\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-APEX-SOV"
+      "snippet": "MODE\", \"FULL\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-APEX-SOV"
     },
     {
       "file": "execute_genesis_mode_full_ultra_orchestrator.py",
       "keyword": "production",
-      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-APEX-SOVEREIGNTY-CELESTIAL-INFINITY-PRIME+++\"  SUPPORTED_CUR"
+      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-APEX-SOVEREIGNTY-CELESTIAL-INFINITY-PRIME+++\"  SUPPORTED_CUR"
     },
     {
       "file": "execute_fnb_100k_production.py",
@@ -16354,7 +16354,7 @@
     {
       "file": "FORCE_WORKFLOW_TRIGGER.md",
       "keyword": "production",
-      "snippet": "urecr.io - Version: 77.7.7 - Services: 39 total modules - Target: AKS cluster in production namespace  ## Payment Processing Status - Payment execution currently failing w"
+      "snippet": "urecr.io - Version: 7.7.7 - Services: 39 total modules - Target: AKS cluster in production namespace  ## Payment Processing Status - Payment execution currently failing w"
     },
     {
       "file": "FORCE_WORKFLOW_TRIGGER.md",
@@ -18824,7 +18824,7 @@
     {
       "file": "execute_59m_eur_malta_nostro_reconciliation.py",
       "keyword": "production",
-      "snippet": "(f\"Execution Time: {datetime.now(timezone.utc).isoformat()}\")     print(f\"Mode: PRODUCTION\")     print(f\"Version: 77.7.7\")     print(\"=\"*80 + \"\\n\")          # Initialize s"
+      "snippet": "(f\"Execution Time: {datetime.now(timezone.utc).isoformat()}\")     print(f\"Mode: PRODUCTION\")     print(f\"Version: 7.7.7\")     print(\"=\"*80 + \"\\n\")          # Initialize s"
     },
     {
       "file": "execute_749m_usd_nostro_server_side.py",
@@ -19279,7 +19279,7 @@
     {
       "file": "generate_la_solutions_tracer.py",
       "keyword": "production",
-      "snippet": ".drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v77.7.7')                  canvas.restoreState()          def _add_foot"
+      "snippet": ".drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v7.7.7')                  canvas.restoreState()          def _add_foot"
     },
     {
       "file": "update_jwt_secrets_complete.sh",
@@ -19639,7 +19639,7 @@
     {
       "file": "COMPREHENSIVE_DEPLOYMENT_PLAYBOOK.md",
       "keyword": "production",
-      "snippet": "tructure team.  --- **Last Updated:** 2025-10-13 **Version:** 77.7.7 **Status:** Production Ready "
+      "snippet": "tructure team.  --- **Last Updated:** 2025-10-13 **Version:** 7.7.7 **Status:** Production Ready "
     },
     {
       "file": "generate_bryan_maiden_package.py",
@@ -19697,34 +19697,34 @@
       "snippet": "ION_UETR = str(uuid.uuid4())   def generate_uetr() -> str:     \"\"\"Return locked production UETR (36 characters - UUID v4 format)\"\"\"     return PRODUCTION_UETR   def gener"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-simple.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-simple.ps1",
       "keyword": "production",
-      "snippet": "sr/bin/env pwsh <# .SYNOPSIS     Deploy KoreNet Transaction Processor v77.7.7 to Production .DESCRIPTION     Simplified deployment script using kubectl commands directly ."
+      "snippet": "sr/bin/env pwsh <# .SYNOPSIS     Deploy KoreNet Transaction Processor v7.7.7 to Production .DESCRIPTION     Simplified deployment script using kubectl commands directly ."
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-simple.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-simple.ps1",
       "keyword": "production",
       "snippet": "bectl commands directly .PARAMETER Environment     Target environment (default: production) .PARAMETER DryRun     Perform a dry run without actually deploying (default: f"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-simple.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-simple.ps1",
       "keyword": "production",
       "snippet": "(default: false) #>  param(     [Parameter(Mandatory=$false)]     [ValidateSet(\"production\", \"staging\", \"development\")]     [string]$Environment = \"production\",          "
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-simple.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-simple.ps1",
       "keyword": "production",
       "snippet": "alidateSet(\"production\", \"staging\", \"development\")]     [string]$Environment = \"production\",          [Parameter(Mandatory=$false)]     [switch]$DryRun = $false )  # Set "
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-simple.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-simple.ps1",
       "keyword": "production",
       "snippet": "renet/transaction-processor:$VERSION\" $KORENET_REPLICAS = if ($Environment -eq \"production\") { 3 } else { 1 }  # Utility functions function Write-ColorOutput {     param("
     },
     {
       "file": "KOREISO_SUPERPAK_README.md",
       "keyword": "production",
-      "snippet": "# KoreISO SuperPak Deployment Guide **Version 77.7.7 - Production Release**  ## Overview  The KoreISO SuperPak is a comprehensive 6-layer financi"
+      "snippet": "# KoreISO SuperPak Deployment Guide **Version 7.7.7 - Production Release**  ## Overview  The KoreISO SuperPak is a comprehensive 6-layer financi"
     },
     {
       "file": "execute_10m_zar_corne_kotze_fnb_force_credit.py",
@@ -20279,7 +20279,7 @@
     {
       "file": "kore_collective_sovereign_treasury_genesis_celestial_quantum_final.py",
       "keyword": "production",
-      "snippet": " their final production state, ready for genesis activation. All operations are production-ready with NO PLACEHOLDERS, MOCKS, OR SIMULATIONS.  Version: 77.7.7 Genesis-Fina"
+      "snippet": " their final production state, ready for genesis activation. All operations are production-ready with NO PLACEHOLDERS, MOCKS, OR SIMULATIONS.  Version: 7.7.7 Genesis-Fina"
     },
     {
       "file": "kore_collective_sovereign_treasury_genesis_celestial_quantum_final.py",
@@ -20534,17 +20534,17 @@
     {
       "file": "PRODUCTION-SETUP-GUIDE.md",
       "keyword": "production",
-      "snippet": "build -f Dockerfile.ledger-watcher -t korenet/ledger-watcher:v77.7.7  # Run with production environment (with discovery error fix) # PowerShell/Windows (single line): dock"
+      "snippet": "build -f Dockerfile.ledger-watcher -t korenet/ledger-watcher:v7.7.7  # Run with production environment (with discovery error fix) # PowerShell/Windows (single line): dock"
     },
     {
       "file": "PRODUCTION-SETUP-GUIDE.md",
       "keyword": "production",
-      "snippet": "ndows (single line): docker run -d --name ledger-watcher-v77.7.7 --env-file .env.production -p 9100:9100 --restart unless-stopped --add-host korenet-api.bank.korenet.cloud"
+      "snippet": "ndows (single line): docker run -d --name ledger-watcher-v7.7.7 --env-file .env.production -p 9100:9100 --restart unless-stopped --add-host korenet-api.bank.korenet.cloud"
     },
     {
       "file": "PRODUCTION-SETUP-GUIDE.md",
       "keyword": "production",
-      "snippet": "ux (multi-line): docker run -d --name ledger-watcher-v77.7.7 \\   --env-file .env.production \\   -p 9100:9100 \\   --restart unless-stopped \\   --add-host korenet-api.bank.k"
+      "snippet": "ux (multi-line): docker run -d --name ledger-watcher-v7.7.7 \\   --env-file .env.production \\   -p 9100:9100 \\   --restart unless-stopped \\   --add-host korenet-api.bank.k"
     },
     {
       "file": "PRODUCTION-SETUP-GUIDE.md",
@@ -21104,7 +21104,7 @@
     {
       "file": "execute_production_comprehensive_workflow.py",
       "keyword": "production",
-      "snippet": " KoreNet Production Comprehensive Release Workflow Client Integrated client for production workflow orchestrator service Version: 77.7.7 \"\"\"  import requests import json i"
+      "snippet": " KoreNet Production Comprehensive Release Workflow Client Integrated client for production workflow orchestrator service Version: 7.7.7 \"\"\"  import requests import json i"
     },
     {
       "file": "execute_production_comprehensive_workflow.py",
@@ -21114,7 +21114,7 @@
     {
       "file": "execute_production_comprehensive_workflow.py",
       "keyword": "production",
-      "snippet": "     \"Content-Type\": \"application/json\",                 \"User-Agent\": \"KoreNet-Production-Client/77.7.7\",             }         )      def execute_comprehensive_workflow("
+      "snippet": "     \"Content-Type\": \"application/json\",                 \"User-Agent\": \"KoreNet-Production-Client/7.7.7\",             }         )      def execute_comprehensive_workflow("
     },
     {
       "file": "execute_production_comprehensive_workflow.py",
@@ -22104,7 +22104,7 @@
     {
       "file": "manage_production_workflows.py",
       "keyword": "production",
-      "snippet": "#!/usr/bin/env python3 \"\"\" KoreNet Production Workflow Management & Monitoring Production management interface for workflow orchestrator Version: 77.7.7 \"\"\"  import reque"
+      "snippet": "#!/usr/bin/env python3 \"\"\" KoreNet Production Workflow Management & Monitoring Production management interface for workflow orchestrator Version: 7.7.7 \"\"\"  import reque"
     },
     {
       "file": "manage_production_workflows.py",
@@ -22114,7 +22114,7 @@
     {
       "file": "manage_production_workflows.py",
       "keyword": "production",
-      "snippet": "     \"Content-Type\": \"application/json\",                 \"User-Agent\": \"KoreNet-Production-Manager/77.7.7\",             }         )      def check_service_health(self) -> "
+      "snippet": "     \"Content-Type\": \"application/json\",                 \"User-Agent\": \"KoreNet-Production-Manager/7.7.7\",             }         )      def check_service_health(self) -> "
     },
     {
       "file": "manage_production_workflows.py",
@@ -22129,7 +22129,7 @@
     {
       "file": "manage_production_workflows.py",
       "keyword": "production",
-      "snippet": "_url=args.api_url, auth_token=args.auth_token     )      logger.info(\"\ud83c\udfed KoreNet Production Workflow Manager v77.7.7\")     logger.info(f\"\ud83c\udf10 API Endpoint: {manager.api_url}\")"
+      "snippet": "_url=args.api_url, auth_token=args.auth_token     )      logger.info(\"\ud83c\udfed KoreNet Production Workflow Manager v7.7.7\")     logger.info(f\"\ud83c\udf10 API Endpoint: {manager.api_url}\")"
     },
     {
       "file": "manage_production_workflows.py",
@@ -22369,7 +22369,7 @@
     {
       "file": "execute_global_override_auth_ack_release_orchestration.py",
       "keyword": "production",
-      "snippet": "uantum - Universal, Infinite, Passport, Symbolic, KoreHQ, KESF  NO SIMULATION - PRODUCTION MODE ONLY Version: 77.7.7 - Omega Ultra Sovereign Edition  Author: Devin AI Date"
+      "snippet": "uantum - Universal, Infinite, Passport, Symbolic, KoreHQ, KESF  NO SIMULATION - PRODUCTION MODE ONLY Version: 7.7.7 - Omega Ultra Sovereign Edition  Author: Devin AI Date"
     },
     {
       "file": "execute_global_override_auth_ack_release_orchestration.py",
@@ -22854,7 +22854,7 @@
     {
       "file": "generate_kip_report_pack_pdf.py",
       "keyword": "production",
-      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 68, 'KoreNet Production Platform v77.7.7')                  canvas.restoreState()              def _add_"
+      "snippet": "ology Platform')         canvas.drawCentredString(A4[0]/2, A4[1] - 68, 'KoreNet Production Platform v7.7.7')                  canvas.restoreState()              def _add_"
     },
     {
       "file": "generate_kip_report_pack_pdf.py",
@@ -22869,12 +22869,12 @@
     {
       "file": "generate_kip_report_pack_pdf.py",
       "keyword": "production",
-      "snippet": "            'This KIP Transaction Report Pack has been generated by the KoreNet Production Platform v77.7.7 and '             'contains verified, auditable, and blockchain"
+      "snippet": "            'This KIP Transaction Report Pack has been generated by the KoreNet Production Platform v7.7.7 and '             'contains verified, auditable, and blockchain"
     },
     {
       "file": "generate_kip_report_pack_pdf.py",
       "keyword": "production",
-      "snippet": "nomous Documentation System<br/>'             '<b>Platform Version:</b> KoreNet Production Platform v77.7.7<br/>'             '<b>Security Level:</b> Military-Grade | Quan"
+      "snippet": "nomous Documentation System<br/>'             '<b>Platform Version:</b> KoreNet Production Platform v7.7.7<br/>'             '<b>Security Level:</b> Military-Grade | Quan"
     },
     {
       "file": "CorneBTC_Transfer_Instructions.md",
@@ -23444,7 +23444,7 @@
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
       "keyword": "production",
-      "snippet": " **Files:** `DEPLOYMENT_GUIDE.md`, `RELEASE_NOTES_v77.7.7.md`    - **Features:** Production deployment guides, implementation reports    - **Impact:** Enterprise-ready doc"
+      "snippet": " **Files:** `DEPLOYMENT_GUIDE.md`, `RELEASE_NOTES_v7.7.7.md`    - **Features:** Production deployment guides, implementation reports    - **Impact:** Enterprise-ready doc"
     },
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
@@ -23464,7 +23464,7 @@
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
       "keyword": "production",
-      "snippet": " **Documented:** Full documentation provided - \u2705 **Deployed:** Version 77.7.7 in production - \u2705 **Scalable:** Enterprise-ready architecture  ---  ## \ud83c\udfaf **CONCLUSION**  **YE"
+      "snippet": " **Documented:** Full documentation provided - \u2705 **Deployed:** Version 7.7.7 in production - \u2705 **Scalable:** Enterprise-ready architecture  ---  ## \ud83c\udfaf **CONCLUSION**  **YE"
     },
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
@@ -23474,7 +23474,7 @@
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
       "keyword": "production",
-      "snippet": "s impact targets have been achieved and exceeded.**  ---  **\ud83c\udf1f KoreNet v77.7.7 is production-ready and delivering exceptional results!**  *Analysis completed: October 7, 20"
+      "snippet": "s impact targets have been achieved and exceeded.**  ---  **\ud83c\udf1f KoreNet v7.7.7 is production-ready and delivering exceptional results!**  *Analysis completed: October 7, 20"
     },
     {
       "file": "ENHANCEMENT_COMPLETION_ANALYSIS.md",
@@ -23844,12 +23844,12 @@
     {
       "file": "execute_enhanced_orchestrate_omega_prime_infinity.py",
       "keyword": "production",
-      "snippet": "bric.korenet.cloud\") JWT_TOKEN = os.getenv(\"JWT_BEARER\", \"\") BLOCKCHAIN_MODE = \"PRODUCTION\" BRIDGE_MODE = \"production\" VERSION = \"77.7.7\"  class IntegrationLevel(Enum):   "
+      "snippet": "bric.korenet.cloud\") JWT_TOKEN = os.getenv(\"JWT_BEARER\", \"\") BLOCKCHAIN_MODE = \"PRODUCTION\" BRIDGE_MODE = \"production\" VERSION = \"7.7.7\"  class IntegrationLevel(Enum):   "
     },
     {
       "file": "execute_enhanced_orchestrate_omega_prime_infinity.py",
       "keyword": "production",
-      "snippet": "KEN = os.getenv(\"JWT_BEARER\", \"\") BLOCKCHAIN_MODE = \"PRODUCTION\" BRIDGE_MODE = \"production\" VERSION = \"77.7.7\"  class IntegrationLevel(Enum):     \"\"\"Integration capability"
+      "snippet": "KEN = os.getenv(\"JWT_BEARER\", \"\") BLOCKCHAIN_MODE = \"PRODUCTION\" BRIDGE_MODE = \"production\" VERSION = \"7.7.7\"  class IntegrationLevel(Enum):     \"\"\"Integration capability"
     },
     {
       "file": "execute_enhanced_orchestrate_omega_prime_infinity.py",
@@ -24024,7 +24024,7 @@
     {
       "file": "deploy_production_workflow.py",
       "keyword": "production",
-      "snippet": "eNet Production Deployment Script Deploy comprehensive workflow orchestrator to production environment Version: 77.7.7 \"\"\"  import os import subprocess import sys import j"
+      "snippet": "eNet Production Deployment Script Deploy comprehensive workflow orchestrator to production environment Version: 7.7.7 \"\"\"  import os import subprocess import sys import j"
     },
     {
       "file": "deploy_production_workflow.py",
@@ -24354,7 +24354,7 @@
     {
       "file": "execute_caise_financial_100m_usd_courtesy_deposit_ncd_vandal.py",
       "keyword": "production",
-      "snippet": "ization by BW Maiden and General Benjii - Blockchain Anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 77.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
+      "snippet": "ization by BW Maiden and General Benjii - Blockchain Anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
     },
     {
       "file": "execute_caise_financial_100m_usd_courtesy_deposit_ncd_vandal.py",
@@ -25044,12 +25044,12 @@
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
       "keyword": "production",
-      "snippet": "!/usr/bin/env python3 \"\"\" Pay Pack PDF v77.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver Branded - FNB) For 1B ZAR Payment to Rosina Mashaba at FNB from A"
+      "snippet": "!/usr/bin/env python3 \"\"\" Pay Pack PDF v7.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver Branded - FNB) For 1B ZAR Payment to Rosina Mashaba at FNB from A"
     },
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
       "keyword": "production",
-      "snippet": " v77.7.7\", styles['ABSATitle']))     elements.append(Paragraph(\"SENDER BRANDED - PRODUCTION TRANSFER\", styles['ABSASubHeader']))     elements.append(Spacer(1, 10*mm))     "
+      "snippet": " v7.7.7\", styles['ABSATitle']))     elements.append(Paragraph(\"SENDER BRANDED - PRODUCTION TRANSFER\", styles['ABSASubHeader']))     elements.append(Spacer(1, 10*mm))     "
     },
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
@@ -25069,7 +25069,7 @@
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
       "keyword": "production",
-      "snippet": "def main():     print(\"=\" * 80)     print(\"GENERATING PAY PACK v77.7.7 AND MT950 PRODUCTION PDFs\")     print(\"1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+"
+      "snippet": "def main():     print(\"=\" * 80)     print(\"GENERATING PAY PACK v7.7.7 AND MT950 PRODUCTION PDFs\")     print(\"1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+"
     },
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
@@ -25079,7 +25079,7 @@
     {
       "file": "generate_rosina_mashaba_1b_zar_pay_pack_mt950.py",
       "keyword": "production",
-      "snippet": "f\"Pay Pack PDF v77.7.7 (ABSA Sender Branded): {pay_pack_pdf}\")     print(f\"MT950 Production PDF (FNB Receiver Branded): {mt950_pdf}\")     print(f\"MT950 Raw Message: {mt950"
+      "snippet": "f\"Pay Pack PDF v7.7.7 (ABSA Sender Branded): {pay_pack_pdf}\")     print(f\"MT950 Production PDF (FNB Receiver Branded): {mt950_pdf}\")     print(f\"MT950 Raw Message: {mt950"
     },
     {
       "file": "KoreNet_Settlement_Report_20M_ZAR_JJ_Perreira_ABSA.md",
@@ -25089,7 +25089,7 @@
     {
       "file": "execute_sa_treasury_transfer_300b.py",
       "keyword": "production",
-      "snippet": " 77.7.7 Author: Kore Collective Pty Ltd (2020/118214/07)  This script executes a production treasury transfer through the TreasuryTransferOrchestrator with full LICK authe"
+      "snippet": " 7.7.7 Author: Kore Collective Pty Ltd (2020/118214/07)  This script executes a production treasury transfer through the TreasuryTransferOrchestrator with full LICK authe"
     },
     {
       "file": "execute_sa_treasury_transfer_300b.py",
@@ -25429,7 +25429,7 @@
     {
       "file": "WORLD_EXPERT_FEATURES_SUMMARY.md",
       "keyword": "production",
-      "snippet": "7. KoreGuard  ## Deployment Version - **Version**: 77.7.7 - **Deployment Mode**: Production - **High Availability**: Enabled - **Disaster Recovery**: Enabled - **Failover "
+      "snippet": "7. KoreGuard  ## Deployment Version - **Version**: 7.7.7 - **Deployment Mode**: Production - **High Availability**: Enabled - **Disaster Recovery**: Enabled - **Failover "
     },
     {
       "file": "WORLD_EXPERT_FEATURES_SUMMARY.md",
@@ -26054,7 +26054,7 @@
     {
       "file": "MILITARY_GRADE_SECURITY_COMPLIANCE.md",
       "keyword": "production",
-      "snippet": "eployed.  **Version:** 77.7.7   **Date:** October 13, 2025   **Classification:** Production-Ready Military-Grade Security   **Compliance:** FIPS 140-2, Zero-Trust Architec"
+      "snippet": "eployed.  **Version:** 7.7.7   **Date:** October 13, 2025   **Classification:** Production-Ready Military-Grade Security   **Compliance:** FIPS 140-2, Zero-Trust Architec"
     },
     {
       "file": "MILITARY_GRADE_SECURITY_COMPLIANCE.md",
@@ -26424,7 +26424,7 @@
     {
       "file": "eventgrid-servicebus-v777.yaml",
       "keyword": "production",
-      "snippet": "kind: ConfigMap metadata:   name: korenet-eventgrid-config   namespace: korenet-production   labels:     app: korenet     component: events     version: v77.7.7 data:   #"
+      "snippet": "kind: ConfigMap metadata:   name: korenet-eventgrid-config   namespace: korenet-production   labels:     app: korenet     component: events     version: v7.7.7 data:   #"
     },
     {
       "file": "eventgrid-servicebus-v777.yaml",
@@ -26439,7 +26439,7 @@
     {
       "file": "eventgrid-servicebus-v777.yaml",
       "keyword": "production",
-      "snippet": "ion-rg \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \\             || echo \"Topic already ex"
+      "snippet": "ion-rg \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \\             || echo \"Topic already ex"
     },
     {
       "file": "eventgrid-servicebus-v777.yaml",
@@ -26449,7 +26449,7 @@
     {
       "file": "eventgrid-servicebus-v777.yaml",
       "keyword": "production",
-      "snippet": "ion-rg \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \\             || echo \"Domain already e"
+      "snippet": "ion-rg \\             --location australiaeast \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \\             || echo \"Domain already e"
     },
     {
       "file": "eventgrid-servicebus-v777.yaml",
@@ -26484,7 +26484,7 @@
     {
       "file": "eventgrid-servicebus-v777.yaml",
       "keyword": "production",
-      "snippet": "ind: ConfigMap metadata:   name: korenet-servicebus-config   namespace: korenet-production   labels:     app: korenet     component: messaging     version: v77.7.7 data: "
+      "snippet": "ind: ConfigMap metadata:   name: korenet-servicebus-config   namespace: korenet-production   labels:     app: korenet     component: messaging     version: v7.7.7 data: "
     },
     {
       "file": "eventgrid-servicebus-v777.yaml",
@@ -28854,7 +28854,7 @@
     {
       "file": "execute_ubs_treasury_2x250m_eur_quantum_capital_group_gfo_t0.py",
       "keyword": "production",
-      "snippet": "Transfer Completion Workflow, and Pay Pack PDF v77.7.7  This script executes two production treasury transfers of EUR 250,000,000 each (total EUR 500,000,000) from UBS Tre"
+      "snippet": "Transfer Completion Workflow, and Pay Pack PDF v7.7.7  This script executes two production treasury transfers of EUR 250,000,000 each (total EUR 500,000,000) from UBS Tre"
     },
     {
       "file": "execute_ubs_treasury_2x250m_eur_quantum_capital_group_gfo_t0.py",
@@ -28939,7 +28939,7 @@
     {
       "file": "create-all-programs.sh",
       "keyword": "production",
-      "snippet": "\", () => new {     service = \"Extensions\",     version = \"77.7.7\",     status = \"PRODUCTION\",     extensions = new[] { \"Custom Validators\", \"Data Transform\", \"Protocol Ada"
+      "snippet": "\", () => new {     service = \"Extensions\",     version = \"7.7.7\",     status = \"PRODUCTION\",     extensions = new[] { \"Custom Validators\", \"Data Transform\", \"Protocol Ada"
     },
     {
       "file": "execute_vale_wise_100k_eur_isabella_transfer.py",
@@ -29094,22 +29094,22 @@
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
       "keyword": "production",
-      "snippet": "ployment summary  ### Configuration Override  The deployment uses the following production configuration:  ```yaml global:   imageTag: \"77.7.7\"   environment: \"production\""
+      "snippet": "ployment summary  ### Configuration Override  The deployment uses the following production configuration:  ```yaml global:   imageTag: \"7.7.7\"   environment: \"production\""
     },
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
       "keyword": "production",
-      "snippet": " production configuration:  ```yaml global:   imageTag: \"77.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\""
+      "snippet": " production configuration:  ```yaml global:   imageTag: \"7.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\""
     },
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
       "keyword": "production",
-      "snippet": "tion:  ```yaml global:   imageTag: \"77.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\"   enableMocks: false"
+      "snippet": "tion:  ```yaml global:   imageTag: \"7.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\"   enableMocks: false"
     },
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
       "keyword": "production",
-      "snippet": "ag: \"77.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\"   enableMocks: false   enableStubs: false   enableS"
+      "snippet": "ag: \"7.7.7\"   environment: \"production\"   mode: \"PRODUCTION\"   blockchainMode: \"PRODUCTION\"   bridgeMode: \"production\"   enableMocks: false   enableStubs: false   enableS"
     },
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
@@ -29119,7 +29119,7 @@
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
       "keyword": "production",
-      "snippet": "ional Fix v77.7.7 has been successfully executed with all components deployed in PRODUCTION mode. The system is now ready for:  - Emergency payment processing - Credit res"
+      "snippet": "ional Fix v7.7.7 has been successfully executed with all components deployed in PRODUCTION mode. The system is now ready for:  - Emergency payment processing - Credit res"
     },
     {
       "file": "KORENET_GLOBAL_OPERATIONAL_FIX_V777_README.md",
@@ -29224,7 +29224,7 @@
     {
       "file": "monitoring-observability-v777.yaml",
       "keyword": "production",
-      "snippet": "ind: ConfigMap metadata:   name: korenet-monitoring-config   namespace: korenet-production   labels:     app: korenet     component: monitoring     version: v77.7.7 data:"
+      "snippet": "ind: ConfigMap metadata:   name: korenet-monitoring-config   namespace: korenet-production   labels:     app: korenet     component: monitoring     version: v7.7.7 data:"
     },
     {
       "file": "monitoring-observability-v777.yaml",
@@ -29244,7 +29244,7 @@
     {
       "file": "monitoring-observability-v777.yaml",
       "keyword": "production",
-      "snippet": "application-type web \\             --kind web \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \\             || echo \"Application Insi"
+      "snippet": "application-type web \\             --kind web \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \\             || echo \"Application Insi"
     },
     {
       "file": "monitoring-observability-v777.yaml",
@@ -29254,7 +29254,7 @@
     {
       "file": "monitoring-observability-v777.yaml",
       "keyword": "production",
-      "snippet": "u PerGB2018 \\             --retention-time 90 \\             --tags \"Environment=Production\" \"Version=77.7.7\" \"Application=KoreNet\" \\             || echo \"Log Analytics Wo"
+      "snippet": "u PerGB2018 \\             --retention-time 90 \\             --tags \"Environment=Production\" \"Version=7.7.7\" \"Application=KoreNet\" \\             || echo \"Log Analytics Wo"
     },
     {
       "file": "monitoring-observability-v777.yaml",
@@ -29274,7 +29274,7 @@
     {
       "file": "monitoring-observability-v777.yaml",
       "keyword": "production",
-      "snippet": "      evaluation_interval: 15s       external_labels:         cluster: 'korenet-production'         version: '77.7.7'          rule_files:       - \"/etc/prometheus/rules/"
+      "snippet": "      evaluation_interval: 15s       external_labels:         cluster: 'korenet-production'         version: '7.7.7'          rule_files:       - \"/etc/prometheus/rules/"
     },
     {
       "file": "monitoring-observability-v777.yaml",
@@ -29299,7 +29299,7 @@
     {
       "file": "monitoring-observability-v777.yaml",
       "keyword": "production",
-      "snippet": "null,         \"title\": \"KoreNet v77.7.7 Overview\",         \"tags\": [\"korenet\", \"production\", \"overview\"],         \"timezone\": \"browser\",         \"panels\": [           {  "
+      "snippet": "null,         \"title\": \"KoreNet v7.7.7 Overview\",         \"tags\": [\"korenet\", \"production\", \"overview\"],         \"timezone\": \"browser\",         \"panels\": [           {  "
     },
     {
       "file": "monitoring-observability-v777.yaml",
@@ -29699,7 +29699,7 @@
     {
       "file": "generate_pay_pack_pdfs_v777.py",
       "keyword": "production",
-      "snippet": "ack PDF Generator v77.7.7 Generates comprehensive payment documentation for each production payment including: - MT103 Official Customer Copy with barcode - PACS.008 Messa"
+      "snippet": "ack PDF Generator v7.7.7 Generates comprehensive payment documentation for each production payment including: - MT103 Official Customer Copy with barcode - PACS.008 Messa"
     },
     {
       "file": "generate_pay_pack_pdfs_v777.py",
@@ -29764,7 +29764,7 @@
     {
       "file": "deploy_koreiso_superpak.py",
       "keyword": "production",
-      "snippet": "usr/bin/env python3 \"\"\" KoreISO SuperPak Deployment Script Version 77.7.7 - Full Production Deployment  Deploys all 6 layers of the KoreISO SuperPak architecture to Azure "
+      "snippet": "usr/bin/env python3 \"\"\" KoreISO SuperPak Deployment Script Version 7.7.7 - Full Production Deployment  Deploys all 6 layers of the KoreISO SuperPak architecture to Azure "
     },
     {
       "file": "deploy_koreiso_superpak.py",
@@ -29894,7 +29894,7 @@
     {
       "file": "execute_global_production_deployment.py",
       "keyword": "production",
-      "snippet": "    \"\"\"Main entry point\"\"\"     print(\"\\n\" + \"=\" * 80)     print(\"KORENET GLOBAL PRODUCTION DEPLOYMENT ORCHESTRATOR\")     print(\"Version: 77.7.7 - Full Authority Mode\")    "
+      "snippet": "    \"\"\"Main entry point\"\"\"     print(\"\\n\" + \"=\" * 80)     print(\"KORENET GLOBAL PRODUCTION DEPLOYMENT ORCHESTRATOR\")     print(\"Version: 7.7.7 - Full Authority Mode\")    "
     },
     {
       "file": "deploy_all_ufg_parallel.sh",
@@ -30119,7 +30119,7 @@
     {
       "file": "PRODUCTION_READINESS_AUDIT_REPORT.md",
       "keyword": "production",
-      "snippet": "etails:**   - All 71 modules consistently use version 77.7.7   - BLOCKCHAIN_MODE=PRODUCTION correctly configured across 108+ files   - ASPNETCORE_ENVIRONMENT=Production pr"
+      "snippet": "etails:**   - All 71 modules consistently use version 7.7.7   - BLOCKCHAIN_MODE=PRODUCTION correctly configured across 108+ files   - ASPNETCORE_ENVIRONMENT=Production pr"
     },
     {
       "file": "PRODUCTION_READINESS_AUDIT_REPORT.md",
@@ -30652,29 +30652,29 @@
       "snippet": ": \"KoreOne Global Black\",     \"holderEmail\": \"$email\",     \"issuedBy\": \"KoreNet Production System\",     \"issuedAt\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",     \"productionMode\""
     },
     {
-      "file": "integrated-ledger-transaction-processor-v77.7.7.yaml",
+      "file": "integrated-ledger-transaction-processor-v7.7.7.yaml",
       "keyword": "production",
       "snippet": "          protocol: TCP         env:         - name: NODE_ENV           value: \"production\"         - name: KORENET_API_ENDPOINT           value: \"https://korenet-api.ban"
     },
     {
-      "file": "integrated-ledger-transaction-processor-v77.7.7.yaml",
+      "file": "integrated-ledger-transaction-processor-v7.7.7.yaml",
       "keyword": "production",
       "snippet": "     volumeMounts:         - name: config-volume           mountPath: /app/.env.production           subPath: .env.production         - name: logs-volume           mountP"
     },
     {
-      "file": "integrated-ledger-transaction-processor-v77.7.7.yaml",
+      "file": "integrated-ledger-transaction-processor-v7.7.7.yaml",
       "keyword": "production",
       "snippet": "config-volume           mountPath: /app/.env.production           subPath: .env.production         - name: logs-volume           mountPath: /app/logs       volumes:      "
     },
     {
-      "file": "integrated-ledger-transaction-processor-v77.7.7.yaml",
+      "file": "integrated-ledger-transaction-processor-v7.7.7.yaml",
       "keyword": "production",
-      "snippet": " app: integrated-ledger-transaction-processor     version: v77.7.7 data:   .env.production: |     # KoreNet Integrated Ledger Transaction Processor v77.7.7 Configuration "
+      "snippet": " app: integrated-ledger-transaction-processor     version: v7.7.7 data:   .env.production: |     # KoreNet Integrated Ledger Transaction Processor v7.7.7 Configuration "
     },
     {
-      "file": "integrated-ledger-transaction-processor-v77.7.7.yaml",
+      "file": "integrated-ledger-transaction-processor-v7.7.7.yaml",
       "keyword": "production",
-      "snippet": "eNet Integrated Ledger Transaction Processor v77.7.7 Configuration     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transaction-processor     VERSION=v1"
+      "snippet": "eNet Integrated Ledger Transaction Processor v7.7.7 Configuration     NODE_ENV=production     SERVICE_NAME=korenet-integrated-ledger-transaction-processor     VERSION=v1"
     },
     {
       "file": "execute_barclays_100b_gbp_hsg_co_georgia_gfo_t0_pay_pack.py",
@@ -30839,7 +30839,7 @@
     {
       "file": "PRODUCTION_WORKFLOW_README.md",
       "keyword": "production",
-      "snippet": "rovides enterprise-grade workflow automation.  ### Version: 77.7.7 ### Status: \u2705 Production Ready ### Last Updated: 2025-01-24  ## \ud83c\udfd7\ufe0f Architecture  The system consists of "
+      "snippet": "rovides enterprise-grade workflow automation.  ### Version: 7.7.7 ### Status: \u2705 Production Ready ### Last Updated: 2025-01-24  ## \ud83c\udfd7\ufe0f Architecture  The system consists of "
     },
     {
       "file": "PRODUCTION_WORKFLOW_README.md",
@@ -30924,7 +30924,7 @@
     {
       "file": "PRODUCTION_WORKFLOW_README.md",
       "keyword": "production",
-      "snippet": "ew API endpoint availability  ## \ud83c\udff7\ufe0f Version History  - **v77.7.7** (2025-01-24): Production release with full integration - **v7.7.6**: Enhanced error handling and monitor"
+      "snippet": "ew API endpoint availability  ## \ud83c\udff7\ufe0f Version History  - **v7.7.7** (2025-01-24): Production release with full integration - **v7.7.6**: Enhanced error handling and monitor"
     },
     {
       "file": "PRODUCTION_WORKFLOW_README.md",
@@ -31824,7 +31824,7 @@
     {
       "file": "generate_koreup_whitepaper.py",
       "keyword": "production",
-      "snippet": "ures.koreUp: true\"],         [\"Version\", \"77.7.7\"],         [\"Blockchain Mode\", \"PRODUCTION\"],         [\"Orchestrator Persona\", \"PersonaType.KoreUp\"],     ]      deploy_ta"
+      "snippet": "ures.koreUp: true\"],         [\"Version\", \"7.7.7\"],         [\"Blockchain Mode\", \"PRODUCTION\"],         [\"Orchestrator Persona\", \"PersonaType.KoreUp\"],     ]      deploy_ta"
     },
     {
       "file": "generate_koreup_whitepaper.py",
@@ -31844,7 +31844,7 @@
     {
       "file": "orchestrate_korevault_omega_prime_infinity_cross_integration.py",
       "keyword": "production",
-      "snippet": "onas - Global Audit Quantum Multiversal - Blockchain/KoreChain  NO SIMULATION - PRODUCTION MODE ONLY Version: 77.7.7 Omega-Omega-Prime-Infinity+++  Author: Devin AI Date: "
+      "snippet": "onas - Global Audit Quantum Multiversal - Blockchain/KoreChain  NO SIMULATION - PRODUCTION MODE ONLY Version: 7.7.7 Omega-Omega-Prime-Infinity+++  Author: Devin AI Date: "
     },
     {
       "file": "orchestrate_korevault_omega_prime_infinity_cross_integration.py",
@@ -31912,12 +31912,12 @@
       "snippet": "he KoreNet \"         \"ecosystem\\u2014combining quantum-secured file processing, production-grade smart contract \"         \"escrow, 15-chain blockchain integration, and mi"
     },
     {
-      "file": "execute_master_prompt_rev_77.7.7.py",
+      "file": "execute_master_prompt_rev_7.7.7.py",
       "keyword": "production",
       "snippet": "y systems 5. Promote KoreNet as single source of truth  All operations call the production API at https://api.korenet.cloud \"\"\"  import os import sys import json import h"
     },
     {
-      "file": "execute_master_prompt_rev_77.7.7.py",
+      "file": "execute_master_prompt_rev_7.7.7.py",
       "keyword": "production",
       "snippet": "e\",             \"transfer:execute\", \"transfer:approve\",             \"blockchain:production\", \"sentinel:enforce\",             \"authority:revoke\", \"authority:register\"     "
     },
@@ -32114,7 +32114,7 @@
     {
       "file": "upgrade-to-military-grade-production.sh",
       "keyword": "production",
-      "snippet": " -e  echo \"======================================\" echo \"KoreNet Military-Grade Production Upgrade\" echo \"Version: 77.7.7\" echo \"======================================\"  R"
+      "snippet": " -e  echo \"======================================\" echo \"KoreNet Military-Grade Production Upgrade\" echo \"Version: 7.7.7\" echo \"======================================\"  R"
     },
     {
       "file": "upgrade-to-military-grade-production.sh",
@@ -32724,7 +32724,7 @@
     {
       "file": "deploy_complete_blockchain_backend.sh",
       "keyword": "production",
-      "snippet": "E=\"korenet\" REGISTRY=\"korenetsacr.azurecr.io\" VERSION=\"77.7.7\"  echo \"\ud83d\udd10 Fetching production secrets...\" JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --na"
+      "snippet": "E=\"korenet\" REGISTRY=\"korenetsacr.azurecr.io\" VERSION=\"7.7.7\"  echo \"\ud83d\udd10 Fetching production secrets...\" JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --na"
     },
     {
       "file": "deploy_complete_blockchain_backend.sh",
@@ -33354,12 +33354,12 @@
     {
       "file": "korenet_orchestrate_omniversal.py",
       "keyword": "production",
-      "snippet": "= os.getenv(\"LICK_KEY\", \"KORE-LICK-PRODUCTION-KEY\")     blockchain_mode: str = \"PRODUCTION\"     bridge_mode: str = \"production\"     version: str = \"77.7.7\"     edition: st"
+      "snippet": "= os.getenv(\"LICK_KEY\", \"KORE-LICK-PRODUCTION-KEY\")     blockchain_mode: str = \"PRODUCTION\"     bridge_mode: str = \"production\"     version: str = \"7.7.7\"     edition: st"
     },
     {
       "file": "korenet_orchestrate_omniversal.py",
       "keyword": "production",
-      "snippet": "RODUCTION-KEY\")     blockchain_mode: str = \"PRODUCTION\"     bridge_mode: str = \"production\"     version: str = \"77.7.7\"     edition: str = \"Omega Ultra Prime Infinity+++\" "
+      "snippet": "RODUCTION-KEY\")     blockchain_mode: str = \"PRODUCTION\"     bridge_mode: str = \"production\"     version: str = \"7.7.7\"     edition: str = \"Omega Ultra Prime Infinity+++\" "
     },
     {
       "file": "korenet_orchestrate_omniversal.py",
@@ -33569,12 +33569,12 @@
     {
       "file": "execute_100btc_production_authenticated.py",
       "keyword": "production",
-      "snippet": "  \"x-sentinel-trace\": str(uuid.uuid4()),         \"x-krpt-route\": \"vault-to-ovex-production\",         \"X-KoreNet-Client\": \"crypto-transfer/v77.7.7\",         \"X-Device-Finge"
+      "snippet": "  \"x-sentinel-trace\": str(uuid.uuid4()),         \"x-krpt-route\": \"vault-to-ovex-production\",         \"X-KoreNet-Client\": \"crypto-transfer/v7.7.7\",         \"X-Device-Finge"
     },
     {
       "file": "execute_100btc_production_authenticated.py",
       "keyword": "production",
-      "snippet": "eNet-Client\": \"crypto-transfer/v77.7.7\",         \"X-Device-Fingerprint\": f\"devin-production-{timestamp_ms}\",         \"idempotency-key\": payload_dict.get(\"idempotencyKey\", "
+      "snippet": "eNet-Client\": \"crypto-transfer/v7.7.7\",         \"X-Device-Fingerprint\": f\"devin-production-{timestamp_ms}\",         \"idempotency-key\": payload_dict.get(\"idempotencyKey\", "
     },
     {
       "file": "execute_100btc_production_authenticated.py",
@@ -34139,7 +34139,7 @@
     {
       "file": "execute_all_3_transfers_via_grpc_fabric.py",
       "keyword": "production",
-      "snippet": "on3 \"\"\" Execute All 3 Production Transfers via gRPC Fabric NO SIMULATION CODE - Production Only via fabric.korenet.com:443  Transfers: 1. 5M EUR Sohar Bank \u2192 Kings Queens"
+      "snippet": "on3 \"\"\" Execute All 3 Production Transfers via gRPC Fabric NO SIMULATION CODE - Production Only via fabric.korenet.cloud:443  Transfers: 1. 5M EUR Sohar Bank \u2192 Kings Queens"
     },
     {
       "file": "execute_all_3_transfers_via_grpc_fabric.py",
@@ -34494,7 +34494,7 @@
     {
       "file": "UNIVERSAL_AI_ML_ORCHESTRATION_README.md",
       "keyword": "production",
-      "snippet": "*Version:** 77.7.7   **Classification:** MILITARY-GRADE ENTERPRISE   **Status:** PRODUCTION READY  ---  ## Executive Summary  The Universal AI/ML Orchestration System prov"
+      "snippet": "*Version:** 7.7.7   **Classification:** MILITARY-GRADE ENTERPRISE   **Status:** PRODUCTION READY  ---  ## Executive Summary  The Universal AI/ML Orchestration System prov"
     },
     {
       "file": "UNIVERSAL_AI_ML_ORCHESTRATION_README.md",
@@ -35469,7 +35469,7 @@
     {
       "file": "execute_scb_botswana_50m_bwp_fnb_manyepedza_nostro_reconciliation.py",
       "keyword": "production",
-      "snippet": "onciliation: {datetime.now(timezone.utc).isoformat()}\")     logger.info(f\"Mode: PRODUCTION\")     logger.info(f\"Version: 77.7.7\")     logger.info(\"=\" * 80)      service = S"
+      "snippet": "onciliation: {datetime.now(timezone.utc).isoformat()}\")     logger.info(f\"Mode: PRODUCTION\")     logger.info(f\"Version: 7.7.7\")     logger.info(\"=\" * 80)      service = S"
     },
     {
       "file": "execute_blackstone_uk_wise_production_transfer.py",
@@ -35614,7 +35614,7 @@
     {
       "file": "execute_49_5m_eur_pt_strategis_nostro.py",
       "keyword": "production",
-      "snippet": "         \"x-idempotency-key\": str(uuid.uuid4()),         \"User-Agent\": \"KoreNet-Production-Client/77.7.7\"     }          if LICK_HMAC_KEY:         timestamp = str(int(time"
+      "snippet": "         \"x-idempotency-key\": str(uuid.uuid4()),         \"User-Agent\": \"KoreNet-Production-Client/7.7.7\"     }          if LICK_HMAC_KEY:         timestamp = str(int(time"
     },
     {
       "file": "execute_49_5m_eur_pt_strategis_nostro.py",
@@ -36324,12 +36324,12 @@
     {
       "file": "orchestrate_ultra_genesis_omega.py",
       "keyword": "production",
-      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-ULTRA-GE"
+      "snippet": "orenet.cloud\") PRODUCTION_MODE = os.getenv(\"BLOCKCHAIN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-ULTRA-GE"
     },
     {
       "file": "orchestrate_ultra_genesis_omega.py",
       "keyword": "production",
-      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"77.7.7-ULTRA-GENESIS\"  SUPPORTED_CURRENCIES = [     \"EUR\", \"USD\", \""
+      "snippet": "IN_MODE\", \"PRODUCTION\") == \"PRODUCTION\" BRIDGE_MODE = os.getenv(\"BRIDGE_MODE\", \"production\") VERSION = \"7.7.7-ULTRA-GENESIS\"  SUPPORTED_CURRENCIES = [     \"EUR\", \"USD\", \""
     },
     {
       "file": "orchestrate_ultra_genesis_omega.py",
@@ -36389,17 +36389,17 @@
     {
       "file": "k8s-korenet-production-v777.yaml",
       "keyword": "production",
-      "snippet": "# KoreNet v77.7.7 Production AKS Deployment # Follows Azure best practices for security, scalability, and re"
+      "snippet": "# KoreNet v7.7.7 Production AKS Deployment # Follows Azure best practices for security, scalability, and re"
     },
     {
       "file": "k8s-korenet-production-v777.yaml",
       "keyword": "production",
-      "snippet": "gement and monitoring  apiVersion: v1 kind: Namespace metadata:   name: korenet-production   labels:     app: korenet     version: v77.7.7     environment: production    "
+      "snippet": "gement and monitoring  apiVersion: v1 kind: Namespace metadata:   name: korenet-production   labels:     app: korenet     version: v7.7.7     environment: production    "
     },
     {
       "file": "k8s-korenet-production-v777.yaml",
       "keyword": "production",
-      "snippet": "net-production   labels:     app: korenet     version: v77.7.7     environment: production     tier: financial-services   annotations:     azure.workload.identity/use: \"t"
+      "snippet": "net-production   labels:     app: korenet     version: v7.7.7     environment: production     tier: financial-services   annotations:     azure.workload.identity/use: \"t"
     },
     {
       "file": "k8s-korenet-production-v777.yaml",
@@ -36409,12 +36409,12 @@
     {
       "file": "k8s-korenet-production-v777.yaml",
       "keyword": "production",
-      "snippet": "# Application configuration   KORENET_VERSION: \"77.7.7\"   KORENET_ENVIRONMENT: \"production\"   NODE_ENV: \"production\"      # Logging configuration   LOG_LEVEL: \"info\"   LO"
+      "snippet": "# Application configuration   KORENET_VERSION: \"7.7.7\"   KORENET_ENVIRONMENT: \"production\"   NODE_ENV: \"production\"      # Logging configuration   LOG_LEVEL: \"info\"   LO"
     },
     {
       "file": "k8s-korenet-production-v777.yaml",
       "keyword": "production",
-      "snippet": "on   KORENET_VERSION: \"77.7.7\"   KORENET_ENVIRONMENT: \"production\"   NODE_ENV: \"production\"      # Logging configuration   LOG_LEVEL: \"info\"   LOG_FORMAT: \"json\"   ENABLE"
+      "snippet": "on   KORENET_VERSION: \"7.7.7\"   KORENET_ENVIRONMENT: \"production\"   NODE_ENV: \"production\"      # Logging configuration   LOG_LEVEL: \"info\"   LOG_FORMAT: \"json\"   ENABLE"
     },
     {
       "file": "k8s-korenet-production-v777.yaml",
@@ -37264,7 +37264,7 @@
     {
       "file": "create_sovereign_vaults_server_side.py",
       "keyword": "production",
-      "snippet": "77.7.7 \\\\  #         --restart=Never \\\\  #         --env=\"ASPNETCORE_ENVIRONMENT=Production\" \\\\  #         --env=\"ASPNETCORE_URLS=http://+:8080\" \\\\  #         --port=8080 "
+      "snippet": "7.7.7 \\\\  #         --restart=Never \\\\  #         --env=\"ASPNETCORE_ENVIRONMENT=Production\" \\\\  #         --env=\"ASPNETCORE_URLS=http://+:8080\" \\\\  #         --port=8080 "
     },
     {
       "file": "korenet-api-deployment.yaml",
@@ -38284,7 +38284,7 @@
     {
       "file": "version_config.py",
       "keyword": "production",
-      "snippet": "se_date\": \"2025-10-06\",     \"codename\": \"Universal Gateway\",     \"build_type\": \"production\", }  # Module versions - all aligned to 77.7.7 MODULE_VERSIONS = {     \"korenet_"
+      "snippet": "se_date\": \"2025-10-06\",     \"codename\": \"Universal Gateway\",     \"build_type\": \"production\", }  # Module versions - all aligned to 7.7.7 MODULE_VERSIONS = {     \"korenet_"
     },
     {
       "file": "generate_production_token.py",
@@ -38534,12 +38534,12 @@
     {
       "file": "DEPLOYMENT_SUMMARY_v777.md",
       "keyword": "production",
-      "snippet": "m - **Security**: Security Team  ## \u2705 Validation Checklist  Before deploying to production, ensure:  - [ ] All components show version 77.7.7 - [ ] Integration tests pass "
+      "snippet": "m - **Security**: Security Team  ## \u2705 Validation Checklist  Before deploying to production, ensure:  - [ ] All components show version 7.7.7 - [ ] Integration tests pass "
     },
     {
       "file": "DEPLOYMENT_SUMMARY_v777.md",
       "keyword": "production",
-      "snippet": " \u2705 **Complete version alignment** across all system components to v77.7.7 5. \u2705 **Production-ready deployment** with Kubernetes/Helm configuration  The system is now ready "
+      "snippet": " \u2705 **Complete version alignment** across all system components to v7.7.7 5. \u2705 **Production-ready deployment** with Kubernetes/Helm configuration  The system is now ready "
     },
     {
       "file": "DEPLOYMENT_SUMMARY_v777.md",
@@ -39589,7 +39589,7 @@
     {
       "file": "execute_citibank_50b_zar_courtesy_deposit_ncd_coreledger.py",
       "keyword": "production",
-      "snippet": "ization by BW Maiden and General Benjii - Blockchain Anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 77.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
+      "snippet": "ization by BW Maiden and General Benjii - Blockchain Anchoring  NO SIMULATION - PRODUCTION MODE ONLY  Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition Author: Devin"
     },
     {
       "file": "execute_citibank_50b_zar_courtesy_deposit_ncd_coreledger.py",
@@ -40064,17 +40064,17 @@
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "#!/usr/bin/env pwsh  <# .SYNOPSIS Deploy KoreNet v77.7.7 to Production Environment  .DESCRIPTION This script deploys KoreNet v77.7.7 to production with"
+      "snippet": "#!/usr/bin/env pwsh  <# .SYNOPSIS Deploy KoreNet v7.7.7 to Production Environment  .DESCRIPTION This script deploys KoreNet v7.7.7 to production with"
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "7 to Production Environment  .DESCRIPTION This script deploys KoreNet v77.7.7 to production with full scaling, monitoring, and production configurations. It validates the "
+      "snippet": "7 to Production Environment  .DESCRIPTION This script deploys KoreNet v7.7.7 to production with full scaling, monitoring, and production configurations. It validates the "
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": " script deploys KoreNet v77.7.7 to production with full scaling, monitoring, and production configurations. It validates the current deployment and scales it to production"
+      "snippet": " script deploys KoreNet v7.7.7 to production with full scaling, monitoring, and production configurations. It validates the current deployment and scales it to production"
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
@@ -40089,12 +40089,12 @@
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "fault: production)  .PARAMETER Namespace Kubernetes namespace (default: korenet-production)  .PARAMETER Version KoreNet version (default: 77.7.7)  .PARAMETER Replicas Numb"
+      "snippet": "fault: production)  .PARAMETER Namespace Kubernetes namespace (default: korenet-production)  .PARAMETER Version KoreNet version (default: 7.7.7)  .PARAMETER Replicas Numb"
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "on KoreNet version (default: 77.7.7)  .PARAMETER Replicas Number of replicas for production (default: 5)  .PARAMETER SkipValidation Skip pre-deployment validation  .EXAMPL"
+      "snippet": "on KoreNet version (default: 7.7.7)  .PARAMETER Replicas Number of replicas for production (default: 5)  .PARAMETER SkipValidation Skip pre-deployment validation  .EXAMPL"
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
@@ -40104,12 +40104,12 @@
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "loyment validation  .EXAMPLE .\\deploy-korenet-production-v777.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -Replicas 5 #>  param(     [P"
+      "snippet": "loyment validation  .EXAMPLE .\\deploy-korenet-production-v777.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -Replicas 5 #>  param(     [P"
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "eploy-korenet-production-v777.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"77.7.7\" -Replicas 5 #>  param(     [Parameter(Mandatory = $false)]   "
+      "snippet": "eploy-korenet-production-v777.ps1 -Environment \"production\" -Namespace \"korenet-production\" -Version \"7.7.7\" -Replicas 5 #>  param(     [Parameter(Mandatory = $false)]   "
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
@@ -40119,7 +40119,7 @@
     {
       "file": "deploy-korenet-production-v777.ps1",
       "keyword": "production",
-      "snippet": "on\",          [Parameter(Mandatory = $false)]     [string]$Namespace = \"korenet-production\",          [Parameter(Mandatory = $false)]     [string]$Version = \"77.7.7\",     "
+      "snippet": "on\",          [Parameter(Mandatory = $false)]     [string]$Namespace = \"korenet-production\",          [Parameter(Mandatory = $false)]     [string]$Version = \"7.7.7\",     "
     },
     {
       "file": "deploy-korenet-production-v777.ps1",
@@ -40999,17 +40999,17 @@
     {
       "file": "validate-ledger-watcher.ps1",
       "keyword": "production",
-      "snippet": "#!/usr/bin/env powershell <# .SYNOPSIS     KoreNet Ledger Watcher v77.7.7 - Production Validation Script .DESCRIPTION     Comprehensive validation script for KoreNet "
+      "snippet": "#!/usr/bin/env powershell <# .SYNOPSIS     KoreNet Ledger Watcher v7.7.7 - Production Validation Script .DESCRIPTION     Comprehensive validation script for KoreNet "
     },
     {
       "file": "validate-ledger-watcher.ps1",
       "keyword": "production",
-      "snippet": "r v77.7.7 is FULLY OPERATIONAL!\" \"Green\"         Write-ColorOutput \"   Ready for production workload!\" \"Green\"     } elseif ($passedChecks -ge ($totalChecks * 0.8)) {     "
+      "snippet": "r v7.7.7 is FULLY OPERATIONAL!\" \"Green\"         Write-ColorOutput \"   Ready for production workload!\" \"Green\"     } elseif ($passedChecks -ge ($totalChecks * 0.8)) {     "
     },
     {
       "file": "validate-ledger-watcher.ps1",
       "keyword": "production",
-      "snippet": "     } }  # Main execution Write-ColorOutput \"\ud83d\ude80 KoreNet Ledger Watcher v77.7.7 - Production Validation\" \"Cyan\" Write-ColorOutput (\"=\" * 60) \"Cyan\" Write-ColorOutput \"\u23f0 Sta"
+      "snippet": "     } }  # Main execution Write-ColorOutput \"\ud83d\ude80 KoreNet Ledger Watcher v7.7.7 - Production Validation\" \"Cyan\" Write-ColorOutput (\"=\" * 60) \"Cyan\" Write-ColorOutput \"\u23f0 Sta"
     },
     {
       "file": "execute_1b_usd_bofa_e2e_escrow_settlement.py",
@@ -41039,7 +41039,7 @@
     {
       "file": "deploy_korenet_api_777.sh",
       "keyword": "production",
-      "snippet": "/api:77.7.7 \\   -f KoreNet.API/Dockerfile \\   --build-arg ASPNETCORE_ENVIRONMENT=Production \\   . || { echo \"\u274c Docker build failed\"; exit 1; }  echo \"\u2705 Docker build succes"
+      "snippet": "/api:7.7.7 \\   -f KoreNet.API/Dockerfile \\   --build-arg ASPNETCORE_ENVIRONMENT=Production \\   . || { echo \"\u274c Docker build failed\"; exit 1; }  echo \"\u2705 Docker build succes"
     },
     {
       "file": "deploy_korenet_api_777.sh",
@@ -41299,7 +41299,7 @@
     {
       "file": "COMPLIANCE_REPORT.md",
       "keyword": "production",
-      "snippet": "her:v77.7.7**    - Pod Count: 7    - Namespaces: korenet-ledger-watcher, korenet-production    - Status: Running (7)  **5. korenetsacr.azurecr.io/koreops:2.4.0**    - Pod "
+      "snippet": "her:v7.7.7**    - Pod Count: 7    - Namespaces: korenet-ledger-watcher, korenet-production    - Status: Running (7)  **5. korenetsacr.azurecr.io/koreops:2.4.0**    - Pod "
     },
     {
       "file": "KORENET_DNS_CONFIGURATION.md",
@@ -41407,37 +41407,37 @@
       "snippet": " logger.info(\"=\" * 100)         logger.info(\"STEP 4: DEPLOY VAULT ACCOUNTS INTO PRODUCTION\")         logger.info(\"=\" * 100)          try:             vault_deployments = "
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
-      "snippet": "sr/bin/env pwsh <# .SYNOPSIS     Deploy KoreNet Transaction Processor v77.7.7 to Production .DESCRIPTION     Comprehensive deployment script for KoreNet Transaction Proces"
+      "snippet": "sr/bin/env pwsh <# .SYNOPSIS     Deploy KoreNet Transaction Processor v7.7.7 to Production .DESCRIPTION     Comprehensive deployment script for KoreNet Transaction Proces"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
       "snippet": "d rollback capabilities .PARAMETER Environment     Target environment (default: production) .PARAMETER DryRun     Perform a dry run without actually deploying (default: f"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
-      "snippet": "ult: false) .EXAMPLE     .\\deploy-transaction-processor-v77.7.7.ps1 -Environment production     .\\deploy-transaction-processor-v77.7.7.ps1 -Environment production -DryRun #"
+      "snippet": "ult: false) .EXAMPLE     .\\deploy-transaction-processor-v7.7.7.ps1 -Environment production     .\\deploy-transaction-processor-v7.7.7.ps1 -Environment production -DryRun #"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
-      "snippet": "vironment production     .\\deploy-transaction-processor-v77.7.7.ps1 -Environment production -DryRun #>  param(     [Parameter(Mandatory=$false)]     [ValidateSet(\"producti"
+      "snippet": "vironment production     .\\deploy-transaction-processor-v7.7.7.ps1 -Environment production -DryRun #>  param(     [Parameter(Mandatory=$false)]     [ValidateSet(\"producti"
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
       "snippet": "oduction -DryRun #>  param(     [Parameter(Mandatory=$false)]     [ValidateSet(\"production\", \"staging\", \"development\")]     [string]$Environment = \"production\",          "
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
       "snippet": "alidateSet(\"production\", \"staging\", \"development\")]     [string]$Environment = \"production\",          [Parameter(Mandatory=$false)]     [switch]$DryRun = $false )  # Set "
     },
     {
-      "file": "deploy-transaction-processor-v77.7.7-fixed.ps1",
+      "file": "deploy-transaction-processor-v7.7.7-fixed.ps1",
       "keyword": "production",
       "snippet": "renet/transaction-processor:$VERSION\" $KORENET_REPLICAS = if ($Environment -eq \"production\") { 3 } else { 1 } $KORENET_PORT = 8080 $KORENET_HEALTH_PORT = 8081  # Load env"
     },
@@ -42549,7 +42549,7 @@
     {
       "file": "minimal-treasury-values.yaml",
       "keyword": "production",
-      "snippet": ":77.7.7      tag: \"77.7.7\"      pullPolicy: Always    # Enable all services for production flawless distribution  postgresql:    enabled: true  redis:    enabled: true  r"
+      "snippet": ":7.7.7      tag: \"7.7.7\"      pullPolicy: Always    # Enable all services for production flawless distribution  postgresql:    enabled: true  redis:    enabled: true  r"
     },
     {
       "file": "SOVEREIGN_GLOBAL_KORE_UPGRADE_SUMMARY.md",
@@ -42584,7 +42584,7 @@
     {
       "file": "execute_250k_gbp_blackstone_transfer_fixed.py",
       "keyword": "production",
-      "snippet": "ajdY8ciLYg\",     )      KORE_LICK_HMAC_KEY = (         \"KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED\"     )      FQDN = \"fabric.korenet.com\"  "
+      "snippet": "ajdY8ciLYg\",     )      KORE_LICK_HMAC_KEY = (         \"KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED\"     )      FQDN = \"fabric.korenet.cloud\"  "
     },
     {
       "file": "enhanced_pdf_regeneration_log.txt",
@@ -42812,54 +42812,54 @@
       "snippet": "permissions\": [\"*\"],         \"vault_access\": [\"*\"],         \"blockchain_mode\": \"PRODUCTION\",         \"iat\": now,         \"exp\": now + 72 * 3600,         \"iss\": os.getenv("
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
-      "snippet": "e Notes  **Release Date:** October 7, 2025   **Version:** 77.7.7   **Status:** \ud83c\udf89 PRODUCTION READY - COMPLETE SUCCESS    ---  ## \ud83c\udfaf **RELEASE HIGHLIGHTS**  ### **\ud83c\udfc6 COMPLETE "
+      "snippet": "e Notes  **Release Date:** October 7, 2025   **Version:** 7.7.7   **Status:** \ud83c\udf89 PRODUCTION READY - COMPLETE SUCCESS    ---  ## \ud83c\udfaf **RELEASE HIGHLIGHTS**  ### **\ud83c\udfc6 COMPLETE "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "mprehensive roadmap have been successfully implemented, tested, and deployed to production.  ---  ## \u2705 **ENHANCEMENTS DELIVERED**  ### **\ud83c\udfaf CRITICAL ENHANCEMENTS (3/3):** "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "- **Testing:** All systems individually tested and integration demonstrated - **Production Readiness:** All systems operational and ready for production use  ### **\ud83c\udfaf DEPL"
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": " demonstrated - **Production Readiness:** All systems operational and ready for production use  ### **\ud83c\udfaf DEPLOYMENT VERIFICATION:** ```bash # Verify deployment git tag -l "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
-      "snippet": "w v77.7.7 git log --oneline -1      # Should show latest commit ```  ---  ## \ud83d\udcbc **PRODUCTION READINESS CHECKLIST**  - \u2705 **Code Quality:** All enhancements implemented with "
+      "snippet": "w v7.7.7 git log --oneline -1      # Should show latest commit ```  ---  ## \ud83d\udcbc **PRODUCTION READINESS CHECKLIST**  - \u2705 **Code Quality:** All enhancements implemented with "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "onitoring:** Full system monitoring and alerting capabilities - \u2705 **Security:** Production-grade security measures implemented - \u2705 **Performance:** Optimized for high-vol"
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "bility  ---  ## \ud83c\udfaf **NEXT PHASE ROADMAP**  ### **Phase 2 Recommendations:** 1. **Production Environment Setup** - Deploy to Azure/AWS 2. **Real API Integration** - Connect"
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "* - \u2705 **100% Success Rate** - All 7 enhancements successfully implemented - \u2705 **Production Ready** - All systems tested and operational - \u2705 **Comprehensive Integration** "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
       "snippet": "MISSION ACCOMPLISHED** - Complete enhancement suite successfully deployed   \ud83d\ude80 **PRODUCTION READY** - All systems operational and ready for live deployment   \ud83d\udcca **BUSINESS "
     },
     {
-      "file": "RELEASE_NOTES_v77.7.7.md",
+      "file": "RELEASE_NOTES_v7.7.7.md",
       "keyword": "production",
-      "snippet": "e deployed: October 7, 2025*   *Version: 77.7.7*   *Status: \ud83c\udf89 COMPLETE SUCCESS - PRODUCTION READY*"
+      "snippet": "e deployed: October 7, 2025*   *Version: 7.7.7*   *Status: \ud83c\udf89 COMPLETE SUCCESS - PRODUCTION READY*"
     },
     {
       "file": "advanced_security_compliance_framework.py",
@@ -42904,7 +42904,7 @@
     {
       "file": "security-compliance-v777.yaml",
       "keyword": "production",
-      "snippet": " kind: ConfigMap metadata:   name: korenet-security-config   namespace: korenet-production   labels:     app: korenet     component: security     version: v77.7.7 data:  "
+      "snippet": " kind: ConfigMap metadata:   name: korenet-security-config   namespace: korenet-production   labels:     app: korenet     component: security     version: v7.7.7 data:  "
     },
     {
       "file": "security-compliance-v777.yaml",
@@ -42949,7 +42949,7 @@
     {
       "file": "security-compliance-v777.yaml",
       "keyword": "production",
-      "snippet": "   name: \"korenet-security-scanner\"       version: \"77.7.7\"       environment: \"production\"          # Vulnerability Scanning     vulnerability:       enabled: true      "
+      "snippet": "   name: \"korenet-security-scanner\"       version: \"7.7.7\"       environment: \"production\"          # Vulnerability Scanning     vulnerability:       enabled: true      "
     },
     {
       "file": "security-compliance-v777.yaml",
@@ -43124,7 +43124,7 @@
     {
       "file": "execute_50m_eur_barclays_malta_nostro_reconciliation.py",
       "keyword": "production",
-      "snippet": "\"Report Generated: {datetime.now(timezone.utc).isoformat()}\")     print(f\"Mode: PRODUCTION\")     print(f\"Version: 77.7.7\")     print(\"=\"*80 + \"\\n\")          # Initialize s"
+      "snippet": "\"Report Generated: {datetime.now(timezone.utc).isoformat()}\")     print(f\"Mode: PRODUCTION\")     print(f\"Version: 7.7.7\")     print(\"=\"*80 + \"\\n\")          # Initialize s"
     },
     {
       "file": "execute-validator-transfers.py",
@@ -44729,7 +44729,7 @@
     {
       "file": "execute_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
       "keyword": "production",
-      "snippet": "#!/usr/bin/env python3 \"\"\" KORE Coin Transfer Execution Script Version: 77.7.7 - Production Grade  This script executes a transfer of 50,000 KORE coin from the treasury to"
+      "snippet": "#!/usr/bin/env python3 \"\"\" KORE Coin Transfer Execution Script Version: 7.7.7 - Production Grade  This script executes a transfer of 50,000 KORE coin from the treasury to"
     },
     {
       "file": "execute_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py",
@@ -44789,7 +44789,7 @@
     {
       "file": "KOREISO_SUPERPAK_CONFIGURATION.yaml",
       "keyword": "production",
-      "snippet": ": 900 # seconds     low: 3600 # seconds  environment:   ASPNETCORE_ENVIRONMENT: Production   ASPNETCORE_URLS: \"http://+:8080\"   VERSION: \"77.7.7\"   ENABLE_AUTO_PDF_GENERA"
+      "snippet": ": 900 # seconds     low: 3600 # seconds  environment:   ASPNETCORE_ENVIRONMENT: Production   ASPNETCORE_URLS: \"http://+:8080\"   VERSION: \"7.7.7\"   ENABLE_AUTO_PDF_GENERA"
     },
     {
       "file": "KOREISO_SUPERPAK_CONFIGURATION.yaml",
@@ -44859,12 +44859,12 @@
     {
       "file": "keyvault-integration-v777.yaml",
       "keyword": "production",
-      "snippet": "ind: SecretProviderClass metadata:   name: korenet-secrets   namespace: korenet-production   labels:     app: korenet     component: security     version: v77.7.7 spec:  "
+      "snippet": "ind: SecretProviderClass metadata:   name: korenet-secrets   namespace: korenet-production   labels:     app: korenet     component: security     version: v7.7.7 spec:  "
     },
     {
       "file": "keyvault-integration-v777.yaml",
       "keyword": "production",
-      "snippet": " v1 kind: ConfigMap metadata:   name: korenet-azure-config   namespace: korenet-production   labels:     app: korenet     component: configuration     version: v77.7.7 da"
+      "snippet": " v1 kind: ConfigMap metadata:   name: korenet-azure-config   namespace: korenet-production   labels:     app: korenet     component: configuration     version: v7.7.7 da"
     },
     {
       "file": "keyvault-integration-v777.yaml",
@@ -45094,7 +45094,7 @@
     {
       "file": "BlockchainMonitor.Module/README.md",
       "keyword": "production",
-      "snippet": "td. All rights reserved.  ## Version History  - **77.7.7** (2025-10-14): Initial production release with multi-chain support "
+      "snippet": "td. All rights reserved.  ## Version History  - **7.7.7** (2025-10-14): Initial production release with multi-chain support "
     },
     {
       "file": "release_preservation_dissolution_20251228_014119/execution_results.json",
@@ -45104,7 +45104,7 @@
     {
       "file": "JPMPrimevalSource.Module/appsettings.json",
       "keyword": "production",
-      "snippet": "     \"Protocols\": \"Http2\"       }     }   },   \"PrimevalSource\": {     \"Mode\": \"PRODUCTION\",     \"Version\": \"77.7.7\",     \"FlowEngine\": {       \"TotalSteps\": 3003,       "
+      "snippet": "     \"Protocols\": \"Http2\"       }     }   },   \"PrimevalSource\": {     \"Mode\": \"PRODUCTION\",     \"Version\": \"7.7.7\",     \"FlowEngine\": {       \"TotalSteps\": 3003,       "
     },
     {
       "file": "JPMPrimevalSource.Module/appsettings.json",
@@ -45799,7 +45799,7 @@
     {
       "file": "KoreOrchestrator.Module/README.md",
       "keyword": "production",
-      "snippet": "ty - Cross-dimensional capabilities - Quantum supremacy  ## Version **77.7.7** - Production  ## Maintainer Bryan Maiden (bryan@korenet.cloud) "
+      "snippet": "ty - Cross-dimensional capabilities - Quantum supremacy  ## Version **7.7.7** - Production  ## Maintainer Bryan Maiden (bryan@korenet.cloud) "
     },
     {
       "file": "100m_usdt_erc20_drawdown_20251226_092216/100m_usdt_erc20_drawdown_results_20251226_092223.json",
@@ -45834,17 +45834,17 @@
     {
       "file": "welcome-packs/create_remaining_bank_packs.sh",
       "keyword": "production",
-      "snippet": "ocs.korenet.cloud - Teams: #${BANK}-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "ocs.korenet.cloud - Teams: #${BANK}-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/README.md",
       "keyword": "production",
-      "snippet": "ecific support, refer to each pack's README.md.  ## Version  - v77.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
+      "snippet": "ecific support, refer to each pack's README.md.  ## Version  - v7.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
     },
     {
       "file": "welcome-packs/sarb/README.md",
       "keyword": "production",
-      "snippet": ", 2013 - Basel III Capital Requirements  ## Version History  - v77.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
+      "snippet": ", 2013 - Basel III Capital Requirements  ## Version History  - v7.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
     },
     {
       "file": "welcome-packs/sarb/scripts/deploy_sarb_integration.sh",
@@ -45859,17 +45859,17 @@
     {
       "file": "welcome-packs/fnb/README.md",
       "keyword": "production",
-      "snippet": "://docs.korenet.cloud - Teams: #fnb-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "://docs.korenet.cloud - Teams: #fnb-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/investec/README.md",
       "keyword": "production",
-      "snippet": "cs.korenet.cloud - Teams: #investec-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "cs.korenet.cloud - Teams: #investec-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/capitec/README.md",
       "keyword": "production",
-      "snippet": "inancial Intelligence Centre Act (FICA)  ## Version History  - v77.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
+      "snippet": "inancial Intelligence Centre Act (FICA)  ## Version History  - v7.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
     },
     {
       "file": "welcome-packs/capitec/scripts/pair_capitec_master_vault.py",
@@ -45889,17 +45889,17 @@
     {
       "file": "welcome-packs/standard-bank/README.md",
       "keyword": "production",
-      "snippet": "renet.cloud - Teams: #standard-bank-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "renet.cloud - Teams: #standard-bank-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/nedbank/README.md",
       "keyword": "production",
-      "snippet": "ocs.korenet.cloud - Teams: #nedbank-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "ocs.korenet.cloud - Teams: #nedbank-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/absa/README.md",
       "keyword": "production",
-      "snippet": "//docs.korenet.cloud - Teams: #absa-integration  ## Version  - v77.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
+      "snippet": "//docs.korenet.cloud - Teams: #absa-integration  ## Version  - v7.7.7 - Current production version - Maintained by: Kore Collective Pty Ltd  ## License  Proprietary - Kor"
     },
     {
       "file": "welcome-packs/absa/scripts/pair_absa_vault.py",
@@ -46544,12 +46544,12 @@
     {
       "file": "deploy_packages/omniview_suite/config/values/values.yaml",
       "keyword": "production",
-      "snippet": "# OmniView Production Values # Version: 77.7.7 - Omega Ultra Sovereign Edition  replicaCount: 2  imag"
+      "snippet": "# OmniView Production Values # Version: 7.7.7 - Omega Ultra Sovereign Edition  replicaCount: 2  imag"
     },
     {
       "file": "deploy_packages/omniview_suite/config/values/values.yaml",
       "keyword": "production",
-      "snippet": "CPUUtilizationPercentage: 70  env:   - name: ASPNETCORE_ENVIRONMENT     value: \"Production\"   - name: OmniView__Version     value: \"77.7.7\"   - name: OmniView__Edition   "
+      "snippet": "CPUUtilizationPercentage: 70  env:   - name: ASPNETCORE_ENVIRONMENT     value: \"Production\"   - name: OmniView__Version     value: \"7.7.7\"   - name: OmniView__Edition   "
     },
     {
       "file": "migration-plan/PRODUCTION_MIGRATION_PLAN.md",
@@ -46799,7 +46799,7 @@
     {
       "file": "docs/ULL.md",
       "keyword": "production",
-      "snippet": "ons; bind to wildcardcloudcert/korenetvip secrets - Image tag policy: 77.7.7 for production across all services - Deploy with Helm umbrella release \u201ckorenet\u201d into namespac"
+      "snippet": "ons; bind to wildcardcloudcert/korenetvip secrets - Image tag policy: 7.7.7 for production across all services - Deploy with Helm umbrella release \u201ckorenet\u201d into namespac"
     },
     {
       "file": "docs/STRIPE_WEBHOOK_INJECTION_PIPELINE.md",
@@ -46839,7 +46839,7 @@
     {
       "file": "docs/STRIPE_WEBHOOK_INJECTION_PIPELINE.md",
       "keyword": "production",
-      "snippet": "webhook-injector-deploy.yml \\   --ref main \\   -f environments=\"sandbox,staging,production\" \\   -f version=\"77.7.7\" ```  ### Local Execution  ```bash # Set up environment "
+      "snippet": "webhook-injector-deploy.yml \\   --ref main \\   -f environments=\"sandbox,staging,production\" \\   -f version=\"7.7.7\" ```  ### Local Execution  ```bash # Set up environment "
     },
     {
       "file": "docs/STRIPE_WEBHOOK_INJECTION_PIPELINE.md",
@@ -46904,7 +46904,7 @@
     {
       "file": "docs/STRIPE_WEBHOOK_INJECTION_PIPELINE.md",
       "keyword": "production",
-      "snippet": "ctive-Pty-Ltd/KoreNet/issues  ## Version History  ### 77.7.7 (Current) - Initial production release - Multi-environment support - Blue/Green and Canary deployment strategi"
+      "snippet": "ctive-Pty-Ltd/KoreNet/issues  ## Version History  ### 7.7.7 (Current) - Initial production release - Multi-environment support - Blue/Green and Canary deployment strategi"
     },
     {
       "file": "docs/STRIPE_WEBHOOK_INJECTION_PIPELINE.md",
@@ -46919,12 +46919,12 @@
     {
       "file": "docs/DEPLOYMENT.md",
       "keyword": "production",
-      "snippet": " (*.korenet.cloud), korenetvip (*.korenet.vip)  Values override - config/values.production.yaml pins image tag 77.7.7:   - global.imageTag: \"77.7.7\"   - korenet-api.image.t"
+      "snippet": " (*.korenet.cloud), korenetvip (*.korenet.vip)  Values override - config/values.production.yaml pins image tag 7.7.7:   - global.imageTag: \"7.7.7\"   - korenet-api.image.t"
     },
     {
       "file": "docs/DEPLOYMENT.md",
       "keyword": "production",
-      "snippet": "cert-manager Issuer/Certificate resources  Notes - Do not enable mocks/stubs in production - Use image tag 77.7.7 uniformly "
+      "snippet": "cert-manager Issuer/Certificate resources  Notes - Do not enable mocks/stubs in production - Use image tag 7.7.7 uniformly "
     },
     {
       "file": "docs/UBL_WHITEPAPER_V2.md",
@@ -46944,12 +46944,12 @@
     {
       "file": "docs/deploy.md",
       "keyword": "production",
-      "snippet": "ame     = \"korenetcloud\" namespace           = \"korenet\" environment         = \"Production\" blockchain_mode     = \"PRODUCTION\" image_tag           = \"77.7.7\" ```  ### Step"
+      "snippet": "ame     = \"korenetcloud\" namespace           = \"korenet\" environment         = \"Production\" blockchain_mode     = \"PRODUCTION\" image_tag           = \"7.7.7\" ```  ### Step"
     },
     {
       "file": "docs/deploy.md",
       "keyword": "production",
-      "snippet": "          = \"korenet\" environment         = \"Production\" blockchain_mode     = \"PRODUCTION\" image_tag           = \"77.7.7\" ```  ### Step 3: Plan Deployment  ```bash terraf"
+      "snippet": "          = \"korenet\" environment         = \"Production\" blockchain_mode     = \"PRODUCTION\" image_tag           = \"7.7.7\" ```  ### Step 3: Plan Deployment  ```bash terraf"
     },
     {
       "file": "docs/deploy.md",
@@ -47004,7 +47004,7 @@
     {
       "file": "docs/SENTINEL_REGULATORY_PACK_REG-PACK-1767786443.md",
       "keyword": "production",
-      "snippet": "1-07T11:47:23Z **System**: Sentinel Escalation Workflow v77.7.7 **Environment**: Production (AKS - akskoreneet)  "
+      "snippet": "1-07T11:47:23Z **System**: Sentinel Escalation Workflow v7.7.7 **Environment**: Production (AKS - akskoreneet)  "
     },
     {
       "file": "docs/PRODUCTION_API_CREDENTIALS.md",
@@ -47259,7 +47259,7 @@
     {
       "file": "docs/forms/asset-onboarding-form.md",
       "keyword": "INCOMPLETE",
-      "snippet": "ifecycle Platform \u2014 Version 77.7.7  ### Instructions  Complete all fields below. Incomplete applications will be automatically rejected. Fields marked with * are required "
+      "snippet": "ifecycle Platform \u2014 Version 7.7.7  ### Instructions  Complete all fields below. Incomplete applications will be automatically rejected. Fields marked with * are required "
     },
     {
       "file": "docs/azure-postgresql-migration/AZURE_POSTGRESQL_MIGRATION_ASSESSMENT.md",
@@ -48139,7 +48139,7 @@
     {
       "file": "korenet-aks-infra/PRODUCTION_DEPLOYMENT_VALIDATION.md",
       "keyword": "production",
-      "snippet": "| Analyzed current Fabric.Data configuration | \u2705 Complete | | 00:43 UTC | Built production image with fixed code | \u2705 Complete | | 00:45 UTC | Pushed image to ACR (77.7.7) "
+      "snippet": "| Analyzed current Fabric.Data configuration | \u2705 Complete | | 00:43 UTC | Built production image with fixed code | \u2705 Complete | | 00:45 UTC | Pushed image to ACR (7.7.7) "
     },
     {
       "file": "korenet-aks-infra/PRODUCTION_DEPLOYMENT_VALIDATION.md",
@@ -49204,7 +49204,7 @@
     {
       "file": "Quarantine/PRODUCTION_READINESS_AUDIT_REPORT.md",
       "keyword": "production",
-      "snippet": "etails:**   - All 71 modules consistently use version 77.7.7   - BLOCKCHAIN_MODE=PRODUCTION correctly configured across 108+ files   - ASPNETCORE_ENVIRONMENT=Production pr"
+      "snippet": "etails:**   - All 71 modules consistently use version 7.7.7   - BLOCKCHAIN_MODE=PRODUCTION correctly configured across 108+ files   - ASPNETCORE_ENVIRONMENT=Production pr"
     },
     {
       "file": "Quarantine/PRODUCTION_READINESS_AUDIT_REPORT.md",
@@ -49494,7 +49494,7 @@
     {
       "file": "ops/ORCHESTRATION_SUMMARY.md",
       "keyword": "production",
-      "snippet": ".cloud (@Bryankore)   **Date:** 2025-10-12   **Version:** 77.7.7   **Status:** \u2705 Production Ready   **PR:** https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/929 "
+      "snippet": ".cloud (@Bryankore)   **Date:** 2025-10-12   **Version:** 7.7.7   **Status:** \u2705 Production Ready   **PR:** https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/929 "
     },
     {
       "file": "ops/README.md",
@@ -49609,47 +49609,47 @@
     {
       "file": "api/openapi/rrr-api.yaml",
       "keyword": "production",
-      "snippet": "@korenet.com  servers:   - url: https://rrr.korenet.com/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.com/api/v4     description: Back"
+      "snippet": "@korenet.cloud  servers:   - url: https://rrr.korenet.cloud/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.cloud/api/v4     description: Back"
     },
     {
       "file": "api/openapi/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "api/openapi/sentinel-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://sentinel.korenet.com/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.com/api/v4     de"
+      "snippet": "net.com  servers:   - url: https://sentinel.korenet.cloud/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.cloud/api/v4     de"
     },
     {
       "file": "api/openapi/korenet-api.yaml",
       "keyword": "production",
-      "snippet": "enet.com/license  servers:   - url: https://api.korenet.com/v1     description: Production server   - url: https://staging-api.korenet.com/v1     description: Staging ser"
+      "snippet": "enet.com/license  servers:   - url: https://api.korenet.cloud/v1     description: Production server   - url: https://staging-api.korenet.cloud/v1     description: Staging ser"
     },
     {
       "file": "api/openapi/paylockx-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://paylockx.korenet.com/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.com/api/v3     descri"
+      "snippet": "net.com  servers:   - url: https://paylockx.korenet.cloud/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.cloud/api/v3     descri"
     },
     {
       "file": "api/openapi/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/openapi/treasury-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://treasury.korenet.com/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.com/api/v6     descri"
+      "snippet": "net.com  servers:   - url: https://treasury.korenet.cloud/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.cloud/api/v6     descri"
     },
     {
       "file": "api/openapi/ledger-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://ledger.korenet.com/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.com/api/v5     descriptio"
+      "snippet": "renet.com  servers:   - url: https://ledger.korenet.cloud/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.cloud/api/v5     descriptio"
     },
     {
       "file": "api/openapi/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "api/openapi/openbanking-quantum-api.yaml",
@@ -49659,27 +49659,27 @@
     {
       "file": "api/openapi/settlement-api.yaml",
       "keyword": "production",
-      "snippet": "t.com  servers:   - url: https://settlement.korenet.com/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.com/api/v4     de"
+      "snippet": "t.com  servers:   - url: https://settlement.korenet.cloud/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.cloud/api/v4     de"
     },
     {
       "file": "api/openapi/vaults-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://vaults.korenet.com/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.com/api/v3     descriptio"
+      "snippet": "renet.com  servers:   - url: https://vaults.korenet.cloud/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.cloud/api/v3     descriptio"
     },
     {
       "file": "api/openapi/sahara-sands-api.yaml",
       "keyword": "production",
-      "snippet": ".com  servers:   - url: https://saharasands.korenet.com/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.com/api/v3     desc"
+      "snippet": ".com  servers:   - url: https://saharasands.korenet.cloud/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.cloud/api/v3     desc"
     },
     {
       "file": "api/openapi/trace-api.yaml",
       "keyword": "production",
-      "snippet": "orenet.com  servers:   - url: https://trace.korenet.com/api/v4     description: Production trace server   - url: https://staging-trace.korenet.com/api/v4     description:"
+      "snippet": "orenet.com  servers:   - url: https://trace.korenet.cloud/api/v4     description: Production trace server   - url: https://staging-trace.korenet.cloud/api/v4     description:"
     },
     {
       "file": "api/openapi/korepayx/01-main-spec.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "api/korenow/main.py",
@@ -49869,7 +49869,7 @@
     {
       "file": "KoreNet.JPM.Totality/README.md",
       "keyword": "production",
-      "snippet": "# JPM TOTALITY CODEX  **Version:** 77.7.7   **Classification:** SOVEREIGN PRODUCTION   **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  ---  ## Over"
+      "snippet": "# JPM TOTALITY CODEX  **Version:** 7.7.7   **Classification:** SOVEREIGN PRODUCTION   **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  ---  ## Over"
     },
     {
       "file": "KoreNet.JPM.Totality/README.md",
@@ -49879,7 +49879,7 @@
     {
       "file": "KoreNet.JPM.Totality/README.md",
       "keyword": "production",
-      "snippet": "ment ID | JPM-TOT-README-001 | | Version | 77.7.7 | | Classification | SOVEREIGN PRODUCTION | | Author | Kore Collective | | Approved By | Sovereign Authority | "
+      "snippet": "ment ID | JPM-TOT-README-001 | | Version | 7.7.7 | | Classification | SOVEREIGN PRODUCTION | | Author | Kore Collective | | Approved By | Sovereign Authority | "
     },
     {
       "file": "KoreNet.JPM.Totality/Infrastructure/keyvault/keyvault-harmonization-map.md",
@@ -50264,22 +50264,22 @@
     {
       "file": "scripts/deploy-production.ps1",
       "keyword": "production",
-      "snippet": "# KoreNet Production Deployment Script v77.7.7 # Deploys real bank submission system with full produc"
+      "snippet": "# KoreNet Production Deployment Script v7.7.7 # Deploys real bank submission system with full produc"
     },
     {
       "file": "scripts/deploy-production.ps1",
       "keyword": "production",
-      "snippet": "uction Deployment Script v77.7.7 # Deploys real bank submission system with full production configuration param(     [switch]$SkipSecrets = $false,     [switch]$SkipDeploy"
+      "snippet": "uction Deployment Script v7.7.7 # Deploys real bank submission system with full production configuration param(     [switch]$SkipSecrets = $false,     [switch]$SkipDeploy"
     },
     {
       "file": "scripts/deploy-production.ps1",
       "keyword": "production",
-      "snippet": "RunTransactions = $false,     [switch]$DryRun = $false )  Write-Host \"\ud83d\ude80 KoreNet Production Deployment v77.7.7\" -ForegroundColor Green Write-Host \"========================="
+      "snippet": "RunTransactions = $false,     [switch]$DryRun = $false )  Write-Host \"\ud83d\ude80 KoreNet Production Deployment v7.7.7\" -ForegroundColor Green Write-Host \"========================="
     },
     {
       "file": "scripts/deploy-production.ps1",
       "keyword": "production",
-      "snippet": "ary {     Write-Log \"=== DEPLOYMENT SUMMARY ===\" \"PHASE\"     Write-Log \"KoreNet Production Deployment v77.7.7 Complete\" \"SUCCESS\"     Write-Log \"\" \"INFO\"     Write-Log \"\u2705 "
+      "snippet": "ary {     Write-Log \"=== DEPLOYMENT SUMMARY ===\" \"PHASE\"     Write-Log \"KoreNet Production Deployment v7.7.7 Complete\" \"SUCCESS\"     Write-Log \"\" \"INFO\"     Write-Log \"\u2705 "
     },
     {
       "file": "scripts/deploy-production.ps1",
@@ -50719,7 +50719,7 @@
     {
       "file": "scripts/execute_barclays_120k_gbp_faster_payments_mutabheni.py",
       "keyword": "production",
-      "snippet": ", UETR Sync, Ledger/Rail Sync, and KIP Pack PDF 77.7.7  This script executes two production Faster Payments transfers of \u00a3120,000 GBP each from Barclays Treasury Account t"
+      "snippet": ", UETR Sync, Ledger/Rail Sync, and KIP Pack PDF 7.7.7  This script executes two production Faster Payments transfers of \u00a3120,000 GBP each from Barclays Treasury Account t"
     },
     {
       "file": "scripts/execute_barclays_120k_gbp_faster_payments_mutabheni.py",
@@ -50849,7 +50849,7 @@
     {
       "file": "scripts/deploy_korenet.sh",
       "keyword": "production",
-      "snippet": "frastructure/helm/korenet-umbrella}\"  HELM_VALUES=\"${HELM_VALUES:-config/values.production.yaml}\"  IMAGE_TAG=\"${IMAGE_TAG:-77.7.7}\"    TLS_SECRET_CLOUD=\"${TLS_SECRET_CLOUD"
+      "snippet": "frastructure/helm/korenet-umbrella}\"  HELM_VALUES=\"${HELM_VALUES:-config/values.production.yaml}\"  IMAGE_TAG=\"${IMAGE_TAG:-7.7.7}\"    TLS_SECRET_CLOUD=\"${TLS_SECRET_CLOUD"
     },
     {
       "file": "scripts/generate_7day_ledger.py",
@@ -51294,7 +51294,7 @@
     {
       "file": "scripts/genesis_seal_prod_epoch.py",
       "keyword": "production",
-      "snippet": "77.7.7\"  class GenesisSealOrchestrator:     \"\"\"Orchestrates the Genesis seal for production epoch.\"\"\"          def __init__(self):         self.epoch_id = f\"GENESIS-EPOCH-"
+      "snippet": "7.7.7\"  class GenesisSealOrchestrator:     \"\"\"Orchestrates the Genesis seal for production epoch.\"\"\"          def __init__(self):         self.epoch_id = f\"GENESIS-EPOCH-"
     },
     {
       "file": "scripts/genesis_seal_prod_epoch.py",
@@ -52224,12 +52224,12 @@
     {
       "file": "scripts/operations/DEPLOYMENT_GUIDE.md",
       "keyword": "production",
-      "snippet": "d and push `korenetsacr.azurecr.io/korenet/escrow-webhook:77.7.7` 3. **Configure Production Secrets**: Update `korenet-secrets` with production JWT and LICK keys 4. **Depl"
+      "snippet": "d and push `korenetsacr.azurecr.io/korenet/escrow-webhook:7.7.7` 3. **Configure Production Secrets**: Update `korenet-secrets` with production JWT and LICK keys 4. **Depl"
     },
     {
       "file": "scripts/operations/DEPLOYMENT_GUIDE.md",
       "keyword": "production",
-      "snippet": "bhook:77.7.7` 3. **Configure Production Secrets**: Update `korenet-secrets` with production JWT and LICK keys 4. **Deploy to Staging**: Run `./deploy_operations.sh staging"
+      "snippet": "bhook:7.7.7` 3. **Configure Production Secrets**: Update `korenet-secrets` with production JWT and LICK keys 4. **Deploy to Staging**: Run `./deploy_operations.sh staging"
     },
     {
       "file": "scripts/operations/DEPLOYMENT_GUIDE.md",
@@ -52244,7 +52244,7 @@
     {
       "file": "scripts/operations/DEPLOYMENT_GUIDE.md",
       "keyword": "production",
-      "snippet": "ks for common scenarios  ## Version History  - **v77.7.7** (2025-10-21): Initial production-ready implementation   - korectl.py with full API integration   - deploy_operat"
+      "snippet": "ks for common scenarios  ## Version History  - **v7.7.7** (2025-10-21): Initial production-ready implementation   - korectl.py with full API integration   - deploy_operat"
     },
     {
       "file": "scripts/operations/deploy_operations.sh",
@@ -52259,7 +52259,7 @@
     {
       "file": "scripts/operations/DEPLOYMENT_production.md",
       "keyword": "production",
-      "snippet": " **Deployment Date**: 2025-10-21 22:03:14 UTC **Environment**: production **Namespace**: korenet-prod **Version**: 77.7.7   - Operations CLI Pod: `korenet"
+      "snippet": " **Deployment Date**: 2025-10-21 22:03:14 UTC **Environment**: production **Namespace**: korenet-prod **Version**: 7.7.7   - Operations CLI Pod: `korenet"
     },
     {
       "file": "scripts/operations/DEPLOYMENT_production.md",
@@ -52409,7 +52409,7 @@
     {
       "file": "InspectorGadget.Module/appsettings.json",
       "keyword": "production",
-      "snippet": " \"ServiceName\": \"InspectorGadget\",     \"Version\": \"77.7.7\",     \"Environment\": \"Production\"   },   \"Azure\": {     \"KeyVault\": {       \"VaultUri\": \"https://koreconfigsa.va"
+      "snippet": " \"ServiceName\": \"InspectorGadget\",     \"Version\": \"7.7.7\",     \"Environment\": \"Production\"   },   \"Azure\": {     \"KeyVault\": {       \"VaultUri\": \"https://koreconfigsa.va"
     },
     {
       "file": "user-portal/README.md",
@@ -52434,7 +52434,7 @@
     {
       "file": "user-portal/README.md",
       "keyword": "production",
-      "snippet": "oud - Documentation: https://docs.korenet.cloud  ## Version  - v77.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
+      "snippet": "oud - Documentation: https://docs.korenet.cloud  ## Version  - v7.7.7 - Current production version - Released: November 2025 - Maintained by: Kore Collective Pty Ltd  ## "
     },
     {
       "file": "user-portal/frontend/package.json",
@@ -52564,12 +52564,12 @@
     {
       "file": "manifests/modules/workflow-orchestrator/deployment.yaml",
       "keyword": "production",
-      "snippet": "lt   labels:     app: workflow-orchestrator     version: v77.7.7     component: production-workflow spec:   replicas: 3   selector:     matchLabels:       app: workflow-o"
+      "snippet": "lt   labels:     app: workflow-orchestrator     version: v7.7.7     component: production-workflow spec:   replicas: 3   selector:     matchLabels:       app: workflow-o"
     },
     {
       "file": "manifests/modules/workflow-orchestrator/deployment.yaml",
       "keyword": "production",
-      "snippet": "         app: workflow-orchestrator         version: v77.7.7         component: production-workflow     spec:       serviceAccountName: Korenet-deploy       containers:  "
+      "snippet": "         app: workflow-orchestrator         version: v7.7.7         component: production-workflow     spec:       serviceAccountName: Korenet-deploy       containers:  "
     },
     {
       "file": "manifests/modules/workflow-orchestrator/deployment.yaml",
@@ -52584,7 +52584,7 @@
     {
       "file": "manifests/modules/workflow-orchestrator/configmap.yaml",
       "keyword": "production",
-      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.network\""
+      "snippet": "ig   namespace: default   labels:     app: workflow-orchestrator     component: production-workflow data:   # API Configuration   api.base_url: \"https://api.kore.korenet.cloud\""
     },
     {
       "file": "manifests/modules/koretunnel-module/deployment.yaml",
@@ -53534,7 +53534,7 @@
     {
       "file": "Infrastructure/blockchain/omniversal-bridge-config.yaml",
       "keyword": "production",
-      "snippet": "omniversal_bridge:   mode: production   name: \"Stargate Omniversal Bridge\"   version: \"77.7.7\"      api_port: 8082   "
+      "snippet": "omniversal_bridge:   mode: production   name: \"Stargate Omniversal Bridge\"   version: \"7.7.7\"      api_port: 8082   "
     },
     {
       "file": "Infrastructure/blockchain/README.md",
@@ -53549,7 +53549,7 @@
     {
       "file": "Infrastructure/blockchain/README.md",
       "keyword": "production",
-      "snippet": "netsacr.azurecr.io/universal-validator:77.7.7 ```  ### 4. Kubernetes Deployment  Production-ready Kubernetes deployment with StatefulSets and persistent storage.  **Deploy"
+      "snippet": "netsacr.azurecr.io/universal-validator:7.7.7 ```  ### 4. Kubernetes Deployment  Production-ready Kubernetes deployment with StatefulSets and persistent storage.  **Deploy"
     },
     {
       "file": "Infrastructure/blockchain/README.md",
@@ -53594,7 +53594,7 @@
     {
       "file": "Infrastructure/koredoctor/DEPLOYMENT_SUMMARY.md",
       "keyword": "production",
-      "snippet": "s://korenetsacr.azurecr.io (korenet/koredoctor:77.7.7)  ## Approval Prompts  For production environments requiring human approval:  ### A. PVC RWX Conversion ``` KoreDocto"
+      "snippet": "s://korenetsacr.azurecr.io (korenet/koredoctor:7.7.7)  ## Approval Prompts  For production environments requiring human approval:  ### A. PVC RWX Conversion ``` KoreDocto"
     },
     {
       "file": "Infrastructure/koredoctor/DEPLOYMENT_SUMMARY.md",
@@ -55004,7 +55004,7 @@
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-vale-bridge.yaml",
       "keyword": "production",
-      "snippet": "         name: \"Universal Vale Bridge\"         version: \"77.7.7\"         mode: \"production\"         capacity:           total: \"700000000 DCCNY\"           reserves:      "
+      "snippet": "         name: \"Universal Vale Bridge\"         version: \"7.7.7\"         mode: \"production\"         capacity:           total: \"700000000 DCCNY\"           reserves:      "
     },
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-fiat-bridge.yaml",
@@ -55014,7 +55014,7 @@
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-fiat-bridge.yaml",
       "keyword": "production",
-      "snippet": "         name: \"Universal Fiat Bridge\"         version: \"77.7.7\"         mode: \"production\"         payment_rails:           - name: \"SWIFT\"             type: \"internatio"
+      "snippet": "         name: \"Universal Fiat Bridge\"         version: \"7.7.7\"         mode: \"production\"         payment_rails:           - name: \"SWIFT\"             type: \"internatio"
     },
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-blockchain-bridge.yaml",
@@ -55044,7 +55044,7 @@
     {
       "file": "Infrastructure/k8s/korenation/bridges/multiversal-orchestrator.yaml",
       "keyword": "production",
-      "snippet": "ame: \"Multiversal Bridge Orchestrator\"         version: \"77.7.7\"         mode: \"production\"         domains:           - name: \"Blockchain\"             bridge: \"universal"
+      "snippet": "ame: \"Multiversal Bridge Orchestrator\"         version: \"7.7.7\"         mode: \"production\"         domains:           - name: \"Blockchain\"             bridge: \"universal"
     },
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-sovereign-bridge.yaml",
@@ -55054,7 +55054,7 @@
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-sovereign-bridge.yaml",
       "keyword": "production",
-      "snippet": "    name: \"Universal Sovereign Bridge\"         version: \"77.7.7\"         mode: \"production\"         cbdc_networks:           - name: \"DC/CNY\"             issuer: \"People'"
+      "snippet": "    name: \"Universal Sovereign Bridge\"         version: \"7.7.7\"         mode: \"production\"         cbdc_networks:           - name: \"DC/CNY\"             issuer: \"People'"
     },
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-digital-bridge.yaml",
@@ -55064,7 +55064,7 @@
     {
       "file": "Infrastructure/k8s/korenation/bridges/universal-digital-bridge.yaml",
       "keyword": "production",
-      "snippet": "      name: \"Universal Digital Bridge\"         version: \"77.7.7\"         mode: \"production\"         stablecoins:           - name: \"USDT\"             issuer: \"Tether\"    "
+      "snippet": "      name: \"Universal Digital Bridge\"         version: \"7.7.7\"         mode: \"production\"         stablecoins:           - name: \"USDT\"             issuer: \"Tether\"    "
     },
     {
       "file": "Infrastructure/k8s/korenation/e2e-monitoring/e2e-transaction-monitor.yaml",
@@ -55279,7 +55279,7 @@
     {
       "file": "Infrastructure/helm/FULLFIX_README.md",
       "keyword": "production",
-      "snippet": "KoreNet operations team  ## Version History  - **v77.7.7** (2025-10-16): Initial production release   - Comprehensive validation suite   - Auto-fix capabilities   - Parall"
+      "snippet": "KoreNet operations team  ## Version History  - **v7.7.7** (2025-10-16): Initial production release   - Comprehensive validation suite   - Auto-fix capabilities   - Parall"
     },
     {
       "file": "Infrastructure/helm/README-prod.md",
@@ -55419,7 +55419,7 @@
     {
       "file": "Infrastructure/helm/escrow-deployment.yaml",
       "keyword": "production",
-      "snippet": "  name: escrow-config   namespace: escrow-prod data:   ASPNETCORE_ENVIRONMENT: \"Production\"   MASS_VERSION: \"77.7.7\"   SECURITY_LEVEL: \"TOP_SECRET\"   COMPLIANCE_FRAMEWORKS"
+      "snippet": "  name: escrow-config   namespace: escrow-prod data:   ASPNETCORE_ENVIRONMENT: \"Production\"   MASS_VERSION: \"7.7.7\"   SECURITY_LEVEL: \"TOP_SECRET\"   COMPLIANCE_FRAMEWORKS"
     },
     {
       "file": "Infrastructure/helm/prod-values-akskoreneet.yaml",
@@ -55564,7 +55564,7 @@
     {
       "file": "Infrastructure/helm/deploy-full-blockchain-production.sh",
       "keyword": "production",
-      "snippet": "echo \"==========================================\" echo \"KoreNet Full Blockchain Production Deploy\" echo \"Version: 77.7.7\" echo \"==========================================\""
+      "snippet": "echo \"==========================================\" echo \"KoreNet Full Blockchain Production Deploy\" echo \"Version: 7.7.7\" echo \"==========================================\""
     },
     {
       "file": "Infrastructure/helm/deploy-full-blockchain-production.sh",
@@ -56074,7 +56074,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-westus.yaml",
       "keyword": "production",
-      "snippet": "  global:    environment: \"production\"    region: \"westus\"    imageTag: \"77.7.7\"    ingress:    enabled: true    class"
+      "snippet": "  global:    environment: \"production\"    region: \"westus\"    imageTag: \"7.7.7\"    ingress:    enabled: true    class"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-westus.yaml",
@@ -56094,7 +56094,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-eastus.yaml",
       "keyword": "production",
-      "snippet": "  global:    environment: \"production\"    region: \"eastus\"    imageTag: \"77.7.7\"    ingress:    enabled: true    class"
+      "snippet": "  global:    environment: \"production\"    region: \"eastus\"    imageTag: \"7.7.7\"    ingress:    enabled: true    class"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-eastus.yaml",
@@ -56104,7 +56104,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-westeurope.yaml",
       "keyword": "production",
-      "snippet": "  global:    environment: \"production\"    region: \"westeurope\"    imageTag: \"77.7.7\"    ingress:    enabled: true    c"
+      "snippet": "  global:    environment: \"production\"    region: \"westeurope\"    imageTag: \"7.7.7\"    ingress:    enabled: true    c"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-westeurope.yaml",
@@ -56114,7 +56114,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-southafricanorth.yaml",
       "keyword": "production",
-      "snippet": "  global:    environment: \"production\"    region: \"southafricanorth\"    imageTag: \"77.7.7\"    ingress:    enabled: tru"
+      "snippet": "  global:    environment: \"production\"    region: \"southafricanorth\"    imageTag: \"7.7.7\"    ingress:    enabled: tru"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-southafricanorth.yaml",
@@ -56139,7 +56139,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
       "keyword": "production",
-      "snippet": "    secretName: korenetcloud   env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: OmniView__Version     value: 77.7.7   - name: OmniView__Edition     va"
+      "snippet": "    secretName: korenetcloud   env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: OmniView__Version     value: 7.7.7   - name: OmniView__Edition     va"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
@@ -56194,7 +56194,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
       "keyword": "production",
-      "snippet": "    secretName: korenetcloud   env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: UAL__Version     value: 77.7.7   - name: UAL__Edition     value: Omega"
+      "snippet": "    secretName: korenetcloud   env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: UAL__Version     value: 7.7.7   - name: UAL__Edition     value: Omega"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
@@ -56274,7 +56274,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
       "keyword": "production",
-      "snippet": "PNETCORE_ENVIRONMENT     value: Production   - name: REVOCATION_MODE     value: PRODUCTION   - name: MASTER_PROMPT_REV     value: 77.7.7 bank-onboarding:   enabled: true  "
+      "snippet": "PNETCORE_ENVIRONMENT     value: Production   - name: REVOCATION_MODE     value: PRODUCTION   - name: MASTER_PROMPT_REV     value: 7.7.7 bank-onboarding:   enabled: true  "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values.yaml",
@@ -56289,7 +56289,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-eastus2.yaml",
       "keyword": "production",
-      "snippet": "  global:    environment: \"production\"    region: \"eastus2\"    imageTag: \"77.7.7\"    ingress:    enabled: true    clas"
+      "snippet": "  global:    environment: \"production\"    region: \"eastus2\"    imageTag: \"7.7.7\"    ingress:    enabled: true    clas"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-eastus2.yaml",
@@ -56354,7 +56354,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/values-omniversal-all-services.yaml",
       "keyword": "production",
-      "snippet": "Omega (Omega777) v77.7.7 - GLOBALLY ACTIVATED   replicaCount: 3  # Increased for production workload   version: 77.7.7   grpcEndpoint: alphaomega-service.korenet.svc.cluste"
+      "snippet": "Omega (Omega777) v7.7.7 - GLOBALLY ACTIVATED   replicaCount: 3  # Increased for production workload   version: 7.7.7   grpcEndpoint: alphaomega-service.korenet.svc.cluste"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/ufg/values.yaml",
@@ -56449,7 +56449,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/rememberme/values.yaml",
@@ -56979,7 +56979,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/configmap-governance/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/hummingbird/values.yaml",
@@ -57559,7 +57559,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/rails-provisioning/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/globalpassport/values.yaml",
@@ -57719,7 +57719,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/tenant-identity/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/unify/values.yaml",
@@ -57784,7 +57784,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/jpm-genesis/values.yaml",
       "keyword": "production",
-      "snippet": ": 30  # Environment variables env:   - name: ASPNETCORE_ENVIRONMENT     value: \"Production\"   - name: GENESIS_VERSION     value: \"77.7.7\"   - name: GENESIS_MODE     value:"
+      "snippet": ": 30  # Environment variables env:   - name: ASPNETCORE_ENVIRONMENT     value: \"Production\"   - name: GENESIS_VERSION     value: \"7.7.7\"   - name: GENESIS_MODE     value:"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml",
@@ -57879,7 +57879,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/jpm/values.yaml",
       "keyword": "production",
-      "snippet": "# JPM Module Helm Chart Values # Version: 77.7.7 # Production-grade configuration for JPMorgan Chase Bank integration  # Global settings (inh"
+      "snippet": "# JPM Module Helm Chart Values # Version: 7.7.7 # Production-grade configuration for JPMorgan Chase Bank integration  # Global settings (inh"
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/jpm/values.yaml",
@@ -57969,7 +57969,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/tenant-provisioning/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/keymanager/values.yaml",
@@ -58044,7 +58044,7 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/reporting-platform/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/kip/values.yaml",
@@ -58214,12 +58214,12 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/rail-maturity-scoring/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/sentinel-chat/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/omnifinal-mx/values.yaml",
@@ -58464,12 +58464,12 @@
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/sre-monitoring/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/charts/module-registry/values.yaml",
       "keyword": "production",
-      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"77.7.7\" "
+      "snippet": " enabled: true     port: 9090  env:   - name: ASPNETCORE_ENVIRONMENT     value: Production   - name: CorePlatform__Version     value: \"7.7.7\" "
     },
     {
       "file": "Infrastructure/helm/korenet-umbrella/templates/secrets.yaml",
@@ -59404,7 +59404,7 @@
     {
       "file": "k8s/namespace.yaml",
       "keyword": "production",
-      "snippet": "tabase Service namespace\"     contact: \"database@korenet.com\"     environment: \"production\" --- apiVersion: v1 kind: ResourceQuota metadata:   name: korenet-database-quot"
+      "snippet": "tabase Service namespace\"     contact: \"database@korenet.cloud\"     environment: \"production\" --- apiVersion: v1 kind: ResourceQuota metadata:   name: korenet-database-quot"
     },
     {
       "file": "k8s/korenet-api-deployment.yaml",
@@ -60409,12 +60409,12 @@
     {
       "file": "ops_commands/retro_ops_runall.py",
       "keyword": "production",
-      "snippet": "nv python3 \"\"\" KoreNet Retroactive Ops Reconciliation Command: retro-ops-runall PRODUCTION-REAL IMPLEMENTATION - Version 77.7.7  Complete production workflow: - All LICK v"
+      "snippet": "nv python3 \"\"\" KoreNet Retroactive Ops Reconciliation Command: retro-ops-runall PRODUCTION-REAL IMPLEMENTATION - Version 7.7.7  Complete production workflow: - All LICK v"
     },
     {
       "file": "ops_commands/retro_ops_runall.py",
       "keyword": "production",
-      "snippet": "mand: retro-ops-runall PRODUCTION-REAL IMPLEMENTATION - Version 77.7.7  Complete production workflow: - All LICK variants, UV variants, authentication tiers - gRPC transac"
+      "snippet": "mand: retro-ops-runall PRODUCTION-REAL IMPLEMENTATION - Version 7.7.7  Complete production workflow: - All LICK variants, UV variants, authentication tiers - gRPC transac"
     },
     {
       "file": "ops_commands/retro_ops_runall.py",
@@ -60444,7 +60444,7 @@
     {
       "file": "ops_commands/__init__.py",
       "keyword": "production",
-      "snippet": "\"\"\" KoreNet Ops Commands Module Production-grade CLI commands for KoreNet operations. Version: 77.7.7 \"\"\"  __version__ = \"7"
+      "snippet": "\"\"\" KoreNet Ops Commands Module Production-grade CLI commands for KoreNet operations. Version: 7.7.7 \"\"\"  __version__ = \"7"
     },
     {
       "file": "ops_commands/tier_promotion_executor.py",
@@ -60619,7 +60619,7 @@
     {
       "file": "omniview_godmode_12month/Emergency_KRPT_GODMODE_Trigger_48H.json",
       "keyword": "production",
-      "snippet": "Net Emergency KRPT Trigger System\",     \"version\": \"77.7.7\",     \"environment\": \"PRODUCTION\",     \"classification\": \"SOVEREIGN - TOP SECRET\",     \"uv_modes_count\": 9,     "
+      "snippet": "Net Emergency KRPT Trigger System\",     \"version\": \"7.7.7\",     \"environment\": \"PRODUCTION\",     \"classification\": \"SOVEREIGN - TOP SECRET\",     \"uv_modes_count\": 9,     "
     },
     {
       "file": "OmegaOmega.KoreNet.PortalModule/docs/OMEGAOMEGA-PORTAL.md",
@@ -60669,17 +60669,17 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/rrr-api.yaml",
       "keyword": "production",
-      "snippet": "@korenet.com  servers:   - url: https://rrr.korenet.com/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.com/api/v4     description: Back"
+      "snippet": "@korenet.cloud  servers:   - url: https://rrr.korenet.cloud/api/v4     description: Production RRR server   - url: https://backup-rrr.korenet.cloud/api/v4     description: Back"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korepay-api.yaml",
       "keyword": "production",
-      "snippet": "port@korepay.com  servers:   - url: https://api.korepay.com/v8     description: Production KorePay server   - url: https://sandbox.korepay.com/v8     description: Sandbox"
+      "snippet": "port@korepay.korenet.cloud  servers:   - url: https://api.korepay.korenet.cloud/v8     description: Production KorePay server   - url: https://sandbox.korepay.korenet.cloud/v8     description: Sandbox"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/sentinel-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://sentinel.korenet.com/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.com/api/v4     de"
+      "snippet": "net.com  servers:   - url: https://sentinel.korenet.cloud/api/v4     description: Production security monitoring   - url: https://staging-sentinel.korenet.cloud/api/v4     de"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/KoreNet-OpenBanking-API-v1-swagger.json",
@@ -60689,32 +60689,32 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/korenet-api.yaml",
       "keyword": "production",
-      "snippet": "enet.com/license  servers:   - url: https://api.korenet.com/v1     description: Production server   - url: https://staging-api.korenet.com/v1     description: Staging ser"
+      "snippet": "enet.com/license  servers:   - url: https://api.korenet.cloud/v1     description: Production server   - url: https://staging-api.korenet.cloud/v1     description: Staging ser"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/paylockx-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://paylockx.korenet.com/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.com/api/v3     descri"
+      "snippet": "net.com  servers:   - url: https://paylockx.korenet.cloud/api/v3     description: Production PayLockX server   - url: https://staging-paylockx.korenet.cloud/api/v3     descri"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korepayx-api.yaml",
       "keyword": "production",
-      "snippet": "on@korepayx.com  servers:   - url: https://api.korepayx.com/v2     description: Production KorePayX server   - url: https://quantum.korepayx.com/v2     description: Quant"
+      "snippet": "on@korepayx.korenet.cloud  servers:   - url: https://api.korepayx.korenet.cloud/v2     description: Production KorePayX server   - url: https://quantum.korepayx.korenet.cloud/v2     description: Quant"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/treasury-api.yaml",
       "keyword": "production",
-      "snippet": "net.com  servers:   - url: https://treasury.korenet.com/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.com/api/v6     descri"
+      "snippet": "net.com  servers:   - url: https://treasury.korenet.cloud/api/v6     description: Production treasury server   - url: https://staging-treasury.korenet.cloud/api/v6     descri"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/ledger-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://ledger.korenet.com/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.com/api/v5     descriptio"
+      "snippet": "renet.com  servers:   - url: https://ledger.korenet.cloud/api/v5     description: Production ledger server   - url: https://staging-ledger.korenet.cloud/api/v5     descriptio"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/korenow-api.yaml",
       "keyword": "production",
-      "snippet": "port@korenow.com  servers:   - url: https://api.korenow.com/v1     description: Production server   - url: https://staging.korenow.com/v1     description: Staging server "
+      "snippet": "port@korenow.korenet.cloud  servers:   - url: https://api.korenow.korenet.cloud/v1     description: Production server   - url: https://staging.korenow.korenet.cloud/v1     description: Staging server "
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/openbanking-quantum-api.yaml",
@@ -60724,12 +60724,12 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/settlement-api.yaml",
       "keyword": "production",
-      "snippet": "t.com  servers:   - url: https://settlement.korenet.com/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.com/api/v4     de"
+      "snippet": "t.com  servers:   - url: https://settlement.korenet.cloud/api/v4     description: Production settlement server   - url: https://staging-settlement.korenet.cloud/api/v4     de"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/vaults-api.yaml",
       "keyword": "production",
-      "snippet": "renet.com  servers:   - url: https://vaults.korenet.com/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.com/api/v3     descriptio"
+      "snippet": "renet.com  servers:   - url: https://vaults.korenet.cloud/api/v3     description: Production vaults server   - url: https://staging-vaults.korenet.cloud/api/v3     descriptio"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/API_INDEX.md",
@@ -60759,12 +60759,12 @@
     {
       "file": "welcome_pack_eddy/openapi_docs/sahara-sands-api.yaml",
       "keyword": "production",
-      "snippet": ".com  servers:   - url: https://saharasands.korenet.com/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.com/api/v3     desc"
+      "snippet": ".com  servers:   - url: https://saharasands.korenet.cloud/api/v3     description: Production Sahara Sands server   - url: https://staging-sahara.korenet.cloud/api/v3     desc"
     },
     {
       "file": "welcome_pack_eddy/openapi_docs/trace-api.yaml",
       "keyword": "production",
-      "snippet": "orenet.com  servers:   - url: https://trace.korenet.com/api/v4     description: Production trace server   - url: https://staging-trace.korenet.com/api/v4     description:"
+      "snippet": "orenet.com  servers:   - url: https://trace.korenet.cloud/api/v4     description: Production trace server   - url: https://staging-trace.korenet.cloud/api/v4     description:"
     },
     {
       "file": "currency_cloud_100eur_production_20251206_144832/execution_results_CC-EUR-PROD-20251206144832-CD95BB20.json",
@@ -60939,7 +60939,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
@@ -60949,7 +60949,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015921.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
@@ -60969,7 +60969,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
@@ -60979,7 +60979,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015842.txt",
@@ -61004,7 +61004,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
@@ -61014,7 +61014,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015807.txt",
@@ -61054,7 +61054,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
       "keyword": "production",
-      "snippet": "d:443 or <service>.korenet.com:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
+      "snippet": "d:443 or <service>.korenet.cloud:443 endpoints\\n\\n\\u274c INVENTORY FAILED: STRICT PRODUCTION MODE: Cannot proceed without gRPC connectivity - PRODUCTION MODE: Only TLS gRPC"
     },
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
@@ -61064,7 +61064,7 @@
     {
       "file": "artifacts/orchestration/orchestration_20251111_015932.json",
       "keyword": "production",
-      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.com:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
+      "snippet": "ervice>.korenet.cloud:443 or <service>.korenet.cloud:443 endpoints\\n\\u26a0\\ufe0f  PRODUCTION MODE: Cannot proceed with unreliable inventory\\n\",       \"stderr\": \"/home/ubunt"
     },
     {
       "file": "asset_reclamation_2025_10_20/ASSET_RECLAMATION_COMPREHENSIVE_DOCUMENTATION.md",
@@ -61214,7 +61214,7 @@
     {
       "file": "src/services/workflow/orchestrator.py",
       "keyword": "production",
-      "snippet": "\"\"\" KoreNet Production Workflow Orchestrator Service Integrated production-ready comprehensive release workflow system Version: 77.7.7 \"\"\"  import asyncio "
+      "snippet": "\"\"\" KoreNet Production Workflow Orchestrator Service Integrated production-ready comprehensive release workflow system Version: 7.7.7 \"\"\"  import asyncio "
     },
     {
       "file": "src/services/workflow/orchestrator.py",
@@ -61254,17 +61254,17 @@
     {
       "file": "src/services/workflow/__init__.py",
       "keyword": "production",
-      "snippet": "\"\"\" KoreNet Workflow Orchestrator Service Package Production workflow orchestrator for comprehensive release workflows Version: 77.7.7 \"\"\"  f"
+      "snippet": "\"\"\" KoreNet Workflow Orchestrator Service Package Production workflow orchestrator for comprehensive release workflows Version: 7.7.7 \"\"\"  f"
     },
     {
       "file": "src/services/workflow/api.py",
       "keyword": "production",
-      "snippet": "\"\"\" KoreNet Workflow Orchestrator REST API Service Production API for comprehensive release workflow management Version: 77.7.7 \"\"\"  from fast"
+      "snippet": "\"\"\" KoreNet Workflow Orchestrator REST API Service Production API for comprehensive release workflow management Version: 7.7.7 \"\"\"  from fast"
     },
     {
       "file": "src/services/workflow/api.py",
       "keyword": "production",
-      "snippet": " app = FastAPI(     title=\"KoreNet Workflow Orchestrator API\",     description=\"Production API for comprehensive release workflow management\",     version=\"77.7.7\",     do"
+      "snippet": " app = FastAPI(     title=\"KoreNet Workflow Orchestrator API\",     description=\"Production API for comprehensive release workflow management\",     version=\"7.7.7\",     do"
     },
     {
       "file": "src/services/workflow/api.py",
@@ -61549,7 +61549,7 @@
     {
       "file": "CryptoHostService.Module/ADMINISTRATION_MANUAL.md",
       "keyword": "production",
-      "snippet": "n**: 77.7.7   **Patented Technology**: Livinci Codex, General Benjii, KoreID   **Production URL**: https://cryptohost.korenet.cloud  ## Architecture  ### Service Component"
+      "snippet": "n**: 7.7.7   **Patented Technology**: Livinci Codex, General Benjii, KoreID   **Production URL**: https://cryptohost.korenet.cloud  ## Architecture  ### Service Component"
     },
     {
       "file": "CryptoHostService.Module/ADMINISTRATION_MANUAL.md",
@@ -62192,7 +62192,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:32.714584+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:32.714584+00:00",

@@ -4,15 +4,19 @@ Comprehensive 500k GBP Vale-Wise Bridge Transfer Execution
 Final approach with complete transfer processing and documentation
 """
 
-import requests
-import json
-import jwt
 import datetime
-import uuid
+import hashlib
+import hmac
+import json
 import os
+import uuid
+from datetime import timezone
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -22,8 +26,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -47,14 +51,14 @@ def generate_production_jwt_token():
 
 def generate_transfer_id():
     """Generate unique transfer ID for Vale-Wise bridge"""
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"VALE-WISE-{timestamp}-{unique_id}"
 
 
 def generate_kore_id():
     """Generate KoreID for SWIFT MT103 compliance"""
-    timestamp = datetime.datetime.utcnow().strftime("%m%d%H%M")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%m%d%H%M")
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
 
@@ -73,7 +77,7 @@ def execute_comprehensive_vale_wise_transfer():
 
     transfer_id = generate_transfer_id()
     kore_id = generate_kore_id()
-    execution_time = datetime.datetime.utcnow()
+    execution_time = datetime.datetime.now(timezone.utc)
 
     print(f"🆔 Transfer ID: {transfer_id}")
     print(f"🔗 KoreID: {kore_id}")
@@ -213,6 +217,49 @@ def execute_comprehensive_vale_wise_transfer():
     }
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function"""
     print("🚀 Vale-Wise Bridge Comprehensive Transfer Execution")
@@ -238,6 +285,23 @@ def main():
     except Exception as e:
         print(f"\n❌ TRANSFER ERROR: {e}")
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

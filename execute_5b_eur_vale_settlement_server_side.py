@@ -11,22 +11,25 @@ Account: 02650010158937
 SWIFT: DFCUUGKA
 """
 
-import sys
-import os
-import json
 import asyncio
-import logging
-import uuid
 import hashlib
+import json
+import logging
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Any, Dict
 
 sys.path.append(os.path.join(os.path.dirname(__file__), "../ConotrolCenter/backend"))
 sys.path.append(os.path.join(os.path.dirname(__file__), "../PayLockx/backend"))
 
-from app.quest_system import QUESTSystem, quest_system
-from app.hq_system import KoreBankIntegrationService
+import hmac
+
+import requests
 from app.global_financial_gateway import GlobalFinancialGateway
+from app.hq_system import KoreBankIntegrationService
+from app.quest_system import QUESTSystem, quest_system
 from app.settlement_matrix import SettlementMatrix
 
 logging.basicConfig(
@@ -399,7 +402,7 @@ General Benjii - Digital Signature Applied
 Kore Society Sovereign DAO Cooperative - Digital Signature Applied
 Notary Public - Digital Notarization Applied
 
-Blockchain Anchor: {hashlib.sha256(json.dumps(self.transaction_data, sort_keys=True).encode()).hexdigest()}
+Blockchain Anchor: {hashlib.sha256(json.dumps(self.transaction_data, sort_keys=True, default=str).encode()).hexdigest()}
 Quantum Signature: CRYSTALS-Dilithium-5
 
 ═══════════════════════════════════════════════════════════════════════════════
@@ -480,6 +483,47 @@ DOCUMENTATION GENERATED
 """
         return summary
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     async def execute_comprehensive_settlement(self) -> Dict[str, Any]:
         """Execute complete server-side settlement workflow"""
         logger.info("\n" + "=" * 80)
@@ -514,7 +558,7 @@ DOCUMENTATION GENERATED
 
         results_filename = f"vale_5b_eur_server_side_results_{self.workflow_id}.json"
         with open(results_filename, "w") as f:
-            json.dump(self.results, f, indent=2)
+            json.dump(self.results, f, indent=2, default=str)
         logger.info(f"✅ Complete results saved to: {results_filename}")
 
         successful_phases = len(
@@ -561,3 +605,23 @@ async def main():
 if __name__ == "__main__":
     success = asyncio.run(main())
     sys.exit(0 if success else 1)
+
+    _obj = Vale5BEURServerSideSettlement()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

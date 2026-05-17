@@ -2,6 +2,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
 using KoreOps.PNR.Module.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOps.PNR.Module.Services;
@@ -16,17 +17,20 @@ public sealed class PnrEventBusPublisher : IPnrEventBusPublisher
     private readonly IMessageBus _messageBus;
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<PnrEventBusPublisher> _logger;
 
     public PnrEventBusPublisher(
         IMessageBus messageBus,
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
+        IConfiguration configuration,
         ILogger<PnrEventBusPublisher> logger)
     {
         _messageBus = messageBus;
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -52,7 +56,10 @@ public sealed class PnrEventBusPublisher : IPnrEventBusPublisher
 
         try
         {
-            await _messageBus.PublishAsync(envelope.EventType, message);
+            // Until dedicated pnr.* queues exist (MFA-gated ARM provision), route via hub queue.
+            var hubQueue = _configuration["PnrControlPlane:EventBusHubQueue"];
+            var targetQueue = string.IsNullOrWhiteSpace(hubQueue) ? envelope.EventType : hubQueue;
+            await _messageBus.PublishAsync(targetQueue, message);
             await _auditTrail.LogAsync("PnrEventPublished", new
             {
                 messageId,

@@ -39,7 +39,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             {
                 Success = status != null,
                 PortfolioId = request.PortfolioId,
-                Status = status?.Status ?? "UNKNOWN"
+                Status = status?.Success == true ? "ACTIVE" : "UNKNOWN"
             };
         }
 
@@ -53,7 +53,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             {
                 Success = pool != null,
                 PoolId = request.PoolId,
-                TotalLiquidity = pool?.TotalLiquidity ?? 0m
+                TotalLiquidity = pool?.AvailableCapacity ?? 0m
             };
         }
 
@@ -91,11 +91,17 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
         {
             _logger.LogInformation("gRPC BroadcastULL called for {TransactionId}", request.TransactionId);
             
-            var result = await _ullService.BroadcastAsync(request.TransactionId, context.CancellationToken);
+            var broadcastResult = await _ullService.BroadcastToAllNodesAsync(new Models.ULLMessage
+            {
+                MessageId = request.TransactionId,
+                MessageType = "BROADCAST",
+                Source = "gRPC",
+                Timestamp = System.DateTime.UtcNow
+            }, context.CancellationToken);
             
             return new ULLBroadcastResponse
             {
-                Success = result,
+                Success = broadcastResult.Success,
                 TransactionId = request.TransactionId
             };
         }

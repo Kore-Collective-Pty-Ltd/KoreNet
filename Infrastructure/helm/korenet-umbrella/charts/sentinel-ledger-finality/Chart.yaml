@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-ledger-finality
 description: KoreNet Sentinel Ledger Finality Enforcement System - Irreversible transaction state machine with automated escalation
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - sentinel

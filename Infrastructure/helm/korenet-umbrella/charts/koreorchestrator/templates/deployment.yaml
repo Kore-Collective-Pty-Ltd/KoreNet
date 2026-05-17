@@ -2,19 +2,18 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "koreorchestrator.fullname" . }}
-  labels:
-    {{- include "koreorchestrator.labels" . | nindent 4 }}
+  labels: {{ include "koreorchestrator.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "koreorchestrator.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "koreorchestrator.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "koreorchestrator.selectorLabels" . | nindent 8 }}
+      labels: {{ include "koreorchestrator.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -31,7 +30,6 @@ spec:
         - name: grpc
           containerPort: 50051
           protocol: TCP
-        {{- if .Values.healthCheck.enabled }}
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -39,18 +37,7 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.path }}
-            port: http
-          initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
-        readinessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.path }}
-            port: http
-          initialDelaySeconds: {{ .Values.healthCheck.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.periodSeconds }}
+        {{- if .Values.healthCheck.enabled }}
         {{- end }}
         env:
         {{- range .Values.env }}
@@ -62,6 +49,21 @@ spec:
           value: {{ .value | default "" | quote }}
           {{- end }}
         {{- end }}
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
         - name: SERVICEBUS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -122,6 +124,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         envFrom:
         {{- range .Values.envFrom }}
         - secretRef:

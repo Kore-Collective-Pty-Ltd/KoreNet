@@ -19,7 +19,7 @@ def load_token(token_path: str) -> str:
         with open(token_path, "r") as f:
             return f.read().strip()
     # prefer KORE_API_KEY
-    env_tok = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN", "")
+    env_tok = os.getenv("KORE_API_KEY") or os.getenv("KORENET_PROD_TOKEN")
     if env_tok:
         return env_tok
     raise SystemExit(

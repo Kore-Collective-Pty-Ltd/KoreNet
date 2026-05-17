@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using CoreBankingAdapters.Core.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -24,10 +25,10 @@ public sealed class MicrosoftDynamics365Adapter : ICoreAdapter
     {
         _logger = logger;
         _httpClient = httpClient;
-        _apiEndpoint = configuration["CRM:ApiEndpoint"]
-            ?? configuration["Escalation:Crm:CrmApiEndpoint"]
-            ?? "https://crm.korenet.cloud/api/v1";
-        _apiKey = FirstNonEmpty(
+        _apiEndpoint = ConfigurationValueFilter.FirstResolved(
+            configuration["CRM:ApiEndpoint"],
+            configuration["Escalation:Crm:CrmApiEndpoint"]);
+        _apiKey = ConfigurationValueFilter.FirstResolved(
             configuration["Escalation:Crm:CrmApiKey"],
             configuration["CRM:ApiKey"],
             Environment.GetEnvironmentVariable("CRM_API_KEY"),
@@ -115,16 +116,5 @@ public sealed class MicrosoftDynamics365Adapter : ICoreAdapter
     private sealed class CrmTransactionResponse
     {
         public string? TransactionId { get; set; }
-    }
-
-    private static string? FirstNonEmpty(params string?[] values)
-    {
-        foreach (var value in values)
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-                return value.Trim();
-        }
-
-        return null;
     }
 }

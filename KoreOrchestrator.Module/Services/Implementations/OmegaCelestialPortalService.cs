@@ -15,7 +15,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ITreasuryHubOrchestrationService _treasuryService;
 
-    private const string PORTAL_VERSION = "77.7.7-omega-celestial-sovereign";
+    private const string PORTAL_VERSION = "7.7.7-omega-celestial-sovereign";
     private const string SECURITY_LEVEL = "OMEGA_CELESTIAL_SOVEREIGN_QUANTUM";
     private const string ENCRYPTION_ALGORITHM = "CRYSTALS-Kyber-1024";
     private const string SIGNATURE_ALGORITHM = "CRYSTALS-Dilithium-5";
@@ -152,7 +152,7 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
                 ModuleName: name,
                 ModuleType: type,
                 Status: "HEALTHY",
-                Version: "77.7.7",
+                Version: "7.7.7",
                 LastHealthCheck: DateTime.UtcNow,
                 RequestsProcessed: 0,
                 ErrorCount: 0,
@@ -607,10 +607,10 @@ public sealed class OmegaCelestialPortalService : IOmegaCelestialPortalService
         {
             var response = await client.GetAsync($"{endpoint}/health");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<OneKoreStatus>() ?? new OneKoreStatus("Unknown", "77.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
+                return await response.Content.ReadFromJsonAsync<OneKoreStatus>() ?? new OneKoreStatus("Unknown", "7.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
         }
         catch (Exception ex) { _logger.LogWarning(ex, "OneKore status unavailable, returning default"); }
-        return new OneKoreStatus("Unknown", "77.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
+        return new OneKoreStatus("Unknown", "7.7.7", 0, 0, 0m, DateTime.UtcNow, new Dictionary<string, object>());
     }
 
     public async Task<KoreHQDashboard> GetKoreHQDashboardAsync()

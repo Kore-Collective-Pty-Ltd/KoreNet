@@ -90,7 +90,7 @@ def execute_real_fnb_transfer():
             try:
                 response_data = response.json()
                 print("Response Data:")
-                print(json.dumps(response_data, indent=2))
+                print(json.dumps(response_data, indent=2, default=str))
             except:
                 print(f"Response Text: {response.text}")
 
@@ -116,7 +116,7 @@ def execute_real_fnb_transfer():
 
             filename = f"FNB_500K_REAL_TRANSFER_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(filename, "w") as f:
-                json.dump(result, f, indent=2)
+                json.dump(result, f, indent=2, default=str)
 
             print(f"\n📄 Transfer confirmation saved to: {filename}")
             return result

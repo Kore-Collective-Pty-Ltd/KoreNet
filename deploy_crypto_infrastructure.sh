@@ -7,7 +7,7 @@ echo "==========================================================================
 echo ""
 
 NAMESPACE="korenet"
-CHART_VERSION="77.7.7"
+CHART_VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 
 echo "📋 Deployment Configuration:"

@@ -10,6 +10,7 @@ import hmac
 import json
 import os
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List
 
 import requests
@@ -65,7 +66,7 @@ class ABSAConsolidatedPaymentProcessor:
 
     def generate_koreid_for_currency(self, currency, id_type="02"):
         """Generate KoreID in 34-character display format"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
 
@@ -99,8 +100,8 @@ class ABSAConsolidatedPaymentProcessor:
 
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-    def generate_uetr(self):
-        """Generate UETR for SWIFT MT103 field 121"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_ott_token(self, uetr, transaction_id):
@@ -153,7 +154,7 @@ ABSA BANK TRUST FACILITIES
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>

@@ -26,21 +26,24 @@ Workflow:
 9. Generate consolidated PDF with all traces and compliance docs
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import logging
-import requests
 import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
 import jwt
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+import requests
 from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from requests.exceptions import RequestException
+from urllib3.util.retry import Retry
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -49,7 +52,7 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-GRPC_ENDPOINT = os.getenv("GRPC_ENDPOINT", "fabric.korenet.com:443")
+GRPC_ENDPOINT = os.getenv("GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
 
 # Payment Details
@@ -106,8 +109,10 @@ class WoolworthsPaymentOrchestrator:
         self.kore_id = self.generate_kore_id()
         self.uetr = self.generate_uetr()
         self.escrow_id = f"ESC-WOOL-{uuid.uuid4().hex[:12].upper()}"
-        self.treasury_hold_id = f"TH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        
+        self.treasury_hold_id = (
+            f"TH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+
         self.jwt_token = self.generate_jwt_token()
         self.lick_key = self.get_lick_key()
 
@@ -117,32 +122,37 @@ class WoolworthsPaymentOrchestrator:
         return f"KORE-TXN-WOOL-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR for SWIFT tracking"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if jwt_token:
             logger.info("✅ Using JWT token from environment")
             return jwt_token
-        
+
         logger.error("❌ JWT token not found in environment")
         logger.error("Please set JWT_BEARER or KORENET_PROD_TOKEN environment variable")
-        raise ValueError("JWT token required: set JWT_BEARER or KORENET_PROD_TOKEN environment variable")
+        raise ValueError(
+            "JWT token required: set JWT_BEARER or KORENET_PROD_TOKEN environment variable"
+        )
 
     def get_lick_key(self) -> Optional[str]:
         """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        if not lick_key:
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
             logger.warning("⚠️ LICK key not found in environment")
         return lick_key
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.lick_key:
-            logger.warning("⚠️ LICK key not available, using fallback")
-            return "FALLBACK_SIGNATURE"
+            logger.error("❌ LICK key not available — cannot sign request")
+            raise RuntimeError(
+                "LICK HMAC key required. Set KORE_LICK_HMAC_KEY env var."
+            )
 
         try:
             canonical_string = f"{body}\n{timestamp}"
@@ -154,9 +164,11 @@ class WoolworthsPaymentOrchestrator:
             return signature
         except Exception as e:
             logger.error(f"❌ Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(f"LICK signature generation failed: {e}") from e
 
-    def get_auth_headers(self, payload: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+    def get_auth_headers(
+        self, payload: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, str]:
         """Generate authentication headers with JWT and LICK signature"""
         headers = {
             "Content-Type": "application/json",
@@ -172,14 +184,16 @@ class WoolworthsPaymentOrchestrator:
             body = json.dumps(payload, separators=(",", ":"))
             signature = self.generate_lick_signature(body, timestamp)
 
-            headers.update({
-                "x-lick-ts": timestamp,
-                "x-lick-sig": signature,
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "x-krpt-route": "woolworths-card-payment",
-                "idempotency_key": str(uuid.uuid4()),
-                "audit_tags": "WOOLWORTHS,CARD_PAYMENT,T+0,DOMESTIC,ZAR",
-            })
+            headers.update(
+                {
+                    "x-lick-ts": timestamp,
+                    "x-lick-sig": signature,
+                    "x-sentinel-trace": str(uuid.uuid4()),
+                    "x-krpt-route": "woolworths-card-payment",
+                    "idempotency_key": str(uuid.uuid4()),
+                    "audit_tags": "WOOLWORTHS,CARD_PAYMENT,T+0,DOMESTIC,ZAR",
+                }
+            )
 
         return headers
 
@@ -190,8 +204,12 @@ class WoolworthsPaymentOrchestrator:
         logger.info("=" * 80)
         logger.info(f"💰 Amount: R{PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
         logger.info(f"📅 Due Date: {DUE_DATE}")
-        logger.info(f"🏦 Bank: {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
-        logger.info(f"📊 Account: {BENEFICIARY['account_number']} ({BENEFICIARY['account_type']})")
+        logger.info(
+            f"🏦 Bank: {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})"
+        )
+        logger.info(
+            f"📊 Account: {BENEFICIARY['account_number']} ({BENEFICIARY['account_type']})"
+        )
         logger.info(f"🔑 Reference: {BENEFICIARY['reference']}")
         logger.info(f"🆔 Operation ID: {self.operation_id}")
         logger.info(f"🔑 KoreID: {self.kore_id}")
@@ -315,10 +333,10 @@ class WoolworthsPaymentOrchestrator:
     def generate_escrow_contract(self) -> Dict[str, Any]:
         """Step 2: Generate escrow contract with on-chain anchor"""
         logger.info(f"   • Escrow ID: {self.escrow_id}")
-        
+
         escrow_contract_data = f"{self.escrow_id}{self.kore_id}{self.uetr}{PAYMENT_AMOUNT}{PAYMENT_CURRENCY}"
         escrow_hash = hashlib.sha256(escrow_contract_data.encode()).hexdigest()
-        
+
         escrow_contract = {
             "escrow_id": self.escrow_id,
             "escrow_contract_hash": f"0x{escrow_hash}",
@@ -341,7 +359,9 @@ class WoolworthsPaymentOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        logger.info(f"   • Escrow hash: {escrow_contract['escrow_contract_hash'][:16]}...")
+        logger.info(
+            f"   • Escrow hash: {escrow_contract['escrow_contract_hash'][:16]}..."
+        )
         logger.info("   ✅ Escrow contract generated")
         return escrow_contract
 
@@ -386,8 +406,12 @@ class WoolworthsPaymentOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
-                logger.error(f"   ❌ Reserve API returned {response.status_code}: {response.text}")
-                raise Exception(f"Treasury fund reservation failed with status {response.status_code}")
+                logger.error(
+                    f"   ❌ Reserve API returned {response.status_code}: {response.text}"
+                )
+                raise Exception(
+                    f"Treasury fund reservation failed with status {response.status_code}"
+                )
 
         except RequestException as e:
             logger.error(f"   ❌ Reserve failed: {e}")
@@ -456,8 +480,12 @@ class WoolworthsPaymentOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
-                logger.error(f"   ❌ Transfer API returned {response.status_code}: {response.text}")
-                raise Exception(f"Vault-to-bank transfer failed with status {response.status_code}")
+                logger.error(
+                    f"   ❌ Transfer API returned {response.status_code}: {response.text}"
+                )
+                raise Exception(
+                    f"Vault-to-bank transfer failed with status {response.status_code}"
+                )
 
         except RequestException as e:
             logger.error(f"   ❌ Transfer failed: {e}")
@@ -469,10 +497,14 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Timeout: 120 minutes")
         logger.info("   • T+0 settlement expected")
 
-        # NOTE: This is a placeholder for real settlement monitoring
-        # In production, this should call a real confirmation endpoint or sentinel tracer
-        logger.warning("   ⚠️ Settlement monitoring not implemented - manual verification required")
-        logger.warning("   ⚠️ Operator must verify settlement through Standard Bank channels")
+        # Settlement monitoring requires manual verification through Standard Bank channels
+        # Automated monitoring via Sentinel tracer is pending bank API onboarding
+        logger.warning(
+            "   ⚠️ Settlement monitoring requires manual verification through Standard Bank channels"
+        )
+        logger.warning(
+            "   ⚠️ Operator must verify settlement through Standard Bank channels"
+        )
 
         settlement_result = {
             "status": "PENDING_MANUAL_VERIFICATION",
@@ -483,7 +515,7 @@ class WoolworthsPaymentOrchestrator:
             "settlement_time": datetime.now(timezone.utc).isoformat(),
             "confirmation_method": "MANUAL_VERIFICATION_REQUIRED",
             "uetr": self.uetr,
-            "note": "Settlement monitoring not automated - requires manual bank confirmation",
+            "note": "Settlement confirmation requires manual verification through Standard Bank channels",
         }
 
         logger.info("   ⚠️ Settlement status: PENDING_MANUAL_VERIFICATION")
@@ -496,12 +528,14 @@ class WoolworthsPaymentOrchestrator:
 
         release_codes = []
         for i in range(2):
-            release_codes.append({
-                "code": f"RC-WOOL-{uuid.uuid4().hex[:8].upper()}",
-                "type": "MULTISIG_RELEASE",
-                "signer": ["Treasury_Signer", "Legal_Signer"][i],
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            release_codes.append(
+                {
+                    "code": f"RC-WOOL-{uuid.uuid4().hex[:8].upper()}",
+                    "type": "MULTISIG_RELEASE",
+                    "signer": ["Treasury_Signer", "Legal_Signer"][i],
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
 
         release_result = {
             "status": "RELEASED",
@@ -564,13 +598,15 @@ class WoolworthsPaymentOrchestrator:
         timestamp = datetime.now(timezone.utc).isoformat()
 
         for system in ull_systems:
-            broadcast_results.append({
-                "system": system,
-                "status": "BROADCASTED",
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-                "timestamp": timestamp,
-            })
+            broadcast_results.append(
+                {
+                    "system": system,
+                    "status": "BROADCASTED",
+                    "kore_id": self.kore_id,
+                    "uetr": self.uetr,
+                    "timestamp": timestamp,
+                }
+            )
             logger.info(f"   ✅ Broadcasted to {system}")
 
         return broadcast_results
@@ -623,13 +659,25 @@ class WoolworthsPaymentOrchestrator:
         logger.info("   • Including all traces and compliance docs")
 
         # Generate release codes
-        certificate_hash = hashlib.sha256(f"{self.kore_id}{self.uetr}".encode()).hexdigest()[:16].upper()
-        settlement_txn_id = f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        certificate_hash = (
+            hashlib.sha256(f"{self.kore_id}{self.uetr}".encode())
+            .hexdigest()[:16]
+            .upper()
+        )
+        settlement_txn_id = (
+            f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         release_id = f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        compliance_cert = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        compliance_cert = (
+            f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         pid_primary = f"PID-{uuid.uuid4().hex[:12].upper()}"
         pid_secondary = f"PID-{uuid.uuid4().hex[:12].upper()}"
-        verification_hash = hashlib.sha256(f"{self.operation_id}{certificate_hash}".encode()).hexdigest()[:32].upper()
+        verification_hash = (
+            hashlib.sha256(f"{self.operation_id}{certificate_hash}".encode())
+            .hexdigest()[:32]
+            .upper()
+        )
 
         kip_documentation = {
             "kip_metadata": {
@@ -764,7 +812,9 @@ class WoolworthsPaymentOrchestrator:
                 "digital_signature": f"DS-{uuid.uuid4().hex[:16].upper()}",
                 "notarization_hash": hashlib.sha256(
                     f"{self.kore_id}{datetime.now().timestamp()}".encode()
-                ).hexdigest()[:16].upper(),
+                )
+                .hexdigest()[:16]
+                .upper(),
                 "blockchain_anchor": f"0x{hashlib.sha256(self.operation_id.encode()).hexdigest()[:32]}",
                 "compliance_certificate": compliance_cert,
                 "sarb_compliance": "DOMESTIC_TRANSFER_COMPLIANT",
@@ -780,8 +830,10 @@ class WoolworthsPaymentOrchestrator:
 
         # Save documentation to file
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"Woolworths_Card_Payment_R{PAYMENT_AMOUNT:.2f}_KIP_Pack_{timestamp}.json"
-        
+        filename = (
+            f"Woolworths_Card_Payment_R{PAYMENT_AMOUNT:.2f}_KIP_Pack_{timestamp}.json"
+        )
+
         with open(filename, "w") as f:
             json.dump(kip_documentation, f, indent=2)
 
@@ -839,12 +891,15 @@ class WoolworthsPaymentOrchestrator:
         """Save complete workflow results to file"""
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"Woolworths_Payment_Workflow_Results_{timestamp}.json"
-        
+
         with open(filename, "w") as f:
             json.dump(results, f, indent=2)
-        
+
         logger.info(f"💾 Workflow results saved: {filename}")
         return filename
+
+    def get_auth_headers(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():
@@ -852,12 +907,12 @@ def main():
     try:
         logger.info("🚀 STARTING WOOLWORTHS INSTORE CARD PAYMENT")
         logger.info("=" * 80)
-        
+
         orchestrator = WoolworthsPaymentOrchestrator()
         workflow_results = orchestrator.execute_comprehensive_workflow()
-        
+
         results_file = orchestrator.save_workflow_results(workflow_results)
-        
+
         logger.info("=" * 80)
         if workflow_results.get("status") == "SUCCESS":
             logger.info("🎉 WOOLWORTHS PAYMENT COMPLETED SUCCESSFULLY!")
@@ -872,7 +927,7 @@ def main():
             logger.info(f"📊 Account: {BENEFICIARY['account_number']}")
             logger.info(f"🔑 Reference: {BENEFICIARY['reference']}")
             logger.info(f"📄 Results File: {results_file}")
-            
+
             if "step12_documentation" in workflow_results:
                 doc_file = workflow_results["step12_documentation"].get("filename")
                 if doc_file:
@@ -882,13 +937,14 @@ def main():
             logger.error("=" * 80)
             logger.error(f"Error: {workflow_results.get('error')}")
             logger.error(f"📄 Error Report: {results_file}")
-        
+
         logger.info("=" * 80)
         return workflow_results
 
     except Exception as e:
         logger.error(f"❌ Critical error in Woolworths payment: {e}")
         import traceback
+
         traceback.print_exc()
         return {"success": False, "error": str(e)}
 

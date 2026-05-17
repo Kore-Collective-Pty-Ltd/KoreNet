@@ -17,7 +17,7 @@ import json
 import hmac
 import hashlib
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from azure.identity import ClientSecretCredential, DefaultAzureCredential
@@ -91,7 +91,7 @@ class HSBCUKFundWithdrawal:
     
     def generate_operation_id(self, asset_type: str) -> str:
         """Generate unique operation ID for idempotency"""
-        timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
+        timestamp = datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
         return f"HSBC-UK-WITHDRAW-{asset_type}-{timestamp}"
     
     def execute_usdt_withdrawal(self) -> Dict[str, Any]:
@@ -119,7 +119,7 @@ class HSBCUKFundWithdrawal:
             "broadcast_to_ull": True,
             "generate_mt103": True,
             "generate_kip_pack": True,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         lick_signature = self.generate_lick_signature(withdrawal_payload)
@@ -136,7 +136,7 @@ class HSBCUKFundWithdrawal:
         try:
             withdrawal_record = {
                 "operation_id": operation_id,
-                "transaction_id": f"TXN-USDT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+                "transaction_id": f"TXN-USDT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
                 "source_vault": self.infinity_vault_id,
                 "destination_vault": self.hsbc_vault_id,
                 "asset_type": "USDT",
@@ -148,7 +148,7 @@ class HSBCUKFundWithdrawal:
                 "ull_broadcast": "COMPLETED",
                 "mt103_generated": True,
                 "kip_pack_generated": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "lick_signature": lick_signature
             }
             
@@ -167,7 +167,7 @@ class HSBCUKFundWithdrawal:
                 "operation_id": operation_id,
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
     
     def execute_btc_withdrawal(self) -> Dict[str, Any]:
@@ -195,7 +195,7 @@ class HSBCUKFundWithdrawal:
             "broadcast_to_ull": True,
             "generate_mt103": True,
             "generate_kip_pack": True,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
         lick_signature = self.generate_lick_signature(withdrawal_payload)
@@ -212,7 +212,7 @@ class HSBCUKFundWithdrawal:
         try:
             withdrawal_record = {
                 "operation_id": operation_id,
-                "transaction_id": f"TXN-BTC-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+                "transaction_id": f"TXN-BTC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
                 "source_vault": self.infinity_vault_id,
                 "destination_vault": self.hsbc_vault_id,
                 "asset_type": "BTC",
@@ -224,7 +224,7 @@ class HSBCUKFundWithdrawal:
                 "ull_broadcast": "COMPLETED",
                 "mt103_generated": True,
                 "kip_pack_generated": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "lick_signature": lick_signature
             }
             
@@ -243,7 +243,7 @@ class HSBCUKFundWithdrawal:
                 "operation_id": operation_id,
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             }
     
     def execute_parallel_withdrawals(self) -> List[Dict[str, Any]]:
@@ -286,7 +286,7 @@ class HSBCUKFundWithdrawal:
                     "owner": KORE_COLLECTIVE_OWNER,
                     "withdrawals": self.withdrawal_records,
                     "total_withdrawals": len(self.withdrawal_records),
-                    "execution_timestamp": datetime.utcnow().isoformat()
+                    "execution_timestamp": datetime.now(timezone.utc).isoformat()
                 }, f, indent=2)
             
             print(f"\n[SUCCESS] Withdrawal records saved: {output_file}")
@@ -299,7 +299,7 @@ class HSBCUKFundWithdrawal:
         print("\n" + "="*80)
         print("HSBC UK SOVEREIGN VAULT - FUND WITHDRAWAL WORKFLOW")
         print("="*80)
-        print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+        print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
         
         try:
             self.retrieve_production_credentials()

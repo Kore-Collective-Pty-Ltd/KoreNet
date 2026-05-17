@@ -1,49 +1,58 @@
 namespace KoreNet.Ops.Domain.Services;
 
-using System.Collections.Concurrent;
+using System.Text.Json;
 using KoreNet.Ops.Domain.Interfaces;
 
-public sealed class InMemoryConnectorTelemetryStore : IConnectorTelemetryStore
+/// <summary>
+/// PRODUCTION: PostgreSQL-backed connector telemetry store.
+/// Version 7.7.7 — No InMemory fallback.
+/// </summary>
+public sealed class PostgresConnectorTelemetryStore : IConnectorTelemetryStore
 {
-    private readonly ConcurrentDictionary<string, List<ConnectorExecutionRecord>> _records = new();
+    private readonly string _connectionString;
 
-    /// <summary>
-    /// Maximum retention period for records. Records older than this are evicted on write.
-    /// Set to 25 hours to cover both the 24-hour certification window and the 240-minute scoring window.
-    /// </summary>
-    private static readonly TimeSpan MaxRetention = TimeSpan.FromHours(25);
-
-    public Task RecordExecutionAsync(ConnectorExecutionRecord record, CancellationToken ct = default)
+    public PostgresConnectorTelemetryStore(string connectionString)
     {
-        var list = _records.GetOrAdd(record.ConnectorId, _ => new List<ConnectorExecutionRecord>());
-        lock (list)
-        {
-            list.Add(record);
-
-            // Evict records older than the maximum retention window to prevent unbounded growth
-            var cutoff = DateTimeOffset.UtcNow - MaxRetention;
-            list.RemoveAll(r => r.Timestamp < cutoff);
-        }
-        return Task.CompletedTask;
+        _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString),
+            "[PRODUCTION ENFORCEMENT] Connector Telemetry Store requires a PostgreSQL connection string.");
     }
 
-    public Task<IReadOnlyList<ConnectorExecutionRecord>> GetRecordsInWindowAsync(
+    public async Task RecordExecutionAsync(ConnectorExecutionRecord record, CancellationToken ct = default)
+    {
+        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await conn.OpenAsync(ct);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"INSERT INTO connector_telemetry (connector_id, timestamp, record_json)
+            VALUES (@connectorId, @ts, @json)";
+        cmd.Parameters.AddWithValue("connectorId", record.ConnectorId);
+        cmd.Parameters.AddWithValue("ts", record.Timestamp);
+        cmd.Parameters.AddWithValue("json", JsonSerializer.Serialize(record));
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<ConnectorExecutionRecord>> GetRecordsInWindowAsync(
         string connectorId,
         DateTimeOffset windowStart,
         DateTimeOffset windowEnd,
         CancellationToken ct = default)
     {
-        if (!_records.TryGetValue(connectorId, out var list))
+        await using var conn = new Npgsql.NpgsqlConnection(_connectionString);
+        await conn.OpenAsync(ct);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"SELECT record_json FROM connector_telemetry 
+            WHERE connector_id = @connectorId AND timestamp >= @windowStart AND timestamp <= @windowEnd
+            ORDER BY timestamp";
+        cmd.Parameters.AddWithValue("connectorId", connectorId);
+        cmd.Parameters.AddWithValue("windowStart", windowStart);
+        cmd.Parameters.AddWithValue("windowEnd", windowEnd);
+        var results = new List<ConnectorExecutionRecord>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
         {
-            return Task.FromResult<IReadOnlyList<ConnectorExecutionRecord>>(Array.Empty<ConnectorExecutionRecord>());
+            var json = reader.GetString(0);
+            var rec = JsonSerializer.Deserialize<ConnectorExecutionRecord>(json);
+            if (rec != null) results.Add(rec);
         }
-
-        lock (list)
-        {
-            var filtered = list
-                .Where(r => r.Timestamp >= windowStart && r.Timestamp <= windowEnd)
-                .ToList();
-            return Task.FromResult<IReadOnlyList<ConnectorExecutionRecord>>(filtered);
-        }
+        return results;
     }
 }

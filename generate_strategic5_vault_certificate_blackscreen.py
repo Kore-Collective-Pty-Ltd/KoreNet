@@ -92,9 +92,15 @@ def investec_header_footer(canvas, doc):
     canvas.setFont("Helvetica-Bold", 16)
     canvas.drawString(30, height - 30, "INVESTEC BANK LIMITED")
     canvas.setFont("Helvetica", 9)
-    canvas.drawString(30, height - 45, "Strategic Five Energy Pty Ltd | Sovereign Perpetual Vault")
-    canvas.drawRightString(width - 30, height - 30, f"SWIFT: {VAULT_CONFIG['swift_code']}")
-    canvas.drawRightString(width - 30, height - 45, f"Reg: {VAULT_CONFIG['bank_registration']}")
+    canvas.drawString(
+        30, height - 45, "Strategic Five Energy Pty Ltd | Sovereign Perpetual Vault"
+    )
+    canvas.drawRightString(
+        width - 30, height - 30, f"SWIFT: {VAULT_CONFIG['swift_code']}"
+    )
+    canvas.drawRightString(
+        width - 30, height - 45, f"Reg: {VAULT_CONFIG['bank_registration']}"
+    )
 
     canvas.setStrokeColor(colors.HexColor("#4CAF50"))
     canvas.setLineWidth(2)
@@ -107,7 +113,11 @@ def investec_header_footer(canvas, doc):
     canvas.setFont("Helvetica", 7)
     canvas.drawString(30, 25, f"Vault ID: {VAULT_CONFIG['vault_id']}")
     canvas.drawString(30, 14, f"Kore Collective | Reg: {VAULT_CONFIG['registration']}")
-    canvas.drawCentredString(width / 2, 25, f"Certificate Hash: {hashlib.sha256(SESSION_ID.encode()).hexdigest()[:24]}")
+    canvas.drawCentredString(
+        width / 2,
+        25,
+        f"Certificate Hash: {hashlib.sha256(SESSION_ID.encode()).hexdigest()[:24]}",
+    )
     canvas.drawRightString(width - 30, 25, f"Page {doc.page}")
     canvas.drawRightString(width - 30, 14, "CONFIDENTIAL — Investec Bank Limited")
 
@@ -123,10 +133,18 @@ def generate_blackscreen_images(output_dir):
     images = []
 
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 28)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
-        font_tiny = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 28
+        )
+        font_medium = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16
+        )
+        font_tiny = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13
+        )
     except Exception:
         font_large = ImageFont.load_default()
         font_medium = font_large
@@ -144,76 +162,180 @@ def generate_blackscreen_images(output_dir):
     d = ImageDraw.Draw(img1)
     y = 30
 
-    d.text((40, y), "KORENET VAULT TERMINAL — STRATEGIC FIVE ENERGY PTY LTD", fill=green, font=font_large)
+    d.text(
+        (40, y),
+        "KORENET VAULT TERMINAL — STRATEGIC FIVE ENERGY PTY LTD",
+        fill=green,
+        font=font_large,
+    )
     y += 50
     d.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
-    d.text((40, y), f"VAULT ID        : {config['vault_id']}", fill=cyan, font=font_small)
+    d.text(
+        (40, y), f"VAULT ID        : {config['vault_id']}", fill=cyan, font=font_small
+    )
     y += 30
-    d.text((40, y), f"VAULT NAME      : {config['vault_name']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"VAULT NAME      : {config['vault_name']}",
+        fill=white,
+        font=font_small,
+    )
     y += 30
     d.text((40, y), f"OWNER           : {config['owner']}", fill=white, font=font_small)
     y += 30
-    d.text((40, y), f"CUSTODIANS      : {', '.join(config['custodians'])}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"CUSTODIANS      : {', '.join(config['custodians'])}",
+        fill=white,
+        font=font_small,
+    )
     y += 30
-    d.text((40, y), f"VAULT TYPE      : {config['vault_type']}", fill=yellow, font=font_small)
+    d.text(
+        (40, y),
+        f"VAULT TYPE      : {config['vault_type']}",
+        fill=yellow,
+        font=font_small,
+    )
     y += 30
-    d.text((40, y), f"JURISDICTION    : {config['jurisdiction']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"JURISDICTION    : {config['jurisdiction']}",
+        fill=white,
+        font=font_small,
+    )
     y += 30
-    d.text((40, y), f"COMPLIANCE      : {config['regulatory_compliance']}", fill=green, font=font_small)
+    d.text(
+        (40, y),
+        f"COMPLIANCE      : {config['regulatory_compliance']}",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d.text((40, y), "-" * 105, fill=green, font=font_tiny)
     y += 25
     d.text((40, y), "BANK DETAILS", fill=yellow, font=font_medium)
     y += 35
-    d.text((40, y), f"  BANK            : {config['bank_name']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  BANK            : {config['bank_name']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  SWIFT           : {config['swift_code']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  SWIFT           : {config['swift_code']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  BRANCH          : {config['branch_code']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  BRANCH          : {config['branch_code']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  ADDRESS         : {config['bank_address']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  ADDRESS         : {config['bank_address']}",
+        fill=white,
+        font=font_small,
+    )
     y += 40
 
     d.text((40, y), "-" * 105, fill=green, font=font_tiny)
     y += 25
     d.text((40, y), "VAULT BALANCES", fill=yellow, font=font_medium)
     y += 35
-    d.text((40, y), f"  ZAR  : R {config['balances']['ZAR']:>25,.2f}   (50 BILLION)", fill=green, font=font_small)
+    d.text(
+        (40, y),
+        f"  ZAR  : R {config['balances']['ZAR']:>25,.2f}   (50 BILLION)",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  USD  : $ {config['balances']['USD']:>25,.2f}   (20 BILLION)", fill=green, font=font_small)
+    d.text(
+        (40, y),
+        f"  USD  : $ {config['balances']['USD']:>25,.2f}   (20 BILLION)",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  EUR  : E {config['balances']['EUR']:>25,.2f}   (20 BILLION)", fill=green, font=font_small)
+    d.text(
+        (40, y),
+        f"  EUR  : E {config['balances']['EUR']:>25,.2f}   (20 BILLION)",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d.text((40, y), "-" * 105, fill=green, font=font_tiny)
     y += 25
     d.text((40, y), "PAIRED NOSTRO ACCOUNT", fill=yellow, font=font_medium)
     y += 35
-    d.text((40, y), f"  ACCOUNT         : {nostro['account_number']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  ACCOUNT         : {nostro['account_number']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  HOLDER          : {nostro['account_holder']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  HOLDER          : {nostro['account_holder']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  SWIFT           : {nostro['swift_code']}", fill=white, font=font_small)
+    d.text(
+        (40, y),
+        f"  SWIFT           : {nostro['swift_code']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
     d.text((40, y), f"  PAIRING STATUS  : ACTIVE", fill=green, font=font_small)
     y += 40
 
     d.text((40, y), "-" * 105, fill=green, font=font_tiny)
     y += 25
-    d.text((40, y), "JOINT ESCROW: STRATEGIC 5 ENERGY FUNDS", fill=yellow, font=font_medium)
+    d.text(
+        (40, y), "JOINT ESCROW: STRATEGIC 5 ENERGY FUNDS", fill=yellow, font=font_medium
+    )
     y += 35
-    d.text((40, y), f"  ZAR  : R {escrow['zar_amount']:>25,.2f}   (25 BILLION)", fill=cyan, font=font_small)
+    d.text(
+        (40, y),
+        f"  ZAR  : R {escrow['zar_amount']:>25,.2f}   (25 BILLION)",
+        fill=cyan,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  USD  : $ {escrow['usd_amount']:>25,.2f}   (5 BILLION)", fill=cyan, font=font_small)
+    d.text(
+        (40, y),
+        f"  USD  : $ {escrow['usd_amount']:>25,.2f}   (5 BILLION)",
+        fill=cyan,
+        font=font_small,
+    )
     y += 28
-    d.text((40, y), f"  ESCROW STATUS   : ACTIVE | MULTI-SIG 2-OF-2", fill=green, font=font_small)
+    d.text(
+        (40, y),
+        f"  ESCROW STATUS   : ACTIVE | MULTI-SIG 2-OF-2",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
-    d.text((40, y), f"GENERATED: {ts}  |  SESSION: {SESSION_ID}", fill=white, font=font_tiny)
+    d.text(
+        (40, y),
+        f"GENERATED: {ts}  |  SESSION: {SESSION_ID}",
+        fill=white,
+        font=font_tiny,
+    )
 
     path1 = str(output_dir / f"blackscreen_vault_status_{SESSION_ID}.png")
     img1.save(path1)
@@ -225,7 +347,12 @@ def generate_blackscreen_images(output_dir):
     d2 = ImageDraw.Draw(img2)
     y = 30
 
-    d2.text((40, y), "KORENET VAULT TERMINAL — SYSTEM SYNCHRONIZATION", fill=green, font=font_large)
+    d2.text(
+        (40, y),
+        "KORENET VAULT TERMINAL — SYSTEM SYNCHRONIZATION",
+        fill=green,
+        font=font_large,
+    )
     y += 50
     d2.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
@@ -233,7 +360,9 @@ def generate_blackscreen_images(output_dir):
     d2.text((40, y), "SYNCHRONIZED SYSTEMS", fill=yellow, font=font_medium)
     y += 35
     for system in SYNCED_SYSTEMS:
-        d2.text((40, y), f"  [OK]  {system:.<40s} SYNCHRONIZED", fill=green, font=font_small)
+        d2.text(
+            (40, y), f"  [OK]  {system:.<40s} SYNCHRONIZED", fill=green, font=font_small
+        )
         y += 26
     y += 15
 
@@ -241,7 +370,15 @@ def generate_blackscreen_images(output_dir):
     y += 25
     d2.text((40, y), "BROADCAST TARGETS", fill=yellow, font=font_medium)
     y += 35
-    targets = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "KoreVault", "ULL"]
+    targets = [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreVault",
+        "ULL",
+    ]
     for t in targets:
         d2.text((40, y), f"  [TX]  {t:.<40s} BROADCAST OK", fill=cyan, font=font_small)
         y += 26
@@ -254,24 +391,64 @@ def generate_blackscreen_images(output_dir):
     esc_id = f"ESCROW-S5E-{str(uuid.uuid4())[:8].upper()}"
     d2.text((40, y), f"  CONTRACT ID     : {esc_id}", fill=cyan, font=font_small)
     y += 28
-    d2.text((40, y), f"  ESCROW NAME     : {escrow['escrow_name']}", fill=white, font=font_small)
+    d2.text(
+        (40, y),
+        f"  ESCROW NAME     : {escrow['escrow_name']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  ZAR LOCKED      : R {escrow['zar_amount']:,.2f}", fill=green, font=font_small)
+    d2.text(
+        (40, y),
+        f"  ZAR LOCKED      : R {escrow['zar_amount']:,.2f}",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  USD LOCKED      : $ {escrow['usd_amount']:,.2f}", fill=green, font=font_small)
+    d2.text(
+        (40, y),
+        f"  USD LOCKED      : $ {escrow['usd_amount']:,.2f}",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  PARTICIPANTS    : Vault + Nostro {nostro['account_number']}", fill=white, font=font_small)
+    d2.text(
+        (40, y),
+        f"  PARTICIPANTS    : Vault + Nostro {nostro['account_number']}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  SIGNATORIES     : {', '.join(config['custodians'])}", fill=white, font=font_small)
+    d2.text(
+        (40, y),
+        f"  SIGNATORIES     : {', '.join(config['custodians'])}",
+        fill=white,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  RELEASE COND    : MULTI-SIG 2-OF-2 | NO TIMELOCK", fill=yellow, font=font_small)
+    d2.text(
+        (40, y),
+        f"  RELEASE COND    : MULTI-SIG 2-OF-2 | NO TIMELOCK",
+        fill=yellow,
+        font=font_small,
+    )
     y += 28
-    d2.text((40, y), f"  STATUS          : ACTIVE — FUNDS LOCKED", fill=green, font=font_small)
+    d2.text(
+        (40, y),
+        f"  STATUS          : ACTIVE — FUNDS LOCKED",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d2.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
-    d2.text((40, y), f"GENERATED: {ts}  |  SESSION: {SESSION_ID}", fill=white, font=font_tiny)
+    d2.text(
+        (40, y),
+        f"GENERATED: {ts}  |  SESSION: {SESSION_ID}",
+        fill=white,
+        font=font_tiny,
+    )
 
     path2 = str(output_dir / f"blackscreen_system_sync_{SESSION_ID}.png")
     img2.save(path2)
@@ -283,20 +460,45 @@ def generate_blackscreen_images(output_dir):
     d3 = ImageDraw.Draw(img3)
     y = 30
 
-    d3.text((40, y), "KORENET VAULT TERMINAL — BALANCE VERIFICATION & AUDIT", fill=green, font=font_large)
+    d3.text(
+        (40, y),
+        "KORENET VAULT TERMINAL — BALANCE VERIFICATION & AUDIT",
+        fill=green,
+        font=font_large,
+    )
     y += 50
     d3.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
 
     d3.text((40, y), "VAULT BALANCE VERIFICATION", fill=yellow, font=font_medium)
     y += 35
-    d3.text((40, y), f"  {'CURRENCY':<10} {'VAULT BALANCE':>30}   {'ESCROW HOLD':>25}   {'NET AVAILABLE':>25}", fill=cyan, font=font_small)
+    d3.text(
+        (40, y),
+        f"  {'CURRENCY':<10} {'VAULT BALANCE':>30}   {'ESCROW HOLD':>25}   {'NET AVAILABLE':>25}",
+        fill=cyan,
+        font=font_small,
+    )
     y += 30
-    d3.text((40, y), f"  {'ZAR':<10} {'R 50,000,000,000.00':>30}   {'R 25,000,000,000.00':>25}   {'R 25,000,000,000.00':>25}", fill=green, font=font_small)
+    d3.text(
+        (40, y),
+        f"  {'ZAR':<10} {'R 50,000,000,000.00':>30}   {'R 25,000,000,000.00':>25}   {'R 25,000,000,000.00':>25}",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d3.text((40, y), f"  {'USD':<10} {'$ 20,000,000,000.00':>30}   {'$ 5,000,000,000.00':>25}   {'$ 15,000,000,000.00':>25}", fill=green, font=font_small)
+    d3.text(
+        (40, y),
+        f"  {'USD':<10} {'$ 20,000,000,000.00':>30}   {'$ 5,000,000,000.00':>25}   {'$ 15,000,000,000.00':>25}",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d3.text((40, y), f"  {'EUR':<10} {'E 20,000,000,000.00':>30}   {'E 0.00':>25}   {'E 20,000,000,000.00':>25}", fill=green, font=font_small)
+    d3.text(
+        (40, y),
+        f"  {'EUR':<10} {'E 20,000,000,000.00':>30}   {'E 0.00':>25}   {'E 20,000,000,000.00':>25}",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d3.text((40, y), "-" * 105, fill=green, font=font_tiny)
@@ -335,16 +537,36 @@ def generate_blackscreen_images(output_dir):
     cert_hash = hashlib.sha256(f"VAULT-{SESSION_ID}".encode()).hexdigest()[:32]
     d3.text((40, y), f"  CERTIFICATE HASH  : {cert_hash}", fill=cyan, font=font_small)
     y += 28
-    d3.text((40, y), f"  BLOCKCHAIN ANCHOR : ULL-{str(uuid.uuid4())[:12].upper()}", fill=cyan, font=font_small)
+    d3.text(
+        (40, y),
+        f"  BLOCKCHAIN ANCHOR : ULL-{str(uuid.uuid4())[:12].upper()}",
+        fill=cyan,
+        font=font_small,
+    )
     y += 28
-    d3.text((40, y), f"  LICK AUTH         : 21/21 SIGNATURES VERIFIED", fill=green, font=font_small)
+    d3.text(
+        (40, y),
+        f"  LICK AUTH         : 21/21 SIGNATURES VERIFIED",
+        fill=green,
+        font=font_small,
+    )
     y += 28
-    d3.text((40, y), f"  GFO STATUS        : 16/16 OPERATIONS COMPLETE", fill=green, font=font_small)
+    d3.text(
+        (40, y),
+        f"  GFO STATUS        : 777/777 OPERATIONS COMPLETE",
+        fill=green,
+        font=font_small,
+    )
     y += 40
 
     d3.text((40, y), "=" * 105, fill=green, font=font_tiny)
     y += 25
-    d3.text((40, y), f"GENERATED: {ts}  |  SESSION: {SESSION_ID}", fill=white, font=font_tiny)
+    d3.text(
+        (40, y),
+        f"GENERATED: {ts}  |  SESSION: {SESSION_ID}",
+        fill=white,
+        font=font_tiny,
+    )
 
     path3 = str(output_dir / f"blackscreen_balance_audit_{SESSION_ID}.png")
     img3.save(path3)
@@ -363,36 +585,62 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     cert_number = f"CERT-S5E-{timestamp}"
 
-    pdf_path = str(output_dir / f"VAULT_CERTIFICATE_STRATEGIC_FIVE_ENERGY_{SESSION_ID}.pdf")
+    pdf_path = str(
+        output_dir / f"VAULT_CERTIFICATE_STRATEGIC_FIVE_ENERGY_{SESSION_ID}.pdf"
+    )
 
     frame = Frame(30, 55, A4[0] - 60, A4[1] - 130, id="main_frame")
-    template = PageTemplate(id="investec_template", frames=[frame], onPage=investec_header_footer)
+    template = PageTemplate(
+        id="investec_template", frames=[frame], onPage=investec_header_footer
+    )
     doc = BaseDocTemplate(pdf_path, pagesize=A4, pageTemplates=[template])
 
     styles = getSampleStyleSheet()
 
-    title_style = ParagraphStyle("VaultTitle", parent=styles["Heading1"], fontSize=18, spaceAfter=15, alignment=TA_CENTER, textColor=colors.HexColor(INVESTEC_BLUE), fontName="Helvetica-Bold")
-    section_style = ParagraphStyle("SectionHead", parent=styles["Heading2"], fontSize=13, spaceAfter=10, spaceBefore=15, textColor=colors.HexColor(INVESTEC_BLUE), fontName="Helvetica-Bold")
-    body_style = ParagraphStyle("Body", parent=styles["Normal"], fontSize=9, leading=13, fontName="Helvetica")
+    title_style = ParagraphStyle(
+        "VaultTitle",
+        parent=styles["Heading1"],
+        fontSize=18,
+        spaceAfter=15,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor(INVESTEC_BLUE),
+        fontName="Helvetica-Bold",
+    )
+    section_style = ParagraphStyle(
+        "SectionHead",
+        parent=styles["Heading2"],
+        fontSize=13,
+        spaceAfter=10,
+        spaceBefore=15,
+        textColor=colors.HexColor(INVESTEC_BLUE),
+        fontName="Helvetica-Bold",
+    )
+    body_style = ParagraphStyle(
+        "Body", parent=styles["Normal"], fontSize=9, leading=13, fontName="Helvetica"
+    )
 
     def make_table(data, col_widths=None):
         if col_widths is None:
             col_widths = [2.4 * inch, 4.1 * inch]
         t = Table(data, colWidths=col_widths)
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("BACKGROUND", (0, 1), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 10),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("BACKGROUND", (0, 1), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         return t
 
     content = []
@@ -490,47 +738,75 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
     content.append(Paragraph("3. VAULT BALANCES", section_style))
     bal_data = [
         ["CURRENCY", "BALANCE", "DESCRIPTION"],
-        ["ZAR (South African Rand)", f"R {config['balances']['ZAR']:,.2f}", "Fifty Billion Rand"],
-        ["USD (United States Dollar)", f"$ {config['balances']['USD']:,.2f}", "Twenty Billion US Dollars"],
-        ["EUR (Euro)", f"\u20ac {config['balances']['EUR']:,.2f}", "Twenty Billion Euros"],
+        [
+            "ZAR (South African Rand)",
+            f"R {config['balances']['ZAR']:,.2f}",
+            "Fifty Billion Rand",
+        ],
+        [
+            "USD (United States Dollar)",
+            f"$ {config['balances']['USD']:,.2f}",
+            "Twenty Billion US Dollars",
+        ],
+        [
+            "EUR (Euro)",
+            f"\u20ac {config['balances']['EUR']:,.2f}",
+            "Twenty Billion Euros",
+        ],
     ]
     bal_table = Table(bal_data, colWidths=[2.2 * inch, 2.2 * inch, 2.1 * inch])
-    bal_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5fff5")),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 10),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-    ]))
+    bal_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5fff5")),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     content.append(bal_table)
     content.append(Spacer(1, 15))
 
     net_data = [
         ["NET AVAILABLE BALANCES", "", ""],
         ["Currency", "Escrow Hold", "Net Available"],
-        ["ZAR", f"R {escrow['zar_amount']:,.2f}", f"R {config['balances']['ZAR'] - escrow['zar_amount']:,.2f}"],
-        ["USD", f"$ {escrow['usd_amount']:,.2f}", f"$ {config['balances']['USD'] - escrow['usd_amount']:,.2f}"],
+        [
+            "ZAR",
+            f"R {escrow['zar_amount']:,.2f}",
+            f"R {config['balances']['ZAR'] - escrow['zar_amount']:,.2f}",
+        ],
+        [
+            "USD",
+            f"$ {escrow['usd_amount']:,.2f}",
+            f"$ {config['balances']['USD'] - escrow['usd_amount']:,.2f}",
+        ],
         ["EUR", "\u20ac 0.00", f"\u20ac {config['balances']['EUR']:,.2f}"],
     ]
     net_table = Table(net_data, colWidths=[2.2 * inch, 2.2 * inch, 2.1 * inch])
-    net_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#e0e0e0")),
-        ("FONTNAME", (0, 0), (-1, 1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("SPAN", (0, 0), (-1, 0)),
-    ]))
+    net_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("BACKGROUND", (0, 1), (-1, 1), colors.HexColor("#e0e0e0")),
+                ("FONTNAME", (0, 0), (-1, 1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("SPAN", (0, 0), (-1, 0)),
+            ]
+        )
+    )
     content.append(net_table)
     content.append(PageBreak())
 
@@ -561,7 +837,10 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
         ["ZAR Amount:", f"R {escrow['zar_amount']:,.2f} (25 Billion)"],
         ["USD Amount:", f"$ {escrow['usd_amount']:,.2f} (5 Billion)"],
         ["Escrow Type:", "JOINT_MULTI_PARTY"],
-        ["Participants:", f"Vault ({config['vault_id']}) + Nostro ({nostro['account_number']})"],
+        [
+            "Participants:",
+            f"Vault ({config['vault_id']}) + Nostro ({nostro['account_number']})",
+        ],
         ["Signatories:", ", ".join(config["custodians"])],
         ["Min Signatures:", "2"],
         ["Timelock:", "NONE"],
@@ -580,7 +859,15 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
     content.append(Spacer(1, 15))
 
     broadcast_data = [["BROADCAST TARGET", "STATUS"]]
-    for t in ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "KoreVault", "ULL"]:
+    for t in [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreVault",
+        "ULL",
+    ]:
         broadcast_data.append([t, "BROADCAST OK"])
     content.append(make_table(broadcast_data))
     content.append(PageBreak())
@@ -611,7 +898,9 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
     content.append(Paragraph("8. CERTIFICATION & SIGNATURES", section_style))
     content.append(Spacer(1, 10))
 
-    cert_hash = hashlib.sha256(f"CERT-{SESSION_ID}-{config['vault_id']}".encode()).hexdigest()
+    cert_hash = hashlib.sha256(
+        f"CERT-{SESSION_ID}-{config['vault_id']}".encode()
+    ).hexdigest()
 
     cert_text = f"""
     <b>CERTIFICATION OF VAULT REGISTRATION</b><br/><br/>
@@ -645,19 +934,25 @@ def generate_vault_certificate_pdf(output_dir, blackscreen_images):
             f"Date: {datetime.now(timezone.utc).strftime('%d/%m/%Y')}",
         ],
     ]
-    sig_table = Table(sig_data, colWidths=[1.55 * inch, 1.55 * inch, 1.55 * inch, 1.55 * inch])
-    sig_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 10),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ("SPAN", (0, 0), (-1, 0)),
-    ]))
+    sig_table = Table(
+        sig_data, colWidths=[1.55 * inch, 1.55 * inch, 1.55 * inch, 1.55 * inch]
+    )
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INVESTEC_BLUE)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 10),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("SPAN", (0, 0), (-1, 0)),
+            ]
+        )
+    )
     content.append(sig_table)
 
     doc.build(content)

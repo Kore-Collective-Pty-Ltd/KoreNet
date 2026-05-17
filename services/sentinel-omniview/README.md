@@ -94,7 +94,7 @@ The service uses GitHub Actions for continuous integration and deployment.
 
 ### Container Registry
 
-Images are pushed to: `korenetsacr.azurecr.io/sentinel-omniview:77.7.7`
+Images are pushed to: `korenetsacr.azurecr.io/sentinel-omniview:7.7.7`
 
 ## Configuration
 
@@ -188,7 +188,7 @@ The service is deployed via the KoreNet umbrella Helm chart:
 helm upgrade --install sentinel-omniview \
   Infrastructure/helm/korenet-umbrella/charts/sentinel-omniview \
   --namespace default \
-  --set image.tag=77.7.7 \
+  --set image.tag=7.7.7 \
   --set env[0].name=OmniView__BaseUrl \
   --set env[0].value=https://omniview.korenet.cloud
 ```

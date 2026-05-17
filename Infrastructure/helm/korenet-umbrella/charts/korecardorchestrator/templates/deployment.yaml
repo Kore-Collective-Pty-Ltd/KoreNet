@@ -2,21 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korecardorchestrator.fullname" . }}
-  labels:
-    {{- include "korecardorchestrator.labels" . | nindent 4 }}
+  labels: {{ include "korecardorchestrator.labels" . | nindent 4 }}
     orchestration: card
     category: {{ .Values.category | default "infrastructure" }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korecardorchestrator.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korecardorchestrator.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "korecardorchestrator.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korecardorchestrator.selectorLabels" . | nindent 8 }}
         orchestration: card
     spec:
       serviceAccountName: {{ include "korecardorchestrator.serviceAccountName" . }}
@@ -30,7 +29,7 @@ spec:
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
-          containerPort: 80
+          containerPort: 8080
           protocol: TCP
         - name: grpc
           containerPort: 50051
@@ -82,6 +81,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -105,6 +114,21 @@ spec:
                 name: korenet-secrets
                 key: fabricdb-connection-string
                 optional: true
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
           {{- end }}
           - name: AzureServiceBus__ConnectionString
             valueFrom:
@@ -124,18 +148,6 @@ spec:
           readOnly: true
         - name: tmp-volume
           mountPath: /tmp
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds | default 30 }}
-          periodSeconds: {{ .Values.livenessProbe.periodSeconds | default 10 }}
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds | default 15 }}
-          periodSeconds: {{ .Values.readinessProbe.periodSeconds | default 5 }}
       volumes:
       - name: krpt-config
         configMap:

@@ -13,7 +13,7 @@ namespace KoreNet.Recognition.Engines
     /// <summary>
     /// MT-Equivalent Narrative Generator Interface.
     /// Generates MT103-style and MT910-style interpretive narratives.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IMtEquivalentNarrativeGenerator
     {

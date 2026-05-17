@@ -154,7 +154,7 @@ namespace Common.Fabric.Genesis.Reconcile
                 var emailPayload = new
                 {
                     to = notification.Destinations.Emails,
-                    from = "ops@korenet.cloud",
+                    from = "acbops@korenet.cloud",
                     subject = notification.Subject,
                     body = notification.Body,
                     isHtml = true,

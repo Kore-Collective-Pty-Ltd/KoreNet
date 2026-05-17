@@ -1,4 +1,4 @@
-# KoreNet v77.7.7 Backup and Disaster Recovery
+# KoreNet v7.7.7 Backup and Disaster Recovery
 # Implements comprehensive backup strategy with Azure Backup
 # Ensures RTO < 4 hours and RPO < 1 hour for financial services compliance
 
@@ -10,7 +10,7 @@ metadata:
   labels:
     app: korenet
     component: backup
-    version: v77.7.7
+    version: v7.7.7
 data:
   # Backup Configuration
   BACKUP_ENABLED: "true"
@@ -64,13 +64,13 @@ spec:
       restartPolicy: OnFailure
       containers:
       - name: backup-setup
-        image: mcr.microsoft.com/azure-cli:77.7.7
+        image: mcr.microsoft.com/azure-cli:7.7.7
         command: ["/bin/bash"]
         args:
         - -c
         - |
           set -e
-          echo "Setting up Azure Backup and Disaster Recovery for KoreNet v77.7.7..."
+          echo "Setting up Azure Backup and Disaster Recovery for KoreNet v7.7.7..."
           
           # Login using managed identity
           az login --identity --username $AZURE_CLIENT_ID
@@ -85,7 +85,7 @@ spec:
             --storage-model-type GeoRedundant \
             --cross-region-restore-flag true \
             --soft-delete-feature-state Enabled \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" "Compliance=PCI-DSS" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" "Compliance=PCI-DSS" \
             || echo "Recovery Services Vault already exists"
           
           # Enable enhanced security features
@@ -166,7 +166,7 @@ spec:
             --resource-group korenet-production-rg \
             --name korenet-site-recovery-vault \
             --location australiaeast \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Site Recovery vault already exists"
           
           # Create disaster recovery resource group in secondary region
@@ -174,7 +174,7 @@ spec:
           az group create \
             --name korenet-dr-rg \
             --location australiasoutheast \
-            --tags "Environment=DR" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=DR" "Version=7.7.7" "Application=KoreNet" \
             || echo "DR resource group already exists"
           
           # Set up Storage Account for backup data
@@ -191,7 +191,7 @@ spec:
             --allow-blob-public-access false \
             --default-action Deny \
             --bypass AzureServices \
-            --tags "Environment=Production" "Purpose=Backup" "Version=77.7.7" \
+            --tags "Environment=Production" "Purpose=Backup" "Version=7.7.7" \
             || echo "Backup storage account already exists"
           
           # Create containers for different backup types
@@ -286,7 +286,7 @@ spec:
     metadata:
       labels:
         app: velero
-        version: v77.7.7
+        version: v7.7.7
     spec:
       serviceAccountName: velero
       securityContext:
@@ -440,7 +440,7 @@ spec:
       labels:
         backup-type: daily
         environment: production
-        version: v77.7.7
+        version: v7.7.7
 
 ---
 # Weekly full backup schedule
@@ -470,7 +470,7 @@ spec:
       labels:
         backup-type: weekly
         environment: production
-        version: v77.7.7
+        version: v7.7.7
 
 ---
 # Backup Monitoring and Alerting
@@ -495,13 +495,13 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: backup-monitor
-            image: korenetsacrv7.azurecr.io/korenet/backup-monitor:v77.7.7
+            image: korenetsacrv7.azurecr.io/korenet/backup-monitor:v7.7.7
             command: ["/bin/bash"]
             args:
             - -c
             - |
               set -e
-              echo "Monitoring backup status for KoreNet v77.7.7..."
+              echo "Monitoring backup status for KoreNet v7.7.7..."
               
               # Check Velero backup status
               kubectl get backups -n velero --sort-by=.metadata.creationTimestamp | tail -5

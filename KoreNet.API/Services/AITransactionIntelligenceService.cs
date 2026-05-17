@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
@@ -40,26 +41,36 @@ namespace KoreNet.API.Services
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IMonitoringIntegrationService _monitoringService;
 
-        private readonly Dictionary<string, List<TransactionOutcome>> _historicalData = new();
-        private readonly Dictionary<string, double> _bankSuccessRates = new()
+        private static readonly IReadOnlyDictionary<string, double> _bankSuccessRates = new Dictionary<string, double>
         {
-            { "CAPITEC", 0.95 },
-            { "FNB", 0.92 },
-            { "ABSA", 0.93 },
-            { "STANDARDBANK", 0.94 },
-            { "NEDBANK", 0.91 }
+            { "CAPITEC", 0.95 }, { "FNB", 0.92 }, { "ABSA", 0.93 }, { "STANDARDBANK", 0.94 }, { "NEDBANK", 0.91 }
         };
+
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private const string TxHistoryKey = "ai:txhistory";
+
+        private async Task<List<TransactionOutcome>> GetHistoryAsync()
+        {
+            var raw = await _cache.GetStringAsync(TxHistoryKey);
+            return raw != null ? System.Text.Json.JsonSerializer.Deserialize<List<TransactionOutcome>>(raw) ?? new() : new();
+        }
+        private async Task SetHistoryAsync(List<TransactionOutcome> h)
+            => await _cache.SetStringAsync(TxHistoryKey, System.Text.Json.JsonSerializer.Serialize(h), HistoryTtl);
 
         public AITransactionIntelligenceService(
             ILogger<AITransactionIntelligenceService> logger,
             IAuditTrail auditTrail,
             INotificationOrchestrationService notificationService,
-            IMonitoringIntegrationService monitoringService)
+            IMonitoringIntegrationService monitoringService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
             _monitoringService = monitoringService;
+            _cache = cache;
         }
 
         public async Task<TransactionPrediction> PredictTransactionSuccessAsync(string transactionType, decimal amount, string currency)
@@ -257,21 +268,11 @@ namespace KoreNet.API.Services
                     Timestamp = DateTime.UtcNow
                 };
 
-                if (!_historicalData.ContainsKey("transactions"))
-                {
-                    _historicalData["transactions"] = new List<TransactionOutcome>();
-                }
-
-                _historicalData["transactions"].Add(outcome);
-
-                if (_historicalData["transactions"].Count > 1000)
-                {
-                    _historicalData["transactions"] = _historicalData["transactions"].Skip(100).ToList();
-                }
-
-                var recentSuccessRate = _historicalData["transactions"]
-                    .TakeLast(100)
-                    .Count(o => o.Success) / 100.0;
+                var history = await GetHistoryAsync();
+                history.Add(outcome);
+                if (history.Count > 1000) history = history.Skip(100).ToList();
+                await SetHistoryAsync(history);
+                var recentSuccessRate = history.TakeLast(100).Count(o => o.Success) / 100.0;
 
                 AccuracyScore.WithLabels("transaction_predictor").Set(recentSuccessRate);
 
@@ -318,19 +319,112 @@ namespace KoreNet.API.Services
         private async Task<List<string>> DetectVaultAnomaliesAsync(string vaultId)
         {
             _logger.LogInformation("Detecting vault anomalies for {VaultId}", vaultId);
-            return new List<string>(); // Production: empty list return
+            var anomalies = new List<string>();
+
+            // Pull vault transaction history from cache (recorded by VaultsOrchestrationService)
+            var histKey = $"vault:history:{vaultId}";
+            var raw = await _cache.GetStringAsync(histKey);
+            if (raw == null) return anomalies;
+
+            var history = System.Text.Json.JsonSerializer.Deserialize<List<System.Text.Json.JsonElement>>(raw);
+            if (history == null || history.Count == 0) return anomalies;
+
+            // Anomaly: > 5 operations in last 10 minutes
+            var recentCutoff = DateTime.UtcNow.AddMinutes(-10);
+            var recentOps = history.Count(e =>
+                e.TryGetProperty("timestamp", out var ts) &&
+                DateTime.TryParse(ts.GetString(), out var dt) && dt >= recentCutoff);
+            if (recentOps > 5)
+            {
+                anomalies.Add($"HIGH_FREQUENCY_ACCESS: {recentOps} operations in last 10 minutes");
+                AnomaliesDetected.WithLabels("VAULT", "MEDIUM").Inc();
+            }
+
+            // Anomaly: Large withdrawal detected
+            foreach (var entry in history)
+            {
+                if (entry.TryGetProperty("amount", out var amt) &&
+                    entry.TryGetProperty("operation", out var op) &&
+                    op.GetString()?.Contains("WITHDRAW", StringComparison.OrdinalIgnoreCase) == true &&
+                    amt.TryGetDecimal(out var amount) && amount > 500_000)
+                {
+                    anomalies.Add($"LARGE_WITHDRAWAL: {amount:N2} detected");
+                    AnomaliesDetected.WithLabels("VAULT", "HIGH").Inc();
+                    break;
+                }
+            }
+
+            return anomalies;
         }
 
         private async Task<List<string>> DetectCardAnomaliesAsync(string cardId)
         {
             _logger.LogInformation("Detecting card anomalies for {CardId}", cardId);
-            return new List<string>(); // Production: empty list return
+            var anomalies = new List<string>();
+
+            var histKey = $"card:txhistory:{cardId}";
+            var raw = await _cache.GetStringAsync(histKey);
+            if (raw == null) return anomalies;
+
+            var history = System.Text.Json.JsonSerializer.Deserialize<List<System.Text.Json.JsonElement>>(raw);
+            if (history == null || history.Count == 0) return anomalies;
+
+            // Anomaly: Rapid-fire transactions in last 5 minutes
+            var cutoff = DateTime.UtcNow.AddMinutes(-5);
+            var recent = history.Count(e =>
+                e.TryGetProperty("timestamp", out var ts) &&
+                DateTime.TryParse(ts.GetString(), out var dt) && dt >= cutoff);
+            if (recent > 3)
+            {
+                anomalies.Add($"RAPID_CARD_TRANSACTIONS: {recent} in 5 minutes");
+                AnomaliesDetected.WithLabels("CARD", "HIGH").Inc();
+            }
+
+            // Anomaly: Multiple different country codes
+            var countries = history
+                .Where(e => e.TryGetProperty("countryCode", out _))
+                .Select(e => e.GetProperty("countryCode").GetString())
+                .Distinct()
+                .ToList();
+            if (countries.Count > 3)
+            {
+                anomalies.Add($"MULTI_COUNTRY_USAGE: {string.Join(", ", countries)}");
+                AnomaliesDetected.WithLabels("CARD", "MEDIUM").Inc();
+            }
+
+            return anomalies;
         }
 
         private async Task<List<string>> DetectPaymentAnomaliesAsync(string paymentId)
         {
             _logger.LogInformation("Detecting payment anomalies for {PaymentId}", paymentId);
-            return new List<string>(); // Production: empty list return
+            var anomalies = new List<string>();
+
+            // Check transaction outcome history for this payment type pattern
+            var history = await GetHistoryAsync();
+            if (!history.Any()) return anomalies;
+
+            // Anomaly: High recent failure rate (>30% in last 50 transactions)
+            var recentOutcomes = history.TakeLast(50).ToList();
+            var failureRate = recentOutcomes.Count == 0 ? 0 :
+                (double)recentOutcomes.Count(o => !o.Success) / recentOutcomes.Count;
+
+            if (failureRate > 0.30)
+            {
+                anomalies.Add($"ELEVATED_PAYMENT_FAILURE_RATE: {failureRate:P0} in last {recentOutcomes.Count} transactions");
+                AnomaliesDetected.WithLabels("PAYMENT", "HIGH").Inc();
+            }
+
+            // Anomaly: Slow transaction pattern (avg > 5 min)
+            var avgDuration = recentOutcomes.Any()
+                ? recentOutcomes.Average(o => o.Duration.TotalSeconds) : 0;
+            if (avgDuration > 300)
+            {
+                anomalies.Add($"SLOW_PAYMENT_PROCESSING: avg {avgDuration:F0}s");
+                AnomaliesDetected.WithLabels("PAYMENT", "MEDIUM").Inc();
+            }
+
+            return anomalies;
         }
     }
 

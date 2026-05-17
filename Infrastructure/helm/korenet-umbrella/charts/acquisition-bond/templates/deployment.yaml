@@ -3,23 +3,22 @@ kind: Deployment
 metadata:
   name: {{ include "acquisition-bond.fullname" . }}
   namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "acquisition-bond.labels" . | nindent 4 }}
+  labels: {{ include "acquisition-bond.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  strategy:
+    type: Recreate
   selector:
-    matchLabels:
-      {{- include "acquisition-bond.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "acquisition-bond.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      labels:
-        {{- include "acquisition-bond.selectorLabels" . | nindent 8 }}
+      labels: {{ include "acquisition-bond.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -88,6 +87,16 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: database-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -115,6 +124,21 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
         envFrom:
           - secretRef:
               name: {{ include "acquisition-bond.fullname" . }}-secrets
@@ -122,10 +146,6 @@ spec:
               name: korenet-topology-hydration
           - configMapRef:
               name: korenet-uv-hydration
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 12 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 12 }}
         resources:
           {{- toYaml .Values.resources | nindent 12 }}
         volumeMounts:

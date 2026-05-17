@@ -200,8 +200,11 @@ class PersistentPipeline:
                         step.to_dict(),
                     )
                     step.persisted = True
-                except Exception:
-                    pass
+                except Exception as _db_exc:
+                    logger.error(
+                        "Pipeline step persistence failed for execution=%s step=%s: %s",
+                        execution.execution_id, step_name, _db_exc,
+                    )
 
             execution.steps.append(step)
 

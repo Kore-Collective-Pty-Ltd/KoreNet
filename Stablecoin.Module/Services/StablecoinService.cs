@@ -26,7 +26,7 @@ public class StablecoinModuleService : IStablecoinService
 
     public Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, new[] { "USDC", "USDT", "DAI", "KUSD" }, 1000));
+        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, new[] { "USDC", "USDT", "DAI", "KUSD" }, 1000));
     }
 
     // Stablecoin Information

@@ -4,6 +4,8 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Services;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -13,19 +15,80 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IEncryptionService _encryption;
         private readonly IMessageBus _messageBus;
-        private readonly Dictionary<string, ApprovalRequest> _approvalRequests = new();
-        private readonly Dictionary<string, ApprovalRule> _approvalRules = new();
-        private readonly Dictionary<string, List<ApprovalNotification>> _userNotifications = new();
+        private readonly IDistributedCache _cache;
+        private readonly ILogger<ApprovalWorkflowService> _logger;
+
+        private static readonly JsonSerializerOptions _jsonOpts =
+            new() { PropertyNameCaseInsensitive = true };
+
+        private static readonly DistributedCacheEntryOptions RequestTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(48) };
+
+        private static readonly DistributedCacheEntryOptions RuleTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
+
+        private static readonly DistributedCacheEntryOptions NotifTtlOptions =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(7) };
+
+        // Default rules are immutable config — static readonly is correct
+        private static readonly IReadOnlyDictionary<string, ApprovalRule> DefaultRules;
+
+        static ApprovalWorkflowService()
+        {
+            var rules = new Dictionary<string, ApprovalRule>
+            {
+                ["kcsa-500m-limit"] = new ApprovalRule
+                {
+                    RuleId = "kcsa-500m-limit",
+                    PaymentType = "crypto_withdrawal",
+                    MinAmount = 500_000_000,
+                    MaxAmount = decimal.MaxValue,
+                    Currency = "USD",
+                    RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip", "general.benjii@korenet.vip", "lara.authorized@korenet.vip" },
+                    RequiredApprovalCount = 2,
+                    ExpirationHours = 24,
+                    Description = "KCSA vault transfers over 500M USD require 2-of-4 approval"
+                },
+                ["standard-transfer"] = new ApprovalRule
+                {
+                    RuleId = "standard-transfer",
+                    PaymentType = "crypto_withdrawal",
+                    MinAmount = 1000,
+                    MaxAmount = 499_999_999,
+                    Currency = "USD",
+                    RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip" },
+                    RequiredApprovalCount = 2,
+                    ExpirationHours = 12,
+                    Description = "Standard crypto withdrawals require 2 approvals"
+                },
+                ["fiat-transfer"] = new ApprovalRule
+                {
+                    RuleId = "fiat-transfer",
+                    PaymentType = "fiat_conversion",
+                    MinAmount = 10000,
+                    MaxAmount = decimal.MaxValue,
+                    Currency = "USD",
+                    RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip" },
+                    RequiredApprovalCount = 2,
+                    ExpirationHours = 8,
+                    Description = "Fiat conversions require 2 approvals"
+                }
+            };
+            DefaultRules = rules;
+        }
 
         public ApprovalWorkflowService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
-            IMessageBus messageBus)
+            IMessageBus messageBus,
+            IDistributedCache cache,
+            ILogger<ApprovalWorkflowService> logger)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _messageBus = messageBus;
-            InitializeDefaultRules();
+            _cache = cache;
+            _logger = logger;
         }
 
         public async Task<ApprovalRequest> InitiatePaymentApprovalAsync(PaymentInitiationRequest request, string initiatedBy)
@@ -48,7 +111,7 @@ namespace KoreNet.API.Services
                     RequiredApprovers = Array.Empty<string>(),
                     RequiredApprovalCount = 0
                 };
-                _approvalRequests[autoApprovedRequest.RequestId] = autoApprovedRequest;
+                await SetRequestAsync(autoApprovedRequest);
                 await _auditTrail.LogAsync("PaymentAutoApproved", new
                 {
                     requestId = autoApprovedRequest.RequestId,
@@ -80,7 +143,7 @@ namespace KoreNet.API.Services
                 })
             };
 
-            _approvalRequests[approvalRequest.RequestId] = approvalRequest;
+            await SetRequestAsync(approvalRequest);
 
             await _auditTrail.LogAsync("PaymentApprovalInitiated", new
             {
@@ -101,13 +164,14 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRequest> GetApprovalRequestAsync(string requestId)
         {
-            _approvalRequests.TryGetValue(requestId, out var request);
+            var request = await GetRequestAsync(requestId);
             return request ?? throw new KeyNotFoundException($"Approval request not found: {requestId}");
         }
 
         public async Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(string userId)
         {
-            return _approvalRequests.Values
+            var pending = await GetAllPendingRequestsAsync();
+            return pending
                 .Where(r => r.Status == ApprovalStatus.Pending &&
                            r.RequiredApprovers.Contains(userId) &&
                            !r.Votes.Any(v => v.VoterId == userId))
@@ -169,6 +233,7 @@ namespace KoreNet.API.Services
             });
 
             await EvaluateApprovalStatusAsync(request);
+            await SetRequestAsync(request);
 
             return request;
         }
@@ -181,13 +246,14 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule[]> GetApprovalRulesAsync()
         {
-            return _approvalRules.Values.Where(r => r.IsActive).ToArray();
+            var rules = await GetAllRulesAsync();
+            return rules.Where(r => r.IsActive).ToArray();
         }
 
         public async Task<ApprovalRule> CreateApprovalRuleAsync(ApprovalRule rule)
         {
             rule.RuleId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            _approvalRules[rule.RuleId] = rule;
+            await SetDynamicRuleAsync(rule);
 
             await _auditTrail.LogAsync("ApprovalRuleCreated", new
             {
@@ -204,10 +270,14 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalRule> UpdateApprovalRuleAsync(ApprovalRule rule)
         {
-            if (!_approvalRules.ContainsKey(rule.RuleId))
+            var existing = DefaultRules.ContainsKey(rule.RuleId)
+                ? DefaultRules[rule.RuleId]
+                : JsonSerializer.Deserialize<ApprovalRule>(
+                    await _cache.GetStringAsync($"approval:rule:{rule.RuleId}") ?? "", _jsonOpts);
+            if (existing == null)
                 throw new KeyNotFoundException($"Approval rule not found: {rule.RuleId}");
 
-            _approvalRules[rule.RuleId] = rule;
+            await SetDynamicRuleAsync(rule);
 
             await _auditTrail.LogAsync("ApprovalRuleUpdated", new
             {
@@ -224,10 +294,21 @@ namespace KoreNet.API.Services
 
         public async Task<bool> DeleteApprovalRuleAsync(string ruleId)
         {
-            if (!_approvalRules.ContainsKey(ruleId))
-                return false;
+            var json = await _cache.GetStringAsync($"approval:rule:{ruleId}");
+            ApprovalRule? rule = null;
+            if (json != null)
+                rule = JsonSerializer.Deserialize<ApprovalRule>(json, _jsonOpts);
+            else if (DefaultRules.TryGetValue(ruleId, out var defaultRule))
+            {
+                // ApprovalRule is a class, not a record — clone via serialization then set IsActive = false
+                rule = JsonSerializer.Deserialize<ApprovalRule>(JsonSerializer.Serialize(defaultRule, _jsonOpts), _jsonOpts);
+                if (rule != null) rule.IsActive = false;
+            }
 
-            _approvalRules[ruleId].IsActive = false;
+            if (rule == null) return false;
+
+            rule.IsActive = false;
+            await SetDynamicRuleAsync(rule);
 
             await _auditTrail.LogAsync("ApprovalRuleDeleted", new { ruleId });
 
@@ -236,37 +317,39 @@ namespace KoreNet.API.Services
 
         public async Task<ApprovalNotification[]> GetNotificationsForUserAsync(string userId)
         {
-            if (!_userNotifications.ContainsKey(userId))
-                return Array.Empty<ApprovalNotification>(); // Production: empty array return
-
-            return _userNotifications[userId].OrderByDescending(n => n.CreatedAt).ToArray();
+            var notifications = await GetUserNotificationsAsync(userId);
+            return notifications.OrderByDescending(n => n.CreatedAt).ToArray();
         }
 
         public async Task<bool> MarkNotificationAsReadAsync(string notificationId)
         {
-            foreach (var userNotifications in _userNotifications.Values)
-            {
-                var notification = userNotifications.FirstOrDefault(n => n.NotificationId == notificationId);
-                if (notification != null)
-                {
-                    notification.IsRead = true;
-                    return true;
-                }
-            }
-            return false;
+            // Find which user owns this notification by checking all recently-notified users is not efficient;
+            // we scan only if we have a way to locate by notificationId prefix in the id.
+            // Notification IDs are prefixed: "NOTIF-{userId}-...", so extract userId.
+            var parts = notificationId.Split('-');
+            if (parts.Length < 2) return false;
+            var userId = parts[1];
+            var notifications = await GetUserNotificationsAsync(userId);
+            var notification = notifications.FirstOrDefault(n => n.NotificationId == notificationId);
+            if (notification == null) return false;
+            notification.IsRead = true;
+            await SetUserNotificationsAsync(userId, notifications);
+            return true;
         }
 
         public async Task ProcessExpiredApprovalsAsync()
         {
-            var expiredRequests = _approvalRequests.Values
+            var pending = await GetAllPendingRequestsAsync();
+            var expired = pending
                 .Where(r => r.Status == ApprovalStatus.Pending &&
                            r.ExpiresAt.HasValue &&
                            DateTime.UtcNow > r.ExpiresAt.Value)
                 .ToArray();
 
-            foreach (var request in expiredRequests)
+            foreach (var request in expired)
             {
                 request.Status = ApprovalStatus.Expired;
+                await SetRequestAsync(request);
 
                 await _auditTrail.LogAsync("ApprovalRequestExpired", new
                 {
@@ -277,55 +360,10 @@ namespace KoreNet.API.Services
             }
         }
 
-        private void InitializeDefaultRules()
-        {
-            var kcsa500MRule = new ApprovalRule
-            {
-                RuleId = "kcsa-500m-limit",
-                PaymentType = "crypto_withdrawal",
-                MinAmount = 500_000_000,
-                MaxAmount = decimal.MaxValue,
-                Currency = "USD",
-                RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip", "general.benjii@korenet.vip", "lara.authorized@korenet.vip" },
-                RequiredApprovalCount = 2,
-                ExpirationHours = 24,
-                Description = "KCSA vault transfers over 500M USD require 2-of-4 approval"
-            };
-
-            var standardTransferRule = new ApprovalRule
-            {
-                RuleId = "standard-transfer",
-                PaymentType = "crypto_withdrawal",
-                MinAmount = 1000,
-                MaxAmount = 499_999_999,
-                Currency = "USD",
-                RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip" },
-                RequiredApprovalCount = 2,
-                ExpirationHours = 12,
-                Description = "Standard crypto withdrawals require 2 approvals"
-            };
-
-            var fiatTransferRule = new ApprovalRule
-            {
-                RuleId = "fiat-transfer",
-                PaymentType = "fiat_conversion",
-                MinAmount = 10000,
-                MaxAmount = decimal.MaxValue,
-                Currency = "USD",
-                RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip" },
-                RequiredApprovalCount = 2,
-                ExpirationHours = 8,
-                Description = "Fiat conversions require 2 approvals"
-            };
-
-            _approvalRules[kcsa500MRule.RuleId] = kcsa500MRule;
-            _approvalRules[standardTransferRule.RuleId] = standardTransferRule;
-            _approvalRules[fiatTransferRule.RuleId] = fiatTransferRule;
-        }
-
         private async Task<ApprovalRule?> GetApplicableRuleAsync(PaymentInitiationRequest request)
         {
-            return _approvalRules.Values
+            var rules = await GetAllRulesAsync();
+            return rules
                 .Where(r => r.IsActive &&
                            r.PaymentType == "bank_transfer" &&
                            request.Amount >= r.MinAmount &&
@@ -341,6 +379,7 @@ namespace KoreNet.API.Services
             {
                 var notification = new ApprovalNotification
                 {
+                    NotificationId = $"NOTIF-{approverId}-{Guid.NewGuid():N}",
                     RequestId = request.RequestId,
                     RecipientUserId = approverId,
                     RecipientUsername = approverId,
@@ -350,10 +389,9 @@ namespace KoreNet.API.Services
                     ActionUrl = $"/api/approval/requests/{request.RequestId}"
                 };
 
-                if (!_userNotifications.ContainsKey(approverId))
-                    _userNotifications[approverId] = new List<ApprovalNotification>();
-
-                _userNotifications[approverId].Add(notification);
+                var notifications = await GetUserNotificationsAsync(approverId);
+                notifications.Add(notification);
+                await SetUserNotificationsAsync(approverId, notifications);
 
                 await _messageBus.PublishAsync("approval.notification", notification);
             }
@@ -393,6 +431,104 @@ namespace KoreNet.API.Services
 
                 await _messageBus.PublishAsync("payment.rejected", request);
             }
+        }
+
+        // ---------------------------------------------------------------
+        // Cache helpers
+        // ---------------------------------------------------------------
+
+        private async Task SetRequestAsync(ApprovalRequest request)
+        {
+            var key = $"approval:request:{request.RequestId}";
+            await _cache.SetStringAsync(key, JsonSerializer.Serialize(request), RequestTtlOptions);
+
+            var indexKey = "approval:index:pending";
+            var indexJson = await _cache.GetStringAsync(indexKey);
+            var ids = indexJson == null
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(indexJson, _jsonOpts) ?? new List<string>();
+
+            if (request.Status == ApprovalStatus.Pending)
+            {
+                if (!ids.Contains(request.RequestId))
+                {
+                    ids.Add(request.RequestId);
+                    await _cache.SetStringAsync(indexKey, JsonSerializer.Serialize(ids), RequestTtlOptions);
+                }
+            }
+            else
+            {
+                if (ids.Remove(request.RequestId))
+                    await _cache.SetStringAsync(indexKey, JsonSerializer.Serialize(ids), RequestTtlOptions);
+            }
+        }
+
+        private async Task<ApprovalRequest?> GetRequestAsync(string requestId)
+        {
+            var json = await _cache.GetStringAsync($"approval:request:{requestId}");
+            return json == null ? null : JsonSerializer.Deserialize<ApprovalRequest>(json, _jsonOpts);
+        }
+
+        private async Task<List<ApprovalRequest>> GetAllPendingRequestsAsync()
+        {
+            var indexJson = await _cache.GetStringAsync("approval:index:pending");
+            if (indexJson == null) return new List<ApprovalRequest>();
+            var ids = JsonSerializer.Deserialize<List<string>>(indexJson, _jsonOpts) ?? new List<string>();
+            var results = new List<ApprovalRequest>();
+            foreach (var id in ids)
+            {
+                var req = await GetRequestAsync(id);
+                if (req != null) results.Add(req);
+            }
+            return results;
+        }
+
+        private async Task SetDynamicRuleAsync(ApprovalRule rule)
+        {
+            await _cache.SetStringAsync($"approval:rule:{rule.RuleId}", JsonSerializer.Serialize(rule), RuleTtlOptions);
+            var indexJson = await _cache.GetStringAsync("approval:rules:dynamic:index");
+            var ids = indexJson == null
+                ? new List<string>()
+                : JsonSerializer.Deserialize<List<string>>(indexJson, _jsonOpts) ?? new List<string>();
+            if (!ids.Contains(rule.RuleId))
+            {
+                ids.Add(rule.RuleId);
+                await _cache.SetStringAsync("approval:rules:dynamic:index", JsonSerializer.Serialize(ids), RuleTtlOptions);
+            }
+        }
+
+        private async Task<IEnumerable<ApprovalRule>> GetAllRulesAsync()
+        {
+            var rules = new List<ApprovalRule>(DefaultRules.Values);
+            var indexJson = await _cache.GetStringAsync("approval:rules:dynamic:index");
+            if (indexJson != null)
+            {
+                var ids = JsonSerializer.Deserialize<List<string>>(indexJson, _jsonOpts) ?? new List<string>();
+                foreach (var id in ids)
+                {
+                    if (DefaultRules.ContainsKey(id)) continue; // default already included
+                    var json = await _cache.GetStringAsync($"approval:rule:{id}");
+                    if (json != null)
+                    {
+                        var rule = JsonSerializer.Deserialize<ApprovalRule>(json, _jsonOpts);
+                        if (rule != null) rules.Add(rule);
+                    }
+                }
+            }
+            return rules;
+        }
+
+        private async Task<List<ApprovalNotification>> GetUserNotificationsAsync(string userId)
+        {
+            var json = await _cache.GetStringAsync($"approval:notifications:{userId}");
+            return json == null
+                ? new List<ApprovalNotification>()
+                : JsonSerializer.Deserialize<List<ApprovalNotification>>(json, _jsonOpts) ?? new List<ApprovalNotification>();
+        }
+
+        private async Task SetUserNotificationsAsync(string userId, List<ApprovalNotification> notifications)
+        {
+            await _cache.SetStringAsync($"approval:notifications:{userId}", JsonSerializer.Serialize(notifications), NotifTtlOptions);
         }
     }
 }

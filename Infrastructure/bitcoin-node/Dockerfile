@@ -1,6 +1,6 @@
 # Bitcoin Core Node Dockerfile
 FROM ubuntu:22.04
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 
 # Set version
 ENV BITCOIN_VERSION=27.0

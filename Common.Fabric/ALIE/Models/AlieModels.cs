@@ -381,7 +381,7 @@ public class AlieEngineState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     public AlieEngineMode Mode { get; set; }
     public bool IsRunning { get; set; }
     public string ActiveObjectiveId { get; set; } = string.Empty;

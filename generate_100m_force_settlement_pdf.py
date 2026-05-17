@@ -6,6 +6,7 @@ Generate comprehensive PDF documentation for $100M USD Force Settlement with MT1
 import json
 import time
 import datetime
+from datetime import timezone
 import os
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.platypus import (
@@ -84,7 +85,7 @@ def generate_force_settlement_pdf():
     story.append(Paragraph("COMPREHENSIVE DOCUMENTATION PACKAGE", styles["Heading2"]))
     story.append(
         Paragraph(
-            f"Generated: {datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC",
+            f"Generated: {datetime.datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC",
             styles["Normal"],
         )
     )
@@ -401,7 +402,7 @@ def generate_force_settlement_pdf():
         ["Field 23B (Bank Operation)", "CRED"],
         [
             "Field 32A (Value Date/Currency/Amount)",
-            f'{datetime.datetime.utcnow().strftime("%y%m%d")}USD100000000.00',
+            f'{datetime.datetime.now(timezone.utc).strftime("%y%m%d")}USD100000000.00',
         ],
         ["Field 50K (Ordering Customer)", "KoreNet INF-01-SOV Vault Custody"],
         ["Field 52A (Ordering Institution)", "KORENETVXXX"],
@@ -443,7 +444,7 @@ def generate_force_settlement_pdf():
     pacs008_data = [
         ["Message Type", "PACS.008.001.08"],
         ["Message ID", f"KORENET-FORCE-USD100M-{timestamp}"],
-        ["Creation Date Time", datetime.datetime.utcnow().isoformat() + "Z"],
+        ["Creation Date Time", datetime.datetime.now(timezone.utc).isoformat() + "Z"],
         ["Settlement Method", "RTGS"],
         ["Charge Bearer", "OUR"],
         ["Debtor Agent", "KORENETVXXX"],
@@ -538,7 +539,7 @@ def generate_force_settlement_pdf():
         ["Primary Authority", "General Benjii"],
         ["Secondary Authority", "BW Maiden"],
         ["System Authority", "settlement.executor@korenet.vip"],
-        ["Release Timestamp", datetime.datetime.utcnow().isoformat() + "Z"],
+        ["Release Timestamp", datetime.datetime.now(timezone.utc).isoformat() + "Z"],
         ["Authorization Level", "EMERGENCY_OVERRIDE"],
         ["Digital Signature", "RSA-SHA256 Enhanced Security"],
         ["Compliance Attestation", "FORCE_SETTLEMENT_AUTHORIZED"],

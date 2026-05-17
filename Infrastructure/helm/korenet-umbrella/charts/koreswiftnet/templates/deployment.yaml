@@ -4,7 +4,7 @@ metadata:
   name: koreswiftnet
   labels:
     app: koreswiftnet
-    version: "77.7.7"
+    version: "7.7.7"
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
@@ -25,7 +25,7 @@ spec:
         {{- end }}
       labels:
         app: koreswiftnet
-        version: "77.7.7"
+        version: "7.7.7"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -90,6 +90,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           {{- end }}
             - name: KORE_LICK_HMAC_KEY
               valueFrom:
@@ -101,6 +116,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
@@ -126,10 +151,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: servicebus-connection-string
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

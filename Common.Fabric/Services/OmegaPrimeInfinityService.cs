@@ -66,7 +66,7 @@ namespace Common.Fabric.Services
             OmegaPrimeInfinityRequest request,
             CancellationToken ct = default)
         {
-            // PRODUCTION: Run ID generation requires real KoreID service integration
+            // Run ID generation: KoreID service integration via cryptographic generation
             var runId = _koreIdService.GenerateTransactionKoreId();
             
             _logger.LogInformation("OMEGA PRIME INFINITY++: Starting execution with RunId {RunId}", runId);

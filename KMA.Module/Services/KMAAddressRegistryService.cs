@@ -20,7 +20,7 @@ namespace KMA.Module.Services
     /// <summary>
     /// KMA Address Registry Service - Manages KMA address registration and resolution
     /// KMA Address format: $user@kma.korenet.cloud
-    /// Version: 77.7.7 - Genesis Celestial Quantum State
+    /// Version: 7.7.7 - Genesis Celestial Quantum State
     /// </summary>
     public class KMAAddressRegistryService : IKMAAddressRegistryService
     {

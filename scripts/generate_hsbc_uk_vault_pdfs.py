@@ -6,7 +6,7 @@ with Kore Collective letterhead and proper formatting (2 lines above headings)
 import json
 import sys
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -46,7 +46,7 @@ def create_kore_header_footer(canvas_obj, doc, vault):
     canvas_obj.line(0.75*inch, 9.65*inch, 7.75*inch, 9.65*inch)
     
     canvas_obj.setFont('Helvetica', 7)
-    canvas_obj.drawCentredString(4.25*inch, 0.5*inch, "www.korecollective.com | info@korecollective.com")
+    canvas_obj.drawCentredString(4.25*inch, 0.5*inch, "www.korecollective.korenet.cloud | info@korecollective.korenet.cloud")
     canvas_obj.drawCentredString(4.25*inch, 0.35*inch, "Confidential - For Authorized Use Only")
     
     canvas_obj.restoreState()
@@ -141,7 +141,7 @@ def generate_vault_certificate(vault, styles):
         story.append(Spacer(1, 0.3*inch))
         
         story.append(Paragraph(f"<b>Certificate ID:</b> {vault['vault_id']}-CERT-001", styles['body']))
-        story.append(Paragraph(f"<b>Issue Date:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
+        story.append(Paragraph(f"<b>Issue Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
         story.append(Spacer(1, 0.2*inch))
         
         story.append(Paragraph("This certificate confirms the establishment of a Sovereign Perpetual Vault with HSBC UK Bank plc for Kore Collective (Pty) Ltd.", styles['body']))
@@ -285,7 +285,7 @@ def generate_hsbc_certificate(vault, styles):
         story.append(Paragraph("ACCOUNT CONFIRMATION CERTIFICATE", styles['title']))
         story.append(Spacer(1, 0.3*inch))
         
-        story.append(Paragraph(f"<b>Date:</b> {datetime.utcnow().strftime('%Y-%m-%d')}", styles['body']))
+        story.append(Paragraph(f"<b>Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", styles['body']))
         story.append(Paragraph(f"<b>Reference:</b> HSBC-UK-{vault['vault_id'][-12:]}", styles['body']))
         story.append(Spacer(1, 0.2*inch))
         
@@ -385,7 +385,7 @@ def generate_kip_pack(vault, styles):
         story.append(Paragraph("KIP TRANSACTION REPORT PACK", styles['title']))
         story.append(Spacer(1, 0.3*inch))
         story.append(Paragraph(f"<b>Vault ID:</b> {vault['vault_id']}", styles['body']))
-        story.append(Paragraph(f"<b>Generated:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
+        story.append(Paragraph(f"<b>Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
         story.append(Spacer(1, 0.3*inch))
         
         story.append(Paragraph("<b>TABLE OF CONTENTS</b>", styles['heading']))
@@ -445,7 +445,7 @@ def generate_kip_pack(vault, styles):
         story.append(Paragraph("<b>AML/CTF Compliance:</b> COMPLIANT", styles['body']))
         story.append(Paragraph("<b>OFAC Screening:</b> PASSED", styles['body']))
         story.append(Paragraph("<b>Regulatory Framework:</b> UK FCA", styles['body']))
-        story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.utcnow().strftime('%Y%m%d')}-{vault['vault_id'][-8:]}", styles['body']))
+        story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{vault['vault_id'][-8:]}", styles['body']))
         story.append(Paragraph("<b>Approvals Log:</b>", styles['body']))
         story.append(Paragraph("• Multi-signature authorization configured", styles['body']))
         story.append(Paragraph("• Regulatory compliance verified", styles['body']))
@@ -455,7 +455,7 @@ def generate_kip_pack(vault, styles):
         story.append(Paragraph("5. LEDGER & NOTIFICATIONS", styles['heading']))
         story.append(Paragraph("<b>Originator GL:</b> Kore Collective Master Vault", styles['body']))
         story.append(Paragraph("<b>Receiver GL:</b> HSBC UK Sovereign Vault", styles['body']))
-        story.append(Paragraph(f"<b>Release Code:</b> KESF-{datetime.utcnow().strftime('%Y%m%d')}-{vault['vault_id'][-12:]}", styles['body']))
+        story.append(Paragraph(f"<b>Release Code:</b> KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{vault['vault_id'][-12:]}", styles['body']))
         story.append(Paragraph("<b>System Notifications:</b>", styles['body']))
         story.append(Paragraph("• Vault creation notification sent to ULL", styles['body']))
         story.append(Paragraph("• Compliance broadcast initiated", styles['body']))
@@ -567,7 +567,7 @@ def generate_account_confirmation_letters(vault, styles):
         story1.append(Paragraph("VAULT ACCOUNT CONFIRMATION LETTER", styles['title']))
         story1.append(Spacer(1, 0.3*inch))
         
-        story1.append(Paragraph(f"<b>Date:</b> {datetime.utcnow().strftime('%Y-%m-%d')}", styles['body']))
+        story1.append(Paragraph(f"<b>Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", styles['body']))
         story1.append(Paragraph(f"<b>To:</b> {vault['owner_id']}", styles['body']))
         story1.append(Paragraph(f"<b>Registration:</b> {vault['registration_number']}", styles['body']))
         story1.append(Spacer(1, 0.2*inch))
@@ -643,7 +643,7 @@ def generate_account_confirmation_letters(vault, styles):
         story2.append(Paragraph("PREMIERE CORPORATE ACCOUNT CONFIRMATION LETTER", styles['title']))
         story2.append(Spacer(1, 0.3*inch))
         
-        story2.append(Paragraph(f"<b>Date:</b> {datetime.utcnow().strftime('%Y-%m-%d')}", styles['body']))
+        story2.append(Paragraph(f"<b>Date:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", styles['body']))
         story2.append(Paragraph(f"<b>To:</b> {vault['owner_id']}", styles['body']))
         story2.append(Paragraph(f"<b>Registration:</b> {vault['registration_number']}", styles['body']))
         story2.append(Spacer(1, 0.2*inch))
@@ -723,7 +723,7 @@ def generate_vault_summary(vault, styles):
         story.append(Paragraph("COMPREHENSIVE VAULT SUMMARY", styles['title']))
         story.append(Spacer(1, 0.3*inch))
         
-        story.append(Paragraph(f"<b>Report Generated:</b> {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
+        story.append(Paragraph(f"<b>Report Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['body']))
         story.append(Paragraph(f"<b>Vault ID:</b> {vault['vault_id']}", styles['body']))
         
         story.append(Paragraph("EXECUTIVE SUMMARY", styles['heading']))

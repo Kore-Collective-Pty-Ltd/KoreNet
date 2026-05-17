@@ -9,8 +9,8 @@ public class ConfigStoreTests
     public void Set_And_Get_ReturnsValue()
     {
         var store = new InMemoryConfigStore();
-        store.Set("LICK", "KeyVaultUrl", "https://kv.kore.net");
-        Assert.Equal("https://kv.kore.net", store.Get("LICK", "KeyVaultUrl"));
+        store.Set("LICK", "KeyVaultUrl", "https://kv.kore.korenet.cloud");
+        Assert.Equal("https://kv.kore.korenet.cloud", store.Get("LICK", "KeyVaultUrl"));
     }
 
     [Fact]

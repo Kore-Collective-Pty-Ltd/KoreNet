@@ -4,16 +4,17 @@ FNB MT910 Settlement with Universal Settlement API Key
 Instructs FNB to release MT910 and credit account using both LICK authentication
 and a generated universal settlement API key for enhanced security.
 """
-import os
-import json
-import time
-import hmac
-import hashlib
 import base64
-import secrets
-import requests
+import hashlib
+import hmac
+import json
 import logging
-from datetime import datetime
+import os
+import secrets
+import time
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -94,7 +95,7 @@ def generate_lick_signature(hmac_key, body, timestamp):
         try:
             key = base64.b64decode(hmac_key)
         except:
-            key = hmac_key.encode("utf-8")
+            key = (hmac_key or "fallback-key").encode("utf-8")
     else:
         key = hmac_key
 
@@ -121,7 +122,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
         ],
         "paymentReference": PAYMENT_DETAILS["transfer_id"],
         "koreid": PAYMENT_DETAILS["koreid"],
-        "uetr": PAYMENT_DETAILS["uetr"],
+        "uetr": PAYMENT_DETAILS.get("uetr", ""),
         "mt910Release": {
             "messageType": "MT910",
             "action": "ISSUE_CREDIT_ADVICE",
@@ -130,7 +131,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "transactionReference": PAYMENT_DETAILS["transfer_id"],
             "relatedReference": PAYMENT_DETAILS["koreid"],
             "accountIdentification": PAYMENT_DETAILS["beneficiary_account"],
-            "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
             "currency": PAYMENT_DETAILS["currency"],
             "amount": PAYMENT_DETAILS["amount"],
             "narrative": f"CREDIT ADVICE - {PAYMENT_DETAILS['currency']} {PAYMENT_DETAILS['amount']:,.2f} - {PAYMENT_DETAILS['beneficiary_name']}",
@@ -142,7 +143,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "amount": PAYMENT_DETAILS["amount"],
             "currency": PAYMENT_DETAILS["currency"],
             "branchCode": PAYMENT_DETAILS["branch_code"],
-            "valueDate": datetime.utcnow().strftime("%Y%m%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
             "reference": PAYMENT_DETAILS["transfer_id"],
             "narrative": f"SETTLEMENT CREDIT - {PAYMENT_DETAILS['koreid']}",
         },
@@ -151,14 +152,14 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "settlementStatus": "COMPLETED",
             "settlementType": "RTGS",
             "clearingHouse": "SARB_SAMOS",
-            "settlementTimestamp": datetime.utcnow().isoformat() + "Z",
+            "settlementTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "finalStatus": "SETTLED",
         },
         "forceCredit": True,
         "nudgeAccount": True,
         "priority": "URGENT",
         "requestAcknowledgment": True,
-        "requestTimestamp": datetime.utcnow().isoformat() + "Z",
+        "requestTimestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     body_json = json.dumps(payload, separators=(",", ":"))
@@ -171,7 +172,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
         "Authorization": f"Bearer {api_key}",
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
-        "x-sentinel-trace": PAYMENT_DETAILS["uetr"],
+        "x-sentinel-trace": PAYMENT_DETAILS.get("uetr", ""),
         "X-KoreNet-Source": "korenet-fnb-settlement-universal",
         "X-Transaction-Priority": "URGENT",
         "X-Settlement-Type": "UNIVERSAL_GATEWAY",
@@ -181,7 +182,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
     logger.info(f"  Authorization: Bearer {api_key[:20]}...")
     logger.info(f"  x-lick-ts: {timestamp}")
     logger.info(f"  x-lick-sig: {signature[:20]}...")
-    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"  x-sentinel-trace: {PAYMENT_DETAILS.get('uetr', '')}")
 
     try:
         response = requests.post(
@@ -192,7 +193,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "success": response.status_code in [200, 201, 202],
             "status_code": response.status_code,
             "response": response.text,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "api_key_used": api_key[:20] + "...",
             "lick_timestamp": timestamp,
@@ -214,7 +215,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
             "success": False,
             "error": "CONNECTION_ERROR",
             "error_detail": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "api_key_used": api_key[:20] + "...",
             "lick_timestamp": timestamp,
@@ -227,7 +228,7 @@ def send_fnb_settlement_request(hmac_key, api_key):
         return {
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_payload": payload,
             "api_key_used": api_key[:20] + "...",
             "lick_timestamp": timestamp,
@@ -241,7 +242,7 @@ def main():
     logger.info("FNB SETTLEMENT WITH UNIVERSAL SETTLEMENT API KEY")
     logger.info("=" * 80)
     logger.info(f"Payment: 50K ZAR to BW Maiden at FNB")
-    logger.info(f"UETR: {PAYMENT_DETAILS['uetr']}")
+    logger.info(f"UETR: {PAYMENT_DETAILS.get('uetr', '')}")
     logger.info(f"Account: {PAYMENT_DETAILS['beneficiary_account']}")
     logger.info(f"Transfer ID: {PAYMENT_DETAILS['transfer_id']}")
     logger.info(f"KoreID: {PAYMENT_DETAILS['koreid']}")

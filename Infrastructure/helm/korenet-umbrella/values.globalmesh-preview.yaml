@@ -6,7 +6,7 @@ globalmeshDashboard:
 
     repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
     pullPolicy: Always
 
@@ -42,7 +42,7 @@ globalmeshDashboard:
 
     tls:
 
-      - secretName: korenet-api-tls
+      - secretName: wildcardcloudcert
 
         hosts:
 
