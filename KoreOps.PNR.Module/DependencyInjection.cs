@@ -8,10 +8,14 @@ public static class DependencyInjection
     public static IServiceCollection AddKoreOpsPnrControlPlane(this IServiceCollection services)
     {
         services.AddSingleton<IPnrGoLiveStateStore, PnrGoLiveStateStore>();
+        services.AddSingleton<IEmergencyPayrollStateStore, EmergencyPayrollStateStore>();
         services.AddScoped<IPnrShadowAttestationValidator, PnrShadowAttestationValidator>();
         services.AddScoped<IPnrEventBusPublisher, PnrEventBusPublisher>();
         services.AddScoped<IPnrExecutionGateService, PnrExecutionGateService>();
         services.AddScoped<IPnrGoLiveArmingService, PnrGoLiveArmingService>();
+        services.AddScoped<IEmergencyPayrollRosterLoader, EmergencyPayrollRosterLoader>();
+        services.AddScoped<IPnrEmergencyPayrollOrchestrator, PnrEmergencyPayrollOrchestrator>();
+        services.AddHttpClient<IPnrEmergencyPayrollCrmClient, PnrEmergencyPayrollCrmClient>();
         return services;
     }
 }
