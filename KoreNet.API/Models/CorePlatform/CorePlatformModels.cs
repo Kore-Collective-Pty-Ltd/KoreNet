@@ -772,6 +772,11 @@ namespace KoreNet.API.Models.CorePlatform
         [Required] [MaxLength(64)] public string TenantId { get; set; } = string.Empty;
         public long FromId { get; set; }
         public long ToId { get; set; }
+        /// <summary>
+        /// The artifact ID that must exist before integrity verification runs.
+        /// Must be a non-empty, non-zero 32-hex-char string written by the artifact-writer service.
+        /// </summary>
+        [MaxLength(64)] public string? ArtifactId { get; set; }
     }
 
     public class RecordReliabilityEventRequest

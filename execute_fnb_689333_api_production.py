@@ -20,12 +20,12 @@ import requests
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 JWT_SECRET = "6959e1f9d8910e33d367f78b9b95c6d568697b1861fb22f513f29ce0d20d538f"
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TRANSFER_ID = "FNB-ZAR-20251028011338-AFFB4989"
 KORE_ID = "10280113/e701e693-858f-49e6-a0b3-009a51fa5ba2"
 UETR = "be477db5-7331-405e-8b54-e647968af669"

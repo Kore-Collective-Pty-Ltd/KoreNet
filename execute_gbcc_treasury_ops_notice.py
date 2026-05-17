@@ -796,7 +796,7 @@ def generate_lick_signature(payload: str, timestamp: int) -> Tuple[str, str, str
 
     canonical = f"{payload}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
 
     signed_at = datetime.now(timezone.utc).isoformat() + "Z"

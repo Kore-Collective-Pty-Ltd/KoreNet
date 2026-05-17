@@ -285,6 +285,71 @@ class KorePaymentInterceptor:
                 reason=f"Omega: {omega_result['status']}",
             )
 
+            # ── Integrity gate (must pass before RAIL_DISPATCH) ─────
+            _ZERO_ARTIFACT_ID = "00000000000000000000000000000000"
+            _artifact_id = txn.metadata.get("artifact_id")
+            _integrity_verified = txn.metadata.get("integrity_verified", False)
+            logger.info(
+                "INTEGRITY_GATE kore_id=%s artifact_id=%s integrity_verified=%s",
+                kore_id, _artifact_id, _integrity_verified,
+            )
+
+            if not _artifact_id:
+                logger.error(
+                    "RAIL_DISPATCH_BLOCKED [gate a] kore_id=%s: missing artifact — "
+                    "no artifact_id in transaction metadata. "
+                    "Call postpaymentreport to create an artifact before dispatching.",
+                    kore_id,
+                )
+                if escrow_id_to_cleanup:
+                    self.escrow_manager.cancel_escrow(escrow_id_to_cleanup, "Integrity gate a: missing artifact")
+                    escrow_id_to_cleanup = None
+                sm.transition(
+                    PaymentState.FAILED,
+                    reason="RAIL_DISPATCH blocked [gate a]: missing artifact — no artifact_id in metadata",
+                )
+                self._processed.append(txn)
+                return txn
+
+            if _artifact_id == _ZERO_ARTIFACT_ID:
+                logger.error(
+                    "RAIL_DISPATCH_BLOCKED [gate b] kore_id=%s artifact_id=%s: "
+                    "zero artifactId — artifact writer is disconnected or returned no real transaction ID. "
+                    "Ensure artifact-writer pod is healthy before retrying.",
+                    kore_id, _artifact_id,
+                )
+                if escrow_id_to_cleanup:
+                    self.escrow_manager.cancel_escrow(escrow_id_to_cleanup, "Integrity gate b: zero artifactId")
+                    escrow_id_to_cleanup = None
+                sm.transition(
+                    PaymentState.FAILED,
+                    reason=f"RAIL_DISPATCH blocked [gate b]: zero artifactId={_artifact_id} — artifact writer disconnected",
+                )
+                self._processed.append(txn)
+                return txn
+
+            if not _integrity_verified:
+                logger.error(
+                    "RAIL_DISPATCH_BLOCKED [gate c] kore_id=%s artifact_id=%s: "
+                    "integrity not verified — verify-integrity must return verified=true "
+                    "before RAIL_DISPATCH is allowed to proceed.",
+                    kore_id, _artifact_id,
+                )
+                if escrow_id_to_cleanup:
+                    self.escrow_manager.cancel_escrow(escrow_id_to_cleanup, "Integrity gate c: not verified")
+                    escrow_id_to_cleanup = None
+                sm.transition(
+                    PaymentState.FAILED,
+                    reason=f"RAIL_DISPATCH blocked [gate c]: integrity not verified for artifact_id={_artifact_id}",
+                )
+                self._processed.append(txn)
+                return txn
+
+            logger.info(
+                "INTEGRITY_GATE_PASS kore_id=%s artifact_id=%s integrity_verified=%s — proceeding to RAIL_DISPATCH",
+                kore_id, _artifact_id, _integrity_verified,
+            )
+
             # ── Rail dispatch ───────────────────────────────────────
             rail_response = None
             if self.rail_dispatcher and self.rail_dispatcher.is_initialized:
@@ -343,9 +408,13 @@ class KorePaymentInterceptor:
                     ),
                 )
             else:
-                # Fallback: no rail dispatcher configured
-                sm.transition(PaymentState.RAIL_DISPATCH, reason=f"Dispatched via {route['rail']}")
-                sm.transition(PaymentState.RAIL_ACKNOWLEDGED, reason="Rail acknowledged")
+                # No rail dispatcher — fail closed, cannot dispatch without a real rail
+                sm.transition(
+                    PaymentState.FAILED,
+                    reason="RAIL_DISPATCH blocked: no RailDispatcher configured (fail-closed)",
+                )
+                self._processed.append(txn)
+                return txn
 
             # ── Step 10: Record settlement ──────────────────────────
             settlement = self.atomic_settlement.execute_settlement(
@@ -486,17 +555,18 @@ class KorePaymentInterceptor:
                 txn.bank_slip = slip
                 sm.transition(PaymentState.BANK_SLIP_CAPTURED, reason=f"Bank slip captured: {slip_id}")
             else:
-                # Policy waiver for bank slip
-                slip = BankSlip(
-                    slip_id=slip_id,
-                    slip_type="POLICY_WAIVER",
-                    kore_id=kore_id,
-                    uetr=txn.uetr,
-                    captured_at=datetime.now(timezone.utc).isoformat(),
-                    raw_data={"waiver": "Slip not available - policy waiver applied"},
+                # No bank slip available — fail closed, cannot settle without documented proof
+                self.escrow_manager.cancel_escrow(
+                    escrow["escrow_id"],
+                    "Bank slip not available (fail-closed)",
                 )
-                txn.bank_slip = slip
-                sm.transition(PaymentState.BANK_SLIP_CAPTURED, reason="Bank slip waiver applied")
+                escrow_id_to_cleanup = None
+                sm.transition(
+                    PaymentState.FAILED,
+                    reason="BANK_SLIP blocked: no slip from rail or caller (fail-closed)",
+                )
+                self._processed.append(txn)
+                return txn
 
             # Release escrow
             self.escrow_manager.release_escrow(escrow["escrow_id"])

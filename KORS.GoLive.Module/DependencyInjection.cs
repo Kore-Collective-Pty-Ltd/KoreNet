@@ -101,6 +101,11 @@ public static class DependencyInjection
         // Master orchestrator
         services.AddScoped<IGoLiveOrchestrator, GoLiveOrchestrator>();
 
+        // KORS UETR Search — wired to EventBus, Graph API, Transaction Store, and cross-service adapters
+        services.AddHttpClient<KORSUetrSearchService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKORSUetrSearchService>(sp => sp.GetRequiredService<KORSUetrSearchService>());
+
         return services;
     }
 }

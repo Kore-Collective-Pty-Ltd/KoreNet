@@ -127,9 +127,25 @@ _ENV_DEFAULTS: Dict[str, str] = {
 
 def _apply_env_defaults() -> Dict[str, str]:
     """Apply _ENV_DEFAULTS to os.environ (only for missing keys). Returns applied set."""
+    # PRODUCTION GUARD: if GENESIS_PRODUCTION_MODE=true, refuse to apply any insecure defaults.
+    _production_mode = os.environ.get("GENESIS_PRODUCTION_MODE", "").strip().lower() == "true"
+    _insecure_keys = {
+        "KORECHAIN_DEPLOYER_KEY",
+        "KORECHAIN_SIGNER_KEY",
+        "SUPERADMIN_JWT_TOKEN",
+        "LICK_HMAC_KEY",
+        "BRIDGE_VALIDATOR_API_KEY",
+    }
+
     applied: Dict[str, str] = {}
     for key, value in _ENV_DEFAULTS.items():
         if not os.environ.get(key, "").strip():
+            if _production_mode and key in _insecure_keys:
+                raise RuntimeError(
+                    f"[GENESIS_INSECURE_DEFAULT_BLOCKED] GENESIS_PRODUCTION_MODE=true but "
+                    f"{key} is not set in the environment. "
+                    f"Refusing to apply insecure default. Set {key} from Azure Key Vault before launch."
+                )
             os.environ[key] = value
             applied[key] = value
     return applied

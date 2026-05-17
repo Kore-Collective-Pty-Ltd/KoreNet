@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿extern alias FabricDataRef;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
@@ -8,6 +10,8 @@ using global::Common.Fabric.ULL;
 using Fabric.Data.Protos;
 using System;
 using System.Threading.Tasks;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Controllers
 {
@@ -19,9 +23,11 @@ namespace KoreNet.API.Controllers
         private readonly IVaultProofOfFundsGenerator _proofOfFundsGenerator;
         private readonly IEscrowEngineService _escrowEngine;
         private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<AdminVaultController> _logger;
         private readonly IULLComplianceBroadcastService _ullBroadcast;
-        private readonly FabricData.FabricDataClient _fabricDataClient;
+        private readonly FabricDataClient _fabricDataClient;
 
         public AdminVaultController(
             IVaultProofOfFundsGenerator proofOfFundsGenerator,
@@ -29,8 +35,12 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             ILogger<AdminVaultController> logger,
             IULLComplianceBroadcastService ullBroadcast,
-            FabricData.FabricDataClient fabricDataClient)
+            FabricDataClient fabricDataClient,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _proofOfFundsGenerator = proofOfFundsGenerator;
             _escrowEngine = escrowEngine;
             _auditTrail = auditTrail;
@@ -67,7 +77,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 // Verify vault exists
-                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = vaultId });
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = vaultId });
                 if (!vaultResponse.Found)
                 {
                     _logger.LogWarning("Vault {VaultId} not found", vaultId);
@@ -93,7 +103,7 @@ namespace KoreNet.API.Controllers
                     // Store escrow amount configuration
                     if (request.EscrowAmount > 0)
                     {
-                        await _fabricDataClient.SetValueAsync(new SetValueRequest
+                        await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                         {
                             Key = $"vault:{vaultId}:escrow:amount",
                             Value = request.EscrowAmount.ToString(),
@@ -160,7 +170,7 @@ namespace KoreNet.API.Controllers
                 // Store feature configuration in Fabric.Data
                 foreach (var feature in featuresConfig)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:feature:{feature.Key}",
                         Value = feature.Value.ToString(),
@@ -187,7 +197,7 @@ namespace KoreNet.API.Controllers
                 // Store broadcast status for other systems
                 if (request.BroadcastToBALKC)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:balkc",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -197,7 +207,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreNetwork)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korenetwork",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -207,7 +217,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKorePulse)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korepulse",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -217,7 +227,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreGuard)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:koreguard",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -227,7 +237,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreRouter)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:korerouter",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -237,7 +247,7 @@ namespace KoreNet.API.Controllers
                 }
                 if (request.BroadcastToKoreSettlement)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{vaultId}:broadcast:koresettlement",
                         Value = DateTime.UtcNow.ToString("O"),
@@ -292,7 +302,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 // Verify vault exists
-                var vaultResponse = await _fabricDataClient.GetVaultAsync(new GetVaultRequest { VaultId = request.VaultId });
+                var vaultResponse = await _fabricDataClient.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = request.VaultId });
                 if (!vaultResponse.Found)
                 {
                     _logger.LogWarning("Vault {VaultId} not found for bridge configuration", request.VaultId);
@@ -300,28 +310,28 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Store bridge configuration in Fabric.Data
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:subdomain",
                     Value = request.Subdomain,
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:bank_name",
                     Value = request.BankName,
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:primary_funding",
                     Value = request.IsPrimaryFundingSource.ToString(),
                     Owner = request.VaultId
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"vault:{request.VaultId}:bridge:limit_scope_bofa",
                     Value = request.LimitScopeToBankOfAmerica.ToString(),
@@ -331,7 +341,7 @@ namespace KoreNet.API.Controllers
                 // Store allowed rails
                 if (request.AllowedRails != null && request.AllowedRails.Count > 0)
                 {
-                    await _fabricDataClient.SetValueAsync(new SetValueRequest
+                    await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                     {
                         Key = $"vault:{request.VaultId}:bridge:allowed_rails",
                         Value = string.Join(",", request.AllowedRails),
@@ -340,14 +350,14 @@ namespace KoreNet.API.Controllers
                 }
 
                 // Create subdomain mapping for routing
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"subdomain:{request.Subdomain}:vault_id",
                     Value = request.VaultId,
                     Owner = "system"
                 });
 
-                await _fabricDataClient.SetValueAsync(new SetValueRequest
+                await _fabricDataClient.SetValueAsync(new FabricDataProtos.SetValueRequest
                 {
                     Key = $"subdomain:{request.Subdomain}:bank_name",
                     Value = request.BankName,
@@ -458,7 +468,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "AdminVault", timestamp = DateTime.UtcNow, version = "7.7.7" });
+    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -469,7 +479,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, service = "AdminVault", checks = new[] { "database", "cache", "messaging" } });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Metrics.
@@ -493,11 +503,23 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "AdminVault", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "AdminVault-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("AdminVault", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "AdminVault",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Uv Visibility.
@@ -509,11 +531,22 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
-    {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "AdminVault", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "AdminVault",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Gfo Execute.
@@ -525,11 +558,13 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
-    {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "AdminVault", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[{Service}] GFO Execute", "AdminVault");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "AdminVault", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "AdminVault", timestamp = DateTime.UtcNow });
+        }
 
 
     /// <summary>

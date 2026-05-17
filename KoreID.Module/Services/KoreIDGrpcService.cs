@@ -1,5 +1,6 @@
 using Grpc.Core;
 using KoreID.Module.Protos;
+using Microsoft.Extensions.Logging;
 using static KoreID.Module.Protos.KoreIDService;
 
 namespace KoreID.Module.Services;
@@ -7,10 +8,12 @@ namespace KoreID.Module.Services;
 public class KoreIDGrpcService : KoreIDServiceBase
 {
     private readonly IKoreIDService _service;
+    private readonly ILogger<KoreIDGrpcService> _logger;
 
-    public KoreIDGrpcService(IKoreIDService service)
+    public KoreIDGrpcService(IKoreIDService service, ILogger<KoreIDGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

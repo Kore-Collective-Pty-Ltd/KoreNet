@@ -71,7 +71,7 @@ WISE_API_URL = "https://api.transferwise.com"
 WISE_API_TOKEN = os.environ.get("WISE_API")
 WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 JWT_SECRET = os.environ.get("JWT_SECRET")
 
 if not WISE_API_TOKEN:
@@ -231,14 +231,14 @@ PRESERVED_ACCOUNTS = [
 
 
 def generate_hmac_signature(data: str, variant: str) -> str:
-    secret = os.environ.get("JWT_SECRET") or os.environ.get("LICK_HMAC_SECRET")
+    secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not secret:
         raise RuntimeError(
-            "JWT_SECRET or LICK_HMAC_SECRET environment variable must be set."
+            "LICK HMAC key unavailable from sovereign shim. Refusing to proceed."
         )
     message = f"{variant}:{data}".encode()
     return hmac.new(
-        (secret or "fallback-key").encode(), message, hashlib.sha256
+        secret if isinstance(secret, bytes) else secret.encode(), message, hashlib.sha256
     ).hexdigest()[:32]
 
 

@@ -1,5 +1,6 @@
 using Grpc.Core;
 using KoreRouter.Module.Protos;
+using Microsoft.Extensions.Logging;
 using static KoreRouter.Module.Protos.KoreRouterService;
 
 namespace KoreRouter.Module.Services;
@@ -7,6 +8,7 @@ namespace KoreRouter.Module.Services;
 public class KoreRouterGrpcService : KoreRouterServiceBase
 {
     private readonly IKoreRouterService _service;
+    private readonly ILogger<KoreRouterGrpcService>? _logger;
 
     public KoreRouterGrpcService(IKoreRouterService service)
     {

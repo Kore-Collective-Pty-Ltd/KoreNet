@@ -74,7 +74,8 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     {
         _logger.LogInformation("AtomicSettlement: Multi-leg settlement {SrcChain}->{DstChain} with {LegCount} legs", request.SourceChain, request.DestinationChain, request.Legs.Count);
         var settlementId = GenerateKoreId("ASTL"); await AddLickAuthHeaders(_httpClient);
-        var payload = new { operation = "initiate_atomic_settlement", settlement_id = settlementId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, legs = request.Legs, lick_signature = request.LickSignature };
+        var legsPayload = request.Legs.Select(l => new { from = l.FromAddress, to = l.ToAddress, amount = l.Amount, currency = l.Currency, chain = l.Chain }).ToList();
+        var payload = new { operation = "initiate_atomic_settlement", settlement_id = settlementId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, legs = legsPayload, lick_signature = request.LickSignature };
         var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/initiate", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
@@ -130,6 +131,48 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     }
 
     public Task<bool> GetHealthAsync() => Task.FromResult(true);
+
+    public Task<LockFundsResultDto> LockFundsAsync(LockFundsRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new LockFundsResultDto(false, string.Empty, DateTime.UtcNow, "NotConfigured", "Atomic settlement lock funds not configured. Fail closed."));
+
+    public Task<VerifyLockResultDto> VerifyLockAsync(VerifyLockRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new VerifyLockResultDto(false, request.LockId, 0, string.Empty, DateTime.UtcNow, "NotConfigured"));
+
+    public Task<SettleAtomicResultDto> SettleAsync(SettleAtomicRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new SettleAtomicResultDto(false, string.Empty, 0, string.Empty, DateTime.UtcNow, "Not configured. Fail closed."));
+
+    public Task<FinalizeSettlementResultDto> FinalizeAsync(FinalizeSettlementRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new FinalizeSettlementResultDto(false, request.SettlementId, "NotConfigured", DateTime.UtcNow, "Not configured. Fail closed."));
+
+    public Task<RollbackAtomicResultDto> RollbackAsync(string settlementId, string reason, string correlationId, CancellationToken ct = default) =>
+        Task.FromResult(new RollbackAtomicResultDto(false, settlementId, 0, string.Empty, DateTime.UtcNow, "Not configured. Fail closed."));
+
+    public Task<MultiLegSettlementResultDto> SettleMultiLegAsync(MultiLegSettlementRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new MultiLegSettlementResultDto(false, string.Empty, Array.Empty<LegResultDto>(), 0, 0, "Not configured. Fail closed."));
+
+    public Task<SettlementProofResultDto> GenerateSettlementProofAsync(string settlementId, string correlationId, CancellationToken ct = default) =>
+        Task.FromResult(new SettlementProofResultDto(false, settlementId, string.Empty, string.Empty, DateTime.UtcNow));
+
+    public Task<VerifyProofResultDto> VerifySettlementProofAsync(VerifyProofRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new VerifyProofResultDto(false, request.SettlementId, DateTime.UtcNow, "Not configured. Fail closed."));
+
+    public Task<CrossChainSettlementResultDto> InitiateCrossChainSettlementAsync(CrossChainSettlementRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new CrossChainSettlementResultDto(false, string.Empty, string.Empty, string.Empty, 0, "NotConfigured", "Not configured. Fail closed."));
+
+    public Task<AtomicSettlementStatusDto> GetSettlementStatusAsync(string settlementId, string correlationId, CancellationToken ct = default) =>
+        Task.FromResult(new AtomicSettlementStatusDto(settlementId, "NotConfigured", 0, string.Empty, string.Empty, string.Empty, DateTime.UtcNow, null, "Not configured. Fail closed."));
+
+    public Task<IReadOnlyList<AtomicSettlementStatusDto>> GetPendingSettlementsAsync(string corridorId, string correlationId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyList<AtomicSettlementStatusDto>>(Array.Empty<AtomicSettlementStatusDto>());
+
+    public Task<SettlementNettingResultDto> NetSettlementsAsync(NettingRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new SettlementNettingResultDto(false, string.Empty, 0, 0, 0, 0, DateTime.UtcNow));
+
+    public Task<SettlementMetricsDto> GetSettlementMetricsAsync(string corridorId, DateTime from, DateTime to, string correlationId, CancellationToken ct = default) =>
+        Task.FromResult(new SettlementMetricsDto(corridorId, 0, 0, 0, 0, 0, 0, from, to));
+
+    public Task<BatchSettlementResultDto> SubmitSettlementBatchAsync(BatchSettlementRequestDto request, CancellationToken ct = default) =>
+        Task.FromResult(new BatchSettlementResultDto(false, string.Empty, 0, 0, 0, Array.Empty<SettleAtomicResultDto>()));
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }

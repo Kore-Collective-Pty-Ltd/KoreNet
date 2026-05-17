@@ -79,11 +79,10 @@ class CorneKotzeFNBForceCredit:
         self.timestamp = str(int(time.time() * 1000))
 
         # LICK HMAC key for authentication
-        self.lick_hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.getenv("LICK_HMAC_SECRET")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        self.lick_hmac_key = _lick_shim()
         if not self.lick_hmac_key:
-            self = os.environ["JWT_SECRET"]
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
         # JWT Token
         jwt_token = os.getenv(

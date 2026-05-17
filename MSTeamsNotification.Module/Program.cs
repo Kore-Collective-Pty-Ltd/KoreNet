@@ -53,10 +53,11 @@ var redisCs = builder.Configuration.GetConnectionString("Redis")
     ?? builder.Configuration["ConnectionStrings__Redis"]
     ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
     ?? string.Empty;
-if (!string.IsNullOrEmpty(redisCs))
-    builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
-else
-    builder.Services.AddDistributedMemoryCache();
+if (string.IsNullOrEmpty(redisCs))
+    throw new InvalidOperationException(
+        "[PRODUCTION-ENFORCEMENT] Redis connection string is required (ConnectionStrings:Redis / REDIS_CONNECTION_STRING). " +
+        "In-memory distributed cache is not permitted in production.");
+builder.Services.AddStackExchangeRedisCache(o => { o.Configuration = redisCs; o.InstanceName = "korenet:teams:"; });
 
 builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryService>();
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();

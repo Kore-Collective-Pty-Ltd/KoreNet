@@ -25,10 +25,40 @@ namespace KoreNet.API.Messaging
                     "No localhost fallback allowed.");
         }
 
-        public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
+        public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             _logger.LogInformation("gRPC publish to {Endpoint} topic {Topic}", _endpoint, topic);
-            return Task.CompletedTask;
+
+            try
+            {
+                using var channel = GrpcChannel.ForAddress(_endpoint);
+                // Serialize the payload as JSON and POST to a REST/HTTP bridge on the gRPC server,
+                // or use a raw HTTP/2 unary call via HttpClient when a typed proto client is unavailable.
+                var httpClient = new HttpClient(new SocketsHttpHandler
+                {
+                    EnableMultipleHttp2Connections = true,
+                    KeepAlivePingDelay = TimeSpan.FromSeconds(60),
+                    KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
+                });
+                httpClient.DefaultRequestVersion = new Version(2, 0);
+                httpClient.Timeout = TimeSpan.FromSeconds(10);
+
+                var json = System.Text.Json.JsonSerializer.Serialize(new { topic, payload, publishedAt = DateTime.UtcNow });
+                var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+                var url = $"{_endpoint}/events.EventBus/Publish";
+
+                var response = await httpClient.PostAsync(url, content, ct);
+
+                if (response.IsSuccessStatusCode)
+                    _logger.LogDebug("gRPC event published: topic={Topic}", topic);
+                else
+                    _logger.LogWarning("gRPC publish returned {Status} for topic {Topic}", (int)response.StatusCode, topic);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                // Non-fatal: log and continue — event delivery is best-effort
+                _logger.LogWarning(ex, "gRPC publish failed for topic {Topic}", topic);
+            }
         }
 
         public Task<bool> HealthAsync(CancellationToken ct = default)

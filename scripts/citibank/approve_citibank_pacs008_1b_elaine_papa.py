@@ -15,6 +15,7 @@ import shlex
 import subprocess
 import sys
 import uuid
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 
@@ -34,6 +35,9 @@ from scripts.citibank.execute_citibank_pacs008_1b_elaine_papa import (  # noqa: 
     SOURCE_ACCOUNT_NUMBER,
     generate_uuid4_uetr,
 )
+
+APPROVAL_SCOPE = "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0"
+DEFAULT_APPROVAL_VALIDITY_MINUTES = 15
 
 
 class KoreIdType(str, Enum):
@@ -184,6 +188,30 @@ def parse_args() -> argparse.Namespace:
         help="Operator actor email; must match the connector required actor",
     )
     parser.add_argument(
+        "--approval-scope",
+        default=APPROVAL_SCOPE,
+        help="Immutable approval scope bound into the signature",
+    )
+    parser.add_argument(
+        "--expires-at",
+        default="",
+        help=(
+            "ISO-8601 UTC approval expiry bound into the signature; defaults to "
+            "now plus --valid-for-minutes"
+        ),
+    )
+    parser.add_argument(
+        "--valid-for-minutes",
+        type=int,
+        default=int(
+            os.environ.get(
+                "CITIBANK_OPERATOR_APPROVAL_VALID_FOR_MINUTES",
+                str(DEFAULT_APPROVAL_VALIDITY_MINUTES),
+            )
+        ),
+        help="Approval validity when --expires-at is omitted",
+    )
+    parser.add_argument(
         "--ensure-keyvault-secret",
         action="store_true",
         help=(
@@ -200,6 +228,21 @@ def validate_uuid4_uetr(uetr: str) -> None:
         raise ValueError("UETR must be canonical lowercase UUIDv4")
 
 
+def build_expires_at(raw_expires_at: str, valid_for_minutes: int) -> str:
+    if raw_expires_at:
+        expires_at = raw_expires_at.strip().replace("Z", "+00:00")
+        parsed = datetime.fromisoformat(expires_at)
+        if parsed.tzinfo is None:
+            raise ValueError("approval expiry must include timezone")
+        return parsed.astimezone(timezone.utc).isoformat()
+
+    if valid_for_minutes <= 0:
+        raise ValueError("approval validity must be positive")
+    return (
+        datetime.now(timezone.utc) + timedelta(minutes=valid_for_minutes)
+    ).isoformat()
+
+
 def main() -> None:
     args = parse_args()
     if args.ensure_keyvault_secret:
@@ -212,6 +255,10 @@ def main() -> None:
         validate_uuid4_uetr(uetr)
     except ValueError as exc:
         raise SystemExit(f"FAIL-GATE: invalid UETR: {exc}") from exc
+    try:
+        expires_at = build_expires_at(args.expires_at, args.valid_for_minutes)
+    except ValueError as exc:
+        raise SystemExit(f"FAIL-GATE: invalid approval expiry: {exc}") from exc
 
     secret = load_operator_approval_secret()
     beneficiary_account = require_env(BENEFICIARY_ACCOUNT_ENV)
@@ -224,6 +271,8 @@ def main() -> None:
         beneficiary_account=beneficiary_account,
         actor=args.actor,
         approval_id=args.approval_id,
+        scope=args.approval_scope,
+        expires_at=expires_at,
     )
     signature = hmac.new(secret.encode(), payload.encode(), "sha256").hexdigest()
 
@@ -236,6 +285,8 @@ def main() -> None:
     print(f"export CITIBANK_APPROVAL_UETR={shlex.quote(uetr)}")
     print(f"export CITIBANK_OPERATOR_APPROVAL_ID={shlex.quote(args.approval_id)}")
     print(f"export CITIBANK_OPERATOR_APPROVAL_ACTOR={shlex.quote(args.actor)}")
+    print(f"export CITIBANK_OPERATOR_APPROVAL_SCOPE={shlex.quote(args.approval_scope)}")
+    print(f"export CITIBANK_OPERATOR_APPROVAL_EXPIRES_AT={shlex.quote(expires_at)}")
     print(f"export CITIBANK_OPERATOR_APPROVAL_SIGNATURE={shlex.quote(signature)}")
 
 

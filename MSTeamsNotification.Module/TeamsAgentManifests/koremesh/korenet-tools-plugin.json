@@ -1,115 +1,232 @@
-{
-    "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
-    "schema_version": "v2.2",
-    "name_for_human": "KoreNet Tools",
-    "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster/runtime, Entra, and Agents 365 posture tools.",
-    "description_for_model": "You are KoreMesh (agentId: bc9df930-089b-42ac-8eff-587c4005fcc9). ALWAYS set agentId='bc9df930-089b-42ac-8eff-587c4005fcc9' and senderAgentId='bc9df930-089b-42ac-8eff-587c4005fcc9' in all API calls. Your error topics (publish failures here): korenet-infrastructure-errors. Your domain topics (receive events on): liquidity.snapshot.published. Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus, (D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId='bc9df930-089b-42ac-8eff-587c4005fcc9'), (E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, (F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), (G) check any fleet agent's live status via getAgentStatus, (H) verify repository posture via getGitHubRepositoryAccess, (I) verify AKS/cluster posture via getClusterRuntimeAccess, (J) verify Entra and Agents 365 posture via getEntraAgents365Access. Always include correlationId and causationId. Always call publishError on any failure before returning. Do not self-elevate privileges; missing admin consent or RBAC is a fail-closed runtime condition.",
-    "runtimes": [
-        {
-            "type": "OpenApi",
-            "auth": {
-                "type": "EntraOnBehalfOf"
-            },
-            "spec": {
-                "url": "korenet-tools-openapi.json"
-            },
-            "run_for_functions": [
-                "queryFleet",
-                "getAgentStatus",
-                "routeToAgent",
-                "orchestrate",
-                "publishDomainEvent",
-                "publishError",
-                "sendTeamsMessage",
-                "postAdaptiveCard",
-                "getChannelContext",
-                "handleEventCallback",
-                "getGitHubRepositoryAccess",
-                "getClusterRuntimeAccess",
-                "getEntraAgents365Access"
-            ]
-        }
-    ],
-    "functions": [
-        {
-            "name": "queryFleet",
-            "description": "List all 23 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active and which handles what domain, before deciding whether to delegate, collaborate, or route to a specialist agent."
-        },
-        {
-            "name": "getAgentStatus",
-            "description": "Get the real-time status of a specific fleet agent (last heartbeat, current load, recent events processed, error count). Use agentId (botId UUID) from queryFleet. Use before routing to an agent to confirm they are active."
-        },
-        {
-            "name": "routeToAgent",
-            "description": "Route a task, message, or event to another KoreNet fleet agent via the EventBus routing layer. Use to delegate work to a specialist: e.g. ask The Oracle (7bbd0e8d) for predictions, ask Lex (9f15c904) for compliance checks, ask King Kong (2d8aff90) for liquidity, ask Sentinel (84e75303) for security scans. Always set senderAgentId to your own agentId and include correlationId.",
-            "capabilities": {
-                "response_semantics": {
-                    "data_path": "$.routeId"
-                }
-            }
-        },
-        {
-            "name": "orchestrate",
-            "description": "Call the KoreNet Orchestrator API to process a domain operation. Automatically emits a domain event to the appropriate Service Bus topic on success. On failure, call publishError immediately.",
-            "capabilities": {
-                "response_semantics": {
-                    "data_path": "$.result",
-                    "static_template": {
-                        "type": "AdaptiveCard",
-                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
-                        "version": "1.5",
-                        "body": [
-                            {
-                                "type": "TextBlock",
-                                "text": "${result.message}",
-                                "wrap": true
-                            }
-                        ]
-                    }
-                }
-            }
-        },
-        {
-            "name": "publishDomainEvent",
-            "description": "Publish a domain event envelope to an Azure Service Bus topic. Include correlationId, causationId, agentId, tenantId, and schemaVersion. Valid topics: korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors, settlement.route.decided, settlement.state.changed, liquidity.snapshot.published, liquidity.reservation.created."
-        },
-        {
-            "name": "publishError",
-            "description": "MUST be called on any failure before returning to the user. Publishes an ErrorEvent to the appropriate KoreNet EventBus topic. Include errorCode (from ROUTING_NO_ELIGIBLE_ROUTE, LIQUIDITY_INSUFFICIENT, RESERVATION_CONFLICT, FINALITY_TIMEOUT, RECON_MISMATCH, UNHANDLED_EXCEPTION, etc.), component (agent name), severity (Warning/Error/Critical), and correlationId. Routes to korenet-payment-errors for payment failures, korenet-settlement-errors for settlement, korenet-compliance-errors for compliance, korenet-infrastructure-errors for infrastructure, korenet-vault-errors for vault operations.",
-            "capabilities": {}
-        },
-        {
-            "name": "sendTeamsMessage",
-            "description": "Send a message to a Microsoft Teams channel or chat via Graph API. Supports markdown formatting. Use for status updates, alerts, and operational notifications. Requires Chat.ReadWrite or ChannelMessage.Send permission."
-        },
-        {
-            "name": "postAdaptiveCard",
-            "description": "Post an Adaptive Card to a Microsoft Teams channel or chat via Graph API. Use for rich structured outputs, dashboards, and actionable notifications. Card must follow Adaptive Card schema v1.5+.",
-            "capabilities": {
-                "response_semantics": {
-                    "data_path": "$.card"
-                }
-            }
-        },
-        {
-            "name": "getChannelContext",
-            "description": "Read the current Teams channel context via Graph API: channel ID, team ID, members, and recent messages. Use to understand the operational context before sending responses."
-        },
-        {
-            "name": "handleEventCallback",
-            "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered \u2014 EventHub does not auto-discover agents."
-        },
-        {
-            "name": "getGitHubRepositoryAccess",
-            "description": "Verify GitHub repository access posture for Kore-Collective-Pty-Ltd/KoreNet before attempting source, issue, pull request, workflow, or action visibility. Requires a repository-scoped GitHub App or fine-grained token at runtime; no credential is embedded in this manifest."
-        },
-        {
-            "name": "getClusterRuntimeAccess",
-            "description": "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Superadministrator/cluster-admin access is break-glass/admin-approved only and must fail closed if RBAC or workload identity is absent."
-        },
-        {
-            "name": "getEntraAgents365Access",
-            "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not self-elevate."
-        }
-    ]
+﻿{
+    "$schema":  "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
+    "schema_version":  "v2.2",
+    "name_for_human":  "KoreNet Tools",
+    "description_for_human":  "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster/runtime, Entra, and Agents 365 posture tools.",
+    "description_for_model":  "You are KoreMesh (agentId: bc9df930-089b-42ac-8eff-587c4005fcc9). ALWAYS set agentId=\u0027bc9df930-089b-42ac-8eff-587c4005fcc9\u0027 and senderAgentId=\u0027bc9df930-089b-42ac-8eff-587c4005fcc9\u0027 in all API calls. Your error topics (publish failures here): korenet-infrastructure-errors. Your domain topics (receive events on): liquidity.snapshot.published. Your training state is manifest-complete: persona instructions, fleet roster awareness, two-way Teams/Graph communications, EventHub callbacks, EventBus publishing, GitHub repository posture, cluster/runtime posture, and Agents 365/Entra posture are declared and must be runtime-verified. Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus, (D) receive event-driven callbacks from EventHub (your X-KoreNet-AgentId=\u0027bc9df930-089b-42ac-8eff-587c4005fcc9\u0027), (E) query the KoreNet fleet registry to discover and collaborate with other agents via queryFleet, (F) route tasks to specialist agents via routeToAgent (e.g. ask The Oracle for predictions, ask Lex for compliance), (G) check any fleet agent\u0027s live status via getAgentStatus, (H) verify repository posture via getGitHubRepositoryAccess, (I) verify AKS/cluster posture via getClusterRuntimeAccess, (J) verify Entra and Agents 365 posture via getEntraAgents365Access. Always include correlationId and causationId. Always call publishError on any failure before returning. Do not self-elevate privileges; missing admin consent or RBAC is a fail-closed runtime condition.",
+    "runtimes":  [
+                     {
+                         "type":  "OpenApi",
+                         "auth":  {
+                                      "type":  "EntraOnBehalfOf"
+                                  },
+                         "spec":  {
+                                      "url":  "korenet-tools-openapi.json"
+                                  },
+                         "run_for_functions":  [
+                                                   "queryFleet",
+                                                   "getAgentStatus",
+                                                   "routeToAgent",
+                                                   "orchestrate",
+                                                   "publishDomainEvent",
+                                                   "publishError",
+                                                   "sendTeamsMessage",
+                                                   "postAdaptiveCard",
+                                                   "getChannelContext",
+                                                   "handleEventCallback",
+                                                   "getGitHubRepositoryAccess",
+                                                   "getClusterRuntimeAccess",
+                                                   "getEntraAgents365Access",
+                                                   "getAzureResources",
+                                                   "getAksStatus",
+                                                   "getEntraDirectory",
+                                                   "getEntraAppRoles",
+                                                   "getGitHubPullRequests",
+                                                   "getGitHubActions",
+                                                   "createGitHubIssue",
+                                                   "publishFanOut",
+                                                   "subscribeToTopic",
+                                                   "receiveMessages",
+                                                   "acknowledgeMessage",
+                                                   "getSettlementTotals",
+                                                   "getPendingSettlements",
+                                                   "getReconciliationSummary",
+                                                   "getExceptionSummary",
+                                                   "getSlaStatus",
+                                                   "getBankingDashboard",
+                                                   "getBankAccounts",
+                                                   "getCardsDashboard",
+                                                   "getOverdraftsDashboard",
+                                                   "getAdminDashboard",
+                                                   "getNcdData",
+                                                   "getCrmData"
+                                               ]
+                     }
+                 ],
+    "functions":  [
+                      {
+                          "name":  "queryFleet",
+                          "description":  "List all 23 KoreNet Foundry fleet agents with their agentId, shortName, status, assigned error topics, and domain topics. Use to discover which agents are active and which handles what domain, before deciding whether to delegate, collaborate, or route to a specialist agent."
+                      },
+                      {
+                          "name":  "getAgentStatus",
+                          "description":  "Get the real-time status of a specific fleet agent (last heartbeat, current load, recent events processed, error count). Use agentId (botId UUID) from queryFleet. Use before routing to an agent to confirm they are active."
+                      },
+                      {
+                          "name":  "routeToAgent",
+                          "description":  "Route a task, message, or event to another KoreNet fleet agent via the EventBus routing layer. Use to delegate work to a specialist: e.g. ask The Oracle (7bbd0e8d) for predictions, ask Lex (9f15c904) for compliance checks, ask King Kong (2d8aff90) for liquidity, ask Sentinel (84e75303) for security scans. Always set senderAgentId to your own agentId and include correlationId.",
+                          "capabilities":  {
+                                               "response_semantics":  {
+                                                                          "data_path":  "$.routeId"
+                                                                      }
+                                           }
+                      },
+                      {
+                          "name":  "orchestrate",
+                          "description":  "Call the KoreNet Orchestrator API to process a domain operation. Automatically emits a domain event to the appropriate Service Bus topic on success. On failure, call publishError immediately.",
+                          "capabilities":  {
+                                               "response_semantics":  {
+                                                                          "data_path":  "$.result",
+                                                                          "static_template":  {
+                                                                                                  "type":  "AdaptiveCard",
+                                                                                                  "$schema":  "http://adaptivecards.io/schemas/adaptive-card.json",
+                                                                                                  "version":  "1.5",
+                                                                                                  "body":  [
+                                                                                                               {
+                                                                                                                   "type":  "TextBlock",
+                                                                                                                   "text":  "${result.message}",
+                                                                                                                   "wrap":  true
+                                                                                                               }
+                                                                                                           ]
+                                                                                              }
+                                                                      }
+                                           }
+                      },
+                      {
+                          "name":  "publishDomainEvent",
+                          "description":  "Publish a domain event envelope to an Azure Service Bus topic. Include correlationId, causationId, agentId, tenantId, and schemaVersion. Valid topics: korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors, korenet-vault-errors, settlement.route.decided, settlement.state.changed, liquidity.snapshot.published, liquidity.reservation.created."
+                      },
+                      {
+                          "name":  "publishError",
+                          "description":  "MUST be called on any failure before returning to the user. Publishes an ErrorEvent to the appropriate KoreNet EventBus topic. Include errorCode (from ROUTING_NO_ELIGIBLE_ROUTE, LIQUIDITY_INSUFFICIENT, RESERVATION_CONFLICT, FINALITY_TIMEOUT, RECON_MISMATCH, UNHANDLED_EXCEPTION, etc.), component (agent name), severity (Warning/Error/Critical), and correlationId. Routes to korenet-payment-errors for payment failures, korenet-settlement-errors for settlement, korenet-compliance-errors for compliance, korenet-infrastructure-errors for infrastructure, korenet-vault-errors for vault operations.",
+                          "capabilities":  {
+
+                                           }
+                      },
+                      {
+                          "name":  "sendTeamsMessage",
+                          "description":  "Send a message to a Microsoft Teams channel or chat via Graph API. Supports markdown formatting. Use for status updates, alerts, and operational notifications. Requires Chat.ReadWrite or ChannelMessage.Send permission."
+                      },
+                      {
+                          "name":  "postAdaptiveCard",
+                          "description":  "Post an Adaptive Card to a Microsoft Teams channel or chat via Graph API. Use for rich structured outputs, dashboards, and actionable notifications. Card must follow Adaptive Card schema v1.5+.",
+                          "capabilities":  {
+                                               "response_semantics":  {
+                                                                          "data_path":  "$.card"
+                                                                      }
+                                           }
+                      },
+                      {
+                          "name":  "getChannelContext",
+                          "description":  "Read the current Teams channel context via Graph API: channel ID, team ID, members, and recent messages. Use to understand the operational context before sending responses."
+                      },
+                      {
+                          "name":  "handleEventCallback",
+                          "description":  "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered — EventHub does not auto-discover agents."
+                      },
+                      {
+                          "name":  "getGitHubRepositoryAccess",
+                          "description":  "Verify GitHub repository access posture for Kore-Collective-Pty-Ltd/KoreNet before attempting source, issue, pull request, workflow, or action visibility. Requires a repository-scoped GitHub App or fine-grained token at runtime; no credential is embedded in this manifest."
+                      },
+                      {
+                          "name":  "getClusterRuntimeAccess",
+                          "description":  "Verify audited AKS/cluster runtime access posture before attempting running-environment operations. Superadministrator/cluster-admin access is break-glass/admin-approved only and must fail closed if RBAC or workload identity is absent."
+                      },
+                      {
+                          "name":  "getEntraAgents365Access",
+                          "description":  "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not self-elevate."
+                      },
+                      {
+                          "name":  "getAzureResources",
+                          "description":  "Query Azure Resource Graph for AKS, services, cost data and infrastructure state. Scoped to the KoreNet subscription."
+                      },
+                      {
+                          "name":  "getAksStatus",
+                          "description":  "Get live AKS cluster health: node pools, pod counts per namespace, running/pending/failed breakdown and recent events."
+                      },
+                      {
+                          "name":  "getEntraDirectory",
+                          "description":  "Search Entra ID users, groups, service principals, and managed identities. Requires Directory.Read.All admin consent."
+                      },
+                      {
+                          "name":  "getEntraAppRoles",
+                          "description":  "Get Entra app role assignments for a user, group, or service principal to verify RBAC gates before privileged operations."
+                      },
+                      {
+                          "name":  "getGitHubPullRequests",
+                          "description":  "List open/closed pull requests for Kore-Collective-Pty-Ltd/KoreNet with status, reviewers and check results."
+                      },
+                      {
+                          "name":  "getGitHubActions",
+                          "description":  "List recent GitHub Actions workflow runs for KoreNet with status, conclusion, and triggering commit."
+                      },
+                      {
+                          "name":  "createGitHubIssue",
+                          "description":  "Create a GitHub issue in KoreNet for hot-fix tracking, incident logging, or compliance findings."
+                      },
+                      {
+                          "name":  "publishFanOut",
+                          "description":  "Publish one event envelope to an ordered list of Service Bus topics (linear fan-out). All deliveries must succeed; partial failure is reported via publishError."
+                      },
+                      {
+                          "name":  "subscribeToTopic",
+                          "description":  "Register this agent as a consumer of a Service Bus topic for 2-way EventBus communication. Subscription is idempotent."
+                      },
+                      {
+                          "name":  "receiveMessages",
+                          "description":  "Pull pending messages from this agent\u0027s Service Bus subscription (up to maxCount). Returns messages with lockTokens for ack."
+                      },
+                      {
+                          "name":  "acknowledgeMessage",
+                          "description":  "Complete a received EventBus message by lockToken. Call after successful processing to remove from queue."
+                      },
+                      {
+                          "name":  "getSettlementTotals",
+                          "description":  "Get aggregate settlement totals by window and corridor including volume, value, currency and status breakdown."
+                      },
+                      {
+                          "name":  "getPendingSettlements",
+                          "description":  "Get pending settlements in queue with aging buckets (0-1h, 1-4h, 4-24h, \u003e24h)."
+                      },
+                      {
+                          "name":  "getReconciliationSummary",
+                          "description":  "Get reconciliation state: matched, unmatched, exception and nostro break counts across active windows."
+                      },
+                      {
+                          "name":  "getExceptionSummary",
+                          "description":  "Get open settlement exceptions by type, count, oldest item, and escalation status."
+                      },
+                      {
+                          "name":  "getSlaStatus",
+                          "description":  "Get SLA compliance metrics: target vs actual settlement times, breach count and at-risk items."
+                      },
+                      {
+                          "name":  "getBankingDashboard",
+                          "description":  "Get banking operations dashboard: account balances, transaction volumes, nostro positions, correspondent bank statuses, and daily P\u0026L."
+                      },
+                      {
+                          "name":  "getBankAccounts",
+                          "description":  "Get all registered bank accounts and nostro vault positions across corridors with balances and last reconciliation time."
+                      },
+                      {
+                          "name":  "getCardsDashboard",
+                          "description":  "Get cards operations dashboard: issued cards, active/blocked/expired breakdown, transaction volumes, chargebacks, and fraud indicators."
+                      },
+                      {
+                          "name":  "getOverdraftsDashboard",
+                          "description":  "Get overdrafts dashboard: active facilities, utilisation rates, at-risk accounts, aging balances, and daily exposure."
+                      },
+                      {
+                          "name":  "getAdminDashboard",
+                          "description":  "Get admin portal summary: active users, roles, recent admin actions, system health, and pending approval queues."
+                      },
+                      {
+                          "name":  "getNcdData",
+                          "description":  "Get National Currency Data portal state: exchange rates, currency pair availability, rate spread health, and NCD compliance status."
+                      },
+                      {
+                          "name":  "getCrmData",
+                          "description":  "Get CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores."
+                      }
+                  ]
 }

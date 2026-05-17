@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -67,7 +67,7 @@ namespace Common.Fabric.Services
                     request.KoreId, request.Amount, request.Currency, request.Direction);
 
                 // Get previous entry hash for chain integrity
-                result.PreviousEntryHash = await _db.LedgerEntries
+                result.PreviousEntryHash = await _db.ShadowLedgerEntries
                     .AsNoTracking()
                     .Where(e => e.KoreId == koreIdStr)
                     .OrderByDescending(e => e.CreatedAt)
@@ -81,10 +81,10 @@ namespace Common.Fabric.Services
                 result.EntryHash = Convert.ToHexString(hashBytes);
 
                 // Compute balance from existing entries
-                var creditSum = await _db.LedgerEntries.AsNoTracking()
+                var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
                     .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "CREDIT")
                     .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
-                var debitSum = await _db.LedgerEntries.AsNoTracking()
+                var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
                     .Where(e => e.VaultId == request.VaultId && e.Currency == request.Currency && e.Direction == "DEBIT")
                     .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
                 var currentBalance = creditSum - debitSum;
@@ -108,7 +108,7 @@ namespace Common.Fabric.Services
                     EntryHash = result.EntryHash,
                     BalanceAfter = balanceAfter
                 };
-                _db.LedgerEntries.Add(entity);
+                _db.ShadowLedgerEntries.Add(entity);
                 await _db.SaveChangesAsync(ct);
 
                 result.BalanceAfter = balanceAfter;
@@ -139,7 +139,7 @@ namespace Common.Fabric.Services
             Guid entryId,
             CancellationToken ct = default)
         {
-            var entity = await _db.LedgerEntries
+            var entity = await _db.ShadowLedgerEntries
                 .AsNoTracking()
                 .FirstOrDefaultAsync(e => e.EntryId == entryId.ToString(), ct);
 
@@ -160,7 +160,7 @@ namespace Common.Fabric.Services
             CancellationToken ct = default)
         {
             var koreIdStr = koreId.ToString();
-            var entities = await _db.LedgerEntries
+            var entities = await _db.ShadowLedgerEntries
                 .AsNoTracking()
                 .Where(e => e.KoreId == koreIdStr)
                 .OrderByDescending(e => e.CreatedAt)
@@ -174,10 +174,10 @@ namespace Common.Fabric.Services
             string currency,
             CancellationToken ct = default)
         {
-            var creditSum = await _db.LedgerEntries.AsNoTracking()
+            var creditSum = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "CREDIT")
                 .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
-            var debitSum = await _db.LedgerEntries.AsNoTracking()
+            var debitSum = await _db.ShadowLedgerEntries.AsNoTracking()
                 .Where(e => e.VaultId == vaultId && e.Currency == currency && e.Direction == "DEBIT")
                 .SumAsync(e => (double?)e.Amount, ct) ?? 0.0;
             var available = creditSum - debitSum;
@@ -265,7 +265,7 @@ namespace Common.Fabric.Services
             try
             {
                 var koreIdStr = koreId.ToString();
-                var entries = await _db.LedgerEntries
+                var entries = await _db.ShadowLedgerEntries
                     .AsNoTracking()
                     .Where(e => e.KoreId == koreIdStr)
                     .OrderBy(e => e.CreatedAt)

@@ -106,7 +106,7 @@ RESYNC_API_URL = f"{API_BASE_URL}/api/v1/resync"
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
 if not LICK_HMAC_SECRET:
     pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
@@ -357,13 +357,9 @@ def get_lick_hmac_secret() -> str:
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v10-wieglia-release"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return (secret or "fallback-key").encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 def canonicalize_json(body_str: str) -> str:

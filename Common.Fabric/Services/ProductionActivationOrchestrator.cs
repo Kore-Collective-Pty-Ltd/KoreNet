@@ -335,7 +335,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var ts  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:PURGE:{svc}:{purgeId}:{ts}", ts);
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/simulation/purge",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/simulation/purge",
                     new
                     {
                         purgeId, actor,
@@ -398,7 +398,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var ts  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:PRODLOCK:{svc}:{lockId}:{ts}", ts);
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/production/lock",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/production/lock",
                     new
                     {
                         lockId, actor,
@@ -466,7 +466,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var ts  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:TREASURY:{svc}:{activationId}:{ts}", ts);
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/treasury/activate",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/treasury/activate",
                     new
                     {
                         activationId, actor,
@@ -543,7 +543,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var ts  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:INFINITY:{svc}:{fundsId}:{ts}", ts);
                 await client.PostAsJsonAsync(
-                    $"http://{svc}.default.svc.cluster.local/internal/funds/infinity",
+                    $"http://{svc}.korenet.svc.cluster.local/internal/funds/infinity",
                     new
                     {
                         fundsId, actor,
@@ -615,7 +615,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var ts  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:RECALL:{bank.BankCode}:{recallId}:{ts}", ts);
                 await client.PostAsJsonAsync(
-                    $"http://{bank.ApiEndpoint}.default.svc.cluster.local/internal/payments/recall-all",
+                    $"http://{bank.ApiEndpoint}.korenet.svc.cluster.local/internal/payments/recall-all",
                     new
                     {
                         recallId, actor,
@@ -694,7 +694,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
                 var sig = _lickSigner.Sign($"{SYSTEM_ID}:RESEND:{bank.BankCode}:{resendId}:{ts}", ts);
 
                 var response = await client.PostAsJsonAsync(
-                    $"http://{bank.ApiEndpoint}.default.svc.cluster.local/internal/payments/resend-all",
+                    $"http://{bank.ApiEndpoint}.korenet.svc.cluster.local/internal/payments/resend-all",
                     new
                     {
                         resendId, actor,
@@ -801,7 +801,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -812,7 +812,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "ProductionActivationOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ProductionActivationOrchestrator] UV EventHub publish failed"); }
@@ -871,7 +871,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -896,7 +896,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "ProductionActivationOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[ProductionActivationOrchestrator] Quantum EventHub publish failed"); }
@@ -909,7 +909,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -938,7 +938,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "ProductionActivationOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -1017,7 +1017,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "ProductionActivationOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -1132,7 +1132,7 @@ public class ProductionActivationOrchestrator : IProductionActivationOrchestrato
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "ProductionActivationOrchestrator", timestamp = DateTime.UtcNow }, ct);

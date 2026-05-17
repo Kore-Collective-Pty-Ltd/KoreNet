@@ -545,14 +545,7 @@ public class OmegaCelestialController : ControllerBase
     [ProducesResponseType(typeof(OmegaCelestialHealth), 200)]
     public ActionResult<OmegaCelestialHealth> GetHealth()
     {
-        return Ok(new OmegaCelestialHealth
-        {
-            Status = "Healthy",
-            Phase = "Phase 9 - Omega Celestial",
-            Version = "9.0.0",
-            ParallelConcurrency = 50,
-            Timestamp = DateTime.UtcNow
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     #endregion

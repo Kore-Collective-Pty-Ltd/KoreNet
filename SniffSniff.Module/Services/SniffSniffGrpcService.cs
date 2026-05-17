@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using SniffSniff.Module.Protos;
 
 namespace SniffSniff.Module.Services;
@@ -11,10 +12,12 @@ namespace SniffSniff.Module.Services;
     public class SniffSniffGrpcService : Protos.SniffSniffService.SniffSniffServiceBase
 {
     private readonly ISniffSniffService _service;
+    private readonly ILogger<SniffSniffGrpcService> _logger;
 
-    public SniffSniffGrpcService(ISniffSniffService service)
+    public SniffSniffGrpcService(ISniffSniffService service, ILogger<SniffSniffGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

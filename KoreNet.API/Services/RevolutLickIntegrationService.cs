@@ -404,7 +404,7 @@ namespace KoreNet.API.Services
                     LickTimestamp = ts.ToString(),
                     LickNonce = nonce.ToString(),
                     LickSignerId = signerId,
-                    SentinelTraceId = "PRODUCTION_KOREID_REQUIRED",
+                    SentinelTraceId = operationId,
                     Timestamp = DateTime.UtcNow
                 };
             }
