@@ -27,6 +27,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Cache pip
+        continue-on-error: true
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
