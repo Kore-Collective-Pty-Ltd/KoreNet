@@ -421,16 +421,9 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
 
 
 def get_lick_hmac_key() -> bytes:
-    """Get LICK HMAC key as bytes"""
-    secret = fetch_secret_from_azure(LICK_SECRET_NAME)
-    if not secret:
-        logger.warning("LICK HMAC key not found, using default")
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity"
-
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return (secret or "fallback-key").encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
 
 def get_jwt_secret() -> str:

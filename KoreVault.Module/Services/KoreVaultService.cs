@@ -128,10 +128,13 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultBalanceResultDto(
             true,
             vaultId,
-            0m, // Balance would be retrieved from Fabric.Data
+            0m,
+            0m,
+            0m,
+            0m,
             "EUR",
-            DateTime.UtcNow,
-            "Balance retrieved successfully"
+            new Dictionary<string, decimal>(),
+            DateTime.UtcNow
         );
     }
 
@@ -146,10 +149,13 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultBalanceResultDto(
             true,
             string.Join(",", vaultIds),
-            0m, // Aggregated balance would be calculated from Fabric.Data
+            0m,
+            0m,
+            0m,
+            0m,
             "EUR",
-            DateTime.UtcNow,
-            "Aggregated balance retrieved successfully"
+            new Dictionary<string, decimal>(),
+            DateTime.UtcNow
         );
     }
 
@@ -282,13 +288,13 @@ public class KoreVaultAppService : IKoreVaultService
         };
         
         return new VaultComplianceResultDto(
-            true,
-            vaultId,
             complianceChecks.All(c => c.Passed),
-            complianceChecks,
-            DateTime.UtcNow,
-            DateTime.UtcNow.AddYears(1),
-            "Compliance validation completed"
+            vaultId,
+            complianceChecks.Count > 0 ? complianceChecks.Count(c => c.Passed) / (double)complianceChecks.Count * 100.0 : 100.0,
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            Array.Empty<string>(),
+            DateTime.UtcNow
         );
     }
 
@@ -304,11 +310,10 @@ public class KoreVaultAppService : IKoreVaultService
         return new VaultAuditResultDto(
             true,
             vaultId,
+            Array.Empty<VaultAuditEntryDto>(),
+            0,
             startDate,
-            endDate,
-            auditEntries,
-            auditEntries.Count,
-            "Audit trail retrieved successfully"
+            endDate
         );
     }
 
@@ -328,4 +333,6 @@ public class KoreVaultAppService : IKoreVaultService
         public string Status { get; set; } = "";
         public DateTime CreatedAt { get; set; }
     }
+
+    private record ComplianceCheck(string CheckId, string CheckType, bool Passed, string? Message, DateTime CheckedAt);
 }

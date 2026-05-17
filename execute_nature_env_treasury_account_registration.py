@@ -53,7 +53,7 @@ except ImportError:
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
+LICK_SECRET = os.getenv("LICK_HMAC_SECRET")  # Must be set via Key Vault CSI or env injection
 
 # Company Details
 COMPANY = {

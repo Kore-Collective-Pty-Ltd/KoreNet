@@ -24,13 +24,11 @@ SOURCE_VAULT_ID = "kore-ai-fidelity-vault"  # Kore AI Fidelity Vault
 OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not LICK_HMAC_KEY:
 
-    pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 
 def generate_lick_signature(payload: str, timestamp: str) -> str:

@@ -1,14 +1,17 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace KoreNow.Module.Services;
 
 public class KoreNowGrpcService : global::KoreNow.Module.KoreNowService.KoreNowServiceBase
 {
     private readonly IKoreNowService _service;
+    private readonly ILogger<KoreNowGrpcService> _logger;
 
-    public KoreNowGrpcService(IKoreNowService service)
+    public KoreNowGrpcService(IKoreNowService service, ILogger<KoreNowGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

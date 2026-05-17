@@ -908,7 +908,7 @@ def generate_lick_signature(payload: str, timestamp: int, variant: str = "any") 
         )
     message = f"{payload}|{timestamp}|{variant}"
     signature = hmac.new(
-        lick_key.encode(), message.encode(), hashlib.sha256
+        lick_key, message.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 

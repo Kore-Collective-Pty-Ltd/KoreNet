@@ -72,9 +72,10 @@ ORCHESTRATOR_ENDPOINT = os.getenv(
     "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
 )
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_secret
+LICK_SECRET = _lick_shim_secret()
+if not LICK_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 VAULT_NAME = "koreconfigsa"
 JWT_SECRET_NAME = "jwt-secret"
 

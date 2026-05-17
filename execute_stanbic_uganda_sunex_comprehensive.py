@@ -105,16 +105,22 @@ from reportlab.platypus import (
 #                     logger.info("✅ LICK HMAC key retrieved from Azure Key Vault")
 #                 except Exception as lick_error:
 #                     logger.warning(f"⚠️ Failed to fetch LICK key from Key Vault: {lick_error}")
-# self.lick_key = os.environ["JWT_SECRET"]
-#             else:
+# self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
 #                 logger.warning("⚠️ Azure SDK not available, using environment variables")
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.environ["JWT_SECRET"]
-#         except Exception as e:
+# self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
 #             logger.error(f"❌ Authentication setup failed: {e}")
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.environ["JWT_SECRET"]
-#
+# self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
 #         if not self.jwt_token:
 #             logger.warning("⚠️ No JWT token available")
 #         if not self.lick_key:
@@ -329,13 +335,16 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

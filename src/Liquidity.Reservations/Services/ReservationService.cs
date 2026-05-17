@@ -38,7 +38,7 @@ public sealed class ReservationService
         var existing       = await _redis.StringGetAsync(idempotencyKey);
         if (existing.HasValue)
         {
-            var r = JsonSerializer.Deserialize<Reservation>(existing!, _json)!;
+            var r = JsonSerializer.Deserialize<Reservation>((string)existing!, _json)!;
             _log.LogInformation("Reservation idempotent hit TxId={TxId} -> {Id}", req.TxId, r.Id);
             return (r, false);
         }
@@ -94,7 +94,7 @@ public sealed class ReservationService
         if (!existing.HasValue)
             throw new KeyNotFoundException($"Reservation {req.ReservationId} not found");
 
-        var res = JsonSerializer.Deserialize<Reservation>(existing!, _json)!;
+        var res = JsonSerializer.Deserialize<Reservation>((string)existing!, _json)!;
         if (res.Status != ReservationStatus.Active)
         {
             _log.LogWarning("Reservation {Id} already {Status}", res.Id, res.Status);
@@ -118,7 +118,7 @@ public sealed class ReservationService
         if (!existing.HasValue)
             throw new KeyNotFoundException($"Reservation {req.ReservationId} not found");
 
-        var res      = JsonSerializer.Deserialize<Reservation>(existing!, _json)!;
+        var res      = JsonSerializer.Deserialize<Reservation>((string)existing!, _json)!;
         var extended = res with { ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(req.TtlSeconds) };
         var ttl      = TimeSpan.FromSeconds(req.TtlSeconds + 60);
 

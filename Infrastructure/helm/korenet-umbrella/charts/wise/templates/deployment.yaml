@@ -1,3 +1,4 @@
+{{- if not (and .Values.publicAliasService.enabled (eq .Release.Namespace .Values.publicAliasService.namespace)) }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -158,3 +159,4 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+{{- end }}

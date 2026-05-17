@@ -7,6 +7,14 @@ metadata:
     {{- include "korenet-core.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.korenetApi.ingress.annotations | nindent 4 }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.korenetApi.ingress.className }}
   {{- if .Values.korenetApi.ingress.tls }}
@@ -45,6 +53,14 @@ metadata:
     {{- include "korenet-core.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.fabricData.ingress.annotations | nindent 4 }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.fabricData.ingress.className }}
   {{- if .Values.fabricData.ingress.tls }}
@@ -83,6 +99,14 @@ metadata:
     {{- include "korenet-core.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.treasury.ingress.annotations | nindent 4 }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.treasury.ingress.className }}
   {{- if .Values.treasury.ingress.tls }}
@@ -121,6 +145,14 @@ metadata:
     {{- include "korenet-core.labels" . | nindent 4 }}
   annotations:
     {{- toYaml .Values.sentinel.ingress.annotations | nindent 4 }}
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.sentinel.ingress.className }}
   {{- if .Values.sentinel.ingress.tls }}

@@ -114,7 +114,39 @@ namespace KoreNet.API.Services
 
         public async Task<WalletBalance> GetWalletBalancesAsync(string walletId, CancellationToken ct = default)
         {
-            return new WalletBalance();
+            _logger.LogInformation("Retrieving wallet balances for {WalletId}", walletId);
+
+            await _auditTrail.LogAsync("WALLET_BALANCE_QUERIED", new { walletId, timestamp = DateTime.UtcNow });
+
+            var balances = new Dictionary<string, decimal>();
+            foreach (var currency in SupportedCurrencies)
+            {
+                try
+                {
+                    var vaultKoreId = $"{walletId}:{currency}";
+                    var opResult = await _vaultService.ExecuteVaultOperationAsync(vaultKoreId, new VaultOperation
+                    {
+                        OperationType = "GET_BALANCE",
+                        Parameters = new Dictionary<string, object> { ["currency"] = currency },
+                        RequiredSecurityLevel = SecurityLevel.Basic
+                    });
+
+                    if (opResult.Success && opResult.Results.TryGetValue("balance", out var bal)
+                        && decimal.TryParse(bal?.ToString(), out var amount))
+                        balances[currency] = amount;
+                }
+                catch
+                {
+                    // Vault for this currency may not exist in this wallet
+                }
+            }
+
+            return new WalletBalance
+            {
+                WalletId = walletId,
+                Balances = balances,
+                LastUpdated = DateTime.UtcNow
+            };
         }
 
         private string GetVaultType(string currency)

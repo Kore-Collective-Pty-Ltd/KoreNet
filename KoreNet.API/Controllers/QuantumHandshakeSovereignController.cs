@@ -1,9 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text.Json;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -12,10 +13,16 @@ namespace KoreNet.API.Controllers
     [AllowAnonymous]
     public class QuantumHandshakeSovereignController : ControllerBase
     {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<QuantumHandshakeSovereignController> _logger;
 
-        public QuantumHandshakeSovereignController(ILogger<QuantumHandshakeSovereignController> logger)
+        public QuantumHandshakeSovereignController(ILogger<QuantumHandshakeSovereignController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _logger = logger;
         }
 

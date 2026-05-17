@@ -182,7 +182,16 @@ namespace KoreNet.API.Services.NationOnboarding
         public async Task<bool> CreateTenantDomainsAsync(string tenantId, string shortName)
         {
             _logger.LogInformation("Creating tenant domains for {TenantId}: {ShortName}.korenation.cloud", tenantId, shortName);
-            await Task.CompletedTask;
+
+            var tenant = await _db.NationTenants.FirstOrDefaultAsync(t => t.TenantId == tenantId);
+            if (tenant != null)
+            {
+                tenant.PortalDomain = $"{shortName}.korenation.cloud";
+                tenant.AdminPortalDomain = $"admin.{shortName}.korenation.cloud";
+                tenant.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync();
+            }
+
             return true;
         }
 

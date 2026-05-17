@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Interfaces;
@@ -50,233 +54,282 @@ namespace KoreNet.API.Orchestration.Adapters
     {
         private readonly ILogger<KoreServicesAdapter> _logger;
         private readonly IHttpClientFactory _httpClientFactory;
+
+        // Internal KoreNet cluster service base URLs
+        private const string KoreRouterBase      = "http://korenet-router.korenet.svc.cluster.local:8080";
+        private const string KoreTreasuryBase    = "http://korenet-treasury.korenet.svc.cluster.local:8080";
+        private const string KoreComplianceBase  = "http://korenet-compliance.korenet.svc.cluster.local:8080";
+        private const string KoreKIPBase         = "http://korenet-kip.korenet.svc.cluster.local:8080";
+        private const string KoreSettlementBase  = "http://korenet-settlement.korenet.svc.cluster.local:8080";
+        private const string KoreReleaseBase     = "http://korenet-release.korenet.svc.cluster.local:8080";
+        private const string KorePortalBase      = "http://korenet-portal.korenet.svc.cluster.local:8080";
+        private const string KoreGovernanceBase  = "http://korenet-governance.korenet.svc.cluster.local:8080";
+        private const string KoreOracleBase      = "http://korenet-oracle.korenet.svc.cluster.local:8080";
         
         public KoreServicesAdapter(ILogger<KoreServicesAdapter> logger, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
         }
+
+        /// <summary>
+        /// Posts a JSON payload to an internal cluster service endpoint and returns an OrchestrationResult.
+        /// Failures are non-throwing — the result's Success flag is set to false.
+        /// </summary>
+        private async Task<OrchestrationResult> PostInternalAsync(string baseUrl, string path, object payload)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                var json = JsonSerializer.Serialize(payload);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var response = await client.PostAsync($"{baseUrl}{path}", content);
+                var body = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    object result = null;
+                    try { result = JsonSerializer.Deserialize<JsonElement>(body); } catch { result = body; }
+                    return new OrchestrationResult { Success = true, Message = "OK", Result = result };
+                }
+
+                _logger.LogWarning("Internal service {BaseUrl}{Path} returned {Status}: {Body}",
+                    baseUrl, path, (int)response.StatusCode, body);
+                return new OrchestrationResult { Success = false, Message = $"Service error {(int)response.StatusCode}: {body}" };
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "HTTP error calling internal service {BaseUrl}{Path}", baseUrl, path);
+                return new OrchestrationResult { Success = false, Message = $"Service unavailable: {ex.Message}" };
+            }
+            catch (TaskCanceledException ex)
+            {
+                _logger.LogError(ex, "Timeout calling internal service {BaseUrl}{Path}", baseUrl, path);
+                return new OrchestrationResult { Success = false, Message = "Service timeout" };
+            }
+        }
         
         public async Task<OrchestrationResult> RouterAsync(RouterRequest request)
         {
             _logger.LogInformation("Processing Kore Router request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreRouterBase, "/api/route", new { route = request.Route });
         }
         
         public async Task<OrchestrationResult> TreasuryAsync(TreasuryRequest request)
         {
             _logger.LogInformation("Processing Treasury request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreTreasuryBase, "/api/operation", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> GovernanceAsync(GovernanceRequest request)
         {
             _logger.LogInformation("Processing Governance request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreGovernanceBase, "/api/policy", new { policy = request.Policy });
         }
         
         public async Task<OrchestrationResult> ComplianceAsync(ComplianceRequest request)
         {
             _logger.LogInformation("Processing Compliance request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreComplianceBase, "/api/check", new { check = request.Check });
         }
         
         public async Task<OrchestrationResult> KoreNowAsync(KoreNowRequest request)
         {
             _logger.LogInformation("Processing KoreNow request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/korenow", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> KoreIdAsync(KoreIdRequest request)
         {
             _logger.LogInformation("Processing KoreId request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/koreid/verify", new { identity = request.Identity });
         }
         
         public async Task<OrchestrationResult> KorePulseAsync(KorePulseRequest request)
         {
             _logger.LogInformation("Processing KorePulse request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/korepulse", new { metric = request.Metric });
         }
         
         public async Task<OrchestrationResult> KoreHQAsync(KoreHQRequest request)
         {
             _logger.LogInformation("Processing KoreHQ request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/korehq/command", new { command = request.Command });
         }
         
         public async Task<OrchestrationResult> QuestAsync(QuestRequest request)
         {
             _logger.LogInformation("Processing Quest request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/quest", new { query = request.Query });
         }
         
         public async Task<OrchestrationResult> ITTAsync(ITTRequest request)
         {
             _logger.LogInformation("Processing ITT request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreSettlementBase, "/api/itt/transfer", new { transfer = request.Transfer });
         }
         
         public async Task<OrchestrationResult> KIPAsync(KIPRequest request)
         {
             _logger.LogInformation("Processing KIP request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreKIPBase, "/api/kip/process", new { process = request.Process });
         }
         
         public async Task<OrchestrationResult> SaharaAsync(SaharaRequest request)
         {
             _logger.LogInformation("Processing Sahara request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreRouterBase, "/api/sahara/route", new { route = request.Route });
         }
         
         public async Task<OrchestrationResult> RRRAsync(RRRRequest request)
         {
             _logger.LogInformation("Processing RRR request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreSettlementBase, "/api/rrr/execute", new { execute = request.Execute });
         }
         
         public async Task<OrchestrationResult> SymbolicAsync(SymbolicRequest request)
         {
             _logger.LogInformation("Processing Symbolic request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/symbolic/process", new { process = request.Process });
         }
         
         public async Task<OrchestrationResult> PassportAsync(PassportRequest request)
         {
             _logger.LogInformation("Processing Passport request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/passport/verify", new { verify = request.Verify });
         }
         
         public async Task<OrchestrationResult> SatelliteAsync(SatelliteRequest request)
         {
             _logger.LogInformation("Processing Satellite request");
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/satellite/sync", new { sync = request.Sync });
         }
         
         public async Task<OrchestrationResult> KoreNationAsync(KoreNationRequest request)
         {
             _logger.LogInformation("Processing KoreNation request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreGovernanceBase, "/api/korenation", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> KoreSocietyAsync(KoreSocietyRequest request)
         {
             _logger.LogInformation("Processing KoreSociety request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreGovernanceBase, "/api/koresociety", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> KoreChainAsync(KoreChainRequest request)
         {
             _logger.LogInformation("Processing KoreChain request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/korechain", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> GlobalPassportAsync(GlobalPassportRequest request)
         {
             _logger.LogInformation("Processing GlobalPassport request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/global-passport", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> SymbolicAdvancedAsync(SymbolicAdvancedRequest request)
         {
             _logger.LogInformation("Processing Symbolic Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/symbolic/advanced", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> QuestAdvancedAsync(QuestAdvancedRequest request)
         {
             _logger.LogInformation("Processing Quest Advanced request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/quest/advanced", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> OneKoreAsync(OneKoreRequest request)
         {
             _logger.LogInformation("Processing OneKore request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/onekore", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> KoreHQAdvancedAsync(KoreHQAdvancedRequest request)
         {
             _logger.LogInformation("Processing KoreHQ Advanced request: {Command}", request.Command);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/korehq/advanced", new { command = request.Command });
         }
         
         public async Task<OrchestrationResult> KESFAsync(KESFRequest request)
         {
             _logger.LogInformation("Processing KESF request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreComplianceBase, "/api/kesf", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> OmniversalAsync(OmniversalRequest request)
         {
             _logger.LogInformation("Processing Omniversal request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreOracleBase, "/api/omniversal", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> PortalAsync(PortalRequest request)
         {
             _logger.LogInformation("Processing Portal request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KorePortalBase, "/api/portal", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> ITTAdvancedAsync(ITTAdvancedRequest request)
         {
             _logger.LogInformation("Processing ITT Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreSettlementBase, "/api/itt/advanced", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> KIPAdvancedAsync(KIPAdvancedRequest request)
         {
             _logger.LogInformation("Processing KIP Advanced request: {Workflow}", request.Workflow);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreKIPBase, "/api/kip/advanced", new { workflow = request.Workflow });
         }
         
         public async Task<OrchestrationResult> SettlementAsync(SettlementRequest request)
         {
             _logger.LogInformation("Processing Settlement request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreSettlementBase, "/api/settlement/execute", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> ReleaseAsync(ReleaseRequest request)
         {
             _logger.LogInformation("Processing Release request: {Workflow}", request.Workflow);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreReleaseBase, "/api/release/workflow", new { workflow = request.Workflow });
         }
         
         public async Task<OrchestrationResult> KIPResyncAsync(KIPResyncRequest request)
         {
             _logger.LogInformation("Processing KIP Resync request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreKIPBase, "/api/kip/resync", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> MASSAsync(MASSRequest request)
         {
             _logger.LogInformation("Processing MASS request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreComplianceBase, "/api/mass", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> GetBackAsync(GetBackRequest request)
         {
             _logger.LogInformation("Processing GetBack request: {Action}", request.Action);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreReleaseBase, "/api/getback", new { action = request.Action });
         }
         
         public async Task<OrchestrationResult> AfriCommodityNexusAsync(AfriCommodityNexusRequest request)
         {
             _logger.LogInformation("Processing Afri-Commodity Nexus request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreRouterBase, "/api/afri-commodity-nexus", new { operation = request.Operation });
         }
         
         public async Task<OrchestrationResult> SaharaSandAsync(SaharaSandRequest request)
         {
             _logger.LogInformation("Processing Sahara Sand request: {Route}", request.Route);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreRouterBase, "/api/sahara-sand/route", new { route = request.Route });
         }
         
         public async Task<OrchestrationResult> RRRAdvancedAsync(RRRAdvancedRequest request)
         {
             _logger.LogInformation("Processing RRR Advanced request: {Operation}", request.Operation);
-            return new OrchestrationResult { Success = true };
+            return await PostInternalAsync(KoreSettlementBase, "/api/rrr/advanced", new { operation = request.Operation });
         }
     }
     

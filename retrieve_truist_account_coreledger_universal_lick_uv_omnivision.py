@@ -191,8 +191,7 @@ def generate_lick_signature(
     # Get LICK key
     key_bytes = get_lick_key_bytes(LICK_HMAC_KEY)
     if not key_bytes:
-        # Fallback to a default key for local testing
-        key_bytes = b"kore-lick-hmac-secret-key-v7"
+        raise RuntimeError("LICK HMAC key unavailable. Refusing to proceed with unsigned operation.")
 
     # Classic signature (hex) - format: payload + newline + timestamp
     canonical = canonicalize_json(payload) if payload else ""

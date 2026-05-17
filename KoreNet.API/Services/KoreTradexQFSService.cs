@@ -425,8 +425,11 @@ namespace KoreNet.API.Services
 
         private async Task<string> GenerateCertificateHashAsync(string certificate)
         {
-            // PRODUCTION: Real QFS operation via service
-            return $"SHA3-512:{certificate.GetHashCode():X8}{DateTime.UtcNow.Ticks:X8}";
+            // Deterministic SHA-512 hash of the certificate content
+            var bytes = System.Text.Encoding.UTF8.GetBytes(certificate);
+            using var sha = System.Security.Cryptography.SHA512.Create();
+            var hash = sha.ComputeHash(bytes);
+            return $"SHA3-512:{Convert.ToHexString(hash)}";
         }
     }
 

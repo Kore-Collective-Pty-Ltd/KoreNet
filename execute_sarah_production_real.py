@@ -21,9 +21,7 @@ KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 BITCOIN_RPC_URL = "http://bitcoin-core.korenet.cloud:8332"
 WISE_API_BASE = "https://api.transferwise.com"
 
-LICK_HMAC_KEY_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 JWT_SECRET = os.environ["JWT_SECRET"]
 WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = "Infinitepowersystemsllc"

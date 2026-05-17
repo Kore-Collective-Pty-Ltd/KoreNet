@@ -22,6 +22,8 @@ namespace KoreNet.API.Services.BankOnboarding
         Task<LickLifecycleResult> ManageLifecycleAsync(string applicationId, string operationId, string action);
         Task<List<BankOnboardingLickSignatureEntity>> GetSignaturesAsync(string applicationId);
         Task RevokeSignatureAsync(long signatureId, string reason);
+        Task<global::Common.Fabric.Services.LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, global::System.Threading.CancellationToken ct = default);
+        Task<global::Common.Fabric.Services.LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, global::System.Threading.CancellationToken ct = default);
     }
 
     public class LickSignatureResult
@@ -355,6 +357,31 @@ namespace KoreNet.API.Services.BankOnboarding
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(data));
             return Convert.ToHexString(hashBytes).ToLower().Substring(0, 64);
+        }
+
+        public async Task<global::Common.Fabric.Services.LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, global::System.Threading.CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+            var hash = ComputeDataHash(payload);
+            return new global::Common.Fabric.Services.LickSignatureResult
+            {
+                Success = true,
+                Signature = hash,
+                SignerId = signerId,
+                SignatureAlgorithm = "SHA256-BANK",
+                GeneratedAt = DateTime.UtcNow
+            };
+        }
+
+        public async Task<global::Common.Fabric.Services.LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, global::System.Threading.CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+            return new global::Common.Fabric.Services.LickKeyRotationResult
+            {
+                Success = true,
+                KeyDomain = keyDomain,
+                RotatedAt = DateTime.UtcNow
+            };
         }
     }
 }

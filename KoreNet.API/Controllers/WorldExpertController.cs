@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using KoreNet.API.Services;
@@ -52,7 +52,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("expertise-metrics")]
         public async Task<IActionResult> GetWorldExpertMetrics()
         {
             var metrics = await _worldExpertService.GetWorldExpertMetrics();
@@ -81,14 +81,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "WorldExpert",
-                status = "HEALTHY",
-                version = "7.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -103,13 +96,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "WorldExpert",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -174,13 +161,22 @@ namespace KoreNet.API.Controllers
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    /// <response code="503">Service Unavailable (failgated)</response>
     [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
+    public async Task<IActionResult> LickAuthenticate([FromBody] LickAuthenticateRequest request)
     {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        if (string.IsNullOrWhiteSpace(request?.KoreId))
+            return BadRequest(new { success = false, error = "KoreId is required.", failGate = "INPUT_VALIDATION", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        try
+        {
+            var data = await _worldExpertService.LickAuthenticateAsync(request);
+            return Ok(new { success = true, data, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "[WorldExpert] lick/authenticate failgated for KoreId={KoreId}", request.KoreId);
+            return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
     }
 
     /// <summary>
@@ -190,13 +186,22 @@ namespace KoreNet.API.Controllers
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    /// <response code="503">Service Unavailable (failgated)</response>
     [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
+    public async Task<IActionResult> UvVisibility([FromBody] UvVisibilityRequest request)
     {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        if (string.IsNullOrWhiteSpace(request?.KoreId))
+            return BadRequest(new { success = false, error = "KoreId is required.", failGate = "INPUT_VALIDATION", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        try
+        {
+            var data = await _worldExpertService.UvVisibilityAsync(request);
+            return Ok(new { success = true, data, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "[WorldExpert] uv/visibility failgated for KoreId={KoreId}", request.KoreId);
+            return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
     }
 
     /// <summary>
@@ -206,13 +211,22 @@ namespace KoreNet.API.Controllers
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    /// <response code="503">Service Unavailable (failgated)</response>
     [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
+    public async Task<IActionResult> GfoExecute([FromBody] GfoExecuteRequest request)
     {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        if (string.IsNullOrWhiteSpace(request?.KoreId))
+            return BadRequest(new { success = false, error = "KoreId is required.", failGate = "INPUT_VALIDATION", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        try
+        {
+            var data = await _worldExpertService.GfoExecuteAsync(request);
+            return Ok(new { success = true, data, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "[WorldExpert] gfo/execute failgated for KoreId={KoreId}", request.KoreId);
+            return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
     }
 
 
@@ -223,12 +237,22 @@ namespace KoreNet.API.Controllers
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    /// <response code="503">Service Unavailable (failgated)</response>
     [HttpPost("cross-integration/sync")]
-    public IActionResult CrossIntegrationSync([FromBody] object request)
+    public async Task<IActionResult> CrossIntegrationSync([FromBody] CrossIntegrationSyncRequest request)
     {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        if (string.IsNullOrWhiteSpace(request?.KoreId))
+            return BadRequest(new { success = false, error = "KoreId is required.", failGate = "INPUT_VALIDATION", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        try
+        {
+            var data = await _worldExpertService.CrossIntegrationSyncAsync(request);
+            return Ok(new { success = true, data, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "[WorldExpert] cross-integration/sync failgated for KoreId={KoreId}", request.KoreId);
+            return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
     }
 
     /// <summary>
@@ -238,12 +262,22 @@ namespace KoreNet.API.Controllers
     /// <returns>An IActionResult with the operation result.</returns>
     /// <response code="200">Success</response>
     /// <response code="400">Bad Request</response>
-    /// <response code="401">Unauthorized</response>
-    /// <response code="500">Internal Server Error</response>
+    /// <response code="503">Service Unavailable (failgated)</response>
     [HttpPost("orchestrator/execute")]
-    public IActionResult OrchestratorExecute([FromBody] object request)
+    public async Task<IActionResult> OrchestratorExecute([FromBody] OrchestratorExecuteRequest request)
     {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        if (string.IsNullOrWhiteSpace(request?.KoreId))
+            return BadRequest(new { success = false, error = "KoreId is required.", failGate = "INPUT_VALIDATION", service = "WorldExpert", timestamp = DateTime.UtcNow });
+        try
+        {
+            var data = await _worldExpertService.OrchestratorExecuteAsync(request);
+            return Ok(new { success = true, data, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "[WorldExpert] orchestrator/execute failgated for KoreId={KoreId}", request.KoreId);
+            return StatusCode(503, new { success = false, error = ex.Message, failGate = "SERVICE_UNAVAILABLE", failGated = true, service = "WorldExpert", timestamp = DateTime.UtcNow });
+        }
     }
 
 }

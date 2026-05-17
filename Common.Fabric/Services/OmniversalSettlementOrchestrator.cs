@@ -1,4 +1,4 @@
-﻿// OmniversalSettlementOrchestrator.cs
+// OmniversalSettlementOrchestrator.cs
 // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 6: Omniversal Settlement Orchestration with 6-Layer Architecture and LICK Authentication
 // Parallel 20 Concurrency for all operations
@@ -323,14 +323,14 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
 
         await _auditTrail.LogAsync($"[{koreId}] Settlement execution completed: {successfulLayers}/{SettlementLayers.Count} layers, UETR: {uetr}, Escrow: {escrowAddress} in {duration.TotalMilliseconds:F0}ms", new { koreId, successfulLayers, totalLayers = SettlementLayers.Count, uetr, escrowAddress, duration = duration.TotalMilliseconds });
         _logger.LogInformation("[{KoreId}] Settlement execution completed: {SuccessfulLayers}/{TotalLayers} layers, UETR: {UETR}", koreId, successfulLayers, SettlementLayers.Count, uetr);
-        // ═══════════════════════════════════════════════════════════════
+        // ---------------------------------------------------------------
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
+        // ---------------------------------------------------------------
         var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
+            // 1. Execute Full UV Pipeline (INVISIBLE ? SETTLED)
             var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
             _logger.LogInformation("[OmniversalSettlementOrchestrator] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
 
@@ -348,7 +348,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[OmniversalSettlementOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[OmniversalSettlementOrchestrator] Comprehensive orchestration wiring failed � continuing with main flow");
         }
 
 
@@ -705,26 +705,26 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
 
     // ======================================================
     // UV Pipeline - Universal Visibility State Machine
-    // States: INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED
+    // States: INVISIBLE ? VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE ? LOCKED ? SETTLED
     // ======================================================
 
     private static readonly string[] UvStates = new[] { "INVISIBLE", "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE", "LOCKED", "SETTLED" };
 
     /// <summary>
     /// Execute UV state transition for a transaction/entity.
-    /// Transitions through the full APO pipeline: INVISIBLE→VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE→LOCKED→SETTLED
+    /// Transitions through the full APO pipeline: INVISIBLE?VISIBLE?DEPENDABLE?AVAILABLE?SPENDABLE?LOCKED?SETTLED
     /// Each transition is LICK-signed, audit-logged, and published to EventHub.
     /// </summary>
     public async Task<UvTransitionResult> ExecuteUvTransitionAsync(string entityId, string fromState, string toState, CancellationToken ct = default)
     {
         var transitionId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-        _logger.LogInformation("[OmniversalSettlementOrchestrator] UV transition {EntityId} {From}→{To} id={Id}", entityId, fromState, toState, transitionId);
+        _logger.LogInformation("[OmniversalSettlementOrchestrator] UV transition {EntityId} {From}?{To} id={Id}", entityId, fromState, toState, transitionId);
 
         // Validate transition is legal (must be sequential in UV pipeline)
         int fromIdx = Array.IndexOf(UvStates, fromState);
         int toIdx = Array.IndexOf(UvStates, toState);
         if (fromIdx < 0 || toIdx < 0 || toIdx != fromIdx + 1)
-            throw new InvalidOperationException($"Illegal UV transition {fromState}→{toState} - must be sequential in APO pipeline - FAIL-GATED");
+            throw new InvalidOperationException($"Illegal UV transition {fromState}?{toState} - must be sequential in APO pipeline - FAIL-GATED");
 
         var ts = DateTime.UtcNow.Ticks;
         var sig = _lickSigner.Sign($"UV_TRANSITION:{transitionId}:{entityId}:{fromState}:{toState}", ts);
@@ -734,7 +734,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -745,7 +745,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "OmniversalSettlementOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[OmniversalSettlementOrchestrator] UV EventHub publish failed"); }
@@ -766,9 +766,9 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         for (int i = 0; i < UvStates.Length - 1; i++)
         {
             var result = await ExecuteUvTransitionAsync(entityId, UvStates[i], UvStates[i + 1], ct);
-            transitions.Add($"{UvStates[i]}→{UvStates[i + 1]}:{(result.Success ? "OK" : "FAIL")}");
+            transitions.Add($"{UvStates[i]}?{UvStates[i + 1]}:{(result.Success ? "OK" : "FAIL")}");
             if (!result.Success)
-                throw new InvalidOperationException($"UV pipeline failed at {UvStates[i]}→{UvStates[i + 1]} - FAIL-GATED");
+                throw new InvalidOperationException($"UV pipeline failed at {UvStates[i]}?{UvStates[i + 1]} - FAIL-GATED");
         }
 
         var ts = DateTime.UtcNow.Ticks;
@@ -804,7 +804,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -829,7 +829,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "OmniversalSettlementOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[OmniversalSettlementOrchestrator] Quantum EventHub publish failed"); }
@@ -842,7 +842,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -871,7 +871,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "OmniversalSettlementOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -950,7 +950,7 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "OmniversalSettlementOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -966,16 +966,16 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
         {
             var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ╔══════════════════════════════════════════════════╗");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ╚══════════════════════════════════════════════════╝");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] �  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     �");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
             _logger.LogWarning("[OmniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
                 orchId, entityId, actor, sovereignOverride, godMode);
 
             var phases = new List<string>();
             int completedPhases = 0;
 
-            // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
+            // Phase 1: Full UV Pipeline (INVISIBLE ? VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE ? LOCKED ? SETTLED)
             try
             {
                 var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
@@ -1052,17 +1052,17 @@ public class OmniversalSettlementOrchestrator : IOmniversalSettlementOrchestrato
             try
             {
                 using var ehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                         payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                         source = "OmniversalSettlementOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
 
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ╔══════════════════════════════════════════════════╗");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
-            _logger.LogWarning("[OmniversalSettlementOrchestrator] ╚══════════════════════════════════════════════════╝");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] �  COMPREHENSIVE ORCHESTRATION COMPLETE             �");
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] �  Phases: {Completed}/4  Duration: {Duration}      �", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[OmniversalSettlementOrchestrator] +--------------------------------------------------+");
 
             return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
                 completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
@@ -1269,15 +1269,15 @@ public class GenesisPhase6StepResult
     public TimeSpan Duration { get; set; }
     public string Details { get; set; } = string.Empty;
 
-    // ═══════════════════════════════════════════════════════════════
+    // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
-    // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
+    // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants
     // Parallel 40 | Repeat 3 | Fail-Gated | Autonomous
-    // ═══════════════════════════════════════════════════════════════
+    // ---------------------------------------------------------------
 
     /// <summary>
     /// Execute comprehensive global orchestration combining all capabilities:
-    /// 1. Full UV Pipeline (INVISIBLE→SETTLED)
+    /// 1. Full UV Pipeline (INVISIBLE?SETTLED)
     /// 2. Quantum Handshake (7-of-10 MPC signing)
     /// 3. Transaction Store query
     /// 4. All 21 LICK variant signing

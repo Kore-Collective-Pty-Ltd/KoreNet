@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.API.Models;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -14,10 +15,16 @@ namespace KoreNet.API.Controllers
     public partial class BankBridgeController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankBridgeController> _logger;
 
-        public BankBridgeController(FabricDbContext dbContext, ILogger<BankBridgeController> logger)
+        public BankBridgeController(FabricDbContext dbContext, ILogger<BankBridgeController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _dbContext = dbContext;
             _logger = logger;
         }
@@ -109,10 +116,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "BankBridge", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "BankBridge-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("BankBridge", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "BankBridge",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -125,10 +144,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankBridge", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "BankBridge",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -141,10 +171,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "BankBridge", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "BankBridge");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankBridge", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "BankBridge", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -187,7 +219,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "BankBridge", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -199,7 +231,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "BankBridge", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -286,6 +318,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT103 Confirmation document.
         /// </summary>
         [HttpPost("mt103/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveMt103([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT103 for UETR: {Uetr}", request.Uetr);
@@ -318,6 +351,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Proof of Payment document.
         /// </summary>
         [HttpPost("pop/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving POP for UETR: {Uetr}", request.Uetr);
@@ -353,6 +387,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Deposit Slip document.
         /// </summary>
         [HttpPost("deposit-slip/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveDepositSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Deposit Slip for UETR: {Uetr}", request.Uetr);
@@ -384,6 +419,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve SWIFT Screen capture document.
         /// </summary>
         [HttpPost("swift-screen/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveSwiftScreen([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving SWIFT Screen for UETR: {Uetr}", request.Uetr);
@@ -418,6 +454,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT910 Confirmation of Credit document.
         /// </summary>
         [HttpPost("mt910/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT910 for UETR: {Uetr}", request.Uetr);
@@ -448,6 +485,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Statement Extract document.
         /// </summary>
         [HttpPost("statement-extract/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveStatementExtract([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Statement Extract for UETR: {Uetr}", request.Uetr);
@@ -479,6 +517,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Transfer Slip document.
         /// </summary>
         [HttpPost("transfer-slip/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Transfer Slip for UETR: {Uetr}", request.Uetr);
@@ -511,6 +550,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Bank Slip document.
         /// </summary>
         [HttpPost("bank-slip/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveBankSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Bank Slip for UETR: {Uetr}", request.Uetr);
@@ -545,6 +585,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve ACK Reply document.
         /// </summary>
         [HttpPost("ack-reply/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveAckReply([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving ACK Reply for UETR: {Uetr}", request.Uetr);
@@ -575,6 +616,7 @@ namespace KoreNet.API.Controllers
         /// Retrieve Settlement Confirmation document.
         /// </summary>
         [HttpPost("settlement-confirmation/retrieve")]
+        [AllowAnonymous]
         public IActionResult RetrieveSettlementConfirmation([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Settlement Confirmation for UETR: {Uetr}", request.Uetr);

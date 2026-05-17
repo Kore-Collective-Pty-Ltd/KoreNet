@@ -10,31 +10,33 @@ metadata:
   namespace: bitcoin-supersonic
 data:
   bitcoin.conf: |
-    # Bitcoin Supersonic Configuration - Optimized for Fast Sync
+    # Bitcoin Supersonic Configuration
     server=1
     txindex=1
-    
-    # Network Settings - Maximum Connections
-    maxconnections=256
+
+    # Network Settings
+    maxconnections=125
     maxuploadtarget=0
-    
-    # Memory Pool Settings - Enhanced
-    maxmempool=2048
+
+    # Memory Pool Settings -- reduced during IBD (was 4096, caused OOMKill with 32Gi limit)
+    maxmempool=512
     mempoolexpiry=336
-    
-    # Database Cache - Supersonic Performance
+
+    # Database Cache -- reduced to 8GB (was 16384/16GB, caused OOMKill during IBD)
     dbcache=8192
     maxorphantx=1000
-    maxsigcachesize=256
-    
-    # Block Validation - Parallel Processing
-    par=8
-    
+
+    # Signature cache -- reduced to 50MB during IBD (cold cache, no benefit, was 500MB)
+    maxsigcachesize=50
+
+    # Block Validation -- match CPU limit
+    par=16
+
     # Network Optimization
     listen=1
     discover=1
     dnsseed=1
-    
+
     # RPC Settings — credentials injected from env vars KOREBTC_RPC_USER / KOREBTC_RPC_PASSWORD
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
@@ -45,11 +47,16 @@ data:
     zmqpubhashtx=tcp://0.0.0.0:28334
     zmqpubhashblock=tcp://0.0.0.0:28335
     
-    # Assume Valid - Skip signature validation for old blocks (SUPERSONIC MODE)
+    # Assume Valid - Skip signature validation for old blocks
     assumevalid=00000000000000000002a7c4c1e48d76c5a37902165a270156b7a8d72728a054
-    
-    # Prune disabled for full node
+
+    # Prune disabled for full archive node
     prune=0
+
+    # Optimizations
+    checkblocks=1
+    checklevel=0
+    blocksonly=0
 ---
 apiVersion: v1
 kind: Service
@@ -166,7 +173,8 @@ spec:
           initialDelaySeconds: 300
           periodSeconds: 60
           timeoutSeconds: 30
-          failureThreshold: 5
+          # 20 failures × 60s = 20 min tolerance for IBD RPC unavailability
+          failureThreshold: 20
         readinessProbe:
           exec:
             command:

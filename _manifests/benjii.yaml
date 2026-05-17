@@ -71,11 +71,23 @@ spec:
               value: http://+:8080
             - name: BLOCKCHAIN_MODE
               value: PRODUCTION
-            - name: ConnectionStrings__RabbitMQ
+            - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  key: ConnectionStrings__RabbitMQ
+                  key: azure-servicebus-connection-string
                   name: korenet-secrets
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  key: UNIVERSAL_LICK_HMAC_KEY
+                  name: korenet-secrets
+                  optional: true
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: encryption-key
+                  name: korenet-secrets
+                  optional: true
           livenessProbe:
             httpGet:
               path: /health
@@ -120,6 +132,12 @@ metadata:
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:

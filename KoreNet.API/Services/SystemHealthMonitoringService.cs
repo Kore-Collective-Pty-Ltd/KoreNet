@@ -17,6 +17,7 @@ namespace KoreNet.API.Services
         Task RecordServiceHealthAsync(string serviceName, bool isHealthy, double performanceScore);
         Task TriggerAlertAsync(string alertType, string severity, string message, object metadata);
         Task<List<PerformanceTrend>> AnalyzePerformanceTrendsAsync(string serviceName, TimeSpan period);
+        Task<SystemHealthStatus> GetSystemHealthStatusAsync();
     }
 
     public class SystemHealthMonitoringService : ISystemHealthMonitoringService
@@ -306,6 +307,11 @@ namespace KoreNet.API.Services
                 throw;
             }
         }
+
+        public async Task<SystemHealthStatus> GetSystemHealthStatusAsync()
+        {
+            return await GetSystemHealthAsync();
+        }
     }
 
     public class SystemHealthStatus
@@ -317,6 +323,13 @@ namespace KoreNet.API.Services
         public List<ServiceHealthStatus> ServiceStatuses { get; set; }
         public List<string> Alerts { get; set; }
         public DateTime Timestamp { get; set; }
+        public double AverageResponseTimeMs { get; set; }
+        public double CpuUsagePercent { get; set; }
+        public double MemoryUsagePercent { get; set; }
+        public double NetworkUsagePercent { get; set; }
+        public double StorageUsagePercent { get; set; }
+        public int ActiveAlerts { get; set; }
+        public double PerformanceScore { get; set; }
     }
 
     public class ServiceHealthStatus

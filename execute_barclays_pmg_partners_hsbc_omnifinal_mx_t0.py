@@ -65,9 +65,7 @@ except ImportError:
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.environ["JWT_SECRET"] or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
     raise RuntimeError(
         "[PRODUCTION ENFORCEMENT] JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required."

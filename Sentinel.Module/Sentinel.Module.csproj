@@ -27,7 +27,7 @@
 </ItemGroup>
 
     <ItemGroup>
-      <Protobuf Include="Protos\*.proto" GrpcServices="Server" />
+      <Protobuf Include="Protos\*.proto" GrpcServices="Both" />
     </ItemGroup>
 
         <!-- Prevent appsettings.json from being copied to referencing projects during publish -->

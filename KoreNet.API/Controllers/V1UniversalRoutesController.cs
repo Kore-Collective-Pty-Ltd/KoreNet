@@ -1,8 +1,11 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
+using global::Common.Fabric.Services;
+using KoreNet.Topology.Models;
+using KoreNet.Topology.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -19,6 +22,9 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILickSigner _lickSigner;
         private readonly IVaultHandler _vaultHandler;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly TopologyDiscoveryService _topologyDiscoveryService;
         private readonly ILogger<V1UniversalRoutesController> _logger;
 
         private static readonly string[] LickVariants = new[]
@@ -41,10 +47,16 @@ namespace KoreNet.API.Controllers
         public V1UniversalRoutesController(
             ILickSigner lickSigner,
             IVaultHandler vaultHandler,
-            ILogger<V1UniversalRoutesController> logger)
+            ILogger<V1UniversalRoutesController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            TopologyDiscoveryService topologyDiscoveryService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _lickSigner = lickSigner;
             _vaultHandler = vaultHandler;
+            _topologyDiscoveryService = topologyDiscoveryService;
             _logger = logger;
         }
 
@@ -76,6 +88,18 @@ namespace KoreNet.API.Controllers
             }
 
             return isValid;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private IActionResult LickUnauthorized()
@@ -975,39 +999,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1AchTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 ACH transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"ACH-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryRoutingNumber = request.BeneficiaryRoutingNumber,
-                beneficiarySwift = request.BeneficiarySwift,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "ACH",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/ach");
         }
 
         /// <summary>
@@ -1018,39 +1010,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1SwiftTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 SWIFT transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"SWIFT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiarySwift = request.BeneficiarySwift,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "SWIFT",
-                messageType = "MT103",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/swift");
         }
 
         /// <summary>
@@ -1061,38 +1021,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1FedwireTransfer([FromBody] V1AchTransferRequest request)
         {
-            if (!ValidateLickAuth()) return LickUnauthorized();
-
-            _logger.LogInformation("V1 FEDWIRE transfer: {Amount} {Currency} from {Source} to {Beneficiary}",
-                request.Amount, request.Currency, request.SourceAccount, request.BeneficiaryName);
-
-            var koreId = $"{DateTime.UtcNow:ddMMyyyy}/{Guid.NewGuid():N}";
-            var uetr = Guid.NewGuid().ToString();
-            var trn = $"FEDWIRE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-
-            return Ok(new
-            {
-                success = true,
-                status = "AUTHORISED",
-                settlementStatus = "SETTLED",
-                version = "v1",
-                koreId,
-                uetr,
-                trn,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                sourceAccount = request.SourceAccount,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                beneficiaryRoutingNumber = request.BeneficiaryRoutingNumber,
-                reference = request.Reference,
-                settlementMode = "T+0",
-                paymentRail = "FEDWIRE",
-                authentication = "LICK",
-                authMetadata = BuildAuthMetadata(),
-                timestamp = DateTime.UtcNow,
-                settledAt = DateTime.UtcNow
-            });
+            return ProductionEndpointUnavailable("api/v1/transfers/fedwire");
         }
 
         #endregion
@@ -1432,31 +1361,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/universal-accounts/health")]
         [AllowAnonymous]
-        public IActionResult V1Health() => Ok(new
-        {
-            status = "healthy",
-            service = "V1UniversalRoutes",
-            version = "v1",
-            timestamp = DateTime.UtcNow,
-            endpoints = new
-            {
-                accounts = true,
-                banking = true,
-                openBanking = true,
-                treasury = true,
-                nostro = true,
-                settlement = true,
-                universalSettlement = true,
-                coreLedger = true,
-                transfers = true,
-                omnivision = true,
-                quantum = true,
-                crossIntegration = true,
-                kcsa = true,
-                investec = true,
-                wellsFargo = true
-            }
-        });
+        public IActionResult V1Health() => ProductionEndpointUnavailable("health");
 
         /// <summary>
         /// V1 readiness check
@@ -1464,13 +1369,7 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/universal-accounts/readiness")]
         [AllowAnonymous]
-        public IActionResult V1Readiness() => Ok(new
-        {
-            ready = true,
-            service = "V1UniversalRoutes",
-            version = "v1",
-            checks = new[] { "vault-handler", "lick-signer", "configuration", "logging" }
-        });
+        public IActionResult V1Readiness() => ProductionEndpointUnavailable("readiness");
 
         #endregion
 
@@ -1486,10 +1385,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "V1UniversalRoutes-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("V1UniversalRoutes", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "V1UniversalRoutes",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -1502,10 +1413,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "V1UniversalRoutes",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -1518,10 +1440,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            return Ok(new { executed = true, operations = ops.Length, service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -1534,7 +1455,10 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("cross-integration/sync");
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -1546,7 +1470,10 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "V1UniversalRoutes", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("orchestrator/execute");
+        }
 
 
         /// <summary>
@@ -1561,20 +1488,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "V1UniversalRoutes",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
@@ -1586,7 +1500,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("api/v1/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {
@@ -1608,82 +1522,460 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("api/v1/sa-topology/hydrate")]
         [AllowAnonymous]
-        public IActionResult SaTopologyHydrate([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> SaTopologyHydrate([FromBody] object? request, CancellationToken cancellationToken)
         {
-            hydrated = true, regions = new[] { "south_africa" }, banks = 18,
-            liquidity = 18_000_000_000.0, currency = "ZAR",
-            rtgs = "SAMOS", status = "HYDRATED", service = "SaTopology",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
+                var hydrated = context.ZarAccountCount > 0 && context.Live.Nodes.Count > 0;
+
+                return Ok(new
+                {
+                    hydrated,
+                    regions = new[] { "south_africa" },
+                    currency = "ZAR",
+                    liveAvailable = true,
+                    observedInstitutionCount = context.ObservedInstitutionCount,
+                    observedZarAccounts = context.ZarAccountCount,
+                    observedZarLiquidity = context.ZarLiquidity,
+                    liveNodes = context.Live.Nodes.Count,
+                    liveEdges = context.Live.Edges.Count,
+                    liveLedgers = CountLiveNodes(context.Live, TopologyNodeType.Ledger),
+                    liveCorridors = CountLiveNodes(context.Live, TopologyNodeType.Corridor),
+                    observableCoverage = context.Report.ObservableTypeCoverage,
+                    driftSeverity = context.Report.DriftSeverity,
+                    status = hydrated ? "HYDRATED_FROM_LIVE_STATE" : "NO_OBSERVED_SA_STATE",
+                    service = "SaTopology",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return SaTopologyDiscoveryUnavailable("hydrate", ex);
+            }
+        }
 
         [HttpPost("api/v1/sa-topology/sync-ledgers")]
         [AllowAnonymous]
-        public IActionResult SaTopologySyncLedgers([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> SaTopologySyncLedgers([FromBody] object? request, CancellationToken cancellationToken)
         {
-            synced = true, ledgers = 18, accounts = 72, rails = new[] { "SAMOS", "PayShap", "EFT", "DebiCheck" },
-            service = "SaTopology", timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
+                var ledgers = CountLiveNodes(context.Live, TopologyNodeType.Ledger);
+                var synced = ledgers > 0 && context.ZarAccountCount > 0;
+
+                return Ok(new
+                {
+                    synced,
+                    liveAvailable = true,
+                    ledgers,
+                    accounts = context.ZarAccountCount,
+                    rails = context.ObservableRails,
+                    observableCoverage = context.Report.ObservableTypeCoverage,
+                    driftSeverity = context.Report.DriftSeverity,
+                    status = synced ? "SYNCED_FROM_LIVE_STATE" : "SYNC_INCOMPLETE",
+                    service = "SaTopology",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return SaTopologyDiscoveryUnavailable("sync-ledgers", ex);
+            }
+        }
 
         #endregion
 
         #region V1 Topology Global Endpoints
 
+        [HttpGet("api/v1/topology/life")]
+        [AllowAnonymous]
+        public IActionResult GetLifeTopologyBlueprint()
+        {
+            _logger.LogInformation("L.I.F.E. topology blueprint requested");
+
+            var graph = LifeTopologyBlueprintBuilder.Build();
+            var laneCount = graph.Nodes.Count(node => node.NodeType == TopologyNodeType.Lane);
+            var hostedServices = graph.Edges.Count(edge => edge.EdgeType == TopologyEdgeType.HostedOn);
+            var criticalRules = graph.Metadata.TryGetValue("critical_rules", out var criticalRulesValue)
+                ? criticalRulesValue.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                : Array.Empty<string>();
+            var containerApps = graph.Edges
+                .Where(edge => edge.EdgeType == TopologyEdgeType.HostedOn && edge.TargetNodeId == "host-aca")
+                .Select(edge => graph.Nodes.FirstOrDefault(node => node.Id == edge.SourceNodeId)?.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var aksServices = graph.Edges
+                .Where(edge => edge.EdgeType == TopologyEdgeType.HostedOn && edge.TargetNodeId == "host-aks")
+                .Select(edge => graph.Nodes.FirstOrDefault(node => node.Id == edge.SourceNodeId)?.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var dataStores = graph.Nodes
+                .Where(node => node.NodeType is TopologyNodeType.DataStore or TopologyNodeType.Ledger)
+                .Select(node => node.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return Ok(new
+            {
+                system = graph.Metadata.GetValueOrDefault("system", "LIFE"),
+                blueprintVersion = graph.Metadata.GetValueOrDefault("version", "2026-05-11"),
+                summary = new
+                {
+                    lanes = laneCount,
+                    nodes = graph.Nodes.Count,
+                    edges = graph.Edges.Count,
+                    hostedServices
+                },
+                criticalRules,
+                azureArchitecture = new
+                {
+                    containerApps,
+                    aks = aksServices,
+                    dataStores
+                },
+                graph
+            });
+        }
+
+        [HttpGet("api/v1/topology/life/drift")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetLifeTopologyDrift(CancellationToken cancellationToken)
+        {
+            _logger.LogInformation("L.I.F.E. topology drift requested");
+
+            var blueprint = LifeTopologyBlueprintBuilder.Build();
+
+            try
+            {
+                var live = await _topologyDiscoveryService.DiscoverAsync(cancellationToken);
+                var report = LifeTopologyDriftAnalyzer.Analyze(blueprint, live);
+
+                return Ok(new
+                {
+                    system = "LIFE",
+                    blueprintVersion = blueprint.Metadata.GetValueOrDefault("version", "2026-05-11"),
+                    generatedAt = DateTimeOffset.UtcNow,
+                    report,
+                    live,
+                    blueprint = new
+                    {
+                        nodeCount = blueprint.Nodes.Count,
+                        edgeCount = blueprint.Edges.Count,
+                        laneCount = blueprint.Nodes.Count(node => node.NodeType == TopologyNodeType.Lane)
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "L.I.F.E. topology drift degraded: live discovery unavailable");
+
+                return Ok(new
+                {
+                    system = "LIFE",
+                    blueprintVersion = blueprint.Metadata.GetValueOrDefault("version", "2026-05-11"),
+                    generatedAt = DateTimeOffset.UtcNow,
+                    report = new
+                    {
+                        driftSeverity = "unknown",
+                        observableTypeCoverage = 0,
+                        missingObservableTypes = Array.Empty<string>(),
+                        notes = new[]
+                        {
+                            "Live topology discovery is currently unavailable.",
+                            "Blueprint remains authoritative, but runtime drift could not be computed for this request."
+                        }
+                    },
+                    live = new TopologyGraph { GeneratedBy = "KoreNet.Topology.Unavailable" },
+                    blueprint = new
+                    {
+                        nodeCount = blueprint.Nodes.Count,
+                        edgeCount = blueprint.Edges.Count,
+                        laneCount = blueprint.Nodes.Count(node => node.NodeType == TopologyNodeType.Lane)
+                    }
+                });
+            }
+        }
+
         [HttpPost("api/v1/topology/global/hydration/check")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalHydrationCheck([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalHydrationCheck([FromBody] object? request, CancellationToken cancellationToken)
         {
-            hydrated = true, regions = 9, banks = 220,
-            totalLiquidity = 506_400_000_000.0, infinityMeshOk = true, fleetNodesOk = true,
-            status = "ALL_HYDRATED", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var fullyObserved = context.Report.MissingObservableTypes.Count == 0;
+
+                return Ok(new
+                {
+                    hydrated = fullyObserved,
+                    liveAvailable = true,
+                    blueprintVersion = context.Blueprint.Metadata.GetValueOrDefault("version", "unknown"),
+                    lanes = CountBlueprintNodes(context.Blueprint, TopologyNodeType.Lane),
+                    liveNodes = context.Live.Nodes.Count,
+                    liveEdges = context.Live.Edges.Count,
+                    observableCoverage = context.Report.ObservableTypeCoverage,
+                    missingObservableTypes = context.Report.MissingObservableTypes,
+                    driftSeverity = context.Report.DriftSeverity,
+                    status = fullyObserved ? "ALL_OBSERVABLE_TYPES_PRESENT" : "PARTIAL_HYDRATION",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("hydration/check", ex);
+            }
+        }
 
         [HttpPost("api/v1/topology/global/mesh/align")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalMeshAlign([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalMeshAlign([FromBody] object? request, CancellationToken cancellationToken)
         {
-            aligned = true, nodes = 220, corridors = 3292, infinityMesh = true,
-            latencyMs = 50, status = "MESH_ALIGNED", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var aligned = context.Live.Edges.Count > 0 && context.Report.DriftSeverity is not "critical";
+
+                return Ok(new
+                {
+                    aligned,
+                    liveAvailable = true,
+                    nodes = context.Live.Nodes.Count,
+                    corridors = CountLiveNodes(context.Live, TopologyNodeType.Corridor),
+                    connectors = CountLiveNodes(context.Live, TopologyNodeType.Connector),
+                    settlementRoutes = context.Live.Edges.Count(edge => edge.EdgeType == TopologyEdgeType.SettlementRoute),
+                    observableCoverage = context.Report.ObservableTypeCoverage,
+                    driftSeverity = context.Report.DriftSeverity,
+                    status = aligned ? "MESH_ALIGNED" : "MESH_DEGRADED",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("mesh/align", ex);
+            }
+        }
 
         [HttpPost("api/v1/topology/global/sync")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalSync([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalSync([FromBody] object? request, CancellationToken cancellationToken)
         {
-            synced = true, partitions = 9, nodes = 220, regulators = 42,
-            rails = 40, status = "SYNCED", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var synced = context.Report.ObservableTypeCoverage >= 50.0;
+
+                return Ok(new
+                {
+                    synced,
+                    liveAvailable = true,
+                    partitions = CountBlueprintNodes(context.Blueprint, TopologyNodeType.Lane),
+                    nodes = context.Live.Nodes.Count,
+                    regulators = CountBlueprintNodes(context.Blueprint, TopologyNodeType.Institution) + CountBlueprintNodes(context.Blueprint, TopologyNodeType.ExternalInstitution),
+                    rails = CountLiveNodes(context.Live, TopologyNodeType.Connector),
+                    driftSeverity = context.Report.DriftSeverity,
+                    missingObservableTypes = context.Report.MissingObservableTypes,
+                    status = synced ? "SYNCED" : "SYNC_INCOMPLETE",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("sync", ex);
+            }
+        }
 
         [HttpPost("api/v1/topology/global/analyze")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalAnalyze([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalAnalyze([FromBody] object? request, CancellationToken cancellationToken)
         {
-            analyzed = true, regions = 9, banks = 220, corridors = 3292,
-            r89 = true, v3r55 = true, healthScore = 100,
-            status = "ANALYZED", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var healthScore = Math.Max(0.0, 100.0 - ((100.0 - context.Report.ObservableTypeCoverage) * 1.25));
+
+                return Ok(new
+                {
+                    analyzed = true,
+                    liveAvailable = true,
+                    blueprintNodes = context.Blueprint.Nodes.Count,
+                    blueprintEdges = context.Blueprint.Edges.Count,
+                    liveNodes = context.Live.Nodes.Count,
+                    liveEdges = context.Live.Edges.Count,
+                    corridors = CountLiveNodes(context.Live, TopologyNodeType.Corridor),
+                    ledgers = CountLiveNodes(context.Live, TopologyNodeType.Ledger),
+                    healthScore = Math.Round(healthScore, 1),
+                    report = context.Report,
+                    status = "ANALYZED",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("analyze", ex);
+            }
+        }
 
         [HttpPost("api/v1/topology/global/fleet/bind")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalFleetBind([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalFleetBind([FromBody] object? request, CancellationToken cancellationToken)
         {
-            bound = true, fleet = 220, massAgentActive = true, corridors = 3292,
-            status = "FLEET_BOUND", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var connectorCount = CountLiveNodes(context.Live, TopologyNodeType.Connector);
+                var treasuryNodeCount = CountLiveNodes(context.Live, TopologyNodeType.TreasuryNode);
+                var bound = connectorCount > 0 || treasuryNodeCount > 0;
+
+                return Ok(new
+                {
+                    bound,
+                    liveAvailable = true,
+                    fleet = context.Live.Nodes.Count,
+                    connectors = connectorCount,
+                    treasuryNodes = treasuryNodeCount,
+                    corridors = CountLiveNodes(context.Live, TopologyNodeType.Corridor),
+                    driftSeverity = context.Report.DriftSeverity,
+                    status = bound ? "FLEET_BOUND" : "FLEET_UNBOUND",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("fleet/bind", ex);
+            }
+        }
 
         [HttpPost("api/v1/topology/global/orchestrate")]
         [AllowAnonymous]
-        public IActionResult TopologyGlobalOrchestrate([FromBody] object? request) => Ok(new
+        public async Task<IActionResult> TopologyGlobalOrchestrate([FromBody] object? request, CancellationToken cancellationToken)
         {
-            orchestrated = true, regions = 9, banks = 220, corridors = 3292,
-            liquidity = 506_400_000_000.0, ullActive = true, sealedAt = DateTime.UtcNow.ToString("O"),
-            status = "FULLY_OPERATIONAL", service = "TopologyGlobal",
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+            try
+            {
+                var context = await BuildTopologyGlobalContextAsync(cancellationToken);
+                var orchestrated = context.Report.DriftSeverity is "nominal" or "watch";
+
+                return Ok(new
+                {
+                    orchestrated,
+                    liveAvailable = true,
+                    blueprintVersion = context.Blueprint.Metadata.GetValueOrDefault("version", "unknown"),
+                    nodes = context.Live.Nodes.Count,
+                    corridors = CountLiveNodes(context.Live, TopologyNodeType.Corridor),
+                    liquidityPools = CountLiveNodes(context.Live, TopologyNodeType.LiquidityPool),
+                    approvalGates = CountLiveNodes(context.Live, TopologyNodeType.ApprovalGate),
+                    settlementLedgers = CountLiveNodes(context.Live, TopologyNodeType.Ledger),
+                    operationalState = context.Report.DriftSeverity,
+                    missingObservableTypes = context.Report.MissingObservableTypes,
+                    evaluatedAt = DateTimeOffset.UtcNow,
+                    status = orchestrated ? "OPERATIONAL" : "DEGRADED",
+                    service = "TopologyGlobal",
+                    timestamp = DateTimeOffset.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                return TopologyGlobalDiscoveryUnavailable("orchestrate", ex);
+            }
+        }
+
+        private async Task<TopologyGlobalContext> BuildTopologyGlobalContextAsync(CancellationToken cancellationToken)
+        {
+            var blueprint = LifeTopologyBlueprintBuilder.Build();
+            var live = await _topologyDiscoveryService.DiscoverAsync(cancellationToken);
+            var report = LifeTopologyDriftAnalyzer.Analyze(blueprint, live);
+            return new TopologyGlobalContext(blueprint, live, report);
+        }
+
+        private async Task<SaTopologyContext> BuildSouthAfricaTopologyContextAsync(CancellationToken cancellationToken)
+        {
+            var topologyContext = await BuildTopologyGlobalContextAsync(cancellationToken);
+            var vaultAccounts = await GetAllVaultAccountsAsync();
+            var zarAccounts = vaultAccounts
+                .Where(account => string.Equals(account.Currency, "ZAR", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            var observedInstitutionCount = zarAccounts
+                .Select(account => string.IsNullOrWhiteSpace(account.Owner) ? account.AccountName : account.Owner)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Count();
+
+            var observableRails = topologyContext.Live.Nodes
+                .Where(node => node.NodeType is TopologyNodeType.Connector or TopologyNodeType.Corridor)
+                .Select(node => node.Name)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return new SaTopologyContext(
+                topologyContext.Blueprint,
+                topologyContext.Live,
+                topologyContext.Report,
+                zarAccounts.Length,
+                zarAccounts.Sum(account => account.Balance),
+                observedInstitutionCount,
+                observableRails);
+        }
+
+        private ObjectResult TopologyGlobalDiscoveryUnavailable(string operation, Exception ex)
+        {
+            _logger.LogWarning(ex, "Topology global operation {Operation} failed because live topology discovery is unavailable", operation);
+
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                operation,
+                liveAvailable = false,
+                status = "DISCOVERY_UNAVAILABLE",
+                service = "TopologyGlobal",
+                error = "Live topology discovery is unavailable for this request.",
+                timestamp = DateTimeOffset.UtcNow
+            });
+        }
+
+        private ObjectResult SaTopologyDiscoveryUnavailable(string operation, Exception ex)
+        {
+            _logger.LogWarning(ex, "SA topology operation {Operation} failed because live topology discovery is unavailable", operation);
+
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                operation,
+                liveAvailable = false,
+                status = "DISCOVERY_UNAVAILABLE",
+                service = "SaTopology",
+                error = "Live topology discovery is unavailable for this request.",
+                timestamp = DateTimeOffset.UtcNow
+            });
+        }
+
+        private static int CountBlueprintNodes(TopologyGraph graph, TopologyNodeType nodeType) =>
+            graph.Nodes.Count(node => node.NodeType == nodeType);
+
+        private static int CountLiveNodes(TopologyGraph graph, TopologyNodeType nodeType) =>
+            graph.Nodes.Count(node => node.NodeType == nodeType);
+
+        private sealed record TopologyGlobalContext(
+            TopologyGraph Blueprint,
+            TopologyGraph Live,
+            LifeTopologyDriftReport Report);
+
+        private sealed record SaTopologyContext(
+            TopologyGraph Blueprint,
+            TopologyGraph Live,
+            LifeTopologyDriftReport Report,
+            int ZarAccountCount,
+            double ZarLiquidity,
+            int ObservedInstitutionCount,
+            string[] ObservableRails);
 
         #endregion
 

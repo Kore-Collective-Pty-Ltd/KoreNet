@@ -19,16 +19,16 @@ public interface IKoreAIIntegrationService
     
     // Text Generation
     Task<TextGenerationResult> GenerateTextAsync(TextGenerationRequest request);
-    Task<CompletionResult> CompleteTextAsync(CompletionRequest request);
-    Task<SummarizationResult> SummarizeTextAsync(SummarizationRequest request);
+    Task<IntegrationCompletionResult> CompleteTextAsync(IntegrationCompletionRequest request);
+    Task<IntegrationSummarizationResult> SummarizeTextAsync(IntegrationSummarizationRequest request);
     
     // Embeddings
-    Task<EmbeddingResult> GenerateEmbeddingsAsync(EmbeddingRequest request);
+    Task<IntegrationEmbeddingResult> GenerateEmbeddingsAsync(IntegrationEmbeddingRequest request);
     Task<SimilarityResult> ComputeSimilarityAsync(SimilarityRequest request);
     Task<SemanticSearchResult> SemanticSearchAsync(SemanticSearchRequest request);
     
     // Classification
-    Task<ClassificationResult> ClassifyAsync(ClassificationRequest request);
+    Task<IntegrationClassificationResult> ClassifyAsync(IntegrationClassificationRequest request);
     Task<SentimentResult> AnalyzeSentimentAsync(SentimentRequest request);
     Task<EntityExtractionResult> ExtractEntitiesAsync(EntityExtractionRequest request);
     
@@ -71,14 +71,14 @@ public record StreamingInferenceResult(bool Success, string? StreamId, string? E
 // Text Generation Types
 public record TextGenerationRequest(string ModelId, string Prompt, int? MaxTokens = null, double? Temperature = null, double? TopP = null, IEnumerable<string>? StopSequences = null);
 public record TextGenerationResult(bool Success, string? GeneratedText, int TokensUsed, string? ErrorMessage);
-public record CompletionRequest(string ModelId, string Text, int? MaxTokens = null, double? Temperature = null);
-public record CompletionResult(bool Success, string? Completion, int TokensUsed, string? ErrorMessage);
-public record SummarizationRequest(string ModelId, string Text, int? MaxLength = null, string? Style = null);
-public record SummarizationResult(bool Success, string? Summary, string? ErrorMessage);
+public record IntegrationCompletionRequest(string ModelId, string Text, int? MaxTokens = null, double? Temperature = null);
+public record IntegrationCompletionResult(bool Success, string? Completion, int TokensUsed, string? ErrorMessage);
+public record IntegrationSummarizationRequest(string ModelId, string Text, int? MaxLength = null, string? Style = null);
+public record IntegrationSummarizationResult(bool Success, string? Summary, string? ErrorMessage);
 
 // Embedding Types
-public record EmbeddingRequest(string ModelId, IEnumerable<string> Texts);
-public record EmbeddingResult(bool Success, IEnumerable<float[]>? Embeddings, int Dimensions, string? ErrorMessage);
+public record IntegrationEmbeddingRequest(string ModelId, IEnumerable<string> Texts);
+public record IntegrationEmbeddingResult(bool Success, IEnumerable<float[]>? Embeddings, int Dimensions, string? ErrorMessage);
 public record SimilarityRequest(string ModelId, string Text1, string Text2);
 public record SimilarityResult(bool Success, double? Score, string? ErrorMessage);
 public record SemanticSearchRequest(string ModelId, string Query, IEnumerable<string> Documents, int TopK = 10);
@@ -86,8 +86,8 @@ public record SemanticSearchResult(bool Success, IEnumerable<SearchMatch> Matche
 public record SearchMatch(int Index, string Document, double Score);
 
 // Classification Types
-public record ClassificationRequest(string ModelId, string Text, IEnumerable<string>? Labels = null);
-public record ClassificationResult(bool Success, string? PredictedLabel, double? Confidence, IEnumerable<LabelScore>? AllScores, string? ErrorMessage);
+public record IntegrationClassificationRequest(string ModelId, string Text, IEnumerable<string>? Labels = null);
+public record IntegrationClassificationResult(bool Success, string? PredictedLabel, double? Confidence, IEnumerable<LabelScore>? AllScores, string? ErrorMessage);
 public record LabelScore(string Label, double Score);
 public record SentimentRequest(string ModelId, string Text);
 public record SentimentResult(bool Success, string? Sentiment, double? Score, Dictionary<string, double>? Breakdown, string? ErrorMessage);

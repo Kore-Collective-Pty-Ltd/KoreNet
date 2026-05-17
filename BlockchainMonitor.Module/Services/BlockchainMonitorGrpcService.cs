@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using BlockchainMonitor.Module;
 
 namespace BlockchainMonitor.Module.Services;
@@ -11,10 +12,12 @@ namespace BlockchainMonitor.Module.Services;
     public class BlockchainMonitorGrpcService : global::BlockchainMonitor.Module.BlockchainMonitorService.BlockchainMonitorServiceBase
 {
     private readonly IBlockchainMonitorService _service;
+    private readonly ILogger<BlockchainMonitorGrpcService> _logger;
 
-    public BlockchainMonitorGrpcService(IBlockchainMonitorService service)
+    public BlockchainMonitorGrpcService(IBlockchainMonitorService service, ILogger<BlockchainMonitorGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

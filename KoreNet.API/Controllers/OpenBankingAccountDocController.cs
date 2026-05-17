@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using Fabric.Data.Data;
@@ -117,11 +117,7 @@ namespace KoreNet.API.Controllers
                         bankName = s.BankName,
                         createdAt = s.CreatedAt.ToString("O"),
                     }),
-                    digitalNotarization = new
-                    {
-                        notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    },
+                    digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                     serviceResult = result,
                     generatedAt = DateTime.UtcNow.ToString("O")
                 });
@@ -230,11 +226,7 @@ namespace KoreNet.API.Controllers
                     }),
                     apoState = "SPENDABLE",
                     pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                    digitalNotarization = new
-                    {
-                        notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
-                        timestamp = DateTime.UtcNow.ToString("O")
-                    },
+                    digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                     serviceResult = result,
                     generatedAt = DateTime.UtcNow.ToString("O")
                 });

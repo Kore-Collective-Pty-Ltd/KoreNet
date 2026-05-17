@@ -1,4 +1,5 @@
-﻿using Microsoft.Identity.Client;
+﻿using Common.Fabric.Configuration;
+using Microsoft.Identity.Client;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -30,15 +31,15 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             _logger = logger;
             
-            _tenantId = configuration["AzureAd:TenantId"] 
-                ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
-                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required"); // Production: operation guard
-            _clientId = configuration["AzureAd:ClientId"] 
-                ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
-                ?? throw new InvalidOperationException("AzureAd:ClientId configuration is required"); // Production: operation guard
-            _clientSecret = configuration["AzureAd:ClientSecret"] 
-                ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") 
-                ?? "";
+            _tenantId = EntraSecretResolver.ResolveTenantId(configuration)
+                ?? throw new InvalidOperationException(
+                    "M365 login requires Entra credentials. Set AzureAd:*, MicrosoftGraph:*, or GRAPH_* / M365_* environment variables (Key Vault: MicrosoftGraph-TenantId).");
+            _clientId = EntraSecretResolver.ResolveClientId(configuration)
+                ?? throw new InvalidOperationException(
+                    "M365 login requires Entra client id. Set AzureAd:ClientId, MicrosoftGraph:ClientId, or GRAPH_CLIENT_ID (Key Vault: MicrosoftGraph-ClientId).");
+            _clientSecret = EntraSecretResolver.ResolveClientSecret(configuration)
+                ?? throw new InvalidOperationException(
+                    "M365 login requires Entra client secret. Set AzureAd:ClientSecret, MicrosoftGraph:ClientSecret, or GRAPH_CLIENT_SECRET (Key Vault: MicrosoftGraph-ClientSecret).");
             
             _jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
                          ?? Environment.GetEnvironmentVariable("JWT__SecretKey")

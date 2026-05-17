@@ -72,7 +72,7 @@ AKS_CLUSTER = "akskoreneet"
 AKS_RESOURCE_GROUP = "korenetprod"
 AKS_NAMESPACE = "default"
 
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 JWT_SECRET = os.environ.get("JWT_SECRET")
 
 PAYMENT_AMOUNT = 49_000_000.00
@@ -337,7 +337,7 @@ def generate_lick_signature(body_json: str, timestamp: str) -> str:
         )
     canonical = f"{body_json}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 

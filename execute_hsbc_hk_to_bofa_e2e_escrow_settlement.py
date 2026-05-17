@@ -179,10 +179,8 @@ class HSBCHKToBofAE2ESettlement:
         if self.lick_hmac_key:
             return self.lick_hmac_key
 
-        key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not key:
+        key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not key:
             key = os.environ["JWT_SECRET"]
         if key:
             self.lick_hmac_key = key
