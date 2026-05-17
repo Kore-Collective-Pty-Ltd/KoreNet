@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Fabric.Data.Entities.Invariants
 {
     /// <summary>
-    /// Foundational Invariants Layer (FIL) Entity - Version 77.7.7
+    /// Foundational Invariants Layer (FIL) Entity - Version 7.7.7
     /// Implements axiomatic constraints that make invalid states impossible.
     /// 
     /// Core Axioms:

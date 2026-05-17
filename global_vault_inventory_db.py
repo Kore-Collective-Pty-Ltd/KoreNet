@@ -10,7 +10,7 @@ import sys
 import json
 import csv
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
@@ -84,7 +84,7 @@ def generate_inventory_report(vaults: List[Dict[str, Any]]) -> Dict[str, Any]:
         total_balance_by_currency[currency] += balance
     
     report = {
-        "inventory_timestamp": datetime.utcnow().isoformat(),
+        "inventory_timestamp": datetime.now(timezone.utc).isoformat(),
         "production_mode": PRODUCTION_MODE,
         "data_source": "PostgreSQL Database",
         "total_vaults": total_vaults,
@@ -108,7 +108,7 @@ def save_inventory(report: Dict[str, Any], output_dir: str = "docs/vaults/global
     os.makedirs(output_dir, exist_ok=True)
     os.makedirs("artifacts/inventory", exist_ok=True)
     
-    timestamp_str = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     
     json_path = os.path.join(output_dir, f"global_vault_inventory_{timestamp_str}.json")
     with open(json_path, "w") as f:
@@ -154,7 +154,7 @@ def main():
     print("\n" + "="*80)
     print("🌍 GLOBAL VAULT INVENTORY - DATABASE SOURCE")
     print("="*80)
-    print(f"📅 Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"📅 Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"🔒 Production Mode: {PRODUCTION_MODE}")
     print("="*80)
     

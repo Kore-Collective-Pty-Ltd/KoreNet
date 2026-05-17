@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /src
 
 # Copy restore-shaping files first
@@ -27,7 +27,7 @@ COPY Fabric.Data/ Fabric.Data/
 
 # Build and publish
 WORKDIR /src/BitcoinService.Module
-RUN dotnet publish -c Release -o /app/publish
+RUN dotnet publish "BitcoinService.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

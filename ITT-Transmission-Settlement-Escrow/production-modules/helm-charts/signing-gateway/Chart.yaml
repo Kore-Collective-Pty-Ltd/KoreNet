@@ -4,12 +4,12 @@ description: KoreNet Signing Gateway - HSM-backed cryptographic operations
 type: application
 version: 1.0.0
 appVersion: "1.0.0"
-home: https://kore.network
+home: https://kore.korenet.cloud
 sources:
   - https://github.com/korenet/itt-system
 maintainers:
   - name: KoreNet Operations
-    email: ops@kore.network
+    email: ops@kore.korenet.cloud
 keywords:
   - korenet
   - signing

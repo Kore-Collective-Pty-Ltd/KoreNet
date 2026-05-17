@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: kubectl
   annotations:
     description: "KoreNet Database Service namespace"
-    contact: "database@korenet.com"
+    contact: "database@korenet.cloud"
     environment: "production"
 ---
 apiVersion: v1

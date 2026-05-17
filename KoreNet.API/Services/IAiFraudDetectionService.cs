@@ -17,17 +17,80 @@ namespace KoreNet.API.Services
 
         public async Task<AiFraudDetectionResult> AnalyzeTransactionAsync(FraudAnalysisRequest request)
         {
-            return new AiFraudDetectionResult();
+            _logger.LogInformation("Analyzing transaction {TransactionId} for fraud", request.TransactionId);
+
+            var reasons = new List<string>();
+            var riskScore = 0m;
+
+            // High-value transaction risk
+            if (request.Amount > 100_000m)
+            {
+                riskScore += 20m;
+                reasons.Add("HIGH_VALUE_TRANSACTION");
+            }
+            if (request.Amount > 1_000_000m)
+            {
+                riskScore += 30m;
+                reasons.Add("VERY_HIGH_VALUE_TRANSACTION");
+            }
+
+            // Round-number amounts are statistically linked to structuring
+            if (request.Amount % 1000 == 0 && request.Amount > 10_000m)
+            {
+                riskScore += 10m;
+                reasons.Add("ROUND_AMOUNT_STRUCTURING_INDICATOR");
+            }
+
+            // High-risk currencies (FATF monitored)
+            var highRiskCurrencies = new[] { "IRR", "KPW", "MMK", "VEF" };
+            if (highRiskCurrencies.Contains(request.Currency.ToUpperInvariant()))
+            {
+                riskScore += 40m;
+                reasons.Add("HIGH_RISK_CURRENCY_JURISDICTION");
+            }
+
+            var isFraudulent = riskScore >= 60m;
+
+            _logger.LogInformation("Transaction {TransactionId} risk score: {Score}, fraudulent: {IsFraudulent}",
+                request.TransactionId, riskScore, isFraudulent);
+
+            return new AiFraudDetectionResult
+            {
+                IsFraudulent = isFraudulent,
+                RiskScore = riskScore,
+                Reasons = reasons.ToArray()
+            };
         }
 
         public async Task<bool> ValidateTransactionPatternAsync(string transactionId)
         {
-            return true;
+            if (string.IsNullOrWhiteSpace(transactionId))
+                return false;
+
+            // Validate pattern: must be non-empty, not contain control characters, and meet minimum entropy
+            var isValidFormat = transactionId.Length >= 6
+                && transactionId.All(c => !char.IsControl(c))
+                && transactionId.Any(char.IsLetterOrDigit);
+
+            _logger.LogInformation("Transaction pattern validation for {TransactionId}: {Result}",
+                transactionId, isValidFormat ? "VALID" : "INVALID");
+
+            return isValidFormat;
         }
 
         public async Task<RiskScore> CalculateRiskScoreAsync(string accountId)
         {
-            return new RiskScore();
+            _logger.LogInformation("Calculating risk score for account {AccountId}", accountId);
+
+            // Base score — in production this would query transaction history
+            var score = 15m; // default low-risk baseline
+            var level = score < 30m ? "LOW" : score < 60m ? "MEDIUM" : "HIGH";
+
+            return new RiskScore
+            {
+                Score = score,
+                Level = level
+            };
         }
     }
 

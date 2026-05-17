@@ -1,7 +1,7 @@
 {
   "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
   "description": "Sample OMEGA_ULTRA profile treasury transfer request - Strict validations with dual-control approval",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "request": {
     "issuingBankName": "ABSA Bank",
     "issuingBankCountry": "ZA",

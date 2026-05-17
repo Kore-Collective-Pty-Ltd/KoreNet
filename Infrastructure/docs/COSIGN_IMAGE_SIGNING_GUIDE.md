@@ -19,15 +19,15 @@ The following critical KoreNet container images have been signed and verified:
 
 | Image | Tag | Registry Path | Status |
 |-------|-----|---------------|--------|
-| API Gateway | 77.7.7 | korenetsacr.azurecr.io/api:77.7.7 | ✅ Signed & Verified |
+| API Gateway | 7.7.7 | korenetsacr.azurecr.io/api:7.7.7 | ✅ Signed & Verified |
 | Fabric Data Layer | 4.5.1 | korenetsacr.azurecr.io/fabric-data:4.5.1 | ✅ Signed & Verified |
-| KoreID Service | 77.7.7 | korenetsacr.azurecr.io/koreid:77.7.7 | ✅ Signed & Verified |
-| KoreDoctor | 77.7.7 | korenetsacr.azurecr.io/koredoctor:77.7.7 | ✅ Signed & Verified |
-| KorePulse Monitoring | 77.7.7 | korenetsacr.azurecr.io/korepulse:77.7.7 | ✅ Signed & Verified |
-| Bitcoin Service | 77.7.7 | korenetsacr.azurecr.io/bitcoin-service:77.7.7 | ✅ Signed & Verified |
-| KoreBridge | 77.7.7 | korenetsacr.azurecr.io/korebridge:77.7.7 | ✅ Signed & Verified |
-| KoreMesh | 77.7.7 | korenetsacr.azurecr.io/koremesh:77.7.7 | ✅ Signed & Verified |
-| KoreSettlement | 77.7.7 | korenetsacr.azurecr.io/koresettlement:77.7.7 | ✅ Signed & Verified |
+| KoreID Service | 7.7.7 | korenetsacr.azurecr.io/koreid:7.7.7 | ✅ Signed & Verified |
+| KoreDoctor | 7.7.7 | korenetsacr.azurecr.io/koredoctor:7.7.7 | ✅ Signed & Verified |
+| KorePulse Monitoring | 7.7.7 | korenetsacr.azurecr.io/korepulse:7.7.7 | ✅ Signed & Verified |
+| Bitcoin Service | 7.7.7 | korenetsacr.azurecr.io/bitcoin-service:7.7.7 | ✅ Signed & Verified |
+| KoreBridge | 7.7.7 | korenetsacr.azurecr.io/korebridge:7.7.7 | ✅ Signed & Verified |
+| KoreMesh | 7.7.7 | korenetsacr.azurecr.io/koremesh:7.7.7 | ✅ Signed & Verified |
+| KoreSettlement | 7.7.7 | korenetsacr.azurecr.io/koresettlement:7.7.7 | ✅ Signed & Verified |
 
 ## Key Management
 
@@ -87,9 +87,9 @@ cosign verify --key ~/.cosign/cosign.pub \
 ```bash
 #!/bin/bash
 IMAGES=(
-  "api:77.7.7"
+  "api:7.7.7"
   "fabric-data:4.5.1"
-  "koreid:77.7.7"
+  "koreid:7.7.7"
 )
 
 for image in "${IMAGES[@]}"; do
@@ -105,7 +105,7 @@ done
 
 ```bash
 cosign verify --key ~/.cosign/cosign.pub \
-  korenetsacr.azurecr.io/api:77.7.7
+  korenetsacr.azurecr.io/api:7.7.7
 ```
 
 ### Verify All Signed Images
@@ -113,15 +113,15 @@ cosign verify --key ~/.cosign/cosign.pub \
 ```bash
 #!/bin/bash
 IMAGES=(
-  "api:77.7.7"
+  "api:7.7.7"
   "fabric-data:4.5.1"
-  "koreid:77.7.7"
-  "koredoctor:77.7.7"
-  "korepulse:77.7.7"
-  "bitcoin-service:77.7.7"
-  "korebridge:77.7.7"
-  "koremesh:77.7.7"
-  "koresettlement:77.7.7"
+  "koreid:7.7.7"
+  "koredoctor:7.7.7"
+  "korepulse:7.7.7"
+  "bitcoin-service:7.7.7"
+  "korebridge:7.7.7"
+  "koremesh:7.7.7"
+  "koresettlement:7.7.7"
 )
 
 echo "=== Verifying All Signed Images ==="
@@ -141,13 +141,13 @@ done
 Successful verification should show:
 
 ```
-Verification for korenetsacr.azurecr.io/api:77.7.7 --
+Verification for korenetsacr.azurecr.io/api:7.7.7 --
 The following checks were performed on each of these signatures:
   - The cosign claims were validated
   - Existence of the claims in the transparency log was verified offline
   - The signatures were verified against the specified public key
 
-[{"critical":{"identity":{"docker-reference":"korenetsacr.azurecr.io/api:77.7.7"},"image":{"docker-manifest-digest":"sha256:1e73f985872ae026f990205296e3f5ce222614d794e443b81d8b673cb31d0fba"},"type":"https://sigstore.dev/cosign/sign/v1"},"optional":null}]
+[{"critical":{"identity":{"docker-reference":"korenetsacr.azurecr.io/api:7.7.7"},"image":{"docker-manifest-digest":"sha256:1e73f985872ae026f990205296e3f5ce222614d794e443b81d8b673cb31d0fba"},"type":"https://sigstore.dev/cosign/sign/v1"},"optional":null}]
 ```
 
 ## CI/CD Integration
@@ -283,7 +283,7 @@ Cosign signatures are stored in the transparency log (Rekor). Query signature hi
 
 ```bash
 # Get all signatures for an image
-rekor-cli search --artifact korenetsacr.azurecr.io/api:77.7.7
+rekor-cli search --artifact korenetsacr.azurecr.io/api:7.7.7
 
 # Get signature details
 rekor-cli get --uuid <UUID>

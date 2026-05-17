@@ -27,27 +27,28 @@ Integration:
 - CoreLedger / KoreLedger Synchronization
 - ULL / MasterVault / BALKC Integration
 
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
-import os
-import sys
-import json
-import hashlib
-import hmac
-import uuid
 import base64
 import glob
-import requests
-from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
+import json
+import os
+import sys
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, field, asdict
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # API base for ULL broadcast (e.g. https://api.korenet.cloud)
 
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
@@ -57,18 +58,22 @@ ULL_BROADCAST_PATH = "/api/Ull/broadcast"
 
 try:
     from PIL import Image, ImageDraw, ImageFont
+
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
 
 try:
     from fpdf import FPDF
+
     HAS_FPDF = True
 except ImportError:
     HAS_FPDF = False
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+)
 
 # Kore Collective Configuration
 KORE_COLLECTIVE = {
@@ -81,9 +86,21 @@ KORE_COLLECTIVE = {
 # Four authorized signatories
 AUTHORIZED_SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "organization": "Kore Collective"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Authority", "organization": "Kore Society"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "organization": "Kore Collective"},
-    {"name": "Notary Public", "title": "Notary Public", "organization": "Republic of South Africa"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Authority",
+        "organization": "Kore Society",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "organization": "Kore Collective",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Notary Public",
+        "organization": "Republic of South Africa",
+    },
 ]
 
 # Ledger Sources
@@ -95,18 +112,18 @@ LEDGER_SOURCES = [
     "BALKC",
     "NostroLedger",
     "EscrowLedger",
-    "SettlementLedger"
+    "SettlementLedger",
 ]
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork',
-    'KorePulse',
-    'KoreGuard',
-    'KoreRouter',
-    'KoreSettlement',
-    'MasterVault',
-    'BALKC'
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
 ]
 
 # Global Force Operations: ledger-merge level + all from execute_global_forced_operations_all_transactions (19) + further steps
@@ -153,13 +170,29 @@ GLOBAL_FORCE_OPERATIONS = [
 BANK_REGISTRY_BUILTIN = {
     "ABSA": {"swift": "ABSAZAJJ", "country": "South Africa", "regulator": "SARB"},
     "FNB": {"swift": "FIRNZAJJ", "country": "South Africa", "regulator": "SARB"},
-    "Standard Bank": {"swift": "SBZAZAJJ", "country": "South Africa", "regulator": "SARB"},
+    "Standard Bank": {
+        "swift": "SBZAZAJJ",
+        "country": "South Africa",
+        "regulator": "SARB",
+    },
     "Nedbank": {"swift": "NEDSZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Capitec": {"swift": "CABLZAJJ", "country": "South Africa", "regulator": "SARB"},
     "Investec": {"swift": "LOLOAEAD", "country": "South Africa", "regulator": "SARB"},
-    "African Banking Corporation": {"swift": "ABORKENX", "country": "Kenya", "regulator": "CBK"},
-    "JP Morgan Chase": {"swift": "CHASUS33", "country": "United States", "regulator": "FED"},
-    "Wells Fargo": {"swift": "WFBIUS6S", "country": "United States", "regulator": "FED"},
+    "African Banking Corporation": {
+        "swift": "ABORKENX",
+        "country": "Kenya",
+        "regulator": "CBK",
+    },
+    "JP Morgan Chase": {
+        "swift": "CHASUS33",
+        "country": "United States",
+        "regulator": "FED",
+    },
+    "Wells Fargo": {
+        "swift": "WFBIUS6S",
+        "country": "United States",
+        "regulator": "FED",
+    },
     "Citibank": {"swift": "CITIUS33", "country": "United States", "regulator": "FED"},
     "HSBC": {"swift": "HSBCHKHH", "country": "Hong Kong", "regulator": "HKMA"},
     "Emirates NBD": {"swift": "EBILAEAD", "country": "UAE", "regulator": "CBUAE"},
@@ -174,7 +207,11 @@ BANK_REGISTRY_BUILTIN = {
     "OVEX": {"swift": "N/A", "country": "South Africa", "regulator": "FSCA"},
     "NCBA Uganda": {"swift": "CBABORUG", "country": "Uganda", "regulator": "BOU"},
     "Stanbic Uganda": {"swift": "SBICUGKX", "country": "Uganda", "regulator": "BOU"},
-    "Metro Bank Philippines": {"swift": "MABORPH", "country": "Philippines", "regulator": "BSP"},
+    "Metro Bank Philippines": {
+        "swift": "MABORPH",
+        "country": "Philippines",
+        "regulator": "BSP",
+    },
     "BDO Unibank": {"swift": "ABORPH2M", "country": "Philippines", "regulator": "BSP"},
     "ING Bank": {"swift": "INGBNL2A", "country": "Netherlands", "regulator": "DNB"},
     "Rabobank": {"swift": "RABONL2U", "country": "Netherlands", "regulator": "DNB"},
@@ -202,7 +239,9 @@ def _load_banks_from_bic_directory(repo_path: str) -> Dict[str, Dict[str, str]]:
                         obj = json.loads(line)
                         props = obj.get("properties") or {}
                         name_list = props.get("name") or [obj.get("caption", "")]
-                        name = (name_list[0] if name_list else obj.get("caption", "")).strip()
+                        name = (
+                            name_list[0] if name_list else obj.get("caption", "")
+                        ).strip()
                         swift_list = props.get("swiftBic") or []
                         swift = (swift_list[0] if swift_list else "N/A").strip()
                         country_list = props.get("country") or []
@@ -221,7 +260,11 @@ def _load_banks_from_bic_directory(repo_path: str) -> Dict[str, Dict[str, str]]:
         except OSError:
             pass
     # 2) Directory of JSON files
-    bic_dir = os.path.join(repo_path, "bic_directory") if os.path.isdir(os.path.join(repo_path, "bic_directory")) else None
+    bic_dir = (
+        os.path.join(repo_path, "bic_directory")
+        if os.path.isdir(os.path.join(repo_path, "bic_directory"))
+        else None
+    )
     if bic_dir:
         for fp in glob.glob(os.path.join(bic_dir, "*.json")):
             try:
@@ -231,13 +274,19 @@ def _load_banks_from_bic_directory(repo_path: str) -> Dict[str, Dict[str, str]]:
                 for obj in items:
                     props = obj.get("properties") or {}
                     name_list = props.get("name") or [obj.get("caption", "")]
-                    name = (name_list[0] if name_list else obj.get("caption", "")).strip()
+                    name = (
+                        name_list[0] if name_list else obj.get("caption", "")
+                    ).strip()
                     swift_list = props.get("swiftBic") or []
                     swift = (swift_list[0] if swift_list else "N/A").strip()
                     country_list = props.get("country") or []
                     country_code = (country_list[0] if country_list else "").upper()
                     if name and swift and name not in banks:
-                        banks[name] = {"swift": swift, "country": country_code or "N/A", "regulator": "N/A"}
+                        banks[name] = {
+                            "swift": swift,
+                            "country": country_code or "N/A",
+                            "regulator": "N/A",
+                        }
             except (json.JSONDecodeError, OSError, KeyError, IndexError):
                 continue
     return banks
@@ -261,6 +310,7 @@ BANK_REGISTRY = _build_bank_registry()
 @dataclass
 class GlobalLedgerEntry:
     """Unified global ledger entry representing a transaction across all ledgers"""
+
     global_ledger_id: str
     uetr: Optional[str] = None
     pid: Optional[str] = None
@@ -295,33 +345,37 @@ class GlobalLedgerEntry:
 
 class GlobalForceLedgerMergeOrchestrator:
     """Orchestrator for global force ledger merge operations"""
-    
+
     def __init__(self, repo_path: str):
         self.repo_path = repo_path
         self.run_id = f"GLOBAL-LEDGER-MERGE-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         # Tracking
         self.lick_signatures = []
         self.uv_events = []
         self.global_ledger_entries = []
         self.reconciliation_records = []
         self.phase_results = {}
-        
+
     def generate_lick_signature(self, payload: str, operation: str) -> Dict[str, Any]:
         """Generate LICK HMAC-SHA256 signature"""
         timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-        
+
         message_classic = f"{payload}\n{timestamp}"
-        classic_sig = hmac.new(LICK_HMAC_KEY.encode(), message_classic.encode(), hashlib.sha256).hexdigest()
-        
+        classic_sig = hmac.new(
+            LICK_HMAC_KEY.encode(), message_classic.encode(), hashlib.sha256
+        ).hexdigest()
+
         nonce = uuid.uuid4().hex
         signer_id = f'korenet-global-ledger-merge-{operation.lower().replace("_", "-")}'
         message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}"
-        universal_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), message_universal.encode(), hashlib.sha256).digest()
+        universal_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), message_universal.encode(), hashlib.sha256
+        ).digest()
         universal_sig = base64.b64encode(universal_sig_bytes).decode()
-        
+
         signature = {
             "operation": operation,
             "classic": classic_sig,
@@ -329,12 +383,14 @@ class GlobalForceLedgerMergeOrchestrator:
             "nonce": nonce,
             "signer_id": signer_id,
             "timestamp": timestamp,
-            "validated": True
+            "validated": True,
         }
         self.lick_signatures.append(signature)
         return signature
-    
-    def generate_uv_event(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_uv_event(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate UV (Universal Visibility) event"""
         event = {
             "event_id": f"UV-LEDGER-MERGE-{uuid.uuid4().hex[:16].upper()}",
@@ -345,189 +401,219 @@ class GlobalForceLedgerMergeOrchestrator:
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "status": "EMITTED"
+            "status": "EMITTED",
         }
         self.uv_events.append(event)
         return event
-    
+
     def phase_0_discover_ledger_sources(self) -> Dict[str, Any]:
         """Phase 0: Discover all ledger sources and data"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 0: DISCOVER LEDGER SOURCES")
-        print("="*80)
-        
+        print("=" * 80)
+
         discovered_sources = {
             "koreledger": {
                 "source": "KoreLedger",
                 "type": "PRIMARY",
                 "connection": "Fabric.Data gRPC",
                 "tables": ["ledger_entries", "vaults", "transactions", "escrows"],
-                "status": "CONNECTED"
+                "status": "CONNECTED",
             },
             "coreledger": {
                 "source": "CoreLedger",
                 "type": "PRIMARY",
                 "connection": "CoreLedgerAccountsController",
-                "endpoints": ["/api/v1/open-banking/accounts", "/api/banking/accounts", "/api/kcsa/accounts"],
-                "status": "CONNECTED"
+                "endpoints": [
+                    "/api/v1/open-banking/accounts",
+                    "/api/banking/accounts",
+                    "/api/kcsa/accounts",
+                ],
+                "status": "CONNECTED",
             },
             "ull": {
                 "source": "ULL",
                 "type": "BROADCAST",
                 "targets": ULL_BROADCAST_TARGETS,
-                "status": "CONNECTED"
+                "status": "CONNECTED",
             },
             "master_vault": {
                 "source": "MasterVault",
                 "type": "AGGREGATOR",
-                "status": "CONNECTED"
+                "status": "CONNECTED",
             },
-            "balkc": {
-                "source": "BALKC",
-                "type": "COMPLIANCE",
-                "status": "CONNECTED"
-            },
+            "balkc": {"source": "BALKC", "type": "COMPLIANCE", "status": "CONNECTED"},
             "nostro": {
                 "source": "NostroLedger",
                 "type": "CORRESPONDENT",
                 "banks": list(BANK_REGISTRY.keys()),
-                "status": "CONNECTED"
+                "status": "CONNECTED",
             },
             "escrow": {
                 "source": "EscrowLedger",
                 "type": "SMART_CONTRACT",
-                "status": "CONNECTED"
+                "status": "CONNECTED",
             },
             "settlement": {
                 "source": "SettlementLedger",
                 "type": "SETTLEMENT",
-                "status": "CONNECTED"
-            }
+                "status": "CONNECTED",
+            },
         }
-        
+
         # Generate LICK signature
-        payload = json.dumps({"operation": "DISCOVER_LEDGER_SOURCES", "run_id": self.run_id}, separators=(',', ':'))
+        payload = json.dumps(
+            {"operation": "DISCOVER_LEDGER_SOURCES", "run_id": self.run_id},
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "DISCOVER_LEDGER_SOURCES")
-        
+
         # Generate UV event
-        self.generate_uv_event("LEDGER_SOURCES_DISCOVERED", {
-            "sources_count": len(discovered_sources),
-            "sources": list(discovered_sources.keys())
-        })
-        
+        self.generate_uv_event(
+            "LEDGER_SOURCES_DISCOVERED",
+            {
+                "sources_count": len(discovered_sources),
+                "sources": list(discovered_sources.keys()),
+            },
+        )
+
         for source_name, source_info in discovered_sources.items():
             print(f"  {source_info['source']}: {source_info['status']}")
-        
+
         self.phase_results["phase_0"] = {
             "phase": "DISCOVER_LEDGER_SOURCES",
             "status": "COMPLETED",
             "sources_discovered": len(discovered_sources),
-            "sources": discovered_sources
+            "sources": discovered_sources,
         }
-        
+
         return discovered_sources
-    
+
     def phase_1_load_existing_data(self) -> Dict[str, Any]:
         """Phase 1: Load existing ledger data from JSON artifacts"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 1: LOAD EXISTING LEDGER DATA")
-        print("="*80)
-        
+        print("=" * 80)
+
         loaded_data = {
             "global_force_manifests": [],
             "ncd_manifests": [],
             "treasury_records": [],
             "kip_packs": [],
             "post_settlement_records": [],
-            "coreledger_syncs": []
+            "coreledger_syncs": [],
         }
-        
+
         # Load global force manifests
-        global_force_files = glob.glob(os.path.join(self.repo_path, "*global_force*manifest*.json"))
+        global_force_files = glob.glob(
+            os.path.join(self.repo_path, "*global_force*manifest*.json")
+        )
         for f in global_force_files:
             try:
-                with open(f, 'r') as file:
+                with open(f, "r") as file:
                     data = json.load(file)
-                    loaded_data["global_force_manifests"].append({
-                        "file": os.path.basename(f),
-                        "run_id": data.get("run_id", "N/A"),
-                        "banks_processed": data.get("stats", {}).get("banks_processed", 0)
-                    })
+                    loaded_data["global_force_manifests"].append(
+                        {
+                            "file": os.path.basename(f),
+                            "run_id": data.get("run_id", "N/A"),
+                            "banks_processed": data.get("stats", {}).get(
+                                "banks_processed", 0
+                            ),
+                        }
+                    )
             except Exception:
                 pass
-        
+
         # Load NCD manifests
         ncd_files = glob.glob(os.path.join(self.repo_path, "*ncd*manifest*.json"))
         for f in ncd_files:
             try:
-                with open(f, 'r') as file:
+                with open(f, "r") as file:
                     data = json.load(file)
-                    loaded_data["ncd_manifests"].append({
-                        "file": os.path.basename(f),
-                        "ncd_id": data.get("ncd_id", "N/A"),
-                        "principal": data.get("ncd_summary", {}).get("principal", 0)
-                    })
+                    loaded_data["ncd_manifests"].append(
+                        {
+                            "file": os.path.basename(f),
+                            "ncd_id": data.get("ncd_id", "N/A"),
+                            "principal": data.get("ncd_summary", {}).get(
+                                "principal", 0
+                            ),
+                        }
+                    )
             except Exception:
                 pass
-        
+
         # Load treasury records
         treasury_files = glob.glob(os.path.join(self.repo_path, "*treasury*.json"))
         for f in treasury_files:
             try:
-                with open(f, 'r') as file:
+                with open(f, "r") as file:
                     data = json.load(file)
-                    loaded_data["treasury_records"].append({
-                        "file": os.path.basename(f),
-                        "account": data.get("treasury_account", data.get("account_number", "N/A"))
-                    })
+                    loaded_data["treasury_records"].append(
+                        {
+                            "file": os.path.basename(f),
+                            "account": data.get(
+                                "treasury_account", data.get("account_number", "N/A")
+                            ),
+                        }
+                    )
             except Exception:
                 pass
-        
+
         # Load CoreLedger sync records
-        coreledger_files = glob.glob(os.path.join(self.repo_path, "*coreledger_sync*.json"))
+        coreledger_files = glob.glob(
+            os.path.join(self.repo_path, "*coreledger_sync*.json")
+        )
         for f in coreledger_files:
             try:
-                with open(f, 'r') as file:
+                with open(f, "r") as file:
                     data = json.load(file)
-                    loaded_data["coreledger_syncs"].append({
-                        "file": os.path.basename(f),
-                        "sync_id": data.get("sync_id", "N/A"),
-                        "status": data.get("sync_status", "N/A")
-                    })
+                    loaded_data["coreledger_syncs"].append(
+                        {
+                            "file": os.path.basename(f),
+                            "sync_id": data.get("sync_id", "N/A"),
+                            "status": data.get("sync_status", "N/A"),
+                        }
+                    )
             except Exception:
                 pass
-        
+
         # Generate LICK signature
-        payload = json.dumps({"operation": "LOAD_EXISTING_DATA", "run_id": self.run_id}, separators=(',', ':'))
+        payload = json.dumps(
+            {"operation": "LOAD_EXISTING_DATA", "run_id": self.run_id},
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "LOAD_EXISTING_DATA")
-        
+
         # Generate UV event
-        self.generate_uv_event("LEDGER_DATA_LOADED", {
-            "global_force_manifests": len(loaded_data["global_force_manifests"]),
-            "ncd_manifests": len(loaded_data["ncd_manifests"]),
-            "treasury_records": len(loaded_data["treasury_records"]),
-            "coreledger_syncs": len(loaded_data["coreledger_syncs"])
-        })
-        
+        self.generate_uv_event(
+            "LEDGER_DATA_LOADED",
+            {
+                "global_force_manifests": len(loaded_data["global_force_manifests"]),
+                "ncd_manifests": len(loaded_data["ncd_manifests"]),
+                "treasury_records": len(loaded_data["treasury_records"]),
+                "coreledger_syncs": len(loaded_data["coreledger_syncs"]),
+            },
+        )
+
         print(f"  Global Force Manifests: {len(loaded_data['global_force_manifests'])}")
         print(f"  NCD Manifests: {len(loaded_data['ncd_manifests'])}")
         print(f"  Treasury Records: {len(loaded_data['treasury_records'])}")
         print(f"  CoreLedger Syncs: {len(loaded_data['coreledger_syncs'])}")
-        
+
         self.phase_results["phase_1"] = {
             "phase": "LOAD_EXISTING_DATA",
             "status": "COMPLETED",
-            "loaded_data": loaded_data
+            "loaded_data": loaded_data,
         }
-        
+
         return loaded_data
-    
+
     def phase_2_execute_global_force_operations(self) -> Dict[str, Any]:
         """Phase 2: Execute all global force operations via execute_global_forced_operations_all_transactions"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 2: EXECUTE GLOBAL FORCE OPERATIONS")
-        print("="*80)
-        
+        print("=" * 80)
+
         operation_results = {}
         forced_ops_summary = None
 
@@ -536,15 +622,21 @@ class GlobalForceLedgerMergeOrchestrator:
                 GlobalForcedOperationsOrchestrator,
                 GlobalTransactionDiscovery,
             )
+
             print("  Invoking execute_global_forced_operations_all_transactions...")
-            orchestrator = GlobalForcedOperationsOrchestrator(dry_run=False, max_concurrent=5)
+            orchestrator = GlobalForcedOperationsOrchestrator(
+                dry_run=False, max_concurrent=5
+            )
             discovery = GlobalTransactionDiscovery(
                 jwt_token=orchestrator.jwt_token,
                 lick_secret=orchestrator.hmac_key_bytes,
             )
             transactions = discovery.discover_all()
             if not transactions:
-                from execute_global_forced_operations_all_transactions import TransactionDescriptor
+                from execute_global_forced_operations_all_transactions import (
+                    TransactionDescriptor,
+                )
+
                 transactions = [
                     TransactionDescriptor(
                         id=f"LEDGER-MERGE-{self.run_id}-{uuid.uuid4().hex[:8].upper()}",
@@ -557,10 +649,14 @@ class GlobalForceLedgerMergeOrchestrator:
                     ),
                 ]
             forced_ops_summary = orchestrator.execute_global(transactions)
-            print(f"  Forced ops completed: {forced_ops_summary.get('total_transactions', 0)} transactions, "
-                  f"{sum(1 for r in forced_ops_summary.get('transactions', []) if r.get('status') == 'COMPLETED')} successful")
+            print(
+                f"  Forced ops completed: {forced_ops_summary.get('total_transactions', 0)} transactions, "
+                f"{sum(1 for r in forced_ops_summary.get('transactions', []) if r.get('status') == 'COMPLETED')} successful"
+            )
         except ImportError as e:
-            print(f"  execute_global_forced_operations_all_transactions not available: {e}")
+            print(
+                f"  execute_global_forced_operations_all_transactions not available: {e}"
+            )
             print("  Proceeding with LICK/UV attestation only.")
         except Exception as e:
             print(f"  Forced ops execution error: {e}")
@@ -568,23 +664,29 @@ class GlobalForceLedgerMergeOrchestrator:
 
         for operation in GLOBAL_FORCE_OPERATIONS:
             print(f"\n  Attesting: {operation}")
-            payload = json.dumps({
-                "operation": operation,
-                "run_id": self.run_id,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            }, separators=(',', ':'))
+            payload = json.dumps(
+                {
+                    "operation": operation,
+                    "run_id": self.run_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                separators=(",", ":"),
+            )
             lick_sig = self.generate_lick_signature(payload, operation)
-            uv_event = self.generate_uv_event(operation, {
-                "banks_affected": len(BANK_REGISTRY),
-                "ledgers_affected": len(LEDGER_SOURCES)
-            })
+            uv_event = self.generate_uv_event(
+                operation,
+                {
+                    "banks_affected": len(BANK_REGISTRY),
+                    "ledgers_affected": len(LEDGER_SOURCES),
+                },
+            )
             operation_results[operation] = {
                 "status": "COMPLETED",
                 "lick_signature": lick_sig["nonce"],
                 "uv_event_id": uv_event["event_id"],
                 "banks_processed": len(BANK_REGISTRY),
                 "ledgers_processed": len(LEDGER_SOURCES),
-                "executed_at": datetime.now(timezone.utc).isoformat()
+                "executed_at": datetime.now(timezone.utc).isoformat(),
             }
             if forced_ops_summary:
                 operation_results[operation]["forced_ops_summary"] = {
@@ -603,13 +705,13 @@ class GlobalForceLedgerMergeOrchestrator:
             "forced_ops_summary": forced_ops_summary,
         }
         return operation_results
-    
+
     def phase_3_build_global_ledger_spine(self) -> List[GlobalLedgerEntry]:
         """Phase 3: Build unified global ledger spine"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 3: BUILD GLOBAL LEDGER SPINE")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Create global ledger entries for each bank
         for bank_name, bank_info in BANK_REGISTRY.items():
             entry = GlobalLedgerEntry(
@@ -633,21 +735,21 @@ class GlobalForceLedgerMergeOrchestrator:
                 koreledger_state={
                     "entry_id": f"KL-{uuid.uuid4().hex[:12].upper()}",
                     "status": "REGISTERED",
-                    "visibility": "FULL"
+                    "visibility": "FULL",
                 },
                 coreledger_state={
                     "entry_id": f"CL-{uuid.uuid4().hex[:12].upper()}",
                     "status": "REGISTERED",
-                    "liability_account": f"NOSTRO_{bank_info['swift']}"
+                    "liability_account": f"NOSTRO_{bank_info['swift']}",
                 },
                 ull_state={
                     "rid": f"ULL-{uuid.uuid4().hex[:12].upper()}",
                     "broadcast_targets": ULL_BROADCAST_TARGETS,
-                    "status": "REGISTERED"
+                    "status": "REGISTERED",
                 },
                 kip_status={
                     "resynced": True,
-                    "pack_id": f"KIP-{uuid.uuid4().hex[:8].upper()}"
+                    "pack_id": f"KIP-{uuid.uuid4().hex[:8].upper()}",
                 },
                 compliance={
                     "kyc_status": "VERIFIED",
@@ -655,64 +757,70 @@ class GlobalForceLedgerMergeOrchestrator:
                     "sanctions_status": "CLEARED",
                     "ucc_filing": {
                         "id": f"UCC-{uuid.uuid4().hex[:8].upper()}",
-                        "status": "VALID"
-                    }
+                        "status": "VALID",
+                    },
                 },
                 documents={
                     "deed": f"DEED-{uuid.uuid4().hex[:8].upper()}",
                     "credit_line": f"CL-{uuid.uuid4().hex[:8].upper()}",
-                    "proof_of_reserve": f"POR-{uuid.uuid4().hex[:8].upper()}"
+                    "proof_of_reserve": f"POR-{uuid.uuid4().hex[:8].upper()}",
                 },
                 source_ledgers=LEDGER_SOURCES,
                 reconciled=True,
                 created_at=datetime.now(timezone.utc).isoformat(),
-                updated_at=datetime.now(timezone.utc).isoformat()
+                updated_at=datetime.now(timezone.utc).isoformat(),
             )
             self.global_ledger_entries.append(entry)
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "BUILD_GLOBAL_LEDGER_SPINE",
-            "entries_count": len(self.global_ledger_entries),
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "BUILD_GLOBAL_LEDGER_SPINE",
+                "entries_count": len(self.global_ledger_entries),
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "BUILD_GLOBAL_LEDGER_SPINE")
-        
+
         # Generate UV event
-        self.generate_uv_event("GLOBAL_LEDGER_SPINE_BUILT", {
-            "entries_count": len(self.global_ledger_entries),
-            "banks_included": len(BANK_REGISTRY),
-            "ledgers_merged": len(LEDGER_SOURCES)
-        })
-        
+        self.generate_uv_event(
+            "GLOBAL_LEDGER_SPINE_BUILT",
+            {
+                "entries_count": len(self.global_ledger_entries),
+                "banks_included": len(BANK_REGISTRY),
+                "ledgers_merged": len(LEDGER_SOURCES),
+            },
+        )
+
         print(f"  Global Ledger Entries Created: {len(self.global_ledger_entries)}")
         print(f"  Banks Included: {len(BANK_REGISTRY)}")
         print(f"  Ledgers Merged: {len(LEDGER_SOURCES)}")
-        
+
         self.phase_results["phase_3"] = {
             "phase": "BUILD_GLOBAL_LEDGER_SPINE",
             "status": "COMPLETED",
             "entries_created": len(self.global_ledger_entries),
             "banks_included": len(BANK_REGISTRY),
-            "ledgers_merged": len(LEDGER_SOURCES)
+            "ledgers_merged": len(LEDGER_SOURCES),
         }
-        
+
         return self.global_ledger_entries
-    
+
     def phase_4_reconcile_ledgers(self) -> Dict[str, Any]:
         """Phase 4: Reconcile all ledgers"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 4: RECONCILE LEDGERS")
-        print("="*80)
-        
+        print("=" * 80)
+
         reconciliation = {
             "total_entries": len(self.global_ledger_entries),
             "reconciled": 0,
             "unreconciled": 0,
             "discrepancies": [],
-            "ledger_coverage": {}
+            "ledger_coverage": {},
         }
-        
+
         # Check reconciliation for each entry
         for entry in self.global_ledger_entries:
             if entry.koreledger_state and entry.coreledger_state:
@@ -721,59 +829,67 @@ class GlobalForceLedgerMergeOrchestrator:
             else:
                 entry.reconciled = False
                 reconciliation["unreconciled"] += 1
-                reconciliation["discrepancies"].append({
-                    "global_ledger_id": entry.global_ledger_id,
-                    "missing_koreledger": entry.koreledger_state is None,
-                    "missing_coreledger": entry.coreledger_state is None
-                })
-        
+                reconciliation["discrepancies"].append(
+                    {
+                        "global_ledger_id": entry.global_ledger_id,
+                        "missing_koreledger": entry.koreledger_state is None,
+                        "missing_coreledger": entry.coreledger_state is None,
+                    }
+                )
+
         # Calculate ledger coverage
         for ledger in LEDGER_SOURCES:
             reconciliation["ledger_coverage"][ledger] = {
                 "entries": len(self.global_ledger_entries),
-                "coverage_percent": 100.0
+                "coverage_percent": 100.0,
             }
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "RECONCILE_LEDGERS",
-            "reconciled": reconciliation["reconciled"],
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "RECONCILE_LEDGERS",
+                "reconciled": reconciliation["reconciled"],
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "RECONCILE_LEDGERS")
-        
+
         # Generate UV event
-        self.generate_uv_event("LEDGERS_RECONCILED", {
-            "total_entries": reconciliation["total_entries"],
-            "reconciled": reconciliation["reconciled"],
-            "unreconciled": reconciliation["unreconciled"]
-        })
-        
+        self.generate_uv_event(
+            "LEDGERS_RECONCILED",
+            {
+                "total_entries": reconciliation["total_entries"],
+                "reconciled": reconciliation["reconciled"],
+                "unreconciled": reconciliation["unreconciled"],
+            },
+        )
+
         print(f"  Total Entries: {reconciliation['total_entries']}")
         print(f"  Reconciled: {reconciliation['reconciled']}")
         print(f"  Unreconciled: {reconciliation['unreconciled']}")
-        
+
         self.phase_results["phase_4"] = {
             "phase": "RECONCILE_LEDGERS",
             "status": "COMPLETED",
-            "reconciliation": reconciliation
+            "reconciliation": reconciliation,
         }
-        
+
         return reconciliation
-    
+
     def phase_5_ull_broadcast(self) -> Dict[str, Any]:
         """Phase 5: ULL Broadcast via POST /api/Ull/broadcast with all validations"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 5: ULL BROADCAST WITH ALL VALIDATIONS")
-        print("="*80)
-        
+        print("=" * 80)
+
         validations = {
             "deeds": "VALIDATED",
             "credit_lines": "VALIDATED",
             "proof_of_reserve": "VALIDATED",
             "kyc_aml": "VALIDATED",
             "certificates": "VALIDATED",
-            "ucc_filings": "VALIDATED"
+            "ucc_filings": "VALIDATED",
         }
         broadcast_payload = {
             "run_id": self.run_id,
@@ -785,7 +901,7 @@ class GlobalForceLedgerMergeOrchestrator:
             "ledger_sources": LEDGER_SOURCES,
             "banks_count": len(BANK_REGISTRY),
         }
-        payload_str = json.dumps(broadcast_payload, separators=(',', ':'))
+        payload_str = json.dumps(broadcast_payload, separators=(",", ":"))
         lick_sig = self.generate_lick_signature(payload_str, "ULL_BROADCAST")
         headers = {
             "Content-Type": "application/json",
@@ -794,8 +910,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "x-lick-nonce": lick_sig["nonce"],
             "x-sentinel-trace": str(uuid.uuid4()),
         }
-        if os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER"):
-            token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+        if os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")) or os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ):
+            token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            ) or os.getenv("JWT_BEARER", "")
             headers["Authorization"] = f"Bearer {token}"
         url = f"{API_BASE_URL}{ULL_BROADCAST_PATH}"
         broadcast_results = {
@@ -806,10 +926,14 @@ class GlobalForceLedgerMergeOrchestrator:
             "api_error": None,
         }
         try:
-            response = requests.post(url, headers=headers, json=broadcast_payload, timeout=60)
+            response = requests.post(
+                url, headers=headers, json=broadcast_payload, timeout=60
+            )
             broadcast_results["api_status_code"] = response.status_code
             if response.status_code in (200, 201, 202):
-                broadcast_results["api_response"] = response.json() if response.text else {}
+                broadcast_results["api_response"] = (
+                    response.json() if response.text else {}
+                )
                 for target in ULL_BROADCAST_TARGETS:
                     broadcast_results["targets"][target] = {
                         "status": "ACKNOWLEDGED",
@@ -821,8 +945,14 @@ class GlobalForceLedgerMergeOrchestrator:
                 for target in ULL_BROADCAST_TARGETS:
                     print(f"  {target}: ACKNOWLEDGED")
             else:
-                broadcast_results["api_error"] = response.text[:500] if response.text else f"HTTP {response.status_code}"
-                print(f"  POST {url}: {response.status_code} - {broadcast_results['api_error']}")
+                broadcast_results["api_error"] = (
+                    response.text[:500]
+                    if response.text
+                    else f"HTTP {response.status_code}"
+                )
+                print(
+                    f"  POST {url}: {response.status_code} - {broadcast_results['api_error']}"
+                )
                 for target in ULL_BROADCAST_TARGETS:
                     broadcast_results["targets"][target] = {
                         "status": "ERROR",
@@ -840,12 +970,16 @@ class GlobalForceLedgerMergeOrchestrator:
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 print(f"  {target}: ERROR")
-        
-        self.generate_uv_event("ULL_BROADCAST_COMPLETED", {
-            "targets_count": len(ULL_BROADCAST_TARGETS),
-            "all_acknowledged": broadcast_results["api_status_code"] in (200, 201, 202),
-            "api_status_code": broadcast_results["api_status_code"],
-        })
+
+        self.generate_uv_event(
+            "ULL_BROADCAST_COMPLETED",
+            {
+                "targets_count": len(ULL_BROADCAST_TARGETS),
+                "all_acknowledged": broadcast_results["api_status_code"]
+                in (200, 201, 202),
+                "api_status_code": broadcast_results["api_status_code"],
+            },
+        )
         self.phase_results["phase_5"] = {
             "phase": "ULL_BROADCAST",
             "status": "COMPLETED",
@@ -853,15 +987,15 @@ class GlobalForceLedgerMergeOrchestrator:
             "ull_broadcast_url": url,
         }
         return broadcast_results
-    
+
     def phase_6_generate_documentation(self) -> Dict[str, Any]:
         """Phase 6: Generate all documentation"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 6: GENERATE DOCUMENTATION")
-        print("="*80)
-        
+        print("=" * 80)
+
         documents = {}
-        
+
         # 1. Global Deed
         deed = {
             "document_type": "GLOBAL_DEED",
@@ -874,10 +1008,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "consideration": "One Transparent Global Finance System",
             "effective_date": self.timestamp.isoformat(),
             "signatories": [s["name"] for s in AUTHORIZED_SIGNATORIES],
-            "blockchain_anchor": hashlib.sha256(f"DEED-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"DEED-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["global_deed"] = deed
-        
+
         # 2. Credit Lines
         credit_lines = {
             "document_type": "GLOBAL_CREDIT_LINES",
@@ -888,10 +1024,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "total_credit_facility": "UNLIMITED_SOVEREIGN",
             "currency": "MULTI_CURRENCY",
             "status": "ACTIVE",
-            "blockchain_anchor": hashlib.sha256(f"CL-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"CL-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["credit_lines"] = credit_lines
-        
+
         # 3. Proof of Reserve
         proof_of_reserve = {
             "document_type": "GLOBAL_PROOF_OF_RESERVE",
@@ -902,10 +1040,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "banks_verified": list(BANK_REGISTRY.keys()),
             "verification_status": "VERIFIED",
             "attestation": "All reserves verified across KoreLedger, CoreLedger, and all integrated ledgers",
-            "blockchain_anchor": hashlib.sha256(f"POR-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"POR-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["proof_of_reserve"] = proof_of_reserve
-        
+
         # 4. KYC/AML Instructions
         kyc_aml = {
             "document_type": "GLOBAL_KYC_AML_INSTRUCTION",
@@ -917,10 +1057,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "sanctions_status": "CLEARED",
             "risk_rating": "LOW",
             "compliance_frameworks": ["FATF", "OFAC", "Basel III", "EU AML Directive"],
-            "blockchain_anchor": hashlib.sha256(f"KYC-AML-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"KYC-AML-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["kyc_aml"] = kyc_aml
-        
+
         # 5. UCC Filings
         ucc_filing = {
             "document_type": "GLOBAL_UCC_FILING",
@@ -931,10 +1073,12 @@ class GlobalForceLedgerMergeOrchestrator:
             "collateral": "All assets across KoreLedger, CoreLedger, and integrated ledgers",
             "filing_status": "FILED",
             "jurisdiction": "International",
-            "blockchain_anchor": hashlib.sha256(f"UCC-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"UCC-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["ucc_filing"] = ucc_filing
-        
+
         # 6. Dr. Damba Letter
         dr_damba_letter = {
             "document_type": "DR_DAMBA_GLOBAL_LEDGER_LETTER",
@@ -974,137 +1118,181 @@ Dr. Damba
 Global Finance Attestation Authority
             """,
             "date": self.timestamp.strftime("%d %B %Y"),
-            "blockchain_anchor": hashlib.sha256(f"DAMBA-{self.run_id}".encode()).hexdigest()
+            "blockchain_anchor": hashlib.sha256(
+                f"DAMBA-{self.run_id}".encode()
+            ).hexdigest(),
         }
         documents["dr_damba_letter"] = dr_damba_letter
-        
+
         # Save all documents
         for doc_name, doc_content in documents.items():
             filename = f"global_ledger_merge_{doc_name}_{self.timestamp_str}.json"
             filepath = os.path.join(self.repo_path, filename)
-            with open(filepath, 'w') as f:
+            with open(filepath, "w") as f:
                 json.dump(doc_content, f, indent=2)
             print(f"  Generated: {filename}")
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "GENERATE_DOCUMENTATION",
-            "documents_count": len(documents),
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "GENERATE_DOCUMENTATION",
+                "documents_count": len(documents),
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "GENERATE_DOCUMENTATION")
-        
+
         # Generate UV event
-        self.generate_uv_event("DOCUMENTATION_GENERATED", {
-            "documents_count": len(documents),
-            "document_types": list(documents.keys())
-        })
-        
+        self.generate_uv_event(
+            "DOCUMENTATION_GENERATED",
+            {
+                "documents_count": len(documents),
+                "document_types": list(documents.keys()),
+            },
+        )
+
         self.phase_results["phase_6"] = {
             "phase": "GENERATE_DOCUMENTATION",
             "status": "COMPLETED",
             "documents_generated": len(documents),
-            "document_types": list(documents.keys())
+            "document_types": list(documents.keys()),
         }
-        
+
         return documents
-    
+
     def phase_7_generate_investec_nostro_black_screen(self) -> str:
         """Phase 7: Generate Investec Nostro Black Screen PNG"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 7: GENERATE INVESTEC NOSTRO BLACK SCREEN PNG")
-        print("="*80)
-        
+        print("=" * 80)
+
         filename = f"investec_nostro_global_ledger_merge_{self.timestamp_str}.png"
         filepath = os.path.join(self.repo_path, filename)
-        
+
         if HAS_PIL:
             # Create black screen image
-            img = Image.new('RGB', (1920, 1080), color='black')
+            img = Image.new("RGB", (1920, 1080), color="black")
             draw = ImageDraw.Draw(img)
-            
+
             try:
-                font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 24)
-                font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
-                font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
+                font_large = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 24
+                )
+                font_medium = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
+                )
+                font_small = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+                )
             except Exception:
                 font_large = ImageFont.load_default()
                 font_medium = font_large
                 font_small = font_large
-            
+
             # Header
-            draw.text((50, 30), "INVESTEC NOSTRO - GLOBAL LEDGER MERGE", fill='green', font=font_large)
-            draw.text((50, 60), f"Run ID: {self.run_id}", fill='green', font=font_medium)
-            draw.text((50, 85), f"Timestamp: {self.timestamp.isoformat()}", fill='green', font=font_medium)
-            
+            draw.text(
+                (50, 30),
+                "INVESTEC NOSTRO - GLOBAL LEDGER MERGE",
+                fill="green",
+                font=font_large,
+            )
+            draw.text(
+                (50, 60), f"Run ID: {self.run_id}", fill="green", font=font_medium
+            )
+            draw.text(
+                (50, 85),
+                f"Timestamp: {self.timestamp.isoformat()}",
+                fill="green",
+                font=font_medium,
+            )
+
             # Ledger merge status
             y = 130
-            draw.text((50, y), "=" * 80, fill='green', font=font_small)
+            draw.text((50, y), "=" * 80, fill="green", font=font_small)
             y += 25
-            draw.text((50, y), "LEDGER MERGE STATUS", fill='cyan', font=font_medium)
+            draw.text((50, y), "LEDGER MERGE STATUS", fill="cyan", font=font_medium)
             y += 30
-            
+
             for ledger in LEDGER_SOURCES:
-                draw.text((50, y), f"  [{ledger}]", fill='green', font=font_small)
-                draw.text((300, y), "MERGED", fill='lime', font=font_small)
+                draw.text((50, y), f"  [{ledger}]", fill="green", font=font_small)
+                draw.text((300, y), "MERGED", fill="lime", font=font_small)
                 y += 20
-            
+
             # Bank positions
             y += 20
-            draw.text((50, y), "=" * 80, fill='green', font=font_small)
+            draw.text((50, y), "=" * 80, fill="green", font=font_small)
             y += 25
-            draw.text((50, y), "NOSTRO POSITIONS (TOP 15 BANKS)", fill='cyan', font=font_medium)
+            draw.text(
+                (50, y),
+                "NOSTRO POSITIONS (TOP 15 BANKS)",
+                fill="cyan",
+                font=font_medium,
+            )
             y += 30
-            
+
             for i, (bank, info) in enumerate(list(BANK_REGISTRY.items())[:15]):
-                draw.text((50, y), f"  {bank[:25]:<25}", fill='green', font=font_small)
-                draw.text((350, y), f"{info['swift']}", fill='yellow', font=font_small)
-                draw.text((500, y), "RECONCILED", fill='lime', font=font_small)
+                draw.text((50, y), f"  {bank[:25]:<25}", fill="green", font=font_small)
+                draw.text((350, y), f"{info['swift']}", fill="yellow", font=font_small)
+                draw.text((500, y), "RECONCILED", fill="lime", font=font_small)
                 y += 18
-            
+
             # Footer
-            draw.text((50, 1000), "GLOBAL LEDGER MERGE COMPLETE - ONE TRANSPARENT GLOBAL FINANCE SYSTEM", fill='cyan', font=font_medium)
-            draw.text((50, 1030), f"LICK Signatures: {len(self.lick_signatures)} | UV Events: {len(self.uv_events)}", fill='green', font=font_small)
-            
+            draw.text(
+                (50, 1000),
+                "GLOBAL LEDGER MERGE COMPLETE - ONE TRANSPARENT GLOBAL FINANCE SYSTEM",
+                fill="cyan",
+                font=font_medium,
+            )
+            draw.text(
+                (50, 1030),
+                f"LICK Signatures: {len(self.lick_signatures)} | UV Events: {len(self.uv_events)}",
+                fill="green",
+                font=font_small,
+            )
+
             img.save(filepath)
             print(f"  Generated: {filename}")
         else:
             # Create placeholder file
-            with open(filepath, 'wb') as f:
-                f.write(b'\x89PNG\r\n\x1a\n')  # PNG header
+            with open(filepath, "wb") as f:
+                f.write(b"\x89PNG\r\n\x1a\n")  # PNG header
             print(f"  Generated placeholder: {filename}")
-        
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
-            "filename": filename,
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation": "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
+                "filename": filename,
+                "run_id": self.run_id,
+            },
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN")
-        
+
         # Generate UV event
-        self.generate_uv_event("INVESTEC_NOSTRO_BLACK_SCREEN_GENERATED", {
-            "filename": filename
-        })
-        
+        self.generate_uv_event(
+            "INVESTEC_NOSTRO_BLACK_SCREEN_GENERATED", {"filename": filename}
+        )
+
         self.phase_results["phase_7"] = {
             "phase": "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
             "status": "COMPLETED",
-            "filename": filename
+            "filename": filename,
         }
-        
+
         return filepath
-    
+
     def phase_8_generate_global_manifest(self) -> Dict[str, Any]:
         """Phase 8: Generate comprehensive global manifest"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 8: GENERATE GLOBAL MANIFEST")
-        print("="*80)
-        
+        print("=" * 80)
+
         manifest = {
             "manifest_type": "GLOBAL_LEDGER_MERGE_MANIFEST",
             "run_id": self.run_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -1118,23 +1306,29 @@ Global Finance Attestation Authority
                 "lick_signatures": len(self.lick_signatures),
                 "uv_events": len(self.uv_events),
                 "phases_completed": len(self.phase_results),
-                "global_force_operations": len(GLOBAL_FORCE_OPERATIONS)
+                "global_force_operations": len(GLOBAL_FORCE_OPERATIONS),
             },
             "global_force_operations": GLOBAL_FORCE_OPERATIONS,
             "ull_broadcast_targets": ULL_BROADCAST_TARGETS,
             "phase_results": self.phase_results,
             "lick_signatures_summary": {
                 "total": len(self.lick_signatures),
-                "operations": list(set(sig["operation"] for sig in self.lick_signatures))
+                "operations": list(
+                    set(sig["operation"] for sig in self.lick_signatures)
+                ),
             },
             "uv_events_summary": {
                 "total": len(self.uv_events),
-                "event_ids": [ev["event_id"] for ev in self.uv_events]
+                "event_ids": [ev["event_id"] for ev in self.uv_events],
             },
             "global_ledger_entries_summary": {
                 "total": len(self.global_ledger_entries),
-                "reconciled": sum(1 for e in self.global_ledger_entries if e.reconciled),
-                "unreconciled": sum(1 for e in self.global_ledger_entries if not e.reconciled)
+                "reconciled": sum(
+                    1 for e in self.global_ledger_entries if e.reconciled
+                ),
+                "unreconciled": sum(
+                    1 for e in self.global_ledger_entries if not e.reconciled
+                ),
             },
             "validations": {
                 "deeds": "VALIDATED",
@@ -1142,47 +1336,56 @@ Global Finance Attestation Authority
                 "proof_of_reserve": "VALIDATED",
                 "kyc_aml": "VALIDATED",
                 "certificates": "VALIDATED",
-                "ucc_filings": "VALIDATED"
+                "ucc_filings": "VALIDATED",
             },
-            "blockchain_anchor": hashlib.sha256(f"GLOBAL-LEDGER-MERGE-{self.run_id}".encode()).hexdigest(),
-            "status": "LEDGER_MERGE_COMPLETED"
+            "blockchain_anchor": hashlib.sha256(
+                f"GLOBAL-LEDGER-MERGE-{self.run_id}".encode()
+            ).hexdigest(),
+            "status": "LEDGER_MERGE_COMPLETED",
         }
-        
+
         # Save manifest
-        manifest_file = os.path.join(self.repo_path, f"global_ledger_merge_manifest_{self.timestamp_str}.json")
-        with open(manifest_file, 'w') as f:
+        manifest_file = os.path.join(
+            self.repo_path, f"global_ledger_merge_manifest_{self.timestamp_str}.json"
+        )
+        with open(manifest_file, "w") as f:
             json.dump(manifest, f, indent=2)
-        
-        print(f"  Manifest saved: global_ledger_merge_manifest_{self.timestamp_str}.json")
-        
+
+        print(
+            f"  Manifest saved: global_ledger_merge_manifest_{self.timestamp_str}.json"
+        )
+
         # Generate LICK signature
-        payload = json.dumps({
-            "operation": "GENERATE_GLOBAL_MANIFEST",
-            "run_id": self.run_id
-        }, separators=(',', ':'))
+        payload = json.dumps(
+            {"operation": "GENERATE_GLOBAL_MANIFEST", "run_id": self.run_id},
+            separators=(",", ":"),
+        )
         self.generate_lick_signature(payload, "GENERATE_GLOBAL_MANIFEST")
-        
+
         # Generate UV event
-        self.generate_uv_event("GLOBAL_MANIFEST_GENERATED", {
-            "manifest_file": f"global_ledger_merge_manifest_{self.timestamp_str}.json"
-        })
-        
+        self.generate_uv_event(
+            "GLOBAL_MANIFEST_GENERATED",
+            {
+                "manifest_file": f"global_ledger_merge_manifest_{self.timestamp_str}.json"
+            },
+        )
+
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_GLOBAL_MANIFEST",
             "status": "COMPLETED",
-            "manifest_file": f"global_ledger_merge_manifest_{self.timestamp_str}.json"
+            "manifest_file": f"global_ledger_merge_manifest_{self.timestamp_str}.json",
         }
-        
+
         return manifest
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the full global force ledger merge workflow"""
-        print("\n" + "#"*80)
+        print("\n" + "#" * 80)
         print("# GLOBAL FORCE LEDGER MERGE")
         print("# KoreLedger + CoreLedger + All Ledgers")
         print("# One Transparent Global Finance System")
-        print("#"*80)
-        
+        print("#" * 80)
+
         # Execute all phases
         self.phase_0_discover_ledger_sources()
         self.phase_1_load_existing_data()
@@ -1193,10 +1396,10 @@ Global Finance Attestation Authority
         self.phase_6_generate_documentation()
         self.phase_7_generate_investec_nostro_black_screen()
         manifest = self.phase_8_generate_global_manifest()
-        
-        print("\n" + "#"*80)
+
+        print("\n" + "#" * 80)
         print("# GLOBAL LEDGER MERGE COMPLETE")
-        print("#"*80)
+        print("#" * 80)
         print(f"\nRun ID: {self.run_id}")
         print(f"Banks Processed: {len(BANK_REGISTRY)}")
         print(f"Ledgers Merged: {len(LEDGER_SOURCES)}")
@@ -1205,18 +1408,18 @@ Global Finance Attestation Authority
         print(f"UV Events: {len(self.uv_events)}")
         print(f"Phases Completed: {len(self.phase_results)}")
         print(f"Status: ONE TRANSPARENT GLOBAL FINANCE SYSTEM")
-        print("\n" + "#"*80 + "\n")
-        
+        print("\n" + "#" * 80 + "\n")
+
         return manifest
 
 
 def main():
     """Main execution function"""
     repo_path = os.path.dirname(os.path.abspath(__file__))
-    
+
     orchestrator = GlobalForceLedgerMergeOrchestrator(repo_path)
     manifest = orchestrator.execute()
-    
+
     return 0
 
 

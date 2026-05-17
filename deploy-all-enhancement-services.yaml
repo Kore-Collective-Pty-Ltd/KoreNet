@@ -33,7 +33,7 @@ spec:
     spec:
       containers:
       - name: extensions
-        image: korenetsacr.azurecr.io/extensions:77.7.7
+        image: korenetsacr.azurecr.io/extensions:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -52,6 +52,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -104,7 +112,7 @@ spec:
     spec:
       containers:
       - name: integrations
-        image: korenetsacr.azurecr.io/integrations:77.7.7
+        image: korenetsacr.azurecr.io/integrations:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -123,6 +131,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -175,7 +191,7 @@ spec:
     spec:
       containers:
       - name: monitoring
-        image: korenetsacr.azurecr.io/monitoring:77.7.7
+        image: korenetsacr.azurecr.io/monitoring:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -194,6 +210,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -246,7 +270,7 @@ spec:
     spec:
       containers:
       - name: validation
-        image: korenetsacr.azurecr.io/validation:77.7.7
+        image: korenetsacr.azurecr.io/validation:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -265,6 +289,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -317,7 +349,7 @@ spec:
     spec:
       containers:
       - name: smartcontracts
-        image: korenetsacr.azurecr.io/smartcontracts:77.7.7
+        image: korenetsacr.azurecr.io/smartcontracts:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -336,6 +368,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -388,7 +428,7 @@ spec:
     spec:
       containers:
       - name: azureaifoundry
-        image: korenetsacr.azurecr.io/azureaifoundry:77.7.7
+        image: korenetsacr.azurecr.io/azureaifoundry:7.7.7
         ports:
         - containerPort: 8080
         - containerPort: 50051
@@ -407,6 +447,14 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:

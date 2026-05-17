@@ -37,7 +37,18 @@ spec:
           containerPort: {{ .Values.service.grpc.targetPort }}
           protocol: TCP
         env:
+          # Operator-supplied extras from .Values.env (rendered FIRST
+          # so that Kubernetes last-one-wins semantics keep the critical
+          # secret-backed env vars below authoritative). Guarded on
+          # kindIs "slice" so an operator setting env: null or env: {}
+          # does not render an invalid YAML fragment into the list.
+          {{- if and .Values.env (kindIs "slice" .Values.env) }}
           {{- toYaml .Values.env | nindent 10 }}
+          {{- end }}
+          # Critical secret-backed env vars â€” always injected regardless
+          # of whether .Values.env is set by the operator. Rendered AFTER
+          # the operator block so they win the last-one-wins resolution
+          # and cannot be shadowed by plaintext values from values.yaml.
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -88,6 +99,46 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: DATABASE_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__FabricDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: KORENET_PG_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -95,20 +146,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.liveness.path }}
-            port: {{ .Values.healthCheck.liveness.port }}
-          initialDelaySeconds: {{ .Values.healthCheck.liveness.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.liveness.periodSeconds }}
-          timeoutSeconds: {{ .Values.healthCheck.liveness.timeoutSeconds }}
-        readinessProbe:
-          httpGet:
-            path: {{ .Values.healthCheck.readiness.path }}
-            port: {{ .Values.healthCheck.readiness.port }}
-          initialDelaySeconds: {{ .Values.healthCheck.readiness.initialDelaySeconds }}
-          periodSeconds: {{ .Values.healthCheck.readiness.periodSeconds }}
-          timeoutSeconds: {{ .Values.healthCheck.readiness.timeoutSeconds }}
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -128,7 +165,6 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-{{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -136,3 +172,4 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+{{- end }}

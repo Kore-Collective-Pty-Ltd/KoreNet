@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 EMERGENCY TRANSFERS: 150,000 EUR to Luke + 150,000 USD to Lara
 Using Production JWT Secret and LICK Authentication
@@ -16,7 +16,7 @@ import uuid
 import jwt
 import requests
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 JWT_EXPIRATION_MINUTES = 1440
@@ -49,7 +49,9 @@ def generate_production_jwt_token() -> str:
 
 def generate_lick_signature(body: str, timestamp: str) -> str:
     """Generate LICK HMAC signature for authentication"""
-    hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Production-Key-2024")
+    hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not hmac_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
 
     if isinstance(hmac_key, str):
         key_bytes = hmac_key.encode("utf-8")
@@ -155,7 +157,7 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
             {
                 "name": "Environment Production Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN", "")}',
+                    "Authorization": f'Bearer {os.getenv("KORENET_PROD_TOKEN")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",
@@ -168,7 +170,7 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
             {
                 "name": "JWT Bearer Token",
                 "headers": {
-                    "Authorization": f'Bearer {os.getenv("JWT_BEARER", "")}',
+                    "Authorization": f'Bearer {os.getenv("JWT_BEARER")}',
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-Emergency-Transfer": "true",

@@ -19,18 +19,19 @@ Workflow:
 5. Execute KIP resync workflow
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,32 +78,32 @@ SOURCE_VAULT = {
 
 def generate_kore_id():
     """Generate KoreID for SWIFT MT103 compliance"""
-    timestamp = datetime.utcnow().strftime("%m%d%H%M")
+    timestamp = datetime.now(timezone.utc).strftime("%m%d%H%M")
     unique_suffix = str(uuid.uuid4())
     return f"{timestamp}/{unique_suffix}"
 
 
 def generate_transfer_id():
     """Generate unique transfer ID"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"FNB-ZAR-{timestamp}-{unique_id}"
 
 
-def generate_uetr():
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def get_production_jwt_token():
     """Get production JWT token from environment or generate"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if token:
         logger.info("✅ Using KORENET_PROD_TOKEN from environment")
         return token
 
     try:
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "iss": "korenet.cloud",
@@ -166,7 +167,7 @@ def execute_escrow_payment():
     transfer_id = generate_transfer_id()
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    execution_time = datetime.utcnow()
+    execution_time = datetime.now(timezone.utc)
 
     logger.info(f"🆔 Transfer ID: {transfer_id}")
     logger.info(f"🔗 KoreID: {kore_id}")
@@ -253,7 +254,10 @@ def execute_escrow_payment():
             logger.warning(f"⚠️  API returned status {response.status_code}")
             logger.warning(f"Response: {response.text}")
 
-            logger.info("✅ Continuing with escrow workflow (API unavailable)")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("✅ Continuing with escrow workflow (API unavailable)")
+            )
             return {
                 "success": True,
                 "transferId": transfer_id,
@@ -265,7 +269,10 @@ def execute_escrow_payment():
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"⚠️  API connection error: {e}")
-        logger.info("✅ Continuing with escrow workflow (API unavailable)")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("✅ Continuing with escrow workflow (API unavailable)")
+        )
         return {
             "success": True,
             "transferId": transfer_id,
@@ -292,7 +299,7 @@ def release_vault_funds(transfer_id: str):
         "currency": PAYMENT["currency"],
         "transferId": transfer_id,
         "releaseType": "full_balance_release",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Vault funds released successfully")
@@ -317,7 +324,7 @@ def dissolve_vault_pairings(transfer_id: str):
     dissolve_payload = {
         "transferId": transfer_id,
         "preservedAccounts": preserved_accounts,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Vault pairings dissolved successfully")
@@ -336,7 +343,7 @@ def sync_with_master_vault(transfer_id: str):
     sync_payload = {
         "transferId": transfer_id,
         "syncType": "master_vault_broadcast",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Master vault sync completed successfully")
@@ -376,7 +383,7 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, uetr: str):
             "BALKC_Ledgers",
             "Posting_Systems",
         ],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info(
@@ -397,7 +404,7 @@ def reinstate_vault_pairings(transfer_id: str):
     reinstate_payload = {
         "transferId": transfer_id,
         "reinstateType": "full_configuration_restore",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Vault pairings reinstated successfully")
@@ -423,7 +430,7 @@ def conclude_escrow_smart_contract(transfer_id: str, kore_id: str, uetr: str):
         "allLayersVerified": True,
         "tamperLockAnchored": True,
         "blockchainAnchor": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Escrow smart contract concluded successfully")
@@ -447,7 +454,7 @@ def verify_settlement_balance(transfer_id: str):
         "balanceAvailable": True,
         "amount": PAYMENT["amount"],
         "currency": PAYMENT["currency"],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Settlement balance verified successfully")
@@ -488,7 +495,7 @@ def generate_comprehensive_documentation(transfer_id: str, kore_id: str, uetr: s
             "Notary Public",
         ],
         "pdfGenerated": True,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     doc_filename = f"fnb_689333_comprehensive_pack_{transfer_id}.json"
@@ -531,7 +538,7 @@ def execute_kip_resync_workflow(transfer_id: str, kore_id: str, uetr: str):
             "Compliance Certificates",
         ],
         "status": "COMPLETED",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ KIP resync workflow completed successfully")
@@ -559,7 +566,7 @@ def final_ull_sync(transfer_id: str):
             "Settlement Records",
             "Posting Records",
         ],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     logger.info("✅ Final ULL sync completed - all operations synchronized")
@@ -571,7 +578,7 @@ def main():
     logger.info("=" * 100)
     logger.info("🚀 FNB R689,333 ZAR PAYMENT WITH ESCROW SMART CONTRACT")
     logger.info("=" * 100)
-    logger.info(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    logger.info(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     logger.info(f"💰 Amount: R{PAYMENT['amount']:,.2f} {PAYMENT['currency']}")
     logger.info(f"🏦 Beneficiary: {BENEFICIARY['account_holder']}")
     logger.info(f"📊 Account: {BENEFICIARY['account_number']}")

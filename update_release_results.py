@@ -2,6 +2,7 @@
 
 import json
 import datetime
+from datetime import timezone
 
 
 def update_release_results():
@@ -13,7 +14,7 @@ def update_release_results():
     results["release"]["status"] = "API_SUCCESS"
     results["release"]["execution_method"] = "SWIFT_ROUTING_API"
     results["release"]["routing_id"] = "b9a91f47-b99c-459d-a706-7d9565b6c1d7"
-    results["release"]["timestamp"] = datetime.datetime.utcnow().isoformat() + "Z"
+    results["release"]["timestamp"] = datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
     results["priority_vault"]["holdBalance"] = 0.0
     results["priority_vault"]["status"] = "RELEASED"
@@ -21,7 +22,7 @@ def update_release_results():
     results["ledger_sync"] = {
         "status": "SUCCESS",
         "validation_id": "dab2eabb-2f84-4620-9b84-9694f861e14e",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "all_systems_operational": True,
     }
 

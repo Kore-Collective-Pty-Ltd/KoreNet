@@ -5,6 +5,18 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
       - id: check-yaml
+        args: ['--allow-multiple-documents']
+        exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml)$'
+
+  - repo: local
+    hooks:
+      - id: helm-lint-umbrella
+        name: Helm lint (KoreNet umbrella)
+        language: system
+        entry: pwsh -NoProfile -NonInteractive -Command "$orig = $PWD; Set-Location 'Infrastructure/helm/korenet-umbrella'; helm lint . --values '../prod-values-akskoreneet.yaml' --set global.imageTag=latest; $exit = $LASTEXITCODE; Set-Location $orig; exit $exit"
+        pass_filenames: false
+        types: [yaml]
+        files: ^Infrastructure/helm/
 
   - repo: https://github.com/psf/black
     rev: 24.3.0

@@ -31,8 +31,14 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    HRFlowable, PageBreak, KeepTogether
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
 
 TIMESTAMP = datetime.now(timezone.utc)
@@ -215,7 +221,16 @@ ABSA_VAULTS = [
         "apo_state": "SPENDABLE",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
-        "paired_accounts": ["4110296083", "4104081883", "38034561114", "4051895797", "4121267084", "4025102221", "4073903162", "4116542552"],
+        "paired_accounts": [
+            "4110296083",
+            "4104081883",
+            "38034561114",
+            "4051895797",
+            "4121267084",
+            "4025102221",
+            "4073903162",
+            "4116542552",
+        ],
     },
     {
         "vault_id": "ABSA-SOVEREIGN-EUR-VAULT",
@@ -383,38 +398,102 @@ PAIRED_WALLETS = {
 }
 
 PAIRED_CARDS = [
-    {"card_type": "ABSA Corporate Visa", "card_number": "****-****-****-8201", "status": "ACTIVE", "linked_account": "4110296083"},
-    {"card_type": "ABSA Business Mastercard", "card_number": "****-****-****-3945", "status": "ACTIVE", "linked_account": "4116542552"},
+    {
+        "card_type": "ABSA Corporate Visa",
+        "card_number": "****-****-****-8201",
+        "status": "ACTIVE",
+        "linked_account": "4110296083",
+    },
+    {
+        "card_type": "ABSA Business Mastercard",
+        "card_number": "****-****-****-3945",
+        "status": "ACTIVE",
+        "linked_account": "4116542552",
+    },
 ]
 
 DIGITAL_SIGNATORIES = [
-    {"name": "Bryan Wayne Maiden", "title": "Governor & Sovereign Architect", "role": "BW Maiden Governor", "signature_id": "SIG-BWM-001"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Entity", "role": "DAO Cooperative", "signature_id": "SIG-KSSDC-001"},
-    {"name": "General Benjii", "title": "General & Security Officer", "role": "Security Authority", "signature_id": "SIG-GBJ-001"},
-    {"name": "Notary Public", "title": "Certified Notary Public", "role": "Digital Notary Public", "signature_id": "SIG-NP-001"},
+    {
+        "name": "Bryan Wayne Maiden",
+        "title": "Governor & Sovereign Architect",
+        "role": "BW Maiden Governor",
+        "signature_id": "SIG-BWM-001",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Entity",
+        "role": "DAO Cooperative",
+        "signature_id": "SIG-KSSDC-001",
+    },
+    {
+        "name": "General Benjii",
+        "title": "General & Security Officer",
+        "role": "Security Authority",
+        "signature_id": "SIG-GBJ-001",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Certified Notary Public",
+        "role": "Digital Notary Public",
+        "signature_id": "SIG-NP-001",
+    },
 ]
 
 LICK_VARIANTS = [
-    "any", "uv", "omni_view", "omega_celestial", "omega_quantum",
-    "omega_ultra", "omega_omega", "omega_celestial_sovereign",
-    "omega_celestial_sovereign_quantum", "omega777", "infinity_prime",
-    "omega_ultra_prime_infinity", "omega_ultra_prime_infinity_plus",
-    "universal", "sovereign", "omega_ultra_sovereign_universal",
-    "primeval_grandmaster", "global_world_expert", "passport_symbolic",
-    "omniversal_multiversal", "genesis", "celestial_sovereign_quantum",
-    "celestial_ultra", "transcendental", "apex_sovereign",
-    "totality_imax_global_audit", "korenation_koreiso",
+    "any",
+    "uv",
+    "omni_view",
+    "omega_celestial",
+    "omega_quantum",
+    "omega_ultra",
+    "omega_omega",
+    "omega_celestial_sovereign",
+    "omega_celestial_sovereign_quantum",
+    "omega777",
+    "infinity_prime",
+    "omega_ultra_prime_infinity",
+    "omega_ultra_prime_infinity_plus",
+    "universal",
+    "sovereign",
+    "omega_ultra_sovereign_universal",
+    "primeval_grandmaster",
+    "global_world_expert",
+    "passport_symbolic",
+    "omniversal_multiversal",
+    "genesis",
+    "celestial_sovereign_quantum",
+    "celestial_ultra",
+    "transcendental",
+    "apex_sovereign",
+    "totality_imax_global_audit",
+    "korenation_koreiso",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_FORCE_VISIBLE", "UV_OMEGA", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_UNIVERSAL", "UV_QUANTUM", "UV_INFINITY",
-    "UV_OMNIVISION", "UV_DEEP_TRACE", "UV_HUMMINGBIRD",
-    "UV_SNIFFSNIFF", "UV_LEDGER_SYNC", "UV_APEX",
-    "UV_TRANSCENDENTAL", "UV_GENESIS", "UV_PRIMEVAL",
+    "UV_STANDARD",
+    "UV_FORCE_VISIBLE",
+    "UV_OMEGA",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_UNIVERSAL",
+    "UV_QUANTUM",
+    "UV_INFINITY",
+    "UV_OMNIVISION",
+    "UV_DEEP_TRACE",
+    "UV_HUMMINGBIRD",
+    "UV_SNIFFSNIFF",
+    "UV_LEDGER_SYNC",
+    "UV_APEX",
+    "UV_TRANSCENDENTAL",
+    "UV_GENESIS",
+    "UV_PRIMEVAL",
 ]
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "korenet-production-lick-key")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+    )
 
 
 def generate_lick_signature(payload: str, variant: str = "omega777") -> Tuple[str, str]:
@@ -435,7 +514,14 @@ def generate_document_hash(content: str) -> str:
 def generate_kore_id(entity_type: str = "confirmation") -> str:
     now = TIMESTAMP
     date_prefix = now.strftime("%d%m%y")
-    type_codes = {"confirmation": "01", "treasury": "02", "ncd": "03", "credit": "04", "vault": "05", "blackscreen": "06"}
+    type_codes = {
+        "confirmation": "01",
+        "treasury": "02",
+        "ncd": "03",
+        "credit": "04",
+        "vault": "05",
+        "blackscreen": "06",
+    }
     type_code = type_codes.get(entity_type, "01")
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
@@ -460,7 +546,9 @@ def format_amount_full(amount: Decimal, currency: str) -> str:
     return f"{symbol}{amount:,.2f}"
 
 
-def _make_table(data, col_widths, header_color="#AF0000", bg_color="#F5F5F5", grid_color="#CCCCCC"):
+def _make_table(
+    data, col_widths, header_color="#AF0000", bg_color="#F5F5F5", grid_color="#CCCCCC"
+):
     t = Table(data, colWidths=col_widths)
     style_cmds = [
         ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
@@ -478,20 +566,109 @@ class ABSAConsolidatedPDFGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self._setup_styles()
-        self.master_doc_ref = f"ABSA/CONSOL/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+        self.master_doc_ref = (
+            f"ABSA/CONSOL/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+        )
         self.section_num = 0
 
     def _setup_styles(self):
         absa_red = colors.HexColor("#AF0000")
-        self.styles.add(ParagraphStyle("ABSATitle", parent=self.styles["Title"], fontSize=22, textColor=absa_red, alignment=TA_CENTER, spaceAfter=8, fontName="Helvetica-Bold"))
-        self.styles.add(ParagraphStyle("ABSASubtitle", parent=self.styles["Heading1"], fontSize=13, textColor=colors.HexColor("#333333"), alignment=TA_CENTER, spaceAfter=5, fontName="Helvetica"))
-        self.styles.add(ParagraphStyle("SectionHeader", parent=self.styles["Heading2"], fontSize=12, textColor=colors.HexColor("#8B0000"), spaceBefore=14, spaceAfter=8, fontName="Helvetica-Bold"))
-        self.styles.add(ParagraphStyle("SubSection", parent=self.styles["Heading3"], fontSize=11, textColor=colors.HexColor("#333333"), spaceBefore=10, spaceAfter=6, fontName="Helvetica-Bold"))
-        self.styles.add(ParagraphStyle("ABSABody", parent=self.styles["Normal"], fontSize=9, textColor=colors.black, alignment=TA_JUSTIFY, spaceAfter=6, leading=13))
-        self.styles.add(ParagraphStyle("ABSASmall", parent=self.styles["Normal"], fontSize=7, textColor=colors.gray, alignment=TA_CENTER))
-        self.styles.add(ParagraphStyle("CertText", parent=self.styles["Normal"], fontSize=9, textColor=colors.black, alignment=TA_CENTER, spaceAfter=4))
-        self.styles.add(ParagraphStyle("TOCEntry", parent=self.styles["Normal"], fontSize=10, textColor=colors.HexColor("#003366"), spaceBefore=3, spaceAfter=3, fontName="Helvetica"))
-        self.styles.add(ParagraphStyle("PartTitle", parent=self.styles["Title"], fontSize=18, textColor=colors.HexColor("#003366"), alignment=TA_CENTER, spaceAfter=12, fontName="Helvetica-Bold"))
+        self.styles.add(
+            ParagraphStyle(
+                "ABSATitle",
+                parent=self.styles["Title"],
+                fontSize=22,
+                textColor=absa_red,
+                alignment=TA_CENTER,
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSASubtitle",
+                parent=self.styles["Heading1"],
+                fontSize=13,
+                textColor=colors.HexColor("#333333"),
+                alignment=TA_CENTER,
+                spaceAfter=5,
+                fontName="Helvetica",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "SectionHeader",
+                parent=self.styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#8B0000"),
+                spaceBefore=14,
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "SubSection",
+                parent=self.styles["Heading3"],
+                fontSize=11,
+                textColor=colors.HexColor("#333333"),
+                spaceBefore=10,
+                spaceAfter=6,
+                fontName="Helvetica-Bold",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSABody",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=colors.black,
+                alignment=TA_JUSTIFY,
+                spaceAfter=6,
+                leading=13,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "ABSASmall",
+                parent=self.styles["Normal"],
+                fontSize=7,
+                textColor=colors.gray,
+                alignment=TA_CENTER,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "CertText",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=colors.black,
+                alignment=TA_CENTER,
+                spaceAfter=4,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "TOCEntry",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#003366"),
+                spaceBefore=3,
+                spaceAfter=3,
+                fontName="Helvetica",
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                "PartTitle",
+                parent=self.styles["Title"],
+                fontSize=18,
+                textColor=colors.HexColor("#003366"),
+                alignment=TA_CENTER,
+                spaceAfter=12,
+                fontName="Helvetica-Bold",
+            )
+        )
 
     def _next_section(self) -> int:
         self.section_num += 1
@@ -500,25 +677,54 @@ class ABSAConsolidatedPDFGenerator:
     def _absa_header(self, elements):
         absa_red = colors.HexColor("#AF0000")
         elements.append(Paragraph("ABSA BANK LIMITED", self.styles["ABSATitle"]))
-        elements.append(Paragraph("Corporate and Investment Banking Division", self.styles["ABSASubtitle"]))
-        elements.append(Paragraph(ABSA_BANK["branch_address"], self.styles["ABSASubtitle"]))
-        elements.append(Paragraph(f"SWIFT: {ABSA_BANK['swift_code']} | Tel: {ABSA_BANK['phone']} | Fax: {ABSA_BANK['fax']}", self.styles["ABSASubtitle"]))
+        elements.append(
+            Paragraph(
+                "Corporate and Investment Banking Division", self.styles["ABSASubtitle"]
+            )
+        )
+        elements.append(
+            Paragraph(ABSA_BANK["branch_address"], self.styles["ABSASubtitle"])
+        )
+        elements.append(
+            Paragraph(
+                f"SWIFT: {ABSA_BANK['swift_code']} | Tel: {ABSA_BANK['phone']} | Fax: {ABSA_BANK['fax']}",
+                self.styles["ABSASubtitle"],
+            )
+        )
         elements.append(Spacer(1, 8))
         elements.append(HRFlowable(width="100%", thickness=3, color=absa_red))
         elements.append(Spacer(1, 12))
 
     def _cover_page(self, elements):
         elements.append(Spacer(1, 60))
-        elements.append(HRFlowable(width="100%", thickness=4, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=4, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 20))
         elements.append(Paragraph("ABSA BANK LIMITED", self.styles["ABSATitle"]))
         elements.append(Spacer(1, 10))
-        elements.append(Paragraph("CONSOLIDATED VAULT CERTIFICATES,<br/>ACCOUNT CONFIRMATIONS &amp; CREDIT LINE CONFIRMATIONS", self.styles["ABSATitle"]))
+        elements.append(
+            Paragraph(
+                "CONSOLIDATED VAULT CERTIFICATES,<br/>ACCOUNT CONFIRMATIONS &amp; CREDIT LINE CONFIRMATIONS",
+                self.styles["ABSATitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
-        elements.append(Paragraph("OpenBanking &amp; KoreNet Authenticated", self.styles["ABSASubtitle"]))
-        elements.append(Paragraph("All LICK Variants | All UV Variants | OmniVision Enabled", self.styles["ABSASubtitle"]))
+        elements.append(
+            Paragraph(
+                "OpenBanking &amp; KoreNet Authenticated", self.styles["ABSASubtitle"]
+            )
+        )
+        elements.append(
+            Paragraph(
+                "All LICK Variants | All UV Variants | OmniVision Enabled",
+                self.styles["ABSASubtitle"],
+            )
+        )
         elements.append(Spacer(1, 20))
-        elements.append(HRFlowable(width="100%", thickness=4, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=4, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 30))
 
         cover_data = [
@@ -538,38 +744,48 @@ class ABSAConsolidatedPDFGenerator:
             ["Signatories:", str(len(DIGITAL_SIGNATORIES))],
         ]
         t = Table(cover_data, colWidths=[150, 330])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
-            ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-            ("ALIGN", (1, 0), (1, -1), "LEFT"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#AF0000")),
-            ("PADDING", (0, 0), (-1, -1), 6),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#AF0000")),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 30))
 
         kore_id = generate_kore_id("confirmation")
         elements.append(Paragraph(f"KoreID: {kore_id}", self.styles["CertText"]))
         doc_hash = generate_document_hash(self.master_doc_ref)
-        elements.append(Paragraph(f"Document Hash: {doc_hash[:48]}...", self.styles["ABSASmall"]))
+        elements.append(
+            Paragraph(f"Document Hash: {doc_hash[:48]}...", self.styles["ABSASmall"])
+        )
         elements.append(PageBreak())
 
     def _table_of_contents(self, elements):
         self._absa_header(elements)
         elements.append(Paragraph("TABLE OF CONTENTS", self.styles["PartTitle"]))
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 10))
 
         toc_items = [
             "PART A: ABSA VAULT CERTIFICATES",
         ]
         for v in ABSA_VAULTS:
-            toc_items.append(f"    Vault Certificate: {v['vault_id']} ({v['vault_name']})")
+            toc_items.append(
+                f"    Vault Certificate: {v['vault_id']} ({v['vault_name']})"
+            )
         toc_items.append("")
         toc_items.append("PART B: ABSA-ISSUED VAULT CERTIFICATES (BANK CONFIRMATION)")
         for v in ABSA_VAULTS:
@@ -577,11 +793,15 @@ class ABSAConsolidatedPDFGenerator:
         toc_items.append("")
         toc_items.append("PART C: ACCOUNT CONFIRMATIONS (OPENBANKING & KORENET)")
         for a in ABSA_ACCOUNTS:
-            toc_items.append(f"    Account Confirmation: {a['account_number']} ({a['account_holder']})")
+            toc_items.append(
+                f"    Account Confirmation: {a['account_number']} ({a['account_holder']})"
+            )
         toc_items.append("")
         toc_items.append("PART D: CREDIT LINE CONFIRMATIONS")
         for a in ABSA_ACCOUNTS:
-            toc_items.append(f"    Credit Line: {a['account_number']} - {a['credit_line_type']}")
+            toc_items.append(
+                f"    Credit Line: {a['account_number']} - {a['credit_line_type']}"
+            )
         toc_items.append("")
         toc_items.append("PART E: LIQUIDITY POOL CONFIRMATIONS")
         toc_items.append("")
@@ -603,7 +823,18 @@ class ABSAConsolidatedPDFGenerator:
             elif item.startswith("PART"):
                 elements.append(Paragraph(f"<b>{item}</b>", self.styles["TOCEntry"]))
             else:
-                elements.append(Paragraph(item, ParagraphStyle("TOCItem", parent=self.styles["Normal"], fontSize=8, textColor=colors.HexColor("#555555"), leftIndent=20)))
+                elements.append(
+                    Paragraph(
+                        item,
+                        ParagraphStyle(
+                            "TOCItem",
+                            parent=self.styles["Normal"],
+                            fontSize=8,
+                            textColor=colors.HexColor("#555555"),
+                            leftIndent=20,
+                        ),
+                    )
+                )
 
         elements.append(PageBreak())
 
@@ -611,16 +842,26 @@ class ABSAConsolidatedPDFGenerator:
         elements.append(PageBreak())
         self._absa_header(elements)
         elements.append(Paragraph(title, self.styles["PartTitle"]))
-        elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=2, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 12))
 
     def _vault_certificate(self, elements, vault: Dict, section_label: str):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. VAULT CERTIFICATE: {vault['vault_id']}", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            f"ABSA Bank Limited hereby certifies the establishment, status and configuration of vault <b>{vault['vault_id']}</b> "
-            f"({vault['vault_name']}) under the sovereign custody framework of KoreNet.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. VAULT CERTIFICATE: {vault['vault_id']}",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"ABSA Bank Limited hereby certifies the establishment, status and configuration of vault <b>{vault['vault_id']}</b> "
+                f"({vault['vault_name']}) under the sovereign custody framework of KoreNet.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         ccy = vault["currency"]
@@ -632,9 +873,15 @@ class ABSAConsolidatedPDFGenerator:
             ["Capacity:", format_amount_full(vault["capacity"], ccy)],
             ["Current Balance:", format_amount_full(vault["balance"], ccy)],
             ["Credit Line:", format_amount_full(vault["credit_line"], ccy)],
-            ["Total Available:", format_amount_full(vault["balance"] + vault["credit_line"], ccy)],
+            [
+                "Total Available:",
+                format_amount_full(vault["balance"] + vault["credit_line"], ccy),
+            ],
             ["Liquidity Pool ID:", vault["liquidity_pool_id"]],
-            ["Pool Capacity:", format_amount_full(vault["liquidity_pool_capacity"], ccy)],
+            [
+                "Pool Capacity:",
+                format_amount_full(vault["liquidity_pool_capacity"], ccy),
+            ],
             ["APO State:", vault["apo_state"]],
             ["Security Level:", vault["security_level"]],
             ["OmniVision:", "ENABLED" if vault["omnivision_enabled"] else "DISABLED"],
@@ -642,36 +889,63 @@ class ABSAConsolidatedPDFGenerator:
             ["Authorized Signers:", ", ".join(vault["authorized_signers"])],
             ["Status:", vault["status"]],
         ]
-        elements.append(_make_table(data, [140, 340], bg_color="#F0F8FF", grid_color="#87CEEB"))
+        elements.append(
+            _make_table(data, [140, 340], bg_color="#F0F8FF", grid_color="#87CEEB")
+        )
         elements.append(Spacer(1, 10))
 
         paired = vault.get("paired_accounts", [])
         if paired:
-            elements.append(Paragraph(f"{sn}.1 Paired Accounts", self.styles["SubSection"]))
+            elements.append(
+                Paragraph(f"{sn}.1 Paired Accounts", self.styles["SubSection"])
+            )
             pa_data = [["#", "Account Number", "Account Holder", "Type", "Status"]]
             for i, acct_num in enumerate(paired, 1):
-                acct_info = next((a for a in ABSA_ACCOUNTS if a["account_number"] == acct_num), None)
+                acct_info = next(
+                    (a for a in ABSA_ACCOUNTS if a["account_number"] == acct_num), None
+                )
                 if acct_info:
-                    pa_data.append([str(i), acct_num, acct_info["account_holder"], acct_info["account_type"], acct_info["status"]])
+                    pa_data.append(
+                        [
+                            str(i),
+                            acct_num,
+                            acct_info["account_holder"],
+                            acct_info["account_type"],
+                            acct_info["status"],
+                        ]
+                    )
                 else:
                     pa_data.append([str(i), acct_num, "N/A", "N/A", "ACTIVE"])
             t = Table(pa_data, colWidths=[25, 90, 160, 120, 60])
-            t.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-                ("PADDING", (0, 0), (-1, -1), 4),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F5F5F5"), colors.white]),
-            ]))
+            t.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                        ("PADDING", (0, 0), (-1, -1), 4),
+                        (
+                            "ROWBACKGROUNDS",
+                            (0, 1),
+                            (-1, -1),
+                            [colors.HexColor("#F5F5F5"), colors.white],
+                        ),
+                    ]
+                )
+            )
             elements.append(t)
             elements.append(Spacer(1, 8))
 
-        vault_escrows = [e for e in ESCROW_FACILITIES if e.get("vault_id") == vault["vault_id"]]
+        vault_escrows = [
+            e for e in ESCROW_FACILITIES if e.get("vault_id") == vault["vault_id"]
+        ]
         if vault_escrows:
-            elements.append(Paragraph(f"{sn}.2 Escrow Facilities", self.styles["SubSection"]))
+            elements.append(
+                Paragraph(f"{sn}.2 Escrow Facilities", self.styles["SubSection"])
+            )
             for esc in vault_escrows:
                 esc_data = [
                     ["Escrow ID:", esc["escrow_id"]],
@@ -680,7 +954,11 @@ class ABSAConsolidatedPDFGenerator:
                     ["Purpose:", esc["purpose"]],
                     ["Status:", esc["status"]],
                 ]
-                elements.append(_make_table(esc_data, [140, 340], bg_color="#FFF0F5", grid_color="#DB7093"))
+                elements.append(
+                    _make_table(
+                        esc_data, [140, 340], bg_color="#FFF0F5", grid_color="#DB7093"
+                    )
+                )
                 elements.append(Spacer(1, 4))
 
         elements.append(Paragraph(f"{sn}.3 Paired Wallets", self.styles["SubSection"]))
@@ -688,57 +966,91 @@ class ABSAConsolidatedPDFGenerator:
         for chain, addr in PAIRED_WALLETS.items():
             w_data.append([chain, addr, "PAIRED"])
         t = Table(w_data, colWidths=[100, 300, 60])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 6))
 
         if PAIRED_CARDS:
-            elements.append(Paragraph(f"{sn}.4 Paired Cards", self.styles["SubSection"]))
+            elements.append(
+                Paragraph(f"{sn}.4 Paired Cards", self.styles["SubSection"])
+            )
             c_data = [["Card Type", "Card Number", "Linked Account", "Status"]]
             for card in PAIRED_CARDS:
-                c_data.append([card["card_type"], card["card_number"], card["linked_account"], card["status"]])
+                c_data.append(
+                    [
+                        card["card_type"],
+                        card["card_number"],
+                        card["linked_account"],
+                        card["status"],
+                    ]
+                )
             t = Table(c_data, colWidths=[140, 140, 100, 80])
-            t.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-                ("PADDING", (0, 0), (-1, -1), 4),
-            ]))
+            t.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                        ("PADDING", (0, 0), (-1, -1), 4),
+                    ]
+                )
+            )
             elements.append(t)
             elements.append(Spacer(1, 6))
 
         vault_kore_id = generate_kore_id("vault")
         vault_hash = generate_document_hash(f"{vault['vault_id']}-{TIMESTAMP_STR}")
-        elements.append(Paragraph(f"Vault KoreID: {vault_kore_id} | Hash: {vault_hash[:32]}...", self.styles["ABSASmall"]))
+        elements.append(
+            Paragraph(
+                f"Vault KoreID: {vault_kore_id} | Hash: {vault_hash[:32]}...",
+                self.styles["ABSASmall"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
     def _bank_issued_vault_cert(self, elements, vault: Dict):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. ABSA-ISSUED VAULT CERTIFICATE: {vault['vault_id']}", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. ABSA-ISSUED VAULT CERTIFICATE: {vault['vault_id']}",
+                self.styles["SectionHeader"],
+            )
+        )
 
-        cert_ref = f"ABSA/VC/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
-        elements.append(Paragraph(
-            f"<b>Certificate Reference: {cert_ref}</b>",
-            self.styles["CertText"]))
+        cert_ref = (
+            f"ABSA/VC/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+        )
+        elements.append(
+            Paragraph(
+                f"<b>Certificate Reference: {cert_ref}</b>", self.styles["CertText"]
+            )
+        )
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(
-            f"ABSA Bank Limited (Reg. No. {ABSA_BANK['registration']}, FSP No. {ABSA_BANK['fsp_number']}) hereby confirms "
-            f"and certifies that the below vault has been established, registered, and is maintained under the custody "
-            f"and management framework of ABSA Bank Limited in accordance with the South African Reserve Bank regulations "
-            f"and the Financial Intelligence Centre Act (FICA).",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"ABSA Bank Limited (Reg. No. {ABSA_BANK['registration']}, FSP No. {ABSA_BANK['fsp_number']}) hereby confirms "
+                f"and certifies that the below vault has been established, registered, and is maintained under the custody "
+                f"and management framework of ABSA Bank Limited in accordance with the South African Reserve Bank regulations "
+                f"and the Financial Intelligence Centre Act (FICA).",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         ccy = vault["currency"]
@@ -749,29 +1061,52 @@ class ABSAConsolidatedPDFGenerator:
             ["Denomination Currency:", ccy],
             ["Registered Capacity:", format_amount_full(vault["capacity"], ccy)],
             ["Confirmed Balance:", format_amount_full(vault["balance"], ccy)],
-            ["Approved Credit Facility:", format_amount_full(vault["credit_line"], ccy)],
-            ["Aggregate Available:", format_amount_full(vault["balance"] + vault["credit_line"], ccy)],
+            [
+                "Approved Credit Facility:",
+                format_amount_full(vault["credit_line"], ccy),
+            ],
+            [
+                "Aggregate Available:",
+                format_amount_full(vault["balance"] + vault["credit_line"], ccy),
+            ],
             ["Linked Liquidity Pool:", vault["liquidity_pool_id"]],
-            ["Pool Allocation:", format_amount_full(vault["liquidity_pool_capacity"], ccy)],
+            [
+                "Pool Allocation:",
+                format_amount_full(vault["liquidity_pool_capacity"], ccy),
+            ],
             ["Operational Status:", vault["status"]],
             ["Visibility Pipeline:", f"APO: {vault['apo_state']}"],
-            ["OmniVision Integration:", "ACTIVE" if vault["omnivision_enabled"] else "INACTIVE"],
+            [
+                "OmniVision Integration:",
+                "ACTIVE" if vault["omnivision_enabled"] else "INACTIVE",
+            ],
             ["Bank Verification:", "BANK VERIFIED - AUTHENTIC"],
             ["Regulatory Compliance:", "SARB / FICA / FATF COMPLIANT"],
         ]
-        elements.append(_make_table(data, [160, 320], bg_color="#FFFFF0", grid_color="#DAA520"))
+        elements.append(
+            _make_table(data, [160, 320], bg_color="#FFFFF0", grid_color="#DAA520")
+        )
         elements.append(Spacer(1, 8))
 
-        elements.append(Paragraph(
-            f"This certificate is issued by ABSA Bank Limited and authenticated via KoreNet OpenBanking "
-            f"integration with all {len(LICK_VARIANTS)} LICK signature variants and all {len(UV_VARIANTS)} UV "
-            f"visibility broadcast modes. The vault is confirmed to be in good standing with no holds, "
-            f"encumbrances, or regulatory restrictions.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"This certificate is issued by ABSA Bank Limited and authenticated via KoreNet OpenBanking "
+                f"integration with all {len(LICK_VARIANTS)} LICK signature variants and all {len(UV_VARIANTS)} UV "
+                f"visibility broadcast modes. The vault is confirmed to be in good standing with no holds, "
+                f"encumbrances, or regulatory restrictions.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
-        cert_hash = generate_document_hash(f"BANK-CERT-{vault['vault_id']}-{TIMESTAMP_STR}")
-        elements.append(Paragraph(f"Bank Certificate Hash: {cert_hash[:48]}...", self.styles["ABSASmall"]))
+        cert_hash = generate_document_hash(
+            f"BANK-CERT-{vault['vault_id']}-{TIMESTAMP_STR}"
+        )
+        elements.append(
+            Paragraph(
+                f"Bank Certificate Hash: {cert_hash[:48]}...", self.styles["ABSASmall"]
+            )
+        )
         elements.append(Spacer(1, 10))
 
     def _account_confirmation(self, elements, account: Dict):
@@ -779,7 +1114,12 @@ class ABSAConsolidatedPDFGenerator:
         doc_ref = f"ABSA/OB/CONF/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
         kore_id = generate_kore_id("confirmation")
 
-        elements.append(Paragraph(f"{sn}. ACCOUNT CONFIRMATION: {account['account_number']} ({account['account_holder']})", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. ACCOUNT CONFIRMATION: {account['account_number']} ({account['account_holder']})",
+                self.styles["SectionHeader"],
+            )
+        )
 
         ref_data = [
             ["Document Reference:", doc_ref],
@@ -789,22 +1129,29 @@ class ABSAConsolidatedPDFGenerator:
             ["Verification:", "BANK VERIFIED - OPENBANKING AUTHENTICATED"],
         ]
         t = Table(ref_data, colWidths=[140, 340])
-        t.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
-            ("ALIGN", (0, 0), (0, -1), "RIGHT"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0000")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
-        elements.append(Paragraph(
-            f"ABSA Bank Limited confirms the establishment and current status of the following account. "
-            f"This confirmation is authenticated via KoreNet OpenBanking with all LICK signature variants, "
-            f"all UV visibility modes, and OmniVision integration.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"ABSA Bank Limited confirms the establishment and current status of the following account. "
+                f"This confirmation is authenticated via KoreNet OpenBanking with all LICK signature variants, "
+                f"all UV visibility modes, and OmniVision integration.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         ccy = account["currency"]
@@ -818,41 +1165,72 @@ class ABSAConsolidatedPDFGenerator:
             ["Branch:", ABSA_BANK["branch_name"]],
             ["Currency:", ccy],
             ["Current Balance:", format_amount_full(account["balance"], ccy)],
-            ["Credit Line:", f"{format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})"],
-            ["Total Available:", format_amount_full(account["balance"] + account["credit_line"], ccy)],
+            [
+                "Credit Line:",
+                f"{format_amount_full(account['credit_line'], ccy)} ({account['credit_line_type']})",
+            ],
+            [
+                "Total Available:",
+                format_amount_full(account["balance"] + account["credit_line"], ccy),
+            ],
             ["Liquidity Pool:", account["liquidity_pool"]],
-            ["Pool Capacity:", format_amount_full(account["liquidity_pool_capacity"], ccy)],
+            [
+                "Pool Capacity:",
+                format_amount_full(account["liquidity_pool_capacity"], ccy),
+            ],
             ["Vault Pairing:", account["vault_id"]],
             ["APO State:", account["apo_state"]],
             ["Relationship Manager:", account.get("relationship_manager", "N/A")],
             ["Bank Officer:", account.get("bank_officer", "N/A")],
             ["Status:", account["status"]],
         ]
-        elements.append(_make_table(data, [140, 340], bg_color="#F0FFF0", grid_color="#90EE90"))
+        elements.append(
+            _make_table(data, [140, 340], bg_color="#F0FFF0", grid_color="#90EE90")
+        )
         elements.append(Spacer(1, 8))
 
-        acct_hash = generate_document_hash(f"ACCT-CONF-{account['account_number']}-{TIMESTAMP_STR}")
-        elements.append(Paragraph(f"Account Confirmation Hash: {acct_hash[:48]}...", self.styles["ABSASmall"]))
+        acct_hash = generate_document_hash(
+            f"ACCT-CONF-{account['account_number']}-{TIMESTAMP_STR}"
+        )
+        elements.append(
+            Paragraph(
+                f"Account Confirmation Hash: {acct_hash[:48]}...",
+                self.styles["ABSASmall"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
     def _credit_line_confirmation(self, elements, account: Dict):
         sn = self._next_section()
         ccy = account["currency"]
-        credit_ref = f"ABSA/CL/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+        credit_ref = (
+            f"ABSA/CL/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+        )
         kore_id = generate_kore_id("credit")
 
-        elements.append(Paragraph(f"{sn}. CREDIT LINE CONFIRMATION: {account['account_number']} ({account['account_holder']})", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. CREDIT LINE CONFIRMATION: {account['account_number']} ({account['account_holder']})",
+                self.styles["SectionHeader"],
+            )
+        )
 
-        elements.append(Paragraph(
-            f"<b>Credit Facility Reference: {credit_ref}</b><br/>"
-            f"<b>KoreID: {kore_id}</b>",
-            self.styles["CertText"]))
+        elements.append(
+            Paragraph(
+                f"<b>Credit Facility Reference: {credit_ref}</b><br/>"
+                f"<b>KoreID: {kore_id}</b>",
+                self.styles["CertText"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
-        elements.append(Paragraph(
-            f"ABSA Bank Limited hereby confirms the approval and active status of the following credit "
-            f"facility for account {account['account_number']} held by {account['account_holder']}.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"ABSA Bank Limited hereby confirms the approval and active status of the following credit "
+                f"facility for account {account['account_number']} held by {account['account_holder']}.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         data = [
@@ -870,16 +1248,26 @@ class ABSAConsolidatedPDFGenerator:
             ["Linked to Vault:", account["vault_id"]],
             ["Liquidity Pool:", account["liquidity_pool"]],
         ]
-        elements.append(_make_table(data, [140, 340], bg_color="#FFF8DC", grid_color="#DAA520"))
+        elements.append(
+            _make_table(data, [140, 340], bg_color="#FFF8DC", grid_color="#DAA520")
+        )
         elements.append(Spacer(1, 6))
 
-        cl_hash = generate_document_hash(f"CL-{account['account_number']}-{TIMESTAMP_STR}")
-        elements.append(Paragraph(f"Credit Line Hash: {cl_hash[:48]}...", self.styles["ABSASmall"]))
+        cl_hash = generate_document_hash(
+            f"CL-{account['account_number']}-{TIMESTAMP_STR}"
+        )
+        elements.append(
+            Paragraph(f"Credit Line Hash: {cl_hash[:48]}...", self.styles["ABSASmall"])
+        )
         elements.append(Spacer(1, 10))
 
     def _liquidity_pool_confirmations(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. LIQUIDITY POOL CONFIRMATIONS", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. LIQUIDITY POOL CONFIRMATIONS", self.styles["SectionHeader"]
+            )
+        )
 
         pools_seen = {}
         for v in ABSA_VAULTS:
@@ -889,34 +1277,52 @@ class ABSAConsolidatedPDFGenerator:
 
         for pid, vault in pools_seen.items():
             ccy = vault["currency"]
-            pool_ref = f"ABSA/LP/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+            pool_ref = (
+                f"ABSA/LP/{TIMESTAMP.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
+            )
             elements.append(Paragraph(f"Pool: {pid}", self.styles["SubSection"]))
             data = [
                 ["Pool Reference:", pool_ref],
                 ["Pool ID:", pid],
                 ["Pool Currency:", ccy],
-                ["Pool Capacity:", format_amount_full(vault["liquidity_pool_capacity"], ccy)],
+                [
+                    "Pool Capacity:",
+                    format_amount_full(vault["liquidity_pool_capacity"], ccy),
+                ],
                 ["Linked Vault:", vault["vault_id"]],
-                ["OmniVision:", "ENABLED" if vault["omnivision_enabled"] else "DISABLED"],
+                [
+                    "OmniVision:",
+                    "ENABLED" if vault["omnivision_enabled"] else "DISABLED",
+                ],
                 ["Status:", "ACTIVE - FULLY FUNDED"],
                 ["Settlement Mode:", "T+0 REAL-TIME"],
                 ["Regulatory:", "SARB COMPLIANT"],
             ]
-            elements.append(_make_table(data, [140, 340], bg_color="#F0F0FF", grid_color="#6A5ACD"))
+            elements.append(
+                _make_table(data, [140, 340], bg_color="#F0F0FF", grid_color="#6A5ACD")
+            )
             elements.append(Spacer(1, 8))
 
         pool_hash = generate_document_hash(f"POOLS-ALL-{TIMESTAMP_STR}")
-        elements.append(Paragraph(f"Liquidity Pool Confirmation Hash: {pool_hash[:48]}...", self.styles["ABSASmall"]))
+        elements.append(
+            Paragraph(
+                f"Liquidity Pool Confirmation Hash: {pool_hash[:48]}...",
+                self.styles["ABSASmall"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
     def _ncd_holdings(self, elements):
         sn = self._next_section()
         elements.append(Paragraph(f"{sn}. NCD HOLDINGS", self.styles["SectionHeader"]))
 
-        elements.append(Paragraph(
-            "The following Negotiable Certificates of Deposit are held in custody under ABSA Bank Limited "
-            "vault infrastructure and are registered with the respective custodians.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                "The following Negotiable Certificates of Deposit are held in custody under ABSA Bank Limited "
+                "vault infrastructure and are registered with the respective custodians.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         for ncd in NCD_HOLDINGS:
@@ -935,12 +1341,16 @@ class ABSAConsolidatedPDFGenerator:
                 ["Custodian:", ncd["custodian"]],
                 ["Status:", ncd["status"]],
             ]
-            elements.append(_make_table(data, [140, 340], bg_color="#FFFAF0", grid_color="#FFD700"))
+            elements.append(
+                _make_table(data, [140, 340], bg_color="#FFFAF0", grid_color="#FFD700")
+            )
             elements.append(Spacer(1, 8))
 
     def _escrow_facilities(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. ESCROW FACILITIES", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(f"{sn}. ESCROW FACILITIES", self.styles["SectionHeader"])
+        )
 
         for esc in ESCROW_FACILITIES:
             data = [
@@ -951,54 +1361,83 @@ class ABSAConsolidatedPDFGenerator:
                 ["Linked Vault:", esc.get("vault_id", "N/A")],
                 ["Status:", esc["status"]],
             ]
-            elements.append(_make_table(data, [140, 340], bg_color="#FFF0F5", grid_color="#DB7093"))
+            elements.append(
+                _make_table(data, [140, 340], bg_color="#FFF0F5", grid_color="#DB7093")
+            )
             elements.append(Spacer(1, 6))
 
     def _paired_wallets_cards(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. PAIRED WALLETS & CARDS", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(f"{sn}. PAIRED WALLETS & CARDS", self.styles["SectionHeader"])
+        )
 
-        elements.append(Paragraph("Paired Cryptocurrency Wallets", self.styles["SubSection"]))
+        elements.append(
+            Paragraph("Paired Cryptocurrency Wallets", self.styles["SubSection"])
+        )
         w_data = [["Blockchain", "Wallet Address", "Status"]]
         for chain, addr in PAIRED_WALLETS.items():
             w_data.append([chain, addr, "PAIRED"])
         t = Table(w_data, colWidths=[100, 300, 80])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#AF0000")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
         elements.append(Paragraph("Paired Cards", self.styles["SubSection"]))
         c_data = [["Card Type", "Card Number", "Linked Account", "Status"]]
         for card in PAIRED_CARDS:
-            c_data.append([card["card_type"], card["card_number"], card["linked_account"], card["status"]])
+            c_data.append(
+                [
+                    card["card_type"],
+                    card["card_number"],
+                    card["linked_account"],
+                    card["status"],
+                ]
+            )
         t = Table(c_data, colWidths=[150, 140, 100, 80])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 5),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _all_lick_signatures(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. SOVEREIGN LICK AUTHENTICATION - ALL {len(LICK_VARIANTS)} VARIANTS", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            f"This consolidated certificate has been authenticated with ALL {len(LICK_VARIANTS)} LICK signature variants. "
-            f"Each variant uses HMAC-SHA256 signature generation against the master document reference.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. SOVEREIGN LICK AUTHENTICATION - ALL {len(LICK_VARIANTS)} VARIANTS",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"This consolidated certificate has been authenticated with ALL {len(LICK_VARIANTS)} LICK signature variants. "
+                f"Each variant uses HMAC-SHA256 signature generation against the master document reference.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         sig_data = [["#", "LICK Variant", "Signature (truncated)", "Timestamp"]]
@@ -1007,25 +1446,42 @@ class ABSAConsolidatedPDFGenerator:
             sig_data.append([str(i), variant, sig[:28] + "...", ts])
 
         t = Table(sig_data, colWidths=[25, 200, 180, 75])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F5F5F5"), colors.white]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.HexColor("#F5F5F5"), colors.white],
+                    ),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _all_uv_variants(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. UNIVERSAL VISIBILITY (UV) - ALL {len(UV_VARIANTS)} VARIANTS", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            f"This consolidated certificate has been broadcast with ALL {len(UV_VARIANTS)} UV visibility modes.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. UNIVERSAL VISIBILITY (UV) - ALL {len(UV_VARIANTS)} VARIANTS",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"This consolidated certificate has been broadcast with ALL {len(UV_VARIANTS)} UV visibility modes.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         uv_data = [["#", "UV Mode", "Broadcast Hash", "Status"]]
@@ -1034,23 +1490,38 @@ class ABSAConsolidatedPDFGenerator:
             uv_data.append([str(i), uv, bh[:28] + "...", "BROADCAST"])
 
         t = Table(uv_data, colWidths=[25, 170, 200, 85])
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTNAME", (0, 1), (-1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("PADDING", (0, 0), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F0FFF0"), colors.white]),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.HexColor("#F0FFF0"), colors.white],
+                    ),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 10))
 
     def _bank_stamp(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. BANK STAMP AND VERIFICATION", self.styles["SectionHeader"]))
-        stamp_ref = f"ABSA-STAMP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        elements.append(
+            Paragraph(
+                f"{sn}. BANK STAMP AND VERIFICATION", self.styles["SectionHeader"]
+            )
+        )
+        stamp_ref = (
+            f"ABSA-STAMP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         verify_code = generate_document_hash(self.master_doc_ref)[:16].upper()
         stamp_text = f"""
         <b>ABSA BANK LIMITED - OFFICIAL BANK STAMP</b><br/><br/>
@@ -1063,26 +1534,48 @@ class ABSAConsolidatedPDFGenerator:
         Date: {TIMESTAMP.strftime('%d %B %Y')}<br/>
         Time: {TIMESTAMP.strftime('%H:%M:%S UTC')}<br/>
         """
-        stamp_para = Paragraph(stamp_text, ParagraphStyle("StampC", parent=self.styles["ABSABody"], fontSize=9, alignment=TA_CENTER))
+        stamp_para = Paragraph(
+            stamp_text,
+            ParagraphStyle(
+                "StampC",
+                parent=self.styles["ABSABody"],
+                fontSize=9,
+                alignment=TA_CENTER,
+            ),
+        )
         st = Table([[stamp_para]], colWidths=[420])
-        st.setStyle(TableStyle([
-            ("BOX", (0, 0), (-1, -1), 3, colors.HexColor("#AF0000")),
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
-            ("PADDING", (0, 0), (-1, -1), 15),
-        ]))
+        st.setStyle(
+            TableStyle(
+                [
+                    ("BOX", (0, 0), (-1, -1), 3, colors.HexColor("#AF0000")),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
+                    ("PADDING", (0, 0), (-1, -1), 15),
+                ]
+            )
+        )
         elements.append(st)
         elements.append(Spacer(1, 10))
 
     def _signatories(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES", self.styles["SectionHeader"]))
-        elements.append(Paragraph(
-            "This consolidated document has been digitally notarized by all four authorized signatories.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. DIGITAL NOTARIZATION & AUTHORIZED SIGNATURES",
+                self.styles["SectionHeader"],
+            )
+        )
+        elements.append(
+            Paragraph(
+                "This consolidated document has been digitally notarized by all four authorized signatories.",
+                self.styles["ABSABody"],
+            )
+        )
         elements.append(Spacer(1, 6))
 
         for sig_entry in DIGITAL_SIGNATORIES:
-            sig_hash = generate_document_hash(f"{sig_entry['signature_id']}-{self.master_doc_ref}")
+            sig_hash = generate_document_hash(
+                f"{sig_entry['signature_id']}-{self.master_doc_ref}"
+            )
             sig_box = f"""
             <b>{sig_entry['name']}</b><br/>
             Title: {sig_entry['title']}<br/>
@@ -1093,27 +1586,50 @@ class ABSAConsolidatedPDFGenerator:
             ____________________________<br/>
             <i>Authorized Signature</i>
             """
-            sp = Paragraph(sig_box, ParagraphStyle("SigBoxC", parent=self.styles["ABSABody"], fontSize=8, alignment=TA_CENTER))
+            sp = Paragraph(
+                sig_box,
+                ParagraphStyle(
+                    "SigBoxC",
+                    parent=self.styles["ABSABody"],
+                    fontSize=8,
+                    alignment=TA_CENTER,
+                ),
+            )
             st = Table([[sp]], colWidths=[230])
-            st.setStyle(TableStyle([
-                ("BOX", (0, 0), (-1, -1), 1, colors.black),
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAFA")),
-                ("PADDING", (0, 0), (-1, -1), 8),
-            ]))
+            st.setStyle(
+                TableStyle(
+                    [
+                        ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAFA")),
+                        ("PADDING", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
             elements.append(st)
             elements.append(Spacer(1, 6))
 
     def _compliance(self, elements):
         sn = self._next_section()
-        elements.append(Paragraph(f"{sn}. AML COMPLIANCE & REGULATORY CERTIFICATION", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                f"{sn}. AML COMPLIANCE & REGULATORY CERTIFICATION",
+                self.styles["SectionHeader"],
+            )
+        )
 
         cc_num = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        cert_hash = generate_document_hash(f"CONSOL-CERT-{self.master_doc_ref}-{TIMESTAMP_STR}")
+        cert_hash = generate_document_hash(
+            f"CONSOL-CERT-{self.master_doc_ref}-{TIMESTAMP_STR}"
+        )
         settlement_id = f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
-        release_id = f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        release_id = (
+            f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         pid_primary = f"PID-{uuid.uuid4().hex[:12].upper()}"
         pid_secondary = f"PID-{uuid.uuid4().hex[:12].upper()}"
-        verification_hash = generate_document_hash(f"VERIFY-{self.master_doc_ref}-{TIMESTAMP_STR}")
+        verification_hash = generate_document_hash(
+            f"VERIFY-{self.master_doc_ref}-{TIMESTAMP_STR}"
+        )
 
         compliance_text = f"""
         This consolidated certificate certifies that:<br/><br/>
@@ -1138,7 +1654,9 @@ class ABSAConsolidatedPDFGenerator:
         elements.append(Spacer(1, 10))
 
     def _footer(self, elements):
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000")))
+        elements.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#AF0000"))
+        )
         elements.append(Spacer(1, 8))
         doc_hash = generate_document_hash(self.master_doc_ref)
         footer_text = f"""
@@ -1150,13 +1668,25 @@ class ABSAConsolidatedPDFGenerator:
         elements.append(Paragraph(footer_text, self.styles["ABSASmall"]))
 
     def generate(self) -> str:
-        output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), f"absa_consolidated_certs_{TIMESTAMP_STR}")
+        output_dir = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            f"absa_consolidated_certs_{TIMESTAMP_STR}",
+        )
         os.makedirs(output_dir, exist_ok=True)
 
-        filename = f"ABSA_Consolidated_Vault_Account_CreditLine_Certs_{TIMESTAMP_STR}.pdf"
+        filename = (
+            f"ABSA_Consolidated_Vault_Account_CreditLine_Certs_{TIMESTAMP_STR}.pdf"
+        )
         filepath = os.path.join(output_dir, filename)
 
-        doc = SimpleDocTemplate(filepath, pagesize=A4, rightMargin=40, leftMargin=40, topMargin=30, bottomMargin=30)
+        doc = SimpleDocTemplate(
+            filepath,
+            pagesize=A4,
+            rightMargin=40,
+            leftMargin=40,
+            topMargin=30,
+            bottomMargin=30,
+        )
         elements = []
 
         print("=" * 80)
@@ -1172,37 +1702,51 @@ class ABSAConsolidatedPDFGenerator:
 
         print("  [3/11] PART A: Vault Certificates...")
         self._part_header(elements, "PART A: ABSA VAULT CERTIFICATES")
-        elements.append(Paragraph(
-            f"This section contains vault certificates for all {len(ABSA_VAULTS)} ABSA vaults, "
-            f"including escrow facilities, paired accounts, wallets, and cards for each vault.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                f"This section contains vault certificates for all {len(ABSA_VAULTS)} ABSA vaults, "
+                f"including escrow facilities, paired accounts, wallets, and cards for each vault.",
+                self.styles["ABSABody"],
+            )
+        )
         for vault in ABSA_VAULTS:
             self._vault_certificate(elements, vault, "A")
 
         print("  [4/11] PART B: Bank-Issued Vault Certificates...")
         self._part_header(elements, "PART B: ABSA-ISSUED VAULT CERTIFICATES")
-        elements.append(Paragraph(
-            "This section contains formal bank-issued vault certificates confirming each vault's "
-            "registration, status, and regulatory compliance as certified by ABSA Bank Limited.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                "This section contains formal bank-issued vault certificates confirming each vault's "
+                "registration, status, and regulatory compliance as certified by ABSA Bank Limited.",
+                self.styles["ABSABody"],
+            )
+        )
         for vault in ABSA_VAULTS:
             self._bank_issued_vault_cert(elements, vault)
 
         print("  [5/11] PART C: Account Confirmations...")
-        self._part_header(elements, "PART C: ACCOUNT CONFIRMATIONS (OPENBANKING &amp; KORENET)")
-        elements.append(Paragraph(
-            f"This section contains OpenBanking account confirmations for all {len(ABSA_ACCOUNTS)} ABSA accounts, "
-            f"authenticated via KoreNet with all LICK and UV variants.",
-            self.styles["ABSABody"]))
+        self._part_header(
+            elements, "PART C: ACCOUNT CONFIRMATIONS (OPENBANKING &amp; KORENET)"
+        )
+        elements.append(
+            Paragraph(
+                f"This section contains OpenBanking account confirmations for all {len(ABSA_ACCOUNTS)} ABSA accounts, "
+                f"authenticated via KoreNet with all LICK and UV variants.",
+                self.styles["ABSABody"],
+            )
+        )
         for account in ABSA_ACCOUNTS:
             self._account_confirmation(elements, account)
 
         print("  [6/11] PART D: Credit Line Confirmations...")
         self._part_header(elements, "PART D: CREDIT LINE CONFIRMATIONS")
-        elements.append(Paragraph(
-            "This section contains formal credit line confirmations for each ABSA account, "
-            "detailing approved facilities, utilization, and regulatory approval status.",
-            self.styles["ABSABody"]))
+        elements.append(
+            Paragraph(
+                "This section contains formal credit line confirmations for each ABSA account, "
+                "detailing approved facilities, utilization, and regulatory approval status.",
+                self.styles["ABSABody"],
+            )
+        )
         for account in ABSA_ACCOUNTS:
             self._credit_line_confirmation(elements, account)
 

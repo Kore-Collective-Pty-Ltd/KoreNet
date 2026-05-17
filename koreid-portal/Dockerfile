@@ -6,10 +6,10 @@ WORKDIR /app
 RUN pip install --no-cache-dir fastapi uvicorn[standard] python-multipart
 
 # Copy backend
-COPY koreid-backend/app ./app
+COPY koreid-portal/koreid-backend/app ./app
 
 # Copy pre-built frontend static files
-COPY koreid-backend/app/static ./app/static
+COPY koreid-portal/koreid-backend/app/static ./app/static
 
 # Expose port
 EXPOSE 8000

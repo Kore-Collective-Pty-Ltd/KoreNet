@@ -42,7 +42,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
     {
         Title = "KORS Global Autonomy Go-Live API",
-        Version = "v77.7.7",
+        Version = "v7.7.7",
         Description = "16-Section Go-Live Execution Pipeline for the Kore Ecosystem. " +
                       "LICK-signed, audit-anchored, FAIL CLOSED on any validation failure."
     });
@@ -88,12 +88,20 @@ else
     builder.WebHost.UseUrls("http://0.0.0.0:8090");
 }
 
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KORS Go-Live API v77.7.7");
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "KORS Go-Live API v7.7.7");
     options.RoutePrefix = "swagger";
     options.DocumentTitle = "KORS Global Autonomy Go-Live";
 });
@@ -103,6 +111,6 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-Log.Information("KORS Global Autonomy Go-Live v77.7.7 starting...");
+Log.Information("KORS Global Autonomy Go-Live v7.7.7 starting...");
 
 app.Run();

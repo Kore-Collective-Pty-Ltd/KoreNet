@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "sentinel-live-monitor.fullname" . }}
-  labels:
-    {{- include "sentinel-live-monitor.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-live-monitor.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "sentinel-live-monitor.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "sentinel-live-monitor.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "sentinel-live-monitor.selectorLabels" . | nindent 8 }}
+      labels: {{ include "sentinel-live-monitor.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -40,10 +37,16 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
-          {{- if .Values.env }}
-          {{- if kindIs "slice" .Values.env }}
           env:
+            # Operator-supplied extras from .Values.env (rendered FIRST
+            # so that Kubernetes last-one-wins semantics keep the
+            # critical secret-backed env vars below authoritative).
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            # Critical secret-backed env vars â€” always injected regardless of
+            # whether .Values.env is set by the operator. This keeps the
+            # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -94,6 +97,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -104,8 +117,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-          {{- end }}
-          {{- end }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -114,17 +140,9 @@ spec:
           {{- if .Values.envFrom }}
             {{- toYaml .Values.envFrom | nindent 12 }}
           {{- end }}
-          {{- if .Values.livenessProbe }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          {{- end }}
           {{- if .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           {{- end }}
           {{- if .Values.startupProbe }}
-          startupProbe:
-            {{- toYaml .Values.startupProbe | nindent 12 }}
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}

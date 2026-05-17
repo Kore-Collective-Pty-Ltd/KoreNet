@@ -58,7 +58,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 LOG_DIR = Path(os.getenv("KORENET_LOG_DIR", "/tmp"))
-LOG_FILE = LOG_DIR / f"mlg_iolta_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.log"
+LOG_FILE = LOG_DIR / f"mlg_iolta_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.log"
 
 logging.basicConfig(
     level=logging.INFO,
@@ -76,8 +76,8 @@ logger = logging.getLogger("KoreNet.MLG.IOLTA.Orchestrator")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET", "korenet-lick-sovereign-hmac-key")
-JWT_SECRET = os.getenv("JWT_SECRET", "korenet-godmode-sovereign-secret")
-TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
+JWT_SECRET = os.environ["JWT_SECRET"]
+TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 EVENT_BUS_URL = os.getenv("EVENT_BUS_URL", f"{API_BASE_URL}/eventbus/publish")
 
 # ---------------------------------------------------------------------------
@@ -87,7 +87,7 @@ EVENT_BUS_URL = os.getenv("EVENT_BUS_URL", f"{API_BASE_URL}/eventbus/publish")
 TRANSFER_AMOUNT = 200_000.00          # USD per leg
 CURRENCY = "USD"
 SETTLEMENT_TYPE = "T+0"
-VALUE_DATE = datetime.utcnow().strftime("%Y-%m-%d")
+VALUE_DATE = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 # Source: Bryan Maiden Operational Account @ Wells Fargo
 SOURCE = {
@@ -109,7 +109,7 @@ BENEFICIARY_WF = {
     "bank_name": "Wells Fargo Bank, N.A.",
     "swift_bic": "WFBIUS6SXXX",
     "aba_routing": "121000248",
-    "account_number": os.getenv("MLG_WF_IOLTA_ACCOUNT", ""),
+    "account_number": os.getenv("MLG_WF_IOLTA_ACCOUNT"),
     "rail": "ACH_SAMEDAY",
     "purpose": "IOLTA_TRUST_DEPOSIT",
     "remittance": "LEGAL TRUST - MLG IOLTA - KORENET",
@@ -123,7 +123,7 @@ BENEFICIARY_BOA = {
     "bank_name": "Bank of America, N.A.",
     "swift_bic": "BOFAUS3NXXX",
     "aba_routing": "026009593",
-    "account_number": os.getenv("MLG_BOA_IOLTA_ACCOUNT", ""),
+    "account_number": os.getenv("MLG_BOA_IOLTA_ACCOUNT"),
     "rail": "ACH_SAMEDAY",
     "purpose": "IOLTA_TRUST_DEPOSIT",
     "remittance": "LEGAL TRUST - MLG IOLTA - KORENET",
@@ -296,7 +296,7 @@ def _human_gate(dry_run: bool) -> HumanGateRecord:
         logger.info("  [DRY-RUN] Human gate bypassed — dry-run mode active.")
         return HumanGateRecord(
             acknowledged_by="DRY-RUN",
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             method="dry-run",
             acknowledgement_code="DRY-RUN-AUTO-ACK",
         )
@@ -318,7 +318,7 @@ def _human_gate(dry_run: bool) -> HumanGateRecord:
         raise PermissionError("Acknowledgement passphrase too short — gate not passed.")
 
     ack_code = hashlib.sha256(
-        f"{signatory}:{passphrase}:{datetime.utcnow().date().isoformat()}".encode()
+        f"{signatory}:{passphrase}:{datetime.now(timezone.utc).date().isoformat()}".encode()
     ).hexdigest()[:16].upper()
 
     logger.info("  Human gate PASSED by: %s | ack_code: %s", signatory, ack_code)
@@ -326,7 +326,7 @@ def _human_gate(dry_run: bool) -> HumanGateRecord:
 
     return HumanGateRecord(
         acknowledged_by=signatory,
-        timestamp=datetime.utcnow().isoformat() + "Z",
+        timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         method="console",
         acknowledgement_code=ack_code,
     )
@@ -530,9 +530,9 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
 
 def _execute_leg(leg_num: int, beneficiary: Dict[str, Any],
                  gate: HumanGateRecord, dry_run: bool) -> TransferLeg:
-    kore_id = f"KORE-MLG-IOLTA-{datetime.utcnow().strftime('%m%d%y%H%M%S')}-L{leg_num}"
+    kore_id = f"KORE-MLG-IOLTA-{datetime.now(timezone.utc).strftime('%m%d%y%H%M%S')}-L{leg_num}"
     uetr = str(uuid.uuid4())
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     # ACH trace number format: YYYYMMDD + 7 digit sequence
     ach_trace = f"{SOURCE['aba_routing'][:8]}{now.strftime('%Y%m%d')}{str(leg_num).zfill(7)}"
 
@@ -682,7 +682,7 @@ def _retrieve_bank_documents(leg: TransferLeg, dry_run: bool) -> None:
                 try:
                     with open(out_path, "w", encoding="utf-8") as fh:
                         fh.write(f"BANK: {leg.beneficiary['bank_name']}\n")
-                        fh.write(f"DATE: {datetime.utcnow().isoformat()}Z\n")
+                        fh.write(f"DATE: {datetime.now(timezone.utc).isoformat()}Z\n")
                         fh.write(f"KORE_ID: {leg.kore_id}\n")
                         fh.write(f"UETR: {leg.uetr}\n")
                         fh.write(f"ACH TRACE: {leg.ach_trace}\n")
@@ -707,7 +707,7 @@ def _publish_event(event_type: str, payload: Dict[str, Any], dry_run: bool) -> N
     event = {
         "eventType": event_type,
         "source": "mlg-iolta-orchestrator",
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "payload": payload,
         "severity": "INFO" if "SUCCESS" in event_type.upper() else "ERROR",
         "godmode": True,
@@ -746,8 +746,8 @@ def _teams_notify(title: str, summary: str, dry_run: bool) -> None:
 # ---------------------------------------------------------------------------
 
 def orchestrate(dry_run: bool) -> Dict[str, Any]:
-    start_ts = datetime.utcnow().isoformat() + "Z"
-    run_id = f"MLG-IOLTA-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    start_ts = datetime.now(timezone.utc).isoformat() + "Z"
+    run_id = f"MLG-IOLTA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 
     logger.info("=" * 72)
     logger.info("  KORENET MLG IOLTA ORCHESTRATOR  — run_id: %s", run_id)
@@ -834,7 +834,7 @@ def orchestrate(dry_run: bool) -> Dict[str, Any]:
     leg_statuses = [l.status for l in legs]
     all_ok = all(s not in ("FAILED", "ERROR") for s in leg_statuses)
     result["status"] = "COMPLETED" if all_ok else "COMPLETED_WITH_ERRORS"
-    result["completed_at"] = datetime.utcnow().isoformat() + "Z"
+    result["completed_at"] = datetime.now(timezone.utc).isoformat() + "Z"
 
     # 7. Save results JSON
     out_file = LOG_DIR / f"mlg_iolta_result_{run_id}.json"

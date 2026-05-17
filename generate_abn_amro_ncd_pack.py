@@ -54,7 +54,7 @@ from PIL import Image, ImageDraw, ImageFont
 import barcode
 from barcode.writer import ImageWriter
 
-# ReportLab for branding overlay (matching Pay Pack v77.7.7 reference style)
+# ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4, letter as RL_LETTER, landscape as rl_landscape
 from reportlab.lib.units import inch as rl_inch
@@ -442,7 +442,7 @@ def convert_docx_to_pdf(docx_path, output_dir):
 
 
 # ---------------------------------------------------------------------------
-# Pay Pack v77.7.7 branding overlay  (ReportLab + pypdf)
+# Pay Pack v7.7.7 branding overlay  (ReportLab + pypdf)
 # ---------------------------------------------------------------------------
 _BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
 _BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
@@ -454,7 +454,7 @@ _BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
 def _create_branding_overlay_page(
     page_width, page_height, ncd_cfg, isin_record, page_num, total_pages,
 ):
-    """Create a single-page ReportLab PDF with Pay Pack v77.7.7 branding overlay."""
+    """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
     buf = BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
     w, h = page_width, page_height
@@ -627,7 +627,7 @@ def _create_branding_overlay_page(
 
 
 def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record):
-    """Apply Pay Pack v77.7.7 branding overlay to every page of *input_pdf_path*."""
+    """Apply Pay Pack v7.7.7 branding overlay to every page of *input_pdf_path*."""
     reader = PdfReader(input_pdf_path)
     writer = PdfWriter()
     total = len(reader.pages)
@@ -1963,7 +1963,7 @@ def main():
             merger.write(f)
         print(f"    Merged PDF: {merged_unbranded}")
 
-        # Apply Pay Pack v77.7.7 branding overlay to every page
+        # Apply Pay Pack v7.7.7 branding overlay to every page
         merged_branded = os.path.join(output_base, f"ABN_AMRO_Bank_{label}_EUR_NCD_Full_Pack.pdf")
         apply_branding_overlay(merged_unbranded, merged_branded, ncd_cfg, isin_record)
         manifest["full_pack_pdf"] = merged_branded

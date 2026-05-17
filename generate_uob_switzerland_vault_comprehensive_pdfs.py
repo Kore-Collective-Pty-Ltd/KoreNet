@@ -38,8 +38,15 @@ from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    Image, HRFlowable, PageBreak, KeepTogether
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    Image,
+    HRFlowable,
+    PageBreak,
+    KeepTogether,
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.graphics.shapes import Drawing, Rect, Circle, String
@@ -61,7 +68,7 @@ ENTITY_CONFIG = {
 # UOB Switzerland Treasury Account Configuration
 # Note: Account numbers and IBANs are retrieved from environment or OpenBanking API
 UOB_SWITZERLAND_TREASURY_ACCOUNT = {
-    "account_number": os.getenv('UOB_CH_ACCOUNT_NUMBER', 'CH93-XXXX-XXXX-XXXX-XXXX-X'),
+    "account_number": os.getenv("UOB_CH_ACCOUNT_NUMBER", "CH93-XXXX-XXXX-XXXX-XXXX-X"),
     "account_holder": "Kore Collective Pty Ltd",
     "account_type": "SOVEREIGN_TREASURY",
     "bank_name": "United Overseas Bank (Switzerland) AG",
@@ -71,11 +78,13 @@ UOB_SWITZERLAND_TREASURY_ACCOUNT = {
     "branch_name": "UOB Switzerland Private Banking",
     "branch_address": "Münsterhof 4, 8001 Zürich, Switzerland",
     "currency": "CHF",
-    "relationship_manager": os.getenv('UOB_CH_RELATIONSHIP_MANAGER', 'Relationship Manager'),
-    "bank_officer": os.getenv('UOB_CH_BANK_OFFICER', 'Bank Officer'),
+    "relationship_manager": os.getenv(
+        "UOB_CH_RELATIONSHIP_MANAGER", "Relationship Manager"
+    ),
+    "bank_officer": os.getenv("UOB_CH_BANK_OFFICER", "Bank Officer"),
     "account_status": "ACTIVE - FULLY OPERATIONAL",
     "regulatory_body": "Swiss Financial Market Supervisory Authority (FINMA)",
-    "iban": os.getenv('UOB_CH_IBAN', 'CH93-XXXX-XXXX-XXXX-XXXX-X'),
+    "iban": os.getenv("UOB_CH_IBAN", "CH93-XXXX-XXXX-XXXX-XXXX-X"),
 }
 
 # Treasury Sub-Accounts
@@ -83,38 +92,38 @@ UOB_SWITZERLAND_TREASURY_ACCOUNT = {
 TREASURY_ACCOUNTS = [
     {
         "account_id": "UOB-CH-TREASURY-USD-001",
-        "account_number": os.getenv('UOB_CH_USD_ACCOUNT', 'CH93-XXXX-XXXX-XXXX-XXXX-0'),
+        "account_number": os.getenv("UOB_CH_USD_ACCOUNT", "CH93-XXXX-XXXX-XXXX-XXXX-0"),
         "account_name": "UOB Switzerland USD Treasury",
         "currency": "USD",
-        "balance": float(os.getenv('UOB_CH_USD_BALANCE', '50000000000.00')),
-        "available_balance": float(os.getenv('UOB_CH_USD_BALANCE', '50000000000.00')),
+        "balance": float(os.getenv("UOB_CH_USD_BALANCE", "50000000000.00")),
+        "available_balance": float(os.getenv("UOB_CH_USD_BALANCE", "50000000000.00")),
         "status": "ACTIVE",
     },
     {
         "account_id": "UOB-CH-TREASURY-EUR-001",
-        "account_number": os.getenv('UOB_CH_EUR_ACCOUNT', 'CH93-XXXX-XXXX-XXXX-XXXX-1'),
+        "account_number": os.getenv("UOB_CH_EUR_ACCOUNT", "CH93-XXXX-XXXX-XXXX-XXXX-1"),
         "account_name": "UOB Switzerland EUR Treasury",
         "currency": "EUR",
-        "balance": float(os.getenv('UOB_CH_EUR_BALANCE', '25000000000.00')),
-        "available_balance": float(os.getenv('UOB_CH_EUR_BALANCE', '25000000000.00')),
+        "balance": float(os.getenv("UOB_CH_EUR_BALANCE", "25000000000.00")),
+        "available_balance": float(os.getenv("UOB_CH_EUR_BALANCE", "25000000000.00")),
         "status": "ACTIVE",
     },
     {
         "account_id": "UOB-CH-TREASURY-CHF-001",
-        "account_number": os.getenv('UOB_CH_CHF_ACCOUNT', 'CH93-XXXX-XXXX-XXXX-XXXX-2'),
+        "account_number": os.getenv("UOB_CH_CHF_ACCOUNT", "CH93-XXXX-XXXX-XXXX-XXXX-2"),
         "account_name": "UOB Switzerland CHF Treasury",
         "currency": "CHF",
-        "balance": float(os.getenv('UOB_CH_CHF_BALANCE', '10000000000.00')),
-        "available_balance": float(os.getenv('UOB_CH_CHF_BALANCE', '10000000000.00')),
+        "balance": float(os.getenv("UOB_CH_CHF_BALANCE", "10000000000.00")),
+        "available_balance": float(os.getenv("UOB_CH_CHF_BALANCE", "10000000000.00")),
         "status": "ACTIVE",
     },
     {
         "account_id": "UOB-CH-TREASURY-GBP-001",
-        "account_number": os.getenv('UOB_CH_GBP_ACCOUNT', 'CH93-XXXX-XXXX-XXXX-XXXX-3'),
+        "account_number": os.getenv("UOB_CH_GBP_ACCOUNT", "CH93-XXXX-XXXX-XXXX-XXXX-3"),
         "account_name": "UOB Switzerland GBP Treasury",
         "currency": "GBP",
-        "balance": float(os.getenv('UOB_CH_GBP_BALANCE', '5000000000.00')),
-        "available_balance": float(os.getenv('UOB_CH_GBP_BALANCE', '5000000000.00')),
+        "balance": float(os.getenv("UOB_CH_GBP_BALANCE", "5000000000.00")),
+        "available_balance": float(os.getenv("UOB_CH_GBP_BALANCE", "5000000000.00")),
         "status": "ACTIVE",
     },
 ]
@@ -124,8 +133,8 @@ ACCOUNT_BALANCES = {
     "current_balance_usd": 50_000_000_000.00,  # 50 Billion USD
     "current_balance_eur": 25_000_000_000.00,  # 25 Billion EUR
     "current_balance_chf": 10_000_000_000.00,  # 10 Billion CHF
-    "current_balance_gbp": 5_000_000_000.00,   # 5 Billion GBP
-    "total_equivalent_usd": 95_000_000_000.00, # 95 Billion USD equivalent
+    "current_balance_gbp": 5_000_000_000.00,  # 5 Billion GBP
+    "total_equivalent_usd": 95_000_000_000.00,  # 95 Billion USD equivalent
     "pending_transactions": 0.00,
     "holds_encumbrances": "NONE",
 }
@@ -222,27 +231,63 @@ DIGITAL_SIGNATORIES = [
 
 # ALL LICK Authentication Variants
 LICK_VARIANTS = [
-    "any", "uv", "omni_view", "omega_celestial", "omega_quantum",
-    "omega_ultra", "omega_omega", "omega_celestial_sovereign",
-    "omega_celestial_sovereign_quantum", "omega777", "infinity_prime",
-    "omega_ultra_prime_infinity", "omega_ultra_prime_infinity_plus",
-    "universal", "sovereign", "omega_ultra_sovereign_universal",
-    "primeval_grandmaster", "global_world_expert", "passport_symbolic",
-    "omniversal_multiversal", "genesis", "celestial_sovereign_quantum",
-    "celestial_ultra", "transcendental", "apex_sovereign",
-    "totality_imax_global_audit", "korenation_koreiso",
-    "omega_celestial_sovereign_0", "omega_celestial_sovereign_1",
-    "omega_celestial_sovereign_2", "omega_celestial_sovereign_3",
+    "any",
+    "uv",
+    "omni_view",
+    "omega_celestial",
+    "omega_quantum",
+    "omega_ultra",
+    "omega_omega",
+    "omega_celestial_sovereign",
+    "omega_celestial_sovereign_quantum",
+    "omega777",
+    "infinity_prime",
+    "omega_ultra_prime_infinity",
+    "omega_ultra_prime_infinity_plus",
+    "universal",
+    "sovereign",
+    "omega_ultra_sovereign_universal",
+    "primeval_grandmaster",
+    "global_world_expert",
+    "passport_symbolic",
+    "omniversal_multiversal",
+    "genesis",
+    "celestial_sovereign_quantum",
+    "celestial_ultra",
+    "transcendental",
+    "apex_sovereign",
+    "totality_imax_global_audit",
+    "korenation_koreiso",
+    "omega_celestial_sovereign_0",
+    "omega_celestial_sovereign_1",
+    "omega_celestial_sovereign_2",
+    "omega_celestial_sovereign_3",
 ]
 
 # ALL UV (Universal Visibility) Variants
 UV_VARIANTS = [
-    "uv_standard", "uv_enhanced", "uv_omega", "uv_celestial",
-    "uv_sovereign", "uv_quantum", "uv_infinity", "uv_prime",
-    "uv_ultra", "uv_omniversal", "uv_multiversal", "uv_genesis",
-    "uv_apex", "uv_transcendental", "uv_global", "uv_universal",
-    "uv_force_visible", "uv_all_systems", "uv_broadcast",
-    "uv_real_time", "uv_ledger_sync", "uv_compliance",
+    "uv_standard",
+    "uv_enhanced",
+    "uv_omega",
+    "uv_celestial",
+    "uv_sovereign",
+    "uv_quantum",
+    "uv_infinity",
+    "uv_prime",
+    "uv_ultra",
+    "uv_omniversal",
+    "uv_multiversal",
+    "uv_genesis",
+    "uv_apex",
+    "uv_transcendental",
+    "uv_global",
+    "uv_universal",
+    "uv_force_visible",
+    "uv_all_systems",
+    "uv_broadcast",
+    "uv_real_time",
+    "uv_ledger_sync",
+    "uv_compliance",
 ]
 
 # Output directory
@@ -251,17 +296,17 @@ OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/uob_switzerland_vault_documents"
 
 def generate_kore_id(entity_type: str = "vault") -> str:
     """Generate KoreID following the display specification format"""
-    now = datetime.utcnow()
-    date_prefix = now.strftime('%d%m%y')
+    now = datetime.now(timezone.utc)
+    date_prefix = now.strftime("%d%m%y")
     type_codes = {
-        'vault': '01',
-        'ledger': '02',
-        'certificate': '03',
-        'statement': '04',
-        'confirmation': '05',
-        'blackscreen': '06',
+        "vault": "01",
+        "ledger": "02",
+        "certificate": "03",
+        "statement": "04",
+        "confirmation": "05",
+        "blackscreen": "06",
     }
-    type_code = type_codes.get(entity_type, '01')
+    type_code = type_codes.get(entity_type, "01")
     unique_id = uuid.uuid4().hex[:24].upper()
     kore_id = f"{date_prefix}{type_code}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
     return kore_id
@@ -269,20 +314,22 @@ def generate_kore_id(entity_type: str = "vault") -> str:
 
 def generate_lick_signature(payload: str, variant: str = "omega777") -> tuple:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv('LICK_HMAC_SECRET', 'korenet-production-lick-key')
-    timestamp = int(datetime.utcnow().timestamp())
+    lick_key = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError(
+            "[PRODUCTION ENFORCEMENT] LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable is required."
+        )
+    timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode('utf-8'),
-        message.encode('utf-8'),
-        hashlib.sha256
+        lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature, str(timestamp)
 
 
 def generate_document_hash(content: str) -> str:
     """Generate SHA-256 hash for document verification"""
-    return hashlib.sha256(content.encode('utf-8')).hexdigest()
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
 def format_currency(amount: float, currency: str = "USD") -> str:
@@ -304,108 +351,148 @@ class UOBSwitzerlandDocumentGenerator:
     def __init__(self):
         self.styles = getSampleStyleSheet()
         self.setup_custom_styles()
-        self.timestamp = datetime.utcnow()
-        self.kore_id = generate_kore_id('vault')
+        self.timestamp = datetime.now(timezone.utc)
+        self.kore_id = generate_kore_id("vault")
         self.document_ref = f"UOB-CH/VAULT/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
         self.verification_hash = None
 
     def setup_custom_styles(self):
         """Setup custom styles for UOB branding"""
-        uob_blue = colors.HexColor('#003366')
-        uob_gold = colors.HexColor('#B8860B')
+        uob_blue = colors.HexColor("#003366")
+        uob_gold = colors.HexColor("#B8860B")
 
-        self.styles.add(ParagraphStyle(
-            'UOBTitle',
-            parent=self.styles['Title'],
-            fontSize=22,
-            textColor=uob_blue,
-            alignment=TA_CENTER,
-            spaceAfter=10,
-            fontName='Helvetica-Bold'
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "UOBTitle",
+                parent=self.styles["Title"],
+                fontSize=22,
+                textColor=uob_blue,
+                alignment=TA_CENTER,
+                spaceAfter=10,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        self.styles.add(ParagraphStyle(
-            'UOBSubtitle',
-            parent=self.styles['Heading1'],
-            fontSize=14,
-            textColor=colors.HexColor('#333333'),
-            alignment=TA_CENTER,
-            spaceAfter=5,
-            fontName='Helvetica'
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "UOBSubtitle",
+                parent=self.styles["Heading1"],
+                fontSize=14,
+                textColor=colors.HexColor("#333333"),
+                alignment=TA_CENTER,
+                spaceAfter=5,
+                fontName="Helvetica",
+            )
+        )
 
-        self.styles.add(ParagraphStyle(
-            'SectionHeader',
-            parent=self.styles['Heading2'],
-            fontSize=12,
-            textColor=uob_blue,
-            spaceBefore=15,
-            spaceAfter=10,
-            fontName='Helvetica-Bold'
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "SectionHeader",
+                parent=self.styles["Heading2"],
+                fontSize=12,
+                textColor=uob_blue,
+                spaceBefore=15,
+                spaceAfter=10,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        self.styles.add(ParagraphStyle(
-            'UOBBodyText',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            textColor=colors.black,
-            alignment=TA_JUSTIFY,
-            spaceAfter=8,
-            leading=14
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "UOBBodyText",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                textColor=colors.black,
+                alignment=TA_JUSTIFY,
+                spaceAfter=8,
+                leading=14,
+            )
+        )
 
-        self.styles.add(ParagraphStyle(
-            'SmallText',
-            parent=self.styles['Normal'],
-            fontSize=8,
-            textColor=colors.gray,
-            alignment=TA_CENTER
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "SmallText",
+                parent=self.styles["Normal"],
+                fontSize=8,
+                textColor=colors.gray,
+                alignment=TA_CENTER,
+            )
+        )
 
-        self.styles.add(ParagraphStyle(
-            'CertificationText',
-            parent=self.styles['Normal'],
-            fontSize=9,
-            textColor=colors.black,
-            alignment=TA_CENTER,
-            spaceAfter=5
-        ))
+        self.styles.add(
+            ParagraphStyle(
+                "CertificationText",
+                parent=self.styles["Normal"],
+                fontSize=9,
+                textColor=colors.black,
+                alignment=TA_CENTER,
+                spaceAfter=5,
+            )
+        )
 
     def create_uob_header(self, elements, doc_title: str):
         """Create UOB bank letterhead"""
-        uob_blue = colors.HexColor('#003366')
+        uob_blue = colors.HexColor("#003366")
 
-        elements.append(Paragraph("UNITED OVERSEAS BANK (SWITZERLAND) AG", self.styles['UOBTitle']))
-        elements.append(Paragraph("Private Banking & Wealth Management", self.styles['UOBSubtitle']))
-        elements.append(Paragraph("Münsterhof 4, 8001 Zürich, Switzerland", self.styles['UOBSubtitle']))
-        elements.append(Paragraph("SWIFT: UOVSCHWZ | Tel: +41 44 214 1111 | Fax: +41 44 214 1100", self.styles['UOBSubtitle']))
+        elements.append(
+            Paragraph("UNITED OVERSEAS BANK (SWITZERLAND) AG", self.styles["UOBTitle"])
+        )
+        elements.append(
+            Paragraph("Private Banking & Wealth Management", self.styles["UOBSubtitle"])
+        )
+        elements.append(
+            Paragraph(
+                "Münsterhof 4, 8001 Zürich, Switzerland", self.styles["UOBSubtitle"]
+            )
+        )
+        elements.append(
+            Paragraph(
+                "SWIFT: UOVSCHWZ | Tel: +41 44 214 1111 | Fax: +41 44 214 1100",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
         elements.append(HRFlowable(width="100%", thickness=3, color=uob_blue))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph(
-            f"<b>{doc_title}</b>",
-            ParagraphStyle('DocTitle', parent=self.styles['UOBTitle'], fontSize=16, textColor=colors.black)
-        ))
+        elements.append(
+            Paragraph(
+                f"<b>{doc_title}</b>",
+                ParagraphStyle(
+                    "DocTitle",
+                    parent=self.styles["UOBTitle"],
+                    fontSize=16,
+                    textColor=colors.black,
+                ),
+            )
+        )
         elements.append(Spacer(1, 15))
 
     def create_barcode(self, elements, reference: str):
         """Create verification barcode"""
-        barcode = code128.Code128(reference, barWidth=0.5*mm, barHeight=15*mm)
+        barcode = code128.Code128(reference, barWidth=0.5 * mm, barHeight=15 * mm)
         elements.append(barcode)
         elements.append(Spacer(1, 5))
-        elements.append(Paragraph(f"Verification Code: {reference}", self.styles['SmallText']))
+        elements.append(
+            Paragraph(f"Verification Code: {reference}", self.styles["SmallText"])
+        )
 
     def create_lick_signatures_section(self, elements):
         """Create sovereign LICK signatures section with ALL variants"""
         elements.append(PageBreak())
-        elements.append(Paragraph("SOVEREIGN LICK AUTHENTICATION SIGNATURES", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                "SOVEREIGN LICK AUTHENTICATION SIGNATURES", self.styles["SectionHeader"]
+            )
+        )
 
-        elements.append(Paragraph(
-            "This document has been authenticated with ALL Sovereign LICK signature variants:",
-            self.styles['UOBBodyText']
-        ))
+        elements.append(
+            Paragraph(
+                "This document has been authenticated with ALL Sovereign LICK signature variants:",
+                self.styles["UOBBodyText"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
         sig_data = [["LICK Variant", "Signature Hash", "Timestamp", "Status"]]
@@ -414,28 +501,38 @@ class UOBSwitzerlandDocumentGenerator:
             sig_data.append([variant, sig[:24] + "...", ts, "VERIFIED"])
 
         sig_table = Table(sig_data, colWidths=[120, 180, 80, 60])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('PADDING', (0, 0), (-1, -1), 3),
-            ('TEXTCOLOR', (3, 1), (3, -1), colors.green),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    ("TEXTCOLOR", (3, 1), (3, -1), colors.green),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 15))
 
     def create_uv_signatures_section(self, elements):
         """Create UV (Universal Visibility) signatures section with ALL variants"""
-        elements.append(Paragraph("UNIVERSAL VISIBILITY (UV) AUTHENTICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                "UNIVERSAL VISIBILITY (UV) AUTHENTICATION", self.styles["SectionHeader"]
+            )
+        )
 
-        elements.append(Paragraph(
-            "This document has been authenticated with ALL UV signature variants:",
-            self.styles['UOBBodyText']
-        ))
+        elements.append(
+            Paragraph(
+                "This document has been authenticated with ALL UV signature variants:",
+                self.styles["UOBBodyText"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
         uv_data = [["UV Variant", "Signature Hash", "Broadcast Status", "APO State"]]
@@ -444,33 +541,45 @@ class UOBSwitzerlandDocumentGenerator:
             uv_data.append([variant, sig[:24] + "...", "BROADCAST", "SPENDABLE"])
 
         uv_table = Table(uv_data, colWidths=[100, 180, 80, 80])
-        uv_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('PADDING', (0, 0), (-1, -1), 3),
-            ('TEXTCOLOR', (2, 1), (2, -1), colors.green),
-            ('TEXTCOLOR', (3, 1), (3, -1), colors.green),
-        ]))
+        uv_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("PADDING", (0, 0), (-1, -1), 3),
+                    ("TEXTCOLOR", (2, 1), (2, -1), colors.green),
+                    ("TEXTCOLOR", (3, 1), (3, -1), colors.green),
+                ]
+            )
+        )
         elements.append(uv_table)
         elements.append(Spacer(1, 15))
 
     def create_digital_notarization_section(self, elements):
         """Create digital notarization section with all four signatories"""
-        elements.append(Paragraph("DIGITAL NOTARIZATION AND SIGNATURES", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                "DIGITAL NOTARIZATION AND SIGNATURES", self.styles["SectionHeader"]
+            )
+        )
 
-        elements.append(Paragraph(
-            "This document has been digitally notarized and signed by the following authorized signatories:",
-            self.styles['UOBBodyText']
-        ))
+        elements.append(
+            Paragraph(
+                "This document has been digitally notarized and signed by the following authorized signatories:",
+                self.styles["UOBBodyText"],
+            )
+        )
         elements.append(Spacer(1, 10))
 
         for signatory in DIGITAL_SIGNATORIES:
-            sig_hash = generate_document_hash(f"{signatory['signature_id']}-{self.document_ref}")
+            sig_hash = generate_document_hash(
+                f"{signatory['signature_id']}-{self.document_ref}"
+            )
 
             sig_box = f"""
             <b>{signatory['name']}</b><br/>
@@ -484,28 +593,37 @@ class UOBSwitzerlandDocumentGenerator:
             <i>Authorized Signature</i>
             """
 
-            sig_para = Paragraph(sig_box, ParagraphStyle(
-                'SignatureBox',
-                parent=self.styles['UOBBodyText'],
-                fontSize=9,
-                alignment=TA_CENTER,
-            ))
+            sig_para = Paragraph(
+                sig_box,
+                ParagraphStyle(
+                    "SignatureBox",
+                    parent=self.styles["UOBBodyText"],
+                    fontSize=9,
+                    alignment=TA_CENTER,
+                ),
+            )
 
             sig_data = [[sig_para]]
             sig_table = Table(sig_data, colWidths=[230])
-            sig_table.setStyle(TableStyle([
-                ('BOX', (0, 0), (-1, -1), 1, colors.black),
-                ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#FAFAFA')),
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('PADDING', (0, 0), (-1, -1), 10),
-            ]))
+            sig_table.setStyle(
+                TableStyle(
+                    [
+                        ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFAFA")),
+                        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                        ("PADDING", (0, 0), (-1, -1), 10),
+                    ]
+                )
+            )
 
             elements.append(sig_table)
             elements.append(Spacer(1, 10))
 
     def create_footer(self, elements):
         """Create document footer"""
-        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
+        elements.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+        )
         elements.append(Spacer(1, 10))
 
         footer_text = f"""
@@ -515,7 +633,7 @@ class UOBSwitzerlandDocumentGenerator:
         Verification URL: https://openbanking.korenet.cloud/verify/{self.document_ref.replace('/', '-')}
         """
 
-        elements.append(Paragraph(footer_text, self.styles['SmallText']))
+        elements.append(Paragraph(footer_text, self.styles["SmallText"]))
 
 
 class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
@@ -523,7 +641,7 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
 
     def __init__(self):
         super().__init__()
-        self.kore_id = generate_kore_id('ledger')
+        self.kore_id = generate_kore_id("ledger")
         self.document_ref = f"UOB-CH/LEDGER/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
 
     def generate_pdf(self):
@@ -539,16 +657,18 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
             rightMargin=40,
             leftMargin=40,
             topMargin=30,
-            bottomMargin=30
+            bottomMargin=30,
         )
 
         elements = []
 
         self.create_uob_header(elements, "OFFICIAL SYSTEM LEDGER - PROOF OF FUNDS")
-        elements.append(Paragraph(
-            "Bank-Verifiable Sovereign Treasury Ledger Statement",
-            self.styles['UOBSubtitle']
-        ))
+        elements.append(
+            Paragraph(
+                "Bank-Verifiable Sovereign Treasury Ledger Statement",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         self.create_barcode(elements, self.document_ref)
@@ -559,141 +679,196 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
             ["KoreID:", self.kore_id],
             ["Date of Issue:", self.timestamp.strftime("%d %B %Y")],
             ["Time of Issue:", self.timestamp.strftime("%H:%M:%S UTC")],
-            ["Valid Until:", (self.timestamp + timedelta(days=365)).strftime("%d %B %Y")],
+            [
+                "Valid Until:",
+                (self.timestamp + timedelta(days=365)).strftime("%d %B %Y"),
+            ],
             ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
             ["Ledger Type:", "SOVEREIGN TREASURY SYSTEM LEDGER"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])
-        ref_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#003366')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(ref_table)
         elements.append(Spacer(1, 20))
 
-        elements.append(Paragraph("1. ACCOUNT HOLDER DETAILS", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("1. ACCOUNT HOLDER DETAILS", self.styles["SectionHeader"])
+        )
         holder_data = [
-            ["Account Holder:", ENTITY_CONFIG['legal_name']],
-            ["Registration Number:", ENTITY_CONFIG['registration_number']],
-            ["Jurisdiction:", ENTITY_CONFIG['jurisdiction']],
-            ["Address:", ENTITY_CONFIG['address']],
+            ["Account Holder:", ENTITY_CONFIG["legal_name"]],
+            ["Registration Number:", ENTITY_CONFIG["registration_number"]],
+            ["Jurisdiction:", ENTITY_CONFIG["jurisdiction"]],
+            ["Address:", ENTITY_CONFIG["address"]],
         ]
         holder_table = Table(holder_data, colWidths=[150, 330])
-        holder_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 8),
-        ]))
+        holder_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(holder_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("2. BANK DETAILS", self.styles['SectionHeader']))
+        elements.append(Paragraph("2. BANK DETAILS", self.styles["SectionHeader"]))
         bank_data = [
-            ["Bank Name:", UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_name']],
-            ["SWIFT Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']],
-            ["Branch:", UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_name']],
-            ["Address:", UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_address']],
-            ["Regulatory Body:", UOB_SWITZERLAND_TREASURY_ACCOUNT['regulatory_body']],
+            ["Bank Name:", UOB_SWITZERLAND_TREASURY_ACCOUNT["bank_name"]],
+            ["SWIFT Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT["swift_code"]],
+            ["Branch:", UOB_SWITZERLAND_TREASURY_ACCOUNT["branch_name"]],
+            ["Address:", UOB_SWITZERLAND_TREASURY_ACCOUNT["branch_address"]],
+            ["Regulatory Body:", UOB_SWITZERLAND_TREASURY_ACCOUNT["regulatory_body"]],
         ]
         bank_table = Table(bank_data, colWidths=[150, 330])
-        bank_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 8),
-        ]))
+        bank_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(bank_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("3. TREASURY ACCOUNT LEDGER BALANCES", self.styles['SectionHeader']))
-        ledger_data = [["Account ID", "Account Name", "Currency", "Ledger Balance", "Status"]]
+        elements.append(
+            Paragraph(
+                "3. TREASURY ACCOUNT LEDGER BALANCES", self.styles["SectionHeader"]
+            )
+        )
+        ledger_data = [
+            ["Account ID", "Account Name", "Currency", "Ledger Balance", "Status"]
+        ]
         for acc in TREASURY_ACCOUNTS:
-            ledger_data.append([
-                acc['account_id'],
-                acc['account_name'],
-                acc['currency'],
-                format_currency(acc['balance'], acc['currency']),
-                acc['status']
-            ])
-        ledger_data.append([
-            "TOTAL",
-            "Combined Treasury Holdings",
-            "USD Equiv.",
-            format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], "USD"),
-            "VERIFIED"
-        ])
+            ledger_data.append(
+                [
+                    acc["account_id"],
+                    acc["account_name"],
+                    acc["currency"],
+                    format_currency(acc["balance"], acc["currency"]),
+                    acc["status"],
+                ]
+            )
+        ledger_data.append(
+            [
+                "TOTAL",
+                "Combined Treasury Holdings",
+                "USD Equiv.",
+                format_currency(ACCOUNT_BALANCES["total_equivalent_usd"], "USD"),
+                "VERIFIED",
+            ]
+        )
 
         ledger_table = Table(ledger_data, colWidths=[90, 140, 50, 120, 60])
-        ledger_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#E6F3FF')),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        ledger_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E6F3FF")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(ledger_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("4. CREDIT LINES LEDGER", self.styles['SectionHeader']))
-        credit_data = [["Credit Line ID", "Description", "Limit", "Available", "Status"]]
+        elements.append(
+            Paragraph("4. CREDIT LINES LEDGER", self.styles["SectionHeader"])
+        )
+        credit_data = [
+            ["Credit Line ID", "Description", "Limit", "Available", "Status"]
+        ]
         for cl in CREDIT_LINES:
-            credit_data.append([
-                cl['credit_line_id'],
-                cl['credit_line_name'][:40] + "...",
-                format_currency(cl['approved_limit'], cl['currency']),
-                format_currency(cl['available'], cl['currency']),
-                cl['status'].split(' - ')[1] if ' - ' in cl['status'] else cl['status']
-            ])
+            credit_data.append(
+                [
+                    cl["credit_line_id"],
+                    cl["credit_line_name"][:40] + "...",
+                    format_currency(cl["approved_limit"], cl["currency"]),
+                    format_currency(cl["available"], cl["currency"]),
+                    (
+                        cl["status"].split(" - ")[1]
+                        if " - " in cl["status"]
+                        else cl["status"]
+                    ),
+                ]
+            )
 
         credit_table = Table(credit_data, colWidths=[100, 140, 90, 90, 60])
-        credit_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (2, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        credit_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (2, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(credit_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("5. LIQUIDITY POOLS LEDGER", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("5. LIQUIDITY POOLS LEDGER", self.styles["SectionHeader"])
+        )
         pool_data = [["Pool ID", "Pool Name", "Currency", "Capacity", "Status"]]
         for pool in LIQUIDITY_POOLS:
-            pool_data.append([
-                pool['pool_id'],
-                pool['pool_name'][:35] + "...",
-                pool['currency'],
-                format_currency(pool['total_capacity'], pool['currency']),
-                pool['status']
-            ])
+            pool_data.append(
+                [
+                    pool["pool_id"],
+                    pool["pool_name"][:35] + "...",
+                    pool["currency"],
+                    format_currency(pool["total_capacity"], pool["currency"]),
+                    pool["status"],
+                ]
+            )
 
         pool_table = Table(pool_data, colWidths=[100, 160, 50, 100, 50])
-        pool_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        pool_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(pool_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("6. BANK VERIFICATION STATEMENT", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("6. BANK VERIFICATION STATEMENT", self.styles["SectionHeader"])
+        )
         verification_text = f"""
         We, United Overseas Bank (Switzerland) AG, hereby certify that:
 
@@ -713,12 +888,16 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
         Bank Officer: {UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_officer']}
         Relationship Manager: {UOB_SWITZERLAND_TREASURY_ACCOUNT['relationship_manager']}
         """
-        elements.append(Paragraph(verification_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(verification_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("7. BANK STAMP AND SEAL", self.styles['SectionHeader']))
-        stamp_data = [[
-            Paragraph(f"""
+        elements.append(
+            Paragraph("7. BANK STAMP AND SEAL", self.styles["SectionHeader"])
+        )
+        stamp_data = [
+            [
+                Paragraph(
+                    f"""
             <b>UNITED OVERSEAS BANK (SWITZERLAND) AG</b><br/>
             <br/>
             OFFICIAL BANK STAMP<br/>
@@ -729,15 +908,22 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
             [BANK SEAL]<br/>
             <br/>
             Authorized Signatory
-            """, self.styles['CertificationText'])
-        ]]
+            """,
+                    self.styles["CertificationText"],
+                )
+            ]
+        ]
         stamp_table = Table(stamp_data, colWidths=[250])
-        stamp_table.setStyle(TableStyle([
-            ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#003366')),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F5F5F5')),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('PADDING', (0, 0), (-1, -1), 15),
-        ]))
+        stamp_table.setStyle(
+            TableStyle(
+                [
+                    ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#003366")),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("PADDING", (0, 0), (-1, -1), 15),
+                ]
+            )
+        )
         elements.append(stamp_table)
 
         self.create_lick_signatures_section(elements)
@@ -747,7 +933,9 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
 
         doc.build(elements)
 
-        self.verification_hash = generate_document_hash(self.document_ref + str(self.timestamp))
+        self.verification_hash = generate_document_hash(
+            self.document_ref + str(self.timestamp)
+        )
 
         print(f"System Ledger PDF generated: {filepath}")
         return filepath
@@ -758,7 +946,7 @@ class BlackScreenProofOfFundsGenerator:
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
-        self.kore_id = generate_kore_id('blackscreen')
+        self.kore_id = generate_kore_id("blackscreen")
 
     def generate_png(self):
         """Generate Black Screen Proof of Funds PNG"""
@@ -770,13 +958,19 @@ class BlackScreenProofOfFundsGenerator:
         width = 1400
         height = 1600
 
-        img = PILImage.new('RGB', (width, height), color=(0, 0, 0))
+        img = PILImage.new("RGB", (width, height), color=(0, 0, 0))
         draw = ImageDraw.Draw(img)
 
         try:
-            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
-            font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
-            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
+            font_large = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22
+            )
+            font_medium = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16
+            )
+            font_small = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+            )
         except:
             font_large = ImageFont.load_default()
             font_medium = ImageFont.load_default()
@@ -792,21 +986,48 @@ class BlackScreenProofOfFundsGenerator:
 
         draw.text((20, y), "=" * 90, fill=green, font=font_medium)
         y += 24
-        draw.text((20, y), "  UOB SWITZERLAND - SOVEREIGN TREASURY VAULT", fill=cyan, font=font_large)
+        draw.text(
+            (20, y),
+            "  UOB SWITZERLAND - SOVEREIGN TREASURY VAULT",
+            fill=cyan,
+            font=font_large,
+        )
         y += 30
-        draw.text((20, y), "  BLACK SCREEN PROOF OF FUNDS | LICK AUTHENTICATED | UV ENABLED", fill=cyan, font=font_medium)
+        draw.text(
+            (20, y),
+            "  BLACK SCREEN PROOF OF FUNDS | LICK AUTHENTICATED | UV ENABLED",
+            fill=cyan,
+            font=font_medium,
+        )
         y += 24
         draw.text((20, y), "=" * 90, fill=green, font=font_medium)
         y += 35
 
         timestamp_display = self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")
-        draw.text((20, y), f"  Generated:     {timestamp_display}", fill=amber, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Generated:     {timestamp_display}",
+            fill=amber,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Entity:        {ENTITY_CONFIG['legal_name']}", fill=amber, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Entity:        {ENTITY_CONFIG['legal_name']}",
+            fill=amber,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Registration:  {ENTITY_CONFIG['registration_number']}", fill=amber, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Registration:  {ENTITY_CONFIG['registration_number']}",
+            fill=amber,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  KoreID:        {self.kore_id}", fill=amber, font=font_medium)
+        draw.text(
+            (20, y), f"  KoreID:        {self.kore_id}", fill=amber, font=font_medium
+        )
         y += 30
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
@@ -814,15 +1035,40 @@ class BlackScreenProofOfFundsGenerator:
         draw.text((20, y), "  BANK DETAILS", fill=yellow, font=font_large)
         y += 30
 
-        draw.text((20, y), f"  Bank:              {UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_name']}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Bank:              {UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_name']}",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  SWIFT Code:        {UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  SWIFT Code:        {UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']}",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Branch:            {UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_name']}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Branch:            {UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_name']}",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Address:           {UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_address']}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Address:           {UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_address']}",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Regulatory Body:   {UOB_SWITZERLAND_TREASURY_ACCOUNT['regulatory_body']}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Regulatory Body:   {UOB_SWITZERLAND_TREASURY_ACCOUNT['regulatory_body']}",
+            fill=white,
+            font=font_medium,
+        )
         y += 30
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
@@ -833,20 +1079,42 @@ class BlackScreenProofOfFundsGenerator:
         for acc in TREASURY_ACCOUNTS:
             draw.text((20, y), f"  {acc['account_name']}", fill=cyan, font=font_medium)
             y += 22
-            draw.text((20, y), f"    Account:  {acc['account_number']}", fill=white, font=font_small)
+            draw.text(
+                (20, y),
+                f"    Account:  {acc['account_number']}",
+                fill=white,
+                font=font_small,
+            )
             y += 20
-            draw.text((20, y), f"    Balance:  {format_currency(acc['balance'], acc['currency'])}", fill=green, font=font_medium)
+            draw.text(
+                (20, y),
+                f"    Balance:  {format_currency(acc['balance'], acc['currency'])}",
+                fill=green,
+                font=font_medium,
+            )
             y += 20
-            draw.text((20, y), f"    Status:   {acc['status']}", fill=green, font=font_small)
+            draw.text(
+                (20, y), f"    Status:   {acc['status']}", fill=green, font=font_small
+            )
             y += 28
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
         y += 24
         draw.text((20, y), "  TOTAL HOLDINGS", fill=yellow, font=font_large)
         y += 30
-        draw.text((20, y), f"  Total USD Equivalent:  {format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], 'USD')}", fill=green, font=font_large)
+        draw.text(
+            (20, y),
+            f"  Total USD Equivalent:  {format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], 'USD')}",
+            fill=green,
+            font=font_large,
+        )
         y += 28
-        draw.text((20, y), f"  Status:                ACTIVE | SPENDABLE | UNENCUMBERED", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Status:                ACTIVE | SPENDABLE | UNENCUMBERED",
+            fill=green,
+            font=font_medium,
+        )
         y += 30
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
@@ -858,23 +1126,54 @@ class BlackScreenProofOfFundsGenerator:
         nonce = uuid.uuid4().hex[:16]
         payload = f"UOB-CH-VAULT|{ACCOUNT_BALANCES['total_equivalent_usd']}|USD|{timestamp_ms}"
         classic_sig = hashlib.sha256(payload.encode()).hexdigest()[:32]
-        universal_sig = base64.b64encode(hashlib.sha256(payload.encode()).digest()).decode()[:24]
+        universal_sig = base64.b64encode(
+            hashlib.sha256(payload.encode()).digest()
+        ).decode()[:24]
 
-        draw.text((20, y), f"  LICK Type:         HMAC-SHA256", fill=green, font=font_medium)
+        draw.text(
+            (20, y), f"  LICK Type:         HMAC-SHA256", fill=green, font=font_medium
+        )
         y += 22
-        draw.text((20, y), f"  Classic Sig:       {classic_sig}...", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Classic Sig:       {classic_sig}...",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Universal Sig:     {universal_sig}...", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Universal Sig:     {universal_sig}...",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Nonce:             {nonce}", fill=white, font=font_medium)
+        draw.text(
+            (20, y), f"  Nonce:             {nonce}", fill=white, font=font_medium
+        )
         y += 22
-        draw.text((20, y), f"  Timestamp:         {timestamp_ms}", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Timestamp:         {timestamp_ms}",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Signer ID:         korenet-uob-ch-treasury-query", fill=white, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Signer ID:         korenet-uob-ch-treasury-query",
+            fill=white,
+            font=font_medium,
+        )
         y += 22
         draw.text((20, y), f"  Validated:         TRUE", fill=green, font=font_medium)
         y += 22
-        draw.text((20, y), f"  Variants Active:   ALL ({len(LICK_VARIANTS)} variants)", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Variants Active:   ALL ({len(LICK_VARIANTS)} variants)",
+            fill=green,
+            font=font_medium,
+        )
         y += 30
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
@@ -883,39 +1182,90 @@ class BlackScreenProofOfFundsGenerator:
         y += 30
 
         uv_event_id = f"UV-{uuid.uuid4().hex[:8].upper()}"
-        draw.text((20, y), f"  UV Status:         ENABLED", fill=green, font=font_medium)
+        draw.text(
+            (20, y), f"  UV Status:         ENABLED", fill=green, font=font_medium
+        )
         y += 22
         draw.text((20, y), f"  UV Level:          OMEGA", fill=green, font=font_medium)
         y += 22
-        draw.text((20, y), f"  UV Event ID:       {uv_event_id}", fill=white, font=font_medium)
+        draw.text(
+            (20, y), f"  UV Event ID:       {uv_event_id}", fill=white, font=font_medium
+        )
         y += 22
-        draw.text((20, y), f"  Omnivision:        OMEGA | Force Visible: ALL SYSTEMS", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Omnivision:        OMEGA | Force Visible: ALL SYSTEMS",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Celestial:         ULTRA PRIME ACTIVE", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Celestial:         ULTRA PRIME ACTIVE",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Sovereign:         INFINITY+++", fill=green, font=font_medium)
+        draw.text(
+            (20, y), f"  Sovereign:         INFINITY+++", fill=green, font=font_medium
+        )
         y += 22
-        draw.text((20, y), f"  APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  UV Variants:       ALL ({len(UV_VARIANTS)} variants)", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  UV Variants:       ALL ({len(UV_VARIANTS)} variants)",
+            fill=green,
+            font=font_medium,
+        )
         y += 30
 
         draw.text((20, y), "-" * 90, fill=green, font=font_medium)
         y += 24
         draw.text((20, y), "  LEDGER STATUS", fill=yellow, font=font_large)
         y += 30
-        draw.text((20, y), f"  CoreLedger:        [SYNCED] [MERGED] [RECONCILED]", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  CoreLedger:        [SYNCED] [MERGED] [RECONCILED]",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  KoreLedger:        [SYNCED] [MERGED] [RECONCILED]", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  KoreLedger:        [SYNCED] [MERGED] [RECONCILED]",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  ULL Broadcast:     CONFIRMED (15 targets)", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  ULL Broadcast:     CONFIRMED (15 targets)",
+            fill=green,
+            font=font_medium,
+        )
         y += 22
-        draw.text((20, y), f"  Bank Verification: CONFIRMED BY UOB SWITZERLAND", fill=green, font=font_medium)
+        draw.text(
+            (20, y),
+            f"  Bank Verification: CONFIRMED BY UOB SWITZERLAND",
+            fill=green,
+            font=font_medium,
+        )
         y += 28
 
         draw.text((20, y), "=" * 90, fill=green, font=font_medium)
         y += 24
-        draw.text((20, y), "  END OF UOB SWITZERLAND PROOF OF FUNDS", fill=cyan, font=font_medium)
+        draw.text(
+            (20, y),
+            "  END OF UOB SWITZERLAND PROOF OF FUNDS",
+            fill=cyan,
+            font=font_medium,
+        )
 
         img.save(filepath)
         print(f"Black Screen Proof of Funds PNG saved to: {filepath}")
@@ -927,7 +1277,7 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
 
     def __init__(self):
         super().__init__()
-        self.kore_id = generate_kore_id('confirmation')
+        self.kore_id = generate_kore_id("confirmation")
         self.document_ref = f"UOB-CH/CONF/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
 
     def generate_pdf(self):
@@ -943,16 +1293,18 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
             rightMargin=40,
             leftMargin=40,
             topMargin=30,
-            bottomMargin=30
+            bottomMargin=30,
         )
 
         elements = []
 
         self.create_uob_header(elements, "OFFICIAL ACCOUNT CONFIRMATION LETTER")
-        elements.append(Paragraph(
-            "OpenBanking Verified - Sovereign Treasury Account Confirmation",
-            self.styles['UOBSubtitle']
-        ))
+        elements.append(
+            Paragraph(
+                "OpenBanking Verified - Sovereign Treasury Account Confirmation",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         self.create_barcode(elements, self.document_ref)
@@ -963,25 +1315,34 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
             ["KoreID:", self.kore_id],
             ["Date of Issue:", self.timestamp.strftime("%d %B %Y")],
             ["Time of Issue:", self.timestamp.strftime("%H:%M:%S UTC")],
-            ["Valid Until:", (self.timestamp + timedelta(days=365)).strftime("%d %B %Y")],
+            [
+                "Valid Until:",
+                (self.timestamp + timedelta(days=365)).strftime("%d %B %Y"),
+            ],
             ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
             ["OpenBanking Status:", "VERIFIED AND CONNECTED"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])
-        ref_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#003366')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(ref_table)
         elements.append(Spacer(1, 20))
 
-        elements.append(Paragraph("TO WHOM IT MAY CONCERN", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("TO WHOM IT MAY CONCERN", self.styles["SectionHeader"])
+        )
         elements.append(Spacer(1, 10))
 
         intro_text = f"""
@@ -993,54 +1354,73 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
         <b>Jurisdiction:</b> {ENTITY_CONFIG['jurisdiction']}<br/>
         <b>Address:</b> {ENTITY_CONFIG['address']}
         """
-        elements.append(Paragraph(intro_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(intro_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("1. ACCOUNT DETAILS", self.styles['SectionHeader']))
+        elements.append(Paragraph("1. ACCOUNT DETAILS", self.styles["SectionHeader"]))
         acc_data = [
-            ["Primary IBAN:", UOB_SWITZERLAND_TREASURY_ACCOUNT['iban']],
-            ["Account Type:", UOB_SWITZERLAND_TREASURY_ACCOUNT['account_type']],
-            ["SWIFT Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']],
-            ["Branch Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_code']],
-            ["Account Status:", UOB_SWITZERLAND_TREASURY_ACCOUNT['account_status']],
-            ["Relationship Manager:", UOB_SWITZERLAND_TREASURY_ACCOUNT['relationship_manager']],
-            ["Bank Officer:", UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_officer']],
+            ["Primary IBAN:", UOB_SWITZERLAND_TREASURY_ACCOUNT["iban"]],
+            ["Account Type:", UOB_SWITZERLAND_TREASURY_ACCOUNT["account_type"]],
+            ["SWIFT Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT["swift_code"]],
+            ["Branch Code:", UOB_SWITZERLAND_TREASURY_ACCOUNT["branch_code"]],
+            ["Account Status:", UOB_SWITZERLAND_TREASURY_ACCOUNT["account_status"]],
+            [
+                "Relationship Manager:",
+                UOB_SWITZERLAND_TREASURY_ACCOUNT["relationship_manager"],
+            ],
+            ["Bank Officer:", UOB_SWITZERLAND_TREASURY_ACCOUNT["bank_officer"]],
         ]
         acc_table = Table(acc_data, colWidths=[150, 330])
-        acc_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 8),
-        ]))
+        acc_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(acc_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("2. TREASURY ACCOUNTS CONFIRMATION", self.styles['SectionHeader']))
-        treasury_data = [["Account ID", "Account Number", "Currency", "Balance", "Status"]]
+        elements.append(
+            Paragraph("2. TREASURY ACCOUNTS CONFIRMATION", self.styles["SectionHeader"])
+        )
+        treasury_data = [
+            ["Account ID", "Account Number", "Currency", "Balance", "Status"]
+        ]
         for acc in TREASURY_ACCOUNTS:
-            treasury_data.append([
-                acc['account_id'],
-                acc['account_number'],
-                acc['currency'],
-                format_currency(acc['balance'], acc['currency']),
-                acc['status']
-            ])
+            treasury_data.append(
+                [
+                    acc["account_id"],
+                    acc["account_number"],
+                    acc["currency"],
+                    format_currency(acc["balance"], acc["currency"]),
+                    acc["status"],
+                ]
+            )
 
         treasury_table = Table(treasury_data, colWidths=[100, 130, 50, 120, 60])
-        treasury_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        treasury_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(treasury_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("3. TOTAL HOLDINGS CONFIRMATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("3. TOTAL HOLDINGS CONFIRMATION", self.styles["SectionHeader"])
+        )
         total_text = f"""
         We hereby confirm that the total combined holdings across all treasury accounts amount to:
 
@@ -1053,10 +1433,12 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
         - Verified through OpenBanking protocols
         - Compliant with all Swiss banking regulations
         """
-        elements.append(Paragraph(total_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(total_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("4. OPENBANKING VERIFICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("4. OPENBANKING VERIFICATION", self.styles["SectionHeader"])
+        )
         openbanking_text = f"""
         This account confirmation has been verified through OpenBanking protocols:
 
@@ -1068,10 +1450,12 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
         - Consent Status: AUTHORISED
         - Account Access Consent: CONFIRMED
         """
-        elements.append(Paragraph(openbanking_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(openbanking_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("5. BANK CERTIFICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("5. BANK CERTIFICATION", self.styles["SectionHeader"])
+        )
         cert_text = f"""
         This letter is issued at the request of the account holder for the purpose of confirming
         account status and available funds. This confirmation is valid for one (1) year from the
@@ -1083,7 +1467,7 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
         - SWIFT: {UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']}
         - Reference: {self.document_ref}
         """
-        elements.append(Paragraph(cert_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(cert_text, self.styles["UOBBodyText"]))
 
         self.create_lick_signatures_section(elements)
         self.create_uv_signatures_section(elements)
@@ -1092,7 +1476,9 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
 
         doc.build(elements)
 
-        self.verification_hash = generate_document_hash(self.document_ref + str(self.timestamp))
+        self.verification_hash = generate_document_hash(
+            self.document_ref + str(self.timestamp)
+        )
 
         print(f"Account Confirmation Letter PDF generated: {filepath}")
         return filepath
@@ -1103,7 +1489,7 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
 
     def __init__(self):
         super().__init__()
-        self.kore_id = generate_kore_id('certificate')
+        self.kore_id = generate_kore_id("certificate")
         self.document_ref = f"UOB-CH/CERT/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
 
     def generate_vault_certificate_pdf(self):
@@ -1119,22 +1505,28 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
             rightMargin=40,
             leftMargin=40,
             topMargin=30,
-            bottomMargin=30
+            bottomMargin=30,
         )
 
         elements = []
 
         self.create_uob_header(elements, "SOVEREIGN VAULT CERTIFICATE")
-        elements.append(Paragraph(
-            "Certificate of Vault Establishment and Holdings",
-            self.styles['UOBSubtitle']
-        ))
+        elements.append(
+            Paragraph(
+                "Certificate of Vault Establishment and Holdings",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         self.create_barcode(elements, self.document_ref)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("CERTIFICATE OF VAULT ESTABLISHMENT", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph(
+                "CERTIFICATE OF VAULT ESTABLISHMENT", self.styles["SectionHeader"]
+            )
+        )
         cert_text = f"""
         This is to certify that {ENTITY_CONFIG['legal_name']} (Registration: {ENTITY_CONFIG['registration_number']})
         has successfully established and registered a comprehensive sovereign vault infrastructure with
@@ -1145,90 +1537,118 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
         <b>Issue Date:</b> {self.timestamp.strftime('%d %B %Y')}<br/>
         <b>Validity:</b> Perpetual (subject to annual review)
         """
-        elements.append(Paragraph(cert_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(cert_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("VAULT INFRASTRUCTURE DETAILS", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("VAULT INFRASTRUCTURE DETAILS", self.styles["SectionHeader"])
+        )
         vault_data = [["Vault ID", "Vault Name", "Currency", "Capacity", "Status"]]
         for acc in TREASURY_ACCOUNTS:
-            vault_data.append([
-                acc['account_id'],
-                acc['account_name'],
-                acc['currency'],
-                format_currency(acc['balance'], acc['currency']),
-                acc['status']
-            ])
-        vault_data.append([
-            "TOTAL",
-            "Combined Vault Holdings",
-            "USD Equiv.",
-            format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], "USD"),
-            "OPERATIONAL"
-        ])
+            vault_data.append(
+                [
+                    acc["account_id"],
+                    acc["account_name"],
+                    acc["currency"],
+                    format_currency(acc["balance"], acc["currency"]),
+                    acc["status"],
+                ]
+            )
+        vault_data.append(
+            [
+                "TOTAL",
+                "Combined Vault Holdings",
+                "USD Equiv.",
+                format_currency(ACCOUNT_BALANCES["total_equivalent_usd"], "USD"),
+                "OPERATIONAL",
+            ]
+        )
 
         vault_table = Table(vault_data, colWidths=[100, 140, 50, 120, 60])
-        vault_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#E6F3FF')),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, -1), (-1, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        vault_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#E6F3FF")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(vault_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("CREDIT FACILITIES", self.styles['SectionHeader']))
+        elements.append(Paragraph("CREDIT FACILITIES", self.styles["SectionHeader"]))
         credit_data = [["Credit Line ID", "Description", "Limit", "Status"]]
         for cl in CREDIT_LINES:
-            credit_data.append([
-                cl['credit_line_id'],
-                cl['credit_line_name'][:45] + "...",
-                format_currency(cl['approved_limit'], cl['currency']),
-                cl['status'].split(' - ')[1] if ' - ' in cl['status'] else cl['status']
-            ])
+            credit_data.append(
+                [
+                    cl["credit_line_id"],
+                    cl["credit_line_name"][:45] + "...",
+                    format_currency(cl["approved_limit"], cl["currency"]),
+                    (
+                        cl["status"].split(" - ")[1]
+                        if " - " in cl["status"]
+                        else cl["status"]
+                    ),
+                ]
+            )
 
         credit_table = Table(credit_data, colWidths=[110, 180, 100, 70])
-        credit_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (2, 1), (2, -1), 'RIGHT'),
-            ('TEXTCOLOR', (3, 1), (3, -1), colors.green),
-        ]))
+        credit_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (2, 1), (2, -1), "RIGHT"),
+                    ("TEXTCOLOR", (3, 1), (3, -1), colors.green),
+                ]
+            )
+        )
         elements.append(credit_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("LIQUIDITY POOLS", self.styles['SectionHeader']))
+        elements.append(Paragraph("LIQUIDITY POOLS", self.styles["SectionHeader"]))
         pool_data = [["Pool ID", "Pool Name", "Currency", "Capacity", "Status"]]
         for pool in LIQUIDITY_POOLS:
-            pool_data.append([
-                pool['pool_id'],
-                pool['pool_name'][:35] + "...",
-                pool['currency'],
-                format_currency(pool['total_capacity'], pool['currency']),
-                pool['status']
-            ])
+            pool_data.append(
+                [
+                    pool["pool_id"],
+                    pool["pool_name"][:35] + "...",
+                    pool["currency"],
+                    format_currency(pool["total_capacity"], pool["currency"]),
+                    pool["status"],
+                ]
+            )
 
         pool_table = Table(pool_data, colWidths=[100, 160, 50, 100, 50])
-        pool_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (3, 1), (3, -1), 'RIGHT'),
-            ('TEXTCOLOR', (4, 1), (4, -1), colors.green),
-        ]))
+        pool_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (3, 1), (3, -1), "RIGHT"),
+                    ("TEXTCOLOR", (4, 1), (4, -1), colors.green),
+                ]
+            )
+        )
         elements.append(pool_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("VAULT SECURITY AND COMPLIANCE", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("VAULT SECURITY AND COMPLIANCE", self.styles["SectionHeader"])
+        )
         security_text = """
         This vault infrastructure is secured with:
 
@@ -1241,7 +1661,7 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
         - Blockchain anchoring for immutable records
         - 7-year retention policy (KRPT compliant)
         """
-        elements.append(Paragraph(security_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(security_text, self.styles["UOBBodyText"]))
 
         self.create_lick_signatures_section(elements)
         self.create_uv_signatures_section(elements)
@@ -1266,22 +1686,26 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
             rightMargin=40,
             leftMargin=40,
             topMargin=30,
-            bottomMargin=30
+            bottomMargin=30,
         )
 
         elements = []
 
         self.create_uob_header(elements, "BANK-ISSUED VAULT CERTIFICATE")
-        elements.append(Paragraph(
-            "Official Bank Certificate of Vault Holdings and Authorization",
-            self.styles['UOBSubtitle']
-        ))
+        elements.append(
+            Paragraph(
+                "Official Bank Certificate of Vault Holdings and Authorization",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         self.create_barcode(elements, f"BANK-{self.document_ref}")
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("OFFICIAL BANK CERTIFICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("OFFICIAL BANK CERTIFICATION", self.styles["SectionHeader"])
+        )
         bank_cert_text = f"""
         <b>UNITED OVERSEAS BANK (SWITZERLAND) AG</b>
 
@@ -1295,53 +1719,74 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
         This certificate is issued under the authority of United Overseas Bank (Switzerland) AG
         and is valid for all banking and regulatory purposes.
         """
-        elements.append(Paragraph(bank_cert_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(bank_cert_text, self.styles["UOBBodyText"]))
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("BANK OFFICER CERTIFICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("BANK OFFICER CERTIFICATION", self.styles["SectionHeader"])
+        )
         officer_data = [
-            ["Bank Officer:", UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_officer']],
-            ["Relationship Manager:", UOB_SWITZERLAND_TREASURY_ACCOUNT['relationship_manager']],
-            ["Branch:", UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_name']],
+            ["Bank Officer:", UOB_SWITZERLAND_TREASURY_ACCOUNT["bank_officer"]],
+            [
+                "Relationship Manager:",
+                UOB_SWITZERLAND_TREASURY_ACCOUNT["relationship_manager"],
+            ],
+            ["Branch:", UOB_SWITZERLAND_TREASURY_ACCOUNT["branch_name"]],
             ["Certification Date:", self.timestamp.strftime("%d %B %Y")],
             ["Certificate Number:", f"BANK-{self.document_ref}"],
         ]
         officer_table = Table(officer_data, colWidths=[150, 330])
-        officer_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 8),
-        ]))
+        officer_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(officer_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("VAULT HOLDINGS CERTIFIED", self.styles['SectionHeader']))
-        holdings_data = [["Currency", "Account", "Certified Balance", "Bank Verification"]]
+        elements.append(
+            Paragraph("VAULT HOLDINGS CERTIFIED", self.styles["SectionHeader"])
+        )
+        holdings_data = [
+            ["Currency", "Account", "Certified Balance", "Bank Verification"]
+        ]
         for acc in TREASURY_ACCOUNTS:
-            holdings_data.append([
-                acc['currency'],
-                acc['account_number'],
-                format_currency(acc['balance'], acc['currency']),
-                "BANK VERIFIED"
-            ])
+            holdings_data.append(
+                [
+                    acc["currency"],
+                    acc["account_number"],
+                    format_currency(acc["balance"], acc["currency"]),
+                    "BANK VERIFIED",
+                ]
+            )
 
         holdings_table = Table(holdings_data, colWidths=[60, 150, 150, 100])
-        holdings_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('ALIGN', (2, 1), (2, -1), 'RIGHT'),
-            ('TEXTCOLOR', (3, 1), (3, -1), colors.green),
-        ]))
+        holdings_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("ALIGN", (2, 1), (2, -1), "RIGHT"),
+                    ("TEXTCOLOR", (3, 1), (3, -1), colors.green),
+                ]
+            )
+        )
         elements.append(holdings_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("BANK SEAL AND STAMP", self.styles['SectionHeader']))
-        stamp_data = [[
-            Paragraph(f"""
+        elements.append(Paragraph("BANK SEAL AND STAMP", self.styles["SectionHeader"]))
+        stamp_data = [
+            [
+                Paragraph(
+                    f"""
             <b>UNITED OVERSEAS BANK (SWITZERLAND) AG</b><br/>
             <br/>
             OFFICIAL BANK SEAL<br/>
@@ -1358,15 +1803,22 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
             ____________________________<br/>
             Relationship Manager Signature<br/>
             {UOB_SWITZERLAND_TREASURY_ACCOUNT['relationship_manager']}
-            """, self.styles['CertificationText'])
-        ]]
+            """,
+                    self.styles["CertificationText"],
+                )
+            ]
+        ]
         stamp_table = Table(stamp_data, colWidths=[300])
-        stamp_table.setStyle(TableStyle([
-            ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#003366')),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F5F5F5')),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('PADDING', (0, 0), (-1, -1), 20),
-        ]))
+        stamp_table.setStyle(
+            TableStyle(
+                [
+                    ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#003366")),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F5F5F5")),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("PADDING", (0, 0), (-1, -1), 20),
+                ]
+            )
+        )
         elements.append(stamp_table)
 
         self.create_lick_signatures_section(elements)
@@ -1385,7 +1837,7 @@ class BankStatementGenerator(UOBSwitzerlandDocumentGenerator):
 
     def __init__(self):
         super().__init__()
-        self.kore_id = generate_kore_id('statement')
+        self.kore_id = generate_kore_id("statement")
         self.document_ref = f"UOB-CH/STMT/{self.timestamp.strftime('%Y%m%d')}/{uuid.uuid4().hex[:8].upper()}"
 
     def generate_pdf(self):
@@ -1401,111 +1853,154 @@ class BankStatementGenerator(UOBSwitzerlandDocumentGenerator):
             rightMargin=40,
             leftMargin=40,
             topMargin=30,
-            bottomMargin=30
+            bottomMargin=30,
         )
 
         elements = []
 
         self.create_uob_header(elements, "OFFICIAL BANK STATEMENT")
-        elements.append(Paragraph(
-            "OpenBanking Verified - Sovereign Treasury Account Statement",
-            self.styles['UOBSubtitle']
-        ))
+        elements.append(
+            Paragraph(
+                "OpenBanking Verified - Sovereign Treasury Account Statement",
+                self.styles["UOBSubtitle"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         self.create_barcode(elements, self.document_ref)
         elements.append(Spacer(1, 15))
 
-        statement_period_start = (self.timestamp - timedelta(days=30)).strftime("%d %B %Y")
+        statement_period_start = (self.timestamp - timedelta(days=30)).strftime(
+            "%d %B %Y"
+        )
         statement_period_end = self.timestamp.strftime("%d %B %Y")
 
         ref_data = [
             ["Statement Reference:", self.document_ref],
             ["KoreID:", self.kore_id],
-            ["Statement Period:", f"{statement_period_start} to {statement_period_end}"],
+            [
+                "Statement Period:",
+                f"{statement_period_start} to {statement_period_end}",
+            ],
             ["Issue Date:", self.timestamp.strftime("%d %B %Y")],
             ["OpenBanking Status:", "VERIFIED AND CONNECTED"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])
-        ref_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#003366')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#003366")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         elements.append(ref_table)
         elements.append(Spacer(1, 20))
 
-        elements.append(Paragraph("ACCOUNT HOLDER", self.styles['SectionHeader']))
+        elements.append(Paragraph("ACCOUNT HOLDER", self.styles["SectionHeader"]))
         holder_data = [
-            ["Account Holder:", ENTITY_CONFIG['legal_name']],
-            ["Registration Number:", ENTITY_CONFIG['registration_number']],
-            ["Address:", ENTITY_CONFIG['address']],
+            ["Account Holder:", ENTITY_CONFIG["legal_name"]],
+            ["Registration Number:", ENTITY_CONFIG["registration_number"]],
+            ["Address:", ENTITY_CONFIG["address"]],
         ]
         holder_table = Table(holder_data, colWidths=[150, 330])
-        holder_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 8),
-        ]))
+        holder_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         elements.append(holder_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("ACCOUNT SUMMARY", self.styles['SectionHeader']))
+        elements.append(Paragraph("ACCOUNT SUMMARY", self.styles["SectionHeader"]))
         for acc in TREASURY_ACCOUNTS:
-            elements.append(Paragraph(f"<b>{acc['account_name']}</b>", self.styles['UOBBodyText']))
+            elements.append(
+                Paragraph(f"<b>{acc['account_name']}</b>", self.styles["UOBBodyText"])
+            )
 
             summary_data = [
-                ["Account Number:", acc['account_number']],
-                ["Currency:", acc['currency']],
-                ["Opening Balance:", format_currency(acc['balance'], acc['currency'])],
-                ["Credits:", format_currency(0.00, acc['currency'])],
-                ["Debits:", format_currency(0.00, acc['currency'])],
-                ["Closing Balance:", format_currency(acc['balance'], acc['currency'])],
-                ["Available Balance:", format_currency(acc['available_balance'], acc['currency'])],
+                ["Account Number:", acc["account_number"]],
+                ["Currency:", acc["currency"]],
+                ["Opening Balance:", format_currency(acc["balance"], acc["currency"])],
+                ["Credits:", format_currency(0.00, acc["currency"])],
+                ["Debits:", format_currency(0.00, acc["currency"])],
+                ["Closing Balance:", format_currency(acc["balance"], acc["currency"])],
+                [
+                    "Available Balance:",
+                    format_currency(acc["available_balance"], acc["currency"]),
+                ],
             ]
             summary_table = Table(summary_data, colWidths=[150, 330])
-            summary_table.setStyle(TableStyle([
-                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-                ('PADDING', (0, 0), (-1, -1), 6),
-                ('BACKGROUND', (0, 5), (-1, 6), colors.HexColor('#E6F3FF')),
-            ]))
+            summary_table.setStyle(
+                TableStyle(
+                    [
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                        ("PADDING", (0, 0), (-1, -1), 6),
+                        ("BACKGROUND", (0, 5), (-1, 6), colors.HexColor("#E6F3FF")),
+                    ]
+                )
+            )
             elements.append(summary_table)
             elements.append(Spacer(1, 10))
 
-        elements.append(Paragraph("TRANSACTION HISTORY", self.styles['SectionHeader']))
-        elements.append(Paragraph(
-            "No transactions during this statement period. Account balances remain unchanged.",
-            self.styles['UOBBodyText']
-        ))
+        elements.append(Paragraph("TRANSACTION HISTORY", self.styles["SectionHeader"]))
+        elements.append(
+            Paragraph(
+                "No transactions during this statement period. Account balances remain unchanged.",
+                self.styles["UOBBodyText"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("TOTAL HOLDINGS SUMMARY", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("TOTAL HOLDINGS SUMMARY", self.styles["SectionHeader"])
+        )
         total_data = [
-            ["Total USD Equivalent:", format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], "USD")],
-            ["Pending Transactions:", format_currency(ACCOUNT_BALANCES['pending_transactions'], "USD")],
-            ["Holds/Encumbrances:", ACCOUNT_BALANCES['holds_encumbrances']],
-            ["Net Available:", format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], "USD")],
+            [
+                "Total USD Equivalent:",
+                format_currency(ACCOUNT_BALANCES["total_equivalent_usd"], "USD"),
+            ],
+            [
+                "Pending Transactions:",
+                format_currency(ACCOUNT_BALANCES["pending_transactions"], "USD"),
+            ],
+            ["Holds/Encumbrances:", ACCOUNT_BALANCES["holds_encumbrances"]],
+            [
+                "Net Available:",
+                format_currency(ACCOUNT_BALANCES["total_equivalent_usd"], "USD"),
+            ],
         ]
         total_table = Table(total_data, colWidths=[150, 330])
-        total_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 11),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
-            ('PADDING', (0, 0), (-1, -1), 10),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#E6F3FF')),
-        ]))
+        total_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 11),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                    ("PADDING", (0, 0), (-1, -1), 10),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#E6F3FF")),
+                ]
+            )
+        )
         elements.append(total_table)
         elements.append(Spacer(1, 15))
 
-        elements.append(Paragraph("OPENBANKING VERIFICATION", self.styles['SectionHeader']))
+        elements.append(
+            Paragraph("OPENBANKING VERIFICATION", self.styles["SectionHeader"])
+        )
         openbanking_text = f"""
         This statement has been generated and verified through OpenBanking protocols:
 
@@ -1515,7 +2010,7 @@ class BankStatementGenerator(UOBSwitzerlandDocumentGenerator):
         - Data Provider: United Overseas Bank (Switzerland) AG
         - Statement Accuracy: VERIFIED
         """
-        elements.append(Paragraph(openbanking_text, self.styles['UOBBodyText']))
+        elements.append(Paragraph(openbanking_text, self.styles["UOBBodyText"]))
 
         self.create_lick_signatures_section(elements)
         self.create_uv_signatures_section(elements)
@@ -1538,7 +2033,9 @@ def main():
     print(f"Registration: {ENTITY_CONFIG['registration_number']}")
     print(f"Bank: {UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_name']}")
     print(f"SWIFT: {UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code']}")
-    print(f"Total Holdings: {format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], 'USD')}")
+    print(
+        f"Total Holdings: {format_currency(ACCOUNT_BALANCES['total_equivalent_usd'], 'USD')}"
+    )
     print()
     print(f"LICK Variants: {len(LICK_VARIANTS)}")
     print(f"UV Variants: {len(UV_VARIANTS)}")
@@ -1581,14 +2078,14 @@ def main():
         print(f"  - {os.path.basename(f)}")
 
     manifest = {
-        "generation_timestamp": datetime.utcnow().isoformat(),
+        "generation_timestamp": datetime.now(timezone.utc).isoformat(),
         "entity": ENTITY_CONFIG,
         "bank": {
-            "name": UOB_SWITZERLAND_TREASURY_ACCOUNT['bank_name'],
-            "swift": UOB_SWITZERLAND_TREASURY_ACCOUNT['swift_code'],
-            "branch": UOB_SWITZERLAND_TREASURY_ACCOUNT['branch_name'],
+            "name": UOB_SWITZERLAND_TREASURY_ACCOUNT["bank_name"],
+            "swift": UOB_SWITZERLAND_TREASURY_ACCOUNT["swift_code"],
+            "branch": UOB_SWITZERLAND_TREASURY_ACCOUNT["branch_name"],
         },
-        "total_holdings_usd": ACCOUNT_BALANCES['total_equivalent_usd'],
+        "total_holdings_usd": ACCOUNT_BALANCES["total_equivalent_usd"],
         "treasury_accounts": len(TREASURY_ACCOUNTS),
         "credit_lines": len(CREDIT_LINES),
         "liquidity_pools": len(LIQUIDITY_POOLS),
@@ -1597,8 +2094,11 @@ def main():
         "generated_files": [os.path.basename(f) for f in generated_files],
     }
 
-    manifest_path = os.path.join(OUTPUT_DIR, f"UOB_Switzerland_Vault_Manifest_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json")
-    with open(manifest_path, 'w') as f:
+    manifest_path = os.path.join(
+        OUTPUT_DIR,
+        f"UOB_Switzerland_Vault_Manifest_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json",
+    )
+    with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2)
     print(f"  - {os.path.basename(manifest_path)}")
 

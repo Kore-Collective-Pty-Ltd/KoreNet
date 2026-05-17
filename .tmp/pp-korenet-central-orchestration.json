@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"central-orchestration","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

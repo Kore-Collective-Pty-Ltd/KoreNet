@@ -185,7 +185,7 @@ env:
   DATABASE_URL: ""
   
   # External services
-  KORECHAIN_RPC_URL: "https://korechain-rpc.kore.network"
+  KORECHAIN_RPC_URL: "https://korechain-rpc.kore.korenet.cloud"
   AUDIT_LOG_ENDPOINT: ""
 
 # Secrets configuration

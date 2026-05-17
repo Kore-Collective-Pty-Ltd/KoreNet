@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using Prometheus;
@@ -16,6 +17,7 @@ namespace KoreNet.API.Services
         Task RecordServiceHealthAsync(string serviceName, bool isHealthy, double performanceScore);
         Task TriggerAlertAsync(string alertType, string severity, string message, object metadata);
         Task<List<PerformanceTrend>> AnalyzePerformanceTrendsAsync(string serviceName, TimeSpan period);
+        Task<SystemHealthStatus> GetSystemHealthStatusAsync();
     }
 
     public class SystemHealthMonitoringService : ISystemHealthMonitoringService
@@ -38,9 +40,13 @@ namespace KoreNet.API.Services
         private readonly ILogger<SystemHealthMonitoringService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
+        private readonly IDistributedCache _cache;
 
-        private readonly Dictionary<string, List<HealthCheckRecord>> _healthHistory = new();
-        private readonly List<string> _monitoredServices = new()
+        private static readonly DistributedCacheEntryOptions HealthTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(4) };
+        private static string HealthKey(string svc) => $"health:history:{svc}";
+
+        private static readonly IReadOnlyList<string> _monitoredServices = new[]
         {
             "CardsOrchestration",
             "PaymentsOrchestration",
@@ -54,17 +60,26 @@ namespace KoreNet.API.Services
         public SystemHealthMonitoringService(
             ILogger<SystemHealthMonitoringService> logger,
             IAuditTrail auditTrail,
-            INotificationOrchestrationService notificationService)
+            INotificationOrchestrationService notificationService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
-
-            foreach (var service in _monitoredServices)
-            {
-                _healthHistory[service] = new List<HealthCheckRecord>();
-            }
+            _cache = cache;
         }
+
+        private async Task<List<HealthCheckRecord>> GetHistoryAsync(string serviceName)
+        {
+            var raw = await _cache.GetStringAsync(HealthKey(serviceName));
+            return raw != null
+                ? System.Text.Json.JsonSerializer.Deserialize<List<HealthCheckRecord>>(raw) ?? new()
+                : new();
+        }
+
+        private async Task SetHistoryAsync(string serviceName, List<HealthCheckRecord> history)
+            => await _cache.SetStringAsync(HealthKey(serviceName),
+                System.Text.Json.JsonSerializer.Serialize(history), HealthTtl);
 
         public async Task<SystemHealthStatus> GetSystemHealthAsync()
         {
@@ -129,12 +144,7 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_healthHistory.ContainsKey(serviceName))
-                {
-                    _healthHistory[serviceName] = new List<HealthCheckRecord>();
-                }
-
-                var recentChecks = _healthHistory[serviceName].TakeLast(10).ToList();
+                var recentChecks = (await GetHistoryAsync(serviceName)).TakeLast(10).ToList();
                 var isHealthy = recentChecks.Any() ? recentChecks.Count(c => c.IsHealthy) > 5 : true;
                 var avgPerformance = recentChecks.Any() ? recentChecks.Average(c => c.PerformanceScore) : 0.85;
 
@@ -173,25 +183,10 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_healthHistory.ContainsKey(serviceName))
-                {
-                    _healthHistory[serviceName] = new List<HealthCheckRecord>();
-                }
-
-                var record = new HealthCheckRecord
-                {
-                    ServiceName = serviceName,
-                    IsHealthy = isHealthy,
-                    PerformanceScore = performanceScore,
-                    Timestamp = DateTime.UtcNow
-                };
-
-                _healthHistory[serviceName].Add(record);
-
-                if (_healthHistory[serviceName].Count > 100)
-                {
-                    _healthHistory[serviceName] = _healthHistory[serviceName].Skip(50).ToList();
-                }
+                var history = await GetHistoryAsync(serviceName);
+                history.Add(new HealthCheckRecord { ServiceName = serviceName, IsHealthy = isHealthy, PerformanceScore = performanceScore, Timestamp = DateTime.UtcNow });
+                if (history.Count > 100) history = history.Skip(50).ToList();
+                await SetHistoryAsync(serviceName, history);
 
                 ServiceHealthStatus.WithLabels(serviceName).Set(isHealthy ? 1 : 0);
                 PerformanceScore.WithLabels(serviceName).Set(performanceScore);
@@ -254,13 +249,14 @@ namespace KoreNet.API.Services
                 _logger.LogInformation("Analyzing performance trends for {ServiceName} over {Period}",
                     serviceName, period);
 
-                if (!_healthHistory.ContainsKey(serviceName))
+                var allHistory = await GetHistoryAsync(serviceName);
+                if (!allHistory.Any())
                 {
-                    return new List<PerformanceTrend>(); // Production: empty list return
+                    return new List<PerformanceTrend>();
                 }
 
                 var cutoffTime = DateTime.UtcNow - period;
-                var recentRecords = _healthHistory[serviceName]
+                var recentRecords = allHistory
                     .Where(r => r.Timestamp >= cutoffTime)
                     .OrderBy(r => r.Timestamp)
                     .ToList();
@@ -311,6 +307,11 @@ namespace KoreNet.API.Services
                 throw;
             }
         }
+
+        public async Task<SystemHealthStatus> GetSystemHealthStatusAsync()
+        {
+            return await GetSystemHealthAsync();
+        }
     }
 
     public class SystemHealthStatus
@@ -322,6 +323,13 @@ namespace KoreNet.API.Services
         public List<ServiceHealthStatus> ServiceStatuses { get; set; }
         public List<string> Alerts { get; set; }
         public DateTime Timestamp { get; set; }
+        public double AverageResponseTimeMs { get; set; }
+        public double CpuUsagePercent { get; set; }
+        public double MemoryUsagePercent { get; set; }
+        public double NetworkUsagePercent { get; set; }
+        public double StorageUsagePercent { get; set; }
+        public int ActiveAlerts { get; set; }
+        public double PerformanceScore { get; set; }
     }
 
     public class ServiceHealthStatus

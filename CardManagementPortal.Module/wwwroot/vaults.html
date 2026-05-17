@@ -939,6 +939,96 @@
         </div>
     </div>
 
+    <!-- Vault Transfer Modal -->
+    <div id="vaultTransferModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Transfer from Vault</h2>
+            <form id="vaultTransferForm" onsubmit="executeVaultTransfer(event)">
+                <input type="hidden" id="transferFromVaultId">
+                <div class="form-group">
+                    <label class="form-label">From Vault</label>
+                    <input type="text" class="form-input" id="transferFromVaultDisplay" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Transfer To</label>
+                    <select class="form-input" id="transferToDestination" required>
+                        <option value="">Select destination...</option>
+                        <option value="treasury">Treasury</option>
+                        <option value="treasury-operational">Treasury Operational Account</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" id="transferAmount" step="0.01" min="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select class="form-input" id="transferCurrency" required>
+                        <option value="ZAR">ZAR - South African Rand</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reference (Optional)</label>
+                    <input type="text" class="form-input" id="transferReference" placeholder="Transfer reference">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('vaultTransferModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vault Ledger Deposit Modal -->
+    <div id="vaultLedgerDepositModal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Deposit to Ledger</h2>
+            <form id="vaultLedgerDepositForm" onsubmit="executeVaultLedgerDeposit(event)">
+                <input type="hidden" id="ledgerDepositVaultId">
+                <div class="form-group">
+                    <label class="form-label">From Vault</label>
+                    <input type="text" class="form-input" id="ledgerDepositVaultDisplay" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Deposit Type</label>
+                    <select class="form-input" id="ledgerDepositType" required>
+                        <option value="">Select ledger type...</option>
+                        <option value="system-ledger">System Ledger</option>
+                        <option value="auto-ledger">Auto Ledger</option>
+                        <option value="sovereign-ledger">Sovereign Ledger</option>
+                        <option value="treasury-ledger">Treasury Ledger</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" class="form-input" id="ledgerDepositAmount" step="0.01" min="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Currency</label>
+                    <select class="form-input" id="ledgerDepositCurrency" required>
+                        <option value="ZAR">ZAR - South African Rand</option>
+                        <option value="USD">USD - US Dollar</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="GBP">GBP - British Pound</option>
+                        <option value="AED">AED - UAE Dirham</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reference (Optional)</label>
+                    <input type="text" class="form-input" id="ledgerDepositReference" placeholder="Deposit reference">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal('vaultLedgerDepositModal')">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Deposit to Ledger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Create Physical Card Modal -->
     <div id="createPhysicalCardModal" class="modal">
         <div class="modal-content">
@@ -1082,6 +1172,7 @@
                     </div>
                     <div style="display: flex; gap: 10px;">
                         <button class="btn btn-success" style="flex: 1;" onclick="showTransferModal('${vault.vaultId}')">Transfer</button>
+                        <button class="btn btn-warning" style="flex: 1;" onclick="showLedgerDepositModal('${vault.vaultId}')">Deposit to Ledger</button>
                         <button class="btn" style="flex: 1;" onclick="viewVaultDetails('${vault.vaultId}')">Details</button>
                     </div>
                 `;
@@ -1375,9 +1466,113 @@
         }
 
         function showTransferModal(vaultId) {
-            showAlert('Transfer modal coming soon!', 'success');
+            const vault = vaults.find(v => v.vaultId === vaultId);
+            document.getElementById('transferFromVaultId').value = vaultId;
+            document.getElementById('transferFromVaultDisplay').value = vault
+                ? `${vault.vaultName} (${vault.currency} ${(vault.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})})`
+                : vaultId;
+            if (vault && vault.currency) {
+                const currencySelect = document.getElementById('transferCurrency');
+                const match = currencySelect.querySelector(`option[value="${vault.currency}"]`);
+                if (match) currencySelect.value = vault.currency;
+            }
+            document.getElementById('transferToDestination').value = '';
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferReference').value = '';
+            document.getElementById('vaultTransferModal').style.display = 'block';
+        }
+
+        async function executeVaultTransfer(event) {
+            event.preventDefault();
+            const vaultId = document.getElementById('transferFromVaultId').value;
+            const toDestination = document.getElementById('transferToDestination').value;
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const currency = document.getElementById('transferCurrency').value;
+            const reference = document.getElementById('transferReference').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/vaults/${encodeURIComponent(vaultId)}/transfer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        toVaultId: toDestination,
+                        amount: amount,
+                        currency: currency,
+                        reference: reference || null
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const destinationLabel = toDestination === 'treasury' ? 'Treasury' : 'Treasury Operational Account';
+                    showAlert(`Transfer to ${destinationLabel} initiated successfully! Transfer ID: ${result.transferId || result.transactionId || 'N/A'}`, 'success');
+                    closeModal('vaultTransferModal');
+                    await loadVaults();
+                } else {
+                    const err = await response.json().catch(() => ({}));
+                    showAlert(`Transfer failed: ${err.error || err.message || response.statusText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error executing vault transfer:', error);
+                showAlert('Error executing transfer. Please try again.', 'error');
+            }
         }
     
+        function showLedgerDepositModal(vaultId) {
+            const vault = vaults.find(v => v.vaultId === vaultId);
+            document.getElementById('ledgerDepositVaultId').value = vaultId;
+            document.getElementById('ledgerDepositVaultDisplay').value = vault
+                ? `${vault.vaultName} (${vault.currency} ${(vault.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2})})`
+                : vaultId;
+            if (vault && vault.currency) {
+                const currencySelect = document.getElementById('ledgerDepositCurrency');
+                const match = currencySelect.querySelector(`option[value="${vault.currency}"]`);
+                if (match) currencySelect.value = vault.currency;
+            }
+            document.getElementById('ledgerDepositType').value = '';
+            document.getElementById('ledgerDepositAmount').value = '';
+            document.getElementById('ledgerDepositReference').value = '';
+            document.getElementById('vaultLedgerDepositModal').style.display = 'block';
+        }
+
+        async function executeVaultLedgerDeposit(event) {
+            event.preventDefault();
+            const vaultId = document.getElementById('ledgerDepositVaultId').value;
+            const depositType = document.getElementById('ledgerDepositType').value;
+            const amount = parseFloat(document.getElementById('ledgerDepositAmount').value);
+            const currency = document.getElementById('ledgerDepositCurrency').value;
+            const reference = document.getElementById('ledgerDepositReference').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/vaults/${encodeURIComponent(vaultId)}/ledger-deposit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        depositType: depositType,
+                        amount: amount,
+                        currency: currency,
+                        reference: reference || null
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const typeLabel = depositType.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                    showAlert(`Ledger deposit to ${typeLabel} initiated successfully! Deposit ID: ${result.depositId || result.transactionId || result.id || 'N/A'}`, 'success');
+                    closeModal('vaultLedgerDepositModal');
+                    await loadVaults();
+                } else {
+                    const err = await response.json().catch(() => ({}));
+                    showAlert(`Ledger deposit failed: ${err.error || err.message || response.statusText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error executing ledger deposit:', error);
+                showAlert('Error executing ledger deposit. Please try again.', 'error');
+            }
+        }
+
         // OmegaPortalSDK Integration
         async function loadVaultsIntegration() {
             try {

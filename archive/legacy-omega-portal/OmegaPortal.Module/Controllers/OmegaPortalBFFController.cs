@@ -454,7 +454,7 @@ public class OmegaPortalBFFController : ControllerBase
             return Ok(new
             {
                 timestamp = DateTime.UtcNow,
-                portalVersion = "777.7.7",
+                portalVersion = "7.7.7",
                 services = status,
                 overallHealth = status.Values.All(h => h) ? "healthy" : "degraded",
                 omegaCapabilities = new

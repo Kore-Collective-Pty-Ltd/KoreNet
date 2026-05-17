@@ -11,7 +11,7 @@ import os
 import sys
 import hashlib
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from requests.exceptions import RequestException
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -49,7 +49,7 @@ def execute_direct_tron_transfer():
         "currency": "USDT",
         "network": "TRC20",
         "authorized_by": ["bryan-maiden", "general-benjii"],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print(f"❌ Direct Tron Transfer Failed")
@@ -76,7 +76,7 @@ def execute_direct_btc_transfer():
         "currency": "BTC",
         "network": "Bitcoin",
         "authorized_by": ["bryan-maiden", "general-benjii"],
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print(f"❌ Direct Bitcoin Transfer Failed")
@@ -239,7 +239,7 @@ def verify_production_config():
 def main():
     print("🚀 KoreNet Production Blockchain Transfer Execution")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print("Transfers:")
     print("  1. 1000 USDT TRC20 → TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")

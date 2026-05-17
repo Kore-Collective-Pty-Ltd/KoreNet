@@ -4,24 +4,26 @@ Generate official MT103/PACS008 confirmation PDFs for Emirates and Barclays tran
 Each PDF includes proper bank letterhead, SWIFT message formatting, and regulatory footers
 """
 
+import datetime
 import json
 import os
-import datetime
-from typing import Dict, Any, List
+import uuid
+from datetime import timezone
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import uuid
 
 
 class OfficialPaymentConfirmationGenerator:
@@ -91,6 +93,7 @@ class OfficialPaymentConfirmationGenerator:
         )
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_kore_id(self, transfer_id: str, currency: str) -> str:
@@ -238,7 +241,7 @@ class OfficialPaymentConfirmationGenerator:
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>
@@ -327,8 +330,8 @@ Generated: {now.strftime('%d %B %Y at %H:%M:%S UTC')}<br/>
 <b>Compliance:</b> SWIFT MT103 Standard, ISO 20022 PACS.008, Basel III compliant<br/>
 <b>Regulatory Framework:</b> South African Reserve Bank (SARB), Financial Intelligence Centre (FIC)<br/>
 <br/>
-<i>CONFIDENTIAL - This document contains proprietary and confidential information. 
-Distribution is restricted to authorized recipients only. Unauthorized disclosure, 
+<i>CONFIDENTIAL - This document contains proprietary and confidential information.
+Distribution is restricted to authorized recipients only. Unauthorized disclosure,
 copying, or distribution is strictly prohibited and may result in legal action.</i><br/>
 <br/>
 <i>This document serves as official confirmation of the completed SWIFT payment instruction.

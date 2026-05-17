@@ -1,0 +1,45 @@
+================================================================================
+STANDARD BANK OF SOUTH AFRICA LIMITED
+ELECTRONIC PAYMENT SLIP
+================================================================================
+
+Slip Reference:         SLIP-TXN-20260416080119-B527A995
+Date:                   2026-04-16
+Time:                   08:01:35 SAST (UTC+2)
+Channel:                API - KoreNet Payment Gateway
+
+FROM
+================================================================================
+Name:                   KORE COLLECTIVE (PTY) LTD
+Account:                05100727463
+Branch:                 051001 - Standard Bank Head Office
+Type:                   Business Current Account
+
+TO
+================================================================================
+Name:                   AGAPE
+Account:                070319634
+Branch:                 051001 - Standard Bank
+Type:                   Trust Account
+Bank:                   Standard Bank of South Africa Limited
+
+PAYMENT
+================================================================================
+Amount:                 ZAR 18,000,000.00
+Reference:              PAY-20260416-C467B26D
+Description:            KORE COLLECTIVE PAYMENT TO AGAPE
+Type:                   Intra-bank EFT (Same-day)
+Status:                 COMPLETED
+
+ESCROW DETAILS
+================================================================================
+Escrow Contract:        ESC-20260416080119-769A477B
+Escrow Status:          RELEASED
+Release ID:             REL-1776326493
+Release Timestamp:      2026-04-16T08:01:33Z
+Blockchain Anchor:      b865067cd1d9aa3961e15838dd795d35...
+
+================================================================================
+Standard Bank of South Africa Limited - Reg. No. 1962/000738/06
+FSP 11287 | NCRCP15
+================================================================================

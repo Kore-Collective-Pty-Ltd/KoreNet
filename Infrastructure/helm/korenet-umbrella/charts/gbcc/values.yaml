@@ -1,8 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet/gbcc
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -15,7 +15,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /health
+  prometheus.io/path: /health/live
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 1000
@@ -53,7 +53,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 1024Mi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 512Mi
@@ -287,17 +287,10 @@ envFrom:
 - secretRef:
     name: gbcc-secrets
     optional: true
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

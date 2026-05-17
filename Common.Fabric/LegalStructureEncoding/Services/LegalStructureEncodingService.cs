@@ -1,5 +1,5 @@
 // LegalStructureEncodingService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 5: Legal Structure Encoding - Master Orchestration Service
 // Legal ownership graph, Insolvency waterfalls, Netting rules, Trust boundaries
 // System knows what survives liquidation, in code
@@ -26,7 +26,7 @@ public class LegalStructureEncodingService : ILegalStructureEncodingService
     private readonly IInsolvencyWaterfallService _waterfallService;
     private readonly INettingService _nettingService;
     private readonly ITrustBoundaryService _boundaryService;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public LegalStructureEncodingService(
         ILogger<LegalStructureEncodingService> logger,

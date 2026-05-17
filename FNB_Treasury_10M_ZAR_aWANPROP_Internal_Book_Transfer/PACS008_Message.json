@@ -2,8 +2,8 @@
   "Document": {
     "FIToFICstmrCdtTrf": {
       "GrpHdr": {
-        "MsgId": "KORE-TXN-30122514/B3D69001",
-        "CreDtTm": "2025-12-30T14:41:25.207896+00:00",
+        "MsgId": "KORE-TXN-17042623/5FB5260D",
+        "CreDtTm": "2026-04-17T23:56:37.217636+00:00",
         "NbOfTxs": "1",
         "SttlmInf": {
           "SttlmMtd": "CLRG",
@@ -14,10 +14,10 @@
       },
       "CdtTrfTxInf": {
         "PmtId": {
-          "InstrId": "KORE-TXN-30122514/B3D69001",
-          "EndToEndId": "325E6EB0-3EB8-4B6D-BF84-F55361FE3BBA",
-          "TxId": "TRN202512301441259C4128",
-          "UETR": "325E6EB0-3EB8-4B6D-BF84-F55361FE3BBA"
+          "InstrId": "KORE-TXN-17042623/5FB5260D",
+          "EndToEndId": "0f7737e7-4148-4118-ae48-c7943f7c6f1f",
+          "TxId": "TRN20260417235637519AC8",
+          "UETR": "0f7737e7-4148-4118-ae48-c7943f7c6f1f"
         },
         "IntrBkSttlmAmt": {
           "Ccy": "ZAR",

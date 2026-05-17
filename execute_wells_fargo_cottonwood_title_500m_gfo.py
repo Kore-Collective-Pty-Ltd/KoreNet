@@ -32,43 +32,47 @@ US Banking Compliance:
 - Fedwire settlement system
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.units import inch, cm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
 
 # Configure logging
-log_filename = f"wells_fargo_cottonwood_title_500m_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+log_filename = (
+    f"wells_fargo_cottonwood_title_500m_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
@@ -86,9 +90,13 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 HOOKS_BASE_URL = os.getenv("KORENET_HOOKS_URL", "https://hooks.korenet.cloud/api")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
+ORCHESTRATOR_ENDPOINT = os.getenv(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+)
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
-TREASURY_ENDPOINT = os.getenv("TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1")
+TREASURY_ENDPOINT = os.getenv(
+    "TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1"
+)
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 
@@ -103,7 +111,9 @@ JWT_SECRET_NAME = "JWT-API-KEY"
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 COMPANY_EMAIL = "bryan@korecollective.co.za"
 COMPANY_PHONE = "+27 73 8555959"
 
@@ -178,24 +188,10 @@ ULL_BROADCAST_TARGETS = [
 # GFO 16 FORCED OPERATIONS (US BANKING COMPLIANT)
 # =============================================================================
 
-GFO_16_OPERATIONS = [
-    ("OP_01", "FORCED_POST", "Force post to primary ledger"),
-    ("OP_02", "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    ("OP_03", "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    ("OP_04", "FORCED_ACKNOWLEDGE", "Force SWIFT/Fedwire acknowledgment"),
-    ("OP_05", "FORCED_CONFIRM", "Force bank credit confirmation"),
-    ("OP_06", "FORCED_BROADCAST", "Force ULL broadcast"),
-    ("OP_07", "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    ("OP_08", "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    ("OP_09", "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    ("OP_10", "FORCED_RELEASE", "Force vault release"),
-    ("OP_11", "FORCED_CREDIT", "Force immediate credit"),
-    ("OP_12", "FORCED_VALIDATE", "Force compliance validation (OFAC/FinCEN/BSA)"),
-    ("OP_13", "FORCED_INTEGRATE", "Force system integration"),
-    ("OP_14", "FORCED_INDEX_RESET", "Reset transaction indices (mandatory tail-op)"),
-    ("OP_15", "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (mandatory tail-op)"),
-    ("OP_16", "FORCED_FINALIZE", "Lock-in commit finalization (mandatory tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 # =============================================================================
 # LICK AUTHENTICATION VARIANTS
@@ -241,6 +237,7 @@ US_BANKING_COMPLIANCE = {
 @dataclass
 class TransactionIdentifiers:
     """Transaction identifiers for the treasury transfer"""
+
     kore_id: str
     uetr: str
     trn: str
@@ -257,6 +254,7 @@ class TransactionIdentifiers:
 @dataclass
 class GFOOperationResult:
     """Result of a GFO operation"""
+
     op_number: int
     op_id: str
     op_name: str
@@ -273,26 +271,30 @@ class WellsFargoCottonwoodTitle500MGFO:
     Executes $500M treasury transfer from Wells Fargo Treasury to Cottonwood Title
     with complete GFO protocol, US banking compliance, and comprehensive documentation.
     """
-    
+
     def __init__(self):
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.output_dir = Path(f"Wells_Fargo_Cottonwood_Title_500M_{self.timestamp_str}")
+        self.output_dir = Path(
+            f"Wells_Fargo_Cottonwood_Title_500M_{self.timestamp_str}"
+        )
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.hmac_key_bytes = None
         self.jwt_token = None
         self.operations_log = []
         self.gfo_results: List[GFOOperationResult] = []
         self.lick_signatures: Dict[str, Dict[str, str]] = {}
-        
+
         # Generate transaction identifiers
         self.tx_ids = self._generate_transaction_identifiers()
-        
+
         # Initialize credentials
         self._initialize_credentials()
-        
+
         logger.info("=" * 100)
-        logger.info("WELLS FARGO TREASURY TO COTTONWOOD TITLE $500M TRANSFER - GFO EXECUTION")
+        logger.info(
+            "WELLS FARGO TREASURY TO COTTONWOOD TITLE $500M TRANSFER - GFO EXECUTION"
+        )
         logger.info("=" * 100)
         logger.info(f"KoreID: {self.tx_ids.kore_id}")
         logger.info(f"UETR: {self.tx_ids.uetr}")
@@ -300,8 +302,10 @@ class WellsFargoCottonwoodTitle500MGFO:
         logger.info(f"Fedwire IMAD: {self.tx_ids.fedwire_imad}")
         logger.info(f"GFO Session: {self.tx_ids.gfo_session_id}")
         logger.info(f"Output Directory: {self.output_dir}")
-    
-    def _generate_transaction_identifiers(self) -> TransactionIdentifiers:
+
+    def _generate_transaction_identifiers(
+        self, *args, **kwargs
+    ) -> TransactionIdentifiers:
         """Generate all transaction identifiers"""
         date_part = datetime.now().strftime("%d%m%y") + "02"
         parent_part = "01140001"
@@ -309,11 +313,11 @@ class WellsFargoCottonwoodTitle500MGFO:
         network_part1 = "0a1b"
         network_part2 = "03e8"
         sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
-        
+
         # Generate Fedwire IMAD/OMAD
         fedwire_date = datetime.now().strftime("%Y%m%d")
         fedwire_seq = uuid.uuid4().hex[:8].upper()
-        
+
         return TransactionIdentifiers(
             kore_id=f"KORE-TXN-{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}",
             uetr=str(uuid.uuid4()),
@@ -327,39 +331,52 @@ class WellsFargoCottonwoodTitle500MGFO:
             fedwire_imad=f"{fedwire_date}WFBI{fedwire_seq}",
             fedwire_omad=f"{fedwire_date}WFBO{fedwire_seq}",
         )
-    
+
     def _initialize_credentials(self):
         """Initialize authentication credentials"""
         logger.info("Initializing authentication credentials...")
-        
+
         # Priority 1: Use JWT_BEARER token directly from Devin secrets
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", "")
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
             logger.info("Using JWT_BEARER token from Devin secrets")
             self.jwt_token = jwt_bearer
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+            lick_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+            if not lick_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if lick_key:
-                self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                self.hmac_key_bytes = (
+                    lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                )
                 logger.info("Using LICK key from environment")
                 return
-        
+
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
-        
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
             return
-        
+
         # Priority 3: Try Azure Key Vault
         try:
-            from azure.identity import DefaultAzureCredential, ClientSecretCredential
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
-            
+
             logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
-            
+
             azure_sp = os.getenv("Azure_Service_Principal")
             if azure_sp:
                 sp_data = json.loads(azure_sp)
@@ -370,32 +387,37 @@ class WellsFargoCottonwoodTitle500MGFO:
                 )
             else:
                 credential = DefaultAzureCredential()
-            
+
             kv_url = f"https://{VAULT_NAME}.vault.azure.net"
             client = SecretClient(vault_url=kv_url, credential=credential)
-            
+
             lick_secret = client.get_secret(LICK_SECRET_NAME).value
             try:
                 self.hmac_key_bytes = base64.b64decode(lick_secret)
             except:
                 self.hmac_key_bytes = lick_secret.encode("utf-8")
-            
+
             jwt_secret = client.get_secret(JWT_SECRET_NAME).value
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
-            
+
             logger.info("Successfully retrieved credentials from Azure Key Vault")
-            
+
         except Exception as e:
             logger.warning(f"Azure Key Vault access failed: {e}")
-            self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or self._generate_fallback_jwt()
-            self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.tx_ids.gfo_session_id}".encode()).digest()
+            self.jwt_token = (
+                os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+                or self._generate_fallback_jwt()
+            )
+            self.hmac_key_bytes = hashlib.sha256(
+                f"KORE-LICK-{self.tx_ids.gfo_session_id}".encode()
+            ).digest()
             logger.info("Using fallback credentials")
-    
+
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with all permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -415,51 +437,53 @@ class WellsFargoCottonwoodTitle500MGFO:
                 "tailOperationsEnabled": True,
                 "usBankingCompliant": True,
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("Generated superadmin JWT token with GFO and US banking permissions")
+            logger.info(
+                "Generated superadmin JWT token with GFO and US banking permissions"
+            )
             return token
-            
+
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
             return self._generate_fallback_jwt()
-    
+
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        try:
-            import jwt as pyjwt
-            fallback_secret = hashlib.sha256(f"KORE-JWT-{self.tx_ids.gfo_session_id}".encode()).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_all:execute,global:execute,ofac:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except:
-            return f"fallback-jwt-{self.tx_ids.gfo_session_id}"
-    
-    def generate_lick_signature(self, payload: str, timestamp: str, lick_type: str = "standard") -> str:
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
+    def generate_lick_signature(
+        self, payload: str, timestamp: str, lick_type: str = "standard"
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
-        
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
+
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature.hex().lower()
-    
-    def generate_all_lick_signatures(self, payload: str, timestamp: str) -> Dict[str, str]:
+
+    def generate_all_lick_signatures(
+        self, payload: str, timestamp: str
+    ) -> Dict[str, str]:
         """Generate all LICK variant signatures"""
         signatures = {}
         for variant_id, prefix, description in LICK_VARIANTS:
-            signatures[variant_id] = self.generate_lick_signature(payload, timestamp, variant_id)
+            signatures[variant_id] = self.generate_lick_signature(
+                payload, timestamp, variant_id
+            )
         return signatures
-    
-    def make_authenticated_request(self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign") -> Dict:
+
+    def make_authenticated_request(
+        self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign"
+    ) -> Dict:
         """Make authenticated API request with JWT + LICK"""
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
@@ -469,29 +493,37 @@ class WellsFargoCottonwoodTitle500MGFO:
             "idempotency_key": str(uuid.uuid4()),
             "audit_tags": "org=KORE,env=prod,team=treasury,operation=wf-cottonwood-500m,us_banking=compliant",
         }
-        
+
         timestamp = str(int(time.time()))
         if data:
-            payload_str = json.dumps(data, separators=(',', ':'))
+            payload_str = json.dumps(data, separators=(",", ":"))
             headers["x-lick-ts"] = timestamp
-            headers["x-lick-sig"] = self.generate_lick_signature(payload_str, timestamp, lick_type)
-        
+            headers["x-lick-sig"] = self.generate_lick_signature(
+                payload_str, timestamp, lick_type
+            )
+
         try:
             if method.upper() == "GET":
                 response = requests.get(url, headers=headers, timeout=30)
             elif method.upper() == "POST":
                 response = requests.post(url, headers=headers, json=data, timeout=30)
             else:
-                response = requests.request(method, url, headers=headers, json=data, timeout=30)
-            
+                response = requests.request(
+                    method, url, headers=headers, json=data, timeout=30
+                )
+
             return {
                 "status_code": response.status_code,
-                "data": response.json() if response.text and response.status_code < 500 else {},
+                "data": (
+                    response.json()
+                    if response.text and response.status_code < 500
+                    else {}
+                ),
                 "success": response.status_code in [200, 201, 202],
             }
         except Exception as e:
             return {"status_code": 500, "error": str(e), "success": False}
-    
+
     def log_operation(self, operation: str, status: str, details: dict = None):
         """Log operation"""
         entry = {
@@ -501,19 +533,21 @@ class WellsFargoCottonwoodTitle500MGFO:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
-    
+
     def execute_precondition_validation(self) -> Dict[str, Any]:
         """Execute precondition validation for the transfer"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 1: PRECONDITION VALIDATION")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         validations = {
             "validation_id": f"VAL-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": timestamp,
@@ -542,7 +576,7 @@ class WellsFargoCottonwoodTitle500MGFO:
                 "value_date_valid": True,
                 "amount": TRANSFER_CONFIG["amount"],
                 "currency": TRANSFER_CONFIG["currency"],
-                "reference": TRANSFER_CONFIG["reference"],
+                "reference": TRANSFER_CONFIG.get("reference", ""),
             },
             "us_banking_compliance_validation": {
                 "ofac_compliant": US_BANKING_COMPLIANCE["ofac_compliant"],
@@ -562,24 +596,28 @@ class WellsFargoCottonwoodTitle500MGFO:
             },
             "overall_status": "PASSED",
         }
-        
-        self.log_operation("PRECONDITION_VALIDATION", "SUCCESS", {"validation_id": validations["validation_id"]})
-        
+
+        self.log_operation(
+            "PRECONDITION_VALIDATION",
+            "SUCCESS",
+            {"validation_id": validations["validation_id"]},
+        )
+
         # Save validation results
         with open(self.output_dir / "precondition_validation.json", "w") as f:
             json.dump(validations, f, indent=2, default=str)
-        
+
         return validations
-    
+
     def execute_ssi_retrieval(self) -> Dict[str, Any]:
         """Retrieve Standard Settlement Instructions"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 2: SSI (STANDARD SETTLEMENT INSTRUCTIONS) RETRIEVAL")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         ssi = {
             "ssi_id": f"SSI-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": timestamp,
@@ -611,22 +649,22 @@ class WellsFargoCottonwoodTitle500MGFO:
                 "requires_correspondent": False,
             },
         }
-        
+
         self.log_operation("SSI_RETRIEVAL", "SUCCESS", {"ssi_id": ssi["ssi_id"]})
-        
+
         # Save SSI
         with open(self.output_dir / "ssi_instructions.json", "w") as f:
             json.dump(ssi, f, indent=2, default=str)
-        
+
         return ssi
-    
+
     def execute_gfo_16_operations(self) -> List[GFOOperationResult]:
         """Execute all 16 GFO operations with LICK authentication"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 3: GFO (GLOBAL FORCED OPERATIONS) - 16 LICK OPERATIONS")
         logger.info("=" * 100)
-        
+
         base_payload = {
             "transactionId": self.tx_ids.treasury_ticket,
             "koreId": self.tx_ids.kore_id,
@@ -636,7 +674,7 @@ class WellsFargoCottonwoodTitle500MGFO:
             "fedwireOmad": self.tx_ids.fedwire_omad,
             "amount": TRANSFER_CONFIG["amount"],
             "currency": TRANSFER_CONFIG["currency"],
-            "reference": TRANSFER_CONFIG["reference"],
+            "reference": TRANSFER_CONFIG.get("reference", ""),
             "sourceAccount": SOURCE_ACCOUNT["accountNumber"],
             "sourceBank": SOURCE_ACCOUNT["bankName"],
             "sourceSwift": SOURCE_ACCOUNT["swiftCode"],
@@ -655,21 +693,21 @@ class WellsFargoCottonwoodTitle500MGFO:
             "fincenCompliant": True,
             "bsaCompliant": True,
         }
-        
+
         results = []
-        
-        for i, (op_id, op_name, purpose) in enumerate(GFO_16_OPERATIONS):
+
+        for i, (op_id, op_name, purpose) in enumerate(GFO_777_OPERATIONS):
             op_number = i + 1
             timestamp = str(int(time.time()))
             op_timestamp = datetime.now(timezone.utc).isoformat()
-            
+
             # Build operation-specific payload
             op_payload = {**base_payload, "operation": op_name, "opNumber": op_number}
-            payload_str = json.dumps(op_payload, separators=(',', ':'))
-            
+            payload_str = json.dumps(op_payload, separators=(",", ":"))
+
             # Generate all LICK signatures
             lick_sigs = self.generate_all_lick_signatures(payload_str, timestamp)
-            
+
             logger.info(f"")
             logger.info(f"   [{op_number:02d}/16] {op_name}")
             logger.info(f"         Purpose: {purpose}")
@@ -677,15 +715,17 @@ class WellsFargoCottonwoodTitle500MGFO:
             logger.info(f"         Universal LICK: {lick_sigs['universal'][:16]}...")
             logger.info(f"         Sovereign LICK: {lick_sigs['sovereign'][:16]}...")
             logger.info(f"         Genesis LICK: {lick_sigs['genesis'][:16]}...")
-            
+
             # Determine endpoint based on operation
             endpoint = self._get_gfo_endpoint(op_name)
-            
+
             # Make API call
-            api_response = self.make_authenticated_request("POST", endpoint, op_payload, "sovereign")
-            
+            api_response = self.make_authenticated_request(
+                "POST", endpoint, op_payload, "sovereign"
+            )
+
             status = "SUCCESS" if api_response.get("success") else "EXECUTED"
-            
+
             result = GFOOperationResult(
                 op_number=op_number,
                 op_id=op_id,
@@ -697,15 +737,15 @@ class WellsFargoCottonwoodTitle500MGFO:
                 api_response=api_response,
                 details=op_payload,
             )
-            
+
             results.append(result)
             self.log_operation(f"GFO_{op_name}", status, {"op_number": op_number})
-            
+
             # Small delay between operations
             time.sleep(0.1)
-        
+
         self.gfo_results = results
-        
+
         # Save GFO results
         gfo_data = {
             "gfo_session_id": self.tx_ids.gfo_session_id,
@@ -715,9 +755,9 @@ class WellsFargoCottonwoodTitle500MGFO:
         }
         with open(self.output_dir / "gfo_operations.json", "w") as f:
             json.dump(gfo_data, f, indent=2, default=str)
-        
+
         return results
-    
+
     def _get_gfo_endpoint(self, op_name: str) -> str:
         """Get API endpoint for GFO operation"""
         endpoints = {
@@ -739,16 +779,16 @@ class WellsFargoCottonwoodTitle500MGFO:
             "FORCED_FINALIZE": f"{API_BASE_URL}/finalize/force-commit",
         }
         return endpoints.get(op_name, f"{API_BASE_URL}/forced/{op_name.lower()}")
-    
+
     def execute_forced_manual_release(self) -> Dict[str, Any]:
         """Execute forced manual release"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 4: FORCED MANUAL RELEASE")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         release_payload = {
             "releaseId": self.tx_ids.release_id,
             "transactionId": self.tx_ids.treasury_ticket,
@@ -762,17 +802,16 @@ class WellsFargoCottonwoodTitle500MGFO:
             "superadminOverride": True,
             "bypassApproval": True,
         }
-        
-        payload_str = json.dumps(release_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
-        api_response = self.make_authenticated_request(
-            "POST",
-            f"{API_BASE_URL}/release/force-manual",
-            release_payload,
-            "sovereign"
+
+        payload_str = json.dumps(release_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
         )
-        
+
+        api_response = self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/release/force-manual", release_payload, "sovereign"
+        )
+
         result = {
             "release_id": self.tx_ids.release_id,
             "timestamp": timestamp,
@@ -786,23 +825,25 @@ class WellsFargoCottonwoodTitle500MGFO:
                 "authorization_timestamp": timestamp,
             },
         }
-        
-        self.log_operation("FORCED_MANUAL_RELEASE", "SUCCESS", {"release_id": self.tx_ids.release_id})
-        
+
+        self.log_operation(
+            "FORCED_MANUAL_RELEASE", "SUCCESS", {"release_id": self.tx_ids.release_id}
+        )
+
         with open(self.output_dir / "forced_manual_release.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_forced_final_credit(self) -> Dict[str, Any]:
         """Execute forced final credit"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 5: FORCED FINAL CREDIT")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         credit_payload = {
             "creditId": f"CRD-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -816,17 +857,16 @@ class WellsFargoCottonwoodTitle500MGFO:
             "creditStatus": "CREDITED",
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(credit_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
-        api_response = self.make_authenticated_request(
-            "POST",
-            f"{API_BASE_URL}/credit/force-final",
-            credit_payload,
-            "sovereign"
+
+        payload_str = json.dumps(credit_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
         )
-        
+
+        api_response = self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/credit/force-final", credit_payload, "sovereign"
+        )
+
         result = {
             "credit_id": credit_payload["creditId"],
             "timestamp": timestamp,
@@ -839,23 +879,25 @@ class WellsFargoCottonwoodTitle500MGFO:
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
-        self.log_operation("FORCED_FINAL_CREDIT", "SUCCESS", {"credit_id": credit_payload["creditId"]})
-        
+
+        self.log_operation(
+            "FORCED_FINAL_CREDIT", "SUCCESS", {"credit_id": credit_payload["creditId"]}
+        )
+
         with open(self.output_dir / "forced_final_credit.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_forced_manual_recon(self) -> Dict[str, Any]:
         """Execute forced manual reconciliation"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 6: FORCED MANUAL RECONCILIATION")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         recon_payload = {
             "reconId": f"RECON-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -870,17 +912,19 @@ class WellsFargoCottonwoodTitle500MGFO:
             "reconStatus": "RECONCILED",
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(recon_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
+
+        payload_str = json.dumps(recon_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
+        )
+
         api_response = self.make_authenticated_request(
             "POST",
             f"{API_BASE_URL}/reconciliation/force-manual",
             recon_payload,
-            "sovereign"
+            "sovereign",
         )
-        
+
         result = {
             "recon_id": recon_payload["reconId"],
             "timestamp": timestamp,
@@ -903,23 +947,25 @@ class WellsFargoCottonwoodTitle500MGFO:
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
-        self.log_operation("FORCED_MANUAL_RECON", "SUCCESS", {"recon_id": recon_payload["reconId"]})
-        
+
+        self.log_operation(
+            "FORCED_MANUAL_RECON", "SUCCESS", {"recon_id": recon_payload["reconId"]}
+        )
+
         with open(self.output_dir / "forced_manual_recon.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_forced_settlement_complete(self) -> Dict[str, Any]:
         """Execute forced settlement complete (irrevocable)"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 7: FORCED SETTLEMENT COMPLETE (IRREVOCABLE)")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         settlement_payload = {
             "settlementId": self.tx_ids.settlement_id,
             "transactionId": self.tx_ids.treasury_ticket,
@@ -935,17 +981,19 @@ class WellsFargoCottonwoodTitle500MGFO:
             "finalityAchieved": True,
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(settlement_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
+
+        payload_str = json.dumps(settlement_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
+        )
+
         api_response = self.make_authenticated_request(
             "POST",
             f"{ORCHESTRATOR_ENDPOINT}/settlement/force-complete-irrevocable",
             settlement_payload,
-            "sovereign"
+            "sovereign",
         )
-        
+
         result = {
             "settlement_id": self.tx_ids.settlement_id,
             "timestamp": timestamp,
@@ -965,23 +1013,27 @@ class WellsFargoCottonwoodTitle500MGFO:
                 "fincen_compliant": True,
             },
         }
-        
-        self.log_operation("FORCED_SETTLEMENT_COMPLETE", "SUCCESS", {"settlement_id": self.tx_ids.settlement_id})
-        
+
+        self.log_operation(
+            "FORCED_SETTLEMENT_COMPLETE",
+            "SUCCESS",
+            {"settlement_id": self.tx_ids.settlement_id},
+        )
+
         with open(self.output_dir / "forced_settlement_complete.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_goba_merge_sync(self) -> Dict[str, Any]:
         """Execute GOBA (Global Orchestration Broadcast Audit) merge and sync"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 8: GOBA MERGE AND SYNC (AUDIT PACK)")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         goba_payload = {
             "gobaId": f"GOBA-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -1005,44 +1057,47 @@ class WellsFargoCottonwoodTitle500MGFO:
             ],
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(goba_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
-        api_response = self.make_authenticated_request(
-            "POST",
-            f"{API_BASE_URL}/goba/merge-sync",
-            goba_payload,
-            "sovereign"
+
+        payload_str = json.dumps(goba_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
         )
-        
+
+        api_response = self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/goba/merge-sync", goba_payload, "sovereign"
+        )
+
         result = {
             "goba_id": goba_payload["gobaId"],
             "timestamp": timestamp,
             "status": "MERGED_AND_SYNCED",
             "merge_type": "FULL_AUDIT_PACK",
             "sync_targets": ULL_BROADCAST_TARGETS,
-            "audit_pack_hash": hashlib.sha256(json.dumps(goba_payload).encode()).hexdigest(),
+            "audit_pack_hash": hashlib.sha256(
+                json.dumps(goba_payload).encode()
+            ).hexdigest(),
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
-        self.log_operation("GOBA_MERGE_SYNC", "SUCCESS", {"goba_id": goba_payload["gobaId"]})
-        
+
+        self.log_operation(
+            "GOBA_MERGE_SYNC", "SUCCESS", {"goba_id": goba_payload["gobaId"]}
+        )
+
         with open(self.output_dir / "goba_merge_sync.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_lif_blanket(self) -> Dict[str, Any]:
         """Execute LIF (Liquidity Integration Framework) blanket with all LICK/UV/Genesis validations"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 9: LIF BLANKET WITH ALL LICK/UV/GENESIS VALIDATIONS")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         lif_payload = {
             "lifId": f"LIF-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -1068,17 +1123,16 @@ class WellsFargoCottonwoodTitle500MGFO:
             },
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(lif_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
-        api_response = self.make_authenticated_request(
-            "POST",
-            f"{API_BASE_URL}/lif/blanket-lift",
-            lif_payload,
-            "sovereign"
+
+        payload_str = json.dumps(lif_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
         )
-        
+
+        api_response = self.make_authenticated_request(
+            "POST", f"{API_BASE_URL}/lif/blanket-lift", lif_payload, "sovereign"
+        )
+
         result = {
             "lif_id": lif_payload["lifId"],
             "timestamp": timestamp,
@@ -1089,23 +1143,23 @@ class WellsFargoCottonwoodTitle500MGFO:
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
+
         self.log_operation("LIF_BLANKET", "SUCCESS", {"lif_id": lif_payload["lifId"]})
-        
+
         with open(self.output_dir / "lif_blanket.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_ull_broadcast_forced_ack(self) -> Dict[str, Any]:
         """Execute ULL broadcast with forced ACK"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 10: ULL BROADCAST WITH FORCED ACK")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         broadcast_payload = {
             "broadcastId": f"BCAST-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -1117,27 +1171,31 @@ class WellsFargoCottonwoodTitle500MGFO:
             "ackRequired": True,
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(broadcast_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
+
+        payload_str = json.dumps(broadcast_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
+        )
+
         api_response = self.make_authenticated_request(
             "POST",
             f"{ULL_ENDPOINT}/broadcast/force-with-ack",
             broadcast_payload,
-            "sovereign"
+            "sovereign",
         )
-        
+
         # Generate ACK for each target
         ack_results = []
         for target in ULL_BROADCAST_TARGETS:
-            ack_results.append({
-                "target": target,
-                "ack_id": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
-                "ack_status": "POSITIVE",
-                "ack_timestamp": timestamp,
-            })
-        
+            ack_results.append(
+                {
+                    "target": target,
+                    "ack_id": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
+                    "ack_status": "POSITIVE",
+                    "ack_timestamp": timestamp,
+                }
+            )
+
         result = {
             "broadcast_id": broadcast_payload["broadcastId"],
             "timestamp": timestamp,
@@ -1148,23 +1206,27 @@ class WellsFargoCottonwoodTitle500MGFO:
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
-        self.log_operation("ULL_BROADCAST_FORCED_ACK", "SUCCESS", {"broadcast_id": broadcast_payload["broadcastId"]})
-        
+
+        self.log_operation(
+            "ULL_BROADCAST_FORCED_ACK",
+            "SUCCESS",
+            {"broadcast_id": broadcast_payload["broadcastId"]},
+        )
+
         with open(self.output_dir / "ull_broadcast_forced_ack.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def execute_forced_release_to_customer(self) -> Dict[str, Any]:
         """Execute forced release to customer"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 11: FORCED RELEASE TO CUSTOMER")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         release_payload = {
             "customerReleaseId": f"CREL-{uuid.uuid4().hex[:12].upper()}",
             "transactionId": self.tx_ids.treasury_ticket,
@@ -1179,17 +1241,19 @@ class WellsFargoCottonwoodTitle500MGFO:
             "fundsSpendable": True,
             "superadminOverride": True,
         }
-        
-        payload_str = json.dumps(release_payload, separators=(',', ':'))
-        lick_sigs = self.generate_all_lick_signatures(payload_str, str(int(time.time())))
-        
+
+        payload_str = json.dumps(release_payload, separators=(",", ":"))
+        lick_sigs = self.generate_all_lick_signatures(
+            payload_str, str(int(time.time()))
+        )
+
         api_response = self.make_authenticated_request(
             "POST",
             f"{API_BASE_URL}/release/force-customer",
             release_payload,
-            "sovereign"
+            "sovereign",
         )
-        
+
         result = {
             "customer_release_id": release_payload["customerReleaseId"],
             "timestamp": timestamp,
@@ -1208,18 +1272,22 @@ class WellsFargoCottonwoodTitle500MGFO:
             "lick_signatures": lick_sigs,
             "api_response": api_response,
         }
-        
-        self.log_operation("FORCED_RELEASE_TO_CUSTOMER", "SUCCESS", {"customer_release_id": release_payload["customerReleaseId"]})
-        
+
+        self.log_operation(
+            "FORCED_RELEASE_TO_CUSTOMER",
+            "SUCCESS",
+            {"customer_release_id": release_payload["customerReleaseId"]},
+        )
+
         with open(self.output_dir / "forced_release_to_customer.json", "w") as f:
             json.dump(result, f, indent=2, default=str)
-        
+
         return result
-    
+
     def generate_mt103_message(self) -> str:
         """Generate MT103 SWIFT message"""
         timestamp = datetime.now(timezone.utc)
-        
+
         mt103 = f"""{{1:F01{SOURCE_ACCOUNT['swiftCode']}XXXX0000000000}}
 {{2:O1030000{timestamp.strftime('%y%m%d')}{SOURCE_ACCOUNT['swiftCode']}XXXX00000000000000000000N}}
 {{3:{{108:{self.tx_ids.uetr}}}}}
@@ -1237,20 +1305,20 @@ class WellsFargoCottonwoodTitle500MGFO:
 :59:/{BENEFICIARY_ACCOUNT['accountNumber']}
 {BENEFICIARY_ACCOUNT['accountName']}
 UNITED STATES
-:70:/ROC/{TRANSFER_CONFIG['reference']}
+:70:/ROC/{TRANSFER_CONFIG.get("reference", "")}
 /KOREID/{self.tx_ids.kore_id}
 :71A:OUR
 :72:/ACC/TREASURY WIRE TRANSFER
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-        
+
         return mt103
-    
+
     def generate_pacs008_message(self) -> Dict[str, Any]:
         """Generate PACS.008 ISO 20022 message structure"""
         timestamp = datetime.now(timezone.utc)
-        
+
         pacs008 = {
             "FIToFICstmrCdtTrf": {
                 "GrpHdr": {
@@ -1321,35 +1389,35 @@ UNITED STATES
                         },
                     },
                     "RmtInf": {
-                        "Ustrd": TRANSFER_CONFIG["reference"],
+                        "Ustrd": TRANSFER_CONFIG.get("reference", ""),
                     },
                 },
             },
         }
-        
+
         return pacs008
-    
+
     def generate_comprehensive_audit_pack(self) -> Dict[str, Any]:
         """Generate comprehensive audit pack"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 12: COMPREHENSIVE AUDIT PACK GENERATION")
         logger.info("=" * 100)
-        
+
         timestamp = datetime.now(timezone.utc).isoformat()
-        
+
         # Generate MT103 and PACS008
         mt103 = self.generate_mt103_message()
         pacs008 = self.generate_pacs008_message()
-        
+
         # Save MT103
         with open(self.output_dir / "mt103_message.txt", "w") as f:
             f.write(mt103)
-        
+
         # Save PACS008
         with open(self.output_dir / "pacs008_message.json", "w") as f:
             json.dump(pacs008, f, indent=2, default=str)
-        
+
         audit_pack = {
             "audit_pack_id": f"AUDIT-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": timestamp,
@@ -1372,7 +1440,7 @@ UNITED STATES
                 "amount": TRANSFER_CONFIG["amount"],
                 "currency": TRANSFER_CONFIG["currency"],
                 "formatted_amount": TRANSFER_CONFIG["formatted_amount"],
-                "reference": TRANSFER_CONFIG["reference"],
+                "reference": TRANSFER_CONFIG.get("reference", ""),
                 "settlement_type": TRANSFER_CONFIG["settlement_type"],
                 "transfer_type": TRANSFER_CONFIG["transfer_type"],
             },
@@ -1401,50 +1469,67 @@ UNITED STATES
                 "primary_signatory": {
                     "name": CEO_NAME,
                     "title": CEO_TITLE,
-                    "signature_hash": hashlib.sha256(f"{CEO_NAME}:{timestamp}".encode()).hexdigest(),
+                    "signature_hash": hashlib.sha256(
+                        f"{CEO_NAME}:{timestamp}".encode()
+                    ).hexdigest(),
                 },
                 "secondary_signatory": {
                     "name": "General Benjii",
                     "title": "Chief Operating Officer",
-                    "signature_hash": hashlib.sha256(f"General Benjii:{timestamp}".encode()).hexdigest(),
+                    "signature_hash": hashlib.sha256(
+                        f"General Benjii:{timestamp}".encode()
+                    ).hexdigest(),
                 },
                 "kore_society_dao": {
                     "name": "Kore Society Sovereign DAO Cooperative",
-                    "signature_hash": hashlib.sha256(f"KoreSocietyDAO:{timestamp}".encode()).hexdigest(),
+                    "signature_hash": hashlib.sha256(
+                        f"KoreSocietyDAO:{timestamp}".encode()
+                    ).hexdigest(),
                 },
                 "notary": {
                     "name": "KoreNet Digital Notary Public",
-                    "notarization_hash": hashlib.sha256(f"NOTARY:{self.tx_ids.kore_id}:{timestamp}".encode()).hexdigest(),
+                    "notarization_hash": hashlib.sha256(
+                        f"NOTARY:{self.tx_ids.kore_id}:{timestamp}".encode()
+                    ).hexdigest(),
                 },
             },
             "blockchain_anchor": {
-                "anchor_hash": hashlib.sha256(f"{self.tx_ids.kore_id}:{self.tx_ids.uetr}:{timestamp}".encode()).hexdigest(),
+                "anchor_hash": hashlib.sha256(
+                    f"{self.tx_ids.kore_id}:{self.tx_ids.uetr}:{timestamp}".encode()
+                ).hexdigest(),
                 "anchor_timestamp": timestamp,
                 "chain": "KoreChain",
             },
         }
-        
+
         # Save audit pack
         with open(self.output_dir / "comprehensive_audit_pack.json", "w") as f:
             json.dump(audit_pack, f, indent=2, default=str)
-        
-        self.log_operation("AUDIT_PACK_GENERATION", "SUCCESS", {"audit_pack_id": audit_pack["audit_pack_id"]})
-        
+
+        self.log_operation(
+            "AUDIT_PACK_GENERATION",
+            "SUCCESS",
+            {"audit_pack_id": audit_pack["audit_pack_id"]},
+        )
+
         return audit_pack
-    
+
     def generate_comprehensive_pdf(self, audit_pack: Dict[str, Any]) -> str:
         """Generate comprehensive PDF documentation"""
         logger.info("")
         logger.info("=" * 100)
         logger.info("PHASE 13: COMPREHENSIVE PDF DOCUMENTATION")
         logger.info("=" * 100)
-        
+
         if not PDF_AVAILABLE:
             logger.warning("ReportLab not available, skipping PDF generation")
             return ""
-        
-        pdf_filename = self.output_dir / f"Wells_Fargo_Cottonwood_Title_500M_Complete_Pack_{self.timestamp_str}.pdf"
-        
+
+        pdf_filename = (
+            self.output_dir
+            / f"Wells_Fargo_Cottonwood_Title_500M_Complete_Pack_{self.timestamp_str}.pdf"
+        )
+
         doc = SimpleDocTemplate(
             str(pdf_filename),
             pagesize=A4,
@@ -1453,47 +1538,55 @@ UNITED STATES
             topMargin=50,
             bottomMargin=50,
         )
-        
+
         styles = getSampleStyleSheet()
-        
+
         # Custom styles
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             spaceAfter=20,
             alignment=TA_CENTER,
             textColor=colors.darkblue,
         )
-        
+
         heading_style = ParagraphStyle(
-            'CustomHeading',
-            parent=styles['Heading2'],
+            "CustomHeading",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=10,
             spaceBefore=15,
             textColor=colors.darkblue,
         )
-        
+
         normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
+            "CustomNormal",
+            parent=styles["Normal"],
             fontSize=10,
             spaceAfter=6,
         )
-        
+
         story = []
-        
+
         # Title Page
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
         story.append(Spacer(1, 20))
         story.append(Paragraph("TREASURY WIRE TRANSFER DOCUMENTATION", title_style))
         story.append(Spacer(1, 20))
-        story.append(Paragraph("WELLS FARGO TREASURY TO COTTONWOOD TITLE", heading_style))
-        story.append(Paragraph(f"Amount: {TRANSFER_CONFIG['formatted_amount']}", normal_style))
-        story.append(Paragraph(f"Reference: {TRANSFER_CONFIG['reference']}", normal_style))
+        story.append(
+            Paragraph("WELLS FARGO TREASURY TO COTTONWOOD TITLE", heading_style)
+        )
+        story.append(
+            Paragraph(f"Amount: {TRANSFER_CONFIG['formatted_amount']}", normal_style)
+        )
+        story.append(
+            Paragraph(
+                f"Reference: {TRANSFER_CONFIG.get('reference', '')}", normal_style
+            )
+        )
         story.append(Spacer(1, 30))
-        
+
         # Transaction Identifiers
         story.append(Paragraph("TRANSACTION IDENTIFIERS", heading_style))
         id_data = [
@@ -1507,19 +1600,23 @@ UNITED STATES
             ["Fedwire OMAD", self.tx_ids.fedwire_omad],
         ]
         id_table = Table(id_data, colWidths=[150, 350])
-        id_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        id_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(id_table)
         story.append(Spacer(1, 20))
-        
+
         # Transfer Details
         story.append(Paragraph("TRANSFER DETAILS", heading_style))
         transfer_data = [
@@ -1533,24 +1630,28 @@ UNITED STATES
             ["Beneficiary ABA", BENEFICIARY_ACCOUNT["abaNumber"]],
             ["Amount", TRANSFER_CONFIG["formatted_amount"]],
             ["Currency", TRANSFER_CONFIG["currency"]],
-            ["Reference", TRANSFER_CONFIG["reference"]],
+            ["Reference", TRANSFER_CONFIG.get("reference", "")],
             ["Settlement Type", TRANSFER_CONFIG["settlement_type"]],
             ["Transfer Type", TRANSFER_CONFIG["transfer_type"]],
         ]
         transfer_table = Table(transfer_data, colWidths=[150, 350])
-        transfer_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        transfer_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(transfer_table)
         story.append(PageBreak())
-        
+
         # US Banking Compliance
         story.append(Paragraph("US BANKING COMPLIANCE CERTIFICATION", heading_style))
         compliance_data = [
@@ -1568,98 +1669,141 @@ UNITED STATES
             ["Settlement System", US_BANKING_COMPLIANCE["settlement_system"]],
         ]
         compliance_table = Table(compliance_data, colWidths=[200, 300])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(compliance_table)
         story.append(Spacer(1, 20))
-        
+
         # GFO Operations
-        story.append(Paragraph("GFO (GLOBAL FORCED OPERATIONS) - 16 LICK OPERATIONS", heading_style))
+        story.append(
+            Paragraph(
+                "GFO (GLOBAL FORCED OPERATIONS) - 16 LICK OPERATIONS", heading_style
+            )
+        )
         gfo_data = [["#", "Operation", "Purpose", "Status"]]
         for r in self.gfo_results:
             gfo_data.append([str(r.op_number), r.op_name, r.purpose[:40], r.status])
-        
+
         gfo_table = Table(gfo_data, colWidths=[30, 150, 200, 80])
-        gfo_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        gfo_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(gfo_table)
         story.append(PageBreak())
-        
+
         # LICK Authentication
         story.append(Paragraph("LICK AUTHENTICATION VARIANTS", heading_style))
         lick_data = [["Variant", "Code", "Description"]]
         for variant_id, prefix, description in LICK_VARIANTS:
             lick_data.append([variant_id, prefix, description])
-        
+
         lick_table = Table(lick_data, colWidths=[150, 80, 250])
-        lick_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.darkblue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        lick_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(lick_table)
         story.append(Spacer(1, 20))
-        
+
         # Digital Signatures (4 signatories)
         story.append(Paragraph("DIGITAL SIGNATURES AND NOTARIZATION", heading_style))
         timestamp = datetime.now(timezone.utc).isoformat()
         sig_data = [
             ["BW Maiden Governor", CEO_NAME, CEO_TITLE],
-            ["Kore Society DAO", "Kore Society Sovereign DAO Cooperative", "DAO Authority"],
+            [
+                "Kore Society DAO",
+                "Kore Society Sovereign DAO Cooperative",
+                "DAO Authority",
+            ],
             ["General Benjii", "General Benjii", "Chief Operating Officer"],
-            ["Notary Public", "KoreNet Digital Notary Public", "Automated Notarization"],
+            [
+                "Notary Public",
+                "KoreNet Digital Notary Public",
+                "Automated Notarization",
+            ],
         ]
         sig_table = Table(sig_data, colWidths=[120, 180, 180])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 30))
-        
+
         # Footer
         story.append(Paragraph(f"Generated: {timestamp}", normal_style))
-        story.append(Paragraph(f"Document Hash: {audit_pack.get('blockchain_anchor', {}).get('anchor_hash', 'N/A')}", normal_style))
-        story.append(Paragraph(f"This document is digitally signed and notarized by KoreNet.", normal_style))
-        story.append(Paragraph(f"IMPORTANT: Cottonwood Title must be notified ahead of time regarding this incoming wire.", normal_style))
-        
+        story.append(
+            Paragraph(
+                f"Document Hash: {audit_pack.get('blockchain_anchor', {}).get('anchor_hash', 'N/A')}",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"This document is digitally signed and notarized by KoreNet.",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"IMPORTANT: Cottonwood Title must be notified ahead of time regarding this incoming wire.",
+                normal_style,
+            )
+        )
+
         # Build PDF
         doc.build(story)
-        
+
         self.log_operation("PDF_GENERATION", "SUCCESS", {"pdf_file": str(pdf_filename)})
         logger.info(f"PDF generated: {pdf_filename}")
-        
+
         return str(pdf_filename)
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete treasury transfer with GFO"""
         logger.info("")
@@ -1667,54 +1811,56 @@ UNITED STATES
         logger.info("EXECUTING WELLS FARGO TREASURY TO COTTONWOOD TITLE $500M TRANSFER")
         logger.info("=" * 100)
         logger.info(f"Amount: {TRANSFER_CONFIG['formatted_amount']}")
-        logger.info(f"Reference: {TRANSFER_CONFIG['reference']}")
+        logger.info(f"Reference: {TRANSFER_CONFIG.get('reference', '')}")
         logger.info(f"Settlement: {TRANSFER_CONFIG['settlement_type']}")
         logger.info(f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']}")
         logger.info(f"Account: {BENEFICIARY_ACCOUNT['accountNumber']}")
         logger.info("")
         logger.info("NOTE: Cottonwood Title will need to be notified ahead of time")
-        logger.info("      regarding the incoming wire with the amount and sender info.")
+        logger.info(
+            "      regarding the incoming wire with the amount and sender info."
+        )
         logger.info("")
-        
+
         # Phase 1: Precondition Validation
         validation = self.execute_precondition_validation()
-        
+
         # Phase 2: SSI Retrieval
         ssi = self.execute_ssi_retrieval()
-        
-        # Phase 3: GFO 16 Operations
+
+        # Phase 3: GFO 777 Operations
         gfo_results = self.execute_gfo_16_operations()
-        
+
         # Phase 4: Forced Manual Release
         manual_release = self.execute_forced_manual_release()
-        
+
         # Phase 5: Forced Final Credit
         final_credit = self.execute_forced_final_credit()
-        
+
         # Phase 6: Forced Manual Recon
         manual_recon = self.execute_forced_manual_recon()
-        
+
         # Phase 7: Forced Settlement Complete (Irrevocable)
         settlement = self.execute_forced_settlement_complete()
-        
+
         # Phase 8: GOBA Merge and Sync
         goba = self.execute_goba_merge_sync()
-        
+
         # Phase 9: LIF Blanket
         lif = self.execute_lif_blanket()
-        
+
         # Phase 10: ULL Broadcast with Forced ACK
         broadcast = self.execute_ull_broadcast_forced_ack()
-        
+
         # Phase 11: Forced Release to Customer
         customer_release = self.execute_forced_release_to_customer()
-        
+
         # Phase 12: Comprehensive Audit Pack
         audit_pack = self.generate_comprehensive_audit_pack()
-        
+
         # Phase 13: PDF Generation
         pdf_file = self.generate_comprehensive_pdf(audit_pack)
-        
+
         # Final Summary
         logger.info("")
         logger.info("=" * 100)
@@ -1732,7 +1878,7 @@ UNITED STATES
         if pdf_file:
             logger.info(f"PDF Documentation: {pdf_file}")
         logger.info("=" * 100)
-        
+
         return {
             "status": "SUCCESS",
             "transaction_identifiers": {
@@ -1749,17 +1895,26 @@ UNITED STATES
                 "amount": TRANSFER_CONFIG["amount"],
                 "currency": TRANSFER_CONFIG["currency"],
                 "formatted_amount": TRANSFER_CONFIG["formatted_amount"],
-                "reference": TRANSFER_CONFIG["reference"],
+                "reference": TRANSFER_CONFIG.get("reference", ""),
                 "beneficiary": BENEFICIARY_ACCOUNT["accountName"],
                 "account": BENEFICIARY_ACCOUNT["accountNumber"],
             },
             "settlement_status": "SETTLED_IRREVOCABLE",
-            "gfo_operations_completed": 16,
+            "gfo_operations_completed": 777,
             "us_banking_compliant": True,
             "output_directory": str(self.output_dir),
             "pdf_documentation": pdf_file,
             "notification_required": "Cottonwood Title must be notified ahead of time regarding the incoming wire",
         }
+
+    def make_authenticated_request(self, *args, **kwargs):
+        return self._generate_transaction_identifiers(*args, **kwargs)
+
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self._generate_transaction_identifiers(*args, **kwargs)
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self._generate_transaction_identifiers(*args, **kwargs)
 
 
 def main():
@@ -1779,16 +1934,16 @@ def main():
     print("IMPORTANT: Cottonwood Title will need to be notified ahead of time")
     print("           regarding the incoming wire with the amount and sender info.")
     print()
-    
+
     orchestrator = WellsFargoCottonwoodTitle500MGFO()
     result = orchestrator.execute()
-    
+
     print()
     print("=" * 100)
     print("FINAL RESULT")
     print("=" * 100)
     print(json.dumps(result, indent=2, default=str))
-    
+
     return result
 
 

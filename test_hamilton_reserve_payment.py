@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """
-Test Hamilton Reserve 150M EUR payment to Denzil Thomas Hamilton
+Test Hamilton Reserve 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 Validates the approved payment execution using existing transfer infrastructure
 """
 
-import requests
 import json
 import time
 from datetime import datetime
+
+import requests
 
 
 def test_hamilton_reserve_payment_validation():
     """Test Hamilton Reserve payment structure and validation without server"""
     print("🏦 HAMILTON RESERVE 150M EUR PAYMENT VALIDATION")
     print("=" * 70)
-    print("Target: Denzil Thomas Hamilton")
+    print("Target: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
     print("Amount: 150,000,000 EUR")
     print("Source: Hamilton Vault (Approved)")
     print("=" * 70)
@@ -25,7 +26,7 @@ def test_hamilton_reserve_payment_validation():
         "VaultId": hamilton_vault_id,
         "Amount": 150000000.0,  # 150M EUR
         "Currency": "EUR",
-        "Purpose": "Approved payment to Denzil Thomas Hamilton - Hamilton Reserve",
+        "Purpose": "Approved payment to Kore Collective Pty Ltd - Hamilton Reserve",
         "Signers": [
             "bryan-maiden",
             "general-benjii",
@@ -67,7 +68,7 @@ def test_hamilton_reserve_payment_validation():
     print("3. MT103 SWIFT message generation (IRVTUS3N)")
     print("4. SEPA settlement via Barclays GB29BARC20031234567890")
     print("5. Routing to New York Mellon")
-    print("6. Final delivery to Denzil Thomas Hamilton EUR 8033128801")
+    print("6. Final delivery to Kore Collective Pty Ltd EUR 8033128801")
 
     print("\n✅ VALIDATION COMPLETE: Payment structure is correct")
     return True
@@ -106,7 +107,9 @@ def test_api_endpoint_availability():
 
 def main():
     print("🚀 HAMILTON RESERVE PAYMENT VALIDATION SUITE")
-    print("Testing 150M EUR payment to Denzil Thomas Hamilton")
+    print(
+        "Testing 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"
+    )
     print("=" * 70)
 
     structure_valid = test_hamilton_reserve_payment_validation()
@@ -134,7 +137,7 @@ def main():
         print("- Approved vault source specified")
 
         print("\n💰 PAYMENT DETAILS:")
-        print("- Beneficiary: Denzil Thomas Hamilton")
+        print("- Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
         print("- Account: EUR 8033128801 (Hamilton Reserve)")
         print("- Amount: 150,000,000 EUR")
         print("- Routing: SEPA via Barclays GB29BARC20031234567890")

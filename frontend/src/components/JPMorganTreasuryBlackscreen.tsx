@@ -391,7 +391,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
           "UV_INFINITY", "UV_PRIME", "UV_GENESIS", "UV_TRANSCENDENTAL"
         ],
         certification: {
-          certifiedBy: "KoreVault Quantum System v77.7.7",
+          certifiedBy: "KoreVault Quantum System v7.7.7",
           digitalSignatures: ["BW Maiden", "General Benjii 777", "KoreNet Treasury", "JPM OpsAuth"],
           blockchainAnchored: true,
           complianceVerified: true,

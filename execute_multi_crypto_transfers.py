@@ -69,7 +69,7 @@ def execute_crypto_transfer(vault_id, currency, blockchain, amount=1000):
     }
 
     try:
-        print(f"Transfer request: {json.dumps(transfer_data, indent=2)}")
+        print(f"Transfer request: {json.dumps(transfer_data, indent=2, default=str)}")
 
         response = requests.post(
             "https://api.korenet.cloud/api/transfer/crypto-transfer-legacy",

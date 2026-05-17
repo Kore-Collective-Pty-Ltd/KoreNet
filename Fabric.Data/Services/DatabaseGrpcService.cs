@@ -35,8 +35,9 @@ namespace Fabric.Data.Services
             try
             {
                 _logger.LogInformation(
-                    "ListTransactions called: page={Page}, limit={Limit}, status={Status}, from={From}, to={To}",
-                    request.Page, request.Limit, request.StatusFilter, request.DateFrom, request.DateTo);
+                    "ListTransactions called: page={Page}, limit={Limit}, status={Status}, from={From}, to={To}, account={Account}, ref={Ref}, sender={Sender}",
+                    request.Page, request.Limit, request.StatusFilter, request.DateFrom, request.DateTo,
+                    request.AccountFilter, request.ReferenceFilter, request.SenderFilter);
 
                 var query = _dbContext.SettlementTransactions.AsQueryable();
 
@@ -55,6 +56,21 @@ namespace Fabric.Data.Services
                 if (!string.IsNullOrEmpty(request.StatusFilter))
                 {
                     query = query.Where(t => t.Status == request.StatusFilter);
+                }
+
+                if (!string.IsNullOrEmpty(request.AccountFilter))
+                {
+                    query = query.Where(t => t.AccountNumber == request.AccountFilter);
+                }
+
+                if (!string.IsNullOrEmpty(request.ReferenceFilter))
+                {
+                    query = query.Where(t => t.SettlementReference == request.ReferenceFilter);
+                }
+
+                if (!string.IsNullOrEmpty(request.SenderFilter))
+                {
+                    query = query.Where(t => t.CustomerId == request.SenderFilter);
                 }
 
                 var totalCount = await query.CountAsync(context.CancellationToken);

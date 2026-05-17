@@ -5,21 +5,21 @@ Bypasses Zero-Trust policy using LICK HMAC signatures
 50 BTC from Fidelity + 50 BTC from Sohar Bank
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import hashlib
 import time
-from datetime import datetime
 import uuid
+from datetime import datetime
 
-KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+import requests
 
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+KORE_LICK_HMAC_KEY = _lick_shim()
 if not KORE_LICK_HMAC_KEY:
-
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 FABRIC_API_URL = "https://fabric.korenet.cloud/api/v1"
 KORENET_API_URL = "https://api.korenet.cloud/api/v1"

@@ -5,18 +5,20 @@ Comprehensive workflow for archiving proofs, reconciling balances, and closing t
 after bank execution and client-visible settlement completion
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+import requests
+
 from execute_comprehensive_transaction_settlement import (
     ComprehensiveTransactionSettlement,
 )
@@ -189,7 +191,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
             },
             "audit_trail": {
                 "reconciliation_hash": hashlib.sha256(
-                    json.dumps(system_balances, sort_keys=True).encode()
+                    json.dumps(system_balances, sort_keys=True, default=str).encode()
                 ).hexdigest(),
                 "verification_timestamp": self.timestamp.isoformat(),
                 "reconciliation_certificate": f"RC-{uuid.uuid4().hex[:8].upper()}",
@@ -545,6 +547,46 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         logger.info(f"✅ Sentinel Ops transaction closure: {phase_result['status']}")
         return phase_result
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
+
     def execute_post_settlement_archival_workflow(
         self, transaction_data: Dict[str, Any]
     ) -> Dict[str, Any]:
@@ -621,7 +663,7 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
 
         results_filename = f"post_settlement_archival_{self.workflow_id}.json"
         with open(results_filename, "w") as f:
-            json.dump(workflow_results, f, indent=2)
+            json.dump(workflow_results, f, indent=2, default=str)
 
         logger.info("\n" + "=" * 80)
         logger.info("🎉 POST-SETTLEMENT ARCHIVAL AND CLOSURE WORKFLOW COMPLETED!")
@@ -639,6 +681,12 @@ class PostSettlementArchivalWorkflow(ComprehensiveTransactionSettlement):
         logger.info("=" * 80)
 
         return workflow_results
+
+    def execute_api_call_with_lick(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+    def setup_authentication(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
 
 
 def main():
@@ -661,6 +709,19 @@ def main():
 
     archival = PostSettlementArchivalWorkflow()
     results = archival.execute_post_settlement_archival_workflow(sample_transaction)
+
+    # Submit to production rail
+    try:
+        rail_result = archival.submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return results["overall_status"] in ["SUCCESS", "PARTIAL_SUCCESS"]
 

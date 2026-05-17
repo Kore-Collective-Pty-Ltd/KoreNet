@@ -19,7 +19,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
     });
-    
+
     options.ConfigureHttpsDefaults(httpsOptions =>
     {
         httpsOptions.ClientCertificateMode = Microsoft.AspNetCore.Server.Kestrel.Https.ClientCertificateMode.AllowCertificate;
@@ -39,7 +39,7 @@ builder.Services.AddAuthentication()
         options.RevocationMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
     });
 
-var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korechain.io";
+var koreChainEndpoint = builder.Configuration["KoreChain:Endpoint"] ?? "https://api.korenet.cloud";
 var koreChainNetwork = builder.Configuration["KoreChain:Network"] ?? "KoreChain";
 var koreChainApiKeySecretName = builder.Configuration["KoreChain:ApiKeySecretName"] ?? "jwt-api-key";
 
@@ -67,20 +67,7 @@ var koreChainOptions = new KoreChainOptions
     TimeoutSeconds = 30
 };
 
-builder.Services.AddSingleton(koreChainOptions);
-builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
-    .ConfigureHttpClient(client =>
-    {
-        client.BaseAddress = new Uri(koreChainEndpoint);
-        client.Timeout = TimeSpan.FromSeconds(30);
-    });
-
-builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
-builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
-builder.Services.AddSingleton<IEncryptionService, Common.Fabric.Security.EncryptionService>();
-builder.Services.AddSingleton<IRegulatoryComplianceService, Common.Fabric.Compliance.RegulatoryComplianceService>();
-
-// Military-Grade Security
+// Military-Grade Security (KoreBridge-specific; not supplied by AddCommonFabric).
 builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
 builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
 
@@ -88,21 +75,42 @@ builder.Services.AddScoped<IKoreBridgeService, KoreBridgeService>();
 builder.Services.AddScoped<IBlockchainAnchoringService, BlockchainAnchoringService>();
 builder.Services.AddScoped<ICrossChainOrchestrationService, CrossChainOrchestrationService>();
 
-Common.Fabric.DependencyInjection.AddCommonFabric(builder.Services, builder.Configuration);
-builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
-builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp => 
-    sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
+// PR-9: real JSON-RPC client backing Layer 4 / Layer 5 receipt + confirmation
+// checks and MonitorChainAsync in CrossChainOrchestrationService. Singleton
+// because it holds only the IHttpClientFactory and a timeout; the factory
+// itself handles per-request HttpMessageHandler lifetime management.
+builder.Services.AddHttpClient(nameof(EvmJsonRpcClient));
+builder.Services.AddSingleton<IEvmJsonRpcClient, EvmJsonRpcClient>();
 
-var serviceBusEndpoint = builder.Configuration["MessageBus:ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net";
-builder.Services.AddSingleton<Common.Fabric.Messaging.IMessageBus>(sp =>
-{
-    return new Common.Fabric.Messaging.MessageBus(
-        builder.Configuration,
-        sp.GetRequiredService<IEncryptionService>(),
-        sp.GetRequiredService<IAuditTrail>(),
-        sp.GetRequiredService<IRegulatoryComplianceService>()
-    );
-});
+// AddCommonFabric registers IAuditTrail / IStructuredLogger / IEncryptionService /
+// IRegulatoryComplianceService / IMessageBus as scoped — when
+// KoreNet:EventHub:Enabled=true it also inserts the EventHubMirroringMessageBus
+// decorator in front of IMessageBus so every IMessageBus.PublishAsync fans out
+// to Azure Event Hubs in addition to the authoritative Service Bus. The previous
+// KoreBridge bootstrap re-registered the common services as singletons before and
+// a hand-rolled singleton IMessageBus after, which captured scoped deps from a
+// singleton (captive-dependency anti-pattern fixed on PaymentMirrorEventPublisher
+// in #4428 and KoreEventHubPublisher in #4430) and silently excluded KoreBridge
+// from the control-plane Event Hub fan-out. Dropping both overrides lets the
+// canonical Common.Fabric wiring stand.
+Common.Fabric.DependencyInjection.AddCommonFabric(builder.Services, builder.Configuration);
+
+// KoreChain client — KoreBridge-specific overrides. Must run AFTER AddCommonFabric
+// because Common.Fabric/DependencyInjection.cs:297-304 also registers KoreChainOptions
+// (with no Key-Vault-sourced ApiKey) and an unconfigured HttpClient<IKoreChainClient>
+// (no BaseAddress, no Timeout). Last-registration-wins; ordering these after ensures
+// KoreBridge's Key-Vault-resolved ApiKey, Transport=http, BaseAddress, and Timeout
+// on the typed HttpClient stand. Addresses Devin Review finding 3106398049 on #4431.
+builder.Services.AddSingleton(koreChainOptions);
+builder.Services.AddHttpClient<IKoreChainClient, KoreChainHttpClient>()
+    .ConfigureHttpClient(client =>
+    {
+        client.BaseAddress = new Uri(koreChainEndpoint);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    });
+builder.Services.AddHostedService<BitcoinFiatBridgeRelayService>();
+builder.Services.AddScoped<IBitcoinFiatBridgeRelayService>(sp =>
+    sp.GetServices<IHostedService>().OfType<BitcoinFiatBridgeRelayService>().First());
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False";
 builder.Services.AddStackExchangeRedisCache(options =>
@@ -132,28 +140,28 @@ app.MapHub<CrossChainHub>("/hubs/crosschain");
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "KoreBridge", 
-    version = "77.7.7",
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "KoreBridge",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "KoreBridge", 
-    version = "77.7.7",
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "KoreBridge",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "KoreBridge", 
-    version = "77.7.7",
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "KoreBridge",
+    version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "KoreBridge", 
-    version = "77.7.7",
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "KoreBridge",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -172,7 +180,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "KoreBridge",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -181,7 +189,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "KoreBridge",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -196,12 +204,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -209,7 +217,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -226,14 +234,14 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
         authMessage,
         traceId,
         module = "KoreBridge",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

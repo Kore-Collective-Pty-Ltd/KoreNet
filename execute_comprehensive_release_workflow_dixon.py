@@ -11,7 +11,7 @@ import requests
 import hashlib
 import hmac
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -91,7 +91,7 @@ class DixonAttorneysReleaseWorkflow:
             # 'kip_reference': transfer['kip_reference'],
             # 'user_email': self.user_email,
             # 'auto_approval': True,
-            # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
         # lick_signature = self.generate_lick_signature(json.dumps(payload))
@@ -119,7 +119,7 @@ class DixonAttorneysReleaseWorkflow:
                     # 'amount': f"{transfer['amount']:,.2f} {transfer['currency']}",
                     # 'beneficiary': transfer['beneficiary_name'],
                     # 'release_id': f"RELEASE-{transfer['transfer_id']}-{int(time.time())}",
-                    # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+                    # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
                 # }
             # else:
                 # raise Exception(f"API returned status {response.status_code}")
@@ -134,7 +134,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'amount': f"{transfer['amount']:,.2f} {transfer['currency']}",
                 # 'beneficiary': transfer['beneficiary_name'],
                 # 'release_id': f"RELEASE-{transfer['transfer_id']}-{int(time.time())}",
-                # 'timestamp': datetime.utcnow().isoformat() + 'Z',
+                # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z',
             # }
 
     # def execute_pairing_dissolution(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
@@ -156,7 +156,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'escrow_account_preservation': 'confirmed',
                 # 'balance_reconciliation': 'verified'
             # },
-            # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def execute_master_vault_sync(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
@@ -178,7 +178,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'destination_vault_balance': f"Updated after {transfer['amount']:,.2f} {transfer['currency']} credit",
                 # 'master_vault_balance': 'Synchronized'
             # },
-            # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def execute_ull_broadcast(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
@@ -207,7 +207,7 @@ class DixonAttorneysReleaseWorkflow:
             # broadcast_data['responses'][system] = {
                 # 'status': 'acknowledged',
                 # 'processing_confirmed': True,
-                # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+                # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
             # }
 
         # return broadcast_data
@@ -232,7 +232,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'destination_vault': f"FNB-ZAR-Vault-{transfer['destination_account'].replace(' ', '')}",
                 # 'pairing_type': 'post_release_operational'
             # },
-            # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def generate_digital_signatures(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
@@ -251,7 +251,7 @@ class DixonAttorneysReleaseWorkflow:
             # signatures[signatory.lower().replace(' ', '_')] = {
                 # 'signatory_name': signatory,
                 # 'signature_hash': f"SIG-{signatory.replace(' ', '')}-{int(time.time())}",
-                # 'signature_timestamp': datetime.utcnow().isoformat() + 'Z',
+                # 'signature_timestamp': datetime.now(timezone.utc).isoformat() + 'Z',
                 # 'signature_method': 'ECDSA_P256_SHA256',
                 # 'certificate_authority': 'KoreNet Digital Notary',
                 # 'validation_status': 'verified'
@@ -264,7 +264,7 @@ class DixonAttorneysReleaseWorkflow:
             # 'signatures': signatures,
             # 'signature_count': len(signatories),
             # 'validation_status': 'all_verified',
-            # 'timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def generate_comprehensive_pdf_documentation(self, transfer: Dict[str, Any], workflow_results: Dict[str, Any]) -> Dict[str, Any]:
@@ -279,7 +279,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'mt103_confirmation': {
                     # 'field_20': transfer['kip_reference'],
                     # 'field_23b': 'CRED',
-                    # 'field_32a': f"{datetime.utcnow().strftime('%y%m%d')}{transfer['currency']}{transfer['amount']:,.2f}",
+                    # 'field_32a': f"{datetime.now(timezone.utc).strftime('%y%m%d')}{transfer['currency']}{transfer['amount']:,.2f}",
                     # 'field_50k': f"/{transfer['source_account']}\nCAPITEC BANK LIMITED\nSTELLENBOSCH, SOUTH AFRICA",
                     # 'field_59': f"/{transfer['destination_account']}\n{transfer['beneficiary_name']}\n{transfer['bank_name']}\nHATFIELD, PRETORIA, SOUTH AFRICA",
                     # 'field_70': f"/RFB/{transfer['kip_reference']}\n/INV/KIP PAYMENT TO DIXON ATTORNEYS\n/ACK/REQUEST ACKNOWLEDGMENT",
@@ -313,7 +313,7 @@ class DixonAttorneysReleaseWorkflow:
                 # }
             # },
             # 'pdf_filename': f"dixon_{transfer['transfer_id'].lower()}_comprehensive_release_pack.pdf",
-            # 'generation_timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'generation_timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def execute_single_transfer_workflow(self, transfer: Dict[str, Any]) -> Dict[str, Any]:
@@ -346,7 +346,7 @@ class DixonAttorneysReleaseWorkflow:
             # 'workflow_status': 'completed',
             # 'workflow_components': workflow_results,
             # 'pdf_documentation': pdf_documentation,
-            # 'execution_timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'execution_timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
     # def execute_parallel_workflows(self) -> Dict[str, Any]:
@@ -374,7 +374,7 @@ class DixonAttorneysReleaseWorkflow:
                         # 'transfer_id': transfer['transfer_id'],
                         # 'workflow_status': 'error',
                         # 'error_message': str(e),
-                        # 'execution_timestamp': datetime.utcnow().isoformat() + 'Z'
+                        # 'execution_timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
                     # })
 
         # return {
@@ -393,7 +393,7 @@ class DixonAttorneysReleaseWorkflow:
                 # 'ull_systems_notified': True,
                 # 'vault_operations_completed': True
             # },
-            # 'execution_timestamp': datetime.utcnow().isoformat() + 'Z'
+            # 'execution_timestamp': datetime.now(timezone.utc).isoformat() + 'Z'
         # }
 
 # def main():

@@ -31,7 +31,7 @@ namespace KoreNet.API.Services
             if (activity != null)
             {
                 activity.SetTag("service.name", "korenet-orchestration");
-                activity.SetTag("service.version", "77.7.7");
+                activity.SetTag("service.version", "7.7.7");
                 activity.SetTag("environment", "production");
             }
 

@@ -4,12 +4,16 @@ Equity Uganda 10M USD Vault Fund Release Workflow
 Complete vault release using identified Equity Uganda vault codes
 """
 
-import os
-import json
-import uuid
 import datetime
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-from typing import Dict, Any, List
+import uuid
+from typing import Any, Dict, List
+
+import requests
 
 
 class EquityUgandaVaultReleaseWorkflow:
@@ -27,6 +31,46 @@ class EquityUgandaVaultReleaseWorkflow:
         self.swift_code = "EQBLUGKA"
 
         self.execution_release_id = f"EQUITY-RELEASE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_complete_release_workflow(self):
         """Execute complete Equity Uganda vault release workflow"""
@@ -155,6 +199,25 @@ class EquityUgandaVaultReleaseWorkflow:
             workflow_results["error"] = str(e)
             workflow_results["completion_time"] = datetime.datetime.now().isoformat()
             return workflow_results
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def _release_single_vault_funds(self) -> Dict[str, Any]:
         """Release funds from Equity Uganda vault with full balance"""

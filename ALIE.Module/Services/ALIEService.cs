@@ -55,7 +55,7 @@ public sealed class ALIEService : IALIEService
         var status = new ALIEHealthStatus
         {
             IsHealthy = true,
-            Version = "777.7.7",
+            Version = "7.7.7",
             Module = "ALIE",
             ActiveInterventions = activeActions.Count,
             ActiveStrategies = activeStrategies.Count,

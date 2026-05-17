@@ -9,7 +9,7 @@ import logging
 import asyncio
 import aiohttp
 from typing import Dict, Any, List
-from datetime import datetime
+from datetime import datetime, timezone
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -113,7 +113,7 @@ class VaultSyncService:
             sync_results["sync_details"].append(
                 {
                     "vault_id": vault_id,
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "results": results,
                 }
             )

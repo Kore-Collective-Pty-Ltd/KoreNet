@@ -6,7 +6,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// GLOBAL SETTLEMENT TRUTH SYSTEM - Models
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Settlement truth is state-driven, not calendar-driven.
     /// Once proven, delay becomes institutional liability.
@@ -142,7 +142,7 @@ namespace Common.Fabric.SettlementTruth
     {
         public Dictionary<string, BankRegulatorProfile> Banks { get; set; } = new();
         public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
     }
 
     #endregion

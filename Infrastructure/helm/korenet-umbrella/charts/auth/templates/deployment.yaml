@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "auth.fullname" . }}
-  labels:
-    {{- include "auth.labels" . | nindent 4 }}
+  labels: {{ include "auth.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "auth.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "auth.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "auth.selectorLabels" . | nindent 8 }}
+      labels: {{ include "auth.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -31,10 +28,16 @@ spec:
             - name: grpc
               containerPort: {{ .Values.service.grpc.targetPort }}
               protocol: TCP
-          {{- if .Values.env }}
-          {{- if kindIs "slice" .Values.env }}
           env:
+            # Operator-supplied extras from .Values.env (rendered FIRST
+            # so that Kubernetes last-one-wins semantics keep the
+            # critical secret-backed env vars below authoritative).
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            # Critical secret-backed env vars â€” always injected regardless of
+            # whether .Values.env is set by the operator. This keeps the
+            # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -65,6 +68,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: SuperAdmin__Email
+              value: "bryan@korenet.cloud"
+            - name: SuperAdmin__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -85,6 +95,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -95,9 +115,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-          {{- end }}
-          {{- end }}
-          {{- if .Values.livenessProbe }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -105,12 +137,7 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          {{- end }}
           {{- if .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:

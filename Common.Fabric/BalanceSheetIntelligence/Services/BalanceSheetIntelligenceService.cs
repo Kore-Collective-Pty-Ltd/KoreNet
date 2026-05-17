@@ -1,5 +1,5 @@
 // BalanceSheetIntelligenceService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 3: Balance Sheet Intelligence - Master Orchestration Service
 // Real-time solvency surface, liquidity graph, encumbrance map, capital buffers, stress scenario engine
 // System must continuously simulate: Market crashes, Counterparty defaults, Liquidity freezes
@@ -28,7 +28,7 @@ public class BalanceSheetIntelligenceService : IBalanceSheetIntelligenceService
     private readonly IEncumbranceMapService _encumbranceService;
     private readonly ICapitalBufferService _capitalService;
     private readonly IStressScenarioEngine _stressEngine;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public BalanceSheetIntelligenceService(
         ILogger<BalanceSheetIntelligenceService> logger,

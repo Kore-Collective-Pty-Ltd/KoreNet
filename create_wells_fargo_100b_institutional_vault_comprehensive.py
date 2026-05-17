@@ -131,15 +131,14 @@ class WellsFargoVaultManager:
             sys.exit(1)
         return ""
     
-    def _get_lick_hmac_key(self) -> str:
-        """Get LICK HMAC key from environment"""
-        lick_key = os.getenv("JWT_SECRET")  # Using JWT_SECRET as LICK key per Devin secrets
-        if lick_key:
-            print("✅ Retrieved LICK HMAC key from environment")
-            return lick_key
-        
-        print("⚠️  LICK HMAC key not found in environment")
-        return ""
+    def _get_lick_hmac_key(self) -> bytes:
+        """Get LICK HMAC key from sovereign Key Vault shim."""
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        print("\u2705 Retrieved LICK HMAC key from sovereign Key Vault shim")
+        return lick_key
     
     def _generate_lick_signature(self, payload: Dict[str, Any]) -> tuple:
         """Generate LICK HMAC-SHA256 signature"""

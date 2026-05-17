@@ -487,8 +487,8 @@
       },
       "OpenTelemetry.Api": {
         "type": "Transitive",
-        "resolved": "1.10.0",
-        "contentHash": "HcmxppwGFna1oY8cLX6hZ/nU1dw07UutfOVCltrbVE3RNYwRD7qFdQRtQQAoKZnbXE9yW4QMdtohcLClNFOk8w=="
+        "resolved": "1.15.3",
+        "contentHash": "fX+fkCysfPut+qCcT3bKqyX4QN9Saf4CgX8HLOHywEVD+Xr7sULtfuypITpoDysjx8R59dn/3mWhgimMH8cm/g=="
       },
       "Polly": {
         "type": "Transitive",
@@ -627,11 +627,11 @@
         "type": "Project",
         "dependencies": {
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.bankserv.sa.core": {
@@ -670,15 +670,15 @@
         "type": "Project",
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "KoreNet.Common": "[77.7.7, )",
-          "KoreNet.Shared": "[77.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
+          "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.omegaengine": {
@@ -686,12 +686,12 @@
         "dependencies": {
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Dapper": "[2.*, )",
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Npgsql": "[10.0.0, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.payments.sa.application": {
@@ -718,11 +718,11 @@
       "korenet.payments.sa.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Governance": "[77.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
           "KoreNet.Payments.SA.Application": "[7.7.7, )",
           "KoreNet.Payments.SA.Core": "[7.7.7, )",
           "KoreNet.Persistence.Postgres": "[7.7.7, )",
-          "KoreNet.TransactionGate": "[77.7.7, )",
+          "KoreNet.TransactionGate": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
@@ -743,7 +743,7 @@
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Http": "[10.0.3, )",
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )",
-          "Microsoft.Extensions.Http.Resilience": "[10.0.3, )",
+          "Microsoft.Extensions.Http.Resilience": "[10.1.0, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
@@ -764,19 +764,19 @@
       "korenet.shared": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.transactiongate": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.BankingLayers": "[77.7.7, )",
-          "KoreNet.Governance": "[77.7.7, )",
-          "KoreNet.OmegaEngine": "[77.7.7, )",
+          "KoreNet.BankingLayers": "[7.7.7, )",
+          "KoreNet.Governance": "[7.7.7, )",
+          "KoreNet.OmegaEngine": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "OpenTelemetry.Api": "[1.10.*, )"
+          "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.treasury.sa.core": {

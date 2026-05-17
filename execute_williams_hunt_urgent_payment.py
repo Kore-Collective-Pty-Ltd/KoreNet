@@ -4,18 +4,19 @@ Execute urgent 8.5M ZAR payment to Williams Hunt at FNB with T+0 settlement
 Uses production KoreNet API with KORENET_PROD_TOKEN authentication
 """
 
-import requests
 import json
 import os
 import time
 from datetime import datetime
+
+import requests
 
 
 def execute_williams_hunt_payment():
     """Execute urgent Williams Hunt 8.5M ZAR payment"""
 
     api_url = "https://api.korenet.cloud/api/transfer/pay-williams-hunt-8500000-zar"
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     if not token:
         print("❌ KORENET_PROD_TOKEN not found in environment variables")

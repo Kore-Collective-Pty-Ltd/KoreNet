@@ -129,8 +129,8 @@ class FinancialServicesManager:
         import os
 
         return {
-            "Authorization": f"Bearer {os.getenv('WISE_API_TOKEN', '')}",
-            "X-2fa-approval": os.getenv("WISE_2FA_APPROVAL", ""),
+            "Authorization": f"Bearer {os.getenv('WISE_API_TOKEN')}",
+            "X-2fa-approval": os.getenv("WISE_2FA_APPROVAL"),
             "X-Signature": self._generate_wise_signature(),
         }
 
@@ -139,7 +139,7 @@ class FinancialServicesManager:
         import os
 
         return {
-            "Authorization": f"Bearer {os.getenv('REVOLUT_API_TOKEN', '')}",
+            "Authorization": f"Bearer {os.getenv('REVOLUT_API_TOKEN')}",
             "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
 
@@ -148,8 +148,8 @@ class FinancialServicesManager:
         import os
 
         return {
-            "Authorization": f"Bearer {os.getenv('PAYONEER_API_TOKEN', '')}",
-            "X-Payoneer-Client-Id": os.getenv("PAYONEER_CLIENT_ID", ""),
+            "Authorization": f"Bearer {os.getenv('PAYONEER_API_TOKEN')}",
+            "X-Payoneer-Client-Id": os.getenv("PAYONEER_CLIENT_ID"),
             "X-Request-ID": f"korenet-{datetime.now().timestamp()}",
         }
 

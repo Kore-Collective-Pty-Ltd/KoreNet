@@ -173,7 +173,7 @@ public class GlobalService : IGlobalService
     private void InitializeDefaults()
     {
         _globalConfig = new GlobalConfiguration(
-            "77.7.7", "Production", "USD", "en-US", "UTC",
+            "7.7.7", "Production", "USD", "en-US", "UTC",
             new Dictionary<string, object>
             {
                 ["maxTransactionAmount"] = 100_000_000m,

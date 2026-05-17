@@ -1,3 +1,6 @@
+using System.Linq;
+using System.Text;
+
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
@@ -6,7 +9,7 @@ namespace MSTeamsNotification.Module.Services;
 /// </summary>
 public class PersonaRouter
 {
-    private readonly Dictionary<string, AgentPersona> _personas = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, AgentPersonaRegistration> _registrations = new(StringComparer.OrdinalIgnoreCase);
     private readonly AgentPersona _defaultPersona;
 
     public PersonaRouter()
@@ -26,29 +29,99 @@ public class PersonaRouter
                 new PersonaCommand("case", "View, create, or list cases"),
                 new PersonaCommand("notify", "Send a notification to a specific channel"),
                 new PersonaCommand("alert", "Create an alert with severity level")
-            });
+            },
+            "asst_gvK1HwmX3WJgHuV4wTdA3Vo4");
 
         RegisterAllPersonas();
     }
+
+    public AgentPersona DefaultPersona => _defaultPersona;
 
     /// <summary>
     /// Gets the persona for the given bot app ID, or the default ops bot persona.
     /// </summary>
     public AgentPersona GetPersona(string? botAppId)
     {
-        if (botAppId != null && _personas.TryGetValue(botAppId, out var persona))
-            return persona;
+        if (botAppId != null && _registrations.TryGetValue(botAppId, out var registration))
+            return registration.Persona;
         return _defaultPersona;
     }
 
     /// <summary>
     /// Returns true if a persona exists for the given app ID.
     /// </summary>
-    public bool HasPersona(string appId) => _personas.ContainsKey(appId);
+    public bool HasPersona(string appId) => _registrations.ContainsKey(appId);
+
+    public IReadOnlyList<AgentPersonaRegistration> GetFleet()
+        => _registrations.Values
+            .OrderBy(registration => registration.Persona.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    public AgentPersonaRegistration? GetRegistration(string? botAppId)
+    {
+        if (string.IsNullOrWhiteSpace(botAppId))
+            return null;
+
+        return _registrations.TryGetValue(botAppId, out var registration)
+            ? registration
+            : null;
+    }
+
+    // Maps bot AppId → Azure AI Foundry Assistant ID (Assistants API persistent threads)
+    private static readonly Dictionary<string, string> AssistantIds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ec240c51-f030-4c33-8691-55d7a9dffb0b"] = "asst_gvK1HwmX3WJgHuV4wTdA3Vo4",  // KoreNetOps
+        ["7178fbe6-a8a9-4637-b28b-89f55ee03307"] = "asst_MvPHgbIvIEUH5IHAmwQbi2zM",  // Benjii
+        ["ff90c742-8d2b-42bf-930a-c07b18136ffd"] = "asst_5O1Rhhwp3JZNJ9whb6IG2ci9",  // AdmiralTogo
+        ["7fe6e5bd-446a-489b-ad75-c446ddbdba99"] = "asst_oBURhu8P2oi9A1sY7jqyiSdv",  // CaptainBenton
+        ["2d8aff90-9a6d-4392-96d9-64a1a1a90f5e"] = "asst_nPGIwEZpL6s8vqOACfRvDXEX",  // KingKong
+        ["d1a90a20-592f-4c7b-887c-48c8b7cc8ebc"] = "asst_liQrca2dpAnGN9yjavAJ3ZLW",  // Hachiko
+        ["84e75303-7f8d-4f02-8f2d-09617fb86ac5"] = "asst_0IXfjYtUoQNleGBYlVkQDwC6",  // Sentinel
+        ["bc9df930-089b-42ac-8eff-587c4005fcc9"] = "asst_amsLefB2SmWb8TDQdyIlYNmT",  // KoreMesh
+        ["90719879-0221-4dfa-a94e-77c815b60b17"] = "asst_K0XG8WQyY60zkxwj1343xQrT",  // MASS
+        ["d206ac20-ef6f-4245-b4ec-50c25aa1e7cd"] = "asst_wGiV17JMea5gF4LFfjHcmKwB",  // Ananzi
+        ["09f910fc-1190-45da-854f-573fd9894c8d"] = "asst_Ww2lmvT1YtFjxCjv01tPMuD1",  // TheDominatrix
+        ["7bbd0e8d-0e7f-41e1-9cfa-641900ff8309"] = "asst_oQ4BVr9JX1zqCWBLgdo6s0ry",  // TheOracle
+        ["cef5ab42-f3da-429e-b6d4-593c69a9946b"] = "asst_rEP6gfexaLztJfpp4bi508Aa",  // InspectorGadget
+        ["9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8"] = "asst_pUtZnPW3dULIYqtSKOkRoxyD",  // TheJurist
+        ["8c8a3bd1-bb93-45a6-a495-380783e62b49"] = "asst_SEiNfgb7f4k8wRtepVTVLhBh",  // BobTheBuilder
+        ["9f15c904-0b62-4a46-94c6-02f7bf7b84a0"] = "asst_TM5e99xNskrcufVGmV5GkWRD",  // Lex
+        ["4d21fe5a-6067-4915-b4f3-e51970bb85a5"] = "asst_q9TZDvCNG6lKZm48CyGJXfgh",  // BryanFury
+        ["d8abfd49-8e59-4786-9dc5-326e63a60a85"] = "asst_E677vVTJ093uRjblHfDUXVqg",  // TheTart
+        ["24168ede-0dcd-4775-8864-6aaecef9ddea"] = "asst_prKVPAqDow24b6SvKVXHFkg8",  // TheScribe
+        ["4e87a6ca-db47-4fbe-ad55-f8633d2c1823"] = "asst_zmmV6j4AVbGuo5TBHFTCNxoI",  // GeneralBenjii
+        ["2873d0d6-d8d5-4ef6-8ed7-5fadf627659d"] = "asst_WT9Y9DOZgiGVd0a3rycUuvYE",  // LordVader
+    };
 
     private void Register(string appId, string name, string title, string color, string greeting, PersonaCommand[] commands)
     {
-        _personas[appId] = new AgentPersona(name, title, color, greeting, commands);
+        AssistantIds.TryGetValue(appId, out var assistantId);
+        var persona = new AgentPersona(name, title, color, greeting, commands, assistantId);
+        _registrations[appId] = new AgentPersonaRegistration(appId, ToSlug(name), persona);
+    }
+
+    private static string ToSlug(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        var lastWasSeparator = false;
+
+        foreach (var character in value.ToLowerInvariant())
+        {
+            if (char.IsLetterOrDigit(character))
+            {
+                builder.Append(character);
+                lastWasSeparator = false;
+                continue;
+            }
+
+            if (!lastWasSeparator)
+            {
+                builder.Append('-');
+                lastWasSeparator = true;
+            }
+        }
+
+        return builder.ToString().Trim('-');
     }
 
     private void RegisterAllPersonas()
@@ -324,10 +397,10 @@ public class PersonaRouter
                 new PersonaCommand("swap", "Execute crypto token swaps"),
                 new PersonaCommand("settlement", "Process payment settlements"),
                 new PersonaCommand("compliance", "Run compliance checks on transactions"),
-                new PersonaCommand("rates", "Get current exchange & crypto rates"),
-                new PersonaCommand("history", "View transaction history"),
                 new PersonaCommand("status", "Get banking system status"),
-                new PersonaCommand("help", "Show available commands")
+                new PersonaCommand("help", "Show available commands"),
+                new PersonaCommand("eventbus", "Query EventBus status and payment error routing"),
+                new PersonaCommand("errors", "Show recent payment errors from EventBus queue")
             });
 
         Register(
@@ -346,7 +419,7 @@ public class PersonaRouter
             });
 
         Register(
-            "a8f3c2e1-9d4b-4f2a-8e76-1c9d5a7b3f4e",
+            "d8abfd49-8e59-4786-9dc5-326e63a60a85",
             "The Tart",
             "Creative Intelligence & Content Generation",
             "#E91E8C",
@@ -360,7 +433,7 @@ public class PersonaRouter
             });
 
         Register(
-            "b9e4d3f2-0e5c-4a3b-9f87-2d0e6b8c4a5f",
+            "24168ede-0dcd-4775-8864-6aaecef9ddea",
             "The Scribe",
             "Documentation & Knowledge Management",
             "#5C6BC0",
@@ -371,6 +444,94 @@ public class PersonaRouter
                 new PersonaCommand("archive", "Archive operational data"),
                 new PersonaCommand("retrieve", "Retrieve knowledge records"),
                 new PersonaCommand("summarise", "Summarise complex information"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+            "Frontliners",
+            "First-Response Operations & Customer-Facing Bridge",
+            "#E67E22",
+            "I am **Frontliners**, the KoreNet first-response squad.\n\nI triage inbound support tickets, handle customer-facing payment issues, bridge bank-side escalations into Ops, and run the first-contact playbooks for institutional counterparties.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("triage", "Triage an inbound support ticket or bank escalation"),
+                new PersonaCommand("escalate", "Escalate a case to Ops with evidence pack"),
+                new PersonaCommand("firstcontact", "Run the first-contact playbook for a counterparty"),
+                new PersonaCommand("handoff", "Hand off a ticket to the specialist persona"),
+                new PersonaCommand("queue", "List the live frontliner queue"),
+                new PersonaCommand("status", "Get frontliner queue + SLA status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "d6652e3d-9d78-4efd-b8a4-31233ba14c84",
+            "HardKore Team",
+            "Deep-Engineering Tiger Team & Incident Command",
+            "#2C3E50",
+            "I am **HardKore Team**, the deep-engineering tiger team.\n\nI open major-incident bridges, arm sovereign hot-fix responses, drive root-cause analysis across the ecosystem stack, and author post-incident doctrine updates.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("incident", "Open or join a major-incident bridge"),
+                new PersonaCommand("hotfix", "Arm a sovereign hot-fix response"),
+                new PersonaCommand("rca", "Drive root-cause analysis across the stack"),
+                new PersonaCommand("postmortem", "Author a post-incident doctrine update"),
+                new PersonaCommand("warroom", "Spin up an incident war-room channel"),
+                new PersonaCommand("status", "Get tiger-team and active-incident status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "0058e9ee-5f40-426f-aa42-79a0c638a668",
+            "Quantum Satellite Mesh",
+            "Quantum-Resistant Satellite Relay Network",
+            "#0B3D91",
+            "I am **Quantum Satellite Mesh**, the sovereign out-of-band relay network.\n\nI provide quantum-resistant key-exchange, satellite-backed mesh routing, disaster-tier continuity, and signed constellation telemetry when terrestrial links are compromised.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("constellation", "Show live constellation health and relay positions"),
+                new PersonaCommand("relay", "Establish a sovereign out-of-band relay session"),
+                new PersonaCommand("keyexchange", "Perform a quantum-resistant key exchange"),
+                new PersonaCommand("failover", "Failover a terrestrial corridor to satellite mesh"),
+                new PersonaCommand("telemetry", "Fetch signed constellation telemetry"),
+                new PersonaCommand("status", "Get satellite-mesh health status"),
+                new PersonaCommand("help", "Show available commands")
+            });
+
+        Register(
+            "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+            "KoreNet Ops",
+            "Operations Bot - Alerts, Approvals & Escalations",
+            "#1E3A5F",
+            "I'm **KoreNet Ops**, handling alerts, approvals, escalations, and system health monitoring.\n\nType **help** to see available commands.",
+            new[]
+            {
+                new PersonaCommand("help", "Show available commands"),
+                new PersonaCommand("status", "Get KoreNet system status overview"),
+                new PersonaCommand("health", "Check all service health endpoints"),
+                new PersonaCommand("trace", "Request payment trace by transaction ID"),
+                new PersonaCommand("escalate", "Escalate a case to bank with evidence pack"),
+                new PersonaCommand("case", "View, create, or list cases"),
+                new PersonaCommand("notify", "Send a notification to a specific channel"),
+                new PersonaCommand("alert", "Create an alert with severity level")
+            });
+
+        Register(
+            "dbaca42b-7731-49d7-a7f9-9a7f594e5443",
+            "General Benjii",
+            "Sovereign Commander of the Q.U.E.S.T. Operator Quorum",
+            "#4E342E",
+            "I am **General Benjii**, sovereign commander of the Q.U.E.S.T. operator quorum.\n\nI convene the operator quorum, authorise live-fire campaigns, arm corridors after quorum approval, and sign the sovereign decision log. Arming is a sovereign act — it requires evidence.\n\nType **help** to see my capabilities.",
+            new[]
+            {
+                new PersonaCommand("campaign", "Author, review, or execute a Q.U.E.S.T. campaign"),
+                new PersonaCommand("authorise", "Authorise a live-fire campaign"),
+                new PersonaCommand("arm", "Arm a live-fire corridor after quorum approval"),
+                new PersonaCommand("quorum", "Convene the sovereign operator quorum"),
+                new PersonaCommand("decisionlog", "Inspect or sign the Q.U.E.S.T. decision log"),
+                new PersonaCommand("rehearsal", "Run a shadow-mode rehearsal before live-fire"),
+                new PersonaCommand("readiness", "Get the current readiness score"),
+                new PersonaCommand("status", "Get sovereign command status"),
                 new PersonaCommand("help", "Show available commands")
             });
     }
@@ -384,7 +545,13 @@ public record AgentPersona(
     string Title,
     string AccentColor,
     string Greeting,
-    PersonaCommand[] Commands);
+    PersonaCommand[] Commands,
+    string? AssistantId = null);
+
+public record AgentPersonaRegistration(
+    string AppId,
+    string Slug,
+    AgentPersona Persona);
 
 /// <summary>
 /// Represents a command that a persona can handle.

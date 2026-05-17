@@ -72,7 +72,7 @@ def setup_lick_authentication():
 def generate_lick_headers(payload_dict):
     """Generate LICK authentication headers with HMAC-SHA256"""
     try:
-        key = os.environ.get("LICK_HMAC_SECRET", "")
+        key = os.environ.get("LICK_HMAC_SECRET")
         if not key:
             logger.error("❌ LICK HMAC secret not available")
             return None, None

@@ -21,7 +21,7 @@ public abstract class UniversalModuleBase
     protected readonly ILogger _logger;
     protected readonly IConfiguration _configuration;
     protected readonly string _moduleName;
-    protected readonly string _moduleVersion = "77.7.7";
+    protected readonly string _moduleVersion = "7.7.7";
     
     // AI/ML Services
     protected readonly ISniffSniffService? _sniffSniffService;

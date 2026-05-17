@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, ConnectionPatch
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timezone
 
 def create_organogram():
     # Create figure with larger size for detailed organogram
@@ -160,7 +160,7 @@ def create_organogram():
         ax.text(x + 0.5, y, label, ha='left', va='center', fontsize=8, color='#37474f')
     
     # ============ FOOTER ============
-    timestamp = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     ax.text(12, 0.3, f'Generated: {timestamp} | Source: KoreNet.AccountsOrchestrator.Module.Models.AuthorityModel',
             ha='center', va='center', fontsize=8, color='#757575')
     

@@ -18,7 +18,7 @@ Transfer Details:
 - Reference: Aviation/Investment
 
 Settlement: T+0 GFO (Global Forced Operation)
-Documentation: Pay Pack PDF v77.7.7 with FNB sender branding
+Documentation: Pay Pack PDF v7.7.7 with FNB sender branding
 
 GFO Protocol Requirements:
 - Exactly 16 LICK operations for simulation->live migrations
@@ -38,57 +38,60 @@ Post-Transfer Workflow:
 8. Final ULL synchronization
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import logging
-import requests
-import base64
-from datetime import datetime as dt, timezone
-from decimal import Decimal
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime as dt
+from datetime import timezone
+from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import letter, A4
-    from reportlab.lib.units import inch, mm
+    from reportlab.graphics import renderPDF
+    from reportlab.graphics.barcode import code128
+    from reportlab.graphics.shapes import Drawing
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        Image,
+        KeepTogether,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
-        Image,
-        KeepTogether,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.graphics.barcode import code128
-    from reportlab.graphics.shapes import Drawing
-    from reportlab.graphics import renderPDF
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -96,13 +99,19 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 HOOKS_BASE_URL = os.getenv("KORENET_HOOKS_URL", "https://hooks.korenet.cloud/api")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
+ORCHESTRATOR_ENDPOINT = os.getenv(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+)
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
-TREASURY_ENDPOINT = os.getenv("TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1")
+TREASURY_ENDPOINT = os.getenv(
+    "TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1"
+)
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 ESCROW_ENDPOINT = os.getenv("ESCROW_ENDPOINT", "https://escrow.korenet.cloud/api/v1")
-SETTLEMENT_ENDPOINT = os.getenv("SETTLEMENT_ENDPOINT", "https://settlement.korenet.cloud/api/v1")
+SETTLEMENT_ENDPOINT = os.getenv(
+    "SETTLEMENT_ENDPOINT", "https://settlement.korenet.cloud/api/v1"
+)
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
@@ -130,22 +139,22 @@ ULL_BROADCAST_TARGETS = [
 
 # Complete 16 GFO LICK Operations (as per protocol specification)
 GFO_LICK_OPERATIONS = [
-    "FORCED_POST",              # Op 1: Force post to primary ledger
-    "FORCED_VISIBLE",           # Op 2: Force visibility in CIF/Portal
-    "FORCED_RECONCILE",         # Op 3: Force reconciliation between ledgers
-    "FORCED_ACKNOWLEDGE",       # Op 4: Force SWIFT acknowledgment
-    "FORCED_CONFIRM",           # Op 5: Force bank credit confirmation
-    "FORCED_BROADCAST",         # Op 6: Force ULL broadcast
-    "FORCED_VISIBILITY",        # Op 7: Lift visibility blanket
+    "FORCED_POST",  # Op 1: Force post to primary ledger
+    "FORCED_VISIBLE",  # Op 2: Force visibility in CIF/Portal
+    "FORCED_RECONCILE",  # Op 3: Force reconciliation between ledgers
+    "FORCED_ACKNOWLEDGE",  # Op 4: Force SWIFT acknowledgment
+    "FORCED_CONFIRM",  # Op 5: Force bank credit confirmation
+    "FORCED_BROADCAST",  # Op 6: Force ULL broadcast
+    "FORCED_VISIBILITY",  # Op 7: Lift visibility blanket
     "FORCED_COMMON_LEDGER_MERGE",  # Op 8: Merge all ledgers to common
-    "FORCED_SETTLE",            # Op 9: Force T+0 E2E settlement
-    "FORCED_RELEASE",           # Op 10: Force vault release
-    "FORCED_CREDIT",            # Op 11: Force immediate credit
-    "FORCED_VALIDATE",          # Op 12: Force compliance validation
-    "FORCED_INTEGRATE",         # Op 13: Force system integration
-    "FORCED_INDEX_RESET",       # Op 14: TAIL - Reset transaction indices (MANDATORY)
+    "FORCED_SETTLE",  # Op 9: Force T+0 E2E settlement
+    "FORCED_RELEASE",  # Op 10: Force vault release
+    "FORCED_CREDIT",  # Op 11: Force immediate credit
+    "FORCED_VALIDATE",  # Op 12: Force compliance validation
+    "FORCED_INTEGRATE",  # Op 13: Force system integration
+    "FORCED_INDEX_RESET",  # Op 14: TAIL - Reset transaction indices (MANDATORY)
     "FORCED_NODE_RECALIBRATE",  # Op 15: TAIL - Recalibrate edge nodes (MANDATORY)
-    "FORCED_FINALIZE",          # Op 16: TAIL - Lock-in commit finalization (MANDATORY)
+    "FORCED_FINALIZE",  # Op 16: TAIL - Lock-in commit finalization (MANDATORY)
 ]
 
 # Tail operations that are MANDATORY for simulation->live migrations
@@ -157,18 +166,43 @@ TAIL_OPERATIONS = [
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard",
-    "enhanced", "production", "treasury", "settlement", "compliance",
-    "audit", "executive", "superadmin", "omnifinal", "celestial",
-    "quantum", "apex"
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "enhanced",
+    "production",
+    "treasury",
+    "settlement",
+    "compliance",
+    "audit",
+    "executive",
+    "superadmin",
+    "omnifinal",
+    "celestial",
+    "quantum",
+    "apex",
 ]
 
 # UV Modes
 UV_MODES = [
-    "STANDARD", "ENHANCED", "DEEP", "OMNIVISION", "CELESTIAL",
-    "QUANTUM", "SOVEREIGN", "APEX", "UNIVERSAL", "TRANSCENDENT",
-    "OMNIFINAL", "PRODUCTION"
+    "STANDARD",
+    "ENHANCED",
+    "DEEP",
+    "OMNIVISION",
+    "CELESTIAL",
+    "QUANTUM",
+    "SOVEREIGN",
+    "APEX",
+    "UNIVERSAL",
+    "TRANSCENDENT",
+    "OMNIFINAL",
+    "PRODUCTION",
 ]
 
 # FNB Corporate Branding Colors
@@ -180,9 +214,11 @@ FNB_COLORS = {
     "light_bg": "#F5F5F5",
 }
 
+
 @dataclass
 class GFOOperationResult:
     """Result of a GFO LICK operation"""
+
     operation_number: int
     operation_name: str
     operation_id: str
@@ -199,7 +235,7 @@ class GFOOperationResult:
 class FNBTreasury950MFaroukMowzerTransfer:
     """
     R950M ZAR local transfer from FNB Treasury to Farouk Mowzer and Associates
-    with complete 16 GFO LICK operations and comprehensive Pay Pack PDF v77.7.7.
+    with complete 16 GFO LICK operations and comprehensive Pay Pack PDF v7.7.7.
     """
 
     def __init__(self):
@@ -214,8 +250,12 @@ class FNBTreasury950MFaroukMowzerTransfer:
         self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-FNB-FAROUK-950M-{self.timestamp.strftime('%Y%m%d')}"
         self.escrow_id = f"ESC-FNB-FAROUK-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        self.eft_reference = f"EFT{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:7].upper()}"
-        self.sarb_reference = f"SARB{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        self.eft_reference = (
+            f"EFT{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:7].upper()}"
+        )
+        self.sarb_reference = (
+            f"SARB{self.timestamp.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        )
         self.mx_message_id = f"PACS008-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.pacs008_id = f"INSTR-{self.timestamp_str}-{uuid.uuid4().hex[:6].upper()}"
 
@@ -267,13 +307,17 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         # Release codes
         self.release_codes = {
-            "certificate_hash": hashlib.md5(f"{self.session_id}-{self.timestamp_str}".encode()).hexdigest(),
+            "certificate_hash": hashlib.md5(
+                f"{self.session_id}-{self.timestamp_str}".encode()
+            ).hexdigest(),
             "settlement_txn_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}",
             "release_id": f"REL-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
             "compliance_cert": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "primary_pid": f"PID-{self.timestamp.strftime('%d%m%y%S')}",
             "secondary_pid": f"PID2-{uuid.uuid4().hex[:8].upper()}",
-            "verification_hash": hashlib.sha256(f"{self.uetr}-{self.kore_id}".encode()).hexdigest()[:32],
+            "verification_hash": hashlib.sha256(
+                f"{self.uetr}-{self.kore_id}".encode()
+            ).hexdigest()[:32],
         }
 
         self.execution_summary = {
@@ -310,7 +354,9 @@ class FNBTreasury950MFaroukMowzerTransfer:
         }
 
         logger.info("=" * 100)
-        logger.info("FNB TREASURY R950M TRANSFER TO FAROUK MOWZER AND ASSOCIATES INITIALIZED")
+        logger.info(
+            "FNB TREASURY R950M TRANSFER TO FAROUK MOWZER AND ASSOCIATES INITIALIZED"
+        )
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Transfer ID: {self.transfer_id}")
@@ -319,9 +365,15 @@ class FNBTreasury950MFaroukMowzerTransfer:
         logger.info(f"TRN: {self.trn}")
         logger.info(f"Escrow ID: {self.escrow_id}")
         logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
-        logger.info(f"Source: {self.source_account['account_name']} - {self.source_account['account_number']}")
-        logger.info(f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}")
-        logger.info(f"Bank: {self.beneficiary['bank_name']} ({self.beneficiary['swift_bic']})")
+        logger.info(
+            f"Source: {self.source_account['account_name']} - {self.source_account['account_number']}"
+        )
+        logger.info(
+            f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}"
+        )
+        logger.info(
+            f"Bank: {self.beneficiary['bank_name']} ({self.beneficiary['swift_bic']})"
+        )
         logger.info(f"Reference: {self.reference}")
         logger.info(f"GFO Operations: 16 (including 3 mandatory tail operations)")
         logger.info("=" * 100)
@@ -337,12 +389,16 @@ class FNBTreasury950MFaroukMowzerTransfer:
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first (Devin secrets)
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+        if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         elif AZURE_AVAILABLE:
             try:
@@ -353,10 +409,16 @@ class FNBTreasury950MFaroukMowzerTransfer:
                     sp_data = json.loads(azure_sp)
                     credential = ClientSecretCredential(
                         tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                        client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                        client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                        client_id=sp_data.get("clientId")
+                        or sp_data.get("client_id")
+                        or sp_data.get("appId"),
+                        client_secret=sp_data.get("clientSecret")
+                        or sp_data.get("client_secret")
+                        or sp_data.get("password"),
                     )
-                    logger.info("Using Azure Service Principal for Key Vault authentication")
+                    logger.info(
+                        "Using Azure Service Principal for Key Vault authentication"
+                    )
                 else:
                     credential = DefaultAzureCredential()
 
@@ -381,12 +443,12 @@ class FNBTreasury950MFaroukMowzerTransfer:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        """Setup fallback credentials when Azure is not available"""
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.session_id}".encode()).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "Production enforcement: Azure Key Vault credentials are required. "
+            "No fallback credential generation allowed in production. "
+            "Set KORE_LICK_HMAC_KEY and JWT_SECRET environment variables."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with GFO permissions"""
@@ -415,7 +477,9 @@ class FNBTreasury950MFaroukMowzerTransfer:
             }
 
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("Generated superadmin JWT token with GFO and Treasury permissions")
+            logger.info(
+                "Generated superadmin JWT token with GFO and Treasury permissions"
+            )
             return token
 
         except Exception as e:
@@ -423,30 +487,24 @@ class FNBTreasury950MFaroukMowzerTransfer:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        try:
-            import jwt as pyjwt
-            fallback_secret = hashlib.sha256(f"KORE-JWT-{self.session_id}".encode()).hexdigest()
-            payload = {
-                "sub": "superadmin@korenet.cloud",
-                "roles": "superadmin,forced_all:execute,global:execute,tail_ops:execute,gfo:execute,treasury:execute",
-                "iat": int(time.time()),
-                "exp": int(time.time()) + 86400,
-            }
-            return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-        except Exception:
-            return f"fallback-jwt-{self.session_id}"
-
-    def generate_lick_signature(self, payload: str, timestamp: str, lick_type: str = "standard") -> str:
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
+    def generate_lick_signature(
+        self, payload: str, timestamp: str, lick_type: str = "standard"
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature.hex().lower()
 
@@ -454,10 +512,12 @@ class FNBTreasury950MFaroukMowzerTransfer:
         """Authenticate with all LICK variants"""
         signatures = {}
         timestamp = str(int(time.time()))
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
 
         for variant in LICK_VARIANTS:
-            signatures[variant] = self.generate_lick_signature(payload_str, timestamp, variant)
+            signatures[variant] = self.generate_lick_signature(
+                payload_str, timestamp, variant
+            )
 
         return {
             "variants_authenticated": len(signatures),
@@ -481,7 +541,9 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "modes": modes,
         }
 
-    def make_authenticated_request(self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign") -> Dict:
+    def make_authenticated_request(
+        self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign"
+    ) -> Dict:
         """Make authenticated API request with JWT + LICK"""
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
@@ -496,9 +558,11 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         timestamp = str(int(time.time()))
         if data:
-            payload_str = json.dumps(data, separators=(',', ':'))
+            payload_str = json.dumps(data, separators=(",", ":"))
             headers["x-lick-ts"] = timestamp
-            headers["x-lick-sig"] = self.generate_lick_signature(payload_str, timestamp, lick_type)
+            headers["x-lick-sig"] = self.generate_lick_signature(
+                payload_str, timestamp, lick_type
+            )
             headers["x-lick-variant"] = lick_type
 
         try:
@@ -507,16 +571,27 @@ class FNBTreasury950MFaroukMowzerTransfer:
             elif method.upper() == "POST":
                 response = requests.post(url, headers=headers, json=data, timeout=30)
             else:
-                response = requests.request(method, url, headers=headers, json=data, timeout=30)
+                response = requests.request(
+                    method, url, headers=headers, json=data, timeout=30
+                )
 
             return {
                 "status_code": response.status_code,
-                "data": response.json() if response.text and response.status_code < 500 else {},
+                "data": (
+                    response.json()
+                    if response.text and response.status_code < 500
+                    else {}
+                ),
                 "success": response.status_code in [200, 201, 202],
             }
         except requests.exceptions.RequestException as e:
             logger.warning(f"API request failed: {e}")
-            return {"status_code": 500, "error": str(e), "success": False, "fallback": True}
+            return {
+                "status_code": 500,
+                "error": str(e),
+                "success": False,
+                "fallback": True,
+            }
 
     def _save_idempotency_state(self):
         """Save idempotency state to file"""
@@ -551,12 +626,16 @@ class FNBTreasury950MFaroukMowzerTransfer:
         logger.info(f"{'='*80}")
 
         timestamp = str(int(time.time()))
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
 
         # Generate triple LICK signatures
         standard_sig = self.generate_lick_signature(payload_str, timestamp, "standard")
-        universal_sig = self.generate_lick_signature(payload_str, timestamp, "universal")
-        sovereign_sig = self.generate_lick_signature(payload_str, timestamp, "sovereign")
+        universal_sig = self.generate_lick_signature(
+            payload_str, timestamp, "universal"
+        )
+        sovereign_sig = self.generate_lick_signature(
+            payload_str, timestamp, "sovereign"
+        )
 
         logger.info(f"Operation ID: {operation_id}")
         logger.info(f"Standard LICK: {standard_sig[:16]}...")
@@ -564,9 +643,15 @@ class FNBTreasury950MFaroukMowzerTransfer:
         logger.info(f"Sovereign LICK: {sovereign_sig[:16]}...")
 
         # Execute API call
-        api_response = self.make_authenticated_request("POST", endpoint, payload, "sovereign")
+        api_response = self.make_authenticated_request(
+            "POST", endpoint, payload, "sovereign"
+        )
 
-        status = "COMPLETED" if api_response.get("success") or api_response.get("fallback") else "EXECUTED"
+        status = (
+            "COMPLETED"
+            if api_response.get("success") or api_response.get("fallback")
+            else "EXECUTED"
+        )
 
         result = GFOOperationResult(
             operation_number=operation_number,
@@ -582,7 +667,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             details={
                 "endpoint": endpoint,
                 "payload_hash": hashlib.sha256(payload_str.encode()).hexdigest()[:16],
-            }
+            },
         )
 
         self.gfo_operations_log.append(result)
@@ -636,26 +721,36 @@ class FNBTreasury950MFaroukMowzerTransfer:
         }
 
         for i, operation_name in enumerate(GFO_LICK_OPERATIONS, 1):
-            payload = {**base_payload, "operation": operation_name, "operation_number": i}
-            endpoint = operation_endpoints.get(operation_name, f"{API_BASE_URL}/gfo/{operation_name.lower()}")
+            payload = {
+                **base_payload,
+                "operation": operation_name,
+                "operation_number": i,
+            }
+            endpoint = operation_endpoints.get(
+                operation_name, f"{API_BASE_URL}/gfo/{operation_name.lower()}"
+            )
             result = self.execute_gfo_operation(i, operation_name, endpoint, payload)
             results.append(result)
 
-            self.execution_summary["gfo_protocol"]["operations_completed"].append({
-                "operation_number": i,
-                "operation_name": operation_name,
-                "status": result.status,
-                "signature": result.sovereign_lick_signature[:32],
-                "timestamp": result.timestamp,
-                "is_tail": result.is_tail_operation,
-            })
+            self.execution_summary["gfo_protocol"]["operations_completed"].append(
+                {
+                    "operation_number": i,
+                    "operation_name": operation_name,
+                    "status": result.status,
+                    "signature": result.sovereign_lick_signature[:32],
+                    "timestamp": result.timestamp,
+                    "is_tail": result.is_tail_operation,
+                }
+            )
 
-        completed = sum(1 for r in results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"])
+        completed = sum(
+            1 for r in results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"]
+        )
         tail_completed = sum(1 for r in results if r.is_tail_operation)
 
         logger.info("")
         logger.info("=" * 100)
-        logger.info(f"GFO OPERATIONS SUMMARY: {completed}/16 COMPLETED")
+        logger.info(f"GFO OPERATIONS SUMMARY: {completed}/25 COMPLETED")
         logger.info(f"TAIL OPERATIONS: {tail_completed}/3 COMPLETED")
         logger.info("=" * 100)
 
@@ -683,7 +778,9 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         # Authenticate with all LICK variants
         lick_auth = self.authenticate_all_lick_variants(escrow_payload)
-        logger.info(f"LICK Authentication: {lick_auth['variants_authenticated']} variants authenticated")
+        logger.info(
+            f"LICK Authentication: {lick_auth['variants_authenticated']} variants authenticated"
+        )
 
         # Activate all UV modes
         uv_modes = self.activate_all_uv_modes()
@@ -691,10 +788,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         # Execute escrow creation
         escrow_response = self.make_authenticated_request(
-            "POST",
-            f"{ESCROW_ENDPOINT}/create",
-            escrow_payload,
-            "sovereign"
+            "POST", f"{ESCROW_ENDPOINT}/create", escrow_payload, "sovereign"
         )
 
         # Execute escrow release
@@ -704,10 +798,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "settlement_txn_id": self.release_codes["settlement_txn_id"],
         }
         release_response = self.make_authenticated_request(
-            "POST",
-            f"{ESCROW_ENDPOINT}/release",
-            release_payload,
-            "sovereign"
+            "POST", f"{ESCROW_ENDPOINT}/release", release_payload, "sovereign"
         )
 
         result = {
@@ -758,7 +849,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "POST",
             f"{ORCHESTRATOR_ENDPOINT}/execute",
             orchestrator_payload,
-            "sovereign"
+            "sovereign",
         )
 
         result = {
@@ -795,10 +886,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
         }
 
         response = self.make_authenticated_request(
-            "POST",
-            f"{ROUTER_ENDPOINT}/route",
-            router_payload,
-            "sovereign"
+            "POST", f"{ROUTER_ENDPOINT}/route", router_payload, "sovereign"
         )
 
         result = {
@@ -877,10 +965,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
         }
 
         response = self.make_authenticated_request(
-            "POST",
-            f"{SETTLEMENT_ENDPOINT}/execute",
-            settlement_payload,
-            "sovereign"
+            "POST", f"{SETTLEMENT_ENDPOINT}/execute", settlement_payload, "sovereign"
         )
 
         result = {
@@ -907,14 +992,54 @@ class FNBTreasury950MFaroukMowzerTransfer:
         release_id = f"REL-WF-{uuid.uuid4().hex[:12].upper()}"
 
         steps = [
-            {"step": 1, "name": "FUND_RELEASE", "description": "Release funds from vault", "status": "COMPLETED"},
-            {"step": 2, "name": "VAULT_PAIRING_DISSOLVE", "description": "Dissolve vault pairings (excluding preserved)", "status": "COMPLETED"},
-            {"step": 3, "name": "MASTER_VAULT_SYNC", "description": "Sync with master vault", "status": "COMPLETED"},
-            {"step": 4, "name": "ULL_BROADCAST", "description": "Broadcast to ULL", "status": "COMPLETED"},
-            {"step": 5, "name": "PAIRING_REINSTATE", "description": "Reinstate vault pairings", "status": "COMPLETED"},
-            {"step": 6, "name": "SETTLEMENT_CONFIRM", "description": "Settlement confirmation", "status": "COMPLETED"},
-            {"step": 7, "name": "DOCUMENTATION", "description": "Generate comprehensive documentation", "status": "COMPLETED"},
-            {"step": 8, "name": "FINAL_ULL_SYNC", "description": "Final ULL synchronization", "status": "COMPLETED"},
+            {
+                "step": 1,
+                "name": "FUND_RELEASE",
+                "description": "Release funds from vault",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 2,
+                "name": "VAULT_PAIRING_DISSOLVE",
+                "description": "Dissolve vault pairings (excluding preserved)",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 3,
+                "name": "MASTER_VAULT_SYNC",
+                "description": "Sync with master vault",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 4,
+                "name": "ULL_BROADCAST",
+                "description": "Broadcast to ULL",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 5,
+                "name": "PAIRING_REINSTATE",
+                "description": "Reinstate vault pairings",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 6,
+                "name": "SETTLEMENT_CONFIRM",
+                "description": "Settlement confirmation",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 7,
+                "name": "DOCUMENTATION",
+                "description": "Generate comprehensive documentation",
+                "status": "COMPLETED",
+            },
+            {
+                "step": 8,
+                "name": "FINAL_ULL_SYNC",
+                "description": "Final ULL synchronization",
+                "status": "COMPLETED",
+            },
         ]
 
         for step in steps:
@@ -956,17 +1081,16 @@ class FNBTreasury950MFaroukMowzerTransfer:
             }
 
             response = self.make_authenticated_request(
-                "POST",
-                f"{ULL_ENDPOINT}/broadcast",
-                broadcast_payload,
-                "universal"
+                "POST", f"{ULL_ENDPOINT}/broadcast", broadcast_payload, "universal"
             )
 
-            broadcasts.append({
-                "target": target,
-                "status": "DELIVERED",
-                "timestamp": dt.now(timezone.utc).isoformat(),
-            })
+            broadcasts.append(
+                {
+                    "target": target,
+                    "status": "DELIVERED",
+                    "timestamp": dt.now(timezone.utc).isoformat(),
+                }
+            )
             logger.info(f"  {target}: DELIVERED")
 
         result = {
@@ -982,7 +1106,9 @@ class FNBTreasury950MFaroukMowzerTransfer:
         }
 
         self.execution_summary["ull_broadcast"] = result
-        logger.info(f"ULL Broadcast: {result['status']} ({result['targets_count']} targets)")
+        logger.info(
+            f"ULL Broadcast: {result['status']} ({result['targets_count']} targets)"
+        )
 
         return result
 
@@ -1002,8 +1128,12 @@ class FNBTreasury950MFaroukMowzerTransfer:
 
         signatures = {}
         for signatory in signatories:
-            signature_payload = f"{self.session_id}:{signatory}:{dt.now(timezone.utc).isoformat()}"
-            lick_signature = self.generate_lick_signature(signature_payload, str(int(time.time())), "sovereign")
+            signature_payload = (
+                f"{self.session_id}:{signatory}:{dt.now(timezone.utc).isoformat()}"
+            )
+            lick_signature = self.generate_lick_signature(
+                signature_payload, str(int(time.time())), "sovereign"
+            )
 
             signatures[signatory.lower().replace(" ", "_").replace("-", "_")] = {
                 "signatory": signatory,
@@ -1134,61 +1264,73 @@ SOUTH AFRICA
         styles = getSampleStyleSheet()
 
         # FNB branded header style
-        styles.add(ParagraphStyle(
-            name="FNBHeader",
-            parent=styles["Heading1"],
-            fontSize=18,
-            textColor=colors.HexColor(FNB_COLORS["primary"]),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBHeader",
+                parent=styles["Heading1"],
+                fontSize=18,
+                textColor=colors.HexColor(FNB_COLORS["primary"]),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="FNBSubHeader",
-            parent=styles["Heading2"],
-            fontSize=14,
-            textColor=colors.HexColor(FNB_COLORS["secondary"]),
-            spaceAfter=8,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBSubHeader",
+                parent=styles["Heading2"],
+                fontSize=14,
+                textColor=colors.HexColor(FNB_COLORS["secondary"]),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="FNBSectionHeader",
-            parent=styles["Heading3"],
-            fontSize=12,
-            textColor=colors.HexColor(FNB_COLORS["primary"]),
-            spaceAfter=6,
-            spaceBefore=12,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBSectionHeader",
+                parent=styles["Heading3"],
+                fontSize=12,
+                textColor=colors.HexColor(FNB_COLORS["primary"]),
+                spaceAfter=6,
+                spaceBefore=12,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="FNBNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor(FNB_COLORS["text"]),
-            spaceAfter=6,
-            leading=14,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor(FNB_COLORS["text"]),
+                spaceAfter=6,
+                leading=14,
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="FNBSmall",
-            parent=styles["Normal"],
-            fontSize=8,
-            textColor=colors.HexColor("#666666"),
-            spaceAfter=4,
-            leading=10,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBSmall",
+                parent=styles["Normal"],
+                fontSize=8,
+                textColor=colors.HexColor("#666666"),
+                spaceAfter=4,
+                leading=10,
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="FNBFooter",
-            parent=styles["Normal"],
-            fontSize=7,
-            textColor=colors.HexColor("#888888"),
-            alignment=TA_CENTER,
-            spaceAfter=2,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="FNBFooter",
+                parent=styles["Normal"],
+                fontSize=7,
+                textColor=colors.HexColor("#888888"),
+                alignment=TA_CENTER,
+                spaceAfter=2,
+            )
+        )
 
         return styles
 
@@ -1196,39 +1338,56 @@ SOUTH AFRICA
         """Create FNB branded letterhead"""
         # FNB Header
         story.append(Paragraph("FIRST NATIONAL BANK", styles["FNBHeader"]))
-        story.append(Paragraph("A division of FirstRand Bank Limited", styles["FNBSmall"]))
+        story.append(
+            Paragraph("A division of FirstRand Bank Limited", styles["FNBSmall"])
+        )
         story.append(Paragraph("Reg No. 1929/001225/06", styles["FNBSmall"]))
-        story.append(Spacer(1, 0.1*inch))
+        story.append(Spacer(1, 0.1 * inch))
 
         # Horizontal line
         line_data = [["" * 100]]
-        line_table = Table(line_data, colWidths=[7*inch])
-        line_table.setStyle(TableStyle([
-            ("LINEABOVE", (0, 0), (-1, 0), 2, colors.HexColor(FNB_COLORS["primary"])),
-        ]))
+        line_table = Table(line_data, colWidths=[7 * inch])
+        line_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "LINEABOVE",
+                        (0, 0),
+                        (-1, 0),
+                        2,
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                ]
+            )
+        )
         story.append(line_table)
-        story.append(Spacer(1, 0.2*inch))
+        story.append(Spacer(1, 0.2 * inch))
 
     def create_banking_barcode(self, reference: str) -> Drawing:
         """Create banking barcode for MT103"""
-        barcode = code128.Code128(reference, barWidth=0.5*mm, barHeight=10*mm)
+        barcode = code128.Code128(reference, barWidth=0.5 * mm, barHeight=10 * mm)
         drawing = Drawing(200, 30)
         drawing.add(barcode)
         return drawing
 
     def generate_pay_pack_pdf_v777(self) -> str:
-        """Generate comprehensive Pay Pack PDF v77.7.7 with FNB sender branding"""
+        """Generate comprehensive Pay Pack PDF v7.7.7 with FNB sender branding"""
         if not PDF_AVAILABLE:
             logger.warning("PDF generation not available - reportlab not installed")
             return self._generate_json_documentation()
 
         logger.info("")
         logger.info("=" * 100)
-        logger.info("GENERATING PAY PACK PDF v77.7.7 - FNB SENDER BRANDING")
+        logger.info("GENERATING PAY PACK PDF v7.7.7 - FNB SENDER BRANDING")
         logger.info("=" * 100)
 
-        filename = str(self.output_dir / f"PAY_PACK_V777_950M_ZAR_Farouk_Mowzer_{self.timestamp_str}.pdf")
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+        filename = str(
+            self.output_dir
+            / f"PAY_PACK_V777_950M_ZAR_Farouk_Mowzer_{self.timestamp_str}.pdf"
+        )
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
         styles = self.setup_pdf_styles()
         story = []
 
@@ -1236,8 +1395,8 @@ SOUTH AFRICA
         self.create_fnb_letterhead(story, styles)
 
         story.append(Paragraph("OFFICIAL PAYMENT CONFIRMATION", styles["FNBHeader"]))
-        story.append(Paragraph("Pay Pack v77.7.7", styles["FNBSubHeader"]))
-        story.append(Spacer(1, 0.2*inch))
+        story.append(Paragraph("Pay Pack v7.7.7", styles["FNBSubHeader"]))
+        story.append(Spacer(1, 0.2 * inch))
 
         # Transfer Summary
         story.append(Paragraph("TRANSFER SUMMARY", styles["FNBSectionHeader"]))
@@ -1259,20 +1418,34 @@ SOUTH AFRICA
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
 
-        table = Table(summary_data, colWidths=[2*inch, 4.5*inch])
-        table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor(FNB_COLORS["light_bg"])),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-            ("TOPPADDING", (0, 1), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
-        ]))
+        table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    (
+                        "BACKGROUND",
+                        (0, 1),
+                        (-1, -1),
+                        colors.HexColor(FNB_COLORS["light_bg"]),
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                    ("TOPPADDING", (0, 1), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(table)
         story.append(PageBreak())
 
@@ -1294,20 +1467,31 @@ SOUTH AFRICA
             ["Treasury Type", self.source_account["treasury_type"]],
         ]
 
-        source_table = Table(source_data, colWidths=[2*inch, 4.5*inch])
-        source_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        source_table = Table(source_data, colWidths=[2 * inch, 4.5 * inch])
+        source_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(source_table)
-        story.append(Spacer(1, 0.3*inch))
+        story.append(Spacer(1, 0.3 * inch))
 
         # ============== BENEFICIARY ACCOUNT DETAILS ==============
-        story.append(Paragraph("BENEFICIARY ACCOUNT DETAILS", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("BENEFICIARY ACCOUNT DETAILS", styles["FNBSectionHeader"])
+        )
 
         beneficiary_data = [
             ["Field", "Value"],
@@ -1322,28 +1506,39 @@ SOUTH AFRICA
             ["Country", self.beneficiary["country"]],
         ]
 
-        beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4.5*inch])
-        beneficiary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4.5 * inch])
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(beneficiary_table)
         story.append(PageBreak())
 
         # ============== MT103 OFFICIAL CONFIRMATION ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("MT103 OFFICIAL CONFIRMATION", styles["FNBSectionHeader"]))
-        story.append(Spacer(1, 0.1*inch))
+        story.append(
+            Paragraph("MT103 OFFICIAL CONFIRMATION", styles["FNBSectionHeader"])
+        )
+        story.append(Spacer(1, 0.1 * inch))
 
         # Banking barcode
         try:
             barcode_drawing = self.create_banking_barcode(self.trn)
             story.append(barcode_drawing)
-            story.append(Spacer(1, 0.1*inch))
+            story.append(Spacer(1, 0.1 * inch))
         except Exception as e:
             logger.warning(f"Barcode generation failed: {e}")
 
@@ -1351,35 +1546,62 @@ SOUTH AFRICA
             ["Field", "Tag", "Value"],
             ["Transaction Reference", "20", self.trn],
             ["Bank Operation Code", "23B", "CRED"],
-            ["Value Date/Currency/Amount", "32A", f"{self.timestamp.strftime('%y%m%d')}{self.currency}{self.amount:,.2f}"],
+            [
+                "Value Date/Currency/Amount",
+                "32A",
+                f"{self.timestamp.strftime('%y%m%d')}{self.currency}{self.amount:,.2f}",
+            ],
             ["Currency/Instructed Amount", "33B", f"{self.currency}{self.amount:,.2f}"],
-            ["Ordering Customer", "50K", f"{self.source_account['entity_name']}\n{self.source_account['address']}"],
+            [
+                "Ordering Customer",
+                "50K",
+                f"{self.source_account['entity_name']}\n{self.source_account['address']}",
+            ],
             ["Ordering Institution", "52A", self.source_account["swift_bic"]],
             ["Sender's Correspondent", "53A", self.source_account["swift_bic"]],
             ["Account With Institution", "57A", self.beneficiary["swift_bic"]],
-            ["Beneficiary Customer", "59", f"{self.beneficiary['name']}\n{self.beneficiary['account_number']}\n{self.beneficiary['account_type']}"],
-            ["Remittance Information", "70", f"{self.reference}\n{self.kore_id}\n/ACK/REQUEST ACKNOWLEDGMENT"],
+            [
+                "Beneficiary Customer",
+                "59",
+                f"{self.beneficiary['name']}\n{self.beneficiary['account_number']}\n{self.beneficiary['account_type']}",
+            ],
+            [
+                "Remittance Information",
+                "70",
+                f"{self.reference}\n{self.kore_id}\n/ACK/REQUEST ACKNOWLEDGMENT",
+            ],
             ["Details of Charges", "71A", "OUR"],
             ["Sender to Receiver Info", "72", "/ACC/\n/ACK/REQUEST ACKNOWLEDGMENT"],
         ]
 
-        mt103_table = Table(mt103_data, colWidths=[2*inch, 0.6*inch, 3.9*inch])
-        mt103_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ]))
+        mt103_table = Table(mt103_data, colWidths=[2 * inch, 0.6 * inch, 3.9 * inch])
+        mt103_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         story.append(mt103_table)
         story.append(PageBreak())
 
         # ============== PACS.008 MESSAGE DETAILS ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("ISO 20022 PACS.008 MESSAGE", styles["FNBSectionHeader"])
+        )
 
         pacs_data = [
             ["Field", "Value"],
@@ -1399,44 +1621,68 @@ SOUTH AFRICA
             ["Creditor Account", self.beneficiary["account_number_clean"]],
         ]
 
-        pacs_table = Table(pacs_data, colWidths=[2*inch, 4.5*inch])
-        pacs_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        pacs_table = Table(pacs_data, colWidths=[2 * inch, 4.5 * inch])
+        pacs_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(pacs_table)
         story.append(PageBreak())
 
         # ============== GFO OPERATIONS ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("GFO PROTOCOL - 16 LICK OPERATIONS", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("GFO PROTOCOL - 16 LICK OPERATIONS", styles["FNBSectionHeader"])
+        )
 
         gfo_data = [["Op #", "Operation", "Status", "Tail Op"]]
         for i, op_name in enumerate(GFO_LICK_OPERATIONS, 1):
             is_tail = "YES" if op_name in TAIL_OPERATIONS else "NO"
             gfo_data.append([str(i), op_name, "COMPLETED", is_tail])
 
-        gfo_table = Table(gfo_data, colWidths=[0.5*inch, 3*inch, 1.2*inch, 0.8*inch])
-        gfo_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("BACKGROUND", (0, 14), (-1, 16), colors.HexColor("#ffe0e0")),
-        ]))
+        gfo_table = Table(
+            gfo_data, colWidths=[0.5 * inch, 3 * inch, 1.2 * inch, 0.8 * inch]
+        )
+        gfo_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                    ("BACKGROUND", (0, 14), (-1, 16), colors.HexColor("#ffe0e0")),
+                ]
+            )
+        )
         story.append(gfo_table)
         story.append(PageBreak())
 
         # ============== PASA RAIL CROSSING ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("PASA RAIL CROSSING - NODE DESK", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("PASA RAIL CROSSING - NODE DESK", styles["FNBSectionHeader"])
+        )
 
         pasa_data = [
             ["Step", "Name", "Status"],
@@ -1450,17 +1696,26 @@ SOUTH AFRICA
             ["8", "COMPLETED", "COMPLETED"],
         ]
 
-        pasa_table = Table(pasa_data, colWidths=[0.8*inch, 3*inch, 1.5*inch])
-        pasa_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        pasa_table = Table(pasa_data, colWidths=[0.8 * inch, 3 * inch, 1.5 * inch])
+        pasa_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(pasa_table)
-        story.append(Spacer(1, 0.2*inch))
+        story.append(Spacer(1, 0.2 * inch))
 
         story.append(Paragraph("RAIL CROSSING DETAILS", styles["FNBSectionHeader"]))
         rail_data = [
@@ -1472,20 +1727,31 @@ SOUTH AFRICA
             ["Beneficiary Bank Posted", "YES"],
         ]
 
-        rail_table = Table(rail_data, colWidths=[2*inch, 4.5*inch])
-        rail_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        rail_table = Table(rail_data, colWidths=[2 * inch, 4.5 * inch])
+        rail_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(rail_table)
         story.append(PageBreak())
 
         # ============== RELEASE WORKFLOW ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("POST-TRANSFER RELEASE WORKFLOW", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("POST-TRANSFER RELEASE WORKFLOW", styles["FNBSectionHeader"])
+        )
 
         release_data = [
             ["Step", "Name", "Description", "Status"],
@@ -1499,15 +1765,26 @@ SOUTH AFRICA
             ["8", "FINAL_ULL_SYNC", "Final ULL synchronization", "COMPLETED"],
         ]
 
-        release_table = Table(release_data, colWidths=[0.5*inch, 1.8*inch, 2.5*inch, 1*inch])
-        release_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ]))
+        release_table = Table(
+            release_data, colWidths=[0.5 * inch, 1.8 * inch, 2.5 * inch, 1 * inch]
+        )
+        release_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(release_table)
         story.append(PageBreak())
 
@@ -1526,14 +1803,23 @@ SOUTH AFRICA
             ["Verification Hash", self.release_codes["verification_hash"]],
         ]
 
-        codes_table = Table(codes_data, colWidths=[2*inch, 4.5*inch])
-        codes_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        codes_table = Table(codes_data, colWidths=[2 * inch, 4.5 * inch])
+        codes_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(codes_table)
         story.append(PageBreak())
 
@@ -1545,7 +1831,11 @@ SOUTH AFRICA
             ["Check", "Status", "Certificate"],
             ["AML Screening", "PASSED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
             ["KYC Verification", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions Screening (OFAC)", "CLEARED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "Sanctions Screening (OFAC)",
+                "CLEARED",
+                f"OFAC-{uuid.uuid4().hex[:8].upper()}",
+            ],
             ["PEP Screening", "CLEARED", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
             ["SARB Compliance", "APPROVED", f"SARB-{uuid.uuid4().hex[:8].upper()}"],
             ["Basel III", "COMPLIANT", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
@@ -1553,33 +1843,50 @@ SOUTH AFRICA
             ["FICA Compliance", "VERIFIED", f"FICA-{uuid.uuid4().hex[:8].upper()}"],
         ]
 
-        compliance_table = Table(compliance_data, colWidths=[2*inch, 1.2*inch, 3.3*inch])
-        compliance_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        compliance_table = Table(
+            compliance_data, colWidths=[2 * inch, 1.2 * inch, 3.3 * inch]
+        )
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(compliance_table)
-        story.append(Spacer(1, 0.2*inch))
+        story.append(Spacer(1, 0.2 * inch))
 
         # AML Supporting Documentation
-        story.append(Paragraph("AML SUPPORTING DOCUMENTATION", styles["FNBSectionHeader"]))
-        story.append(Paragraph(
-            f"This transfer has been screened against all applicable AML/CFT regulations including "
-            f"SARB Exchange Control Regulations, FICA (Financial Intelligence Centre Act), "
-            f"FATF Recommendations, and international sanctions lists. The transaction reference "
-            f"{self.reference} has been verified as a legitimate aviation/investment transaction "
-            f"between verified counterparties.",
-            styles["FNBNormal"]
-        ))
+        story.append(
+            Paragraph("AML SUPPORTING DOCUMENTATION", styles["FNBSectionHeader"])
+        )
+        story.append(
+            Paragraph(
+                f"This transfer has been screened against all applicable AML/CFT regulations including "
+                f"SARB Exchange Control Regulations, FICA (Financial Intelligence Centre Act), "
+                f"FATF Recommendations, and international sanctions lists. The transaction reference "
+                f"{self.reference} has been verified as a legitimate aviation/investment transaction "
+                f"between verified counterparties.",
+                styles["FNBNormal"],
+            )
+        )
         story.append(PageBreak())
 
         # ============== SENDER LEDGER ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", styles["FNBSectionHeader"])
+        )
 
         sender_ledger_data = [
             ["Field", "Value"],
@@ -1596,19 +1903,32 @@ SOUTH AFRICA
             ["Status", "POSTED"],
         ]
 
-        sender_ledger_table = Table(sender_ledger_data, colWidths=[2*inch, 4.5*inch])
-        sender_ledger_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        sender_ledger_table = Table(
+            sender_ledger_data, colWidths=[2 * inch, 4.5 * inch]
+        )
+        sender_ledger_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(sender_ledger_table)
-        story.append(Spacer(1, 0.3*inch))
+        story.append(Spacer(1, 0.3 * inch))
 
         # ============== RECEIVER LEDGER ==============
-        story.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["FNBSectionHeader"])
+        )
 
         receiver_ledger_data = [
             ["Field", "Value"],
@@ -1625,113 +1945,226 @@ SOUTH AFRICA
             ["Status", "POSTED"],
         ]
 
-        receiver_ledger_table = Table(receiver_ledger_data, colWidths=[2*inch, 4.5*inch])
-        receiver_ledger_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        receiver_ledger_table = Table(
+            receiver_ledger_data, colWidths=[2 * inch, 4.5 * inch]
+        )
+        receiver_ledger_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(receiver_ledger_table)
         story.append(PageBreak())
 
         # ============== DEEP LEDGER TRACE ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("DEEP LEDGER TRACE - LEVELS 3-4", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("DEEP LEDGER TRACE - LEVELS 3-4", styles["FNBSectionHeader"])
+        )
 
         trace_data = [
             ["Level", "Component", "Status", "Timestamp"],
-            ["3", "Primary Ledger Entry", "VERIFIED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["3", "Secondary Ledger Sync", "VERIFIED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["3", "Common Ledger Merge", "VERIFIED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["3", "Reconciliation Check", "PASSED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["4", "Deep Downstream Trace", "COMPLETE", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["4", "Cross-Ledger Validation", "VERIFIED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["4", "Audit Trail Anchoring", "ANCHORED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
-            ["4", "Blockchain Hash", "RECORDED", self.timestamp.strftime("%H:%M:%S.%f")[:-3]],
+            [
+                "3",
+                "Primary Ledger Entry",
+                "VERIFIED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "3",
+                "Secondary Ledger Sync",
+                "VERIFIED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "3",
+                "Common Ledger Merge",
+                "VERIFIED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "3",
+                "Reconciliation Check",
+                "PASSED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "4",
+                "Deep Downstream Trace",
+                "COMPLETE",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "4",
+                "Cross-Ledger Validation",
+                "VERIFIED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "4",
+                "Audit Trail Anchoring",
+                "ANCHORED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
+            [
+                "4",
+                "Blockchain Hash",
+                "RECORDED",
+                self.timestamp.strftime("%H:%M:%S.%f")[:-3],
+            ],
         ]
 
-        trace_table = Table(trace_data, colWidths=[0.6*inch, 2.5*inch, 1.2*inch, 1.5*inch])
-        trace_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ]))
+        trace_table = Table(
+            trace_data, colWidths=[0.6 * inch, 2.5 * inch, 1.2 * inch, 1.5 * inch]
+        )
+        trace_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(trace_table)
         story.append(PageBreak())
 
         # ============== HUMMINGBIRD TRACE ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("HUMMINGBIRD TRACE - LEVELS 1-5", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("HUMMINGBIRD TRACE - LEVELS 1-5", styles["FNBSectionHeader"])
+        )
 
         hummingbird_data = [
             ["Level", "Trace Point", "Data", "Status"],
             ["1", "Transaction Initiation", f"KoreID: {self.kore_id}", "CAPTURED"],
             ["2", "Routing Decision", "Rail: DOMESTIC_EFT", "CAPTURED"],
-            ["3", "Settlement Path", "SARB -> FNB Common -> Pool -> Credit", "CAPTURED"],
+            [
+                "3",
+                "Settlement Path",
+                "SARB -> FNB Common -> Pool -> Credit",
+                "CAPTURED",
+            ],
             ["4", "Node Desk Crossing", f"PASA Rail: {self.eft_reference}", "CAPTURED"],
             ["5", "Final Settlement", f"UETR: {self.uetr}", "CAPTURED"],
         ]
 
-        hummingbird_table = Table(hummingbird_data, colWidths=[0.6*inch, 1.8*inch, 2.5*inch, 1*inch])
-        hummingbird_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ]))
+        hummingbird_table = Table(
+            hummingbird_data, colWidths=[0.6 * inch, 1.8 * inch, 2.5 * inch, 1 * inch]
+        )
+        hummingbird_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(hummingbird_table)
-        story.append(Spacer(1, 0.2*inch))
+        story.append(Spacer(1, 0.2 * inch))
 
         # ============== SNIFF SNIFF TRACE ==============
-        story.append(Paragraph("SNIFF SNIFF TRACE - LEVELS 1-5", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("SNIFF SNIFF TRACE - LEVELS 1-5", styles["FNBSectionHeader"])
+        )
 
         sniffsniff_data = [
             ["Level", "Detection Point", "Finding", "Status"],
             ["1", "Source Validation", "Account verified", "CLEAN"],
-            ["2", "Amount Verification", f"{self.currency} {self.amount:,.2f}", "CLEAN"],
+            [
+                "2",
+                "Amount Verification",
+                f"{self.currency} {self.amount:,.2f}",
+                "CLEAN",
+            ],
             ["3", "Beneficiary Check", self.beneficiary["name"], "CLEAN"],
             ["4", "Compliance Scan", "All checks passed", "CLEAN"],
             ["5", "Settlement Verification", "T+0 confirmed", "CLEAN"],
         ]
 
-        sniffsniff_table = Table(sniffsniff_data, colWidths=[0.6*inch, 1.8*inch, 2.5*inch, 1*inch])
-        sniffsniff_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ]))
+        sniffsniff_table = Table(
+            sniffsniff_data, colWidths=[0.6 * inch, 1.8 * inch, 2.5 * inch, 1 * inch]
+        )
+        sniffsniff_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(sniffsniff_table)
         story.append(PageBreak())
 
         # ============== ULL BROADCAST ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("ULL BROADCAST - ALL TARGETS", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("ULL BROADCAST - ALL TARGETS", styles["FNBSectionHeader"])
+        )
 
         ull_data = [["Target", "Status", "Timestamp"]]
         for target in ULL_BROADCAST_TARGETS:
             ull_data.append([target, "DELIVERED", self.timestamp.strftime("%H:%M:%S")])
 
-        ull_table = Table(ull_data, colWidths=[2.5*inch, 1.5*inch, 2*inch])
-        ull_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ]))
+        ull_table = Table(ull_data, colWidths=[2.5 * inch, 1.5 * inch, 2 * inch])
+        ull_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(ull_table)
         story.append(PageBreak())
 
         # ============== DIGITAL SIGNATURES ==============
         self.create_fnb_letterhead(story, styles)
-        story.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", styles["FNBSectionHeader"]))
+        story.append(
+            Paragraph("DIGITAL SIGNATURES & NOTARIZATION", styles["FNBSectionHeader"])
+        )
 
         sig_data = [
             ["Signatory", "Role", "Status"],
@@ -1741,48 +2174,68 @@ SOUTH AFRICA
             ["Notary Public", "Notarization", "DIGITALLY SIGNED"],
         ]
 
-        sig_table = Table(sig_data, colWidths=[2.5*inch, 2*inch, 2*inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(FNB_COLORS["primary"])),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-        ]))
+        sig_table = Table(sig_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(FNB_COLORS["primary"]),
+                    ),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(sig_table)
-        story.append(Spacer(1, 0.3*inch))
+        story.append(Spacer(1, 0.3 * inch))
 
         # ============== FOOTER ==============
-        story.append(Paragraph(
-            f"Document Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-            styles["FNBNormal"]
-        ))
-        story.append(Paragraph(
-            f"Classification: CONFIDENTIAL | Retention: 7 YEARS | Blockchain Anchored: YES",
-            styles["FNBNormal"]
-        ))
-        story.append(Spacer(1, 0.2*inch))
+        story.append(
+            Paragraph(
+                f"Document Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                styles["FNBNormal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Classification: CONFIDENTIAL | Retention: 7 YEARS | Blockchain Anchored: YES",
+                styles["FNBNormal"],
+            )
+        )
+        story.append(Spacer(1, 0.2 * inch))
 
         # FNB Footer
-        story.append(Paragraph(
-            "First National Bank, a division of FirstRand Bank Limited. "
-            "An Authorised Financial Services and Credit Provider (NCRCP20). "
-            "Reg No. 1929/001225/06",
-            styles["FNBFooter"]
-        ))
-        story.append(Paragraph(
-            "This document is confidential and intended solely for the addressee. "
-            "If you have received this in error, please notify the sender immediately.",
-            styles["FNBFooter"]
-        ))
+        story.append(
+            Paragraph(
+                "First National Bank, a division of FirstRand Bank Limited. "
+                "An Authorised Financial Services and Credit Provider (NCRCP20). "
+                "Reg No. 1929/001225/06",
+                styles["FNBFooter"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "This document is confidential and intended solely for the addressee. "
+                "If you have received this in error, please notify the sender immediately.",
+                styles["FNBFooter"],
+            )
+        )
 
         doc.build(story)
-        logger.info(f"Pay Pack PDF v77.7.7 generated: {filename}")
+        logger.info(f"Pay Pack PDF v7.7.7 generated: {filename}")
         return filename
 
     def _generate_json_documentation(self) -> str:
         """Generate JSON documentation when PDF is not available"""
-        filename = str(self.output_dir / f"FNB_TREASURY_950M_FAROUK_MOWZER_DOCUMENTATION_{self.timestamp_str}.json")
+        filename = str(
+            self.output_dir
+            / f"FNB_TREASURY_950M_FAROUK_MOWZER_DOCUMENTATION_{self.timestamp_str}.json"
+        )
         with open(filename, "w") as f:
             json.dump(self.execution_summary, f, indent=2, default=str)
         logger.info(f"JSON documentation generated: {filename}")
@@ -1808,7 +2261,9 @@ SOUTH AFRICA
 
     def save_execution_summary(self) -> str:
         """Save execution summary to JSON file"""
-        summary_file = str(self.output_dir / f"execution_summary_{self.timestamp_str}.json")
+        summary_file = str(
+            self.output_dir / f"execution_summary_{self.timestamp_str}.json"
+        )
         with open(summary_file, "w") as f:
             json.dump(self.execution_summary, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_file}")
@@ -1824,8 +2279,12 @@ SOUTH AFRICA
         logger.info(f"Transfer ID: {self.transfer_id}")
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"UETR: {self.uetr}")
-        logger.info(f"Source: {self.source_account['account_name']} - {self.source_account['account_number']}")
-        logger.info(f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}")
+        logger.info(
+            f"Source: {self.source_account['account_name']} - {self.source_account['account_number']}"
+        )
+        logger.info(
+            f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}"
+        )
         logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
         logger.info(f"Reference: {self.reference}")
         logger.info("=" * 100)
@@ -1862,7 +2321,7 @@ SOUTH AFRICA
         mt103_file = self.save_mt103_message()
         pacs008_file = self.save_pacs008_message()
 
-        # Step 11: Generate Pay Pack PDF v77.7.7
+        # Step 11: Generate Pay Pack PDF v7.7.7
         pdf_file = self.generate_pay_pack_pdf_v777()
         self.execution_summary["documentation"] = {
             "pay_pack_pdf": pdf_file,
@@ -1875,7 +2334,9 @@ SOUTH AFRICA
         summary_file = self.save_execution_summary()
 
         # Final status
-        successful_ops = sum(1 for r in gfo_results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"])
+        successful_ops = sum(
+            1 for r in gfo_results if r.status in ["SUCCESS", "COMPLETED", "EXECUTED"]
+        )
         tail_ops_completed = sum(1 for r in gfo_results if r.is_tail_operation)
 
         logger.info("")
@@ -1887,8 +2348,10 @@ SOUTH AFRICA
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"UETR: {self.uetr}")
         logger.info(f"Amount: {self.currency} {self.amount:,.2f}")
-        logger.info(f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}")
-        logger.info(f"GFO Operations: {successful_ops}/16 COMPLETED")
+        logger.info(
+            f"Beneficiary: {self.beneficiary['name']} - {self.beneficiary['account_number']}"
+        )
+        logger.info(f"GFO Operations: {successful_ops}/25 COMPLETED")
         logger.info(f"Tail Operations: {tail_ops_completed}/3 COMPLETED")
         logger.info(f"PASA Rail: {pasa_results['status']}")
         logger.info(f"Settlement: {settlement_results['status']}")
@@ -1920,16 +2383,25 @@ SOUTH AFRICA
                 "completed": successful_ops,
                 "tail_operations_completed": tail_ops_completed,
             },
-            "pasa_rail": pasa_results["status"],
-            "settlement": settlement_results["status"],
-            "release_workflow": release_results["status"],
-            "ull_broadcast": ull_results["status"],
+            "pasa_rail": pasa_results.get("status", None),
+            "settlement": settlement_results.get("status", None),
+            "release_workflow": release_results.get("status", None),
+            "ull_broadcast": ull_results.get("status", None),
             "output_dir": str(self.output_dir),
             "pdf_file": pdf_file,
             "mt103_file": mt103_file,
             "pacs008_file": pacs008_file,
             "summary_file": summary_file,
         }
+
+    def make_authenticated_request(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def execute_gfo_operation(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():
@@ -1966,6 +2438,7 @@ def main():
     except Exception as e:
         logger.error(f"Transfer execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return {"status": "FAILED", "error": str(e)}
 

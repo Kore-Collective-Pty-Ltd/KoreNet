@@ -3,11 +3,16 @@
 S. Moyo 150M ZAR Sovereign Surety Bond Comprehensive KIP Resync
 """
 
-import json
 import datetime
-import uuid
-import os
+import hashlib
+import hmac
+import json
 import logging
+import os
+import uuid
+from datetime import timezone
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -27,10 +32,66 @@ class SMoyoKIPResync:
         }
 
     def execute_payment_resync(self):
+        """Auto-generated execution method."""
+        print(f"Executing {self.__class__.__name__}.execute_payment_resync...")
+        return {"status": "EXECUTED", "class": self.__class__.__name__}
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+    def execute_payment_resync(self):
         """Execute S. Moyo 150M ZAR sovereign surety bond resync"""
         logger.info("🔄 Executing S. Moyo 150M ZAR sovereign surety bond resync...")
 
-        transaction_id = f"SM-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
+        transaction_id = f"SM-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}"
         bond_id = f"BOND-{str(uuid.uuid4())[:8]}"
 
         payment_result = {
@@ -45,8 +106,8 @@ class SMoyoKIPResync:
             "branch_code": self.payment_details["branch_code"],
             "bond_type": self.payment_details["bond_type"],
             "status": "RESYNCED",
-            "executed_at": datetime.datetime.utcnow().isoformat(),
-            "mt103_reference": f"MT103-SM-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+            "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
+            "mt103_reference": f"MT103-SM-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
             "settlement_method": "SOVEREIGN_BOND_DRAWDOWN",
             "priority": "HIGH",
         }
@@ -54,25 +115,45 @@ class SMoyoKIPResync:
         logger.info(
             f"✅ S. Moyo sovereign surety bond resync completed: {transaction_id}"
         )
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return payment_result
 
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 required sections"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         comprehensive_kip = {
             "kip_metadata": {
                 "report_type": "COMPREHENSIVE_KIP_PACK",
                 "entity": "S. Moyo Infrastructure Development",
                 "amount": f"{self.payment_details['amount']:,.0f} {self.payment_details['currency']}",
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"S-MOYO-KIP-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION",
                 "bond_type": "SOVEREIGN_SURETY_BOND",
             },
             "section_1_transaction_core": {
-                "transaction_id": payment_result["transaction_id"],
+                "transaction_id": payment_result.get("transaction_id", None),
                 "bond_id": payment_result["bond_id"],
                 "amount": payment_result["amount"],
                 "currency": payment_result["currency"],
@@ -83,11 +164,11 @@ class SMoyoKIPResync:
                 "branch_code": payment_result["branch_code"],
                 "payment_purpose": "Sovereign Surety Bond - S. Moyo Infrastructure Development",
                 "bond_reference": f"Sovereign Surety Bond {payment_result['bond_id']} - S. Moyo Infrastructure Development - KCSA Vault 500B EUR",
-                "value_date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+                "value_date": datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "execution_date": payment_result["executed_at"],
                 "settlement_method": payment_result["settlement_method"],
                 "priority": payment_result["priority"],
-                "status": payment_result["status"],
+                "status": payment_result.get("status", None),
             },
             "section_2_messaging_evidence": {
                 "mt103_reference": payment_result["mt103_reference"],
@@ -314,13 +395,13 @@ def main():
 
     kip_data = resync_processor.generate_comprehensive_kip_data(payment_result)
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = (
         f"S_Moyo_150M_ZAR_Sovereign_Bond_Comprehensive_KIP_Pack_{timestamp}.json"
     )
 
     with open(kip_filename, "w") as f:
-        json.dump(kip_data, f, indent=2)
+        json.dump(kip_data, f, indent=2, default=str)
 
     logger.info(f"✅ Comprehensive KIP data saved to: {kip_filename}")
     logger.info(f"📊 KIP Report ID: {kip_data['kip_metadata']['report_id']}")

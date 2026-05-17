@@ -4,21 +4,24 @@ Comprehensive Release Implementation
 Integrates FNB 20B ZAR transaction with complete release workflow
 """
 
-import os
-import json
-import uuid
-import datetime
-import subprocess
-import requests
-import logging
 import concurrent.futures
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+import datetime
+import hashlib
+import hmac
+import json
+import logging
+import os
+import subprocess
+import uuid
+from typing import Any, Dict, List
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -37,7 +40,7 @@ class ComprehensiveReleaseImplementation:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
-        self.token = os.getenv("KORENET_PROD_TOKEN")
+        self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.workflow_id = (
             f"COMPREHENSIVE_RELEASE_{int(datetime.datetime.now().timestamp())}"
         )
@@ -61,6 +64,46 @@ class ComprehensiveReleaseImplementation:
             "x-sentinel-trace": str(uuid.uuid4()),
             "idempotency_key": str(uuid.uuid4()),
         }
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_fund_release(self) -> Dict[str, Any]:
         """Execute fund release using kubectl approach"""
@@ -101,6 +144,25 @@ class ComprehensiveReleaseImplementation:
                 "error": str(e),
                 "timestamp": datetime.datetime.now().isoformat(),
             }
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def dissolve_vault_pairings(self) -> Dict[str, Any]:
         """Dissolve vault pairings excluding critical escrow accounts"""
@@ -476,7 +538,7 @@ class ComprehensiveReleaseImplementation:
 
             results_file = f"comprehensive_release_implementation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(results_file, "w") as f:
-                json.dump(workflow_results, f, indent=2)
+                json.dump(workflow_results, f, indent=2, default=str)
 
             logger.info(
                 f"✅ Comprehensive release implementation completed successfully!"
@@ -492,6 +554,9 @@ class ComprehensiveReleaseImplementation:
             workflow_results["error"] = str(e)
             workflow_results["completion_time"] = datetime.datetime.now().isoformat()
             return workflow_results
+
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.generate_auth_headers(*args, **kwargs)
 
 
 def main():

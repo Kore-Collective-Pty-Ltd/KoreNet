@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import subprocess
 import time
 import uuid
-import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
+
+import requests
 
 print("=" * 80)
 print("🚀 FINAL USDT TRC20 TRANSFER EXECUTION - LICK SERVICE NOW OPERATIONAL")
@@ -17,7 +20,9 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_AMOUNT = 100
 USDT_AMOUNT = BTC_AMOUNT * 95000
 TRACE_ID = str(uuid.uuid4())
-TRANSACTION_REF = f"USDT-TRC20-FINAL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = (
+    f"USDT-TRC20-FINAL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+)
 
 print("Transfer Details:")
 print(f"  Original Request: {BTC_AMOUNT} BTC")
@@ -33,7 +38,7 @@ print("  Pod: Running on port 5003")
 print()
 
 # Generate LICK HMAC signature
-LICK_SECRET = "KoreNet-LICK-HMAC-Production-Secret-2024"
+LICK_SECRET = os.environ["KORE_LICK_HMAC_KEY"]
 timestamp = str(int(time.time()))
 
 payload = {
@@ -136,8 +141,8 @@ print("TRANSFER EXECUTION SUMMARY")
 print("=" * 80)
 print()
 print("✅ LICK Service: FIXED and RUNNING")
-print("  - Fixed InvalidImageName error (duplicate :77.7.7:77.7.7)")
-print("  - Updated to clean image: korenetsacr.azurecr.io/lick:77.7.7")
+print("  - Fixed InvalidImageName error (duplicate :7.7.7:7.7.7)")
+print("  - Updated to clean image: korenetsacr.azurecr.io/lick:7.7.7")
 print("  - Pod now running successfully")
 print()
 print("⚠️  ENDPOINT STATUS: Testing in progress")
@@ -156,3 +161,58 @@ print("  B) Alternative: Manual external exchange transfer")
 print("  C) Alternative: Deploy Cryptohost from PayLockx")
 print()
 print("=" * 80)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

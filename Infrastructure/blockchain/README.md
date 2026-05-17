@@ -109,13 +109,13 @@ Containerized validator supporting all blockchain networks in a single deploymen
 **Build:**
 ```bash
 docker build -f Dockerfile.universal-validator \
-  -t korenetsacr.azurecr.io/universal-validator:77.7.7 .
+  -t korenetsacr.azurecr.io/universal-validator:7.7.7 .
 ```
 
 **Push to Registry:**
 ```bash
 az acr login --name korenetsacr
-docker push korenetsacr.azurecr.io/universal-validator:77.7.7
+docker push korenetsacr.azurecr.io/universal-validator:7.7.7
 ```
 
 ### 4. Kubernetes Deployment

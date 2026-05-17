@@ -22,7 +22,7 @@ import time
 import asyncio
 import subprocess
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any, Tuple
 
 logging.basicConfig(
@@ -120,7 +120,7 @@ class MasterWorldExpertOrchestrator:
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "orchestration_level": "WORLD_EXPERT",
             "modules_executed": len(results),

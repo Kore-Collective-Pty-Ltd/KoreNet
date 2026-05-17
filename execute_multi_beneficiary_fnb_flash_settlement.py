@@ -1,10 +1,11 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 import datetime
 import json
 import logging
 import os
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List
 
 import requests
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 def get_production_jwt_secret() -> str:
     """Get production JWT secret from environment"""
-    secret = os.getenv("JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade")
+    secret = os.environ["JWT_SECRET"]
     if not secret:
         raise ValueError("JWT_SECRET environment variable not set")
     return secret
@@ -34,8 +35,10 @@ def generate_production_superadmin_jwt() -> str:
         "sub": "system-superadmin",
         "role": "superadmin",
         "scope": "full-access",
-        "iat": datetime.datetime.utcnow().timestamp(),
-        "exp": (datetime.datetime.utcnow() + datetime.timedelta(hours=24)).timestamp(),
+        "iat": datetime.datetime.now(timezone.utc).timestamp(),
+        "exp": (
+            datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24)
+        ).timestamp(),
         "iss": "korenet-production",
         "aud": "korenet-api",
     }

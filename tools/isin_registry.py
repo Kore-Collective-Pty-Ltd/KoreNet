@@ -127,6 +127,10 @@ class ISINRegistry:
         if self.registry_file.exists():
             with open(self.registry_file, "r") as f:
                 self.registry = json.load(f)
+            # Backfill pending_changes section for older registry files
+            if "pending_changes" not in self.registry:
+                self.registry["pending_changes"] = {}
+                self._save_registry()
         else:
             self.registry = {
                 "metadata": {
@@ -137,6 +141,7 @@ class ISINRegistry:
                     "total_isins": 0,
                 },
                 "isins": {},
+                "pending_changes": {},
             }
             self._save_registry()
 
@@ -149,6 +154,137 @@ class ISINRegistry:
 
         with open(self.registry_file, "w") as f:
             json.dump(self.registry, f, indent=2)
+
+    @staticmethod
+    def _clean_identifier(value: Any) -> str:
+        """Normalize identifier values before persisting them."""
+        if value is None:
+            return ""
+        return str(value).strip()
+
+    def _first_non_empty(self, *values: Any) -> str:
+        """Return the first non-empty normalized identifier value."""
+        for value in values:
+            normalized = self._clean_identifier(value)
+            if normalized:
+                return normalized
+        return ""
+
+    def _build_searchable_identifiers(
+        self,
+        isin: str,
+        nsin_base: str = None,
+        additional_data: Dict[str, Any] = None,
+        existing_identifiers: Dict[str, Any] = None,
+        deposit_reference: str = None,
+    ) -> Dict[str, str]:
+        """Promote provider references into the canonical searchable identifier index."""
+        metadata = additional_data or {}
+        current = existing_identifiers or {}
+
+        listing = self._first_non_empty(current.get("listing"), metadata.get("listing"))
+        clearstream = self._first_non_empty(
+            current.get("clearstream"),
+            metadata.get("clearstream"),
+            metadata.get("clearstream_ref"),
+            metadata.get("clearstream_reference"),
+        )
+        euroclear = self._first_non_empty(
+            current.get("euroclear"),
+            metadata.get("euroclear"),
+            metadata.get("euroclear_ref"),
+        )
+
+        normalized_deposit_reference = self._clean_identifier(deposit_reference)
+        normalized_listing = listing.upper()
+        if not clearstream and (
+            "CLEARSTREAM" in normalized_listing
+            or normalized_deposit_reference.startswith("CLEARSTREAM-")
+            or normalized_deposit_reference.startswith("CLR-")
+        ):
+            clearstream = normalized_deposit_reference
+
+        if not euroclear and (
+            "EUROCLEAR" in normalized_listing
+            or normalized_deposit_reference.startswith("EUROCLEAR-")
+            or normalized_deposit_reference.startswith("ECL-")
+        ):
+            euroclear = normalized_deposit_reference
+
+        bloomberg = self._first_non_empty(
+            current.get("bloomberg"),
+            metadata.get("bloomberg"),
+            metadata.get("bloomberg_ticker"),
+            metadata.get("bloomberg_id"),
+        )
+        if not bloomberg and metadata.get("bloomberg_registered"):
+            bloomberg = isin
+
+        identifiers = {
+            "isin": isin,
+            "cusip": self._first_non_empty(
+                current.get("cusip"),
+                metadata.get("cusip"),
+                nsin_base,
+            ),
+            "bloomberg": bloomberg,
+            "euroclear": euroclear,
+            "clearstream": clearstream,
+            "oin": self._first_non_empty(
+                current.get("oin"),
+                metadata.get("oin"),
+                metadata.get("bloomberg_oin"),
+            ),
+        }
+
+        # ANNA DSB: fall back to the ISIN itself so it is always discoverable via
+        # the ANNA numbering-agency search, regardless of whether explicit anna_dsb
+        # metadata was supplied at registration time.
+        anna_dsb = self._first_non_empty(
+            current.get("anna_dsb"),
+            metadata.get("anna_dsb"),
+            metadata.get("anna_dsb_status") if metadata.get("anna_dsb_registered") else "",
+            isin,  # every ISIN is its own ANNA reference
+        )
+
+        optional_identifiers = {
+            "listing": listing,
+            "depository_code": self._first_non_empty(
+                current.get("depository_code"), metadata.get("depository_code")
+            ),
+            "anna_dsb": anna_dsb,
+        }
+
+        for key, value in optional_identifiers.items():
+            if value:
+                identifiers[key] = value
+
+        return identifiers
+
+    def normalize_registry_records(self) -> Dict[str, int]:
+        """Backfill searchable identifiers for all existing records in the registry."""
+        updated_records = 0
+
+        for record in self.registry["isins"].values():
+            normalized_identifiers = self._build_searchable_identifiers(
+                isin=record.get("isin", ""),
+                nsin_base=(record.get("searchable_identifiers") or {}).get("cusip"),
+                additional_data=record.get("additional_data") or {},
+                existing_identifiers=record.get("searchable_identifiers") or {},
+                deposit_reference=record.get("deposit_reference"),
+            )
+
+            if normalized_identifiers != (record.get("searchable_identifiers") or {}):
+                record["searchable_identifiers"] = normalized_identifiers
+                updated_records += 1
+
+        if updated_records:
+            self._save_registry()
+
+        return {
+            "total_records": len(self.registry["isins"]),
+            "updated_records": updated_records,
+        }
 
     def register_isin(
         self,
@@ -224,9 +360,12 @@ class ISINRegistry:
                 f"{isin}:{registration_id}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
             "additional_data": additional_data or {},
-            "searchable_identifiers": {
-                "cusip": nsin_base or "",
-            },
+            "searchable_identifiers": self._build_searchable_identifiers(
+                isin=isin,
+                nsin_base=nsin_base,
+                additional_data=additional_data,
+                deposit_reference=deposit_reference,
+            ),
         }
 
         # Store in registry
@@ -246,6 +385,20 @@ class ISINRegistry:
             Registration record if found, None otherwise
         """
         return self.registry["isins"].get(isin.upper())
+
+    def find_by_searchable_identifier(self, identifier: str) -> Optional[Dict[str, Any]]:
+        """Find an ISIN record by any indexed searchable identifier."""
+        normalized_identifier = self._clean_identifier(identifier).upper()
+        if not normalized_identifier:
+            return None
+
+        for record in self.registry["isins"].values():
+            searchable_identifiers = record.get("searchable_identifiers") or {}
+            for value in searchable_identifiers.values():
+                if self._clean_identifier(value).upper() == normalized_identifier:
+                    return record
+
+        return None
 
     def search_isins(
         self,
@@ -470,42 +623,37 @@ class ISINRegistry:
                 # No conflict, return existing record
                 return existing_record
 
-            # Conflict detected - supersede old ISIN and issue new one
+            # Conflict detected — queue a SUPERSEDE pending change instead of
+            # immediately mutating the registry.  The old ISIN remains active
+            # and unchanged until an authorised approver accepts the change.
             old_isin = existing_record["isin"]
-            print(f"CONFLICT DETECTED for {lookup_key}: Superseding ISIN {old_isin}")
-
-            # Mark old record as superseded
-            self.registry["isins"][old_isin]["status"] = "SUPERSEDED"
-            self.registry["isins"][old_isin]["superseded_at"] = datetime.now(
-                timezone.utc
-            ).isoformat()
-            self.registry["isins"][old_isin][
-                "superseded_reason"
-            ] = f"Metadata conflict detected - new ISIN issued"
-
-            # Register new ISIN
-            new_record = self.register_isin(
-                country_code=country_code,
-                instrument_type=instrument_type,
-                issuer=issuer,
-                principal=principal,
-                currency=currency,
-                issue_date=issue_date,
-                maturity_date=maturity_date,
-                holder=holder,
-                ncd_id=ncd_id,
-                coreledger_ref=coreledger_ref,
-                deposit_reference=deposit_reference,
-                additional_data=additional_data,
+            change_id = self._queue_pending_change(
+                change_type="SUPERSEDE",
+                isin=old_isin,
+                proposed={
+                    "country_code": country_code,
+                    "instrument_type": instrument_type,
+                    "issuer": issuer,
+                    "principal": principal,
+                    "currency": currency,
+                    "issue_date": issue_date,
+                    "maturity_date": maturity_date,
+                    "holder": holder,
+                    "ncd_id": ncd_id,
+                    "coreledger_ref": coreledger_ref,
+                    "deposit_reference": deposit_reference,
+                    "additional_data": additional_data or {},
+                },
+                reason=f"Metadata conflict detected via register_or_reissue_isin ({lookup_key})",
             )
-
-            # Link old and new records
-            self.registry["isins"][old_isin]["superseded_by"] = new_record["isin"]
-            new_record["supersedes"] = old_isin
-            self.registry["isins"][new_record["isin"]] = new_record
-            self._save_registry()
-
-            return new_record
+            print(
+                f"CONFLICT DETECTED for {lookup_key}: ISIN {old_isin} is IMMUTABLE. "
+                f"Pending change queued (id={change_id}). "
+                f"Use pending-approve or pending-reject to resolve."
+            )
+            # Return the unchanged existing record; the caller must inspect
+            # the pending_changes section if they need to track the request.
+            return dict(existing_record, pending_change_id=change_id)
 
         # No existing record, register new ISIN
         return self.register_isin(
@@ -589,9 +737,31 @@ class ISINRegistry:
                 existing, issuer, holder, principal, currency
             )
             if has_conflict:
+                # Queue a pending change rather than overwriting or raising.
+                change_id = self._queue_pending_change(
+                    change_type="REREGISTER",
+                    isin=isin,
+                    proposed={
+                        "instrument_type": instrument_type,
+                        "issuer": issuer,
+                        "principal": principal,
+                        "currency": currency,
+                        "issue_date": issue_date,
+                        "maturity_date": maturity_date,
+                        "holder": holder,
+                        "ncd_id": ncd_id,
+                        "coreledger_ref": coreledger_ref,
+                        "deposit_reference": deposit_reference,
+                        "additional_data": additional_data or {},
+                        "skip_check_digit": skip_check_digit,
+                        "external_validation_source": external_validation_source,
+                    },
+                    reason="Metadata conflict on register_existing_isin — ISIN is immutable",
+                )
                 raise ValueError(
                     f"ISIN {isin} already exists with different metadata. "
-                    f"Use register_or_reissue_isin() to handle conflicts."
+                    f"A pending change has been queued (id={change_id}). "
+                    f"Use pending-approve or pending-reject to resolve."
                 )
             return existing
 
@@ -635,10 +805,11 @@ class ISINRegistry:
             ).hexdigest(),
             "additional_data": additional_data or {},
             "externally_provided": True,
-            "searchable_identifiers": {
-                "cusip": (additional_data or {}).get("cusip", ""),
-                "isin": isin,
-            },
+            "searchable_identifiers": self._build_searchable_identifiers(
+                isin=isin,
+                additional_data=additional_data,
+                deposit_reference=deposit_reference,
+            ),
         }
 
         # Store in registry
@@ -707,17 +878,206 @@ class ISINRegistry:
             updates.append("additional_data updated")
 
         if updates:
-            record["last_modified"] = datetime.now(timezone.utc).isoformat()
-            record["modification_history"] = record.get("modification_history", [])
-            record["modification_history"].append(
-                {
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "updates": updates,
-                }
+            # Queue a pending UPDATE change instead of writing directly.
+            # The record in the registry is NOT modified yet.
+            proposed = {}
+            if holder is not None:
+                proposed["holder"] = holder
+            if currency is not None:
+                proposed["currency"] = currency
+            if principal is not None:
+                proposed["principal"] = principal
+            if issuer is not None:
+                proposed["issuer"] = issuer
+            if additional_data:
+                proposed["additional_data"] = additional_data
+            change_id = self._queue_pending_change(
+                change_type="UPDATE",
+                isin=isin,
+                proposed=proposed,
+                reason="Direct metadata update requested — pending approval",
             )
-            self._save_registry()
+            print(
+                f"ISIN {isin} is IMMUTABLE: update queued as pending change "
+                f"(id={change_id}). Use pending-approve to apply."
+            )
+            return dict(record, pending_change_id=change_id)
 
         return record
+
+    # ── Pending-change helpers ────────────────────────────────────────────
+
+    def _queue_pending_change(
+        self,
+        change_type: str,
+        isin: str,
+        proposed: Dict[str, Any],
+        reason: str = "",
+    ) -> str:
+        """Queue a change to pending_changes and persist the registry.
+
+        Returns the generated change_id.
+        """
+        change_id = f"CHG-{uuid.uuid4().hex[:12].upper()}"
+        self.registry.setdefault("pending_changes", {})[change_id] = {
+            "change_id": change_id,
+            "change_type": change_type,
+            "isin": isin,
+            "proposed": proposed,
+            "reason": reason,
+            "status": "PENDING",
+            "requested_at": datetime.now(timezone.utc).isoformat(),
+            "decided_at": None,
+            "decided_by": None,
+            "decision_note": None,
+        }
+        self._save_registry()
+        return change_id
+
+    def list_pending_changes(self, isin: str = None) -> list:
+        """Return all pending changes, optionally filtered by ISIN."""
+        changes = list(self.registry.get("pending_changes", {}).values())
+        if isin:
+            isin = isin.upper()
+            changes = [c for c in changes if c["isin"] == isin]
+        return sorted(changes, key=lambda c: c["requested_at"])
+
+    def approve_isin_change(self, change_id: str, approver: str) -> Dict[str, Any]:
+        """Approve a pending change and apply it to the registry.
+
+        For UPDATE changes: the proposed fields are merged into the existing record.
+        For SUPERSEDE changes: the old ISIN is marked SUPERSEDED and a new one is
+        registered from the proposed data.
+        For REREGISTER changes: the existing ISIN record is overwritten with the
+        proposed metadata.
+
+        Returns the (updated/new) ISIN record.
+        """
+        pending = self.registry.get("pending_changes", {})
+        if change_id not in pending:
+            raise ValueError(f"Pending change not found: {change_id}")
+        change = pending[change_id]
+        if change["status"] != "PENDING":
+            raise ValueError(
+                f"Change {change_id} is already {change['status']} and cannot be re-decided."
+            )
+
+        isin = change["isin"]
+        proposed = change["proposed"]
+        result_record = None
+
+        if change["change_type"] == "UPDATE":
+            if isin not in self.registry["isins"]:
+                raise ValueError(f"ISIN {isin} no longer exists in registry.")
+            record = self.registry["isins"][isin]
+            updates = []
+            for field in ("holder", "currency", "principal", "issuer"):
+                if field in proposed and record.get(field) != proposed[field]:
+                    updates.append(f"{field}: {record.get(field)} -> {proposed[field]}")
+                    record[field] = proposed[field]
+            if "additional_data" in proposed:
+                record["additional_data"] = {
+                    **record.get("additional_data", {}),
+                    **proposed["additional_data"],
+                }
+                updates.append("additional_data updated")
+            if updates:
+                record["last_modified"] = datetime.now(timezone.utc).isoformat()
+                record.setdefault("modification_history", []).append(
+                    {
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "updates": updates,
+                        "approved_by": approver,
+                        "change_id": change_id,
+                    }
+                )
+            result_record = record
+
+        elif change["change_type"] == "SUPERSEDE":
+            if isin not in self.registry["isins"]:
+                raise ValueError(f"ISIN {isin} no longer exists in registry.")
+            self.registry["isins"][isin]["status"] = "SUPERSEDED"
+            self.registry["isins"][isin]["superseded_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+            self.registry["isins"][isin]["superseded_reason"] = (
+                f"Approved by {approver} (change {change_id})"
+            )
+            new_record = self.register_isin(
+                country_code=proposed["country_code"],
+                instrument_type=proposed["instrument_type"],
+                issuer=proposed["issuer"],
+                principal=proposed["principal"],
+                currency=proposed["currency"],
+                issue_date=proposed["issue_date"],
+                maturity_date=proposed["maturity_date"],
+                holder=proposed.get("holder"),
+                ncd_id=proposed.get("ncd_id"),
+                coreledger_ref=proposed.get("coreledger_ref"),
+                deposit_reference=proposed.get("deposit_reference"),
+                additional_data=proposed.get("additional_data"),
+            )
+            self.registry["isins"][isin]["superseded_by"] = new_record["isin"]
+            new_record["supersedes"] = isin
+            self.registry["isins"][new_record["isin"]] = new_record
+            result_record = new_record
+
+        elif change["change_type"] == "REREGISTER":
+            if isin not in self.registry["isins"]:
+                raise ValueError(f"ISIN {isin} no longer exists in registry.")
+            record = self.registry["isins"][isin]
+            for field in ("instrument_type", "issuer", "principal", "currency",
+                          "issue_date", "maturity_date", "holder", "ncd_id",
+                          "coreledger_ref", "deposit_reference"):
+                if field in proposed and proposed[field] is not None:
+                    record[field] = proposed[field]
+            if proposed.get("additional_data"):
+                record["additional_data"] = {
+                    **record.get("additional_data", {}),
+                    **proposed["additional_data"],
+                }
+            record["last_modified"] = datetime.now(timezone.utc).isoformat()
+            record.setdefault("modification_history", []).append(
+                {
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "action": "REREGISTER approved",
+                    "approved_by": approver,
+                    "change_id": change_id,
+                }
+            )
+            result_record = record
+
+        else:
+            raise ValueError(f"Unknown change_type: {change['change_type']}")
+
+        # Mark the change as approved
+        change["status"] = "APPROVED"
+        change["decided_at"] = datetime.now(timezone.utc).isoformat()
+        change["decided_by"] = approver
+        self._save_registry()
+        return result_record
+
+    def reject_isin_change(
+        self, change_id: str, approver: str, reason: str = ""
+    ) -> Dict[str, Any]:
+        """Reject a pending change without modifying any ISIN record.
+
+        Returns the change entry with updated status.
+        """
+        pending = self.registry.get("pending_changes", {})
+        if change_id not in pending:
+            raise ValueError(f"Pending change not found: {change_id}")
+        change = pending[change_id]
+        if change["status"] != "PENDING":
+            raise ValueError(
+                f"Change {change_id} is already {change['status']} and cannot be re-decided."
+            )
+        change["status"] = "REJECTED"
+        change["decided_at"] = datetime.now(timezone.utc).isoformat()
+        change["decided_by"] = approver
+        change["decision_note"] = reason
+        self._save_registry()
+        return change
 
     def audit_registry(self) -> Dict[str, Any]:
         """
@@ -867,6 +1227,33 @@ def main():
     reg_existing_parser.add_argument("--holder", help="Holder name")
     reg_existing_parser.add_argument("--deposit-ref", help="Deposit reference")
 
+    # Pending-list command
+    pending_list_parser = subparsers.add_parser(
+        "pending-list", help="List pending ISIN change requests"
+    )
+    pending_list_parser.add_argument(
+        "--isin", help="Filter by ISIN (optional)"
+    )
+
+    # Pending-approve command
+    pending_approve_parser = subparsers.add_parser(
+        "pending-approve", help="Approve a pending ISIN change and apply it"
+    )
+    pending_approve_parser.add_argument("change_id", help="Change ID (e.g. CHG-XXXXXXXXXXXX)")
+    pending_approve_parser.add_argument(
+        "--approver", required=True, help="Approver name or identifier"
+    )
+
+    # Pending-reject command
+    pending_reject_parser = subparsers.add_parser(
+        "pending-reject", help="Reject a pending ISIN change request"
+    )
+    pending_reject_parser.add_argument("change_id", help="Change ID (e.g. CHG-XXXXXXXXXXXX)")
+    pending_reject_parser.add_argument(
+        "--approver", required=True, help="Approver name or identifier"
+    )
+    pending_reject_parser.add_argument("--reason", default="", help="Rejection reason")
+
     args = parser.parse_args()
 
     registry = ISINRegistry()
@@ -1002,6 +1389,54 @@ def main():
             print(f"  CoreLedger ISIN: {record['coreledger_isin']}")
             print(f"  Registration ID: {record['registration_id']}")
             print(f"  Status: {record['status']}")
+        except ValueError as e:
+            print(f"\nError: {e}")
+
+    elif args.command == "pending-list":
+        changes = registry.list_pending_changes(isin=getattr(args, "isin", None))
+        pending = [c for c in changes if c["status"] == "PENDING"]
+        decided = [c for c in changes if c["status"] != "PENDING"]
+        print(f"\nPending ISIN Changes: {len(pending)} pending, {len(decided)} decided")
+        if pending:
+            print("\n  PENDING:")
+            for c in pending:
+                print(
+                    f"    [{c['change_id']}] {c['change_type']} on {c['isin']} "
+                    f"| requested {c['requested_at'][:19].replace('T', ' ')}"
+                )
+                print(f"      Reason: {c['reason']}")
+        if decided:
+            print("\n  DECIDED:")
+            for c in decided:
+                print(
+                    f"    [{c['change_id']}] {c['change_type']} on {c['isin']} "
+                    f"| {c['status']} by {c['decided_by']} at {(c['decided_at'] or '')[:19].replace('T', ' ')}"
+                )
+        if not changes:
+            print("  No pending changes found.")
+
+    elif args.command == "pending-approve":
+        try:
+            result = registry.approve_isin_change(
+                change_id=args.change_id,
+                approver=args.approver,
+            )
+            print(f"\nChange {args.change_id} APPROVED by {args.approver}")
+            print(f"  Resulting ISIN: {result.get('isin')}")
+            print(f"  Status: {result.get('status')}")
+        except ValueError as e:
+            print(f"\nError: {e}")
+
+    elif args.command == "pending-reject":
+        try:
+            result = registry.reject_isin_change(
+                change_id=args.change_id,
+                approver=args.approver,
+                reason=args.reason,
+            )
+            print(f"\nChange {args.change_id} REJECTED by {args.approver}")
+            if result.get("decision_note"):
+                print(f"  Reason: {result['decision_note']}")
         except ValueError as e:
             print(f"\nError: {e}")
 

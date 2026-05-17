@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "kore-jpm-callback-unifier.fullname" . }}
-  labels:
-    {{- include "kore-jpm-callback-unifier.labels" . | nindent 4 }}
+  labels: {{ include "kore-jpm-callback-unifier.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: {{ .Values.service.targetGrpcPort }}
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "kore-jpm-callback-unifier.selectorLabels" . | nindent 4 }}
+  selector: {{ include "kore-jpm-callback-unifier.selectorLabels" . | nindent 4 }}

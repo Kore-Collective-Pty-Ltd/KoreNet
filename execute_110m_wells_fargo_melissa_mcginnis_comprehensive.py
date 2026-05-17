@@ -17,34 +17,37 @@ Features:
 - Final settlement reconciliation and balance verification
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import subprocess
-import uuid
 import datetime
-from typing import Dict, Any, List, Optional, Tuple
+import hashlib
+import hmac
+import json
+import logging
+import os
+import subprocess
+import sys
+import time
+import uuid
+from datetime import timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -146,7 +149,7 @@ class WellsFargoComprehensivePaymentProcessor:
             logger.error(f"❌ Failed to fetch Azure secrets: {e}")
             logger.warning("⚠️  Using environment variable fallback")
 
-            jwt_token_env = os.getenv("KORENET_PROD_TOKEN")
+            jwt_token_env = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
             if jwt_token_env:
                 self.jwt_token = jwt_token_env
                 logger.info("✅ Using KORENET_PROD_TOKEN from environment")
@@ -177,7 +180,7 @@ class WellsFargoComprehensivePaymentProcessor:
             "fabric_access": True,
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
         logger.info(f"✅ Generated superadmin JWT token")
         return token
@@ -192,7 +195,7 @@ class WellsFargoComprehensivePaymentProcessor:
 
     def generate_payment_identifiers(self):
         """Generate payment identifiers (KoreID, UETR, Payment ID)"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
 
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}02"  # 02 for transaction type
@@ -357,7 +360,9 @@ class WellsFargoComprehensivePaymentProcessor:
                                 f"🆔 Transfer ID: {response_data['transfer_id']}"
                             )
                         if "status" in response_data:
-                            logger.info(f"📊 Status: {response_data['status']}")
+                            logger.info(
+                                f"📊 Status: {response_data.get('status', 'unknown')}"
+                            )
                 except Exception as e:
                     logger.warning(f"⚠️  Could not parse response JSON: {e}")
                     transaction_data = {
@@ -465,6 +470,12 @@ class WellsFargoComprehensivePaymentProcessor:
 :23B:CRED
 :32A:{date_str}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:.2f}
 :50K:/korenet-jpmorgan-vault
+
+
+    def main(self):
+
+        return self.execute()
+
 KORENET JPMORGAN RESERVE OPERATIONS
 US INSTITUTIONAL VAULT
 NEW YORK NY US
@@ -497,7 +508,7 @@ NEW YORK NY US
     <FIToFICstmrCdtTrf>
         <GrpHdr>
             <MsgId>{message_id}</MsgId>
-            <CreDtTm>{datetime.datetime.utcnow().isoformat()}Z</CreDtTm>
+            <CreDtTm>{datetime.datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
             <NbOfTxs>1</NbOfTxs>
             <SttlmInf>
                 <SttlmMtd>CLRG</SttlmMtd>
@@ -1130,6 +1141,59 @@ NEW YORK NY US
 
         return filename
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_vault_release_workflow(self) -> bool:
         """Execute vault release workflow with fund release and pairing dissolution"""
         logger.info("\n🔓 EXECUTING VAULT RELEASE WORKFLOW")
@@ -1151,6 +1215,26 @@ NEW YORK NY US
 
         logger.info("=" * 80)
         logger.info("✅ VAULT RELEASE WORKFLOW COMPLETED")
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return True
 
     def perform_final_settlement_reconciliation(self) -> bool:

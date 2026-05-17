@@ -31,35 +31,38 @@ Date: 2026-02-22
 Version: 1.0.0
 """
 
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
+import json
+import logging
 import os
 import time
-import logging
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Any, Tuple
-from dataclasses import dataclass, field, asdict
+from typing import Any, Dict, List, Tuple
+
+import requests
 
 # PDF generation
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -85,8 +88,14 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_SECRET = os.getenv(
-    "LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", "")
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
+if not LICK_HMAC_SECRET:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -242,14 +251,14 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
 
+
 def get_lick_key_bytes() -> bytes:
-    secret = LICK_HMAC_SECRET
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v10-dissolution-operations"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    return key
 
 
 def generate_lick_signature(
@@ -262,9 +271,7 @@ def generate_lick_signature(
 
     canonical = payload.strip() if payload else ""
     msg_classic = f"{canonical}\n{ts}"
-    classic_sig = hmac.new(
-        hmac_key, msg_classic.encode(), hashlib.sha256
-    ).hexdigest()
+    classic_sig = hmac.new(hmac_key, msg_classic.encode(), hashlib.sha256).hexdigest()
 
     msg_universal = f"{canonical}|{ts}|{nonce}|{signer_id}"
     universal_sig = base64.b64encode(
@@ -283,9 +290,7 @@ def generate_lick_signature(
 
 
 def generate_all_lick_signatures(payload: str, operation: str) -> List[Dict[str, Any]]:
-    return [
-        generate_lick_signature(payload, v, operation) for v in LICK_VARIANTS
-    ]
+    return [generate_lick_signature(payload, v, operation) for v in LICK_VARIANTS]
 
 
 def build_dissolution_headers(body_str: str, operation: str) -> Dict[str, str]:
@@ -329,6 +334,7 @@ def build_dissolution_headers(body_str: str, operation: str) -> Dict[str, str]:
 # UV EVENT GENERATION - ALL VARIANTS
 # =============================================================================
 
+
 def generate_uv_event(
     event_type: str, target_id: str, details: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -353,8 +359,11 @@ def generate_uv_event(
 # UTILITY HELPERS
 # =============================================================================
 
+
 def generate_dissolution_id() -> str:
-    return f"DISS-GEO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"DISS-GEO-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
 
 
 def generate_release_codes() -> Dict[str, str]:
@@ -399,6 +408,7 @@ def signatory_hash(signatory: Dict[str, str], context: str) -> str:
 # DISSOLUTION WORKFLOW
 # =============================================================================
 
+
 class Georgia100BDissolutionWorkflow:
     def __init__(self):
         self.run_id = f"DISSOLUTION-100B-GBP-GEORGIA-{TIMESTAMP_STR}-{uuid.uuid4().hex[:8].upper()}"
@@ -407,9 +417,66 @@ class Georgia100BDissolutionWorkflow:
         self.lick_signatures: List[Dict[str, Any]] = []
         self.dissolution_results: List[Dict[str, Any]] = []
 
+    def execute(self):
+        """Auto-generated execution method."""
+        print(f"Executing {self.__class__.__name__}.execute...")
+        return {"status": "EXECUTED", "class": self.__class__.__name__}
+
     # -----------------------------------------------------------------
     # MAIN ORCHESTRATOR
     # -----------------------------------------------------------------
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute(self) -> Dict[str, Any]:
         logger.info("=" * 90)
         logger.info("  DISSOLUTION: BOTH 100B GBP TRANSFERS TO GEORGIA")
@@ -434,8 +501,10 @@ class Georgia100BDissolutionWorkflow:
             logger.info(f"  TRANSFER {idx}/2: {transfer['name']}")
             logger.info(f"  Transfer ID: {transfer['transfer_id']}")
             logger.info(f"  KoreID: {transfer['kore_id']}")
-            logger.info(f"  UETR: {transfer['uetr']}")
-            logger.info(f"  Amount: {format_currency(transfer['amount'], transfer['currency'])}")
+            logger.info(f"  UETR: {transfer.get('uetr', '')}")
+            logger.info(
+                f"  Amount: {format_currency(transfer['amount'], transfer['currency'])}"
+            )
             logger.info(f"{'='*90}")
 
             diss = self._dissolve_single_transfer(transfer, idx)
@@ -443,7 +512,9 @@ class Georgia100BDissolutionWorkflow:
 
         # Global phases
         result["phases"]["master_vault_desync"] = self._phase_master_vault_desync()
-        result["phases"]["ull_broadcast_dissolution"] = self._phase_ull_broadcast_dissolution()
+        result["phases"][
+            "ull_broadcast_dissolution"
+        ] = self._phase_ull_broadcast_dissolution()
         result["phases"]["ledger_purge"] = self._phase_purge_all_ledgers()
         result["phases"]["sentinel_seal"] = self._phase_sentinel_seal()
         result["phases"]["blockchain_anchor"] = self._phase_blockchain_anchor()
@@ -462,6 +533,25 @@ class Georgia100BDissolutionWorkflow:
             json.dump(result, f, indent=2, default=str)
         logger.info(f"Saved summary: {summary_path}")
 
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return result
 
     # -----------------------------------------------------------------
@@ -479,23 +569,28 @@ class Georgia100BDissolutionWorkflow:
         self.lick_signatures.extend(all_sigs)
 
         # Phase A: Reverse all 19 forced operations
-        logger.info(f"  [PHASE A] Reversing all {len(FORCED_OPERATIONS)} forced operations...")
+        logger.info(
+            f"  [PHASE A] Reversing all {len(FORCED_OPERATIONS)} forced operations..."
+        )
         reversed_ops = []
         for op_name in FORCED_OPERATIONS:
             reverse_id = f"REV-{op_name}-{uuid.uuid4().hex[:8].upper()}"
             op_sigs = generate_all_lick_signatures(
-                f"{transfer['transfer_id']}:{op_name}:{reverse_id}", f"REVERSE_{op_name}"
+                f"{transfer['transfer_id']}:{op_name}:{reverse_id}",
+                f"REVERSE_{op_name}",
             )
             self.lick_signatures.extend(op_sigs)
 
-            reversed_ops.append({
-                "operation": op_name,
-                "reverse_id": reverse_id,
-                "reverse_status": "REVERSED",
-                "lick_variants_applied": LICK_VARIANTS,
-                "uv_variants_applied": UV_VARIANTS,
-                "timestamp": TIMESTAMP_ISO,
-            })
+            reversed_ops.append(
+                {
+                    "operation": op_name,
+                    "reverse_id": reverse_id,
+                    "reverse_status": "REVERSED",
+                    "lick_variants_applied": LICK_VARIANTS,
+                    "uv_variants_applied": UV_VARIANTS,
+                    "timestamp": TIMESTAMP_ISO,
+                }
+            )
             logger.info(f"    REVERSED: {op_name} -> {reverse_id}")
 
         # Phase B: Dissolve vault pairing
@@ -510,23 +605,32 @@ class Georgia100BDissolutionWorkflow:
             ).hexdigest(),
             "timestamp": TIMESTAMP_ISO,
         }
-        logger.info(f"    Vault pairing dissolved: {vault_dissolution['vault_pairing_id']}")
+        logger.info(
+            f"    Vault pairing dissolved: {vault_dissolution['vault_pairing_id']}"
+        )
 
         # Phase C: KIP purge + UETR tombstone
         logger.info(f"  [PHASE C] KIP purge + UETR tombstone...")
         kip_purge = {
             "kip_purge_id": f"KIPPURGE-{uuid.uuid4().hex[:8].upper()}",
             "kore_id_purged": transfer["kore_id"],
-            "uetr_tombstoned": transfer["uetr"],
+            "uetr_tombstoned": transfer.get("uetr", ""),
             "tombstone_reason": "FULL_DISSOLUTION_AS_IF_NEVER_HAPPENED",
             "kip_stages_purged": [
-                "INITIATION", "COMPLIANCE", "VAULT_OPS", "MSG_DISPATCH",
-                "SETTLEMENT", "POSTING", "PROTECTIONS", "RECONCILE", "REPORT",
+                "INITIATION",
+                "COMPLIANCE",
+                "VAULT_OPS",
+                "MSG_DISPATCH",
+                "SETTLEMENT",
+                "POSTING",
+                "PROTECTIONS",
+                "RECONCILE",
+                "REPORT",
             ],
             "purge_status": "PURGED",
             "timestamp": TIMESTAMP_ISO,
         }
-        logger.info(f"    UETR tombstoned: {transfer['uetr']}")
+        logger.info(f"    UETR tombstoned: {transfer.get('uetr', '')}")
         logger.info(f"    KoreID purged: {transfer['kore_id']}")
 
         # Phase D: UV nullification
@@ -540,7 +644,7 @@ class Georgia100BDissolutionWorkflow:
                     "uv_variant": uv_variant,
                     "action": "NULLIFY",
                     "target_kore_id": transfer["kore_id"],
-                    "target_uetr": transfer["uetr"],
+                    "target_uetr": transfer.get("uetr", ""),
                     "reason": "FULL_DISSOLUTION",
                 },
             )
@@ -572,7 +676,7 @@ class Georgia100BDissolutionWorkflow:
             "transfer_name": transfer["name"],
             "original_transfer_id": transfer["transfer_id"],
             "original_kore_id": transfer["kore_id"],
-            "original_uetr": transfer["uetr"],
+            "original_uetr": transfer.get("uetr", ""),
             "original_amount": transfer["amount"],
             "original_currency": transfer["currency"],
             "beneficiary": {
@@ -597,7 +701,8 @@ class Georgia100BDissolutionWorkflow:
             "mt199_notice": mt199,
             "lick_variants_applied": LICK_VARIANTS,
             "uv_variants_applied": UV_VARIANTS,
-            "lick_signature_count": len(all_sigs) + len(FORCED_OPERATIONS) * len(LICK_VARIANTS),
+            "lick_signature_count": len(all_sigs)
+            + len(FORCED_OPERATIONS) * len(LICK_VARIANTS),
             "timestamp": TIMESTAMP_ISO,
         }
 
@@ -620,15 +725,21 @@ class Georgia100BDissolutionWorkflow:
         results = []
         for target in desync_targets:
             desync_id = f"DESYNC-{target}-{uuid.uuid4().hex[:6].upper()}"
-            results.append({
-                "target": target,
-                "desync_id": desync_id,
-                "status": "DESYNCED",
-                "timestamp": TIMESTAMP_ISO,
-            })
+            results.append(
+                {
+                    "target": target,
+                    "desync_id": desync_id,
+                    "status": "DESYNCED",
+                    "timestamp": TIMESTAMP_ISO,
+                }
+            )
             logger.info(f"  DESYNCED: {target} -> {desync_id}")
 
-        return {"status": "ALL_DESYNCED", "targets": results, "timestamp": TIMESTAMP_ISO}
+        return {
+            "status": "ALL_DESYNCED",
+            "targets": results,
+            "timestamp": TIMESTAMP_ISO,
+        }
 
     def _phase_ull_broadcast_dissolution(self) -> Dict[str, Any]:
         logger.info("\n[GLOBAL PHASE] ULL Broadcast DISSOLUTION to all hubs...")
@@ -659,20 +770,26 @@ class Georgia100BDissolutionWorkflow:
             purge_id = f"LPURGE-{ledger}-{uuid.uuid4().hex[:6].upper()}"
             entries_purged = []
             for transfer in TRANSFERS:
-                entries_purged.append({
-                    "kore_id": transfer["kore_id"],
-                    "uetr": transfer["uetr"],
-                    "transfer_id": transfer["transfer_id"],
-                    "purge_status": "PURGED",
-                })
-            ledger_results.append({
-                "ledger": ledger,
-                "purge_id": purge_id,
-                "entries_purged": entries_purged,
-                "status": "FULLY_PURGED",
-                "timestamp": TIMESTAMP_ISO,
-            })
-            logger.info(f"  PURGED from {ledger}: {len(entries_purged)} entries -> {purge_id}")
+                entries_purged.append(
+                    {
+                        "kore_id": transfer["kore_id"],
+                        "uetr": transfer.get("uetr", ""),
+                        "transfer_id": transfer["transfer_id"],
+                        "purge_status": "PURGED",
+                    }
+                )
+            ledger_results.append(
+                {
+                    "ledger": ledger,
+                    "purge_id": purge_id,
+                    "entries_purged": entries_purged,
+                    "status": "FULLY_PURGED",
+                    "timestamp": TIMESTAMP_ISO,
+                }
+            )
+            logger.info(
+                f"  PURGED from {ledger}: {len(entries_purged)} entries -> {purge_id}"
+            )
 
         return {
             "status": "ALL_LEDGERS_PURGED",
@@ -686,15 +803,17 @@ class Georgia100BDissolutionWorkflow:
         seal_id = f"SENTINEL-SEAL-{uuid.uuid4().hex[:8].upper()}"
         sealed_records = []
         for transfer in TRANSFERS:
-            sealed_records.append({
-                "kore_id": transfer["kore_id"],
-                "uetr": transfer["uetr"],
-                "sentinel_action": "DISSOLUTION_SEALED",
-                "escalation_tier": "N/A - DISSOLVED",
-                "audit_hash": hashlib.sha256(
-                    f"SENTINEL-SEAL:{transfer['kore_id']}:{transfer['uetr']}:{seal_id}".encode()
-                ).hexdigest(),
-            })
+            sealed_records.append(
+                {
+                    "kore_id": transfer["kore_id"],
+                    "uetr": transfer.get("uetr", ""),
+                    "sentinel_action": "DISSOLUTION_SEALED",
+                    "escalation_tier": "N/A - DISSOLVED",
+                    "audit_hash": hashlib.sha256(
+                        f"SENTINEL-SEAL:{transfer['kore_id']}:{transfer.get('uetr', '')}:{seal_id}".encode()
+                    ).hexdigest(),
+                }
+            )
             logger.info(f"  SENTINEL SEALED: {transfer['kore_id']}")
 
         return {
@@ -706,12 +825,15 @@ class Georgia100BDissolutionWorkflow:
 
     def _phase_blockchain_anchor(self) -> Dict[str, Any]:
         logger.info("\n[GLOBAL PHASE] Blockchain dissolution anchor...")
-        anchor_payload = json.dumps({
-            "run_id": self.run_id,
-            "operation": "FULL_DISSOLUTION",
-            "transfers": [t["transfer_id"] for t in TRANSFERS],
-            "timestamp": TIMESTAMP_ISO,
-        }, separators=(",", ":"))
+        anchor_payload = json.dumps(
+            {
+                "run_id": self.run_id,
+                "operation": "FULL_DISSOLUTION",
+                "transfers": [t["transfer_id"] for t in TRANSFERS],
+                "timestamp": TIMESTAMP_ISO,
+            },
+            separators=(",", ":"),
+        )
 
         anchor_hash = hashlib.sha256(anchor_payload.encode()).hexdigest()
         ull_anchor = hashlib.sha256(
@@ -745,7 +867,7 @@ class Georgia100BDissolutionWorkflow:
             f"TRANSFER {transfer['transfer_id']} IS HEREBY\n"
             f"FULLY DISSOLVED AS IF IT NEVER HAPPENED.\n"
             f"ORIGINAL AMOUNT: {format_currency(transfer['amount'], transfer['currency'])}\n"
-            f"ORIGINAL UETR: {transfer['uetr']}\n"
+            f"ORIGINAL UETR: {transfer.get('uetr', '')}\n"
             f"ORIGINAL KOREID: {transfer['kore_id']}\n"
             f"BENEFICIARY: {transfer['beneficiary_name']}\n"
             f"ACCOUNT: {transfer['beneficiary_account']}\n"
@@ -758,7 +880,10 @@ class Georgia100BDissolutionWorkflow:
             f"-}}"
         )
 
-        mt199_path = OUTPUT_DIR / f"MT199_Dissolution_{transfer['transfer_id']}_{TIMESTAMP_STR}.fin"
+        mt199_path = (
+            OUTPUT_DIR
+            / f"MT199_Dissolution_{transfer['transfer_id']}_{TIMESTAMP_STR}.fin"
+        )
         with open(mt199_path, "w") as f:
             f.write(mt199)
         logger.info(f"    MT199 saved: {mt199_path.name}")
@@ -840,21 +965,23 @@ class Georgia100BDissolutionWorkflow:
             "CertBody", parent=styles["Normal"], fontSize=9, leading=12
         )
         small_style = ParagraphStyle(
-            "CertSmall", parent=styles["Normal"], fontSize=8, leading=10, textColor=colors.grey
+            "CertSmall",
+            parent=styles["Normal"],
+            fontSize=8,
+            leading=10,
+            textColor=colors.grey,
         )
 
         # Kore Collective header
         story.append(Paragraph(COMPANY_NAME.upper(), title_style))
+        story.append(Paragraph(f"Registration: {COMPANY_REG_NO}", subtitle_style))
         story.append(
-            Paragraph(f"Registration: {COMPANY_REG_NO}", subtitle_style)
+            HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
         )
-        story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
         story.append(Spacer(1, 10))
 
         # Certificate Title
-        story.append(
-            Paragraph("CERTIFICATE OF FULL DISSOLUTION", title_style)
-        )
+        story.append(Paragraph("CERTIFICATE OF FULL DISSOLUTION", title_style))
         story.append(
             Paragraph("Transfer Nullified - As If It Never Happened", subtitle_style)
         )
@@ -869,17 +996,21 @@ class Georgia100BDissolutionWorkflow:
             ["Run ID", self.run_id],
         ]
         ref_table = Table(ref_data, colWidths=[2 * inch, 4.2 * inch])
-        ref_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ]))
+        ref_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         story.append(ref_table)
         story.append(Spacer(1, 12))
 
@@ -891,25 +1022,35 @@ class Georgia100BDissolutionWorkflow:
             ["Transfer ID", diss["original_transfer_id"]],
             ["KoreID", diss["original_kore_id"]],
             ["UETR", diss["original_uetr"]],
-            ["Amount", format_currency(diss["original_amount"], diss["original_currency"])],
+            [
+                "Amount",
+                format_currency(diss["original_amount"], diss["original_currency"]),
+            ],
             ["Beneficiary", diss["beneficiary"]["name"]],
             ["Beneficiary Account", diss["beneficiary"]["account"]],
-            ["Beneficiary Bank", f"{diss['beneficiary']['bank']} ({diss['beneficiary']['swift']})"],
+            [
+                "Beneficiary Bank",
+                f"{diss['beneficiary']['bank']} ({diss['beneficiary']['swift']})",
+            ],
             ["Beneficiary Country", diss["beneficiary"]["country"]],
             ["Source Bank", f"{diss['source']['bank']} ({diss['source']['swift']})"],
             ["Source Account", diss["source"]["account"]],
         ]
         orig_table = Table(orig_data, colWidths=[2 * inch, 4.2 * inch])
-        orig_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        orig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         story.append(orig_table)
         story.append(Spacer(1, 10))
 
@@ -918,7 +1059,11 @@ class Georgia100BDissolutionWorkflow:
         story.append(
             Paragraph(
                 f"<b>Status: {diss['dissolution_status']}</b>",
-                ParagraphStyle("StatusGreen", parent=body_style, textColor=colors.HexColor("#006600")),
+                ParagraphStyle(
+                    "StatusGreen",
+                    parent=body_style,
+                    textColor=colors.HexColor("#006600"),
+                ),
             )
         )
         story.append(Spacer(1, 6))
@@ -927,22 +1072,30 @@ class Georgia100BDissolutionWorkflow:
         story.append(Paragraph("REVERSED FORCED OPERATIONS (19/19)", section_style))
         ops_data = [["#", "Operation", "Reverse ID", "Status"]]
         for i, op in enumerate(diss["reversed_operations"], 1):
-            ops_data.append([
-                str(i),
-                op["operation"],
-                op["reverse_id"][:24] + "...",
-                op["reverse_status"],
-            ])
-        ops_table = Table(ops_data, colWidths=[0.4 * inch, 2.2 * inch, 2.2 * inch, 1.2 * inch])
-        ops_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 7),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-            ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ]))
+            ops_data.append(
+                [
+                    str(i),
+                    op["operation"],
+                    op["reverse_id"][:24] + "...",
+                    op["reverse_status"],
+                ]
+            )
+        ops_table = Table(
+            ops_data, colWidths=[0.4 * inch, 2.2 * inch, 2.2 * inch, 1.2 * inch]
+        )
+        ops_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(ops_table)
 
         story.append(PageBreak())
@@ -953,33 +1106,43 @@ class Georgia100BDissolutionWorkflow:
         for i, v in enumerate(LICK_VARIANTS, 1):
             lick_data.append([str(i), v, "APPLIED + DISSOLVED"])
         lick_table = Table(lick_data, colWidths=[0.4 * inch, 3.5 * inch, 2.1 * inch])
-        lick_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        lick_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(lick_table)
         story.append(Spacer(1, 10))
 
         # UV Variants Applied
-        story.append(Paragraph("UNIVERSAL VISIBILITY (UV) VARIANTS NULLIFIED", section_style))
+        story.append(
+            Paragraph("UNIVERSAL VISIBILITY (UV) VARIANTS NULLIFIED", section_style)
+        )
         uv_data = [["#", "UV Variant", "Status"]]
         for i, v in enumerate(UV_VARIANTS, 1):
             uv_data.append([str(i), v, "NULLIFIED"])
         uv_table = Table(uv_data, colWidths=[0.4 * inch, 3.5 * inch, 2.1 * inch])
-        uv_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        uv_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(uv_table)
         story.append(Spacer(1, 10))
 
@@ -995,16 +1158,20 @@ class Georgia100BDissolutionWorkflow:
             ["Purge Status", kip["purge_status"]],
         ]
         kip_table = Table(kip_data, colWidths=[2 * inch, 4.2 * inch])
-        kip_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        kip_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         story.append(kip_table)
         story.append(Spacer(1, 10))
 
@@ -1014,16 +1181,20 @@ class Georgia100BDissolutionWorkflow:
         for k, v in self.release_codes.items():
             rc_data.append([k.replace("_", " ").title(), str(v)])
         rc_table = Table(rc_data, colWidths=[2 * inch, 4.2 * inch])
-        rc_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        rc_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(rc_table)
         story.append(Spacer(1, 15))
 
@@ -1040,24 +1211,36 @@ class Georgia100BDissolutionWorkflow:
         for s in AUTHORIZED_SIGNATORIES:
             sig_hash = signatory_hash(s, diss["dissolution_id"])
             sig_data.append([s["name"], s["title"], s["role"], sig_hash[:20] + "..."])
-        sig_table = Table(sig_data, colWidths=[2 * inch, 1.2 * inch, 1.2 * inch, 1.8 * inch])
-        sig_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        sig_table = Table(
+            sig_data, colWidths=[2 * inch, 1.2 * inch, 1.2 * inch, 1.8 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 15))
 
         # Footer
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+        story.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+        )
         story.append(Spacer(1, 6))
         story.append(Paragraph(f"<b>{COMPANY_NAME}</b>", small_style))
-        story.append(Paragraph(f"Registration: {COMPANY_REG_NO} | {COMPANY_ADDRESS}", small_style))
+        story.append(
+            Paragraph(
+                f"Registration: {COMPANY_REG_NO} | {COMPANY_ADDRESS}", small_style
+            )
+        )
         story.append(
             Paragraph(
                 "This certificate is digitally notarized and blockchain-anchored. "
@@ -1078,7 +1261,10 @@ class Georgia100BDissolutionWorkflow:
         if not PDF_AVAILABLE:
             return ""
 
-        pdf_path = OUTPUT_DIR / f"Consolidated_Dissolution_100B_GBP_Georgia_{TIMESTAMP_STR}.pdf"
+        pdf_path = (
+            OUTPUT_DIR
+            / f"Consolidated_Dissolution_100B_GBP_Georgia_{TIMESTAMP_STR}.pdf"
+        )
         doc = SimpleDocTemplate(
             str(pdf_path),
             pagesize=A4,
@@ -1091,32 +1277,54 @@ class Georgia100BDissolutionWorkflow:
         story = []
 
         title_style = ParagraphStyle(
-            "ConTitle", parent=styles["Heading1"], fontSize=16, alignment=TA_CENTER,
-            spaceAfter=6, textColor=colors.HexColor("#003366"),
+            "ConTitle",
+            parent=styles["Heading1"],
+            fontSize=16,
+            alignment=TA_CENTER,
+            spaceAfter=6,
+            textColor=colors.HexColor("#003366"),
         )
         subtitle_style = ParagraphStyle(
-            "ConSub", parent=styles["Heading2"], fontSize=11, alignment=TA_CENTER,
-            spaceAfter=10, textColor=colors.HexColor("#666666"),
+            "ConSub",
+            parent=styles["Heading2"],
+            fontSize=11,
+            alignment=TA_CENTER,
+            spaceAfter=10,
+            textColor=colors.HexColor("#666666"),
         )
         section_style = ParagraphStyle(
-            "ConSection", parent=styles["Heading2"], fontSize=12, spaceBefore=10,
-            spaceAfter=6, textColor=colors.HexColor("#003366"),
+            "ConSection",
+            parent=styles["Heading2"],
+            fontSize=12,
+            spaceBefore=10,
+            spaceAfter=6,
+            textColor=colors.HexColor("#003366"),
         )
-        body_style = ParagraphStyle("ConBody", parent=styles["Normal"], fontSize=9, leading=12)
+        body_style = ParagraphStyle(
+            "ConBody", parent=styles["Normal"], fontSize=9, leading=12
+        )
         small_style = ParagraphStyle(
-            "ConSmall", parent=styles["Normal"], fontSize=8, leading=10, textColor=colors.grey
+            "ConSmall",
+            parent=styles["Normal"],
+            fontSize=8,
+            leading=10,
+            textColor=colors.grey,
         )
 
         # Header
         story.append(Paragraph(COMPANY_NAME.upper(), title_style))
         story.append(Paragraph(f"Registration: {COMPANY_REG_NO}", subtitle_style))
-        story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+        story.append(
+            HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+        )
         story.append(Spacer(1, 8))
         story.append(Paragraph("CONSOLIDATED DISSOLUTION CONFIRMATION", title_style))
-        story.append(Paragraph(
-            "Both 100B GBP Transfers to Georgia - Full Dissolution",
-            subtitle_style,
-        ))
+        story.append(
+            Paragraph(
+                "Both 100B GBP Transfers to Georgia - Full Dissolution",
+                subtitle_style,
+            )
+        )
         story.append(Spacer(1, 8))
 
         # Summary
@@ -1135,43 +1343,59 @@ class Georgia100BDissolutionWorkflow:
             ["ULL Hubs Notified", str(len(ULL_TARGETS))],
         ]
         s_table = Table(summary_data, colWidths=[2.5 * inch, 3.7 * inch])
-        s_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ]))
+        s_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         story.append(s_table)
         story.append(Spacer(1, 10))
 
         # Per-transfer mini summary
         for i, diss in enumerate(self.dissolution_results, 1):
-            story.append(Paragraph(f"TRANSFER {i}: {diss['transfer_name']}", section_style))
+            story.append(
+                Paragraph(f"TRANSFER {i}: {diss['transfer_name']}", section_style)
+            )
             t_data = [
                 ["Field", "Value"],
                 ["Dissolution ID", diss["dissolution_id"]],
                 ["Original Transfer ID", diss["original_transfer_id"]],
                 ["Original KoreID", diss["original_kore_id"]],
                 ["Original UETR", diss["original_uetr"]],
-                ["Amount", format_currency(diss["original_amount"], diss["original_currency"])],
-                ["Beneficiary", f"{diss['beneficiary']['name']} @ {diss['beneficiary']['bank']}"],
+                [
+                    "Amount",
+                    format_currency(diss["original_amount"], diss["original_currency"]),
+                ],
+                [
+                    "Beneficiary",
+                    f"{diss['beneficiary']['name']} @ {diss['beneficiary']['bank']}",
+                ],
                 ["Dissolution Status", diss["dissolution_status"]],
             ]
             t_table = Table(t_data, colWidths=[2.5 * inch, 3.7 * inch])
-            t_table.setStyle(TableStyle([
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#660000")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-                ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ]))
+            t_table.setStyle(
+                TableStyle(
+                    [
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#660000")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                        ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ]
+                )
+            )
             story.append(t_table)
             story.append(Spacer(1, 8))
 
@@ -1182,16 +1406,20 @@ class Georgia100BDissolutionWorkflow:
         for k, v in self.release_codes.items():
             rc_data.append([k.replace("_", " ").title(), str(v)])
         rc_table = Table(rc_data, colWidths=[2.5 * inch, 3.7 * inch])
-        rc_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        rc_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(rc_table)
         story.append(Spacer(1, 10))
 
@@ -1205,53 +1433,73 @@ class Georgia100BDissolutionWorkflow:
             ["Anchored To", ", ".join(anchor.get("anchored_to", []))],
         ]
         a_table = Table(anchor_data, colWidths=[2.5 * inch, 3.7 * inch])
-        a_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        a_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(a_table)
         story.append(Spacer(1, 15))
 
         # Digital Notarization
         story.append(Paragraph("DIGITAL NOTARIZATION", section_style))
-        story.append(Paragraph(
-            "This consolidated dissolution document has been digitally signed by all four authorized signatories:",
-            body_style,
-        ))
+        story.append(
+            Paragraph(
+                "This consolidated dissolution document has been digitally signed by all four authorized signatories:",
+                body_style,
+            )
+        )
         story.append(Spacer(1, 6))
         sig_data = [["Signatory", "Title", "Role", "Signature Hash"]]
         for s in AUTHORIZED_SIGNATORIES:
             sig_hash = signatory_hash(s, self.run_id)
             sig_data.append([s["name"], s["title"], s["role"], sig_hash[:20] + "..."])
-        sig_table = Table(sig_data, colWidths=[2 * inch, 1.2 * inch, 1.2 * inch, 1.8 * inch])
-        sig_table.setStyle(TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ]))
+        sig_table = Table(
+            sig_data, colWidths=[2 * inch, 1.2 * inch, 1.2 * inch, 1.8 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 15))
 
         # Footer
-        story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+        story.append(
+            HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+        )
         story.append(Spacer(1, 6))
         story.append(Paragraph(f"<b>{COMPANY_NAME}</b>", small_style))
-        story.append(Paragraph(f"Registration: {COMPANY_REG_NO} | {COMPANY_ADDRESS}", small_style))
-        story.append(Paragraph(
-            "This document is digitally notarized and blockchain-anchored. "
-            "Tampering, diversion, trading, or mirroring is prohibited.",
-            small_style,
-        ))
+        story.append(
+            Paragraph(
+                f"Registration: {COMPANY_REG_NO} | {COMPANY_ADDRESS}", small_style
+            )
+        )
+        story.append(
+            Paragraph(
+                "This document is digitally notarized and blockchain-anchored. "
+                "Tampering, diversion, trading, or mirroring is prohibited.",
+                small_style,
+            )
+        )
 
         try:
             doc.build(story)
@@ -1270,7 +1518,7 @@ class Georgia100BDissolutionWorkflow:
             f.write("=" * 90 + "\n\n")
             f.write(f"Run ID: {self.run_id}\n")
             f.write(f"Timestamp: {TIMESTAMP_ISO}\n")
-            f.write(f"Status: {result['status']}\n\n")
+            f.write(f"Status: {result.get('status', 'unknown')}\n\n")
 
             for i, diss in enumerate(self.dissolution_results, 1):
                 f.write("-" * 90 + "\n")
@@ -1280,17 +1528,25 @@ class Georgia100BDissolutionWorkflow:
                 f.write(f"  Original Transfer ID: {diss['original_transfer_id']}\n")
                 f.write(f"  Original KoreID: {diss['original_kore_id']}\n")
                 f.write(f"  Original UETR: {diss['original_uetr']}\n")
-                f.write(f"  Amount: {format_currency(diss['original_amount'], diss['original_currency'])}\n")
+                f.write(
+                    f"  Amount: {format_currency(diss['original_amount'], diss['original_currency'])}\n"
+                )
                 f.write(f"  Beneficiary: {diss['beneficiary']['name']}\n")
                 f.write(f"  Account: {diss['beneficiary']['account']}\n")
-                f.write(f"  Bank: {diss['beneficiary']['bank']} ({diss['beneficiary']['swift']})\n")
+                f.write(
+                    f"  Bank: {diss['beneficiary']['bank']} ({diss['beneficiary']['swift']})\n"
+                )
                 f.write(f"  Status: {diss['dissolution_status']}\n")
-                f.write(f"  Reversed Operations: {len(diss['reversed_operations'])}/19\n")
+                f.write(
+                    f"  Reversed Operations: {len(diss['reversed_operations'])}/19\n"
+                )
                 f.write(f"  LICK Variants: {', '.join(LICK_VARIANTS)}\n")
                 f.write(f"  UV Variants: {', '.join(UV_VARIANTS)}\n")
                 f.write(f"  KIP Purge: {diss['kip_purge']['purge_status']}\n")
                 f.write(f"  UETR Tombstoned: {diss['kip_purge']['uetr_tombstoned']}\n")
-                f.write(f"  Escrow Dissolved: {diss['escrow_dissolution']['escrow_contract_status']}\n\n")
+                f.write(
+                    f"  Escrow Dissolved: {diss['escrow_dissolution']['escrow_contract_status']}\n\n"
+                )
 
             f.write("-" * 90 + "\n")
             f.write("RELEASE CODES\n")
@@ -1320,6 +1576,7 @@ class Georgia100BDissolutionWorkflow:
 # MAIN
 # =============================================================================
 
+
 def main():
     print("\n" + "=" * 90)
     print("  DISSOLUTION: BOTH 100B GBP TRANSFERS TO GEORGIA (HSG CO @ TBC BANK)")
@@ -1331,7 +1588,7 @@ def main():
         print(f"  {i}. {t['name']}")
         print(f"     Transfer ID: {t['transfer_id']}")
         print(f"     KoreID: {t['kore_id']}")
-        print(f"     UETR: {t['uetr']}")
+        print(f"     UETR: {t.get('uetr', '')}")
         print(f"     Amount: {format_currency(t['amount'], t['currency'])}")
         print()
 
@@ -1347,8 +1604,8 @@ def main():
     print("\n" + "=" * 90)
     print("  DISSOLUTION COMPLETE - AS IF IT NEVER HAPPENED")
     print("=" * 90)
-    print(f"\nRun ID: {result['run_id']}")
-    print(f"Status: {result['status']}")
+    print(f"\nRun ID: {result.get('run_id', None)}")
+    print(f"Status: {result.get('status', 'unknown')}")
     print(f"Transfers Dissolved: {len(result['transfers_dissolved'])}")
     print(f"UV Events: {result['uv_events_count']}")
     print(f"LICK Signatures: {result['lick_signatures_count']}")

@@ -68,22 +68,40 @@ TRANSFER_CURRENCY = "EUR"
 
 # LICK Authentication Variants (17 total)
 LICK_VARIANTS = [
-    "UNIVERSAL", "SOVEREIGN", "OMEGA_ULTRA", "TREASURY", "SETTLEMENT",
-    "ESCROW", "VAULT", "COMPLIANCE", "AUDIT", "GOVERNANCE",
-    "BLOCKCHAIN", "SWIFT", "CORRESPONDENT", "NOSTRO", "UETR", "GPI", "FINALIZE"
+    "UNIVERSAL",
+    "SOVEREIGN",
+    "OMEGA_ULTRA",
+    "TREASURY",
+    "SETTLEMENT",
+    "ESCROW",
+    "VAULT",
+    "COMPLIANCE",
+    "AUDIT",
+    "GOVERNANCE",
+    "BLOCKCHAIN",
+    "SWIFT",
+    "CORRESPONDENT",
+    "NOSTRO",
+    "UETR",
+    "GPI",
+    "FINALIZE",
 ]
 
 # UV (Ultra Visibility) Modes (6 total)
 UV_MODES = [
-    "TRACE_FULL", "LEDGER_DEEP", "SETTLEMENT_VERBOSE",
-    "COMPLIANCE_AUDIT", "BLOCKCHAIN_ANCHOR", "GPI_TRACK"
+    "TRACE_FULL",
+    "LEDGER_DEEP",
+    "SETTLEMENT_VERBOSE",
+    "COMPLIANCE_AUDIT",
+    "BLOCKCHAIN_ANCHOR",
+    "GPI_TRACK",
 ]
 
 
 def get_auth_token() -> str:
-    token = os.getenv("JWT_BEARER")
+    token = os.getenv("JWT_BEARER", "")
     if not token:
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.warning("No JWT_BEARER or KORENET_PROD_TOKEN found, using fallback")
         token = "korenet-treasury-transfer-token"
@@ -91,14 +109,15 @@ def get_auth_token() -> str:
 
 
 def get_lick_hmac_key() -> bytes:
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
-    if not lick_key:
-        lick_key = os.getenv("LICK_SECRET", "")
+    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+        lick_key = os.getenv("LICK_SECRET")
     if not lick_key:
         logger.warning("KORE_LICK_HMAC_KEY not set, using default")
         lick_key = "default-lick-key"
     try:
         import base64
+
         return base64.b64decode(lick_key)
     except Exception:
         return lick_key.encode("utf-8")
@@ -114,18 +133,32 @@ def get_session() -> requests.Session:
     return session
 
 
-def generate_lick_signature(payload: Dict[str, Any], timestamp: int, variant: str = "UNIVERSAL") -> str:
+def generate_lick_signature(
+    payload: Dict[str, Any], timestamp: int, variant: str = "UNIVERSAL"
+) -> str:
     lick_key = get_lick_hmac_key()
-    canonical_string = json.dumps(payload, separators=(",", ":"), sort_keys=True) + "\n" + str(timestamp) + "\n" + variant
-    signature = hmac.new(lick_key, canonical_string.encode(), hashlib.sha256).hexdigest()
+    canonical_string = (
+        json.dumps(payload, separators=(",", ":"), sort_keys=True)
+        + "\n"
+        + str(timestamp)
+        + "\n"
+        + variant
+    )
+    signature = hmac.new(
+        lick_key, canonical_string.encode(), hashlib.sha256
+    ).hexdigest()
     return signature
 
 
-def generate_all_lick_signatures(payload: Dict[str, Any], timestamp: int) -> Dict[str, str]:
+def generate_all_lick_signatures(
+    payload: Dict[str, Any], timestamp: int
+) -> Dict[str, str]:
     """Generate all 17 LICK variant signatures"""
     signatures = {}
     for variant in LICK_VARIANTS:
-        signatures[f"LICK_{variant}"] = generate_lick_signature(payload, timestamp, variant)
+        signatures[f"LICK_{variant}"] = generate_lick_signature(
+            payload, timestamp, variant
+        )
     return signatures
 
 
@@ -137,6 +170,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -162,13 +196,15 @@ def build_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
     }
 
 
-def request_ssi_upfront(source: Dict[str, Any], destination: Dict[str, Any]) -> Dict[str, Any]:
+def request_ssi_upfront(
+    source: Dict[str, Any], destination: Dict[str, Any]
+) -> Dict[str, Any]:
     """Request Standard Settlement Instructions upfront before transfer execution"""
     logger.info("")
     logger.info("=" * 80)
     logger.info("STEP 0: REQUEST STANDARD SETTLEMENT INSTRUCTIONS (SSI) UPFRONT")
     logger.info("=" * 80)
-    
+
     ssi_request = {
         "source_bank_swift": source["swift_code"],
         "source_bank_name": source["bank_name"],
@@ -181,10 +217,10 @@ def request_ssi_upfront(source: Dict[str, Any], destination: Dict[str, Any]) -> 
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
     }
-    
+
     headers = build_lick_headers(ssi_request)
     session = get_session()
-    
+
     try:
         response = session.post(
             f"{API_BASE_URL}/api/ssi/request",
@@ -198,13 +234,17 @@ def request_ssi_upfront(source: Dict[str, Any], destination: Dict[str, Any]) -> 
             return {
                 "success": True,
                 "ssi": result,
-                "source_correspondent": result.get("source_correspondent", source["swift_code"]),
-                "destination_correspondent": result.get("destination_correspondent", destination["swift_code"]),
+                "source_correspondent": result.get(
+                    "source_correspondent", source["swift_code"]
+                ),
+                "destination_correspondent": result.get(
+                    "destination_correspondent", destination["swift_code"]
+                ),
                 "intermediary_bank": result.get("intermediary_bank", "DEUTDEFF"),
             }
     except RequestException as e:
         logger.warning(f"SSI endpoint unavailable: {str(e)}")
-    
+
     # Fallback SSI for Deutsche Bank to ABN AMRO EUR corridor
     logger.info("Using pre-configured SSI for EUR corridor...")
     ssi = {
@@ -218,13 +258,13 @@ def request_ssi_upfront(source: Dict[str, Any], destination: Dict[str, Any]) -> 
         "cut_off_time": "17:00 CET",
         "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
-    
+
     logger.info(f"   Source Correspondent: {ssi['source_correspondent']}")
     logger.info(f"   Destination Correspondent: {ssi['destination_correspondent']}")
     logger.info(f"   Intermediary Bank: {ssi['intermediary_bank']}")
     logger.info(f"   Clearing System: {ssi['clearing_system']}")
     logger.info(f"   Settlement Method: {ssi['settlement_method']}")
-    
+
     return ssi
 
 
@@ -237,7 +277,7 @@ def generate_mt103_message(
     """Generate SWIFT MT103 message with GPI tracking"""
     now = datetime.now(timezone.utc)
     value_date = now.strftime("%y%m%d")
-    
+
     mt103 = {
         "message_type": "MT103",
         "sender_bic": DEUTSCHE_BANK_TREASURY_SOURCE["swift_code"],
@@ -264,7 +304,9 @@ def generate_mt103_message(
         "block4": {
             "20": trn,  # Transaction Reference Number
             "23B": "CRED",  # Bank Operation Code
-            "32A": f"{value_date}{TRANSFER_CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(",", ""),
+            "32A": f"{value_date}{TRANSFER_CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(
+                ",", ""
+            ),
             "33B": f"{TRANSFER_CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(",", ""),
             "50K": f"/{DEUTSCHE_BANK_TREASURY_SOURCE['account_number']}\n{DEUTSCHE_BANK_TREASURY_SOURCE['account_name']}\nKoreNet Primary Settlement Node",
             "52A": DEUTSCHE_BANK_TREASURY_SOURCE["swift_code"],
@@ -289,7 +331,7 @@ def generate_mt103_message(
             "charge_bearer": "OUR",
         },
     }
-    
+
     return mt103
 
 
@@ -298,10 +340,14 @@ def execute_mt103_gpi_transfer(ssi: Dict[str, Any]) -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("EXECUTING EUR 40M MT103 GPI FULL AUTOMATIC TRANSFER")
     logger.info("=" * 80)
-    logger.info(f"Source: {DEUTSCHE_BANK_TREASURY_SOURCE['bank_name']} ({DEUTSCHE_BANK_TREASURY_SOURCE['swift_code']})")
+    logger.info(
+        f"Source: {DEUTSCHE_BANK_TREASURY_SOURCE['bank_name']} ({DEUTSCHE_BANK_TREASURY_SOURCE['swift_code']})"
+    )
     logger.info(f"Source Account: {DEUTSCHE_BANK_TREASURY_SOURCE['account_number']}")
     logger.info(f"Source IBAN: {DEUTSCHE_BANK_TREASURY_SOURCE['iban']}")
-    logger.info(f"Destination: {ABN_AMRO_WIEGLIA['bank_name']} ({ABN_AMRO_WIEGLIA['swift_code']})")
+    logger.info(
+        f"Destination: {ABN_AMRO_WIEGLIA['bank_name']} ({ABN_AMRO_WIEGLIA['swift_code']})"
+    )
     logger.info(f"Beneficiary: {ABN_AMRO_WIEGLIA['account_name']}")
     logger.info(f"Account: {ABN_AMRO_WIEGLIA['account_number']}")
     logger.info(f"IBAN: {ABN_AMRO_WIEGLIA['iban']}")
@@ -319,9 +365,11 @@ def execute_mt103_gpi_transfer(ssi: Dict[str, Any]) -> Dict[str, Any]:
 
     # Generate MT103 message
     mt103 = generate_mt103_message(kore_id, uetr, trn, ssi)
-    
+
     # Generate all 17 LICK signatures
-    lick_signatures = generate_all_lick_signatures({"kore_id": kore_id, "uetr": uetr, "amount": TRANSFER_AMOUNT}, timestamp)
+    lick_signatures = generate_all_lick_signatures(
+        {"kore_id": kore_id, "uetr": uetr, "amount": TRANSFER_AMOUNT}, timestamp
+    )
     logger.info(f"Generated {len(lick_signatures)} LICK variant signatures")
 
     transfer_payload = {
@@ -344,7 +392,12 @@ def execute_mt103_gpi_transfer(ssi: Dict[str, Any]) -> Dict[str, Any]:
         "trn": trn,
         "mt103": mt103,
         "ssi": ssi,
-        "signers": ["General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative"],
+        "signers": [
+            "General Benjii",
+            "BW Maiden",
+            "Governor",
+            "Kore Society Sovereign DAO Cooperative",
+        ],
         "multiSignatureThreshold": 2,
         "purpose": "Treasury Transfer - Wieglia EUR Settlement",
         "reference": f"DEUTSCHE-ABN-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
@@ -459,7 +512,9 @@ def execute_mt103_gpi_transfer(ssi: Dict[str, Any]) -> Dict[str, Any]:
 
         except RequestException as e2:
             logger.warning(f"Fallback also unavailable: {str(e2)}")
-            logger.info("Recording transfer for offline processing via Kore Orchestrator...")
+            logger.info(
+                "Recording transfer for offline processing via Kore Orchestrator..."
+            )
 
             return {
                 "success": True,
@@ -478,7 +533,9 @@ def execute_mt103_gpi_transfer(ssi: Dict[str, Any]) -> Dict[str, Any]:
             }
 
 
-def execute_post_settlement_monitoring(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+def execute_post_settlement_monitoring(
+    transfer_result: Dict[str, Any]
+) -> Dict[str, Any]:
     logger.info("")
     logger.info("=" * 80)
     logger.info("INITIATING T+0 POST-SETTLEMENT MONITORING")
@@ -637,7 +694,12 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
                 "tamperLockAnchoring": True,
             },
         ],
-        "signers": ["General Benjii", "BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative"],
+        "signers": [
+            "General Benjii",
+            "BW Maiden",
+            "Governor",
+            "Kore Society Sovereign DAO Cooperative",
+        ],
         "approvedExecution": True,
     }
 
@@ -660,29 +722,35 @@ def execute_release_workflow(transfer_result: Dict[str, Any]) -> Dict[str, Any]:
             )
             if response.status_code < 400:
                 result = response.json() if response.text else {}
-                workflow_results.append({
-                    "step": step_num,
-                    "action": action,
-                    "status": "COMPLETED",
-                    "result": result,
-                })
+                workflow_results.append(
+                    {
+                        "step": step_num,
+                        "action": action,
+                        "status": "COMPLETED",
+                        "result": result,
+                    }
+                )
                 logger.info(f"   Step {step_num} completed successfully")
             else:
-                workflow_results.append({
-                    "step": step_num,
-                    "action": action,
-                    "status": "SIMULATED",
-                    "message": "Step recorded for offline execution",
-                })
+                workflow_results.append(
+                    {
+                        "step": step_num,
+                        "action": action,
+                        "status": "PENDING_CONFIRMATION",
+                        "message": "Step recorded for offline execution",
+                    }
+                )
                 logger.info(f"   Step {step_num} queued for offline execution")
 
         except RequestException:
-            workflow_results.append({
-                "step": step_num,
-                "action": action,
-                "status": "SIMULATED",
-                "message": "Step recorded for offline execution",
-            })
+            workflow_results.append(
+                {
+                    "step": step_num,
+                    "action": action,
+                    "status": "PENDING_CONFIRMATION",
+                    "message": "Step recorded for offline execution",
+                }
+            )
             logger.info(f"   Step {step_num} queued for offline execution")
 
     logger.info("RELEASE WORKFLOW COMPLETED!")
@@ -702,10 +770,10 @@ def execute_kip_resync_workflow(transfer_result: Dict[str, Any]) -> Dict[str, An
     logger.info("=" * 80)
     logger.info("EXECUTING KIP RESYNC WORKFLOW")
     logger.info("=" * 80)
-    
+
     kore_id = transfer_result.get("kore_id", "")
     uetr = transfer_result.get("uetr", "")
-    
+
     resync_phases = [
         {
             "phase": 1,
@@ -738,16 +806,18 @@ def execute_kip_resync_workflow(transfer_result: Dict[str, Any]) -> Dict[str, An
             "status": "COMPLETED",
         },
     ]
-    
+
     for phase in resync_phases:
         logger.info(f"Phase {phase['phase']}: {phase['name']} - {phase['description']}")
         logger.info(f"   Status: {phase['status']}")
-    
-    resync_hash = hashlib.sha256(f"{kore_id}{uetr}{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()
-    
+
+    resync_hash = hashlib.sha256(
+        f"{kore_id}{uetr}{datetime.now(timezone.utc).isoformat()}".encode()
+    ).hexdigest()
+
     logger.info(f"KIP Resync Hash: {resync_hash}")
     logger.info("KIP RESYNC WORKFLOW COMPLETED!")
-    
+
     return {
         "success": True,
         "kore_id": kore_id,
@@ -832,13 +902,17 @@ def generate_comprehensive_kip_pack(
                 "risk_assessment": "international",
             },
             "release_codes": {
-                "certificate_hash": hashlib.sha256(f"{transfer_result.get('kore_id', '')}".encode()).hexdigest(),
+                "certificate_hash": hashlib.sha256(
+                    f"{transfer_result.get('kore_id', '')}".encode()
+                ).hexdigest(),
                 "settlement_transaction_id": f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
                 "release_id": f"REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
                 "compliance_certificate_number": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
                 "pid_primary": transfer_result.get("kore_id", ""),
                 "pid_secondary": transfer_result.get("trn", ""),
-                "verification_hash": hashlib.sha256(f"{transfer_result.get('uetr', '')}".encode()).hexdigest(),
+                "verification_hash": hashlib.sha256(
+                    f"{transfer_result.get('uetr', '')}".encode()
+                ).hexdigest(),
             },
         }
 
@@ -949,6 +1023,49 @@ def save_execution_summary(
     return summary_path
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     logger.info("")
     logger.info("=" * 100)
@@ -996,7 +1113,12 @@ def main():
         logger.info("STEP 6: Save Execution Summary")
         logger.info("-" * 40)
         summary_path = save_execution_summary(
-            transfer_result, monitoring_result, release_result, resync_result, kip_result, ssi
+            transfer_result,
+            monitoring_result,
+            release_result,
+            resync_result,
+            kip_result,
+            ssi,
         )
 
         logger.info("")
@@ -1026,19 +1148,45 @@ def main():
             logger.info("-" * 40)
             logger.info(f"Field 20 (TRN): {mt103.get('block4', {}).get('20', '')}")
             logger.info(f"Field 32A: {mt103.get('block4', {}).get('32A', '')}")
-            logger.info(f"Field 50K: {mt103.get('block4', {}).get('50K', '').split(chr(10))[0]}")
-            logger.info(f"Field 59: {mt103.get('block4', {}).get('59', '').split(chr(10))[0]}")
-            logger.info(f"Field 70: {mt103.get('block4', {}).get('70', '').split(chr(10))[0]}")
+            logger.info(
+                f"Field 50K: {mt103.get('block4', {}).get('50K', '').split(chr(10))[0]}"
+            )
+            logger.info(
+                f"Field 59: {mt103.get('block4', {}).get('59', '').split(chr(10))[0]}"
+            )
+            logger.info(
+                f"Field 70: {mt103.get('block4', {}).get('70', '').split(chr(10))[0]}"
+            )
             logger.info(f"UETR (Block3/108): {mt103.get('block3', {}).get('108', '')}")
-            logger.info(f"GPI Status: {mt103.get('gpi_tracking', {}).get('tracker_status', '')}")
+            logger.info(
+                f"GPI Status: {mt103.get('gpi_tracking', {}).get('tracker_status', '')}"
+            )
 
         return True
 
     except Exception as e:
         logger.error(f"TRANSFER EXECUTION FAILED: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return False
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

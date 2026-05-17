@@ -3,7 +3,7 @@
 Enhanced Migration Runner for PostgreSQL - Containerized Version with Orchestration
 Runs KoreNet migration scripts with monitoring, validation, and cross-module integration
 
-Version: 77.7.7
+Version: 7.7.7
 Features: Prometheus metrics, health endpoints, Azure Service Bus events, Azure Cache for Redis, rollback support
 """
 
@@ -67,17 +67,17 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
-POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING", "")
+POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING")
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
-TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
+TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 # Azure Service Bus configuration (replaces RabbitMQ)
-AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING", "")
+AZURE_SERVICEBUS_CONNECTION_STRING = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
 AZURE_SERVICEBUS_NAMESPACE = os.getenv("AZURE_SERVICEBUS_NAMESPACE", "korenet-servicebus.servicebus.windows.net")
 # Legacy RabbitMQ configuration (deprecated - use Azure Service Bus)
-RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "")
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
 RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", "5672"))
 RABBITMQ_USER = os.getenv("RABBITMQ_USER", "korenet")
-RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "")
+RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD")
 # Azure Cache for Redis configuration
 REDIS_HOST = os.getenv("REDIS_HOST", "korenet-redis.redis.cache.windows.net")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6380"))
@@ -87,7 +87,7 @@ HEALTH_PORT = int(os.getenv("HEALTH_PORT", "8080"))
 ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
-EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
+EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 
@@ -301,7 +301,7 @@ class MonitoringService:
                     "status": "healthy" if monitoring_service.is_alive else "unhealthy",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "uptime": time.time() - monitoring_service.start_time,
-                    "version": "77.7.7",
+                    "version": "7.7.7",
                 }
                 self.send_json_response(health)
 
@@ -496,7 +496,7 @@ class TeamsNotifier:
                             },
                             {
                                 "type": "TextBlock",
-                                "text": "KoreNet Migration Runner v77.7.7",
+                                "text": "KoreNet Migration Runner v7.7.7",
                                 "size": "small",
                                 "isSubtle": True,
                             },
@@ -773,7 +773,7 @@ def main():
     logger = logging.getLogger("MigrationRunner")
 
     print("=" * 80)
-    print("Enhanced PostgreSQL Migration Runner v77.7.7")
+    print("Enhanced PostgreSQL Migration Runner v7.7.7")
     print("Features: Monitoring, Validation, Cross-Module Integration, Rollback")
     print("=" * 80)
     print()

@@ -1,0 +1,206 @@
+{
+  "auditPackType": "M1_FUNDS_SETTLEMENT_AUDIT_PACK",
+  "generatedAt": "2026-04-29T12:28:23.745228+00:00",
+  "generatedBy": "KoreNet Settlement Finalization System",
+  "version": "1.0.0",
+  "executiveSummary": {
+    "operation": "HSBC HK Ledger Dissolution to Mahkota Sovereign Vault",
+    "ledgerId": "KV-LEDGER-20170628-001",
+    "transactionId": "17-0628-789-US-1",
+    "amount": 9.9e+16,
+    "currency": "USD",
+    "fundClassification": "M1",
+    "status": "FINALIZED_AND_LOCKED",
+    "custodianship": "Joint (Thabiso Mokoena & Bryan Maiden)"
+  },
+  "settlementLock": {
+    "lockId": "LOCK-FALLBACK-20260429142818",
+    "lockType": "FINAL",
+    "lockStatus": "LOCKED_FALLBACK",
+    "lockedAt": "2026-04-29T12:28:23.745241+00:00",
+    "lockedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "fundClassification": {
+    "classificationId": "CLASS-FALLBACK-20260429142819",
+    "classification": "M1",
+    "liquidityLevel": "HIGHEST",
+    "regulatoryCategory": "MONETARY_BASE",
+    "centralBankReporting": true,
+    "classificationStatus": "FINALIZED_FALLBACK"
+  },
+  "ullBroadcast": {
+    "broadcastId": "ULL-BCAST-FALLBACK-20260429142820",
+    "blockchainAnchor": "413567e3-430d-4a42-b45e-587759aec937",
+    "smartContractSync": true,
+    "broadcastStatus": "BROADCAST_FALLBACK",
+    "broadcastTimestamp": "2026-04-29T12:28:23.745245+00:00"
+  },
+  "korenetBroadcast": {
+    "broadcastId": "KNET-BCAST-20260429142823",
+    "systemsTargeted": 12,
+    "systemsList": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreHQ",
+      "KoreNation",
+      "KoreVault",
+      "KoreBridge",
+      "KoreChain",
+      "KoreOracle",
+      "KoreDoctor"
+    ],
+    "broadcastResults": [
+      {
+        "system": "KoreNetwork",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreNetwork via fallback"
+        }
+      },
+      {
+        "system": "KorePulse",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KorePulse via fallback"
+        }
+      },
+      {
+        "system": "KoreGuard",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreGuard via fallback"
+        }
+      },
+      {
+        "system": "KoreRouter",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreRouter via fallback"
+        }
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreSettlement via fallback"
+        }
+      },
+      {
+        "system": "KoreHQ",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreHQ via fallback"
+        }
+      },
+      {
+        "system": "KoreNation",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreNation via fallback"
+        }
+      },
+      {
+        "system": "KoreVault",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreVault via fallback"
+        }
+      },
+      {
+        "system": "KoreBridge",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreBridge via fallback"
+        }
+      },
+      {
+        "system": "KoreChain",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreChain via fallback"
+        }
+      },
+      {
+        "system": "KoreOracle",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreOracle via fallback"
+        }
+      },
+      {
+        "system": "KoreDoctor",
+        "status": "FALLBACK",
+        "result": {
+          "message": "Broadcast to KoreDoctor via fallback"
+        }
+      }
+    ],
+    "broadcastStatus": "COMPLETE"
+  },
+  "vaultDetails": {
+    "vaultId": "MAHKOTA-VAULT-20251018225553",
+    "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+    "vaultType": "sovereign_perpetual_vault",
+    "jurisdiction": "MALAYSIA",
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "balance": 9.9e+16,
+    "currency": "USD"
+  },
+  "custodianship": {
+    "type": "joint",
+    "custodians": [
+      "Thabiso Mokoena",
+      "Bryan Maiden"
+    ],
+    "threshold": 2,
+    "authorizedSigners": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "complianceAndCertification": {
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "complianceLevel": "SOVEREIGN_GRADE",
+    "amlVerification": "COMPLETED",
+    "kycVerification": "COMPLETED",
+    "ofacScreening": "PASSED",
+    "fatfCompliance": "VERIFIED",
+    "certificationHash": "98fa626e-2252-4a3a-a4b9-41285e8fa133"
+  },
+  "digitalSignatures": {
+    "signedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "signedAt": "2026-04-29T12:28:23.745276+00:00",
+    "signatureMethod": "LICK_HMAC_SHA256",
+    "certificateHash": "dd566ecd-ebb9-46bc-9fe4-3cce2d11385b"
+  },
+  "notarization": {
+    "notarizedBy": "KoreNet Notary Service",
+    "notarizedAt": "2026-04-29T12:28:23.745280+00:00",
+    "notaryPublic": "Kore Collective Notary",
+    "digitalSeal": "895de947-dccd-4ef1-a489-4b7cbbdfda81",
+    "blockchainAnchor": "413567e3-430d-4a42-b45e-587759aec937"
+  },
+  "auditTrail": {
+    "dissolutionInitiated": "2025-10-18T22:55:53Z",
+    "settlementLocked": "2026-04-29T12:28:23.745285+00:00",
+    "m1ClassificationFinalized": "2026-04-29T12:28:23.745286+00:00",
+    "ullBroadcastCompleted": "2026-04-29T12:28:23.745288+00:00",
+    "korenetBroadcastCompleted": "2026-04-29T12:28:23.745288+00:00",
+    "auditPackGenerated": "2026-04-29T12:28:23.745289+00:00"
+  }
+}

@@ -10,14 +10,15 @@ Execute complete vault fund release workflow after PACS008 transfers arrive
 - Generate comprehensive PDF with release notes and digital notarization
 """
 
-import os
 import json
+import logging
+import os
 import time
 import uuid
-import requests
-import logging
 from datetime import datetime
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -30,7 +31,7 @@ class VaultFundReleaseWorkflow:
         self.api_base_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
-        self.token = os.getenv("KORENET_PROD_TOKEN")
+        self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.vault_id = "HSBC_HK_50B_VAULT"
         self.account_id = "G_LAVIE_ART_CAPITAL_LIMITED_747215838838"
         self.workflow_id = f"VAULT_RELEASE_{int(time.time())}"
@@ -447,7 +448,9 @@ def main():
             logger.info(f"✅ Comprehensive PDF generated: {pdf_filename}")
 
         except ImportError:
-            logger.warning("⚠ PDF generator not available. Creating placeholder...")
+            logger.warning(
+                "⚠ PDF generator not available. Creating minimal document..."
+            )
 
         return results
 

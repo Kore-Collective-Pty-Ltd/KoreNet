@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Execution for 20B USD Escrow Transfers - Marjorie Bingham
 - 20B USD to Bank of China dedicated escrow account
@@ -21,7 +21,7 @@ import jwt
 import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -60,8 +60,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "roles": "transfers.read,transfers.write,korevault.write,vault_admin:access",
@@ -101,20 +101,25 @@ def find_working_api_endpoint():
         except RequestException:
             continue
 
-    print("âš ï¸ No working API endpoints found - using server-side execution")
+    raise RuntimeError(
+        "KoreNet production enforcement (fail-closed): "
+        + str("âš ï¸ No working API endpoints found - using server-side execution")
+    )
     return None
 
 
 def generate_lick_signature(payload, timestamp):
     """Generate LICK HMAC signature for authentication"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default-lick-key")
+    lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     canonical_string = (
         json.dumps(payload, separators=(",", ":"), sort_keys=True)
         + "\n"
         + str(timestamp)
     )
     signature = hmac.new(
-        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+        lick_key, canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 

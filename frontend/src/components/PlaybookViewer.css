@@ -107,6 +107,18 @@
   font-weight: 600;
 }
 
+.playbook-clear-search-btn {
+  cursor: pointer;
+  background: none;
+  border: 1px solid #d1d5db;
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+
+.playbook-clear-search-btn-spaced {
+  margin-bottom: 12px;
+}
+
 .playbook-content {
   background: #fff;
   border: 1px solid #e5e7eb;

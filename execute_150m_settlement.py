@@ -5,6 +5,7 @@ Real settlement between KORENETVXXX and CHASUS33XXX
 """
 
 import datetime
+from datetime import timezone
 import json
 import os
 from decimal import Decimal
@@ -40,7 +41,7 @@ def execute_settlement():
     print("-" * 60)
 
     settlement_request = {
-        "transferKoreId": f"KORE-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "transferKoreId": f"KORE-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "amount": SETTLEMENT_DATA["amount"],
         "currency": SETTLEMENT_DATA["currency"],
         "beneficiaryName": "Chase Bank USA",

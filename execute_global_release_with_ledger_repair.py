@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Global Release with Ledger Repair and Synchronization
 - Release all crypto and fiat funds from ALL vault types everywhere
@@ -22,7 +22,7 @@ import jwt
 import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -30,6 +30,7 @@ logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 def generate_production_jwt_token():
     """Generate production JWT token with comprehensive permissions"""
@@ -70,6 +71,7 @@ def generate_production_jwt_token():
 
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
+
 def get_api_endpoints():
     """Get list of production API endpoints"""
     return [
@@ -77,6 +79,7 @@ def get_api_endpoints():
         ("4.236.240.87", "api.korenet.cloud"),
         ("korenet.cloud", "korenet.cloud"),
     ]
+
 
 def make_api_request(endpoint, path, method="GET", data=None):
     """Make API request with production authentication"""
@@ -121,6 +124,7 @@ def make_api_request(endpoint, path, method="GET", data=None):
     except RequestException as e:
         logger.error(f"âš ï¸ Request to {ip} failed: {str(e)[:100]}...")
         return None
+
 
 def identify_all_vaults_global():
     """Identify ALL vault types for global release"""
@@ -215,6 +219,7 @@ def identify_all_vaults_global():
 
     return all_vaults
 
+
 def execute_global_fund_release(all_vaults, endpoint):
     """Execute global fund release across all vault types"""
     logger.info(f"ðŸš€ EXECUTING GLOBAL FUND RELEASE FOR {len(all_vaults)} VAULTS")
@@ -245,6 +250,7 @@ def execute_global_fund_release(all_vaults, endpoint):
 
     logger.info(f"âœ… Completed {len(release_results)} global fund releases")
     return release_results
+
 
 def release_vault_funds_global(vault, endpoint):
     """Release funds from a specific vault (global release)"""
@@ -301,6 +307,7 @@ def release_vault_funds_global(vault, endpoint):
         )
 
     return None
+
 
 def dissolve_all_pairings_global(endpoint):
     """Dissolve ALL vault pairings globally"""
@@ -366,6 +373,7 @@ def dissolve_all_pairings_global(endpoint):
         logger.error("âŒ Global pairing dissolution failed")
         raise Exception("Global pairing dissolution failed - production API required")
 
+
 def repair_and_sync_ledgers(endpoint):
     """Comprehensive ledger repair and synchronization"""
     logger.info("ðŸ”§ EXECUTING COMPREHENSIVE LEDGER REPAIR AND SYNC")
@@ -426,6 +434,7 @@ def repair_and_sync_ledgers(endpoint):
         logger.error("âŒ Comprehensive ledger repair failed")
         raise Exception("Ledger repair failed - production API required")
 
+
 def sync_with_master_vault_global(endpoint):
     """Sync with master vault after global release and ledger repair"""
     logger.info("ðŸ”„ SYNCING WITH MASTER VAULT (GLOBAL)")
@@ -470,6 +479,7 @@ def sync_with_master_vault_global(endpoint):
     else:
         logger.error("âŒ Master vault global sync failed")
         raise Exception("Master vault sync failed - production API required")
+
 
 def re_add_all_pairings_global(dissolved_pairings, endpoint):
     """Re-add all vault pairings after global sync"""
@@ -526,6 +536,7 @@ def re_add_all_pairings_global(dissolved_pairings, endpoint):
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
 
+
 def broadcast_global_completion(endpoint):
     """Broadcast global release completion to all systems"""
     logger.info("ðŸ“¡ BROADCASTING GLOBAL COMPLETION TO ALL SYSTEMS")
@@ -576,6 +587,7 @@ def broadcast_global_completion(endpoint):
         logger.error("âŒ Failed to broadcast global completion")
         raise Exception("Global broadcast failed - production API required")
 
+
 def is_critical_escrow_vault(vault):
     """Check if vault is critical escrow that should be preserved"""
     vault_id = vault.get("vaultId", "").lower()
@@ -601,6 +613,7 @@ def is_critical_escrow_vault(vault):
             return True
 
     return False
+
 
 def generate_global_documentation(
     all_vaults,
@@ -687,6 +700,7 @@ def generate_global_documentation(
 
     logger.info(f"ðŸ“„ Global documentation saved to: {doc_filename}")
     return documentation, doc_filename
+
 
 def main():
     """Main execution function for global release with ledger repair"""
@@ -787,6 +801,7 @@ def main():
             f"âŒ Fatal error during global release with ledger repair: {str(e)}"
         )
         return False
+
 
 if __name__ == "__main__":
     success = main()

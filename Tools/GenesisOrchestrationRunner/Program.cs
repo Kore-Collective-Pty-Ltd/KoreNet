@@ -22,7 +22,7 @@ class Program
     {
         Console.WriteLine("=".PadRight(80, '='));
         Console.WriteLine("GENESIS ECOSYSTEM ENHANCEMENT ORCHESTRATOR - EXECUTION RUNNER");
-        Console.WriteLine("Version: 77.7.7 - Celestial Apex Sovereign Quantum");
+        Console.WriteLine("Version: 7.7.7 - Celestial Apex Sovereign Quantum");
         Console.WriteLine($"Started: {DateTime.UtcNow:O}");
         Console.WriteLine("=".PadRight(80, '='));
         Console.WriteLine();

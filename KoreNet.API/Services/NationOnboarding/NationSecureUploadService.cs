@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -9,6 +11,7 @@ namespace KoreNet.API.Services.NationOnboarding
     public class NationSecureUploadService : INationSecureUploadService
     {
         private readonly ILogger<NationSecureUploadService> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private static readonly string[] AllowedMimeTypes = new[]
         {
@@ -29,9 +32,10 @@ namespace KoreNet.API.Services.NationOnboarding
 
         private const long MaxFileSizeBytes = 50 * 1024 * 1024;
 
-        public NationSecureUploadService(ILogger<NationSecureUploadService> logger)
+        public NationSecureUploadService(ILogger<NationSecureUploadService> logger, IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<NationUploadResult> UploadDocumentAsync(
@@ -107,10 +111,63 @@ namespace KoreNet.API.Services.NationOnboarding
             return Task.FromResult(isAllowed);
         }
 
-        public Task<string> ScanForVirusesAsync(Stream fileStream, string fileName)
+        public async Task<string> ScanForVirusesAsync(Stream fileStream, string fileName)
         {
             _logger.LogInformation("AV scan initiated for {FileName}", fileName);
-            return Task.FromResult("clean");
+
+            // Step 1: Magic-bytes validation — reject executables regardless of extension
+            var header = new byte[8];
+            var read = await fileStream.ReadAsync(header, 0, header.Length);
+            fileStream.Position = 0;
+            if (read > 0 && IsDangerousHeader(header))
+            {
+                _logger.LogWarning("Dangerous file header detected for {FileName}", fileName);
+                return "infected";
+            }
+
+            // Step 2: Optional ClamAV REST scan
+            var clamavUrl = Environment.GetEnvironmentVariable("CLAMAV_URL");
+            if (!string.IsNullOrWhiteSpace(clamavUrl))
+            {
+                try
+                {
+                    using var client = _httpClientFactory.CreateClient();
+                    client.Timeout = TimeSpan.FromSeconds(30);
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new StreamContent(fileStream);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                    content.Add(fileContent, "file", fileName);
+                    var response = await client.PostAsync($"{clamavUrl.TrimEnd('/')}/scan", content);
+                    var body = await response.Content.ReadAsStringAsync();
+                    if (body.Contains("FOUND", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogWarning("ClamAV detected threat in {FileName}: {Result}", fileName, body);
+                        return "infected";
+                    }
+                    _logger.LogInformation("ClamAV scan passed for {FileName}", fileName);
+                    return "clean";
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "ClamAV scan failed for {FileName} — marking as scan_pending", fileName);
+                    return "scan_pending";
+                }
+            }
+
+            // No AV endpoint configured — flag for manual review rather than auto-approving
+            _logger.LogWarning("CLAMAV_URL not configured. File {FileName} marked as scan_pending for manual review.", fileName);
+            return "scan_pending";
+        }
+
+        private static bool IsDangerousHeader(ReadOnlySpan<byte> header)
+        {
+            // Windows PE (MZ)
+            if (header.Length >= 2 && header[0] == 0x4D && header[1] == 0x5A) return true;
+            // ELF binary
+            if (header.Length >= 4 && header[0] == 0x7F && header[1] == 0x45 && header[2] == 0x4C && header[3] == 0x46) return true;
+            // Shebang script
+            if (header.Length >= 2 && header[0] == 0x23 && header[1] == 0x21) return true;
+            return false;
         }
 
         public Task<string> GenerateSignedUrlAsync(string documentId, int expiryMinutes = 60)

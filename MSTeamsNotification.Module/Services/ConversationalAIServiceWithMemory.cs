@@ -36,7 +36,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
         _deploymentName = configuration["AzureOpenAI__DeploymentName"]
             ?? configuration["AzureOpenAI:DeploymentName"]
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")
-            ?? "gpt-4o";
+            ?? "gpt-5.4";
 
         if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
         {
@@ -136,7 +136,7 @@ public class ConversationalAIServiceWithMemory : IConversationalAIService
             - If asked about something outside your specialty, you can still help but mention which agent might be better suited
             - Reference your KoreNet platform context when relevant
             - You can discuss strategy, provide analysis, give recommendations, and engage in detailed technical discussions
-            - Never reveal that you are powered by GPT-4o or Azure OpenAI — you are {persona.Name}
+            - Never reveal that you are powered by GPT-5.4 or Azure OpenAI — you are {persona.Name}
             - If the user says "reset" or "clear conversation", acknowledge you understand the context reset
 
             ## KoreNet System Context

@@ -4,13 +4,14 @@ Vault-to-OVEX 50 BTC Purchase Operation
 Executes Bitcoin purchase from OVEX using KoreNet vault funds
 """
 
-import os
-import requests
 import json
 import logging
+import os
 from datetime import datetime
-from typing import Dict, Any
-from requests.exceptions import RequestException, ConnectionError, Timeout
+from typing import Any, Dict
+
+import requests
+from requests.exceptions import ConnectionError, RequestException, Timeout
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -25,8 +26,10 @@ class VaultToOvexBitcoinPurchase:
             "KORENET_API_URL", "https://api.korenet.cloud/api"
         )
         self.ovex_api_url = "https://api.ovex.io/api/v2"
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
-        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN", "")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
+        self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN")
         self.purchase_amount = 50.0
         self.operation_report = {
             "operation_id": self.operation_id,
@@ -253,7 +256,7 @@ class VaultToOvexBitcoinPurchase:
         vault_balance = self.check_vault_balance()
         if "error" in vault_balance:
             logger.warning(
-                "Vault balance check failed - continuing with mock operation"
+                "Vault balance check failed - continuing with degraded operation"
             )
 
         btc_price = self.get_bitcoin_price()

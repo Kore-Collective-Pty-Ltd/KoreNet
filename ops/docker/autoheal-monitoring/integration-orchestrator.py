@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -26,7 +26,7 @@ import requests
 LOG_DIR = Path("/var/log/korenet")
 METRICS_FILE = LOG_DIR / "orchestrator-metrics.json"
 STATE_FILE = LOG_DIR / "orchestrator-state.json"
-TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL", "")
+TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
 
 ENDPOINTS = {
     "diag-api": "https://diag-api.korenet.local/health",
@@ -66,7 +66,7 @@ class MetricsCollector:
 
     def __init__(self):
         self.metrics = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "certificate_checks": 0,
             "certificate_failures": 0,
             "api_checks": 0,
@@ -103,9 +103,9 @@ class MetricsCollector:
         self.metrics["certificate_checks"] += 1
         if not success:
             self.metrics["certificate_failures"] += 1
-            self.metrics["last_failure"] = datetime.utcnow().isoformat()
+            self.metrics["last_failure"] = datetime.now(timezone.utc).isoformat()
         else:
-            self.metrics["last_success"] = datetime.utcnow().isoformat()
+            self.metrics["last_success"] = datetime.now(timezone.utc).isoformat()
         self._update_uptime()
 
     def record_api_check(self, endpoint: str, success: bool, response_time: float):
@@ -128,14 +128,14 @@ class MetricsCollector:
         if not success:
             ep_metrics["failures"] += 1
         else:
-            ep_metrics["last_success"] = datetime.utcnow().isoformat()
+            ep_metrics["last_success"] = datetime.now(timezone.utc).isoformat()
 
         prev_avg = ep_metrics["avg_response_time"]
         prev_count = ep_metrics["total_checks"] - 1
         ep_metrics["avg_response_time"] = (
             prev_avg * prev_count + response_time
         ) / ep_metrics["total_checks"]
-        ep_metrics["last_check"] = datetime.utcnow().isoformat()
+        ep_metrics["last_check"] = datetime.now(timezone.utc).isoformat()
 
         self._update_uptime()
 
@@ -240,7 +240,7 @@ class CertificateValidator:
                     "message": message,
                     "expiry": expiry.isoformat() if expiry else None,
                     "days_until_expiry": (
-                        (expiry - datetime.utcnow()).days if expiry else None
+                        (expiry - datetime.now(timezone.utc)).days if expiry else None
                     ),
                 }
 
@@ -304,7 +304,7 @@ class HealthChecker:
                         "success": success,
                         "response_time": response_time,
                         "message": message,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 except Exception as e:
                     results[endpoint_name] = {
@@ -312,7 +312,7 @@ class HealthChecker:
                         "success": False,
                         "response_time": 0,
                         "message": f"Check failed: {str(e)}",
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
 
         return results
@@ -355,7 +355,7 @@ class NotificationService:
             f"*Failure Detected*\n"
             f"Endpoint: `{endpoint}`\n"
             f"Message: {message}\n"
-            f"Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             severity="error",
         )
 
@@ -365,7 +365,7 @@ class NotificationService:
         NotificationService.send_teams_notification(
             f"*Service Recovered*\n"
             f"Endpoint: `{endpoint}`\n"
-            f"Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             severity="success",
         )
 

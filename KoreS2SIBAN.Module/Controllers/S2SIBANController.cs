@@ -133,7 +133,7 @@ public class S2SIBANController : ControllerBase
         return Ok(new
         {
             service = "KoreS2SIBAN.Module",
-            version = "77.7.7",
+            version = "7.7.7",
             status = "healthy",
             timestamp = DateTime.UtcNow
         });

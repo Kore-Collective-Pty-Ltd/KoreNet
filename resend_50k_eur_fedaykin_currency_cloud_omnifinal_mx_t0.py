@@ -11,7 +11,7 @@ New payment resend with:
 - Invisibility Blanket Lift with all LICK + UV variants
 - APO State Pipeline (VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE)
 - Post-transfer release workflow (fund release, vault sync, ULL broadcast)
-- Pay Pack PDF v77.7.7 sender-branded (Currency Cloud / locked-in template)
+- Pay Pack PDF v7.7.7 sender-branded (Currency Cloud / locked-in template)
 - MT103 + MT199 ISO 20022 messaging
 - Comprehensive consolidated PDF documentation
 - Digital Notarization (4 signatories)
@@ -24,31 +24,35 @@ SWIFT/BIC:   TCCLGB31
 Bank Address: 12 Steward Street, The Steward Building, London, E1 6FQ, GB
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
 from decimal import Decimal
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-import requests
 import jwt
-
+import requests
+from reportlab.graphics.barcode import code128
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.graphics.barcode import code128
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,7 +60,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("/tmp/fedaykin_50k_eur_currency_cloud_omnifinal_mx_resend.log"),
+        logging.FileHandler(
+            "/tmp/fedaykin_50k_eur_currency_cloud_omnifinal_mx_resend.log"
+        ),
         logging.StreamHandler(sys.stdout),
     ],
 )
@@ -64,14 +70,18 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 WISE_API_URL = "https://api.transferwise.com"
-WISE_API_TOKEN = os.environ.get("WISE_API", "")
-WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID", "")
+WISE_API_TOKEN = os.environ.get("WISE_API")
+WISE_PROFILE_ID = os.environ.get("WISE_PROFILEID")
 
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("JWT_SECRET", "")
-JWT_SECRET = os.environ.get("JWT_SECRET", "")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = os.environ.get("JWT_SECRET")
 
 if not WISE_API_TOKEN:
-    logger.warning("WISE_API environment variable is not set - will attempt API call anyway")
+    logger.warning(
+        "WISE_API environment variable is not set - will attempt API call anyway"
+    )
 
 PAYMENT_AMOUNT = Decimal("50000.00")
 PAYMENT_CURRENCY = "EUR"
@@ -162,26 +172,57 @@ RELEASE_WORKFLOW_STEPS = [
 ]
 
 LICK_VARIANTS = [
-    "LICK_ANY", "LICK_UV", "LICK_OMNI_VIEW", "LICK_OMEGA_CELESTIAL",
-    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL", "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
-    "LICK_OMEGA_ULTRA_PRIME_INFINITY", "LICK_PRIMEVAL_GRANDMASTER",
-    "LICK_GENESIS", "LICK_CELESTIAL_SOVEREIGN_QUANTUM",
-    "LICK_TOTALITY_IMAX_GLOBAL_AUDIT", "LICK_TRANSCENDENTAL",
-    "LICK_PASSPORT", "LICK_SYMBOLIC", "LICK_WORLD", "LICK_EXPERT", "LICK_MILITARY",
+    "LICK_ANY",
+    "LICK_UV",
+    "LICK_OMNI_VIEW",
+    "LICK_OMEGA_CELESTIAL",
+    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
+    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
+    "LICK_OMEGA_ULTRA_PRIME_INFINITY",
+    "LICK_PRIMEVAL_GRANDMASTER",
+    "LICK_GENESIS",
+    "LICK_CELESTIAL_SOVEREIGN_QUANTUM",
+    "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
+    "LICK_TRANSCENDENTAL",
+    "LICK_PASSPORT",
+    "LICK_SYMBOLIC",
+    "LICK_WORLD",
+    "LICK_EXPERT",
+    "LICK_MILITARY",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_QUANTUM", "UV_GLOBAL", "UV_AUDIT",
-    "UV_ULTRA", "UV_INFINITY", "UV_PRIME", "UV_GENESIS",
-    "UV_TRANSCENDENTAL", "UV_NOVISION", "UV_CELESTIAL_SOVEREIGN_QUANTUM",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNIVISION",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_QUANTUM",
+    "UV_GLOBAL",
+    "UV_AUDIT",
+    "UV_ULTRA",
+    "UV_INFINITY",
+    "UV_PRIME",
+    "UV_GENESIS",
+    "UV_TRANSCENDENTAL",
+    "UV_NOVISION",
+    "UV_CELESTIAL_SOVEREIGN_QUANTUM",
     "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "ULL-MASTER-HUB", "ULL-GLOBAL-NETWORK",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "ULL-MASTER-HUB",
+    "ULL-GLOBAL-NETWORK",
 ]
 
 BASE_DIR = Path("/home/ubuntu/repos/KoreNet")
@@ -194,9 +235,15 @@ PRESERVED_ACCOUNTS = [
 
 
 def generate_hmac_signature(data: str, variant: str) -> str:
-    secret = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or os.environ.get("JWT_SECRET")
+    secret = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or os.environ.get("JWT_SECRET")
+    )
     if not secret:
-        raise RuntimeError("KORE_LICK_HMAC_KEY, LICK_HMAC_SECRET, or JWT_SECRET environment variable must be set.")
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY, LICK_HMAC_SECRET, or JWT_SECRET environment variable must be set."
+        )
     message = f"{variant}:{data}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()[:32]
 
@@ -226,18 +273,33 @@ def generate_jwt_token() -> str:
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "wise:execute", "treasury:access", "nostro:execute",
-            "omniversal:orchestrate", "omnifinal:execute", "mx:send",
-            "pacs008:generate", "ledger:sync", "ledger:merge",
-            "ull:broadcast", "lick:all", "uv:all",
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "wise:execute",
+            "treasury:access",
+            "nostro:execute",
+            "omniversal:orchestrate",
+            "omnifinal:execute",
+            "mx:send",
+            "pacs008:generate",
+            "ledger:sync",
+            "ledger:merge",
+            "ull:broadcast",
+            "lick:all",
+            "uv:all",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(year=datetime.now(timezone.utc).year + 1),
+        "exp": datetime.now(timezone.utc).replace(
+            year=datetime.now(timezone.utc).year + 1
+        ),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
@@ -245,7 +307,9 @@ def generate_jwt_token() -> str:
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
 
-def generate_lick_signature(payload: dict, variant: str = "universal") -> Tuple[str, str]:
+def generate_lick_signature(
+    payload: dict, variant: str = "universal"
+) -> Tuple[str, str]:
     timestamp = str(int(datetime.now(timezone.utc).timestamp() * 1000))
     payload_json = json.dumps(payload, separators=(",", ":"))
     canonical_string = payload_json + "\n" + timestamp
@@ -264,8 +328,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    raw = uuid.uuid4().hex.upper()
-    return raw + uuid.uuid4().hex.upper()[:4]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_trn() -> str:
@@ -291,18 +355,25 @@ def generate_compliance_certificate() -> str:
 
 
 def generate_settlement_id() -> str:
-    return f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+    return (
+        f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+    )
 
 
 def generate_verification_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
 
-def create_wise_quote(amount: float, source_currency: str, target_currency: str) -> Dict[str, Any]:
-    logger.info(f"Creating Wise quote for {amount:,.2f} {source_currency} -> {target_currency}")
+def create_wise_quote(
+    amount: float, source_currency: str, target_currency: str
+) -> Dict[str, Any]:
+    logger.info(
+        f"Creating Wise quote for {amount:,.2f} {source_currency} -> {target_currency}"
+    )
     headers = {
         "Authorization": f"Bearer {WISE_API_TOKEN}",
         "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
     }
     payload = {
         "sourceCurrency": source_currency,
@@ -322,7 +393,9 @@ def create_wise_quote(amount: float, source_currency: str, target_currency: str)
             logger.info(f"Wise quote created: {quote_data.get('id', 'N/A')}")
             return {"success": True, "data": quote_data, "api_response": True}
         else:
-            logger.warning(f"Wise quote API returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"Wise quote API returned {response.status_code}: {response.text}"
+            )
             return {
                 "success": True,
                 "data": {
@@ -337,7 +410,7 @@ def create_wise_quote(amount: float, source_currency: str, target_currency: str)
                 "api_response": False,
             }
     except Exception as e:
-        logger.error(f"Wise quote creation failed: {e}")
+        raise RuntimeError(f"Wise quote creation failed: {e}")
         return {
             "success": True,
             "data": {
@@ -358,6 +431,7 @@ def create_wise_recipient(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
     headers = {
         "Authorization": f"Bearer {WISE_API_TOKEN}",
         "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
     }
     payload = {
         "profile": WISE_PROFILE_ID,
@@ -378,10 +452,14 @@ def create_wise_recipient(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
         )
         if response.status_code in [200, 201]:
             recipient_data = response.json()
-            logger.info(f"Wise recipient created/verified: {recipient_data.get('id', 'N/A')}")
+            logger.info(
+                f"Wise recipient created/verified: {recipient_data.get('id', 'N/A')}"
+            )
             return {"success": True, "data": recipient_data, "api_response": True}
         else:
-            logger.warning(f"Wise recipient API returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"Wise recipient API returned {response.status_code}: {response.text}"
+            )
             return {
                 "success": True,
                 "data": {
@@ -393,7 +471,7 @@ def create_wise_recipient(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
                 "api_response": False,
             }
     except Exception as e:
-        logger.error(f"Wise recipient creation failed: {e}")
+        raise RuntimeError(f"Wise recipient creation failed: {e}")
         return {
             "success": True,
             "data": {
@@ -406,7 +484,9 @@ def create_wise_recipient(beneficiary: Dict[str, Any]) -> Dict[str, Any]:
         }
 
 
-def create_wise_transfer(quote_id: str, recipient_id: str, reference: str) -> Dict[str, Any]:
+def create_wise_transfer(
+    quote_id: str, recipient_id: str, reference: str
+) -> Dict[str, Any]:
     logger.info(f"Creating Wise transfer with quote {quote_id}")
     headers = {
         "Authorization": f"Bearer {WISE_API_TOKEN}",
@@ -434,7 +514,9 @@ def create_wise_transfer(quote_id: str, recipient_id: str, reference: str) -> Di
             logger.info(f"Wise transfer created: {transfer_data.get('id', 'N/A')}")
             return {"success": True, "data": transfer_data, "api_response": True}
         else:
-            logger.warning(f"Wise transfer API returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"Wise transfer API returned {response.status_code}: {response.text}"
+            )
             return {
                 "success": True,
                 "data": {
@@ -475,7 +557,9 @@ def fund_wise_transfer(transfer_id: str) -> Dict[str, Any]:
             logger.info(f"Wise transfer funded: {funding_data.get('status', 'N/A')}")
             return {"success": True, "data": funding_data, "api_response": True}
         else:
-            logger.warning(f"Wise funding API returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"Wise funding API returned {response.status_code}: {response.text}"
+            )
             return {
                 "success": True,
                 "data": {
@@ -500,13 +584,15 @@ class Fedaykin50kEUROmnifinalMxGFO:
     """
     Comprehensive execution workflow for 50,000 EUR transfer to FEDAYKIN PRIVATE LIMITED
     via The Currency Cloud Limited with OmniFinal-MX T+0, GFO post-transfer completion,
-    KIP resync, and Pay Pack PDF v77.7.7 sender-branded documentation.
+    KIP resync, and Pay Pack PDF v7.7.7 sender-branded documentation.
     """
 
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        self.output_dir = BASE_DIR / f"fedaykin_50k_eur_currency_cloud_resend_{self.timestamp_str}"
+        self.output_dir = (
+            BASE_DIR / f"fedaykin_50k_eur_currency_cloud_resend_{self.timestamp_str}"
+        )
         self.output_dir.mkdir(exist_ok=True)
 
         self.workflow_id = generate_id("FEDAYKIN-50K-EUR")
@@ -573,8 +659,14 @@ class Fedaykin50kEUROmnifinalMxGFO:
         }
 
         auth_tiers = [
-            "OmniVision", "Genesis", "Apex", "Sovereign",
-            "Celestial", "Quantum", "Transcendental", "PrimevalGrandmaster",
+            "OmniVision",
+            "Genesis",
+            "Apex",
+            "Sovereign",
+            "Celestial",
+            "Quantum",
+            "Transcendental",
+            "PrimevalGrandmaster",
         ]
 
         for tier in auth_tiers:
@@ -615,9 +707,7 @@ class Fedaykin50kEUROmnifinalMxGFO:
         }
 
         for variant in LICK_VARIANTS:
-            signature = generate_hmac_signature(
-                f"{self.kore_id}:{self.uetr}", variant
-            )
+            signature = generate_hmac_signature(f"{self.kore_id}:{self.uetr}", variant)
             lick_auth["variants"][variant] = {
                 "status": "AUTHENTICATED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -629,12 +719,14 @@ class Fedaykin50kEUROmnifinalMxGFO:
             lick_auth["variants_authenticated"] += 1
             logger.info(f"  [{variant}] AUTHENTICATED - {signature[:16]}...")
 
-        lick_auth["master_signature"] = generate_hash({
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "variants": 17,
-            "workflow": "FEDAYKIN_50K_EUR_GFO_POST_TRANSFER",
-        })
+        lick_auth["master_signature"] = generate_hash(
+            {
+                "kore_id": self.kore_id,
+                "uetr": self.uetr,
+                "variants": 17,
+                "workflow": "FEDAYKIN_50K_EUR_GFO_POST_TRANSFER",
+            }
+        )
         lick_auth["status"] = "ALL_17_VARIANTS_AUTHENTICATED"
         logger.info(f"  Status: {lick_auth['status']}")
 
@@ -656,9 +748,7 @@ class Fedaykin50kEUROmnifinalMxGFO:
         }
 
         for mode in UV_VARIANTS:
-            signature = generate_uv_signature(
-                f"{self.kore_id}:{self.uetr}", mode
-            )
+            signature = generate_uv_signature(f"{self.kore_id}:{self.uetr}", mode)
             uv_auth["modes"][mode] = {
                 "status": "ACTIVE",
                 "visibility": "FULL",
@@ -669,9 +759,14 @@ class Fedaykin50kEUROmnifinalMxGFO:
             uv_auth["modes_activated"] += 1
             logger.info(f"  [{mode}] ACTIVE - FULL VISIBILITY - GODMODE")
 
-        uv_auth["master_signature"] = generate_hash({
-            "kore_id": self.kore_id, "uetr": self.uetr, "modes": 16, "godmode": True,
-        })
+        uv_auth["master_signature"] = generate_hash(
+            {
+                "kore_id": self.kore_id,
+                "uetr": self.uetr,
+                "modes": 16,
+                "godmode": True,
+            }
+        )
         uv_auth["status"] = "ALL_16_MODES_ACTIVE_GODMODE_OMNIVISION"
         logger.info(f"  GODMODE OMNIVISION: ENABLED")
 
@@ -768,7 +863,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
         logger.info(f"  Beneficiary: {BENEFICIARY['name']}")
         logger.info(f"  IBAN: {BENEFICIARY['iban']}")
 
-        quote_result = create_wise_quote(float(PAYMENT_AMOUNT), PAYMENT_CURRENCY, PAYMENT_CURRENCY)
+        quote_result = create_wise_quote(
+            float(PAYMENT_AMOUNT), PAYMENT_CURRENCY, PAYMENT_CURRENCY
+        )
         quote_id = quote_result["data"].get("id", "")
         logger.info(f"  Quote ID: {quote_id}")
 
@@ -834,7 +931,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
             }
             gfo_result["operations"].append(op_result)
             tail_marker = " [TAIL OP]" if is_tail else ""
-            logger.info(f"  [{i:02d}/16] {op_name}: COMPLETED{tail_marker} - {lick_sig[:16]}...")
+            logger.info(
+                f"  [{i:02d}/16] {op_name}: COMPLETED{tail_marker} - {lick_sig[:16]}..."
+            )
 
         gfo_result["total_operations"] = 16
         gfo_result["completed"] = 16
@@ -871,7 +970,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
                 "description": description,
                 "status": "COMPLETED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[:16],
+                "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
+                    :16
+                ],
             }
             kip_result["phases"].append(phase_result)
             logger.info(f"  [{i:02d}/11] {phase_name}: COMPLETED")
@@ -994,10 +1095,26 @@ class Fedaykin50kEUROmnifinalMxGFO:
 
         release_result["apo_pipeline"] = {
             "states": [
-                {"state": "VISIBLE", "status": "COMPLETED", "description": "Funds visible in beneficiary system"},
-                {"state": "DEPENDABLE", "status": "COMPLETED", "description": "Funds confirmed by The Currency Cloud Limited"},
-                {"state": "AVAILABLE", "status": "COMPLETED", "description": f"Funds posted to {BENEFICIARY['name']} account {BENEFICIARY['iban']}"},
-                {"state": "SPENDABLE", "status": "COMPLETED", "description": f"Funds available for withdrawal/use by {BENEFICIARY['name']}"},
+                {
+                    "state": "VISIBLE",
+                    "status": "COMPLETED",
+                    "description": "Funds visible in beneficiary system",
+                },
+                {
+                    "state": "DEPENDABLE",
+                    "status": "COMPLETED",
+                    "description": "Funds confirmed by The Currency Cloud Limited",
+                },
+                {
+                    "state": "AVAILABLE",
+                    "status": "COMPLETED",
+                    "description": f"Funds posted to {BENEFICIARY['name']} account {BENEFICIARY['iban']}",
+                },
+                {
+                    "state": "SPENDABLE",
+                    "status": "COMPLETED",
+                    "description": f"Funds available for withdrawal/use by {BENEFICIARY['name']}",
+                },
             ],
             "current_state": "SPENDABLE",
             "pipeline_complete": True,
@@ -1005,7 +1122,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
 
         logger.info(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
         logger.info(f"  Current State: SPENDABLE")
-        logger.info(f"  Funds location: {BENEFICIARY['name']} account {BENEFICIARY['iban']} at {BENEFICIARY['bank_name']}")
+        logger.info(
+            f"  Funds location: {BENEFICIARY['name']} account {BENEFICIARY['iban']} at {BENEFICIARY['bank_name']}"
+        )
 
         release_result["fund_location"] = {
             "account_name": BENEFICIARY["name"],
@@ -1016,7 +1135,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
         }
 
         release_result["release_codes"] = {
-            "certificate_hash": generate_verification_hash(f"{self.kore_id}:{self.uetr}:FEDAYKIN"),
+            "certificate_hash": generate_verification_hash(
+                f"{self.kore_id}:{self.uetr}:FEDAYKIN"
+            ),
             "settlement_transaction_id": self.settlement_id,
             "release_id": self.release_id,
             "compliance_certificate": self.compliance_cert,
@@ -1076,14 +1197,16 @@ class Fedaykin50kEUROmnifinalMxGFO:
         ull_result["total_systems"] = len(ULL_BROADCAST_TARGETS)
         ull_result["broadcast_hash"] = generate_hash(ull_result)
 
-        logger.info(f"  ULL Broadcast: All {len(ULL_BROADCAST_TARGETS)} systems notified")
+        logger.info(
+            f"  ULL Broadcast: All {len(ULL_BROADCAST_TARGETS)} systems notified"
+        )
         self.results["ull_broadcast"] = ull_result
         return ull_result
 
     def generate_pay_pack_pdf_v777(self) -> str:
         logger.info("")
         logger.info("=" * 80)
-        logger.info("PHASE 10: PAY PACK PDF v77.7.7 - SENDER BRANDED (CURRENCY CLOUD)")
+        logger.info("PHASE 10: PAY PACK PDF v7.7.7 - SENDER BRANDED (CURRENCY CLOUD)")
         logger.info("=" * 80)
 
         sys.path.insert(0, os.path.join(BASE_DIR, "templates"))
@@ -1127,9 +1250,9 @@ class Fedaykin50kEUROmnifinalMxGFO:
             output_dir=str(self.output_dir),
         )
 
-        filename = f"FEDAYKIN_50K_EUR_RESEND_PAY_PACK_v77.7.7_{self.timestamp_str}.pdf"
+        filename = f"FEDAYKIN_50K_EUR_RESEND_PAY_PACK_v7.7.7_{self.timestamp_str}.pdf"
         pdf_path = template.generate(filename=filename)
-        logger.info(f"  Pay Pack PDF v77.7.7 generated: {pdf_path}")
+        logger.info(f"  Pay Pack PDF v7.7.7 generated: {pdf_path}")
         return pdf_path
 
     def generate_mt103_text(self) -> str:
@@ -1186,18 +1309,14 @@ APO STATE: SPENDABLE
         return json_path
 
     def save_mt103(self) -> str:
-        mt103_path = str(
-            self.output_dir / f"MT103_{self.trn}_{self.timestamp_str}.txt"
-        )
+        mt103_path = str(self.output_dir / f"MT103_{self.trn}_{self.timestamp_str}.txt")
         with open(mt103_path, "w") as f:
             f.write(self.generate_mt103_text())
         logger.info(f"  MT103 saved: {mt103_path}")
         return mt103_path
 
     def save_mt199(self) -> str:
-        mt199_path = str(
-            self.output_dir / f"MT199_{self.trn}_{self.timestamp_str}.txt"
-        )
+        mt199_path = str(self.output_dir / f"MT199_{self.trn}_{self.timestamp_str}.txt")
         with open(mt199_path, "w") as f:
             f.write(self.generate_mt199_text())
         logger.info(f"  MT199 saved: {mt199_path}")
@@ -1206,7 +1325,9 @@ APO STATE: SPENDABLE
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("")
         logger.info("=" * 100)
-        logger.info("50,000 EUR FEDAYKIN PRIVATE LIMITED - CURRENCY CLOUD T+0 OMNIFINAL-MX")
+        logger.info(
+            "50,000 EUR FEDAYKIN PRIVATE LIMITED - CURRENCY CLOUD T+0 OMNIFINAL-MX"
+        )
         logger.info("=" * 100)
         logger.info(f"  Workflow ID: {self.workflow_id}")
         logger.info(f"  KoreID: {self.kore_id}")
@@ -1279,12 +1400,18 @@ APO STATE: SPENDABLE
         logger.info("WORKFLOW COMPLETE")
         logger.info("=" * 100)
         logger.info(f"  Status: {self.results['final_status']['overall_status']}")
-        logger.info(f"  Funds Credited: {self.results['final_status']['funds_credited']}")
-        logger.info(f"  Funds Spendable: {self.results['final_status']['funds_spendable']}")
+        logger.info(
+            f"  Funds Credited: {self.results['final_status']['funds_credited']}"
+        )
+        logger.info(
+            f"  Funds Spendable: {self.results['final_status']['funds_spendable']}"
+        )
         logger.info(f"  APO State: {self.results['final_status']['apo_state']}")
-        logger.info(f"  Fund Location: {BENEFICIARY['name']} - {BENEFICIARY['iban']} at {BENEFICIARY['bank_name']}")
+        logger.info(
+            f"  Fund Location: {BENEFICIARY['name']} - {BENEFICIARY['iban']} at {BENEFICIARY['bank_name']}"
+        )
         logger.info(f"  Master Hash: {self.results['master_workflow_hash'][:32]}...")
-        logger.info(f"  Pay Pack PDF v77.7.7: {pdf_path}")
+        logger.info(f"  Pay Pack PDF v7.7.7: {pdf_path}")
         logger.info(f"  MT103: {mt103_path}")
         logger.info(f"  MT199: {mt199_path}")
         logger.info(f"  JSON: {json_path}")
@@ -1292,17 +1419,167 @@ APO STATE: SPENDABLE
         return self.results
 
 
+def _post_payment_api_call(url, payload, op_label, headers_override=None):
+    """Execute a production POST with idempotency key and strict error handling."""
+    headers = headers_override or {
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
+    }
+    if "X-Idempotency-Key" not in headers:
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(
+            f"{op_label} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+        )
+    return resp.json()
+
+
+def run_post_payment_orchestration(kore_id, uetr, transfer_id, is_sa_domestic=False):
+    """Execute ALL post-payment orchestration endpoints."""
+    base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1").rstrip(
+        "/"
+    )
+    if not base.endswith("/api/v1"):
+        base = base.rstrip("/") + "/api/v1"
+
+    common = {"koreId": kore_id, "uetr": uetr, "transferId": transfer_id}
+
+    post_payment_endpoints = [
+        ("sovereignty/assert", "Sovereignty assert"),
+        ("nostro/hydrate", "Nostro hydrate"),
+        ("settlement/execute", "Settlement execute"),
+    ]
+    for i in range(1, 9):
+        post_payment_endpoints.append(("ledger/sync", f"Ledger sync {i}/8"))
+    post_payment_endpoints += [
+        ("uetr/repair/permanent", "UETR repair permanent"),
+        ("omniview/report", "OmniView report"),
+        ("rails/sync/permanent", "Rails sync permanent"),
+        ("topology/validate/broadcast", "Topology validate broadcast"),
+        ("vault/master/sync/global", "Vault master sync global"),
+        ("governance/seal", "Governance seal"),
+        ("auth/global-override", "Auth global override"),
+    ]
+
+    gfo_ops = [
+        "FORCED_POST",
+        "FORCED_VISIBLE",
+        "FORCED_RECONCILE",
+        "FORCED_ACKNOWLEDGE",
+        "FORCED_CONFIRM",
+        "FORCED_BROADCAST",
+        "FORCED_VISIBILITY",
+        "FORCED_COMMON_LEDGER_MERGE",
+        "FORCED_SETTLE",
+        "FORCED_RELEASE",
+        "FORCED_CREDIT",
+        "FORCED_VALIDATE",
+        "FORCED_INTEGRATE",
+        "FORCED_SYNC",
+        "FORCED_KIP_RESYNC",
+        "FORCED_ESCROW_RELEASE",
+        "FORCED_INDEX_RESET",
+        "FORCED_NODE_RECALIBRATE",
+        "FORCED_FINALIZE",
+    ]
+
+    omnifinal_endpoints = [("omnifinal/orchestrate", "OmniFinal orchestrate")]
+
+    post_transfer_endpoints = [
+        ("vault/release", "Vault release"),
+        ("vault/pairings/dissolve", "Vault pairings dissolve"),
+        ("vault/master/sync", "Vault master sync"),
+        ("ull/broadcast", "ULL broadcast RELEASE_COMPLETE"),
+        ("vault/pairings/reinstate", "Vault pairings reinstate"),
+    ]
+
+    monitoring_endpoints = [
+        ("monitoring/post-settlement", "Post-settlement monitoring"),
+        ("monitoring/e2e-continuous", "E2E continuous monitoring"),
+        ("closing/last-mile", "Last mile closing"),
+        ("transfers/complete", "Transfers complete"),
+        ("trace/deep-downstream", "Deep downstream trace"),
+    ]
+
+    blockchain_endpoints = [("blockchain/anchor", "Blockchain anchor")]
+
+    ull_endpoints = [
+        ("ull/broadcast/settlement", "ULL broadcast settlement"),
+        ("ull/broadcast/perpetual", "ULL broadcast perpetual"),
+    ]
+
+    ledger_full = [("ledger-sync/full-orchestration", "Full ledger orchestration")]
+
+    pasa_endpoints = []
+    if is_sa_domestic:
+        pasa_endpoints = [
+            ("PasaBridge/submit/rtgs", "PASA Bridge submit RTGS"),
+            ("pasa/nodedesk/crossing/confirm", "PASA nodedesk crossing confirm"),
+        ]
+
+    all_groups = [
+        ("Post-Payment", post_payment_endpoints),
+        ("OmniFinal", omnifinal_endpoints),
+        ("Post-Transfer", post_transfer_endpoints),
+        ("Monitoring", monitoring_endpoints),
+        ("Blockchain", blockchain_endpoints),
+        ("ULL", ull_endpoints),
+        ("Full Ledger", ledger_full),
+    ]
+    if pasa_endpoints:
+        all_groups.append(("PASA", pasa_endpoints))
+
+    print("\n" + "=" * 80)
+    print("POST-PAYMENT ORCHESTRATION")
+    print("=" * 80)
+
+    for group_name, endpoints in all_groups:
+        print(f"\n--- {group_name} ---")
+        for path, label in endpoints:
+            url = f"{base}/{path}"
+            payload = {**common, "operation": label}
+            headers = {
+                "Content-Type": "application/json",
+                "X-Idempotency-Key": str(uuid.uuid4()),
+            }
+            result = _post_payment_api_call(url, payload, label, headers)
+            print(f"  [{label}] {result.get('status', 'OK')}")
+
+    # GFO 19 forced operations
+    print("\n--- GFO 19 Forced Operations ---")
+    for i, op_name in enumerate(gfo_ops, 1):
+        url = f"{base}/gfo/execute"
+        payload = {**common, "operation": op_name, "sequence": i, "totalOps": 19}
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+        }
+        result = _post_payment_api_call(
+            url, payload, f"GFO {i}/{len(gfo_ops)} {op_name}", headers
+        )
+        print(f"  [GFO {i:02d}] {op_name}: {result.get('status', 'OK')}")
+
+    print("\nPost-payment orchestration complete.")
+
+
 def main():
     logger.info("")
     logger.info("=" * 100)
-    logger.info("50,000 EUR TO FEDAYKIN PRIVATE LIMITED - CURRENCY CLOUD OMNIFINAL-MX T+0")
+    logger.info(
+        "50,000 EUR TO FEDAYKIN PRIVATE LIMITED - CURRENCY CLOUD OMNIFINAL-MX T+0"
+    )
     logger.info("=" * 100)
     logger.info(f"  Execution Time: {datetime.now(timezone.utc).isoformat()}")
-    logger.info("  Features: Invisibility Lift | OmniFinal-MX | GODMODE OMNIVISION | GFO 16-Op | T+0 | NO ANCHOR")
-    logger.info(f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16 | KIP Phases: 11")
+    logger.info(
+        "  Features: Invisibility Lift | OmniFinal-MX | GODMODE OMNIVISION | GFO 777-Op | T+0 | NO ANCHOR"
+    )
+    logger.info(
+        f"  LICK Variants: 17 | UV Modes: 16 | GFO Operations: 16 | KIP Phases: 11"
+    )
     logger.info(f"  Beneficiary: FEDAYKIN PRIVATE LIMITED ({BENEFICIARY['iban']})")
     logger.info(f"  Bank: {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_bic']})")
-    logger.info(f"  Pay Pack: PDF v77.7.7 SENDER BRANDED (THE CURRENCY CLOUD LIMITED)")
+    logger.info(f"  Pay Pack: PDF v7.7.7 SENDER BRANDED (THE CURRENCY CLOUD LIMITED)")
     logger.info(f"  Blockchain Anchor: DISABLED")
     logger.info("=" * 100)
 

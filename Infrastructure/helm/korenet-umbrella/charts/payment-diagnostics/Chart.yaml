@@ -2,8 +2,8 @@ apiVersion: v2
 name: payment-diagnostics
 description: Enterprise Payment Processor Diagnostics and Orchestration
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - stripe
   - payment

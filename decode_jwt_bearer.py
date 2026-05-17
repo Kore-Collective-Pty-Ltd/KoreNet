@@ -7,6 +7,7 @@ import jwt
 import os
 import json
 import datetime
+from datetime import timezone
 import requests
 
 
@@ -33,14 +34,14 @@ def generate_token_using_bearer_format():
     if not bearer_payload:
         return None
 
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     new_payload = bearer_payload.copy()
     new_payload["exp"] = int((now + datetime.timedelta(hours=48)).timestamp())
     new_payload["iat"] = int(now.timestamp())
 
     jwt_secrets = [
         "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-        os.getenv("JWT_SECRET", ""),
+        os.getenv("JWT_SECRET"),
         "korenet-jwt-secret-2024",
         "production-jwt-secret",
     ]

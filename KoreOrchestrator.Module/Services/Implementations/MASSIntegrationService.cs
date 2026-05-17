@@ -10,9 +10,9 @@ public class MASSIntegrationService : FabricIntegrationBase, IMASSIntegrationSer
         ILogger<MASSIntegrationService> logger)
         : base(
             "MASS",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
     }

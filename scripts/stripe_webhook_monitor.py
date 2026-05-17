@@ -8,7 +8,7 @@ Version: 7.7.7
 import json
 import time
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 from dataclasses import dataclass, asdict
 from collections import deque
@@ -31,7 +31,7 @@ class HealthCheckResult:
 
     def __post_init__(self):
         if not self.timestamp:
-            self.timestamp = datetime.utcnow().isoformat()
+            self.timestamp = datetime.now(timezone.utc).isoformat()
 
 
 @dataclass
@@ -45,7 +45,7 @@ class MetricSample:
 
     def __post_init__(self):
         if not self.timestamp:
-            self.timestamp = datetime.utcnow().isoformat()
+            self.timestamp = datetime.now(timezone.utc).isoformat()
 
 
 @dataclass
@@ -143,7 +143,7 @@ class WebhookMonitor:
 
         metrics = {
             "environment": environment,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "health_status": health_check.status,
             "response_time_ms": health_check.response_time_ms,
             "avg_response_time_ms": int(avg_response_time),
@@ -157,7 +157,7 @@ class WebhookMonitor:
                 sample = MetricSample(
                     metric_name=metric_name,
                     value=float(value),
-                    timestamp=datetime.utcnow().isoformat(),
+                    timestamp=datetime.now(timezone.utc).isoformat(),
                     labels={"environment": environment},
                 )
                 self.metrics_buffer.append(sample)
@@ -187,7 +187,7 @@ class WebhookMonitor:
                 title=f"High Error Rate in {environment}",
                 message=f"Error rate ({error_rate:.2f}%) exceeds threshold ({error_threshold}%)",
                 environment=environment,
-                triggered_at=datetime.utcnow().isoformat(),
+                triggered_at=datetime.now(timezone.utc).isoformat(),
                 metadata={"error_rate": error_rate, "threshold": error_threshold},
             )
             alerts.append(alert)
@@ -203,7 +203,7 @@ class WebhookMonitor:
                 title=f"High Latency in {environment}",
                 message=f"Response time ({response_time}ms) exceeds threshold ({latency_threshold}ms)",
                 environment=environment,
-                triggered_at=datetime.utcnow().isoformat(),
+                triggered_at=datetime.now(timezone.utc).isoformat(),
                 metadata={
                     "response_time_ms": response_time,
                     "threshold_ms": latency_threshold,
@@ -220,7 +220,7 @@ class WebhookMonitor:
                 title=f"Webhook Endpoint Unhealthy in {environment}",
                 message=f"Health check failed for {environment} environment",
                 environment=environment,
-                triggered_at=datetime.utcnow().isoformat(),
+                triggered_at=datetime.now(timezone.utc).isoformat(),
                 metadata={"health_status": health_status},
             )
             alerts.append(alert)
@@ -346,7 +346,7 @@ class WebhookMonitor:
         self, environment: Optional[str] = None, time_range_minutes: int = 60
     ) -> Dict:
         """Get metrics summary for time range"""
-        cutoff_time = datetime.utcnow() - timedelta(minutes=time_range_minutes)
+        cutoff_time = datetime.now(timezone.utc) - timedelta(minutes=time_range_minutes)
 
         relevant_metrics = [
             m
@@ -393,7 +393,7 @@ class WebhookMonitor:
         """Mark an alert as resolved"""
         for alert in self.alerts:
             if alert.alert_id == alert_id and not alert.resolved_at:
-                alert.resolved_at = datetime.utcnow().isoformat()
+                alert.resolved_at = datetime.now(timezone.utc).isoformat()
                 logger.info(f"Alert {alert_id} resolved")
                 return True
         return False
@@ -402,7 +402,7 @@ class WebhookMonitor:
         """Generate comprehensive monitoring report"""
         report = {
             "report_type": "Stripe Webhook Monitoring Report",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "monitoring_enabled": self.monitoring_enabled,
             "environments": {},
             "alerts": {

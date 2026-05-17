@@ -13,7 +13,7 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// LOGIC APPS ORCHESTRATION SERVICE (Section 5)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Implements three Logic Apps workflows:
     /// 1. SettlementTruthOrchestrator - Ingest proofs, run correlation, update Sentinel state

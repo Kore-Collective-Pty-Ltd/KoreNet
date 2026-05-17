@@ -1,3 +1,5 @@
+import os
+
 #!/usr/bin/env python3
 """
 Sarah Thompson Emergency Payments - Fabric gRPC Execution
@@ -17,14 +19,13 @@ from datetime import datetime, timezone
 
 import requests
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
-FABRIC_GRPC_WEB_BASE = "https://fabric.korenet.com"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
+FABRIC_GRPC_WEB_BASE = "https://fabric.korenet.cloud"
 
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "")
+WISE_API_TOKEN = os.getenv("WISE_API_TOKEN")
 WISE_PROFILE_ID = 70201339  # Infinite Power Systems, LLC
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 SARAH_PAYMENTS_FIAT = [
     {
@@ -355,7 +356,7 @@ def main():
         print(
             f"\n❌ {payment['payment_id']}: {payment['amount']} {payment['currency']} to {payment['destination']}"
         )
-        print(f"   Status: {payment['status']}")
+        print(f"   Status: {payment.get('status', 'unknown')}")
         print(f"   Address: {payment['address']}")
         results.append(
             {

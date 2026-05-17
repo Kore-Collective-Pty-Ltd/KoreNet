@@ -87,11 +87,11 @@ namespace Common.Fabric.RetroOps.Comms
             sb.AppendLine("4. Cross-reference transaction IDs with your internal records");
             sb.AppendLine();
             sb.AppendLine("For any discrepancies or questions, please contact:");
-            sb.AppendLine("  Email: ops@korenet.cloud");
+            sb.AppendLine("  Email: acbops@korenet.cloud");
             sb.AppendLine("  Reference: Run ID " + summary.RunId);
             sb.AppendLine();
             sb.AppendLine("================================================================================");
-            sb.AppendLine("This is an automated notice from KoreNet Omega Ultra v77.7.7");
+            sb.AppendLine("This is an automated notice from KoreNet Omega Ultra v7.7.7");
             sb.AppendLine("================================================================================");
 
             _logger.LogInformation("Generated bank notice for run {RunId}", summary.RunId);
@@ -239,7 +239,7 @@ namespace Common.Fabric.RetroOps.Comms
             sb.AppendLine("ESCALATION CONTACTS");
             sb.AppendLine("--------------------------------------------------------------------------------");
             sb.AppendLine();
-            sb.AppendLine("  Level 1 (Ops Team):     ops@korenet.cloud");
+            sb.AppendLine("  Level 1 (Ops Team):     acbops@korenet.cloud");
             sb.AppendLine("  Level 2 (Engineering):  engineering@korenet.cloud");
             sb.AppendLine("  Level 3 (On-Call):      oncall@korenet.cloud");
             sb.AppendLine();

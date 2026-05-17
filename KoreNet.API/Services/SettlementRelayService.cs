@@ -18,6 +18,7 @@ namespace KoreNet.API.Services
         private readonly Dictionary<string, SettlementEndpoint> _settlementEndpoints;
         private readonly HttpClient _httpClient;
         private readonly IVaultWithdrawalService _vaultWithdrawal;
+        private readonly ITreasuryReservationService _reservation;
 
         public SettlementRelayService(
             IMessageBus messageBus,
@@ -25,7 +26,8 @@ namespace KoreNet.API.Services
             IEncryptionService encryptionService,
             ILogger<SettlementRelayService> logger,
             HttpClient httpClient,
-            IVaultWithdrawalService vaultWithdrawal)
+            IVaultWithdrawalService vaultWithdrawal,
+            ITreasuryReservationService reservation)
         {
             _messageBus = messageBus;
             _auditTrail = auditTrail;
@@ -33,6 +35,7 @@ namespace KoreNet.API.Services
             _logger = logger;
             _httpClient = httpClient;
             _vaultWithdrawal = vaultWithdrawal;
+            _reservation = reservation;
             _settlementEndpoints = InitializeSettlementEndpoints();
         }
 
@@ -171,13 +174,40 @@ namespace KoreNet.API.Services
                             paymentId = LogSanitizer.SanitizeForLog(request.PaymentId)
                         });
 
+                        // Resolve or auto-create a committed reservation.
+                        // Preferred: the webhook's Metadata contains "reservation_id" set by the
+                        // originating payment flow. Fallback: auto-prepare+commit using PaymentId
+                        // as the idempotency key so webhook replays are safe.
+                        var reservationId = request.Metadata?.GetValueOrDefault("reservation_id");
+
+                        if (string.IsNullOrWhiteSpace(reservationId))
+                        {
+                            var idem = $"settlement-relay:{request.PaymentId}";
+                            var cmd  = new PrepareReservationCommand(
+                                VaultId        : vaultId,
+                                Currency       : currency,
+                                Amount         : amount,
+                                IdempotencyKey : idem,
+                                CorrelationId  : request.PaymentId);
+
+                            var prep = await _reservation.PrepareReservationAsync(cmd);
+                            await _reservation.CommitReservationAsync(
+                                prep.Reservation.ReservationId, request.PaymentId);
+                            reservationId = prep.Reservation.ReservationId;
+
+                            _logger.LogInformation(
+                                "SETTLEMENT_RELAY_AUTO_RESERVATION reservationId={ReservationId} paymentId={PaymentId}",
+                                reservationId, LogSanitizer.SanitizeForLog(request.PaymentId));
+                        }
+
                         var withdrawalResult = await _vaultWithdrawal.ExecuteWithdrawalAsync(
                             vaultId,
                             amount,
                             currency,
                             beneficiaryAccount,
                             beneficiaryName,
-                            request.SettlementReference ?? request.PaymentId
+                            request.SettlementReference ?? request.PaymentId,
+                            reservationId
                         );
 
                         if (withdrawalResult.Success)

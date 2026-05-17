@@ -13,7 +13,7 @@ namespace RailSync.Module.Services
 {
     /// <summary>
     /// UNIVERSAL RESTRICTION OVERRIDE SERVICE
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Comprehensive override mechanism for all types of restrictions, blocks, and blanket holds:
     /// - Soft Locks (funds locked without clear reason)

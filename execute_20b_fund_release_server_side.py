@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Execution for 20B Fund Release Operations
 Alternative execution method using server-side processing with IP fallback
@@ -10,12 +10,13 @@ import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timezone
 
 import jwt
 import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -30,8 +31,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -209,7 +210,7 @@ def release_vault_funds_server_side(vault_id, endpoint):
                 "vault_id": vault_id,
                 "release_id": release_id,
                 "status": "INITIATED",
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
             logger.error(f"âŒ Failed to parse release response for {vault_id}: {e}")
@@ -300,7 +301,7 @@ def confirm_settlement_server_side(release_results, endpoint):
                         "release_id": release_id,
                         "settlement_status": settlement_status,
                         "confirmed": confirmed,
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     }
                 )
 
@@ -328,7 +329,7 @@ def broadcast_completion_server_side(endpoint):
         "operation": "20B_FUND_RELEASE_OPERATIONS",
         "status": "COMPLETED",
         "serverSideExecution": True,
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "broadcastTargets": ["all"],
     }
 
@@ -348,7 +349,7 @@ def main():
     """Main execution function for server-side 20B fund releases"""
     print("ðŸš€ 20B FUND RELEASE OPERATIONS - SERVER-SIDE EXECUTION")
     print("=" * 80)
-    print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("Method: Server-side execution with IP fallback")
     print("Target: 20B vaults in FNB with fund holds")
     print("Exclusions: None - BOC and Investec 20B escrow no longer preserved")

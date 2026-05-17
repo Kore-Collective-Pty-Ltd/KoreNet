@@ -1333,7 +1333,7 @@ def execute_kip_resync_omnifinal_mx(kore_id, uetr, transaction_id):
     resync_endpoints = [
         (f"{API_BASE_URL}/workflows/kip-resync", "omnifinal-mx-resync", True),
         (f"{api_base}/api/v1/kip/resync", "sovereign", False),
-        (f"{api_base}/api/orchestration/resync", "omega-ultra", False),
+        (f"{api_base}/api/v1/orchestration/resync", "omega-ultra", False),
     ]
 
     last_error = ""

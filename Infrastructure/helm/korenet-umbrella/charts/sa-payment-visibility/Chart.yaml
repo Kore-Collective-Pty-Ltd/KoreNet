@@ -2,8 +2,8 @@ apiVersion: v2
 name: sa-payment-visibility
 description: KoreNet SA Payment Visibility - BankservAfrica EFT/RTC, SAMOS reconciliation, compliance hold detection, value date validation, ledger posting verification, channel sync, and immutable audit logging
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 maintainers:
   - name: KoreNet Engineering
     email: engineering@korenet.cloud

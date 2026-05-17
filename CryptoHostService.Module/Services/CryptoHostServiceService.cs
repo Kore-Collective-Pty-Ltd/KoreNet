@@ -28,7 +28,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Wallet Management
     public async Task<Wallet> CreateWalletAsync(CreateWalletRequest request)
@@ -253,7 +253,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     {
         _logger.LogInformation("PRODUCTION: Verifying signature for transaction via database lookup");
         var tx = await _dbContext.CryptoTransactions
-            .FirstOrDefaultAsync(t => t.TransactionId == request.TransactionId || t.TxHash == request.Signature);
+            .FirstOrDefaultAsync(t => t.TxHash == request.Signature);
         if (tx == null)
         {
             _logger.LogWarning("Transaction not found for signature verification");
@@ -542,7 +542,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
             .OrderByDescending(t => t.CreatedAt)
             .Take(query.Limit > 0 ? query.Limit : 100)
             .ToListAsync();
-        return transactions.Select(t => new SecurityEvent(t.TransactionId, walletId, t.TransactionType, t.Status, t.CreatedAt));
+        return transactions.Select(t => new SecurityEvent(t.TransactionId, walletId, t.TransactionType, t.Status, t.CreatedAt, null));
     }
 
     public async Task<bool> SetSpendingLimitAsync(string walletId, SpendingLimit limit)

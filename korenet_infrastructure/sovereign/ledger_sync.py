@@ -3,6 +3,7 @@
 Syncs all 54 sovereign treasury vaults and ledgers globally with full broadcasts,
 activating once live, and locking all entries as immutable.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -23,7 +24,10 @@ def _seal_hash(data: str) -> str:
 @dataclass
 class LedgerEntry:
     """Immutable ledger entry for sovereign treasury operations."""
-    entry_id: str = field(default_factory=lambda: f"LED-{uuid.uuid4().hex[:16].upper()}")
+
+    entry_id: str = field(
+        default_factory=lambda: f"LED-{uuid.uuid4().hex[:16].upper()}"
+    )
     ledger_type: str = "SOVEREIGN_TREASURY"
     country_name: str = ""
     country_iso2: str = ""
@@ -57,20 +61,31 @@ class LedgerEntry:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "entry_id": self.entry_id, "ledger_type": self.ledger_type,
-            "country_name": self.country_name, "country_iso2": self.country_iso2,
-            "vault_id": self.vault_id, "account_id": self.account_id,
-            "debit_usd": self.debit_usd, "credit_usd": self.credit_usd,
-            "debit_local": self.debit_local, "credit_local": self.credit_local,
-            "currency": self.currency, "local_currency": self.local_currency,
-            "narration": self.narration, "reference": self.reference,
-            "uetr_dashed": self.uetr_dashed, "uetr_compact": self.uetr_compact,
+            "entry_id": self.entry_id,
+            "ledger_type": self.ledger_type,
+            "country_name": self.country_name,
+            "country_iso2": self.country_iso2,
+            "vault_id": self.vault_id,
+            "account_id": self.account_id,
+            "debit_usd": self.debit_usd,
+            "credit_usd": self.credit_usd,
+            "debit_local": self.debit_local,
+            "credit_local": self.credit_local,
+            "currency": self.currency,
+            "local_currency": self.local_currency,
+            "narration": self.narration,
+            "reference": self.reference,
+            "uetr_dashed": self.uetr_dashed,
+            "uetr_compact": self.uetr_compact,
             "counterparty": self.counterparty,
-            "balance_usd": self.balance_usd, "balance_local": self.balance_local,
-            "status": self.status, "immutable": self.immutable,
+            "balance_usd": self.balance_usd,
+            "balance_local": self.balance_local,
+            "status": self.status,
+            "immutable": self.immutable,
             "broadcast_included": self.broadcast_included,
             "broadcast_count": self.broadcast_count,
-            "posted_at": self.posted_at, "seal_hash": self.seal_hash,
+            "posted_at": self.posted_at,
+            "seal_hash": self.seal_hash,
         }
 
 
@@ -102,57 +117,83 @@ class GlobalLedgerSync:
         self._global_balance_usd += entry.credit_usd - entry.debit_usd
         return entry
 
-    def post_grant_entries(self, vault_id: str, country_name: str, country_iso2: str,
-                           account_id: str, grant_usd: float, grant_local: float,
-                           local_currency: str, uetr_dashed: str, uetr_compact: str) -> List[LedgerEntry]:
+    def post_grant_entries(
+        self,
+        vault_id: str,
+        country_name: str,
+        country_iso2: str,
+        account_id: str,
+        grant_usd: float,
+        grant_local: float,
+        local_currency: str,
+        uetr_dashed: str,
+        uetr_compact: str,
+    ) -> List[LedgerEntry]:
         """Post the full set of ledger entries for a sovereign grant."""
         entries = []
         # Credit entry — grant received into vault
         credit = self.post_entry(
             ledger_type="SOVEREIGN_GRANT_CREDIT",
-            country_name=country_name, country_iso2=country_iso2,
-            vault_id=vault_id, account_id=account_id,
-            credit_usd=grant_usd, credit_local=grant_local,
-            currency="USD", local_currency=local_currency,
+            country_name=country_name,
+            country_iso2=country_iso2,
+            vault_id=vault_id,
+            account_id=account_id,
+            credit_usd=grant_usd,
+            credit_local=grant_local,
+            currency="USD",
+            local_currency=local_currency,
             narration=f"KoreNation Sovereign Grant — {country_name} — $50B USD",
             reference="Welcome to KoreNation",
-            uetr_dashed=uetr_dashed, uetr_compact=uetr_compact,
+            uetr_dashed=uetr_dashed,
+            uetr_compact=uetr_compact,
             counterparty="KoreNation Sovereign Treasury",
-            balance_usd=grant_usd, balance_local=grant_local,
+            balance_usd=grant_usd,
+            balance_local=grant_local,
         )
         entries.append(credit)
         # Surety bond entry
         surety = self.post_entry(
             ledger_type="SURETY_BOND_ACTIVATION",
-            country_name=country_name, country_iso2=country_iso2,
-            vault_id=vault_id, account_id=account_id,
-            credit_usd=grant_usd * 2.0, credit_local=grant_local * 2.0,
-            currency="USD", local_currency=local_currency,
+            country_name=country_name,
+            country_iso2=country_iso2,
+            vault_id=vault_id,
+            account_id=account_id,
+            credit_usd=grant_usd * 2.0,
+            credit_local=grant_local * 2.0,
+            currency="USD",
+            local_currency=local_currency,
             narration=f"Lloyd's of London Surety Bond 200% — {country_name}",
             reference="LLOYDS-SURETY-200PCT",
             counterparty="Lloyd's of London",
-            balance_usd=grant_usd * 3.0, balance_local=grant_local * 3.0,
+            balance_usd=grant_usd * 3.0,
+            balance_local=grant_local * 3.0,
         )
         entries.append(surety)
         # Activation entry
         activation = self.post_entry(
             ledger_type="VAULT_ACTIVATION",
-            country_name=country_name, country_iso2=country_iso2,
-            vault_id=vault_id, account_id=account_id,
-            currency="USD", local_currency=local_currency,
+            country_name=country_name,
+            country_iso2=country_iso2,
+            vault_id=vault_id,
+            account_id=account_id,
+            currency="USD",
+            local_currency=local_currency,
             narration=f"Sovereign Treasury Vault Activated — {country_name}",
             reference="VAULT-ACTIVATION",
-            balance_usd=grant_usd, balance_local=grant_local,
+            balance_usd=grant_usd,
+            balance_local=grant_local,
         )
         entries.append(activation)
-        self._sync_log.append({
-            "event": "GRANT_POSTED",
-            "country": country_name,
-            "vault_id": vault_id,
-            "grant_usd": grant_usd,
-            "entries": len(entries),
-            "timestamp": _utcnow(),
-        })
+        self._sync_log.append(
+            {
+                "event": "GRANT_POSTED",
+                "country": country_name,
+                "vault_id": vault_id,
+                "grant_usd": grant_usd,
+                "entries": len(entries),
+                "timestamp": _utcnow(),
+            }
+        )
         return entries
 
     def sync_all(self) -> Dict[str, Any]:
@@ -193,7 +234,11 @@ class GlobalLedgerSync:
         locked_at = _utcnow()
         for entry in self._entries.values():
             entry.immutable = True
-        return {"locked": True, "locked_at": locked_at, "entry_count": len(self._entries)}
+        return {
+            "locked": True,
+            "locked_at": locked_at,
+            "entry_count": len(self._entries),
+        }
 
     def get_dashboard(self) -> Dict[str, Any]:
         return {

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 REAL EMERGENCY TRANSFERS - CORRECT ENDPOINTS
 Using proper KoreNet API endpoints that support real execution
@@ -20,13 +20,13 @@ from azure.keyvault.secrets import SecretClient
 API_BASE_URL = "https://api.korenet.cloud/api"
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
-PRODUCTION_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("âŒ Azure Service Principal credentials not available")
             return None

@@ -6,24 +6,25 @@ Uses /btc/send endpoint with multiple fallback providers (Bitcoin Core -> VALR -
 - 50 BTC from Sohar Bank Vault
 """
 
-import os
-import sys
-import json
-import requests
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any
-import uuid
+import json
+import os
+import sys
 import time
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
 
 KORENET_API_URL = "https://api.korenet.cloud"
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 OPERATOR = "bryan@korechain.cloud"
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 if not KORENET_PROD_TOKEN:
     print("❌ KORENET_PROD_TOKEN not found in environment")
@@ -364,7 +365,7 @@ def main():
 
     json_filename = f"100btc_ovex_korenet_api_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
-        json.dump(json_record, f, indent=2)
+        json.dump(json_record, f, indent=2, default=str)
 
     print(f"💾 JSON record saved to: {json_filename}")
 

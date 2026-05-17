@@ -69,6 +69,14 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 // Configure middleware
@@ -94,7 +102,7 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     service = "gbcc-transactionflow",
-    version = "77.7.7",
+    version = "7.7.7",
     timestamp = DateTime.UtcNow,
     layers = new[] { "L1-Ingestion", "L2-Orchestration", "L3-Intelligence", "L4-Reconciliation", "L5-LedgerAuthority", "L6-Audit", "L7-Sovereign" }
 }));
@@ -117,7 +125,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new
 {
     status = "omniversal",
     service = "gbcc-transactionflow",
-    version = "77.7.7",
+    version = "7.7.7",
     orchestrationLevel = "Military",
     category = "transaction-flow-monitor",
     layers = new

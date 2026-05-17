@@ -7,7 +7,7 @@ import json
 import logging
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 from requests.exceptions import RequestException
@@ -33,9 +33,9 @@ def get_production_auth_token():
 
         import jwt
 
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
         payload = {
             "sub": "settlement.executor@korenet.vip",
             "email": "settlement.executor@korenet.vip",
@@ -63,7 +63,7 @@ def get_production_auth_token():
             subprocess.check_call(["pip", "install", "PyJWT"])
             import jwt
 
-            current_time = datetime.utcnow()
+            current_time = datetime.now(timezone.utc)
             payload = {
                 "sub": "settlement.executor@korenet.vip",
                 "email": "settlement.executor@korenet.vip",
@@ -78,7 +78,7 @@ def get_production_auth_token():
                 "bypassApproval": True,
                 "productionMode": True,
             }
-            jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+            jwt_secret = os.environ["JWT_SECRET"]
             token = jwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("âœ… Generated production JWT token after installing PyJWT")
             return token

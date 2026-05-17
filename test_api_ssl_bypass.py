@@ -13,7 +13,7 @@ def test_korenet_api():
 
     print("🔍 Testing KoreNet API connectivity with SSL bypass...")
 
-    token = os.getenv("JWT_BEARER", "")
+    token = os.getenv("JWT_BEARER")
     headers = {
         "Authorization": f"Bearer {token}" if token else "",
         "Content-Type": "application/json",

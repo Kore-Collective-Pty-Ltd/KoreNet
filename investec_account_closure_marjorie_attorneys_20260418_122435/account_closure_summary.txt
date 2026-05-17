@@ -1,0 +1,45 @@
+----------------------------------------------------------------------------------------------------
+INVESTEC ACCOUNT CLOSURE SUMMARY — MARJORIE BINGHAM + ATTORNEYS TRUST
+----------------------------------------------------------------------------------------------------
+Master Ref:        ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418
+Started:           2026-04-18T12:24:35.233187+00:00
+Ended:             2026-04-18T12:24:54.945472+00:00
+Duration:          19.7s
+Sweep target:      INVESTEC-NOSTRO-50023258486 / 50023258486 / IVESZAJJXXX
+Total residual:    0.00 ZAR
+Accounts closed:   0/2
+----------------------------------------------------------------------------------------------------
+[INDIVIDUAL] Marjorie Bingham
+  KoreNet account:  INVESTEC-INDIVIDUAL-7B84919E
+  Investec account: <pending>
+  Branch:           580105
+  Currency:         ZAR
+  APO state:        UNKNOWN
+  Residual balance: 0.00 ZAR
+  Sweep status:     NOT_REQUIRED
+  Sweep UETR:       <none>
+  Closure status:   API_FAILED
+  Closure hash:     ef82beb031cd6bd3a3b79c99dcd68b8dfc6be2071bf46f6a41bb50789255fa12
+  Close timestamp:
+  LICK variants:    26
+  UV broadcasts:    25
+  API calls:        9
+----------------------------------------------------------------------------------------------------
+[TRUST] Attorneys Trust Account
+  KoreNet account:  INVESTEC-TRUST-DE286CD4
+  Investec account: <pending>
+  Branch:           580105
+  Currency:         ZAR
+  APO state:        UNKNOWN
+  Residual balance: 0.00 ZAR
+  Sweep status:     NOT_REQUIRED
+  Sweep UETR:       <none>
+  Closure status:   API_FAILED
+  Closure hash:     484b77f896595015c3b69c86a298160759c533358f275c7d1db354118d2ec070
+  Close timestamp:
+  LICK variants:    26
+  UV broadcasts:    25
+  API calls:        9
+----------------------------------------------------------------------------------------------------
+Delivery: Investec ops email + MT199 closure + event-bus 'korenet.ops.account-closure.investec'
+----------------------------------------------------------------------------------------------------

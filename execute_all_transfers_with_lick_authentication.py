@@ -10,7 +10,7 @@ import requests
 import time
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
+from datetime import datetime, timezone
 
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -56,7 +56,7 @@ def execute_lick_api_call(endpoint_url: str, body_dict: dict, description: str):
     print("-" * 60)
 
     body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-    ts = str(int(datetime.utcnow().timestamp()))  # current UNIX timestamp
+    ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX timestamp
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -219,7 +219,7 @@ def main():
     """Execute all transfers with LICK authentication"""
     print("🎯 EXECUTING ALL TRANSFERS WITH LICK AUTHENTICATION")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     print("🔐 Testing Azure Key Vault LICK HMAC key retrieval...")
@@ -260,7 +260,7 @@ def main():
         print("\n💥 SOME TRANSFERS FAILED!")
         print("❌ Check authentication or endpoint issues")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
     return all_successful
 

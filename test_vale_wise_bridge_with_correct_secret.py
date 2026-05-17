@@ -8,9 +8,10 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -22,8 +23,8 @@ def generate_working_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",
@@ -148,7 +149,7 @@ def test_vale_wise_bridge_with_correct_secret():
             with open("vale_wise_bridge_correct_secret_success.json", "w") as f:
                 json.dump(
                     {
-                        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                         "status": "SUCCESS",
                         "transfer_id": result.get("transferId"),
                         "kore_id": result.get("koreId"),

@@ -1,7 +1,7 @@
 ﻿#!/usr/bin/env python3
 """
 Production Comprehensive Force Credit Operations for KoreNet
-Execute real production force credit operations for all previously simulated transfers
+Execute real production force credit operations for all pending transfers
 """
 
 import datetime
@@ -18,6 +18,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
+
 
 class ProductionComprehensiveForceCredit:
     def __init__(self):
@@ -150,7 +151,7 @@ class ProductionComprehensiveForceCredit:
         return f"{timestamp}/02140001-{random_part[:4]}-{random_part[4:8]}-{random_part[8:12]}-{random_part[12:16]}"
 
     def generate_uetr(self) -> str:
-        """Generate SWIFT UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_transaction_reference(self, bank_prefix: str) -> str:
@@ -513,6 +514,7 @@ class ProductionComprehensiveForceCredit:
 
         return results
 
+
 def main():
     """Main execution function"""
     force_credit = ProductionComprehensiveForceCredit()
@@ -524,6 +526,7 @@ def main():
     )
 
     return results
+
 
 if __name__ == "__main__":
     main()

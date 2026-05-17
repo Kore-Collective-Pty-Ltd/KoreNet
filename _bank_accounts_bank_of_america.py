@@ -1,0 +1,97 @@
+"""Bank of America, N.A. account data for statement generation."""
+
+BANK_CONFIG = {
+    "bank_name": "Bank of America, N.A.",
+    "bank_legal_name": "Bank of America, National Association",
+    "registration": "OCC-Charter-13044",
+    "swift_code": "BOFAUS3N",
+    "branch_code": "026009593",
+    "branch_name": "Bank of America Corporate Treasury",
+    "branch_address": "100 North Tryon Street, Charlotte, NC 28255, United States",
+    "fsp_number": "N/A",
+    "regulatory_body": "Office of the Comptroller of the Currency (OCC)",
+    "phone": "+1 800 432 1000",
+    "fax": "+1 704 386 6699",
+    "brand_color": "#012169",
+}
+
+TREASURY_ACCOUNTS = [
+    {
+        "account_id": "BOA-TREASURY-USD-MAIN",
+        "account_number": "BOA-SPV-50B-USD-001",
+        "account_holder": "Kore Collective Pty Ltd",
+        "account_type": "Sovereign Treasury Account",
+        "category": "TREASURY",
+        "currency": "USD",
+        "balance": "50000000000.00",
+        "credit_line": "150000000000.00",
+        "credit_line_type": "Sovereign Treasury Credit Facility",
+        "liquidity_pool": "BOA-USD-POOL",
+        "liquidity_pool_capacity": "200000000000.00",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "James Harrison",
+        "bank_officer": "Linda Park",
+        "apo_state": "SPENDABLE",
+    },
+    {
+        "account_id": "BOA-TREASURY-EUR-RESERVE",
+        "account_number": "BOA-EUR-NOSTRO-001",
+        "account_holder": "Kore Collective Pty Ltd - EUR Nostro",
+        "account_type": "Nostro (EUR Correspondent)",
+        "category": "TREASURY",
+        "currency": "EUR",
+        "balance": "5000000000.00",
+        "credit_line": "15000000000.00",
+        "credit_line_type": "Nostro Correspondent Facility",
+        "liquidity_pool": "BOA-EUR-POOL",
+        "liquidity_pool_capacity": "30000000000.00",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "James Harrison",
+        "bank_officer": "Linda Park",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+OPERATIONAL_ACCOUNTS = [
+    {
+        "account_id": "BOA-OPS-ESCROW-001",
+        "account_number": "ESC-BOA-001-20260418",
+        "account_holder": "Kore Collective Pty Ltd - Sovereign Escrow",
+        "account_type": "Escrow Facility",
+        "category": "OPERATIONAL",
+        "currency": "USD",
+        "balance": "50000000000.00",
+        "credit_line": "50000000000.00",
+        "credit_line_type": "Escrow Facility",
+        "liquidity_pool": "BOA-USD-POOL",
+        "liquidity_pool_capacity": "200000000000.00",
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
+        "status": "ACTIVE",
+        "relationship_manager": "James Harrison",
+        "bank_officer": "Linda Park",
+        "apo_state": "SPENDABLE",
+    },
+]
+
+VAULT_ACCOUNTS = [
+    {
+        "vault_id": "BOA-SOVEREIGN-PERPETUAL-20251203",
+        "vault_name": "Bank of America Sovereign Perpetual Vault",
+        "vault_type": "Perpetual Sovereign",
+        "vault_custodian": "kcsa-sovereign-custodian@korenet.vip",
+        "bond_type": "Notarised Sovereign",
+        "insurance_type": "Sovereign Surety",
+        "currency": "USD",
+        "total_value": "105000000000.00",
+        "status": "ACTIVE",
+        "authorized_signers": ["Bryan Wayne Maiden", "General Benjii"],
+        "multi_sig_threshold": 2,
+        "linked_accounts": [
+            "BOA-SPV-50B-USD-001",
+            "BOA-EUR-NOSTRO-001",
+            "ESC-BOA-001-20260418",
+        ],
+    },
+]

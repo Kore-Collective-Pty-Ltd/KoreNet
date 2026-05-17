@@ -4,12 +4,17 @@ Master KIP Sync Broadcast Resync for All Payments
 Comprehensive resync of all payments processed in this session with KIP sync broadcast
 """
 
-import json
 import datetime
-import uuid
-import os
+import hashlib
+import hmac
+import json
 import logging
+import os
 import subprocess
+import uuid
+from datetime import timezone
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -146,14 +151,65 @@ class MasterKIPSyncBroadcastResync:
             },
         ]
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_kip_sync_broadcast(self):
         """Execute KIP sync broadcast for all payments"""
         logger.info("🔄 Executing KIP Sync Broadcast for all payments...")
 
         broadcast_result = {
             "success": True,
-            "broadcast_id": f"KIP-SYNC-BROADCAST-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "broadcast_id": f"KIP-SYNC-BROADCAST-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "total_payments": len(self.all_payments),
             "broadcast_status": "COMPLETE",
             "sync_method": "COMPREHENSIVE_KIP_BROADCAST",
@@ -172,6 +228,26 @@ class MasterKIPSyncBroadcastResync:
         logger.info(
             f"✅ KIP Sync Broadcast completed: {broadcast_result['broadcast_id']}"
         )
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return broadcast_result
 
     def resync_all_payments(self):
@@ -214,7 +290,7 @@ class MasterKIPSyncBroadcastResync:
                     "amount": payment["amount"],
                     "priority": payment["priority"],
                     "status": status,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -225,14 +301,14 @@ class MasterKIPSyncBroadcastResync:
     ):
         """Generate master comprehensive KIP pack for all payments"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         master_kip_pack = {
             "kip_metadata": {
                 "report_type": "MASTER_COMPREHENSIVE_KIP_PACK",
                 "entity": "All Payments Portfolio",
                 "total_payments": len(self.all_payments),
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"MASTER-KIP-PACK-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION_PORTFOLIO",
                 "broadcast_id": broadcast_result["broadcast_id"],
@@ -464,11 +540,11 @@ def main():
         broadcast_result, resynced_payments
     )
 
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     kip_filename = f"Master_Portfolio_Comprehensive_KIP_Pack_{timestamp}.json"
 
     with open(kip_filename, "w") as f:
-        json.dump(master_kip_pack, f, indent=2)
+        json.dump(master_kip_pack, f, indent=2, default=str)
 
     logger.info(f"✅ Master comprehensive KIP pack saved to: {kip_filename}")
     logger.info(
@@ -481,7 +557,11 @@ def main():
     logger.info(f"📋 All payments resynced with KIP sync broadcast")
 
     successful_resyncs = len(
-        [p for p in resynced_payments if p["status"] in ["RESYNCED", "PROCESSED"]]
+        [
+            p
+            for p in resynced_payments
+            if p.get("status", "unknown") in ["RESYNCED", "PROCESSED"]
+        ]
     )
     logger.info(
         f"📈 Summary: {successful_resyncs}/{len(resynced_payments)} payments successfully resynced"

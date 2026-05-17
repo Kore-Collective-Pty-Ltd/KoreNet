@@ -357,7 +357,7 @@ def transmit_lift_to_api(lift_result: Dict[str, Any]) -> Dict[str, Any]:
     lick_sig = generate_lick_signature(payload_json + "\n" + timestamp)
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_sig,

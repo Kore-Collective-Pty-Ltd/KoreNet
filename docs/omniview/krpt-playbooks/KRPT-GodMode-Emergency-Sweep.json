@@ -87,16 +87,16 @@
   "alerts": {
     "on_start": {
       "teams_channel": "#omniview-godmode",
-      "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud"],
+      "email_recipients": ["acbops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud"],
       "sms_recipients": ["oncall-primary", "oncall-secondary"]
     },
     "on_completion": {
       "teams_channel": "#omniview-godmode",
-      "email_recipients": ["ops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud", "executive@korenet.cloud"]
+      "email_recipients": ["acbops@korenet.cloud", "compliance@korenet.cloud", "security@korenet.cloud", "executive@korenet.cloud"]
     },
     "on_failure": {
       "teams_channel": "#omniview-critical",
-      "email_recipients": ["ops@korenet.cloud", "oncall@korenet.cloud", "security@korenet.cloud"],
+      "email_recipients": ["acbops@korenet.cloud", "oncall@korenet.cloud", "security@korenet.cloud"],
       "pagerduty": true,
       "sms_recipients": ["oncall-primary", "oncall-secondary", "cto"]
     }

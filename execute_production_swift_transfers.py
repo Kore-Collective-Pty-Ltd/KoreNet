@@ -4,28 +4,29 @@ Execute production SWIFT transfers via KoreNet API with LICK authentication
 Transfers: Barclays 5B GBP + Emirates 50M USD + Emirates 25M USD
 """
 
-import os
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
-import requests
 from datetime import datetime, timezone
+
+import requests
 
 # KoreNet Production API Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
-FABRIC_API_URL = "https://fabric.korenet.com:443"
+FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Authentication
 JWT_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY")
 
 
 def generate_lick_signature(payload_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
         print("⚠️  Warning: LICK_HMAC_KEY not found, using JWT_SECRET as fallback")
-        key = os.getenv("JWT_SECRET", "").encode()
+        key = (os.getenv("JWT_SECRET") or "").encode()
     else:
         key = LICK_HMAC_KEY.encode()
 
@@ -48,7 +49,7 @@ def execute_swift_transfer(transfer_data: dict, transfer_name: str) -> dict:
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
         "settlementMode": "T+0",
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "flashSettle": True,
@@ -196,7 +197,7 @@ def main():
     # Execute all transfers
     results = []
     for transfer in transfers:
-        result = execute_swift_transfer(transfer["data"], transfer["name"])
+        result = execute_swift_transfer(transfer.get("data", None), transfer["name"])
         results.append({"name": transfer["name"], "result": result})
         time.sleep(2)  # Brief delay between transfers
 

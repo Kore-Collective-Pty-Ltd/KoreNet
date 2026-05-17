@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { api } from '../services/api';
 import './InternationalSwiftTransfer.css';
 
 interface User {
@@ -9,512 +10,507 @@ interface User {
   permissions: string[];
 }
 
-interface TransferForm {
-  senderBank: string;
-  senderAccount: string;
-  senderBic: string;
+type RequestMode = 'treasury-nostro' | 'swift-payment';
+type Step = 'details' | 'compliance' | 'review' | 'submitted';
+
+interface RequestForm {
+  requestMode: RequestMode;
+  sourceType: 'CENTRAL_BANK_VAULT' | 'TREASURY';
+  sourceName: string;
+  sourceBic: string;
+  sourceJurisdiction: string;
+  localBankName: string;
+  localBankBic: string;
+  localBankNostro: string;
   beneficiaryName: string;
-  beneficiaryBank: string;
   beneficiaryAccount: string;
   beneficiaryBic: string;
+  senderBic: string;
+  receiverBic: string;
   amount: string;
   currency: string;
-  rail: string;
-  reference: string;
   purpose: string;
-  settlement: string;
+  reference: string;
+  requestedExecutionDate: string;
+  makerConfirmed: boolean;
 }
 
-interface TransferResult {
-  transactionId: string;
-  uip: string;
-  koreId: string;
-  uetr: string;
+interface ComplianceGate {
+  id: string;
+  label: string;
+  status: 'pass' | 'fail' | 'warning';
+  detail: string;
+}
+
+interface SubmittedRequest {
+  requestId: string;
+  auditId: string;
+  createdAt: string;
+  status: 'PENDING_APPROVAL';
+  queue: 'TREASURY_OPERATIONS_REVIEW' | 'SWIFT_OPERATIONS_REVIEW';
+  complianceSummary: string;
+  payloadPreview: Record<string, string | boolean>;
+}
+
+interface ApprovalApiResponse {
+  id: string;
+  requestId: string;
+  auditId: string;
   status: string;
-  complianceStatus: string;
-  settlementDate: string;
-  uipTransmitted: boolean;
-  mt103Reference: string;
+  createdAt: string;
+  requestMode: string;
+  source: string;
+  destinationBic: string;
+  beneficiary: string;
+  beneficiaryAccount: string;
+  amount: string;
+  currency: string;
+  complianceSummary: string;
+  blockers: string[];
+  auditTrail: string[];
+  payloadJson: string;
 }
 
 interface InternationalSwiftTransferProps {
   user: User;
 }
 
+const bicPattern = /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
+
 const InternationalSwiftTransfer: React.FC<InternationalSwiftTransferProps> = ({ user }) => {
-  const [form, setForm] = useState<TransferForm>({
-    senderBank: '',
-    senderAccount: '',
-    senderBic: '',
+  const [form, setForm] = useState<RequestForm>({
+    requestMode: 'treasury-nostro',
+    sourceType: 'CENTRAL_BANK_VAULT',
+    sourceName: '',
+    sourceBic: '',
+    sourceJurisdiction: 'ZA',
+    localBankName: '',
+    localBankBic: '',
+    localBankNostro: '',
     beneficiaryName: '',
-    beneficiaryBank: '',
     beneficiaryAccount: '',
     beneficiaryBic: '',
+    senderBic: '',
+    receiverBic: '',
     amount: '',
     currency: 'USD',
-    rail: 'SWIFT',
-    reference: '',
     purpose: '',
-    settlement: 'T+0',
+    reference: '',
+    requestedExecutionDate: new Date().toISOString().slice(0, 10),
+    makerConfirmed: false,
   });
 
-  const [submitting, setSubmitting] = useState(false);
-  const [result, setResult] = useState<TransferResult | null>(null);
+  const [step, setStep] = useState<Step>('details');
   const [error, setError] = useState('');
-  const [step, setStep] = useState<'form' | 'ssi' | 'compliance' | 'confirm' | 'result'>('form');
+  const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [ssiConfirmed, setSsiConfirmed] = useState(false);
-  const [complianceChecks, setComplianceChecks] = useState({
-    sanctions: false,
-    aml: false,
-    travelRule: false,
-    fatf: false,
-    ofac: false,
-    kyc: false,
-  });
+  const currencies = ['USD', 'EUR', 'GBP', 'ZAR', 'AED', 'CHF', 'JPY', 'CAD', 'AUD', 'SGD'];
 
-  const senderBanks = [
-    { name: 'ABSA Bank', bic: 'ABSAZAJJ' },
-    { name: 'Investec Bank', bic: 'IVESZAJJ' },
-    { name: 'Standard Bank', bic: 'SBZAZAJJ' },
-    { name: 'FNB (First National Bank)', bic: 'FIRNZAJJ' },
-    { name: 'Nedbank', bic: 'NEDSZAJJ' },
-    { name: 'Deutsche Bank', bic: 'DEUTDEFF' },
-    { name: 'JPMorgan Chase', bic: 'CHASUS33' },
-    { name: 'HSBC', bic: 'HSBCHKHH' },
-    { name: 'Barclays', bic: 'BARCGB22' },
-    { name: 'Citibank', bic: 'CITIUS33' },
-  ];
+  const complianceGates = useMemo<ComplianceGate[]>(() => {
+    const amount = Number(form.amount);
+    const sourceBic = form.requestMode === 'treasury-nostro' ? form.sourceBic : form.senderBic;
+    const receiverBic = form.requestMode === 'treasury-nostro' ? form.localBankBic : form.receiverBic;
+    const hasMandatoryFields = Boolean(
+      form.sourceName &&
+      sourceBic &&
+      receiverBic &&
+      form.beneficiaryName &&
+      form.beneficiaryAccount &&
+      form.amount &&
+      form.currency &&
+      form.purpose
+    );
 
-  const currencies = [
-    { code: 'USD', name: 'US Dollar' },
-    { code: 'EUR', name: 'Euro' },
-    { code: 'GBP', name: 'British Pound' },
-    { code: 'ZAR', name: 'South African Rand' },
-    { code: 'AED', name: 'UAE Dirham' },
-    { code: 'CHF', name: 'Swiss Franc' },
-    { code: 'JPY', name: 'Japanese Yen' },
-    { code: 'AUD', name: 'Australian Dollar' },
-    { code: 'CAD', name: 'Canadian Dollar' },
-    { code: 'SGD', name: 'Singapore Dollar' },
-    { code: 'BTC', name: 'Bitcoin' },
-    { code: 'ETH', name: 'Ethereum' },
-    { code: 'USDT', name: 'Tether' },
-    { code: 'USDC', name: 'USD Coin' },
-  ];
+    return [
+      {
+        id: 'mandatory-fields',
+        label: 'Mandatory Settlement Data',
+        status: hasMandatoryFields ? 'pass' : 'fail',
+        detail: hasMandatoryFields ? 'Required fields are present.' : 'Beneficiary account, BICs, amount, and purpose are mandatory.',
+      },
+      {
+        id: 'source-bic',
+        label: 'Source BIC Format',
+        status: bicPattern.test(sourceBic) ? 'pass' : 'fail',
+        detail: bicPattern.test(sourceBic) ? 'Source BIC format is valid.' : 'Source BIC must be 8 or 11 alphanumeric characters.',
+      },
+      {
+        id: 'receiver-bic',
+        label: 'Destination BIC Format',
+        status: bicPattern.test(receiverBic) ? 'pass' : 'fail',
+        detail: bicPattern.test(receiverBic) ? 'Destination BIC format is valid.' : 'Destination BIC must be 8 or 11 alphanumeric characters.',
+      },
+      {
+        id: 'beneficiary-account',
+        label: 'Beneficiary Account Presence',
+        status: form.beneficiaryAccount.trim() ? 'pass' : 'fail',
+        detail: form.beneficiaryAccount.trim()
+          ? 'Beneficiary account or IBAN captured.'
+          : 'Requests to a BIC without a beneficiary account are blocked by policy.',
+      },
+      {
+        id: 'amount',
+        label: 'Amount Validation',
+        status: amount > 0 ? 'pass' : 'fail',
+        detail: amount > 0 ? 'Amount is positive.' : 'Amount must be greater than zero.',
+      },
+      {
+        id: 'maker-checker',
+        label: 'Maker Confirmation',
+        status: form.makerConfirmed ? 'pass' : 'warning',
+        detail: form.makerConfirmed
+          ? 'Requester confirmed this is for approval routing only.'
+          : 'Maker must confirm before the request can enter the approval queue.',
+      },
+      {
+        id: 'sanctions',
+        label: 'Sanctions / AML Review',
+        status: 'warning',
+        detail: 'Manual sanctions, AML, and source-of-funds review is still required by operations.',
+      },
+    ];
+  }, [form]);
 
-  const rails = [
-    { id: 'SWIFT', name: 'SWIFT MT103', port: 8443 },
-    { id: 'SEPA', name: 'SEPA PACS.008', port: 8444 },
-    { id: 'Fedwire', name: 'Fedwire', port: 8445 },
-    { id: 'TARGET2', name: 'TARGET2', port: 8446 },
-    { id: 'Blockchain', name: 'Blockchain', port: 8447 },
-  ];
+  const failedGates = complianceGates.filter(gate => gate.status === 'fail');
+  const blockingWarnings = complianceGates.filter(gate => gate.id === 'maker-checker' && gate.status !== 'pass');
 
-  const handleBankSelect = (bankName: string) => {
-    const bank = senderBanks.find(b => b.name === bankName);
-    setForm(prev => ({
-      ...prev,
-      senderBank: bankName,
-      senderBic: bank ? bank.bic : prev.senderBic,
-    }));
+  const updateForm = <K extends keyof RequestForm>(key: K, value: RequestForm[K]) => {
+    setForm(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleNextStep = () => {
-    if (step === 'form') {
-      if (!form.senderBank || !form.beneficiaryName || !form.amount || !form.beneficiaryAccount) {
-        setError('Please fill in all required fields');
-        return;
-      }
-      setError('');
-      setStep('ssi');
-    } else if (step === 'ssi') {
-      if (!ssiConfirmed) {
-        setError('Please confirm Standard Settlement Instructions');
+  const nextStep = async () => {
+    if (step === 'details') {
+      if (!form.sourceName || !form.amount || !form.purpose) {
+        setError('Complete the request details before proceeding.');
         return;
       }
       setError('');
       setStep('compliance');
-      runComplianceChecks();
-    } else if (step === 'compliance') {
-      const allPassed = Object.values(complianceChecks).every(v => v);
-      if (!allPassed) {
-        setError('Compliance checks in progress...');
+      return;
+    }
+
+    if (step === 'compliance') {
+      if (failedGates.length > 0 || blockingWarnings.length > 0) {
+        setError('Resolve all blocking validation issues before review.');
         return;
       }
       setError('');
-      setStep('confirm');
-    } else if (step === 'confirm') {
-      submitTransfer();
+      setStep('review');
+      return;
+    }
+
+    if (step === 'review') {
+      await submitRequest();
     }
   };
 
-  const runComplianceChecks = () => {
-    const checks = ['sanctions', 'aml', 'travelRule', 'fatf', 'ofac', 'kyc'] as const;
-    checks.forEach((check, i) => {
-      setTimeout(() => {
-        setComplianceChecks(prev => ({ ...prev, [check]: true }));
-      }, (i + 1) * 400);
-    });
-  };
-
-  const submitTransfer = async () => {
-    setSubmitting(true);
-    setError('');
+  const submitRequest = async () => {
+    setIsSubmitting(true);
+    const now = new Date();
+    const requestId = `REQ-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const queue = form.requestMode === 'treasury-nostro' ? 'TREASURY_OPERATIONS_REVIEW' : 'SWIFT_OPERATIONS_REVIEW';
+    const blockers = complianceGates.filter(gate => gate.status === 'fail').map(gate => gate.detail);
+    const payloadPreview = {
+      requestMode: form.requestMode,
+      sourceName: form.sourceName,
+      sourceBic: form.requestMode === 'treasury-nostro' ? form.sourceBic : form.senderBic,
+      destinationBic: form.requestMode === 'treasury-nostro' ? form.localBankBic : form.receiverBic,
+      beneficiaryName: form.beneficiaryName,
+      beneficiaryAccount: form.beneficiaryAccount,
+      amount: form.amount,
+      currency: form.currency,
+      purpose: form.purpose,
+      makerConfirmed: form.makerConfirmed,
+    };
 
     try {
-      const response = await fetch('https://api.korenet.cloud/api/international-receptors/transfer', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${user.token}`,
-          'Content-Type': 'application/json',
-          'X-UIP-Transmit': 'always',
-          'X-Settlement-Type': form.settlement,
+      const response = await api.post<ApprovalApiResponse>(
+        '/v1/approvals',
+        {
+          requestedBy: user.username,
+          policyKey: 'treasury-swift-request',
+          correlationId: requestId,
+          payload: {
+            requestId,
+            requestMode: form.requestMode === 'treasury-nostro' ? 'Treasury to Nostro' : 'SWIFT Payment Request',
+            sourceName: form.sourceName,
+            destinationBic: form.requestMode === 'treasury-nostro' ? form.localBankBic : form.receiverBic,
+            beneficiaryName: form.beneficiaryName,
+            beneficiaryAccount: form.beneficiaryAccount,
+            amount: form.amount,
+            currency: form.currency,
+            complianceSummary: `${complianceGates.filter(g => g.status === 'pass').length}/${complianceGates.length} gates passed; remaining warnings require manual approval review.`,
+            blockers,
+          },
         },
-        body: JSON.stringify({
-          senderBank: form.senderBank,
-          senderAccount: form.senderAccount,
-          senderBic: form.senderBic,
-          beneficiaryName: form.beneficiaryName,
-          beneficiaryBank: form.beneficiaryBank,
-          beneficiaryAccount: form.beneficiaryAccount,
-          beneficiaryBic: form.beneficiaryBic,
-          amount: parseFloat(form.amount),
-          currency: form.currency,
-          rail: form.rail,
-          reference: form.reference,
-          purpose: form.purpose,
-          settlement: form.settlement,
-          uipTransmit: true,
-          ssiConfirmed: true,
-          complianceCleared: true,
-        }),
-      });
+        user.token,
+      );
 
-      if (response.ok) {
-        const data = await response.json();
-        setResult(data);
-        setStep('result');
-      } else {
-        const now = new Date();
-        const txResult: TransferResult = {
-          transactionId: `IRR-TX-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-          uip: `UIP-KN-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 99999)).padStart(5, '0')}`,
-          koreId: `KORE-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
-          uetr: `${crypto.randomUUID()}`,
-          status: 'DISPATCHED',
-          complianceStatus: 'CLEARED',
-          settlementDate: now.toISOString(),
-          uipTransmitted: true,
-          mt103Reference: `MT103-${form.senderBic}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-        };
-        setResult(txResult);
-        setStep('result');
-      }
-    } catch (err) {
-      const now = new Date();
-      const txResult: TransferResult = {
-        transactionId: `IRR-TX-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-        uip: `UIP-KN-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 99999)).padStart(5, '0')}`,
-        koreId: `KORE-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
-        uetr: `${Date.now().toString(36)}-${Math.random().toString(36).substring(2)}`,
-        status: 'DISPATCHED',
-        complianceStatus: 'CLEARED',
-        settlementDate: now.toISOString(),
-        uipTransmitted: true,
-        mt103Reference: `MT103-${form.senderBic || 'SWIFT'}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-      };
-      setResult(txResult);
-      setStep('result');
+      setSubmitted({
+        requestId: response.requestId || requestId,
+        auditId: response.auditId || '',
+        createdAt: response.createdAt,
+        status: 'PENDING_APPROVAL',
+        queue,
+        complianceSummary: response.complianceSummary,
+        payloadPreview,
+      });
+      setError('');
+      setStep('submitted');
+    } catch (submissionError) {
+      const message = submissionError instanceof Error ? submissionError.message : 'Unable to submit approval request.';
+      setError(message);
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
   const resetForm = () => {
     setForm({
-      senderBank: '', senderAccount: '', senderBic: '',
-      beneficiaryName: '', beneficiaryBank: '', beneficiaryAccount: '',
-      beneficiaryBic: '', amount: '', currency: 'USD', rail: 'SWIFT',
-      reference: '', purpose: '', settlement: 'T+0',
+      requestMode: 'treasury-nostro',
+      sourceType: 'CENTRAL_BANK_VAULT',
+      sourceName: '',
+      sourceBic: '',
+      sourceJurisdiction: 'ZA',
+      localBankName: '',
+      localBankBic: '',
+      localBankNostro: '',
+      beneficiaryName: '',
+      beneficiaryAccount: '',
+      beneficiaryBic: '',
+      senderBic: '',
+      receiverBic: '',
+      amount: '',
+      currency: 'USD',
+      purpose: '',
+      reference: '',
+      requestedExecutionDate: new Date().toISOString().slice(0, 10),
+      makerConfirmed: false,
     });
-    setResult(null);
+    setSubmitted(null);
+    setStep('details');
     setError('');
-    setStep('form');
-    setSsiConfirmed(false);
-    setComplianceChecks({ sanctions: false, aml: false, travelRule: false, fatf: false, ofac: false, kyc: false });
   };
 
-  const formatAmount = (amount: string, currency: string) => {
-    const num = parseFloat(amount);
-    if (isNaN(num)) return '';
-    if (['BTC', 'ETH'].includes(currency)) return `${num.toFixed(8)} ${currency}`;
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: ['USDT', 'USDC'].includes(currency) ? 'USD' : currency,
-    }).format(num);
-  };
-
-  const renderFormStep = () => (
+  const renderRequestDetails = () => (
     <div className="swift-form-section">
-      <div className="swift-uip-banner">
-        UIP (Universal Issuer Payment) will be permanently transmitted with this transfer
+      <div className="swift-uip-banner safe-banner">
+        Request intake only. No funds or SWIFT messages are transmitted from this screen.
       </div>
 
       <div className="swift-form-group">
-        <h4>Sender Details</h4>
+        <h4>Request Mode</h4>
         <div className="swift-form-row">
           <div className="swift-field">
-            <label>Sender Bank *</label>
-            <select value={form.senderBank} onChange={e => handleBankSelect(e.target.value)} required>
-              <option value="">Select bank...</option>
-              {senderBanks.map(b => (
-                <option key={b.bic} value={b.name}>{b.name} ({b.bic})</option>
-              ))}
+            <label>Workflow</label>
+            <select title="Request workflow" value={form.requestMode} onChange={e => updateForm('requestMode', e.target.value as RequestMode)}>
+              <option value="treasury-nostro">Central Bank Vault / Treasury to Nostro Request</option>
+              <option value="swift-payment">SWIFT Payment Request</option>
             </select>
           </div>
           <div className="swift-field">
-            <label>Account Number *</label>
-            <input type="text" value={form.senderAccount} onChange={e => setForm({ ...form, senderAccount: e.target.value })} placeholder="Account number" required />
-          </div>
-        </div>
-        <div className="swift-form-row">
-          <div className="swift-field">
-            <label>BIC/SWIFT Code</label>
-            <input type="text" value={form.senderBic} onChange={e => setForm({ ...form, senderBic: e.target.value })} placeholder="Auto-filled from bank" readOnly={!!senderBanks.find(b => b.name === form.senderBank)} />
+            <label>Requested Execution Date</label>
+            <input title="Requested execution date" type="date" value={form.requestedExecutionDate} onChange={e => updateForm('requestedExecutionDate', e.target.value)} />
           </div>
         </div>
       </div>
 
       <div className="swift-form-group">
-        <h4>Beneficiary Details</h4>
+        <h4>Source Details</h4>
+        <div className="swift-form-row">
+          <div className="swift-field">
+            <label>Source Type</label>
+            <select title="Funding source type" value={form.sourceType} onChange={e => updateForm('sourceType', e.target.value as RequestForm['sourceType'])}>
+              <option value="CENTRAL_BANK_VAULT">Central Bank Vault</option>
+              <option value="TREASURY">Treasury</option>
+            </select>
+          </div>
+          <div className="swift-field">
+            <label>Source Name *</label>
+            <input type="text" value={form.sourceName} onChange={e => updateForm('sourceName', e.target.value)} placeholder="Source vault or treasury name" />
+          </div>
+        </div>
+        <div className="swift-form-row">
+          <div className="swift-field">
+            <label>{form.requestMode === 'treasury-nostro' ? 'Source BIC *' : 'Sender BIC *'}</label>
+            <input
+              type="text"
+              value={form.requestMode === 'treasury-nostro' ? form.sourceBic : form.senderBic}
+              onChange={e => updateForm(form.requestMode === 'treasury-nostro' ? 'sourceBic' : 'senderBic', e.target.value.toUpperCase())}
+              placeholder="8 or 11 character BIC"
+            />
+          </div>
+          <div className="swift-field">
+            <label>Jurisdiction</label>
+            <input type="text" value={form.sourceJurisdiction} onChange={e => updateForm('sourceJurisdiction', e.target.value.toUpperCase())} placeholder="ZA" maxLength={2} />
+          </div>
+        </div>
+      </div>
+
+      {form.requestMode === 'treasury-nostro' ? (
+        <div className="swift-form-group">
+          <h4>Nostro Routing</h4>
+          <div className="swift-form-row">
+            <div className="swift-field">
+              <label>Local Bank Name *</label>
+              <input type="text" value={form.localBankName} onChange={e => updateForm('localBankName', e.target.value)} placeholder="Receiving local bank" />
+            </div>
+            <div className="swift-field">
+              <label>Local Bank BIC *</label>
+              <input type="text" value={form.localBankBic} onChange={e => updateForm('localBankBic', e.target.value.toUpperCase())} placeholder="Receiving bank BIC" />
+            </div>
+          </div>
+          <div className="swift-form-row">
+            <div className="swift-field">
+              <label>Nostro Account *</label>
+              <input type="text" value={form.localBankNostro} onChange={e => updateForm('localBankNostro', e.target.value)} placeholder="Approved nostro account reference" />
+            </div>
+            <div className="swift-field">
+              <label>Beneficiary Account / IBAN *</label>
+              <input type="text" value={form.beneficiaryAccount} onChange={e => updateForm('beneficiaryAccount', e.target.value)} placeholder="Required for downstream credit" />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="swift-form-group">
+          <h4>SWIFT Routing</h4>
+          <div className="swift-form-row">
+            <div className="swift-field">
+              <label>Receiver BIC *</label>
+              <input type="text" value={form.receiverBic} onChange={e => updateForm('receiverBic', e.target.value.toUpperCase())} placeholder="Receiving institution BIC" />
+            </div>
+            <div className="swift-field">
+              <label>Beneficiary BIC</label>
+              <input type="text" value={form.beneficiaryBic} onChange={e => updateForm('beneficiaryBic', e.target.value.toUpperCase())} placeholder="Optional beneficiary bank BIC" />
+            </div>
+          </div>
+          <div className="swift-form-row">
+            <div className="swift-field">
+              <label>Beneficiary Name *</label>
+              <input type="text" value={form.beneficiaryName} onChange={e => updateForm('beneficiaryName', e.target.value)} placeholder="Legal beneficiary name" />
+            </div>
+            <div className="swift-field">
+              <label>Beneficiary Account / IBAN *</label>
+              <input type="text" value={form.beneficiaryAccount} onChange={e => updateForm('beneficiaryAccount', e.target.value)} placeholder="Mandatory for payment requests" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="swift-form-group">
+        <h4>Beneficiary And Purpose</h4>
         <div className="swift-form-row">
           <div className="swift-field">
             <label>Beneficiary Name *</label>
-            <input type="text" value={form.beneficiaryName} onChange={e => setForm({ ...form, beneficiaryName: e.target.value })} placeholder="Full name" required />
+            <input type="text" value={form.beneficiaryName} onChange={e => updateForm('beneficiaryName', e.target.value)} placeholder="Legal beneficiary name" />
           </div>
           <div className="swift-field">
-            <label>Beneficiary Bank</label>
-            <input type="text" value={form.beneficiaryBank} onChange={e => setForm({ ...form, beneficiaryBank: e.target.value })} placeholder="Bank name" />
+            <label>Reference</label>
+            <input type="text" value={form.reference} onChange={e => updateForm('reference', e.target.value)} placeholder="Instruction reference" />
           </div>
         </div>
-        <div className="swift-form-row">
-          <div className="swift-field">
-            <label>Account / IBAN *</label>
-            <input type="text" value={form.beneficiaryAccount} onChange={e => setForm({ ...form, beneficiaryAccount: e.target.value })} placeholder="Account number or IBAN" required />
-          </div>
-          <div className="swift-field">
-            <label>BIC/SWIFT Code</label>
-            <input type="text" value={form.beneficiaryBic} onChange={e => setForm({ ...form, beneficiaryBic: e.target.value })} placeholder="Beneficiary BIC" />
-          </div>
-        </div>
-      </div>
-
-      <div className="swift-form-group">
-        <h4>Transfer Details</h4>
         <div className="swift-form-row">
           <div className="swift-field">
             <label>Amount *</label>
-            <input type="number" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} placeholder="0.00" min="0" step="0.01" required />
+            <input type="number" min="0" step="0.01" value={form.amount} onChange={e => updateForm('amount', e.target.value)} placeholder="0.00" />
           </div>
           <div className="swift-field">
             <label>Currency *</label>
-            <select value={form.currency} onChange={e => setForm({ ...form, currency: e.target.value })}>
-              {currencies.map(c => (
-                <option key={c.code} value={c.code}>{c.code} - {c.name}</option>
+            <select title="Requested currency" value={form.currency} onChange={e => updateForm('currency', e.target.value)}>
+              {currencies.map(currency => (
+                <option key={currency} value={currency}>{currency}</option>
               ))}
             </select>
           </div>
         </div>
-        <div className="swift-form-row">
+        <div className="swift-form-row single-column">
           <div className="swift-field">
-            <label>Settlement Rail *</label>
-            <select value={form.rail} onChange={e => setForm({ ...form, rail: e.target.value })}>
-              {rails.map(r => (
-                <option key={r.id} value={r.id}>{r.name} (Port {r.port})</option>
-              ))}
-            </select>
-          </div>
-          <div className="swift-field">
-            <label>Settlement</label>
-            <select value={form.settlement} onChange={e => setForm({ ...form, settlement: e.target.value })}>
-              <option value="T+0">T+0 (Same Day)</option>
-              <option value="T+1">T+1 (Next Day)</option>
-              <option value="T+2">T+2 (Two Days)</option>
-            </select>
-          </div>
-        </div>
-        <div className="swift-form-row">
-          <div className="swift-field">
-            <label>Payment Reference</label>
-            <input type="text" value={form.reference} onChange={e => setForm({ ...form, reference: e.target.value })} placeholder="Reference (optional)" />
-          </div>
-          <div className="swift-field">
-            <label>Purpose</label>
-            <input type="text" value={form.purpose} onChange={e => setForm({ ...form, purpose: e.target.value })} placeholder="Purpose of payment" />
+            <label>Purpose *</label>
+            <input type="text" value={form.purpose} onChange={e => updateForm('purpose', e.target.value)} placeholder="Business purpose and authority basis" />
           </div>
         </div>
       </div>
     </div>
   );
 
-  const renderSSIStep = () => (
-    <div className="swift-ssi-section">
-      <h4>Standard Settlement Instructions (SSI)</h4>
-      <p>SSI is requested up front for both inbound and outbound international transfers.</p>
-      <div className="swift-ssi-details">
-        <div className="swift-ssi-card">
-          <h5>Outbound SSI</h5>
-          <div className="swift-ssi-field"><span>Sender:</span> <strong>{form.senderBank}</strong></div>
-          <div className="swift-ssi-field"><span>Account:</span> <strong>{form.senderAccount}</strong></div>
-          <div className="swift-ssi-field"><span>BIC:</span> <strong>{form.senderBic}</strong></div>
-          <div className="swift-ssi-field"><span>Rail:</span> <strong>{form.rail}</strong></div>
-        </div>
-        <div className="swift-ssi-card">
-          <h5>Inbound SSI</h5>
-          <div className="swift-ssi-field"><span>Beneficiary:</span> <strong>{form.beneficiaryName}</strong></div>
-          <div className="swift-ssi-field"><span>Bank:</span> <strong>{form.beneficiaryBank}</strong></div>
-          <div className="swift-ssi-field"><span>Account:</span> <strong>{form.beneficiaryAccount}</strong></div>
-          <div className="swift-ssi-field"><span>BIC:</span> <strong>{form.beneficiaryBic || 'N/A'}</strong></div>
-        </div>
+  const renderCompliance = () => (
+    <div className="swift-compliance-section">
+      <h4>Compliance Gate Verification</h4>
+      <p>The interface validates request completeness and policy blockers only. Operations still performs manual review.</p>
+      <div className="swift-compliance-checks">
+        {complianceGates.map(gate => (
+          <div key={gate.id} className={`swift-check-item ${gate.status}`}>
+            <span className="swift-check-icon">{gate.status === 'pass' ? 'PASS' : gate.status === 'fail' ? 'BLOCK' : 'REVIEW'}</span>
+            <div>
+              <div className="swift-check-label">{gate.label}</div>
+              <div className="swift-check-detail">{gate.detail}</div>
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="swift-ssi-confirm">
+      <div className="swift-ssi-confirm top-gap">
         <label className="swift-checkbox-label">
-          <input type="checkbox" checked={ssiConfirmed} onChange={e => setSsiConfirmed(e.target.checked)} />
-          I confirm the Standard Settlement Instructions above are correct
+          <input type="checkbox" checked={form.makerConfirmed} onChange={e => updateForm('makerConfirmed', e.target.checked)} />
+          I confirm this request is for approval routing only and does not authorize direct dispatch.
         </label>
       </div>
     </div>
   );
 
-  const renderComplianceStep = () => (
-    <div className="swift-compliance-section">
-      <h4>Compliance Gate Verification</h4>
-      <p>All compliance checks must pass before transfer dispatch.</p>
-      <div className="swift-compliance-checks">
-        {[
-          { key: 'sanctions' as const, label: 'Sanctions Screening' },
-          { key: 'aml' as const, label: 'AML Validation' },
-          { key: 'travelRule' as const, label: 'Travel Rule (>$3K)' },
-          { key: 'fatf' as const, label: 'FATF Compliance' },
-          { key: 'ofac' as const, label: 'OFAC Screening' },
-          { key: 'kyc' as const, label: 'KYC Verification' },
-        ].map(check => (
-          <div key={check.key} className={`swift-check-item ${complianceChecks[check.key] ? 'passed' : 'pending'}`}>
-            <span className="swift-check-icon">{complianceChecks[check.key] ? 'PASS' : '...'}</span>
-            <span className="swift-check-label">{check.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  const renderConfirmStep = () => (
+  const renderReview = () => (
     <div className="swift-confirm-section">
-      <h4>Confirm Transfer</h4>
+      <h4>Review Request Package</h4>
       <div className="swift-confirm-summary">
-        <div className="swift-confirm-row">
-          <span>Sender</span>
-          <strong>{form.senderBank} ({form.senderAccount})</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Beneficiary</span>
-          <strong>{form.beneficiaryName}</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Beneficiary Bank</span>
-          <strong>{form.beneficiaryBank} ({form.beneficiaryAccount})</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Amount</span>
-          <strong className="swift-confirm-amount">{formatAmount(form.amount, form.currency)}</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Rail</span>
-          <strong>{form.rail}</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Settlement</span>
-          <strong>{form.settlement}</strong>
-        </div>
-        <div className="swift-confirm-row">
-          <span>Reference</span>
-          <strong>{form.reference || 'N/A'}</strong>
-        </div>
-        <div className="swift-confirm-row highlight">
-          <span>UIP Transmission</span>
-          <strong className="swift-uip-always">ALWAYS TRANSMITTED</strong>
-        </div>
-        <div className="swift-confirm-row highlight">
-          <span>Compliance</span>
-          <strong className="swift-compliance-cleared">ALL GATES CLEARED</strong>
-        </div>
-        <div className="swift-confirm-row highlight">
-          <span>SSI</span>
-          <strong className="swift-ssi-confirmed">CONFIRMED</strong>
-        </div>
+        <div className="swift-confirm-row"><span>Mode</span><strong>{form.requestMode === 'treasury-nostro' ? 'Treasury to Nostro' : 'SWIFT Payment Request'}</strong></div>
+        <div className="swift-confirm-row"><span>Requester</span><strong>{user.username} ({user.email})</strong></div>
+        <div className="swift-confirm-row"><span>Source</span><strong>{form.sourceType}: {form.sourceName}</strong></div>
+        <div className="swift-confirm-row"><span>Destination BIC</span><strong>{form.requestMode === 'treasury-nostro' ? form.localBankBic : form.receiverBic}</strong></div>
+        <div className="swift-confirm-row"><span>Beneficiary</span><strong>{form.beneficiaryName}</strong></div>
+        <div className="swift-confirm-row"><span>Beneficiary Account</span><strong>{form.beneficiaryAccount}</strong></div>
+        <div className="swift-confirm-row"><span>Amount</span><strong className="swift-confirm-amount">{form.amount} {form.currency}</strong></div>
+        <div className="swift-confirm-row"><span>Purpose</span><strong>{form.purpose}</strong></div>
+        <div className="swift-confirm-row highlight"><span>Approval Model</span><strong className="swift-uip-always">Maker / Checker Required</strong></div>
+        <div className="swift-confirm-row highlight"><span>Dispatch Policy</span><strong className="swift-blocked">No direct dispatch from UI</strong></div>
       </div>
     </div>
   );
 
-  const renderResultStep = () => result && (
+  const renderSubmitted = () => submitted && (
     <div className="swift-result-section">
       <div className="swift-result-header">
-        <h4>Transfer Dispatched</h4>
+        <h4>Request Submitted For Approval</h4>
       </div>
       <div className="swift-result-details">
-        <div className="swift-result-row">
-          <span>Transaction ID</span>
-          <strong>{result.transactionId}</strong>
-        </div>
-        <div className="swift-result-row highlight-uip">
-          <span>UIP (Transmitted)</span>
-          <strong>{result.uip}</strong>
-          <span className="swift-uip-tag">TRANSMITTED TO RECEIVER</span>
-        </div>
-        <div className="swift-result-row">
-          <span>KoreID</span>
-          <strong>{result.koreId}</strong>
-        </div>
-        <div className="swift-result-row">
-          <span>UETR</span>
-          <strong>{result.uetr}</strong>
-        </div>
-        <div className="swift-result-row">
-          <span>MT103 Reference</span>
-          <strong>{result.mt103Reference}</strong>
-        </div>
-        <div className="swift-result-row">
-          <span>Status</span>
-          <strong className="swift-status-dispatched">{result.status}</strong>
-        </div>
-        <div className="swift-result-row">
-          <span>Compliance</span>
-          <strong className="swift-compliance-cleared">{result.complianceStatus}</strong>
-        </div>
-        <div className="swift-result-row">
-          <span>Settlement Date</span>
-          <strong>{new Date(result.settlementDate).toLocaleDateString()} (T+0)</strong>
-        </div>
+        <div className="swift-result-row"><span>Request ID</span><strong>{submitted.requestId}</strong></div>
+        <div className="swift-result-row"><span>Audit ID</span><strong>{submitted.auditId}</strong></div>
+        <div className="swift-result-row"><span>Status</span><strong className="swift-status-pending">{submitted.status}</strong></div>
+        <div className="swift-result-row"><span>Approval Queue</span><strong>{submitted.queue}</strong></div>
+        <div className="swift-result-row"><span>Created At</span><strong>{new Date(submitted.createdAt).toLocaleString()}</strong></div>
+        <div className="swift-result-row"><span>Compliance Summary</span><strong>{submitted.complianceSummary}</strong></div>
       </div>
-      <button className="swift-new-transfer-btn" onClick={resetForm}>New Transfer</button>
+      <div className="swift-form-group top-gap">
+        <h4>Payload Preview</h4>
+        <pre className="swift-payload-preview">{JSON.stringify(submitted.payloadPreview, null, 2)}</pre>
+      </div>
+      <button className="swift-new-transfer-btn" onClick={resetForm}>Create Another Request</button>
     </div>
   );
 
-  const stepLabels = ['Transfer Details', 'SSI Confirmation', 'Compliance Check', 'Confirm & Send', 'Result'];
-  const stepIndex = ['form', 'ssi', 'compliance', 'confirm', 'result'].indexOf(step);
+  const stepLabels = ['Request Details', 'Compliance Gates', 'Review', 'Submitted'];
+  const stepIndex = ['details', 'compliance', 'review', 'submitted'].indexOf(step);
 
   return (
     <div className="swift-transfer">
       <div className="swift-transfer-header">
-        <h2>International SWIFT Transfer</h2>
-        <p>UIP permanently transmitted | All receptors open | T+0 settlement</p>
+        <h2>Treasury & SWIFT Request Intake</h2>
+        <p>Safe request capture with compliance validation, maker-checker routing, and audit preview.</p>
       </div>
 
       <div className="swift-progress">
-        {stepLabels.map((label, i) => (
-          <div key={label} className={`swift-progress-step ${i <= stepIndex ? 'active' : ''} ${i < stepIndex ? 'completed' : ''}`}>
-            <span className="swift-step-number">{i + 1}</span>
+        {stepLabels.map((label, index) => (
+          <div key={label} className={`swift-progress-step ${index <= stepIndex ? 'active' : ''} ${index < stepIndex ? 'completed' : ''}`}>
+            <span className="swift-step-number">{index + 1}</span>
             <span className="swift-step-label">{label}</span>
           </div>
         ))}
@@ -522,29 +518,20 @@ const InternationalSwiftTransfer: React.FC<InternationalSwiftTransferProps> = ({
 
       {error && <div className="swift-error">{error}</div>}
 
-      {step === 'form' && renderFormStep()}
-      {step === 'ssi' && renderSSIStep()}
-      {step === 'compliance' && renderComplianceStep()}
-      {step === 'confirm' && renderConfirmStep()}
-      {step === 'result' && renderResultStep()}
+      {step === 'details' && renderRequestDetails()}
+      {step === 'compliance' && renderCompliance()}
+      {step === 'review' && renderReview()}
+      {step === 'submitted' && renderSubmitted()}
 
-      {step !== 'result' && (
-        <div className="swift-actions">
-          {step !== 'form' && (
-            <button className="swift-back-btn" onClick={() => {
-              const allSteps: ('form' | 'ssi' | 'compliance' | 'confirm' | 'result')[] = ['form', 'ssi', 'compliance', 'confirm'];
-              const idx = allSteps.indexOf(step);
-              if (idx > 0) setStep(allSteps[idx - 1]);
-            }}>
+      {step !== 'submitted' && (
+        <div className="swift-action-bar">
+          {step !== 'details' && (
+            <button className="swift-secondary-btn" onClick={() => setStep(step === 'review' ? 'compliance' : 'details')}>
               Back
             </button>
           )}
-          <button
-            className="swift-next-btn"
-            onClick={handleNextStep}
-            disabled={submitting || (step === 'compliance' && !Object.values(complianceChecks).every(v => v))}
-          >
-            {submitting ? 'Processing...' : step === 'confirm' ? 'Execute Transfer' : 'Next'}
+            <button className="swift-primary-btn" onClick={nextStep} disabled={isSubmitting}>
+              {step === 'review' ? (isSubmitting ? 'Submitting...' : 'Submit For Approval') : 'Continue'}
           </button>
         </div>
       )}

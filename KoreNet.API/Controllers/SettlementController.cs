@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 using Microsoft.AspNetCore.Mvc;
 using Fabric.Data.Repositories;
 using Fabric.Data.Entities;
@@ -24,6 +26,10 @@ namespace KoreNet.API.Controllers
         private readonly IReconciliationService _reconciliationService;
         private readonly IVaultHandler _vaultHandler;
         private readonly ITreasuryBookingPostQueryService _treasuryBookingPostQueryService;
+        private readonly IAtomicSettlementService _atomicSettlementService;
+        private readonly ISettlementOrchestrator _settlementOrchestrator;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SettlementController> _logger;
 
         public SettlementController(
@@ -32,13 +38,21 @@ namespace KoreNet.API.Controllers
             IReconciliationService reconciliationService,
             IVaultHandler vaultHandler,
             ITreasuryBookingPostQueryService treasuryBookingPostQueryService,
-            ILogger<SettlementController> logger)
+            IAtomicSettlementService atomicSettlementService,
+            ISettlementOrchestrator settlementOrchestrator,
+            ILogger<SettlementController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _svc = svc;
             _settlementRepo = settlementRepo;
             _reconciliationService = reconciliationService;
             _vaultHandler = vaultHandler;
             _treasuryBookingPostQueryService = treasuryBookingPostQueryService;
+            _atomicSettlementService = atomicSettlementService;
+            _settlementOrchestrator = settlementOrchestrator;
             _logger = logger;
         }
 
@@ -321,6 +335,32 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                var orchestratorResult = await _settlementOrchestrator.ExecuteAsync(
+                    new ComprehensiveSettlementRequestModel
+                    {
+                        SettlementId = request.SettlementId ?? request.KoreId,
+                        TotalAmount = request.Amount,
+                        Currency = request.Currency,
+                        SettlementType = "ATOMIC",
+                        RequireAtomicSettlement = true,
+                        TransactionReferences = new List<string> { request.KoreId },
+                        RunReconciliation = true,
+                        GenerateReports = true,
+                        IncludeProofOfReserves = true,
+                        IncludeCertificates = true
+                    });
+
+                if (!orchestratorResult.Success)
+                {
+                    _logger.LogWarning("Settlement orchestration failed for {SettlementId}: {Errors}", request.SettlementId ?? request.KoreId, string.Join("; ", orchestratorResult.Errors));
+                    return StatusCode(502, new
+                    {
+                        error = "Settlement orchestration failed",
+                        status = orchestratorResult.Status,
+                        details = string.Join("; ", orchestratorResult.Errors)
+                    });
+                }
+
                 // Create new settlement record
                 var settlement = new SettlementTransactionEntity
                 {
@@ -335,8 +375,10 @@ namespace KoreNet.API.Controllers
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId = request.KoreId,
+                        orchestratorSettlementId = orchestratorResult.SettlementId,
                         sourceAccount = request.SourceAccount,
                         destinationAccount = request.DestinationAccount,
+                        ledgersSettled = orchestratorResult.LedgerResults.Count,
                         initiatedAt = DateTime.UtcNow
                     })
                 };
@@ -350,6 +392,7 @@ namespace KoreNet.API.Controllers
                 {
                     settlementId = created.Id,
                     koreId = request.KoreId,
+                    orchestratorSettlementId = orchestratorResult.SettlementId,
                     status = "PENDING_SETTLEMENT",
                     message = "Settlement initiated successfully",
                     createdAt = created.CreatedAt
@@ -623,27 +666,6 @@ namespace KoreNet.API.Controllers
     
 
         /// <summary>
-        /// Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("health")]
-        [AllowAnonymous]
-        public IActionResult Health()
-        {
-        return Ok(new
-        {
-        service = "Settlement",
-        status = "HEALTHY",
-        version = "77.7.7",
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
-        }
-
-        /// <summary>
         /// Readiness.
         /// </summary>
         /// <returns>An IActionResult with the operation result.</returns>
@@ -655,12 +677,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "Settlement",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -671,7 +688,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("api/settlement/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics()
         {
@@ -725,10 +742,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Settlement", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Settlement-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Settlement", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Settlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -741,10 +770,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Settlement", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Settlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -757,10 +797,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Settlement", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Settlement");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Settlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Settlement", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

@@ -74,4 +74,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+app.MapGrpcService<UCCGrpcService>();
 app.Run();

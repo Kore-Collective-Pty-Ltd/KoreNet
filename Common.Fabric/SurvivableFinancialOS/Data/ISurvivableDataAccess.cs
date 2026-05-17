@@ -1,5 +1,5 @@
 // ISurvivableDataAccess.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Data Access Interface for Production Database Queries
 
 
@@ -14,7 +14,6 @@ namespace Common.Fabric.SurvivableFinancialOS.Data;
 /// Data access interface for the Survivable Financial Operating System.
 /// This interface abstracts database operations and must be implemented
 /// by the consuming application (e.g., KoreNet.API) which has access to FabricDbContext.
-
 /// </summary>
 public interface ISurvivableDataAccess
 {

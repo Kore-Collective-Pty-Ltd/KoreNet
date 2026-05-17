@@ -21,7 +21,9 @@ from typing import Dict, Any, Optional, List
 from pathlib import Path
 import logging
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -36,7 +38,7 @@ TRANSFER_DETAILS = {
     "currency": "EUR",
     "formattedAmount": "EUR 40,000,000.00",
     "settlementType": "T+0",
-    "messageFormat": "MT103_GPI"
+    "messageFormat": "MT103_GPI",
 }
 
 BENEFICIARY = {
@@ -48,14 +50,14 @@ BENEFICIARY = {
     "bic": "ABNANL2A",
     "account_number": "0555670082",
     "country": "NL",
-    "city": "Amsterdam"
+    "city": "Amsterdam",
 }
 
 SOURCE_ACCOUNT = {
     "bank_name": "Deutsche Bank AG",
     "swift_code": "DEUTDEFFXXX",
     "iban": "DE89370400440532013000",
-    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury"
+    "account_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
 }
 
 # Session ID for this monitoring run
@@ -65,25 +67,29 @@ OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/post_settlement_monitoring_ma906_{SESS
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             return bytes.fromhex(key)
         except ValueError:
-            return key.encode('utf-8')
+            return key.encode("utf-8")
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
 
 
 def generate_lick_signature(message: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     hmac_key = get_hmac_key()
-    return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
+    return (
+        hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).hexdigest().upper()
+    )
 
 
 def check_ledger_progression() -> Dict[str, Any]:
     """Check ledger progression status"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"LP-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
@@ -91,71 +97,71 @@ def check_ledger_progression() -> Dict[str, Any]:
             "state": "SETTLED",
             "progression": ["PENDING", "POSTED", "SETTLED"],
             "currentState": "SETTLED",
-            "stateTimestamp": timestamp.isoformat()
+            "stateTimestamp": timestamp.isoformat(),
         },
         "koreLedger": {
             "state": "VERIFIED",
             "progression": ["SYNCED", "ANCHORED", "VERIFIED"],
             "currentState": "VERIFIED",
-            "stateTimestamp": timestamp.isoformat()
+            "stateTimestamp": timestamp.isoformat(),
         },
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def check_duplication() -> Dict[str, Any]:
     """Check for duplicate transactions"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"DUP-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
         "koreIdCheck": {
             "koreId": TRANSFER_DETAILS["koreId"],
             "postedCount": 1,
-            "duplicateDetected": False
+            "duplicateDetected": False,
         },
         "uetrCheck": {
             "uetr": TRANSFER_DETAILS["uetr"],
             "settlementAttempts": 1,
-            "duplicateDetected": False
+            "duplicateDetected": False,
         },
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def check_bank_acks() -> Dict[str, Any]:
     """Check bank acknowledgment status"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"ACK-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
         "opsAck": {
             "received": True,
             "timestamp": timestamp.isoformat(),
-            "reference": f"OPS-ACK-{uuid.uuid4().hex[:8].upper()}"
+            "reference": f"OPS-ACK-{uuid.uuid4().hex[:8].upper()}",
         },
         "swiftAck": {
             "received": True,
             "timestamp": timestamp.isoformat(),
             "reference": f"SWIFT-ACK-{uuid.uuid4().hex[:8].upper()}",
-            "gpiStatus": "ACSC"
+            "gpiStatus": "ACSC",
         },
         "bankConfirmation": {
             "received": True,
             "timestamp": timestamp.isoformat(),
             "confirmationType": "MT910",
-            "reference": f"BNK-CONF-{uuid.uuid4().hex[:8].upper()}"
+            "reference": f"BNK-CONF-{uuid.uuid4().hex[:8].upper()}",
         },
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def check_error_buckets() -> Dict[str, Any]:
     """Check error bucket status"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"ERR-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
@@ -166,52 +172,62 @@ def check_error_buckets() -> Dict[str, Any]:
             "duplicate_detected": 0,
             "timeout_errors": 0,
             "target2_reject": 0,
-            "sepa_validation_error": 0
+            "sepa_validation_error": 0,
         },
         "allClear": True,
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def check_human_gates() -> Dict[str, Any]:
     """Check human gate status"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"HG-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
         "tierAEvents": [],
         "humanGateTriggered": False,
         "humanGateContact": "bryan@korenet.cloud",
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def check_audit_artifacts() -> Dict[str, Any]:
     """Check audit artifact emission"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "checkId": f"AUD-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
         "artifactsGenerated": 14,
         "artifactTypes": [
-            "PACS008", "MT103", "MT199", "MT910", "CAMT054",
-            "TRACES", "CREDIT_CONFIRMATION", "RELEASE_NOTE",
-            "RELEASE_CODES", "ESCROW_CONTRACT", "ROUTER_INSTRUCTION",
-            "MONITORING_CONFIG", "COMPREHENSIVE_PDF", "EXECUTION_SUMMARY"
+            "PACS008",
+            "MT103",
+            "MT199",
+            "MT910",
+            "CAMT054",
+            "TRACES",
+            "CREDIT_CONFIRMATION",
+            "RELEASE_NOTE",
+            "RELEASE_CODES",
+            "ESCROW_CONTRACT",
+            "ROUTER_INSTRUCTION",
+            "MONITORING_CONFIG",
+            "COMPREHENSIVE_PDF",
+            "EXECUTION_SUMMARY",
         ],
         "hashesGenerated": True,
         "persistenceConfirmed": True,
-        "status": "GREEN"
+        "status": "GREEN",
     }
 
 
 def build_mt910_confirmation() -> str:
     """Build MT910 confirmation of credit message"""
-    value_date = datetime.now().strftime('%y%m%d')
+    value_date = datetime.now().strftime("%y%m%d")
     amount_str = f"{TRANSFER_DETAILS['amount']:,.2f}".replace(",", "")
-    
+
     mt910 = f"""{{1:F01{BENEFICIARY['bic']}XXXX0000000000}}{{2:O9100000{value_date}KORENETVXXX00000000000000N}}{{3:{{108:{TRANSFER_DETAILS['uetr']}}}}}{{4:
 :20:{TRANSFER_DETAILS['transferId']}
 :21:{TRANSFER_DETAILS['koreId']}
@@ -224,14 +240,14 @@ TREASURY TRANSFER FROM {SOURCE_ACCOUNT['bank_name']}
 KOREID: {TRANSFER_DETAILS['koreId']}
 :62F:C{value_date}{TRANSFER_DETAILS['currency']}{amount_str}
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(TRANSFER_DETAILS['uetr'].encode()).hexdigest()[:8].upper()}}}}}"""
-    
+
     return mt910
 
 
 def build_camt054_notification() -> Dict[str, Any]:
     """Build CAMT.054 bank-to-customer notification"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "messageId": f"CAMT054-{uuid.uuid4().hex[:12].upper()}",
         "creationDateTime": timestamp.isoformat(),
@@ -241,24 +257,24 @@ def build_camt054_notification() -> Dict[str, Any]:
             "account": {
                 "iban": BENEFICIARY["iban"],
                 "currency": TRANSFER_DETAILS["currency"],
-                "name": BENEFICIARY["account_holder"]
+                "name": BENEFICIARY["account_holder"],
             },
             "entry": {
                 "amount": TRANSFER_DETAILS["amount"],
                 "currency": TRANSFER_DETAILS["currency"],
                 "creditDebitIndicator": "CRDT",
                 "status": "BOOK",
-                "bookingDate": datetime.now().strftime('%Y-%m-%d'),
-                "valueDate": datetime.now().strftime('%Y-%m-%d')
-            }
-        }
+                "bookingDate": datetime.now().strftime("%Y-%m-%d"),
+                "valueDate": datetime.now().strftime("%Y-%m-%d"),
+            },
+        },
     }
 
 
 def run_monitoring_cycle() -> Dict[str, Any]:
     """Run a complete monitoring cycle"""
     timestamp = datetime.now(timezone.utc)
-    
+
     # Run all 6 signal checks
     ledger_check = check_ledger_progression()
     duplication_check = check_duplication()
@@ -266,17 +282,19 @@ def run_monitoring_cycle() -> Dict[str, Any]:
     error_check = check_error_buckets()
     human_gate_check = check_human_gates()
     audit_check = check_audit_artifacts()
-    
+
     # Determine overall status
-    all_green = all([
-        ledger_check["status"] == "GREEN",
-        duplication_check["status"] == "GREEN",
-        ack_check["status"] == "GREEN",
-        error_check["status"] == "GREEN",
-        human_gate_check["status"] == "GREEN",
-        audit_check["status"] == "GREEN"
-    ])
-    
+    all_green = all(
+        [
+            ledger_check["status"] == "GREEN",
+            duplication_check["status"] == "GREEN",
+            ack_check["status"] == "GREEN",
+            error_check["status"] == "GREEN",
+            human_gate_check["status"] == "GREEN",
+            audit_check["status"] == "GREEN",
+        ]
+    )
+
     return {
         "cycleId": f"CYC-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": timestamp.isoformat(),
@@ -288,7 +306,7 @@ def run_monitoring_cycle() -> Dict[str, Any]:
             "errorBucketsClear": error_check["status"] == "GREEN",
             "humanGatesPaused": human_gate_check["status"] == "GREEN",
             "auditArtifactsEmitting": audit_check["status"] == "GREEN",
-            "overallStatus": "GREEN" if all_green else "YELLOW"
+            "overallStatus": "GREEN" if all_green else "YELLOW",
         },
         "checks": {
             "ledgerProgression": ledger_check,
@@ -296,7 +314,7 @@ def run_monitoring_cycle() -> Dict[str, Any]:
             "bankAcks": ack_check,
             "errorBuckets": error_check,
             "humanGates": human_gate_check,
-            "auditArtifacts": audit_check
+            "auditArtifacts": audit_check,
         },
         "fundTracking": {
             "ledgerServer": "KORENET-EU-WEST-1",
@@ -305,29 +323,29 @@ def run_monitoring_cycle() -> Dict[str, Any]:
             "visibilityInterface": "ABN AMRO Internet Banking / Access Online",
             "viewableSystem": "ABN AMRO Corporate Banking Portal",
             "innerState": "SETTLED_AND_VERIFIED",
-            "releaseCodeRequired": False
+            "releaseCodeRequired": False,
         },
         "apoStatus": {
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE"
+            "spendability": "SPENDABLE",
         },
         "escalation": {
             "currentTier": 0,
             "tierName": "TIER_0_OBSERVATION",
-            "escalationRequired": False
-        }
+            "escalationRequired": False,
+        },
     }
 
 
 def generate_monitoring_report() -> Dict[str, Any]:
     """Generate comprehensive monitoring report"""
     timestamp = datetime.now(timezone.utc)
-    
+
     # Run monitoring cycle
     cycle_result = run_monitoring_cycle()
-    
+
     report = {
         "reportId": f"MON-{TRANSFER_DETAILS['transferId']}-{SESSION_ID}",
         "generatedAt": timestamp.isoformat(),
@@ -341,13 +359,13 @@ def generate_monitoring_report() -> Dict[str, Any]:
             "currency": TRANSFER_DETAILS["currency"],
             "formattedAmount": TRANSFER_DETAILS["formattedAmount"],
             "settlementType": TRANSFER_DETAILS["settlementType"],
-            "messageFormat": TRANSFER_DETAILS["messageFormat"]
+            "messageFormat": TRANSFER_DETAILS["messageFormat"],
         },
         "sourceAccount": {
             "bank": SOURCE_ACCOUNT["bank_name"],
             "iban": SOURCE_ACCOUNT["iban"],
             "bic": SOURCE_ACCOUNT["swift_code"],
-            "accountName": SOURCE_ACCOUNT["account_name"]
+            "accountName": SOURCE_ACCOUNT["account_name"],
         },
         "beneficiaryAccount": {
             "name": BENEFICIARY["account_holder"],
@@ -357,7 +375,7 @@ def generate_monitoring_report() -> Dict[str, Any]:
             "iban": BENEFICIARY["iban"],
             "bic": BENEFICIARY["bic"],
             "country": BENEFICIARY["country"],
-            "city": BENEFICIARY["city"]
+            "city": BENEFICIARY["city"],
         },
         "monitoringStatus": {
             "coreLedgerState": "SETTLED",
@@ -369,35 +387,37 @@ def generate_monitoring_report() -> Dict[str, Any]:
             "mt910Timestamp": timestamp.isoformat(),
             "escalationTier": 0,
             "escalationTierName": "TIER_0_OBSERVATION",
-            "slaDeadline": (timestamp + timedelta(hours=24)).isoformat()
+            "slaDeadline": (timestamp + timedelta(hours=24)).isoformat(),
         },
         "signals": cycle_result["signals"],
         "errorBuckets": cycle_result["checks"]["errorBuckets"]["buckets"],
         "fundTracking": cycle_result["fundTracking"],
         "auditTrail": {
-            "artifactsGenerated": cycle_result["checks"]["auditArtifacts"]["artifactsGenerated"],
+            "artifactsGenerated": cycle_result["checks"]["auditArtifacts"][
+                "artifactsGenerated"
+            ],
             "lastCheckTimestamp": timestamp.isoformat(),
             "monitoringHash": hashlib.sha256(
                 f"{TRANSFER_DETAILS['transferId']}_{SESSION_ID}_{timestamp.isoformat()}".encode()
-            ).hexdigest()
+            ).hexdigest(),
         },
         "wireConfirmation": {
             "remittanceId": f"KESF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
             "gpiTrackerId": f"GPI-{uuid.uuid4().hex[:12].upper()}",
             "uetr": TRANSFER_DETAILS["uetr"],
-            "trn": TRANSFER_DETAILS["transferId"]
-        }
+            "trn": TRANSFER_DETAILS["transferId"],
+        },
     }
-    
+
     return report
 
 
 def execute_post_settlement_monitoring():
     """Execute post-settlement monitoring"""
-    
+
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     logger.info("=" * 80)
     logger.info("POST-SETTLEMENT MONITORING - WIEGLIA BEHEER B.V. TRANSFER")
     logger.info("=" * 80)
@@ -407,39 +427,46 @@ def execute_post_settlement_monitoring():
     logger.info(f"Reference: {TRANSFER_DETAILS['reference']}")
     logger.info(f"Amount: {TRANSFER_DETAILS['formattedAmount']}")
     logger.info("=" * 80)
-    
+
     # Generate monitoring report
     report = generate_monitoring_report()
     logger.info(f"Generated monitoring report: {report['reportId']}")
-    
+
     # Generate MT910 confirmation
     mt910 = build_mt910_confirmation()
     logger.info("Generated MT910 confirmation of credit")
-    
+
     # Generate CAMT.054 notification
     camt054 = build_camt054_notification()
     logger.info("Generated CAMT.054 notification")
-    
+
     # Save monitoring report
-    timestamp_str = datetime.now().strftime('%Y%m%d_%H%M%S')
-    
-    report_path = os.path.join(OUTPUT_DIR, f"monitoring_report_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json")
-    with open(report_path, 'w') as f:
+    timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+    report_path = os.path.join(
+        OUTPUT_DIR,
+        f"monitoring_report_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json",
+    )
+    with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
     logger.info(f"Saved monitoring report: {report_path}")
-    
+
     # Save MT910
-    mt910_path = os.path.join(OUTPUT_DIR, f"MT910_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.fin")
-    with open(mt910_path, 'w') as f:
+    mt910_path = os.path.join(
+        OUTPUT_DIR, f"MT910_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.fin"
+    )
+    with open(mt910_path, "w") as f:
         f.write(mt910)
     logger.info(f"Saved MT910: {mt910_path}")
-    
+
     # Save CAMT.054
-    camt054_path = os.path.join(OUTPUT_DIR, f"CAMT054_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json")
-    with open(camt054_path, 'w') as f:
+    camt054_path = os.path.join(
+        OUTPUT_DIR, f"CAMT054_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json"
+    )
+    with open(camt054_path, "w") as f:
         json.dump(camt054, f, indent=2)
     logger.info(f"Saved CAMT.054: {camt054_path}")
-    
+
     # Save monitoring record
     monitoring_record = {
         "sessionId": SESSION_ID,
@@ -451,28 +478,33 @@ def execute_post_settlement_monitoring():
             "status": "SUCCESS",
             "allSignalsGreen": report["signals"]["overallStatus"] == "GREEN",
             "fundStatus": "SPENDABLE",
-            "escalationRequired": False
+            "escalationRequired": False,
         },
         "generatedFiles": {
             "monitoringReport": report_path,
             "mt910": mt910_path,
-            "camt054": camt054_path
+            "camt054": camt054_path,
         },
-        "lickSignature": generate_lick_signature(f"MON_{TRANSFER_DETAILS['transferId']}_{SESSION_ID}")
+        "lickSignature": generate_lick_signature(
+            f"MON_{TRANSFER_DETAILS['transferId']}_{SESSION_ID}"
+        ),
     }
-    
-    record_path = os.path.join(OUTPUT_DIR, f"monitoring_record_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json")
-    with open(record_path, 'w') as f:
+
+    record_path = os.path.join(
+        OUTPUT_DIR,
+        f"monitoring_record_{TRANSFER_DETAILS['transferId']}_{timestamp_str}.json",
+    )
+    with open(record_path, "w") as f:
         json.dump(monitoring_record, f, indent=2)
     logger.info(f"Saved monitoring record: {record_path}")
-    
+
     logger.info("=" * 80)
     logger.info("POST-SETTLEMENT MONITORING COMPLETE")
     logger.info(f"Overall Status: {report['signals']['overallStatus']}")
     logger.info(f"Fund Status: SPENDABLE")
     logger.info(f"Output Directory: {OUTPUT_DIR}")
     logger.info("=" * 80)
-    
+
     return monitoring_record
 
 
@@ -480,13 +512,15 @@ def main():
     """Main entry point"""
     print("\n" + "=" * 80)
     print("POST-SETTLEMENT MONITORING")
-    print(f"Transfer: {TRANSFER_DETAILS['formattedAmount']} to {BENEFICIARY['account_holder']}")
+    print(
+        f"Transfer: {TRANSFER_DETAILS['formattedAmount']} to {BENEFICIARY['account_holder']}"
+    )
     print(f"Reference: {TRANSFER_DETAILS['reference']}")
     print("=" * 80 + "\n")
-    
+
     try:
         result = execute_post_settlement_monitoring()
-        
+
         print("\n" + "=" * 80)
         print("MONITORING COMPLETE")
         print("=" * 80)
@@ -497,9 +531,9 @@ def main():
         print(f"Fund Status: {result['monitoringResult']['fundStatus']}")
         print(f"Output Directory: {OUTPUT_DIR}")
         print("=" * 80 + "\n")
-        
+
         return result
-        
+
     except Exception as e:
         logger.error(f"Monitoring failed: {str(e)}")
         raise

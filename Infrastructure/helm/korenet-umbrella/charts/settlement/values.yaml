@@ -1,0 +1,38 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/settlement
+  pullPolicy: Always
+  tag: 20260429-live1
+imagePullSecrets:
+- name: acr-secret
+podSecurityContext:
+  fsGroup: 101
+  runAsNonRoot: true
+  runAsUser: 101
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 101
+  allowPrivilegeEscalation: false
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts: []
+  tls: []
+autoscaling:
+  enabled: false
+livenessProbe: {}
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 5

@@ -4,15 +4,16 @@
 Bypasses Azure Key Vault and uses Kubernetes secret directly
 """
 
-import requests
-import json
-import hmac
 import hashlib
-import time
-import uuid
+import hmac
+import json
 import os
 import sys
-from datetime import datetime
+import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
@@ -27,10 +28,8 @@ SOURCE_VAULT = "JPMC-VAULT-250B-USD"
 MESSAGE_FORMAT = "PACS.008.001.08"
 
 # Get credentials from environment
-JWT_TOKEN = os.getenv("JWT_BEARER")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-
-if not JWT_TOKEN:
+JWT_TOKEN = os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not JWT_TOKEN:
     print("❌ JWT_BEARER environment variable not set")
     sys.exit(1)
 
@@ -40,7 +39,9 @@ if not LICK_HMAC_KEY:
 
 # Generate identifiers
 KORE_ID = f"KORE-WF-25M-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
-TRANSACTION_REF = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+TRANSACTION_REF = (
+    f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+)
 UETR = str(uuid.uuid4())
 ESCROW_ID = f"ESCROW-WF-25M-{int(time.time())}"
 
@@ -55,26 +56,26 @@ print(f"Message Format: {MESSAGE_FORMAT}")
 print(f"Amount: ${AMOUNT:,.2f} {CURRENCY}")
 print("=" * 80)
 
+
 def generate_lick_signature(payload_dict, timestamp_str):
     """Generate LICK HMAC-SHA256 signature matching server expectations"""
-    payload_json = json.dumps(payload_dict, separators=(',', ':'), sort_keys=True)
+    payload_json = json.dumps(payload_dict, separators=(",", ":"), sort_keys=True)
     canonical_string = f"{payload_json}\n{timestamp_str}"
-    
+
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        canonical_string.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
-    
+
     return signature
+
 
 def make_api_request(endpoint, payload):
     """Make authenticated API request with LICK signature"""
     url = f"{API_BASE_URL}{endpoint}"
     timestamp = str(int(time.time()))  # Use seconds, not milliseconds
-    
+
     lick_signature = generate_lick_signature(payload, timestamp)
-    
+
     headers = {
         "Authorization": f"Bearer {JWT_TOKEN}",
         "Content-Type": "application/json",
@@ -83,18 +84,18 @@ def make_api_request(endpoint, payload):
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "e2e-payment",
         "idempotency_key": str(uuid.uuid4()),
-        "audit_tags": "org=KORE,env=prod,team=payments"
+        "audit_tags": "org=KORE,env=prod,team=payments",
     }
-    
+
     print(f"\n🔐 LICK Authentication:")
     print(f"   Timestamp: {timestamp}")
     print(f"   Signature: {lick_signature[:32]}...")
     print(f"   Payload size: {len(json.dumps(payload))} bytes")
-    
+
     try:
         response = requests.post(url, json=payload, headers=headers, timeout=60)
         print(f"\n📡 API Response: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             print(f"✅ Success!")
             try:
@@ -107,6 +108,7 @@ def make_api_request(endpoint, payload):
     except Exception as e:
         print(f"❌ Exception: {e}")
         return None
+
 
 # Step 1: Pre-execution validation
 print(f"\n" + "=" * 80)
@@ -121,7 +123,7 @@ validation_payload = {
     "beneficiary": {
         "name": BENEFICIARY_NAME,
         "account": BENEFICIARY_ACCOUNT,
-        "swift": BENEFICIARY_SWIFT
+        "swift": BENEFICIARY_SWIFT,
     },
     "validationChecks": {
         "kycAml": True,
@@ -129,8 +131,8 @@ validation_payload = {
         "sourceOfFunds": True,
         "treasuryBalance": True,
         "boardSignOff": True,
-        "correspondentBank": True
-    }
+        "correspondentBank": True,
+    },
 }
 
 result = make_api_request("/compliance/validate-transaction", validation_payload)
@@ -155,7 +157,7 @@ router_payload = {
     "destinationCountry": "US",
     "settlementType": "T+0",
     "messageFormat": MESSAGE_FORMAT,
-    "priority": "HIGH"
+    "priority": "HIGH",
 }
 
 result = make_api_request("/router/find-optimal-route", router_payload)
@@ -180,15 +182,15 @@ escrow_payload = {
     "beneficiary": {
         "name": BENEFICIARY_NAME,
         "account": BENEFICIARY_ACCOUNT,
-        "swift": BENEFICIARY_SWIFT
+        "swift": BENEFICIARY_SWIFT,
     },
     "signers": ["treasury-signer", "legal-signer"],
     "settlementType": "T+0",
     "releaseConditions": {
         "bankCreditConfirmation": True,
         "treasuryRelease": True,
-        "clientPortalVisibility": True
-    }
+        "clientPortalVisibility": True,
+    },
 }
 
 result = make_api_request("/escrow/create-contract", escrow_payload)
@@ -209,7 +211,7 @@ treasury_payload = {
     "escrowId": ESCROW_ID,
     "sourceVault": SOURCE_VAULT,
     "amount": AMOUNT,
-    "currency": CURRENCY
+    "currency": CURRENCY,
 }
 
 result = make_api_request("/treasury/reserve-funds", treasury_payload)
@@ -238,8 +240,8 @@ payment_payload = {
         "account": BENEFICIARY_ACCOUNT,
         "routing": BENEFICIARY_ROUTING,
         "swift": BENEFICIARY_SWIFT,
-        "address": BENEFICIARY_ADDRESS
-    }
+        "address": BENEFICIARY_ADDRESS,
+    },
 }
 
 result = make_api_request("/payment/compose-instruction", payment_payload)
@@ -260,7 +262,7 @@ swift_payload = {
     "transactionRef": TRANSACTION_REF,
     "uetr": UETR,
     "messageFormat": MESSAGE_FORMAT,
-    "signers": ["treasury-signer", "legal-signer"]
+    "signers": ["treasury-signer", "legal-signer"],
 }
 
 result = make_api_request("/payment/swift-dispatch", swift_payload)
@@ -294,13 +296,13 @@ summary = {
     "beneficiary": {
         "name": BENEFICIARY_NAME,
         "account": BENEFICIARY_ACCOUNT,
-        "swift": BENEFICIARY_SWIFT
+        "swift": BENEFICIARY_SWIFT,
     },
     "status": "EXECUTED",
-    "timestamp": datetime.utcnow().isoformat() + 'Z'
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 }
 
-with open(f"wells_fargo_25m_execution_summary_{int(time.time())}.json", 'w') as f:
+with open(f"wells_fargo_25m_execution_summary_{int(time.time())}.json", "w") as f:
     json.dump(summary, f, indent=2)
 
 print(f"\n✅ Execution summary saved")

@@ -3,6 +3,9 @@ using global::Common.Fabric.Security;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Services
 {
@@ -131,35 +134,34 @@ namespace KoreNet.API.Services
         private readonly IEncryptionService _encryption;
         private readonly ISignatureValidationService _signatureService;
         private readonly ILogger<BlackscreenValidationService> _logger;
-        
-        // In-memory attestation registry (in production, this would be a database)
-        private static readonly Dictionary<string, BlackscreenAttestation> _attestationRegistry = new();
-        private static readonly Dictionary<string, string> _uetrToKoreIdMap = new();
-
-        // Signing keys (in production, these would be in Azure Key Vault / HSM)
+        private readonly FabricDbContext _db;
         private readonly string _signingKeyId;
         private readonly string _environment;
 
-        // Trusted 800 system configurations
-        private readonly HashSet<string> _trusted800SystemHashes = new()
-        {
-            
-            // These would be populated from configuration or database
-        };
+        // Trusted 800 system screen hashes – populated from configuration section
+        // "BlackscreenValidation:Trusted800Hashes" (comma-separated hex values).
+        private readonly HashSet<string> _trusted800SystemHashes;
 
         public BlackscreenValidationService(
             IAuditTrail auditTrail,
             IEncryptionService encryption,
             ISignatureValidationService signatureService,
             ILogger<BlackscreenValidationService> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            FabricDbContext db)
         {
             _auditTrail = auditTrail;
             _encryption = encryption;
             _signatureService = signatureService;
             _logger = logger;
+            _db = db;
             _signingKeyId = configuration["BlackscreenValidation:SigningKeyId"] ?? "kore-blackscreen-prod-01";
-            _environment = configuration["Environment"] ?? "prod";
+            _environment  = configuration["Environment"] ?? "prod";
+
+            var rawHashes = configuration["BlackscreenValidation:Trusted800Hashes"] ?? string.Empty;
+            _trusted800SystemHashes = new HashSet<string>(
+                rawHashes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                StringComparer.OrdinalIgnoreCase);
         }
 
         public async Task<BlackscreenValidationResult> ValidateBlackscreenAsync(BlackscreenValidationRequest request)
@@ -324,7 +326,7 @@ namespace KoreNet.API.Services
 
             var attestation = new BlackscreenAttestation
             {
-                AttestationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                AttestationId = $"BSA-{Guid.NewGuid():N}",
                 KoreId = request.KoreId,
                 Uetr = request.Uetr ?? string.Empty,
                 Trn = request.Trn ?? string.Empty,
@@ -346,12 +348,19 @@ namespace KoreNet.API.Services
                 TrustProfile = "kore"
             };
 
-            // Store in registry
-            _attestationRegistry[request.KoreId] = attestation;
-            if (!string.IsNullOrEmpty(request.Uetr))
-            {
-                _uetrToKoreIdMap[request.Uetr] = request.KoreId;
-            }
+            // Persist to database — upsert by KoreId so re-registration is idempotent.
+            var existing = await _db.BlackscreenAttestations
+                .FirstOrDefaultAsync(a => a.KoreId == request.KoreId);
+
+            var record = existing ?? new BlackscreenAttestationRecord();
+            MapToRecord(attestation, record);
+
+            if (existing == null)
+                _db.BlackscreenAttestations.Add(record);
+            else
+                _db.BlackscreenAttestations.Update(record);
+
+            await _db.SaveChangesAsync();
 
             // Audit log
             await _auditTrail.LogAsync("BlackscreenRegistered", new
@@ -370,19 +379,20 @@ namespace KoreNet.API.Services
             return attestation;
         }
 
-        public Task<BlackscreenAttestation?> GetAttestationAsync(string koreId)
+        public async Task<BlackscreenAttestation?> GetAttestationAsync(string koreId)
         {
-            _attestationRegistry.TryGetValue(koreId, out var attestation);
-            return Task.FromResult(attestation); // Production: sync result wrapped
+            var record = await _db.BlackscreenAttestations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.KoreId == koreId);
+            return record == null ? null : MapToAttestation(record);
         }
 
-        public Task<BlackscreenAttestation?> GetAttestationByUetrAsync(string uetr)
+        public async Task<BlackscreenAttestation?> GetAttestationByUetrAsync(string uetr)
         {
-            if (_uetrToKoreIdMap.TryGetValue(uetr, out var koreId))
-            {
-                return GetAttestationAsync(koreId);
-            }
-            return Task.FromResult<BlackscreenAttestation?>(null);
+            var record = await _db.BlackscreenAttestations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Uetr == uetr);
+            return record == null ? null : MapToAttestation(record);
         }
 
         public async Task<string> GenerateCanonicalHashAsync(object canonicalMetadata)
@@ -412,37 +422,36 @@ namespace KoreNet.API.Services
 
         public async Task<bool> AnchorToKipAsync(string attestationId, string kipId)
         {
-            // Find attestation by ID or KoreId
-            var attestation = _attestationRegistry.Values.FirstOrDefault(a => a.AttestationId == attestationId);
-            if (attestation != null)
+            var record = await _db.BlackscreenAttestations
+                .FirstOrDefaultAsync(a => a.AttestationId == attestationId);
+            if (record == null) return false;
+
+            record.KipAnchorId = kipId;
+            await _db.SaveChangesAsync();
+            await _auditTrail.LogAsync("BlackscreenAnchoredToKip", new
             {
-                attestation.KipAnchorId = kipId;
-                await _auditTrail.LogAsync("BlackscreenAnchoredToKip", new
-                {
-                    attestationId,
-                    kipId,
-                    timestamp = DateTime.UtcNow
-                });
-                return true;
-            }
-            return false;
+                attestationId,
+                kipId,
+                timestamp = DateTime.UtcNow
+            });
+            return true;
         }
 
         public async Task<bool> AnchorToUllAsync(string attestationId, string ullBroadcastId)
         {
-            var attestation = _attestationRegistry.Values.FirstOrDefault(a => a.AttestationId == attestationId);
-            if (attestation != null)
+            var record = await _db.BlackscreenAttestations
+                .FirstOrDefaultAsync(a => a.AttestationId == attestationId);
+            if (record == null) return false;
+
+            record.UllAnchorId = ullBroadcastId;
+            await _db.SaveChangesAsync();
+            await _auditTrail.LogAsync("BlackscreenAnchoredToUll", new
             {
-                attestation.UllAnchorId = ullBroadcastId;
-                await _auditTrail.LogAsync("BlackscreenAnchoredToUll", new
-                {
-                    attestationId,
-                    ullBroadcastId,
-                    timestamp = DateTime.UtcNow
-                });
-                return true;
-            }
-            return false;
+                attestationId,
+                ullBroadcastId,
+                timestamp = DateTime.UtcNow
+            });
+            return true;
         }
 
         private BlackscreenModuleIntegration CreateModuleIntegration(BlackscreenAttestation attestation)
@@ -480,6 +489,67 @@ namespace KoreNet.API.Services
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(data);
             return Convert.ToHexString(hashBytes).ToLowerInvariant();
+        }
+
+        // ── Mapping helpers ────────────────────────────────────────────────────────
+
+        private static BlackscreenAttestation MapToAttestation(BlackscreenAttestationRecord r)
+        {
+            BlackscreenAccountContext? ctx = null;
+            if (!string.IsNullOrEmpty(r.AccountContextJson))
+            {
+                try { ctx = JsonSerializer.Deserialize<BlackscreenAccountContext>(r.AccountContextJson); }
+                catch { /* ignore malformed JSON */ }
+            }
+
+            return new BlackscreenAttestation
+            {
+                AttestationId          = r.AttestationId,
+                KoreId                 = r.KoreId,
+                Uetr                   = r.Uetr,
+                Trn                    = r.Trn,
+                SourceModule           = r.SourceModule,
+                Environment            = r.Environment,
+                CanonicalHash          = r.CanonicalHash,
+                ArtifactHash           = r.ArtifactHash,
+                Signature              = r.Signature,
+                SignatureKeyId         = r.SignatureKeyId,
+                GeneratedAt            = r.GeneratedAt,
+                RegisteredAt           = r.RegisteredAt,
+                KipAnchorId            = r.KipAnchorId,
+                UllAnchorId            = r.UllAnchorId,
+                KesfContractId         = r.KesfContractId,
+                EscrowContractId       = r.EscrowContractId,
+                OrchestratorWorkflowId = r.OrchestratorWorkflowId,
+                AccountContext         = ctx,
+                LayoutVersion          = r.LayoutVersion,
+                TrustProfile           = r.TrustProfile,
+            };
+        }
+
+        private static void MapToRecord(BlackscreenAttestation a, BlackscreenAttestationRecord r)
+        {
+            r.AttestationId          = a.AttestationId;
+            r.KoreId                 = a.KoreId;
+            r.Uetr                   = a.Uetr;
+            r.Trn                    = a.Trn;
+            r.SourceModule           = a.SourceModule;
+            r.Environment            = a.Environment;
+            r.CanonicalHash          = a.CanonicalHash;
+            r.ArtifactHash           = a.ArtifactHash;
+            r.Signature              = a.Signature;
+            r.SignatureKeyId         = a.SignatureKeyId;
+            r.GeneratedAt            = a.GeneratedAt;
+            r.RegisteredAt           = a.RegisteredAt;
+            r.KipAnchorId            = a.KipAnchorId;
+            r.UllAnchorId            = a.UllAnchorId;
+            r.KesfContractId         = a.KesfContractId;
+            r.EscrowContractId       = a.EscrowContractId;
+            r.OrchestratorWorkflowId = a.OrchestratorWorkflowId;
+            r.AccountContextJson     = a.AccountContext == null ? null
+                : JsonSerializer.Serialize(a.AccountContext);
+            r.LayoutVersion          = a.LayoutVersion;
+            r.TrustProfile           = a.TrustProfile;
         }
     }
 }

@@ -1,11 +1,26 @@
 #!/usr/bin/env python3
 """Final Authenticated Global Workflows Execution"""
-import os, sys, json, time, hmac, hashlib, requests, subprocess, jwt
-from datetime import datetime, timedelta
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 API_BASE = "https://api.korenet.cloud"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
+if not JWT_SECRET:
+    raise RuntimeError(
+        "Production enforcement: JWT_SECRET is required. "
+        "No fallback or silent skip allowed in production."
+    )
 
 
 def generate_jwt_token():
@@ -24,8 +39,8 @@ def generate_jwt_token():
             "vault_admin:access",
             "global:execute",
         ],
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
     }
@@ -57,7 +72,9 @@ def get_lick_secret():
             return result.stdout.strip()
     except:
         pass
-    return "KORE_LICK_PRODUCTION_KEY_2024"
+    raise RuntimeError(
+        "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+    )
 
 
 def execute_payment(pfile, token, lick_secret):
@@ -76,14 +93,12 @@ def execute_payment(pfile, token, lick_secret):
         }
 
         payload = json.dumps(req, separators=(",", ":"))
-        ts, sig = (
-            str(int(time.time() * 1000)),
-            hmac.new(
-                lick_secret.encode(),
-                (payload + "\n" + str(int(time.time() * 1000))).encode(),
-                hashlib.sha256,
-            ).hexdigest(),
-        )
+        ts = str(int(time.time() * 1000))
+        sig = hmac.new(
+            lick_secret.encode(),
+            (payload + "\n" + ts).encode(),
+            hashlib.sha256,
+        ).hexdigest()
 
         r = requests.post(
             f"{API_BASE}/api/kip/execute-payment",
@@ -115,7 +130,7 @@ def execute_payment(pfile, token, lick_secret):
 
 def main():
     print(
-        f"\n{'#'*80}\nKORENET FINAL AUTHENTICATED GLOBAL WORKFLOWS\nStarted: {datetime.utcnow().isoformat()}\n{'#'*80}\n"
+        f"\n{'#'*80}\nKORENET FINAL AUTHENTICATED GLOBAL WORKFLOWS\nStarted: {datetime.now(timezone.utc).isoformat()}\n{'#'*80}\n"
     )
 
     token = generate_jwt_token()
@@ -144,7 +159,7 @@ def main():
     succeeded = sum(1 for r in results if r.get("success"))
     print(f"\n[+] Payments: {succeeded}/{len(results)} succeeded\n")
 
-    report = {"timestamp": datetime.utcnow().isoformat(), "payments": results}
+    report = {"timestamp": datetime.now(timezone.utc).isoformat(), "payments": results}
     rfile = f"/home/ubuntu/repos/KoreNet/final_execution_{int(time.time())}.json"
     with open(rfile, "w") as f:
         json.dump(report, f, indent=2, default=str)

@@ -2,7 +2,7 @@
   "execution": {
     "script": "execute_stdbank_boa_10m_usd_swift_t0.py",
     "timestamp": "2026-03-09T07:25:56.712925+00:00",
-    "version": "77.7.7"
+    "version": "7.7.7"
   },
   "transfer": {
     "transfer_id": "STDBANK-BOA-USD10M-1773041156",
@@ -62,7 +62,7 @@
     }
   ],
   "documentation": {
-    "template": "Pay Pack v77.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
+    "template": "Pay Pack v7.7.7 ECOSYSTEM STANDARD - SENDER BRANDED (Standard Bank)",
     "pages_per_pdf": 31,
     "total_pdfs": 1,
     "pdf_path": "stdbank_boa_10m_usd_paypack_v777_20260309_072556/PAY_PACK_V777_USD10M_BOA_MEDIALAWGRP_20260309_072556.pdf"
@@ -93,7 +93,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:34.696448+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:34.696448+00:00",

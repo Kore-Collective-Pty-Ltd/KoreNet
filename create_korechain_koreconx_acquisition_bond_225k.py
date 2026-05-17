@@ -7,6 +7,7 @@ Counterparty: Kore Collective, Beneficiaries: KoreChain and KoreConX
 
 import json
 import datetime
+from datetime import timezone
 import time
 import hashlib
 
@@ -45,9 +46,9 @@ def create_225k_acquisition_bond():
         "currency": "USD",
         "bond_type": "ACQUISITION_SURETY_BOND",
         "property_type": "IMMEDIATELY_CALLABLE",
-        "issue_date": datetime.datetime.utcnow().isoformat() + "Z",
+        "issue_date": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "maturity_date": (
-            datetime.datetime.utcnow() + datetime.timedelta(days=3650)
+            datetime.datetime.now(timezone.utc) + datetime.timedelta(days=3650)
         ).isoformat()
         + "Z",  # 10 years
         "callable_status": "IMMEDIATELY_CALLABLE",
@@ -199,25 +200,25 @@ def create_225k_acquisition_bond():
                 "name": "BW Maiden",
                 "role": "Governor",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Kore Society Sovereign DAO Cooperative",
                 "role": "Sovereign Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "General Benjii",
                 "role": "Primary Authority",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "name": "Notary Public",
                 "role": "Legal Notarization",
                 "signature_status": "APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         ],
         "authorization_status": "FULLY_APPROVED",
@@ -399,7 +400,7 @@ DIGITAL SIGNATURES (4/4 REQUIRED):
 
 ═══════════════════════════════════════════════════════════════════════════════
 Certificate Hash: {certificate_hash}
-Generated: {datetime.datetime.utcnow().isoformat()}Z
+Generated: {datetime.datetime.now(timezone.utc).isoformat()}Z
 Blockchain Anchored: Ethereum Mainnet
 Regulatory Compliance: SARB, MiCA, Basel III/IV
 ═══════════════════════════════════════════════════════════════════════════════
@@ -425,7 +426,7 @@ For questions or support:
 
     production_record = {
         "operation_type": "ACQUISITION_BOND_CREATION",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "bond_configuration": bond_config,
         "counterparty": counterparty_config,
         "beneficiaries": beneficiaries_config,
@@ -452,32 +453,32 @@ For questions or support:
         "events": [
             {
                 "event_type": "BOND_CREATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"225K USD acquisition bond created for KoreChain and KoreConX",
             },
             {
                 "event_type": "LLOYD_INSURANCE_ACTIVATED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Lloyd's insurance policy {lloyd_policy_id} activated with 2x coverage (450K USD)",
             },
             {
                 "event_type": "BINANCE_REGISTERED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"Bond registered on Binance with symbol {binance_config['trading_symbol']}",
             },
             {
                 "event_type": "VAULT_BACKING_CONFIRMED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": f"KCSA vault backing confirmed: €{backing_amount_eur:,.2f} EUR",
             },
             {
                 "event_type": "MULTI_SIGNATURE_APPROVED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "All 4 required signatures obtained and verified",
             },
             {
                 "event_type": "CLIENT_PORTAL_ACCESS_GRANTED",
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "details": "Portal access granted to korechain@korenet.vip",
             },
         ],

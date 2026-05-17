@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v77.7.7 Generator + Raw TXT Bank & Regulator Issued Documents
+Pay Pack PDF v7.7.7 Generator + Raw TXT Bank & Regulator Issued Documents
 
-Generates comprehensive consolidated Pay Pack PDF v77.7.7 for both $10M USD
+Generates comprehensive consolidated Pay Pack PDF v7.7.7 for both $10M USD
 ACH Direct Debit transfers from Wells Fargo Treasury, plus all raw TXT
 bank-issued and regulator-issued documents.
 
 Reads execution_results.json from the execution output directory.
 
-Pay Pack PDF v77.7.7 includes:
+Pay Pack PDF v7.7.7 includes:
 - PACS.008 message structure
 - MT103 official confirmation copy
 - Payment slip with T+0 settlement
@@ -42,7 +42,7 @@ Raw TXT documents include:
 - FDIC Insurance Certificate
 - AML/BSA Compliance Certificate
 
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
 import json
@@ -772,11 +772,11 @@ def generate_all_raw_txt_documents(results: dict, output_dir: str) -> dict:
 
 
 # =============================================================================
-# PAY PACK PDF v77.7.7 GENERATOR
+# PAY PACK PDF v7.7.7 GENERATOR
 # =============================================================================
 
 def generate_paypack_pdf_777(result: dict, pdf_path: str):
-    """Generate comprehensive Pay Pack PDF v77.7.7 for a single transfer"""
+    """Generate comprehensive Pay Pack PDF v7.7.7 for a single transfer"""
     if not HAS_REPORTLAB:
         print(f"SKIP: reportlab not available for {pdf_path}")
         return
@@ -828,7 +828,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     # =========================================================================
     elements.append(Spacer(1, 30))
     elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    elements.append(Paragraph("Pay Pack PDF v77.7.7", subtitle_style))
+    elements.append(Paragraph("Pay Pack PDF v7.7.7", subtitle_style))
     elements.append(Paragraph("Omega Ultra Sovereign Edition", subtitle_style))
     elements.append(Spacer(1, 15))
     elements.append(Paragraph(f"<b>ACH Direct Debit Transfer</b>", subtitle_style))
@@ -1329,12 +1329,12 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Paragraph(f"Document Hash: {generate_hash(f'PAYPACK-777-{result[chr(39)+'trn'+chr(39)] if False else result['trn']}')}", small_style))
 
     elements.append(Spacer(1, 20))
-    elements.append(Paragraph("--- END OF PAY PACK PDF v77.7.7 ---", footer_style))
+    elements.append(Paragraph("--- END OF PAY PACK PDF v7.7.7 ---", footer_style))
     elements.append(Paragraph("KORE COLLECTIVE PTY LTD | Registration: 2020/118214/07", footer_style))
     elements.append(Paragraph("Omega Ultra Sovereign Edition | CONFIDENTIAL", footer_style))
 
     doc.build(elements)
-    print(f"Pay Pack PDF v77.7.7 generated: {pdf_path}")
+    print(f"Pay Pack PDF v7.7.7 generated: {pdf_path}")
 
 
 # =============================================================================
@@ -1343,7 +1343,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
 
 def main():
     print("=" * 100)
-    print("PAY PACK PDF v77.7.7 GENERATOR + RAW TXT BANK & REGULATOR DOCUMENTS")
+    print("PAY PACK PDF v7.7.7 GENERATOR + RAW TXT BANK & REGULATOR DOCUMENTS")
     print("=" * 100)
 
     # Load execution results
@@ -1356,8 +1356,8 @@ def main():
     print("\n--- GENERATING RAW TXT BANK & REGULATOR DOCUMENTS ---")
     all_raw_docs = generate_all_raw_txt_documents(results, output_dir)
 
-    # Generate Pay Pack PDF v77.7.7 for each transfer
-    print("\n--- GENERATING PAY PACK PDF v77.7.7 ---")
+    # Generate Pay Pack PDF v7.7.7 for each transfer
+    print("\n--- GENERATING PAY PACK PDF v7.7.7 ---")
     for key, result in results.items():
         if not key.startswith("transfer"):
             continue

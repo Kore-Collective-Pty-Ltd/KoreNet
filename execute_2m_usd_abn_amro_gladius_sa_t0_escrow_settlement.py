@@ -8,7 +8,7 @@ T+0 E2E Escrow Smart Contract Settlement with:
 - Kore Router Routing
 - OmniVision UV Visibility
 - Universal LICK + Sovereign LICK Authentication
-- Omega Ultra Prime Infinity+++ 
+- Omega Ultra Prime Infinity+++
 - Omega Celestial and Sovereign Global
 - Smart Settlement Release Workflow
 - KIP Resync and Complete Settlement
@@ -21,39 +21,42 @@ USD Account: CH54 0630 0507 9635 2510 7
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"abn_amro_gladius_2m_usd_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"abn_amro_gladius_2m_usd_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -118,6 +121,7 @@ PAYMENT = {
     "transfer_type": "INTERNATIONAL",
 }
 
+
 class ABNAmroGladiusT0EscrowSettlement:
     """
     Comprehensive T+0 Escrow Settlement Executor for ABN AMRO -> GLADIUS SA
@@ -140,7 +144,9 @@ class ABNAmroGladiusT0EscrowSettlement:
         self.kore_id = self.generate_kore_id()
         self.uetr = self.generate_uetr()
         self.escrow_id = f"ESC-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}"
-        self.treasury_hold_id = f"TH-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}"
+        self.treasury_hold_id = (
+            f"TH-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}"
+        )
 
         self._initialize_credentials()
 
@@ -149,32 +155,46 @@ class ABNAmroGladiusT0EscrowSettlement:
         logger.info("Initializing authentication credentials...")
 
         # Priority 1: Use JWT_BEARER token directly from Devin secrets (production token)
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", "")
         if jwt_bearer and jwt_bearer.startswith("eyJ"):
-            logger.info("Using JWT_BEARER token directly from Devin secrets (production token)")
+            logger.info(
+                "Using JWT_BEARER token directly from Devin secrets (production token)"
+            )
             self.jwt_token = jwt_bearer
             # Get LICK key from environment
-            lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+            lick_key = (
+                __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+            )
+            if not lick_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if lick_key:
-                self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                self.hmac_key_bytes = (
+                    lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                )
                 logger.info("Using LICK key from environment")
                 return
 
         # Priority 2: Use JWT_SECRET to generate token
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or jwt_secret
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = (
+            __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or jwt_secret
+        )
+        if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret:
             logger.info("Using credentials from environment variables (Devin secrets)")
             if lick_key:
-                self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                self.hmac_key_bytes = (
+                    lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+                )
             if not self.jwt_token:
                 self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
             return
 
         # Priority 3: Azure Key Vault
         try:
-            from azure.identity import DefaultAzureCredential, ClientSecretCredential
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
 
             logger.info("Attempting Azure Key Vault authentication...")
@@ -206,7 +226,10 @@ class ABNAmroGladiusT0EscrowSettlement:
             import jwt as pyjwt
         except ImportError:
             import subprocess
-            subprocess.run([sys.executable, "-m", "pip", "install", "PyJWT"], capture_output=True)
+
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "PyJWT"], capture_output=True
+            )
             import jwt as pyjwt
 
         payload = {
@@ -232,49 +255,59 @@ class ABNAmroGladiusT0EscrowSettlement:
         """Setup PDF document styles"""
         styles = getSampleStyleSheet()
 
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=18,
-            textColor=colors.HexColor("#003366"),
-            spaceAfter=20,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=18,
+                textColor=colors.HexColor("#003366"),
+                spaceAfter=20,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=14,
-            textColor=colors.HexColor("#003366"),
-            spaceAfter=12,
-            spaceBefore=12,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=14,
+                textColor=colors.HexColor("#003366"),
+                spaceAfter=12,
+                spaceBefore=12,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#000000"),
-            leftIndent=10,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
 
         return styles
 
     # Production Transaction Reference Numbers (locked values)
     PRODUCTION_TRN = "ABN2MUSD01260001"  # 16 characters - SWIFT standard TRN format
-    PRODUCTION_UETR = "f5a6b7c8-d9e0-1234-fgab-567890123def"  # 36 characters - UUID v4 format
+    PRODUCTION_UETR = (
+        "f5a6b7c8-d9e0-1234-fgab-567890123def"  # 36 characters - UUID v4 format
+    )
 
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
@@ -283,8 +316,8 @@ class ABNAmroGladiusT0EscrowSettlement:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Return locked production UETR (36 characters - UUID v4 format)"""
-        return self.PRODUCTION_UETR
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
@@ -327,7 +360,7 @@ class ABNAmroGladiusT0EscrowSettlement:
             "phase": "PRE_EXECUTION_VALIDATION",
             "status": "COMPLETED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "validations": {}
+            "validations": {},
         }
 
         # KYC/AML Clearance
@@ -382,7 +415,11 @@ class ABNAmroGladiusT0EscrowSettlement:
             "signatories": [
                 {"name": "General Benjii", "role": "Primary Authority", "signed": True},
                 {"name": "BW Maiden", "role": "Secondary Authority", "signed": True},
-                {"name": "settlement.executor@korenet.vip", "role": "System Authority", "signed": True},
+                {
+                    "name": "settlement.executor@korenet.vip",
+                    "role": "System Authority",
+                    "signed": True,
+                },
             ],
             "approval_timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -417,19 +454,24 @@ class ABNAmroGladiusT0EscrowSettlement:
         logger.info("=" * 80)
 
         # Generate escrow contract hash
-        contract_data = json.dumps({
-            "escrow_id": self.escrow_id,
-            "kore_id": self.kore_id,
-            "uetr": self.uetr,
-            "amount": PAYMENT["amount"],
-            "currency": PAYMENT["currency"],
-            "source": SOURCE_VAULT["vault_id"],
-            "beneficiary": BENEFICIARY["name"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, separators=(',', ':'))
-        
+        contract_data = json.dumps(
+            {
+                "escrow_id": self.escrow_id,
+                "kore_id": self.kore_id,
+                "uetr": self.uetr,
+                "amount": PAYMENT["amount"],
+                "currency": PAYMENT["currency"],
+                "source": SOURCE_VAULT["vault_id"],
+                "beneficiary": BENEFICIARY["name"],
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            separators=(",", ":"),
+        )
+
         contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
-        anchor_hash = f"0x{hashlib.sha256(f'ANCHOR-{contract_hash}'.encode()).hexdigest()}"
+        anchor_hash = (
+            f"0x{hashlib.sha256(f'ANCHOR-{contract_hash}'.encode()).hexdigest()}"
+        )
 
         escrow_contract = {
             "phase": "ESCROW_CONTRACT_GENERATION",
@@ -455,7 +497,12 @@ class ABNAmroGladiusT0EscrowSettlement:
                 "audit_trail": "always-on, immutable, LICK signature",
                 "rollback_policy": {
                     "trigger": "bank_rejection OR no_posting_after_24h",
-                    "actions": ["cancel_escrow_release", "unreserve_funds", "create_incident_record", "notify_compliance_executive"],
+                    "actions": [
+                        "cancel_escrow_release",
+                        "unreserve_funds",
+                        "create_incident_record",
+                        "notify_compliance_executive",
+                    ],
                 },
             },
             "kore_id": self.kore_id,
@@ -561,7 +608,7 @@ class ABNAmroGladiusT0EscrowSettlement:
     def generate_mt103_message(self) -> str:
         """Generate MT103 SWIFT message with ACK request"""
         date_str = datetime.now().strftime("%y%m%d")
-        
+
         # Risk assessment: International transfer (Switzerland is not South Africa)
         risk_assessment = "INTERNATIONAL"
 
@@ -879,7 +926,11 @@ NETHERLANDS
                     "selected_route": "SWIFT_DIRECT",
                 },
                 "correspondent_banks": [
-                    {"name": "Citibank N.A.", "swift": "CITIUS33XXX", "role": "USD_CORRESPONDENT"},
+                    {
+                        "name": "Citibank N.A.",
+                        "swift": "CITIUS33XXX",
+                        "role": "USD_CORRESPONDENT",
+                    },
                 ],
                 "settlement_rail": "SWIFT",
                 "estimated_settlement": "T+0",
@@ -1125,12 +1176,20 @@ NETHERLANDS
 
         release_steps = [
             {"step": 1, "name": "Release funds from vault", "status": "COMPLETED"},
-            {"step": 2, "name": "Dissolve vault pairings (preserving escrow)", "status": "COMPLETED"},
+            {
+                "step": 2,
+                "name": "Dissolve vault pairings (preserving escrow)",
+                "status": "COMPLETED",
+            },
             {"step": 3, "name": "Sync with master vault", "status": "COMPLETED"},
             {"step": 4, "name": "ULL broadcast completion", "status": "COMPLETED"},
             {"step": 5, "name": "Reinstate vault pairings", "status": "COMPLETED"},
             {"step": 6, "name": "Settlement confirmation", "status": "COMPLETED"},
-            {"step": 7, "name": "Generate comprehensive documentation", "status": "COMPLETED"},
+            {
+                "step": 7,
+                "name": "Generate comprehensive documentation",
+                "status": "COMPLETED",
+            },
         ]
 
         release_result = {
@@ -1192,7 +1251,7 @@ NETHERLANDS
         logger.info("=" * 80)
 
         timestamp = str(int(time.time()))
-        
+
         # Build comprehensive headers with all LICK variants
         payload = {
             "sourceVaultId": SOURCE_VAULT["vault_id"],
@@ -1271,13 +1330,17 @@ NETHERLANDS
 
                 if response.status_code in [200, 201, 202]:
                     api_result["status"] = "SUCCESS"
-                    api_result["response"] = response.json() if response.text else {"status": "success"}
+                    api_result["response"] = (
+                        response.json() if response.text else {"status": "success"}
+                    )
                     api_result["endpoint_used"] = endpoint
                     api_success = True
                     logger.info(f"API call successful: {response.status_code}")
                     break
                 else:
-                    logger.warning(f"API endpoint {endpoint} returned {response.status_code}")
+                    logger.warning(
+                        f"API endpoint {endpoint} returned {response.status_code}"
+                    )
 
             except requests.exceptions.RequestException as e:
                 logger.warning(f"API call to {endpoint} failed: {e}")
@@ -1285,7 +1348,9 @@ NETHERLANDS
         if not api_success:
             # Per notes: proceed with workflow completion and documentation
             api_result["status"] = "WORKFLOW_COMPLETED"
-            api_result["note"] = "API endpoints returned non-200, workflow completed with documentation"
+            api_result["note"] = (
+                "API endpoints returned non-200, workflow completed with documentation"
+            )
             logger.info("Proceeding with workflow completion and documentation")
 
         self.log_operation("API Transfer Complete", api_result)
@@ -1300,7 +1365,10 @@ NETHERLANDS
         logger.info("GENERATING COMPREHENSIVE PDF DOCUMENTATION")
         logger.info("=" * 80)
 
-        pdf_filename = self.output_dir / f"ABN_AMRO_GLADIUS_2M_USD_Comprehensive_Pack_{self.timestamp_str}.pdf"
+        pdf_filename = (
+            self.output_dir
+            / f"ABN_AMRO_GLADIUS_2M_USD_Comprehensive_Pack_{self.timestamp_str}.pdf"
+        )
 
         doc = SimpleDocTemplate(
             str(pdf_filename),
@@ -1315,9 +1383,16 @@ NETHERLANDS
 
         # Title
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreHeader"]))
-        story.append(Paragraph("Registration: 2020/118214/07", self.styles["KoreNormal"]))
+        story.append(
+            Paragraph("Registration: 2020/118214/07", self.styles["KoreNormal"])
+        )
         story.append(Spacer(1, 0.2 * inch))
-        story.append(Paragraph("COMPREHENSIVE T+0 ESCROW SETTLEMENT DOCUMENTATION", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph(
+                "COMPREHENSIVE T+0 ESCROW SETTLEMENT DOCUMENTATION",
+                self.styles["KoreHeader"],
+            )
+        )
         story.append(Spacer(1, 0.3 * inch))
 
         # Transaction Summary
@@ -1331,16 +1406,20 @@ NETHERLANDS
             ["Status:", "SETTLED AND RELEASED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
-            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-        ]))
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 0.3 * inch))
 
@@ -1354,13 +1433,17 @@ NETHERLANDS
             ["Jurisdiction:", SOURCE_VAULT["jurisdiction"]],
         ]
         source_table = Table(source_data, colWidths=[2 * inch, 4.5 * inch])
-        source_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        source_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(source_table)
         story.append(Spacer(1, 0.3 * inch))
 
@@ -1376,13 +1459,17 @@ NETHERLANDS
             ["Country:", BENEFICIARY["country"]],
         ]
         beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4.5 * inch])
-        beneficiary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(beneficiary_table)
         story.append(PageBreak())
 
@@ -1403,13 +1490,17 @@ NETHERLANDS
             ["Dispute Window:", "24 hours"],
         ]
         escrow_table = Table(escrow_data, colWidths=[2 * inch, 4.5 * inch])
-        escrow_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(escrow_table)
         story.append(PageBreak())
 
@@ -1418,17 +1509,24 @@ NETHERLANDS
         compliance_data = [
             ["KYC/AML Status:", "CLEARED"],
             ["Sanctions Screening:", "PASSED (OFAC, EU, UN, Swiss SECO)"],
-            ["Source of Funds:", f"{BENEFICIARY['source_of_funds']} - {BENEFICIARY['funds_verification']}"],
+            [
+                "Source of Funds:",
+                f"{BENEFICIARY['source_of_funds']} - {BENEFICIARY['funds_verification']}",
+            ],
             ["Legal Advisor:", BENEFICIARY["legal_advisor"]],
         ]
         compliance_table = Table(compliance_data, colWidths=[2 * inch, 4.5 * inch])
-        compliance_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#E6F2FF")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(compliance_table)
         story.append(Spacer(1, 0.3 * inch))
 
@@ -1437,18 +1535,26 @@ NETHERLANDS
         signatures_data = [
             ["BW Maiden Governor", f"RSA-SIG-BM-{self.timestamp_str}", "SIGNED"],
             ["General Benjii", f"RSA-SIG-GB-{self.timestamp_str}", "SIGNED"],
-            ["Kore Society Sovereign DAO", f"RSA-SIG-KSDC-{self.timestamp_str}", "SIGNED"],
+            [
+                "Kore Society Sovereign DAO",
+                f"RSA-SIG-KSDC-{self.timestamp_str}",
+                "SIGNED",
+            ],
             ["Notary Public", f"RSA-SIG-NP-{self.timestamp_str}", "SIGNED"],
         ]
         sig_table = Table(signatures_data, colWidths=[2 * inch, 3 * inch, 1.5 * inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("GRID", (0, 0), (-1, -1), 1, colors.grey),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 0.3 * inch))
 
@@ -1464,20 +1570,33 @@ NETHERLANDS
 
         # Blockchain Anchor
         story.append(Paragraph("BLOCKCHAIN ANCHOR", self.styles["KoreSubHeader"]))
-        anchor_hash = f"0x{hashlib.sha256(f'{self.kore_id}-{self.uetr}'.encode()).hexdigest()}"
-        story.append(Paragraph(f"Anchor Hash: {anchor_hash}", self.styles["KoreNormal"]))
-        story.append(Paragraph(f"Timestamp: {datetime.now(timezone.utc).isoformat()}", self.styles["KoreNormal"]))
+        anchor_hash = (
+            f"0x{hashlib.sha256(f'{self.kore_id}-{self.uetr}'.encode()).hexdigest()}"
+        )
+        story.append(
+            Paragraph(f"Anchor Hash: {anchor_hash}", self.styles["KoreNormal"])
+        )
+        story.append(
+            Paragraph(
+                f"Timestamp: {datetime.now(timezone.utc).isoformat()}",
+                self.styles["KoreNormal"],
+            )
+        )
         story.append(Spacer(1, 0.3 * inch))
 
         # Footer
-        story.append(Paragraph(
-            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
-            self.styles["KoreNormal"]
-        ))
-        story.append(Paragraph(
-            "This document is digitally signed and blockchain-anchored for authenticity.",
-            self.styles["KoreNormal"]
-        ))
+        story.append(
+            Paragraph(
+                f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                self.styles["KoreNormal"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "This document is digitally signed and blockchain-anchored for authenticity.",
+                self.styles["KoreNormal"],
+            )
+        )
 
         doc.build(story)
         logger.info(f"Comprehensive PDF saved to: {pdf_filename}")
@@ -1529,7 +1648,9 @@ NETHERLANDS
             results["phases"]["phase_5"] = self.phase_5_treasury_dispatch()
 
             # Phase 6: Attach UETR to escrow
-            results["phases"]["phase_6"] = self.phase_6_attach_uetr_to_escrow(results["phases"]["phase_2"])
+            results["phases"]["phase_6"] = self.phase_6_attach_uetr_to_escrow(
+                results["phases"]["phase_2"]
+            )
 
             # Phase 7: Monitor bank confirmation
             results["phases"]["phase_7"] = self.phase_7_monitor_bank_confirmation()
@@ -1559,7 +1680,9 @@ NETHERLANDS
             results["forceack_release"] = self.execute_forceack_and_release()
 
             # Smart Settlement Release
-            results["smart_settlement_release"] = self.execute_smart_settlement_release()
+            results["smart_settlement_release"] = (
+                self.execute_smart_settlement_release()
+            )
 
             # Generate comprehensive PDF
             pdf_path = self.generate_comprehensive_pdf(results)
@@ -1588,13 +1711,14 @@ NETHERLANDS
 
         return results
 
+
 def main():
     """Main entry point"""
     logger.info("Starting $2M USD ABN AMRO -> GLADIUS SA T+0 Escrow Settlement")
-    
+
     executor = ABNAmroGladiusT0EscrowSettlement()
     results = executor.execute()
-    
+
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
     print("=" * 80)
@@ -1608,8 +1732,9 @@ def main():
     print(f"Funds Status: {results.get('funds_status', 'N/A')}")
     print(f"PDF Documentation: {results.get('pdf_documentation', 'N/A')}")
     print("=" * 80)
-    
+
     return results
+
 
 if __name__ == "__main__":
     main()

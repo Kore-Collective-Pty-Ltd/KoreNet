@@ -9,7 +9,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Cross-Module Integration Service
     /// Provides unified integration across all KoreNet modules
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface ICrossModuleIntegrationService
     {
@@ -25,7 +25,7 @@ namespace Common.Fabric.Services
         public string ModuleName { get; set; } = string.Empty;
         public bool IsHealthy { get; set; }
         public DateTime LastChecked { get; set; }
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public Dictionary<string, object> Metadata { get; set; } = new();
         public List<string> ActiveIntegrations { get; set; } = new();
     }
@@ -74,7 +74,7 @@ namespace Common.Fabric.Services
                 ModuleName = moduleName,
                 IsHealthy = true,
                 LastChecked = DateTime.UtcNow,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ActiveIntegrations = GetModuleIntegrations(moduleName)
             };
 

@@ -66,7 +66,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<SubmissionResult> SubmitToRegulatorAsync(SubmissionInput input, CancellationToken ct = default)
         {
             var operationId = $"RAS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("RAS_V77.7.7: Submitting to regulator - PackId={PackId}, Regulator={Regulator}", input.PackId, input.Regulator);
+            _logger.LogInformation("RAS_V7.7.7: Submitting to regulator - PackId={PackId}, Regulator={Regulator}", input.PackId, input.Regulator);
 
             try
             {
@@ -92,7 +92,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     BankName = pack.BankName,
                     SubmittedAt = policy != SubmissionPolicy.MANUAL_APPROVAL ? DateTime.UtcNow : null,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "RAS_V77.7.7"
+                    CreatedBy = "RAS_V7.7.7"
                 };
                 regulatorCase.CaseHash = ComputeHash($"{regulatorCase.CaseId}|{regulatorCase.EvidencePackId}|{regulatorCase.Regulator}|{DateTime.UtcNow:O}");
 
@@ -123,7 +123,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "RAS_V77.7.7: Failed to submit to regulator");
+                _logger.LogError(ex, "RAS_V7.7.7: Failed to submit to regulator");
                 throw;
             }
         }
@@ -181,7 +181,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task ProcessAutoSubmissionsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("RAS_V77.7.7: Processing auto-submissions");
+            _logger.LogInformation("RAS_V7.7.7: Processing auto-submissions");
             try
             {
                 var now = DateTime.UtcNow;
@@ -215,7 +215,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 await _auditTrail.LogAsync("RAS_AutoProcessing", new { eligiblePacks = eligiblePacks.Count, narrativeLieCases = narrativeLieCases.Count, timestamp = now });
             }
-            catch (Exception ex) { _logger.LogError(ex, "RAS_V77.7.7: Failed to process auto-submissions"); }
+            catch (Exception ex) { _logger.LogError(ex, "RAS_V7.7.7: Failed to process auto-submissions"); }
         }
 
         public async Task<RASSummary> GetServiceSummaryAsync(CancellationToken ct = default)
@@ -332,7 +332,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<int> ProcessAutoSubmissionQueueAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("RAS_V77.7.7: Processing auto-submission queue");
+            _logger.LogInformation("RAS_V7.7.7: Processing auto-submission queue");
             try
             {
                 await ProcessAutoSubmissionsAsync(ct);
@@ -340,7 +340,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "RAS_V77.7.7: Failed to process auto-submission queue");
+                _logger.LogError(ex, "RAS_V7.7.7: Failed to process auto-submission queue");
                 return 0;
             }
         }

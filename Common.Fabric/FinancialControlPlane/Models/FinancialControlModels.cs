@@ -1,5 +1,5 @@
 // FinancialControlModels.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 6: Financial Control Plane
 // Revenue recognition, Fee accrual, Interest engines, Transfer pricing, Intercompany settlement
 // Invariant: No profit recognition may reduce systemic survivability
@@ -62,7 +62,7 @@ public class RevenueRecognitionState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalRevenue { get; set; }
     public decimal RecognizedRevenue { get; set; }
@@ -105,7 +105,7 @@ public class FeeAccrualState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalAccruedFees { get; set; }
     public decimal TotalCollectedFees { get; set; }
@@ -151,7 +151,7 @@ public class InterestEngineState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalInterestIncome { get; set; }
     public decimal TotalInterestExpense { get; set; }
@@ -196,7 +196,7 @@ public class TransferPricingState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public List<TransferPricingPolicy> Policies { get; set; } = new();
     public List<IntercompanyTransaction> Transactions { get; set; } = new();
@@ -237,7 +237,7 @@ public class IntercompanySettlementState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalIntercompanyReceivables { get; set; }
     public decimal TotalIntercompanyPayables { get; set; }
@@ -281,7 +281,7 @@ public class FinancialControlPlaneState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "777.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public RevenueRecognitionState RevenueState { get; set; } = new();
     public FeeAccrualState FeeState { get; set; } = new();

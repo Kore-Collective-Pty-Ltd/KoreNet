@@ -7,16 +7,17 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses Azure Service Principal authentication to access secrets and execute real transfers.
 Implements multiple fallback methods for maximum success probability.
 """
-import requests
-import json
-import datetime
-import os
-import uuid
-import time
-import subprocess
-import hmac
-import hashlib
 import base64
+import datetime
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import uuid
+
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 AZURE_KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net/"
@@ -51,7 +52,7 @@ def setup_azure_authentication():
 
         sp_data = json.loads(azure_sp)
 
-        os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId", "")
+        os.environ["AZURE_CLIENT_ID"] = sp_data.get("clientId")
         os.environ["AZURE_CLIENT_SECRET"] = sp_data.get("clientSecret", "")
         os.environ["AZURE_TENANT_ID"] = sp_data.get("tenantId", "")
         os.environ["AZURE_SUBSCRIPTION_ID"] = sp_data.get("subscriptionId", "")
@@ -89,9 +90,9 @@ def generate_production_jwt():
     """Generate production JWT token for superadmin access"""
     try:
         jwt_secret = (
-            os.getenv("JWT_SECRET")
+            os.environ["JWT_SECRET"]
             or os.getenv("PRODUCTION_JWT_SECRET")
-            or os.getenv("JWT_BEARER")
+            or os.getenv("JWT_BEARER", "")
             or get_azure_secret_with_cli("JWT_SECRET_KEY")
             or get_azure_secret_with_cli("PRODUCTION_JWT_SECRET")
         )
@@ -142,7 +143,10 @@ def generate_lick_signature(data, timestamp):
         lick_key = (
             get_azure_secret_with_cli("KORE-LICK-HMAC-KEY")
             or get_azure_secret_with_cli("KORE_LICK_HMAC_KEY")
-            or os.getenv("KORE_LICK_HMAC_KEY")
+            or os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
         )
 
         if not lick_key:
@@ -390,8 +394,8 @@ def execute_vault_to_vault_transfers():
 
     try:
         prod_token = (
-            os.getenv("KORENET_PROD_TOKEN")
-            or os.getenv("JWT_BEARER")
+            os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+            or os.getenv("JWT_BEARER", "")
             or get_azure_secret_with_cli("KORENET_PROD_TOKEN")
             or generate_production_jwt()
         )

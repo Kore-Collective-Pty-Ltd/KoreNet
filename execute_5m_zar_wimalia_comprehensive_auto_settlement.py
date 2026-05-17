@@ -11,16 +11,18 @@ Beneficiary Details:
 - Amount: 5,000,000.00 ZAR
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,7 +79,7 @@ class Wimalia5MAutoSettlementWorkflow:
     def setup_authentication(self) -> bool:
         """Setup production authentication using JWT_BEARER"""
         try:
-            jwt_bearer = os.getenv("JWT_BEARER")
+            jwt_bearer = os.getenv("JWT_BEARER", "")
             if jwt_bearer:
                 self.auth_headers = {
                     "Authorization": f"Bearer {jwt_bearer}",
@@ -99,6 +101,46 @@ class Wimalia5MAutoSettlementWorkflow:
         except Exception as e:
             logger.error(f"❌ Authentication setup failed: {e}")
             return False
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_vault_release(self) -> bool:
         """Execute vault fund release for 2.5M ZAR"""
@@ -140,6 +182,25 @@ class Wimalia5MAutoSettlementWorkflow:
             logger.error(f"❌ Vault release failed: {e}")
             self.workflow_steps["vault_release"] = "FAILED"
             return False
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def execute_kip_resync(self) -> bool:
         """Execute KIP resync workflow with comprehensive metadata"""
@@ -1297,7 +1358,7 @@ def main():
 
 
 if __name__ == "__main__":
-    import sys
     import random
+    import sys
 
     sys.exit(main())

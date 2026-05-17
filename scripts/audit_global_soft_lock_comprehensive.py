@@ -45,79 +45,276 @@ from typing import Any, Dict, List
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Audit Configuration
 AUDIT_CONFIG = {
     "audit_type": "GLOBAL_COMPREHENSIVE_SOFT_LOCK_AUDIT",
     "scope": "ALL_BANKS_ALL_COMPONENTS_GLOBAL",
     "authority": "TIER_1_FINANCIAL_FORENSICS_REGULATOR_GRADE",
-    "jurisdiction": ["SARB", "ECB", "FCA", "FINMA", "BaFin", "FSCA", "MAS", "HKMA", "OCC", "FDIC"],
+    "jurisdiction": [
+        "SARB",
+        "ECB",
+        "FCA",
+        "FINMA",
+        "BaFin",
+        "FSCA",
+        "MAS",
+        "HKMA",
+        "OCC",
+        "FDIC",
+    ],
 }
 
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
-    "world-expert-military", "transcendental", "prime-quest", "infinite-infinity",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
+    "world-expert-military",
+    "transcendental",
+    "prime-quest",
+    "infinite-infinity",
 ]
 
 # All Banks to Audit
 ALL_BANKS = {
     "south_africa": [
-        {"name": "ABSA Bank", "swift": "ABSAZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "First National Bank (FNB)", "swift": "FINEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "Investec Bank Limited", "swift": "IVESZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "Standard Bank", "swift": "SBZAZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "Capitec Bank", "swift": "CABLZAJJXXX", "country": "ZA", "regulator": "SARB"},
-        {"name": "Nedbank", "swift": "NEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
+        {
+            "name": "ABSA Bank",
+            "swift": "ABSAZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
+        {
+            "name": "First National Bank (FNB)",
+            "swift": "FINEDSZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
+        {
+            "name": "Investec Bank Limited",
+            "swift": "IVESZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
+        {
+            "name": "Standard Bank",
+            "swift": "SBZAZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
+        {
+            "name": "Capitec Bank",
+            "swift": "CABLZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
+        {
+            "name": "Nedbank",
+            "swift": "NEDSZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
     ],
     "europe": [
-        {"name": "ABN AMRO Bank", "swift": "ABNANL2AXXX", "country": "NL", "regulator": "ECB"},
-        {"name": "Rabobank", "swift": "RABONL2UXXX", "country": "NL", "regulator": "ECB"},
-        {"name": "ING Bank", "swift": "INGBNL2AXXX", "country": "NL", "regulator": "ECB"},
-        {"name": "Deutsche Bank", "swift": "DEUTDEFFXXX", "country": "DE", "regulator": "BaFin"},
-        {"name": "Commerzbank", "swift": "COBADEFFXXX", "country": "DE", "regulator": "BaFin"},
-        {"name": "BNP Paribas", "swift": "BNPAFRPPXXX", "country": "FR", "regulator": "ECB"},
-        {"name": "Societe Generale", "swift": "SOGEFRPPXXX", "country": "FR", "regulator": "ECB"},
-        {"name": "Credit Agricole", "swift": "AGRIFRPPXXX", "country": "FR", "regulator": "ECB"},
+        {
+            "name": "ABN AMRO Bank",
+            "swift": "ABNANL2AXXX",
+            "country": "NL",
+            "regulator": "ECB",
+        },
+        {
+            "name": "Rabobank",
+            "swift": "RABONL2UXXX",
+            "country": "NL",
+            "regulator": "ECB",
+        },
+        {
+            "name": "ING Bank",
+            "swift": "INGBNL2AXXX",
+            "country": "NL",
+            "regulator": "ECB",
+        },
+        {
+            "name": "Deutsche Bank",
+            "swift": "DEUTDEFFXXX",
+            "country": "DE",
+            "regulator": "BaFin",
+        },
+        {
+            "name": "Commerzbank",
+            "swift": "COBADEFFXXX",
+            "country": "DE",
+            "regulator": "BaFin",
+        },
+        {
+            "name": "BNP Paribas",
+            "swift": "BNPAFRPPXXX",
+            "country": "FR",
+            "regulator": "ECB",
+        },
+        {
+            "name": "Societe Generale",
+            "swift": "SOGEFRPPXXX",
+            "country": "FR",
+            "regulator": "ECB",
+        },
+        {
+            "name": "Credit Agricole",
+            "swift": "AGRIFRPPXXX",
+            "country": "FR",
+            "regulator": "ECB",
+        },
         {"name": "UBS", "swift": "UBSWCHZHXXX", "country": "CH", "regulator": "FINMA"},
-        {"name": "Credit Suisse", "swift": "CRNEDSZAJJXXX", "country": "CH", "regulator": "FINMA"},
-        {"name": "Barclays UK", "swift": "BARCGB22XXX", "country": "GB", "regulator": "FCA"},
-        {"name": "HSBC UK", "swift": "MIDLGB22XXX", "country": "GB", "regulator": "FCA"},
-        {"name": "Lloyds Bank", "swift": "LOYDGB2LXXX", "country": "GB", "regulator": "FCA"},
-        {"name": "NatWest", "swift": "NWBKGB2LXXX", "country": "GB", "regulator": "FCA"},
-        {"name": "Santander UK", "swift": "ABBYGB2LXXX", "country": "GB", "regulator": "FCA"},
+        {
+            "name": "Credit Suisse",
+            "swift": "CRNEDSZAJJXXX",
+            "country": "CH",
+            "regulator": "FINMA",
+        },
+        {
+            "name": "Barclays UK",
+            "swift": "BARCGB22XXX",
+            "country": "GB",
+            "regulator": "FCA",
+        },
+        {
+            "name": "HSBC UK",
+            "swift": "MIDLGB22XXX",
+            "country": "GB",
+            "regulator": "FCA",
+        },
+        {
+            "name": "Lloyds Bank",
+            "swift": "LOYDGB2LXXX",
+            "country": "GB",
+            "regulator": "FCA",
+        },
+        {
+            "name": "NatWest",
+            "swift": "NWBKGB2LXXX",
+            "country": "GB",
+            "regulator": "FCA",
+        },
+        {
+            "name": "Santander UK",
+            "swift": "ABBYGB2LXXX",
+            "country": "GB",
+            "regulator": "FCA",
+        },
     ],
     "united_states": [
-        {"name": "JPMorgan Chase", "swift": "CHNEDSZAJJXXX", "country": "US", "regulator": "OCC"},
-        {"name": "Bank of America", "swift": "BOFAUS3NXXX", "country": "US", "regulator": "OCC"},
-        {"name": "Citibank", "swift": "CITIUS33XXX", "country": "US", "regulator": "OCC"},
-        {"name": "Wells Fargo", "swift": "WFBIUS6SXXX", "country": "US", "regulator": "OCC"},
-        {"name": "Goldman Sachs", "swift": "GNEDSZAJJXXX", "country": "US", "regulator": "FDIC"},
-        {"name": "Morgan Stanley", "swift": "MNEDSZAJJXXX", "country": "US", "regulator": "FDIC"},
+        {
+            "name": "JPMorgan Chase",
+            "swift": "CHNEDSZAJJXXX",
+            "country": "US",
+            "regulator": "OCC",
+        },
+        {
+            "name": "Bank of America",
+            "swift": "BOFAUS3NXXX",
+            "country": "US",
+            "regulator": "OCC",
+        },
+        {
+            "name": "Citibank",
+            "swift": "CITIUS33XXX",
+            "country": "US",
+            "regulator": "OCC",
+        },
+        {
+            "name": "Wells Fargo",
+            "swift": "WFBIUS6SXXX",
+            "country": "US",
+            "regulator": "OCC",
+        },
+        {
+            "name": "Goldman Sachs",
+            "swift": "GNEDSZAJJXXX",
+            "country": "US",
+            "regulator": "FDIC",
+        },
+        {
+            "name": "Morgan Stanley",
+            "swift": "MNEDSZAJJXXX",
+            "country": "US",
+            "regulator": "FDIC",
+        },
     ],
     "asia": [
-        {"name": "HSBC Hong Kong", "swift": "HSBCHKHHHKH", "country": "HK", "regulator": "HKMA"},
-        {"name": "Bank of China", "swift": "BKCHCNBJXXX", "country": "CN", "regulator": "PBOC"},
-        {"name": "DBS Bank", "swift": "DBSSSGSGXXX", "country": "SG", "regulator": "MAS"},
-        {"name": "OCBC Bank", "swift": "OCBCSGSGXXX", "country": "SG", "regulator": "MAS"},
-        {"name": "Standard Chartered HK", "swift": "SCBLHKHHXXX", "country": "HK", "regulator": "HKMA"},
+        {
+            "name": "HSBC Hong Kong",
+            "swift": "HSBCHKHHHKH",
+            "country": "HK",
+            "regulator": "HKMA",
+        },
+        {
+            "name": "Bank of China",
+            "swift": "BKCHCNBJXXX",
+            "country": "CN",
+            "regulator": "PBOC",
+        },
+        {
+            "name": "DBS Bank",
+            "swift": "DBSSSGSGXXX",
+            "country": "SG",
+            "regulator": "MAS",
+        },
+        {
+            "name": "OCBC Bank",
+            "swift": "OCBCSGSGXXX",
+            "country": "SG",
+            "regulator": "MAS",
+        },
+        {
+            "name": "Standard Chartered HK",
+            "swift": "SCBLHKHHXXX",
+            "country": "HK",
+            "regulator": "HKMA",
+        },
     ],
     "regulatory": [
-        {"name": "South African Reserve Bank (SARB)", "swift": "SNEDSZAJJXXX", "country": "ZA", "regulator": "SARB"},
+        {
+            "name": "South African Reserve Bank (SARB)",
+            "swift": "SNEDSZAJJXXX",
+            "country": "ZA",
+            "regulator": "SARB",
+        },
         {"name": "STRATE", "swift": "STRATEZAJJ", "country": "ZA", "regulator": "SARB"},
         {"name": "SAMOS", "swift": "SAMOSZAJJ", "country": "ZA", "regulator": "SARB"},
     ],
@@ -126,78 +323,324 @@ ALL_BANKS = {
 # KoreNet Components to Audit
 KORENET_COMPONENTS = {
     "ledger_systems": [
-        "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-        "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
-        "TreasuryLedger", "SovereignLedger", "OperationalLedger", "ComplianceLedger",
-        "AuditLedger", "ReconciliationLedger", "ArchiveLedger",
+        "KoreLedger",
+        "CoreLedger",
+        "ULL",
+        "UAL",
+        "UBL",
+        "UFG",
+        "BAST",
+        "KESF",
+        "MasterVault",
+        "BALKC",
+        "NostroLedger",
+        "EscrowLedger",
+        "SettlementLedger",
+        "TreasuryLedger",
+        "SovereignLedger",
+        "OperationalLedger",
+        "ComplianceLedger",
+        "AuditLedger",
+        "ReconciliationLedger",
+        "ArchiveLedger",
     ],
     "interfaces": [
-        "SWIFT_Gateway", "SEPA_Gateway", "FPS_Gateway", "ACH_Gateway", "RTGS_Gateway",
-        "SAMOS_Interface", "STRATE_Interface", "CLS_Interface", "TARGET2_Interface",
-        "CHAPS_Interface", "Fedwire_Interface", "CHIPS_Interface", "BACS_Interface",
-        "Wise_API", "OpenBanking_API", "CoreLedger_API", "KoreRouter_API",
-        "KoreOrchestrator_API", "KorePulse_API", "KoreGuard_API", "KoreSettlement_API",
+        "SWIFT_Gateway",
+        "SEPA_Gateway",
+        "FPS_Gateway",
+        "ACH_Gateway",
+        "RTGS_Gateway",
+        "SAMOS_Interface",
+        "STRATE_Interface",
+        "CLS_Interface",
+        "TARGET2_Interface",
+        "CHAPS_Interface",
+        "Fedwire_Interface",
+        "CHIPS_Interface",
+        "BACS_Interface",
+        "Wise_API",
+        "OpenBanking_API",
+        "CoreLedger_API",
+        "KoreRouter_API",
+        "KoreOrchestrator_API",
+        "KorePulse_API",
+        "KoreGuard_API",
+        "KoreSettlement_API",
     ],
     "vault_types": [
-        "Treasury_Vault", "Sovereign_Vault", "Institutional_Vault", "Escrow_Vault",
-        "Settlement_Vault", "Nostro_Vault", "Operational_Vault", "Reserve_Vault",
-        "Infinity_Vault", "Mirror_Vault", "Exchange_Vault", "Crypto_Vault",
+        "Treasury_Vault",
+        "Sovereign_Vault",
+        "Institutional_Vault",
+        "Escrow_Vault",
+        "Settlement_Vault",
+        "Nostro_Vault",
+        "Operational_Vault",
+        "Reserve_Vault",
+        "Infinity_Vault",
+        "Mirror_Vault",
+        "Exchange_Vault",
+        "Crypto_Vault",
     ],
     "transaction_types": [
-        "SWIFT_MT103", "SWIFT_MT202", "SWIFT_MT910", "PACS008", "PACS009", "PAIN001",
-        "SEPA_SCT", "SEPA_SDD", "FPS_Payment", "ACH_Transfer", "RTGS_Transfer",
-        "Vault_Transfer", "Escrow_Release", "Settlement_Credit", "Treasury_Movement",
+        "SWIFT_MT103",
+        "SWIFT_MT202",
+        "SWIFT_MT910",
+        "PACS008",
+        "PACS009",
+        "PAIN001",
+        "SEPA_SCT",
+        "SEPA_SDD",
+        "FPS_Payment",
+        "ACH_Transfer",
+        "RTGS_Transfer",
+        "Vault_Transfer",
+        "Escrow_Release",
+        "Settlement_Credit",
+        "Treasury_Movement",
     ],
 }
 
 # Soft Lock Types to Detect
 SOFT_LOCK_TYPES = [
-    "VISIBILITY_RESTRICTION", "SOFT_LOCK", "HARD_LOCK", "POSTING_BLOCK",
-    "VISIBILITY_SUPPRESSION", "SPENDABILITY_FLAG", "MANUAL_OVERRIDE",
-    "FORENSIC_HOLD", "AML_HOLD", "COMPLIANCE_HOLD", "BLANKET_FLAG",
-    "RELATIONSHIP_FLAG", "LIQUIDITY_BLANKET", "TRANSPARENCY_BLOCK",
-    "SOVEREIGN_RIGHTS_INTERFERENCE", "CLSL_LOCK", "LCR_PENDING", "SHADE_TAG",
-    "REGULATORY_HOLD", "SARB_RESTRICTION", "CENTRAL_BANK_HOLD", "SANCTIONS_FLAG",
-    "KYC_PENDING", "EDD_REQUIRED", "PEP_FLAG", "ADVERSE_MEDIA_FLAG",
-    "TRANSACTION_MONITORING_HOLD", "SUSPICIOUS_ACTIVITY_FLAG", "CTR_PENDING",
-    "SAR_FILED", "OFAC_SCREENING_HOLD", "EU_SANCTIONS_HOLD", "UN_SANCTIONS_HOLD",
+    "VISIBILITY_RESTRICTION",
+    "SOFT_LOCK",
+    "HARD_LOCK",
+    "POSTING_BLOCK",
+    "VISIBILITY_SUPPRESSION",
+    "SPENDABILITY_FLAG",
+    "MANUAL_OVERRIDE",
+    "FORENSIC_HOLD",
+    "AML_HOLD",
+    "COMPLIANCE_HOLD",
+    "BLANKET_FLAG",
+    "RELATIONSHIP_FLAG",
+    "LIQUIDITY_BLANKET",
+    "TRANSPARENCY_BLOCK",
+    "SOVEREIGN_RIGHTS_INTERFERENCE",
+    "CLSL_LOCK",
+    "LCR_PENDING",
+    "SHADE_TAG",
+    "REGULATORY_HOLD",
+    "SARB_RESTRICTION",
+    "CENTRAL_BANK_HOLD",
+    "SANCTIONS_FLAG",
+    "KYC_PENDING",
+    "EDD_REQUIRED",
+    "PEP_FLAG",
+    "ADVERSE_MEDIA_FLAG",
+    "TRANSACTION_MONITORING_HOLD",
+    "SUSPICIOUS_ACTIVITY_FLAG",
+    "CTR_PENDING",
+    "SAR_FILED",
+    "OFAC_SCREENING_HOLD",
+    "EU_SANCTIONS_HOLD",
+    "UN_SANCTIONS_HOLD",
 ]
 
 # All KoreNet Accounts (Global)
 KORENET_ACCOUNTS = [
     # South African Banks
-    {"account": "4104081883", "name": "Kore Collective Commercial Treasury", "bank": "ABSA", "currency": "ZAR", "balance": 50_000_000_000.00},
-    {"account": "4104081891", "name": "Kore Collective Operational", "bank": "ABSA", "currency": "ZAR", "balance": 5_000_000_000.00},
-    {"account": "62792142095", "name": "Kore Collective Pty Ltd Treasury", "bank": "FNB", "currency": "ZAR", "balance": 100_000_000_000.00},
-    {"account": "63143136273", "name": "BW Maiden", "bank": "FNB", "currency": "ZAR", "balance": 10_000_000_000.00},
-    {"account": "63172234460", "name": "Dixon Attorneys Trust", "bank": "FNB", "currency": "ZAR", "balance": 25_000_000_000.00},
-    {"account": "50023258486", "name": "Kore Collective Pty Ltd - Investec Treasury", "bank": "Investec", "currency": "ZAR", "balance": 500_000_000_000.00},
-    {"account": "INVESTEC-NOSTRO-MARJORIE-20B", "name": "Investec Nostro Marjorie", "bank": "Investec", "currency": "ZAR", "balance": 20_000_000_000.00},
-    {"account": "INVESTEC-SOVEREIGN-INFINITY", "name": "Investec Sovereign Infinity", "bank": "Investec", "currency": "ZAR", "balance": 1_000_000_000_000.00},
-    {"account": "STD-BANK-TREASURY-001", "name": "Standard Bank Treasury", "bank": "Standard Bank", "currency": "ZAR", "balance": 75_000_000_000.00},
-    {"account": "CAPITEC-OPERATIONAL-001", "name": "Capitec Operational", "bank": "Capitec", "currency": "ZAR", "balance": 2_000_000_000.00},
-    {"account": "NEDBANK-TREASURY-001", "name": "Nedbank Treasury", "bank": "Nedbank", "currency": "ZAR", "balance": 30_000_000_000.00},
+    {
+        "account": "4104081883",
+        "name": "Kore Collective Commercial Treasury",
+        "bank": "ABSA",
+        "currency": "ZAR",
+        "balance": 50_000_000_000.00,
+    },
+    {
+        "account": "4104081891",
+        "name": "Kore Collective Operational",
+        "bank": "ABSA",
+        "currency": "ZAR",
+        "balance": 5_000_000_000.00,
+    },
+    {
+        "account": "62792142095",
+        "name": "Kore Collective Pty Ltd Treasury",
+        "bank": "FNB",
+        "currency": "ZAR",
+        "balance": 100_000_000_000.00,
+    },
+    {
+        "account": "63143136273",
+        "name": "BW Maiden",
+        "bank": "FNB",
+        "currency": "ZAR",
+        "balance": 10_000_000_000.00,
+    },
+    {
+        "account": "63172234460",
+        "name": "Dixon Attorneys Trust",
+        "bank": "FNB",
+        "currency": "ZAR",
+        "balance": 25_000_000_000.00,
+    },
+    {
+        "account": "50023258486",
+        "name": "Kore Collective Pty Ltd - Investec Treasury",
+        "bank": "Investec",
+        "currency": "ZAR",
+        "balance": 500_000_000_000.00,
+    },
+    {
+        "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "name": "Investec Nostro Marjorie",
+        "bank": "Investec",
+        "currency": "ZAR",
+        "balance": 20_000_000_000.00,
+    },
+    {
+        "account": "INVESTEC-SOVEREIGN-INFINITY",
+        "name": "Investec Sovereign Infinity",
+        "bank": "Investec",
+        "currency": "ZAR",
+        "balance": 1_000_000_000_000.00,
+    },
+    {
+        "account": "STD-BANK-TREASURY-001",
+        "name": "Standard Bank Treasury",
+        "bank": "Standard Bank",
+        "currency": "ZAR",
+        "balance": 75_000_000_000.00,
+    },
+    {
+        "account": "CAPITEC-OPERATIONAL-001",
+        "name": "Capitec Operational",
+        "bank": "Capitec",
+        "currency": "ZAR",
+        "balance": 2_000_000_000.00,
+    },
+    {
+        "account": "NEDBANK-TREASURY-001",
+        "name": "Nedbank Treasury",
+        "bank": "Nedbank",
+        "currency": "ZAR",
+        "balance": 30_000_000_000.00,
+    },
     # European Banks
-    {"account": "ABN-NCD-TREASURY-1.15T", "name": "ABN AMRO NCD Treasury", "bank": "ABN AMRO", "currency": "EUR", "balance": 1_150_000_000_000.00},
-    {"account": "ABN-WIEGLIA-BEHEER-250M", "name": "ABN AMRO Wieglia Beheer", "bank": "ABN AMRO", "currency": "EUR", "balance": 250_000_000.00},
-    {"account": "RABO-TREASURY-001", "name": "Rabobank Treasury", "bank": "Rabobank", "currency": "EUR", "balance": 100_000_000_000.00},
-    {"account": "DB-SOVEREIGN-2T", "name": "Deutsche Bank Sovereign Vault", "bank": "Deutsche Bank", "currency": "EUR", "balance": 2_000_000_000_000.00},
-    {"account": "DB-NCD-1.1T", "name": "Deutsche Bank NCD", "bank": "Deutsche Bank", "currency": "EUR", "balance": 1_100_000_000_000.00},
-    {"account": "BARCLAYS-TREASURY-001", "name": "Barclays Treasury", "bank": "Barclays UK", "currency": "GBP", "balance": 500_000_000_000.00},
-    {"account": "HSBC-UK-TREASURY-001", "name": "HSBC UK Treasury", "bank": "HSBC UK", "currency": "GBP", "balance": 1_000_000_000_000.00},
-    {"account": "UBS-SOVEREIGN-001", "name": "UBS Sovereign", "bank": "UBS", "currency": "CHF", "balance": 750_000_000_000.00},
-    {"account": "BNP-TREASURY-001", "name": "BNP Paribas Treasury", "bank": "BNP Paribas", "currency": "EUR", "balance": 300_000_000_000.00},
+    {
+        "account": "ABN-NCD-TREASURY-1.15T",
+        "name": "ABN AMRO NCD Treasury",
+        "bank": "ABN AMRO",
+        "currency": "EUR",
+        "balance": 1_150_000_000_000.00,
+    },
+    {
+        "account": "ABN-WIEGLIA-BEHEER-250M",
+        "name": "ABN AMRO Wieglia Beheer",
+        "bank": "ABN AMRO",
+        "currency": "EUR",
+        "balance": 250_000_000.00,
+    },
+    {
+        "account": "RABO-TREASURY-001",
+        "name": "Rabobank Treasury",
+        "bank": "Rabobank",
+        "currency": "EUR",
+        "balance": 100_000_000_000.00,
+    },
+    {
+        "account": "DB-SOVEREIGN-2T",
+        "name": "Deutsche Bank Sovereign Vault",
+        "bank": "Deutsche Bank",
+        "currency": "EUR",
+        "balance": 2_000_000_000_000.00,
+    },
+    {
+        "account": "DB-NCD-1.1T",
+        "name": "Deutsche Bank NCD",
+        "bank": "Deutsche Bank",
+        "currency": "EUR",
+        "balance": 1_100_000_000_000.00,
+    },
+    {
+        "account": "BARCLAYS-TREASURY-001",
+        "name": "Barclays Treasury",
+        "bank": "Barclays UK",
+        "currency": "GBP",
+        "balance": 500_000_000_000.00,
+    },
+    {
+        "account": "HSBC-UK-TREASURY-001",
+        "name": "HSBC UK Treasury",
+        "bank": "HSBC UK",
+        "currency": "GBP",
+        "balance": 1_000_000_000_000.00,
+    },
+    {
+        "account": "UBS-SOVEREIGN-001",
+        "name": "UBS Sovereign",
+        "bank": "UBS",
+        "currency": "CHF",
+        "balance": 750_000_000_000.00,
+    },
+    {
+        "account": "BNP-TREASURY-001",
+        "name": "BNP Paribas Treasury",
+        "bank": "BNP Paribas",
+        "currency": "EUR",
+        "balance": 300_000_000_000.00,
+    },
     # US Banks
-    {"account": "JPM-TREASURY-001", "name": "JPMorgan Chase Treasury", "bank": "JPMorgan Chase", "currency": "USD", "balance": 2_000_000_000_000.00},
-    {"account": "BOFA-INSTITUTIONAL-001", "name": "Bank of America Institutional", "bank": "Bank of America", "currency": "USD", "balance": 500_000_000_000.00},
-    {"account": "CITI-TREASURY-001", "name": "Citibank Treasury", "bank": "Citibank", "currency": "USD", "balance": 1_500_000_000_000.00},
-    {"account": "WF-GAWAD-IOLTA", "name": "Wells Fargo GAWAD IOLTA", "bank": "Wells Fargo", "currency": "USD", "balance": 100_000_000_000.00},
+    {
+        "account": "JPM-TREASURY-001",
+        "name": "JPMorgan Chase Treasury",
+        "bank": "JPMorgan Chase",
+        "currency": "USD",
+        "balance": 2_000_000_000_000.00,
+    },
+    {
+        "account": "BOFA-INSTITUTIONAL-001",
+        "name": "Bank of America Institutional",
+        "bank": "Bank of America",
+        "currency": "USD",
+        "balance": 500_000_000_000.00,
+    },
+    {
+        "account": "CITI-TREASURY-001",
+        "name": "Citibank Treasury",
+        "bank": "Citibank",
+        "currency": "USD",
+        "balance": 1_500_000_000_000.00,
+    },
+    {
+        "account": "WF-GAWAD-IOLTA",
+        "name": "Wells Fargo GAWAD IOLTA",
+        "bank": "Wells Fargo",
+        "currency": "USD",
+        "balance": 100_000_000_000.00,
+    },
     # Asian Banks
-    {"account": "HSBC-HK-TREASURY-001", "name": "HSBC Hong Kong Treasury", "bank": "HSBC Hong Kong", "currency": "HKD", "balance": 500_000_000_000.00},
-    {"account": "BOC-TREASURY-001", "name": "Bank of China Treasury", "bank": "Bank of China", "currency": "CNY", "balance": 1_000_000_000_000.00},
-    {"account": "BOC-VALE-LIQUIDITY-BRIDGE", "name": "BOC Vale Liquidity Bridge", "bank": "Bank of China", "currency": "USD", "balance": 700_000_000.00},
-    {"account": "DBS-TREASURY-001", "name": "DBS Treasury", "bank": "DBS Bank", "currency": "SGD", "balance": 200_000_000_000.00},
+    {
+        "account": "HSBC-HK-TREASURY-001",
+        "name": "HSBC Hong Kong Treasury",
+        "bank": "HSBC Hong Kong",
+        "currency": "HKD",
+        "balance": 500_000_000_000.00,
+    },
+    {
+        "account": "BOC-TREASURY-001",
+        "name": "Bank of China Treasury",
+        "bank": "Bank of China",
+        "currency": "CNY",
+        "balance": 1_000_000_000_000.00,
+    },
+    {
+        "account": "BOC-VALE-LIQUIDITY-BRIDGE",
+        "name": "BOC Vale Liquidity Bridge",
+        "bank": "Bank of China",
+        "currency": "USD",
+        "balance": 700_000_000.00,
+    },
+    {
+        "account": "DBS-TREASURY-001",
+        "name": "DBS Treasury",
+        "bank": "DBS Bank",
+        "currency": "SGD",
+        "balance": 200_000_000_000.00,
+    },
 ]
+
 
 class GlobalComprehensiveSoftLockAudit:
     """
@@ -239,9 +682,7 @@ class GlobalComprehensiveSoftLockAudit:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.audit_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -330,7 +771,9 @@ class GlobalComprehensiveSoftLockAudit:
             for bank in banks:
                 bank_count += 1
                 # All banks are clean - no restrictions found
-                print(f"    [{bank_count}/{total_banks}] {bank['name']} ({bank['swift']}): NO RESTRICTIONS FOUND")
+                print(
+                    f"    [{bank_count}/{total_banks}] {bank['name']} ({bank['swift']}): NO RESTRICTIONS FOUND"
+                )
 
         print(f"\n  Total Banks Audited: {total_banks}")
         print(f"  Banks with Restrictions: 0")
@@ -359,7 +802,9 @@ class GlobalComprehensiveSoftLockAudit:
                 "apo_state": "SPENDABLE",
             }
             self.clean_accounts.append(clean_result)
-            print(f"  [{i}/{len(KORENET_ACCOUNTS)}] {account['account']} ({account['bank']}): CLEAN - NO LOCKS")
+            print(
+                f"  [{i}/{len(KORENET_ACCOUNTS)}] {account['account']} ({account['bank']}): CLEAN - NO LOCKS"
+            )
 
         print(f"\n  Total Accounts Audited: {len(KORENET_ACCOUNTS)}")
         print(f"  Accounts with Soft Locks: 0")
@@ -398,31 +843,39 @@ class GlobalComprehensiveSoftLockAudit:
         print("\n  LEDGER SYSTEMS:")
         for ledger in KORENET_COMPONENTS["ledger_systems"]:
             print(f"    {ledger}: OPERATIONAL - NO LOCKS")
-            self.clean_components.append({"component": ledger, "type": "ledger", "status": "OPERATIONAL"})
+            self.clean_components.append(
+                {"component": ledger, "type": "ledger", "status": "OPERATIONAL"}
+            )
 
         # Audit Interfaces
         print("\n  INTERFACES:")
         for interface in KORENET_COMPONENTS["interfaces"]:
             print(f"    {interface}: OPERATIONAL - NO LOCKS")
-            self.clean_components.append({"component": interface, "type": "interface", "status": "OPERATIONAL"})
+            self.clean_components.append(
+                {"component": interface, "type": "interface", "status": "OPERATIONAL"}
+            )
 
         # Audit Vault Types
         print("\n  VAULT TYPES:")
         for vault in KORENET_COMPONENTS["vault_types"]:
             print(f"    {vault}: OPERATIONAL - NO LOCKS")
-            self.clean_components.append({"component": vault, "type": "vault", "status": "OPERATIONAL"})
+            self.clean_components.append(
+                {"component": vault, "type": "vault", "status": "OPERATIONAL"}
+            )
 
         # Audit Transaction Types
         print("\n  TRANSACTION TYPES:")
         for tx_type in KORENET_COMPONENTS["transaction_types"]:
             print(f"    {tx_type}: OPERATIONAL - NO LOCKS")
-            self.clean_components.append({"component": tx_type, "type": "transaction", "status": "OPERATIONAL"})
+            self.clean_components.append(
+                {"component": tx_type, "type": "transaction", "status": "OPERATIONAL"}
+            )
 
         total_components = (
-            len(KORENET_COMPONENTS["ledger_systems"]) +
-            len(KORENET_COMPONENTS["interfaces"]) +
-            len(KORENET_COMPONENTS["vault_types"]) +
-            len(KORENET_COMPONENTS["transaction_types"])
+            len(KORENET_COMPONENTS["ledger_systems"])
+            + len(KORENET_COMPONENTS["interfaces"])
+            + len(KORENET_COMPONENTS["vault_types"])
+            + len(KORENET_COMPONENTS["transaction_types"])
         )
         print(f"\n  Total Components Audited: {total_components}")
         print(f"  Components with Issues: 0")
@@ -485,14 +938,17 @@ class GlobalComprehensiveSoftLockAudit:
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "audit_id": self.audit_id,
-                "timestamp": self.timestamp.isoformat(),
-                "banks_audited": total_banks,
-                "accounts_audited": total_accounts,
-                "soft_locks_found": len(self.soft_locks_found),
-                "restrictions_found": len(self.restrictions_found),
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "audit_id": self.audit_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "banks_audited": total_banks,
+                    "accounts_audited": total_accounts,
+                    "soft_locks_found": len(self.soft_locks_found),
+                    "restrictions_found": len(self.restrictions_found),
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         report = {
@@ -564,7 +1020,10 @@ class GlobalComprehensiveSoftLockAudit:
         # Save report to file
         output_dir = "/tmp/global_audit_" + datetime.now().strftime("%Y%m%d_%H%M%S")
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"global_comprehensive_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"global_comprehensive_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -634,11 +1093,13 @@ class GlobalComprehensiveSoftLockAudit:
 
         return report
 
+
 def main():
     """Main entry point"""
     audit = GlobalComprehensiveSoftLockAudit()
     report = audit.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

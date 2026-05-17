@@ -42,7 +42,7 @@ def add_page(title, content, pn, total):
     # Footer
     page.draw_rect(fitz.Rect(0, 800, 595, 842), color=kore_blue, fill=kore_blue)
     page.insert_text((40, 816), "Kore Collective (Pty) Ltd | Sovereign DAO Cooperative", fontsize=7, fontname="helv", color=(1, 1, 1))
-    page.insert_text((40, 828), "KoreNet Financial Infrastructure | www.korecollective.io | CONFIDENTIAL", fontsize=7, fontname="helv", color=(0.7, 0.7, 0.7))
+    page.insert_text((40, 828), "KoreNet Financial Infrastructure | www.korecollective.korenet.cloud | CONFIDENTIAL", fontsize=7, fontname="helv", color=(0.7, 0.7, 0.7))
     page.insert_text((500, 822), f"Page {pn} of {total}", fontsize=8, fontname="helv", color=(1, 1, 1))
 
 # Page 1

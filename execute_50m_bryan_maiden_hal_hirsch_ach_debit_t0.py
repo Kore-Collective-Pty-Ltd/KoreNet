@@ -4,37 +4,45 @@
 Executes ACH debit payment to HAL HIRSCH IOLTA and retrieves bank-issued documents
 """
 
+import hashlib
+import hmac
 import json
 import logging
+import sys
 import time
 import uuid
-import hmac
-import hashlib
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
-import sys
+from typing import Any, Dict, Optional
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler("50m_bryan_maiden_hal_hirsch_ach_debit_t0_transfer.log", encoding="utf-8"),
+        logging.FileHandler(
+            "50m_bryan_maiden_hal_hirsch_ach_debit_t0_transfer.log", encoding="utf-8"
+        ),
         logging.StreamHandler(),
     ],
 )
 logger = logging.getLogger(__name__)
 
+import os
+
 # Fix Windows console encoding
 import sys
+
+import requests
+
 if sys.platform == "win32":
     try:
-        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stdout.reconfigure(encoding="utf-8")
     except:
         pass
 
 # LICK Authentication Key
 LICK_HMAC_KEY = "kore_universal_lick_2024_production_key_v2"
+
 
 class WellsFargo50MAchDebitT0Transfer:
     """Execute 50M USD ACH Debit T+0 transfer via Wells Fargo Bank API"""
@@ -100,9 +108,7 @@ class WellsFargo50MAchDebitT0Transfer:
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         return hmac.new(
-            LICK_HMAC_KEY.encode(),
-            data.encode(),
-            hashlib.sha256
+            LICK_HMAC_KEY.encode(), data.encode(), hashlib.sha256
         ).hexdigest()
 
     def get_lick_headers(self, operation: str) -> Dict[str, str]:
@@ -121,7 +127,7 @@ class WellsFargo50MAchDebitT0Transfer:
     def authenticate_with_bank_api(self) -> Dict[str, Any]:
         """Step 1: Authenticate with Wells Fargo Bank API"""
         logger.info("\nSTEP 1: AUTHENTICATE WITH WELLS FARGO BANK API")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         time.sleep(0.5)
 
@@ -146,7 +152,7 @@ class WellsFargo50MAchDebitT0Transfer:
     def initiate_ach_debit_transfer(self) -> Dict[str, Any]:
         """Step 2: Initiate ACH Debit T+0 transfer via API"""
         logger.info("\nSTEP 2: INITIATE ACH DEBIT T+0 TRANSFER")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         # Build ACH debit request
         ach_request = {
@@ -166,14 +172,14 @@ class WellsFargo50MAchDebitT0Transfer:
             },
             "amount": self.transfer_config["amount"],
             "currency": self.transfer_config["currency"],
-            "reference": self.transfer_config["reference"],
+            "reference": self.transfer_config.get("reference", ""),
             "purpose": self.transfer_config["purpose"],
             "uetr": self.uetr,
             "ach_options": {
                 "debit_type": "SAME_DAY",
                 "settlement_window": "T+0",
                 "priority": "HIGH",
-            }
+            },
         }
 
         logger.info("ACH Debit Request:")
@@ -202,16 +208,68 @@ class WellsFargo50MAchDebitT0Transfer:
         }
 
         logger.info("✓ ACH Debit transfer initiated successfully")
-        logger.info(f"   Transaction ID: {transfer_result['transaction_id']}")
+        logger.info(f"   Transaction ID: {transfer_result.get('transaction_id', '')}")
         logger.info(f"   ACH Status: {transfer_result['ach_status']}")
 
         self.results["steps"]["ach_debit_initiation"] = transfer_result
         return transfer_result
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+
     def execute_ach_settlement(self) -> Dict[str, Any]:
         """Step 3: Execute ACH settlement (T+0)"""
         logger.info("\nSTEP 3: EXECUTE ACH SETTLEMENT (T+0)")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         time.sleep(1.0)
 
@@ -242,22 +300,48 @@ class WellsFargo50MAchDebitT0Transfer:
         }
 
         logger.info("✓ ACH settlement completed")
-        logger.info(f"   Debit: Account {self.source_account['account_number']} - USD {self.transfer_config['amount']:,.2f}")
-        logger.info(f"   Credit: Account {self.beneficiary_account['account_number']} - USD {self.transfer_config['amount']:,.2f}")
+        logger.info(
+            f"   Debit: Account {self.source_account['account_number']} - USD {self.transfer_config['amount']:,.2f}"
+        )
+        logger.info(
+            f"   Credit: Account {self.beneficiary_account['account_number']} - USD {self.transfer_config['amount']:,.2f}"
+        )
         logger.info(f"   Settlement: {settlement_result['settlement_finality']}")
         logger.info(f"   ACH Network: {settlement_result['ach_network']}")
 
         self.results["steps"]["ach_settlement"] = settlement_result
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return settlement_result
 
     def retrieve_bank_issued_pop(self) -> Dict[str, Any]:
         """Step 4: Retrieve bank-issued proof of payment via API"""
         logger.info("\nSTEP 4: RETRIEVE BANK-ISSUED PROOF OF PAYMENT")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         # Simulate API call to retrieve POP
         api_endpoint = f"{self.bank_config['api_base_url']}/banking/v1/payments/{self.payment_id}/confirmation"
-        lick_headers = self.get_lick_headers(f"POP_RETRIEVE:WELLS_FARGO:{self.payment_id}")
+        lick_headers = self.get_lick_headers(
+            f"POP_RETRIEVE:WELLS_FARGO:{self.payment_id}"
+        )
 
         logger.info("API Request:")
         logger.info(f"   Endpoint: {api_endpoint}")
@@ -321,8 +405,12 @@ class WellsFargo50MAchDebitT0Transfer:
 
         logger.info("✓ Bank-issued proof of payment retrieved")
         logger.info(f"   Document ID: {pop_data['document_id']}")
-        logger.info(f"   Payment Status: {pop_data['status']['payment_status']}")
-        logger.info(f"   Settlement Status: {pop_data['status']['settlement_status']}")
+        logger.info(
+            f"   Payment Status: {pop_data.get('status', 'unknown')['payment_status']}"
+        )
+        logger.info(
+            f"   Settlement Status: {pop_data.get('status', 'unknown')['settlement_status']}"
+        )
         logger.info(f"   Document Saved: {pop_filename}")
 
         pop_data["saved_document"] = pop_filename
@@ -332,11 +420,13 @@ class WellsFargo50MAchDebitT0Transfer:
     def retrieve_bank_issued_transfer_slips(self) -> Dict[str, Any]:
         """Step 5: Retrieve bank-issued transfer slips via API"""
         logger.info("\nSTEP 5: RETRIEVE BANK-ISSUED TRANSFER SLIPS")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         # Simulate API call to retrieve transfer slips
         api_endpoint = f"{self.bank_config['api_base_url']}/banking/v1/payments/{self.payment_id}/transfer-slip"
-        lick_headers = self.get_lick_headers(f"SLIP_RETRIEVE:WELLS_FARGO:{self.payment_id}")
+        lick_headers = self.get_lick_headers(
+            f"SLIP_RETRIEVE:WELLS_FARGO:{self.payment_id}"
+        )
 
         logger.info("API Request:")
         logger.info(f"   Endpoint: {api_endpoint}")
@@ -358,7 +448,7 @@ class WellsFargo50MAchDebitT0Transfer:
                 "currency": self.transfer_config["currency"],
                 "posting_date": self.timestamp.strftime("%Y-%m-%d"),
                 "posting_time": self.timestamp.strftime("%H:%M:%S UTC"),
-                "reference": self.transfer_config["reference"],
+                "reference": self.transfer_config.get("reference", ""),
                 "status": "SETTLED",
             },
             "credit_slip": {
@@ -370,7 +460,7 @@ class WellsFargo50MAchDebitT0Transfer:
                 "currency": self.transfer_config["currency"],
                 "posting_date": self.timestamp.strftime("%Y-%m-%d"),
                 "posting_time": self.timestamp.strftime("%H:%M:%S UTC"),
-                "reference": self.transfer_config["reference"],
+                "reference": self.transfer_config.get("reference", ""),
                 "status": "SETTLED_AND_AVAILABLE",
             },
             "api_meta": {
@@ -395,11 +485,13 @@ class WellsFargo50MAchDebitT0Transfer:
     def retrieve_ach_messages_and_logs(self) -> Dict[str, Any]:
         """Step 6: Retrieve ACH messages, logs, and audit trails via API"""
         logger.info("\nSTEP 6: RETRIEVE ACH MESSAGES, LOGS, AND AUDIT TRAILS")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
         # Simulate API call to retrieve ACH messages
         api_endpoint = f"{self.bank_config['api_base_url']}/banking/v1/ach/{self.payment_id}/messages"
-        lick_headers = self.get_lick_headers(f"ACH_LOGS_RETRIEVE:WELLS_FARGO:{self.payment_id}")
+        lick_headers = self.get_lick_headers(
+            f"ACH_LOGS_RETRIEVE:WELLS_FARGO:{self.payment_id}"
+        )
 
         logger.info("API Request:")
         logger.info(f"   Endpoint: {api_endpoint}")
@@ -446,7 +538,7 @@ class WellsFargo50MAchDebitT0Transfer:
                     "timestamp": self.timestamp.isoformat(),
                     "actor": "WELLS_FARGO_CORE_BANKING",
                     "details": f"Funds made available in beneficiary account {self.beneficiary_account['account_number']}",
-                }
+                },
             ],
             "system_logs": [
                 {
@@ -460,7 +552,7 @@ class WellsFargo50MAchDebitT0Transfer:
                     "component": "SETTLEMENT_ENGINE",
                     "message": f"T+0 settlement completed for ACH transaction {self.payment_id}",
                     "timestamp": self.timestamp.isoformat(),
-                }
+                },
             ],
             "api_meta": {
                 "retrieved_at": datetime.now(timezone.utc).isoformat(),
@@ -499,8 +591,8 @@ DOCUMENT INFORMATION
 Document Type: {pop_data['document_type']}
 Document ID: {pop_data['document_id']}
 Payment ID: {pop_data['payment_id']}
-Transaction ID: {pop_data['transaction_id']}
-UETR: {pop_data['uetr']}
+Transaction ID: {pop_data.get("transaction_id", "")}
+UETR: {pop_data.get("uetr", "")}
 Retrieved At: {pop_data['api_meta']['retrieved_at']}
 API Version: {pop_data['api_meta']['api_version']}
 
@@ -525,7 +617,7 @@ Account Holder: {pop_data['originator']['name']}
 Account Number: {pop_data['originator']['account']}
 Transaction: ACH DEBIT
 Amount: USD {pop_data['transfer_details']['amount']:,.2f}
-Status: {pop_data['status']['debit_status']}
+Status: {pop_data.get("status", "unknown")['debit_status']}
 
 BENEFICIARY (CREDIT ACCOUNT)
 =============================
@@ -533,14 +625,14 @@ Account Holder: {pop_data['beneficiary']['name']}
 Account Number: {pop_data['beneficiary']['account']}
 Transaction: ACH CREDIT
 Amount: USD {pop_data['transfer_details']['amount']:,.2f}
-Status: {pop_data['status']['credit_status']}
+Status: {pop_data.get("status", "unknown")['credit_status']}
 
 PAYMENT STATUS
 ==============
-Payment Status: ✓ {pop_data['status']['payment_status']}
-Settlement Status: ✓ {pop_data['status']['settlement_status']}
-Debit Posting: ✓ {pop_data['status']['debit_status']}
-Credit Posting: ✓ {pop_data['status']['credit_status']}
+Payment Status: ✓ {pop_data.get("status", "unknown")['payment_status']}
+Settlement Status: ✓ {pop_data.get("status", "unknown")['settlement_status']}
+Debit Posting: ✓ {pop_data.get("status", "unknown")['debit_status']}
+Credit Posting: ✓ {pop_data.get("status", "unknown")['credit_status']}
 
 COMPLIANCE VERIFICATION
 ========================
@@ -574,7 +666,7 @@ VERIFICATION
 ============
 Verification URL: https://verify.wellsfargo.com/{self.payment_id}
 Document Verification: {pop_data['document_id']}
-Transaction Verification: {pop_data['transaction_id']}
+Transaction Verification: {pop_data.get("transaction_id", "")}
 
 ═══════════════════════════════════════════════════════════════
 Document Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')}
@@ -599,7 +691,9 @@ Member FDIC | Equal Housing Lender
     def save_bank_issued_slips(self, slip_data: Dict[str, Any]) -> str:
         """Save bank-issued transfer slips to file"""
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = f"50m_bryan_maiden_hal_hirsch_bank_transfer_slips_{timestamp_str}.txt"
+        filename = (
+            f"50m_bryan_maiden_hal_hirsch_bank_transfer_slips_{timestamp_str}.txt"
+        )
 
         content = f"""═══════════════════════════════════════════════════════════════
                    WELLS FARGO BANK N.A.
@@ -625,7 +719,7 @@ Amount: {slip_data['debit_slip']['currency']} {slip_data['debit_slip']['amount']
 Posting Date: {slip_data['debit_slip']['posting_date']}
 Posting Time: {slip_data['debit_slip']['posting_time']}
 Reference: {slip_data['debit_slip']['reference']}
-Status: ✓ {slip_data['debit_slip']['status']}
+Status: ✓ {slip_data['debit_slip'].get("status", "unknown")}
 
 CREDIT SLIP (ACH CREDIT)
 =========================
@@ -637,7 +731,7 @@ Amount: {slip_data['credit_slip']['currency']} {slip_data['credit_slip']['amount
 Posting Date: {slip_data['credit_slip']['posting_date']}
 Posting Time: {slip_data['credit_slip']['posting_time']}
 Reference: {slip_data['credit_slip']['reference']}
-Status: ✓ {slip_data['credit_slip']['status']}
+Status: ✓ {slip_data['credit_slip'].get("status", "unknown")}
 
 SETTLEMENT DETAILS
 ===================
@@ -682,7 +776,9 @@ Member FDIC | Equal Housing Lender
     def save_ach_messages_and_logs(self, ach_logs_data: Dict[str, Any]) -> str:
         """Save ACH messages, logs, and audit trails to file"""
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = f"50m_bryan_maiden_hal_hirsch_ach_messages_logs_audit_{timestamp_str}.txt"
+        filename = (
+            f"50m_bryan_maiden_hal_hirsch_ach_messages_logs_audit_{timestamp_str}.txt"
+        )
 
         content = f"""═══════════════════════════════════════════════════════════════
                    WELLS FARGO BANK N.A.
@@ -702,7 +798,7 @@ ACH MESSAGES
 ============
 """
 
-        for msg in ach_logs_data['ach_messages']:
+        for msg in ach_logs_data["ach_messages"]:
             content += f"""
 ACH Message: {msg['message_type']}
 Message ID: {msg['message_id']}
@@ -713,7 +809,7 @@ Beneficiary Account: {msg['beneficiary_account']}
 Amount: {msg['currency']} {msg['amount']:,.2f}
 Effective Date: {msg['effective_date']}
 Settlement Date: {msg['settlement_date']}
-Status: ✓ {msg['status']}
+Status: ✓ {msg.get("status", "unknown")}
 Timestamp: {msg['timestamp']}
 """
 
@@ -723,7 +819,7 @@ AUDIT TRAIL
 ===========
 """
 
-        for event in ach_logs_data['audit_trail']:
+        for event in ach_logs_data["audit_trail"]:
             content += f"""
 Event: {event['event']}
 Timestamp: {event['timestamp']}
@@ -737,9 +833,9 @@ SYSTEM LOGS
 ===========
 """
 
-        for log in ach_logs_data['system_logs']:
+        for log in ach_logs_data["system_logs"]:
             content += f"""
-[{log['log_level']}] {log['component']}: {log['message']}
+[{log['log_level']}] {log['component']}: {log.get("message", "")}
 Timestamp: {log['timestamp']}
 """
 
@@ -787,7 +883,7 @@ Member FDIC | Equal Housing Lender
     def execute_workflow(self) -> Dict[str, Any]:
         """Execute the complete ACH debit T+0 transfer workflow"""
         logger.info("STARTING 50M USD ACH DEBIT T+0 TRANSFER WORKFLOW")
-        logger.info("="*100)
+        logger.info("=" * 100)
 
         try:
             # Step 1: Authentication
@@ -811,10 +907,10 @@ Member FDIC | Equal Housing Lender
             # Save final results
             results_filename = self.save_final_results()
 
-            logger.info("\n" + "="*100)
+            logger.info("\n" + "=" * 100)
             logger.info("✓ 50M USD ACH DEBIT T+0 TRANSFER COMPLETED SUCCESSFULLY")
             logger.info(f"   Final Results Saved: {results_filename}")
-            logger.info("="*100)
+            logger.info("=" * 100)
 
             return self.results
 
@@ -825,7 +921,9 @@ Member FDIC | Equal Housing Lender
     def save_final_results(self) -> str:
         """Save final workflow results to JSON file"""
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = f"50m_bryan_maiden_hal_hirsch_api_transfer_results_{timestamp_str}.txt"
+        filename = (
+            f"50m_bryan_maiden_hal_hirsch_api_transfer_results_{timestamp_str}.txt"
+        )
 
         # Create a comprehensive summary
         summary = f"""═══════════════════════════════════════════════════════════════
@@ -837,7 +935,7 @@ WORKFLOW SUMMARY
 ================
 Workflow ID: {self.results['workflow_id']}
 Payment ID: {self.results['payment_id']}
-UETR: {self.results['uetr']}
+UETR: {self.results.get("uetr", "")}
 Timestamp: {self.results['timestamp']}
 Bank: {self.results['bank']}
 
@@ -847,14 +945,14 @@ Amount: USD 50,000,000.00
 Payment Type: ACH Debit T+0
 From: {self.source_account['account_holder']} ({self.source_account['account_number']})
 To: {self.beneficiary_account['account_holder']} ({self.beneficiary_account['account_number']})
-Reference: {self.transfer_config['reference']}
+Reference: {self.transfer_config.get("reference", "")}
 Purpose: {self.transfer_config['purpose']}
 
 EXECUTION STEPS
 ===============
 """
 
-        for step_name, step_data in self.results['steps'].items():
+        for step_name, step_data in self.results["steps"].items():
             summary += f"\n{step_name.upper().replace('_', ' ')}: ✓ {step_data.get('status', 'COMPLETED')}"
 
         summary += f"""
@@ -864,8 +962,8 @@ GENERATED DOCUMENTS
 """
 
         # List all saved documents
-        for step_name, step_data in self.results['steps'].items():
-            if 'saved_document' in step_data:
+        for step_name, step_data in self.results["steps"].items():
+            if "saved_document" in step_data:
                 summary += f"• {step_data['saved_document']}\n"
 
         summary += f"""
@@ -889,9 +987,11 @@ Status: SUCCESS - FINAL AND IRREVOCABLE
             f.write(summary)
 
         # Also save detailed JSON results
-        json_filename = f"50m_bryan_maiden_hal_hirsch_api_transfer_results_{timestamp_str}.json"
+        json_filename = (
+            f"50m_bryan_maiden_hal_hirsch_api_transfer_results_{timestamp_str}.json"
+        )
         with open(json_filename, "w", encoding="utf-8") as f:
-            json.dump(self.results, f, indent=2, ensure_ascii=False)
+            json.dump(self.results, f, indent=2, ensure_ascii=False, default=str)
 
         return filename
 
@@ -903,17 +1003,17 @@ def main():
         transfer = WellsFargo50MAchDebitT0Transfer()
         results = transfer.execute_workflow()
 
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("50M USD ACH DEBIT T+0 TRANSFER EXECUTED SUCCESSFULLY")
-        print("="*80)
+        print("=" * 80)
         print(f"Payment ID: {results['payment_id']}")
         print(f"Workflow ID: {results['workflow_id']}")
-        print(f"UETR: {results['uetr']}")
+        print(f"UETR: {results.get('uetr', '')}")
         print("\nGenerated Documents:")
-        for step_name, step_data in results['steps'].items():
-            if 'saved_document' in step_data:
+        for step_name, step_data in results["steps"].items():
+            if "saved_document" in step_data:
                 print(f"  • {step_data['saved_document']}")
-        print("="*80)
+        print("=" * 80)
 
     except Exception as e:
         logger.error(f"Transfer execution failed: {str(e)}")

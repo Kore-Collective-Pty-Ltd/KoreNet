@@ -13,7 +13,7 @@ namespace KoreNet.Genesis;
 /// - Immutable EpochId generation
 /// - Append-only storage (INSERT-only, no updates/deletes)
 /// - Offline verification capability
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public interface IGenesisAnchorService
 {

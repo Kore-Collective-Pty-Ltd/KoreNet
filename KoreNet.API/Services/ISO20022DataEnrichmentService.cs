@@ -1,5 +1,6 @@
 ﻿using KoreNet.API.Models.ISO20022;
 using global::Common.Fabric.Audit;
+using Microsoft.Extensions.Caching.Distributed;
 using System.Text.Json;
 
 namespace KoreNet.API.Services
@@ -18,21 +19,44 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
         private readonly HttpClient _httpClient;
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions BicCacheTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
-        private static readonly Dictionary<string, BICDetails> BICCache = new();
-        private static readonly Dictionary<string, CountryDetails> CountryCache = new();
-        private static readonly Dictionary<string, CurrencyDetails> CurrencyCache = new();
+        // Immutable ISO lookup tables (static is appropriate here — constant reference data)
+        private static readonly IReadOnlyDictionary<string, string> CountryNames = new Dictionary<string, string>
+        {
+            { "US", "United States" }, { "GB", "United Kingdom" }, { "DE", "Germany" }, { "FR", "France" },
+            { "IT", "Italy" }, { "ES", "Spain" }, { "NL", "Netherlands" }, { "BE", "Belgium" },
+            { "CH", "Switzerland" }, { "AT", "Austria" }, { "SE", "Sweden" }, { "NO", "Norway" },
+            { "DK", "Denmark" }, { "FI", "Finland" }, { "ZA", "South Africa" }, { "CN", "China" },
+            { "JP", "Japan" }, { "HK", "Hong Kong" }, { "SG", "Singapore" }, { "AU", "Australia" },
+            { "NZ", "New Zealand" }, { "CA", "Canada" }, { "AE", "United Arab Emirates" }, { "SA", "Saudi Arabia" }
+        };
+
+        private static readonly IReadOnlyDictionary<string, (string name, string numericCode, int minorUnits)> CurrencyData =
+            new Dictionary<string, (string, string, int)>
+        {
+            { "USD", ("US Dollar", "840", 2) }, { "EUR", ("Euro", "978", 2) }, { "GBP", ("Pound Sterling", "826", 2) },
+            { "JPY", ("Yen", "392", 0) }, { "CHF", ("Swiss Franc", "756", 2) }, { "CAD", ("Canadian Dollar", "124", 2) },
+            { "AUD", ("Australian Dollar", "036", 2) }, { "NZD", ("New Zealand Dollar", "554", 2) },
+            { "ZAR", ("Rand", "710", 2) }, { "CNY", ("Yuan Renminbi", "156", 2) },
+            { "HKD", ("Hong Kong Dollar", "344", 2) }, { "SGD", ("Singapore Dollar", "702", 2) },
+            { "AED", ("UAE Dirham", "784", 2) }, { "SAR", ("Saudi Riyal", "682", 2) }
+        };
 
         public ISO20022DataEnrichmentService(
             ILogger<ISO20022DataEnrichmentService> logger,
             IAuditTrail auditTrail,
             IConfiguration configuration,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient("SWIFTRef");
+            _cache = cache;
         }
 
         public async Task<EnrichmentResult> EnrichPaymentDataAsync(ISO20022PaymentRequest request)
@@ -139,21 +163,17 @@ namespace KoreNet.API.Services
                 return null;
 
             var bicKey = bic.ToUpperInvariant();
+            var cacheKey = $"bic:{bicKey}";
 
-            if (BICCache.TryGetValue(bicKey, out var cachedDetails))
-            {
-                return cachedDetails;
-            }
+            var cachedJson = await _cache.GetStringAsync(cacheKey);
+            if (cachedJson != null)
+                return JsonSerializer.Deserialize<BICDetails>(cachedJson, _jsonOpts);
 
             try
             {
-                var details = await GetBICDetailsFromInternalSourceAsync(bicKey);
-
+                var details = await GetBICDetailsFromSwiftRefAsync(bicKey);
                 if (details != null)
-                {
-                    BICCache[bicKey] = details;
-                }
-
+                    await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(details), BicCacheTtl);
                 return details;
             }
             catch (Exception ex)
@@ -163,22 +183,29 @@ namespace KoreNet.API.Services
             }
         }
 
-        private async Task<BICDetails?> GetBICDetailsFromInternalSourceAsync(string bic)
+        private async Task<BICDetails?> GetBICDetailsFromSwiftRefAsync(string bic)
         {
+            var useSWIFTRef = _configuration.GetValue<bool>("ISO20022:UseSWIFTRef");
+            var apiKey = _configuration["ISO20022:SWIFTRefApiKey"];
+            var apiUrl = _configuration["ISO20022:SWIFTRefApiUrl"] ?? "https://swiftref.swift.com/api/v1";
 
-            if (bic.Length < 8)
-                return null;
-
-            var countryCode = bic.Substring(4, 2);
-
-            return new BICDetails
+            if (!useSWIFTRef || string.IsNullOrWhiteSpace(apiKey))
             {
-                BIC = bic,
-                InstitutionName = $"Bank {bic.Substring(0, 4)}",
-                CountryCode = countryCode,
-                Address = $"Financial District, {countryCode}",
-                IsActive = true
-            };
+                _logger.LogWarning("SWIFTRef API not configured (ISO20022:UseSWIFTRef=false or ISO20022:SWIFTRefApiKey not set) — BIC enrichment unavailable for {BIC}", bic);
+                return null;
+            }
+
+            var request = new HttpRequestMessage(HttpMethod.Get, $"{apiUrl}/bics/{bic}");
+            request.Headers.Add("X-API-Key", apiKey);
+            request.Headers.Add("Accept", "application/json");
+            var response = await _httpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("SWIFTRef API returned {StatusCode} for BIC {BIC}", response.StatusCode, bic);
+                return null;
+            }
+            var content = await response.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<BICDetails>(content, _jsonOpts);
         }
 
         public async Task<CountryDetails?> GetCountryDetailsAsync(string countryCode)
@@ -186,71 +213,11 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(countryCode))
                 return null;
 
-            var countryKey = countryCode.ToUpperInvariant();
-
-            if (CountryCache.TryGetValue(countryKey, out var cachedDetails))
-            {
-                return cachedDetails;
-            }
-
-            try
-            {
-                var details = GetCountryDetailsFromStaticData(countryKey);
-
-                if (details != null)
-                {
-                    CountryCache[countryKey] = details;
-                }
-
-                return await Task.FromResult(details);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to retrieve country details for {CountryCode}", countryCode);
+            var key = countryCode.ToUpperInvariant();
+            if (!CountryNames.TryGetValue(key, out var name))
                 return null;
-            }
-        }
 
-        private CountryDetails? GetCountryDetailsFromStaticData(string countryCode)
-        {
-            var countryMap = new Dictionary<string, string>
-            {
-                { "US", "United States" },
-                { "GB", "United Kingdom" },
-                { "DE", "Germany" },
-                { "FR", "France" },
-                { "IT", "Italy" },
-                { "ES", "Spain" },
-                { "NL", "Netherlands" },
-                { "BE", "Belgium" },
-                { "CH", "Switzerland" },
-                { "AT", "Austria" },
-                { "SE", "Sweden" },
-                { "NO", "Norway" },
-                { "DK", "Denmark" },
-                { "FI", "Finland" },
-                { "ZA", "South Africa" },
-                { "CN", "China" },
-                { "JP", "Japan" },
-                { "HK", "Hong Kong" },
-                { "SG", "Singapore" },
-                { "AU", "Australia" },
-                { "NZ", "New Zealand" },
-                { "CA", "Canada" },
-                { "AE", "United Arab Emirates" },
-                { "SA", "Saudi Arabia" }
-            };
-
-            if (countryMap.TryGetValue(countryCode, out var countryName))
-            {
-                return new CountryDetails
-                {
-                    CountryCode = countryCode,
-                    CountryName = countryName
-                };
-            }
-
-            return null;
+            return await Task.FromResult(new CountryDetails { CountryCode = key, CountryName = name });
         }
 
         public async Task<CurrencyDetails?> GetCurrencyDetailsAsync(string currencyCode)
@@ -258,63 +225,17 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(currencyCode))
                 return null;
 
-            var currencyKey = currencyCode.ToUpperInvariant();
+            var key = currencyCode.ToUpperInvariant();
+            if (!CurrencyData.TryGetValue(key, out var info))
+                return await Task.FromResult<CurrencyDetails?>(null);
 
-            if (CurrencyCache.TryGetValue(currencyKey, out var cachedDetails))
+            return await Task.FromResult(new CurrencyDetails
             {
-                return cachedDetails;
-            }
-
-            try
-            {
-                var details = GetCurrencyDetailsFromStaticData(currencyKey);
-
-                if (details != null)
-                {
-                    CurrencyCache[currencyKey] = details;
-                }
-
-                return await Task.FromResult(details);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to retrieve currency details for {CurrencyCode}", currencyCode);
-                return null;
-            }
-        }
-
-        private CurrencyDetails? GetCurrencyDetailsFromStaticData(string currencyCode)
-        {
-            var currencyMap = new Dictionary<string, (string name, string numericCode, int minorUnits)>
-            {
-                { "USD", ("US Dollar", "840", 2) },
-                { "EUR", ("Euro", "978", 2) },
-                { "GBP", ("Pound Sterling", "826", 2) },
-                { "JPY", ("Yen", "392", 0) },
-                { "CHF", ("Swiss Franc", "756", 2) },
-                { "CAD", ("Canadian Dollar", "124", 2) },
-                { "AUD", ("Australian Dollar", "036", 2) },
-                { "NZD", ("New Zealand Dollar", "554", 2) },
-                { "ZAR", ("Rand", "710", 2) },
-                { "CNY", ("Yuan Renminbi", "156", 2) },
-                { "HKD", ("Hong Kong Dollar", "344", 2) },
-                { "SGD", ("Singapore Dollar", "702", 2) },
-                { "AED", ("UAE Dirham", "784", 2) },
-                { "SAR", ("Saudi Riyal", "682", 2) }
-            };
-
-            if (currencyMap.TryGetValue(currencyCode, out var currencyInfo))
-            {
-                return new CurrencyDetails
-                {
-                    CurrencyCode = currencyCode,
-                    CurrencyName = currencyInfo.name,
-                    NumericCode = currencyInfo.numericCode,
-                    MinorUnits = currencyInfo.minorUnits
-                };
-            }
-
-            return null;
+                CurrencyCode = key,
+                CurrencyName = info.name,
+                NumericCode = info.numericCode,
+                MinorUnits = info.minorUnits
+            });
         }
     }
 

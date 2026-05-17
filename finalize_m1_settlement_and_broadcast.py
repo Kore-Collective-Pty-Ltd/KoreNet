@@ -37,7 +37,7 @@ LICK_URL = f"{API_BASE_URL}/lick"
 ULL_URL = f"{API_BASE_URL}/ull"
 SETTLEMENT_URL = f"{API_BASE_URL}/settlement"
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 

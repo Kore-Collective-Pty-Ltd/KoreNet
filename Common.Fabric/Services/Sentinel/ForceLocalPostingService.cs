@@ -17,11 +17,11 @@ namespace Common.Fabric.Services.Sentinel
 {
     /// <summary>
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Service
-    /// Version: 77.7.7
-    /// 
+    /// Version: 7.7.7
+    ///
     /// Implements the complete workflow for forcing local posting when funds are
     /// globally released but not locally posted to the beneficiary account.
-    /// 
+    ///
     /// Features:
     /// - Pre-checks validation (certificate status, LICK, UV, reconciliation, user role)
     /// - Posting instruction generation with FORCED_EXECUTION flag
@@ -1101,17 +1101,17 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             if (string.IsNullOrEmpty(input))
                 return "[empty]";
-            
+
             var sanitized = input
                 .Replace("\r", "")
                 .Replace("\n", "")
                 .Replace("\t", " ")
                 .Replace("${", "")
                 .Replace("$(", "");
-            
+
             if (sanitized.Length > 100)
                 sanitized = sanitized[..100] + "...";
-            
+
             return sanitized;
         }
 
@@ -1122,7 +1122,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 SanitizeForLog(certificateId));
 
             var sccEntity = await _certificateService.GetCertificateAsync(certificateId, ct);
-            
+
             if (sccEntity == null)
             {
                 _logger.LogWarning(
@@ -1151,7 +1151,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 IssuingBank = "KoreNet Treasury",
                 IssuingBankBic = "KOREUS33XXX",
                 SourceAccount = sccEntity.VaultId ?? "TREASURY-001",
-                VaultId = sccEntity.VaultId ?? "VAULT-TREASURY-001",
+                VaultId = sccEntity.VaultId ?? "VAULT-TREASURY-001-KORE",
                 CreatedAt = sccEntity.CreatedAt,
                 UpdatedAt = DateTime.UtcNow
             };
@@ -1167,19 +1167,19 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         {
             if (sccEntity.Invalidated)
                 return CertificateStatus.CANCELLED;
-            
+
             if (sccEntity.Sealed && sccEntity.FundStateSpendable)
                 return CertificateStatus.GLOBAL_FINAL_RELEASE;
-            
+
             if (sccEntity.Sealed && sccEntity.FundStateAvailable)
                 return CertificateStatus.LOCAL_POSTING_COMPLETE;
-            
+
             if (sccEntity.Sealed && sccEntity.FundStateVisible)
                 return CertificateStatus.LOCAL_POSTING_PENDING;
-            
+
             if (sccEntity.Sealed)
                 return CertificateStatus.RECONCILED;
-            
+
             return CertificateStatus.PENDING;
         }
 
@@ -1276,7 +1276,7 @@ var escalationId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                         null,
                         null,
                         ct);
-                    
+
                     _logger.LogInformation(
                         "FORCE_LOCAL_POSTING_EXECUTION: Confirmed posting for execution {ExecutionId}",
                         execution.ExecutionId);

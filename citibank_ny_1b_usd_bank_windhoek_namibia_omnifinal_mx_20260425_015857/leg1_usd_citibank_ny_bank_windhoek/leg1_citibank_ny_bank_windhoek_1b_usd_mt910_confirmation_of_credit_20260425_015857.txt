@@ -1,0 +1,11 @@
+MT910 CONFIRMATION OF CREDIT
+============================================================
+Date: 2026-04-25 01:59:00 UTC
+Reference: MX-20260425-CITIUSNY-BWLINANX-1BUSD
+Related Reference: e0abd94c-7249-409e-8347-3604c6ab26f7
+Account: BWL-NOSTRO-USD-8001200345
+Amount: USD 1,000,000,000.00
+Ordering Institution: CITIUS33 (Citibank N.A. New York)
+Beneficiary: Bank of Windhoek Limited
+Value Date: 2026-04-25
+Narrative: /KORE/KORE-LEG1-04252657/BC43-B663/UETR/e0abd94c-7249-409e-8347-3604c6ab26f7

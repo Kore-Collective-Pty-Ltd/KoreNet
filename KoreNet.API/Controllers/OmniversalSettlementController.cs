@@ -1,5 +1,5 @@
-// OmniversalSettlementController.cs
-// Version 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+﻿// OmniversalSettlementController.cs
+// Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 6: REST API Controller for Omniversal Settlement Orchestration
 // Parallel 20 Concurrency for all operations
 
@@ -26,17 +26,26 @@ namespace KoreNet.API.Controllers;
 [Produces("application/json")]
 public partial class OmniversalSettlementController : ControllerBase
 {
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly ILogger<OmniversalSettlementController> _logger;
     private readonly IOmniversalSettlementOrchestrator _orchestrator;
+    private readonly KoreNet.API.Services.IAtomicSettlementService _atomicSettlementService;
 
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public OmniversalSettlementController(
         ILogger<OmniversalSettlementController> logger,
-        IOmniversalSettlementOrchestrator orchestrator)
+        IOmniversalSettlementOrchestrator orchestrator,
+        KoreNet.API.Services.IAtomicSettlementService atomicSettlementService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
     {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
         _logger = logger;
         _orchestrator = orchestrator;
+        _atomicSettlementService = atomicSettlementService;
     }
 
     /// <summary>
@@ -191,6 +200,32 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<SettlementExecutionResult>> ExecuteSettlement([FromBody] SettlementExecutionRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Executing settlement: {SettlementType} for {Amount} {Currency}", request.SettlementType, request.Amount, request.Currency);
+
+        var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
+            new AtomicSettlementExecutionRequest
+            {
+                SettlementId = request.KoreId ?? $"OMNI-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
+                ObligeeAmount = request.Amount,
+                LenderAmount = 0m,
+                Currency = request.Currency,
+                SourceAddress = request.SourceVault,
+                ObligeeAddress = request.DestinationVault,
+                DestinationChain = request.SettlementType
+            },
+            ct);
+
+        if (!atomicSettlement.Success)
+        {
+            return StatusCode(502, new
+            {
+                error = "Atomic settlement initiation failed",
+                status = atomicSettlement.Status,
+                details = atomicSettlement.ErrorMessage
+            });
+        }
+
+        request.Metadata ??= new Dictionary<string, object>();
+        request.Metadata["atomicSettlementId"] = atomicSettlement.TransactionId;
 
         var settlementRequest = new OmniversalSettlementRequest
         {
@@ -373,10 +408,22 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "OmniversalSettlement-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("OmniversalSettlement", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "OmniversalSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -389,10 +436,21 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "OmniversalSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -405,10 +463,12 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "OmniversalSettlement");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "OmniversalSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "OmniversalSettlement", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -452,7 +512,7 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "OmniversalSettlement", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -464,7 +524,7 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 
         /// <summary>
@@ -479,13 +539,7 @@ public partial class OmniversalSettlementController : ControllerBase
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "OmniversalSettlement",
-                status = "HEALTHY",
-                version = "77.7.7",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 }

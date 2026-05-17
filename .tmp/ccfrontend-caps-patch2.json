@@ -1,0 +1,10 @@
+[
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/securityContext/capabilities",
+    "value": {
+      "add": ["NET_BIND_SERVICE", "CHOWN", "SETGID", "SETUID"],
+      "drop": ["ALL"]
+    }
+  }
+]

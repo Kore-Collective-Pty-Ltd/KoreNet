@@ -4,17 +4,19 @@ Lara Lavi JPM/Chase Overdraft Extension
 Creates USD 200M overdraft facility at JPMorgan Chase
 """
 
-import json
-import os
-from datetime import datetime, timezone
-from reportlab.lib.pagesizes import A4
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.units import inch
-import uuid
 import hashlib
 import hmac
+import json
+import os
+import uuid
+from datetime import datetime, timezone
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Overdraft details
 OVERDRAFT = {
@@ -28,14 +30,15 @@ OVERDRAFT = {
     "amount": 200000000,  # USD 200M
     "drawdown": 10000000,  # USD 10M drawdown requested earlier
     "branch": "Private Banking",
-    "country": "USA"
+    "country": "USA",
 }
+
 
 def execute_lara_lavi_overdraft():
     """Execute Lara Lavi JPM overdraft extension"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     operation_id = f"OD-LARA-LAVI-{timestamp}-{os.urandom(4).hex().upper()}"
-    
+
     results = {
         "operation_id": operation_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -46,21 +49,21 @@ def execute_lara_lavi_overdraft():
         "compliance": {},
         "lick_authentication": {},
         "ull_broadcast": {},
-        "summary": {}
+        "summary": {},
     }
-    
+
     print(f"\n{'='*80}")
     print(f"LARA LAVI JPM/CHASE OVERDRAFT EXTENSION")
     print(f"Operation ID: {operation_id}")
     print(f"Timestamp: {results['timestamp']}")
     print(f"{'='*80}\n")
-    
+
     # Phase 1: Create/Verify Liquidity Pool
     print("PHASE 1: JPMorgan Chase Liquidity Pool")
     print("-" * 40)
-    
+
     lp_id = f"LP-JPM-{os.urandom(4).hex().upper()}"
-    
+
     results["liquidity_pool"] = {
         "pool_id": lp_id,
         "bank": OVERDRAFT["bank"],
@@ -71,9 +74,9 @@ def execute_lara_lavi_overdraft():
         "allocated": 200000000,  # USD 200M for this overdraft
         "status": "ACTIVE",
         "omnivision": True,
-        "ull_connected": True
+        "ull_connected": True,
     }
-    
+
     print(f"  Pool ID: {lp_id}")
     print(f"  Bank: {OVERDRAFT['bank']}")
     print(f"  SWIFT: {OVERDRAFT['swift']}")
@@ -82,13 +85,13 @@ def execute_lara_lavi_overdraft():
     print(f"  Allocated: USD {results['liquidity_pool']['allocated']:,.2f}")
     print(f"  Status: ACTIVE")
     print(f"  OmniVision: ENABLED")
-    
+
     # Phase 2: Create Overdraft Facility
     print("\nPHASE 2: Overdraft Facility Creation")
     print("-" * 40)
-    
+
     od_id = f"OD-{OVERDRAFT['account'][-6:]}-{os.urandom(2).hex().upper()}"
-    
+
     results["overdraft"] = {
         "overdraft_id": od_id,
         "beneficiary": OVERDRAFT["beneficiary"],
@@ -108,9 +111,9 @@ def execute_lara_lavi_overdraft():
         "status": "ACTIVE",
         "backed_by": lp_id,
         "omnivision": True,
-        "created": datetime.now(timezone.utc).isoformat()
+        "created": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  Overdraft ID: {od_id}")
     print(f"  Beneficiary: {OVERDRAFT['beneficiary']}")
     print(f"  Account: {OVERDRAFT['account']}")
@@ -121,14 +124,14 @@ def execute_lara_lavi_overdraft():
     print(f"  Facility Amount: USD {OVERDRAFT['amount']:,.2f}")
     print(f"  Status: ACTIVE")
     print(f"  Backed By: {lp_id}")
-    
+
     # Phase 3: Execute Drawdown (USD 10M as requested earlier)
     print("\nPHASE 3: Overdraft Drawdown")
     print("-" * 40)
-    
+
     dd_id = f"DD-{OVERDRAFT['account'][-6:]}-{os.urandom(2).hex().upper()}"
     uetr = str(uuid.uuid4())
-    
+
     results["drawdown"] = {
         "drawdown_id": dd_id,
         "uetr": uetr,
@@ -139,24 +142,26 @@ def execute_lara_lavi_overdraft():
         "currency": OVERDRAFT["currency"],
         "status": "COMPLETED",
         "settlement_type": "T+0",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     # Update overdraft utilization
     results["overdraft"]["utilized"] = OVERDRAFT["drawdown"]
-    results["overdraft"]["available_credit"] = OVERDRAFT["amount"] - OVERDRAFT["drawdown"]
-    
+    results["overdraft"]["available_credit"] = (
+        OVERDRAFT["amount"] - OVERDRAFT["drawdown"]
+    )
+
     print(f"  Drawdown ID: {dd_id}")
     print(f"  UETR: {uetr}")
     print(f"  Amount: USD {OVERDRAFT['drawdown']:,.2f}")
     print(f"  Status: COMPLETED")
     print(f"  Settlement: T+0")
     print(f"  Remaining Credit: USD {results['overdraft']['available_credit']:,.2f}")
-    
+
     # Phase 4: Compliance Check
     print("\nPHASE 4: Compliance Check")
     print("-" * 40)
-    
+
     results["compliance"] = {
         "aml_screening": "CLEARED",
         "sanctions_check": "CLEARED",
@@ -165,67 +170,78 @@ def execute_lara_lavi_overdraft():
         "jurisdiction": "USA",
         "regulatory_framework": "OCC/Federal Reserve",
         "compliance_officer": "Auto-Approved",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  AML Screening: CLEARED")
     print(f"  Sanctions Check: CLEARED")
     print(f"  KYC Verification: VERIFIED")
     print(f"  Risk Assessment: LOW")
     print(f"  Jurisdiction: USA")
     print(f"  Regulatory: OCC/Federal Reserve")
-    
+
     # Phase 5: LICK Authentication
     print("\nPHASE 5: LICK Authentication")
     print("-" * 40)
-    
+
     lick_data = f"{operation_id}|OVERDRAFT|{OVERDRAFT['account']}|{datetime.now(timezone.utc).isoformat()}"
     lick_key = "KORE-LICK-OVERDRAFT-KEY-2025"
-    lick_signature = hmac.new(lick_key.encode(), lick_data.encode(), hashlib.sha256).hexdigest()
-    
+    lick_signature = hmac.new(
+        lick_key, lick_data.encode(), hashlib.sha256
+    ).hexdigest()
+
     results["lick_authentication"] = {
         "lick_id": str(uuid.uuid4()),
         "algorithm": "HMAC-SHA256",
         "signature": lick_signature,
         "status": "AUTHENTICATED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  LICK ID: {results['lick_authentication']['lick_id']}")
     print(f"  Algorithm: HMAC-SHA256")
     print(f"  Signature: {lick_signature[:32]}...")
     print(f"  Status: AUTHENTICATED")
-    
+
     # Phase 6: ULL Broadcast
     print("\nPHASE 6: ULL Broadcast")
     print("-" * 40)
-    
+
     ull_targets = [
-        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-        "KoreLedger", "CoreLedger", "KoreVault", "KoreEscrow", "KoreCompliance",
-        "JPM_Core", "SWIFT_GPI"
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreLedger",
+        "CoreLedger",
+        "KoreVault",
+        "KoreEscrow",
+        "KoreCompliance",
+        "JPM_Core",
+        "SWIFT_GPI",
     ]
-    
+
     results["ull_broadcast"] = {
         "broadcast_id": f"ULL-OD-{os.urandom(4).hex().upper()}",
         "targets": ull_targets,
         "acknowledgments": len(ull_targets),
         "status": "COMPLETE",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  Broadcast ID: {results['ull_broadcast']['broadcast_id']}")
     print(f"  Targets: {len(ull_targets)}")
     print(f"  Acknowledgments: {len(ull_targets)}/{len(ull_targets)}")
     print(f"  Status: COMPLETE")
-    
+
     for target in ull_targets:
         print(f"    - {target}: DELIVERED")
-    
+
     # Phase 7: Summary
     print("\nPHASE 7: Summary")
     print("-" * 40)
-    
+
     results["summary"] = {
         "operation_id": operation_id,
         "beneficiary": OVERDRAFT["beneficiary"],
@@ -241,9 +257,9 @@ def execute_lara_lavi_overdraft():
         "lick_status": "AUTHENTICATED",
         "ull_broadcast": "COMPLETE",
         "omnivision": "ENABLED",
-        "overall_status": "SUCCESS"
+        "overall_status": "SUCCESS",
     }
-    
+
     print(f"  Beneficiary: {OVERDRAFT['beneficiary']}")
     print(f"  Account: {OVERDRAFT['account']}")
     print(f"  Bank: {OVERDRAFT['bank']} ({OVERDRAFT['swift']})")
@@ -251,32 +267,49 @@ def execute_lara_lavi_overdraft():
     print(f"  Drawdown: USD {OVERDRAFT['drawdown']:,.2f}")
     print(f"  Available: USD {results['overdraft']['available_credit']:,.2f}")
     print(f"  Status: SUCCESS")
-    
+
     # Save results
     os.makedirs("output", exist_ok=True)
     output_file = f"output/lara_lavi_jpm_overdraft_results_{timestamp}.json"
     with open(output_file, "w") as f:
-        json.dump(results, f, indent=2)
+        json.dump(results, f, indent=2, default=str)
     print(f"\nResults saved to: {output_file}")
-    
+
     # Generate PDF report
     pdf_file = f"output/Lara_Lavi_JPM_Overdraft_Facility_{timestamp}.pdf"
     generate_overdraft_pdf(results, pdf_file)
     print(f"PDF report saved to: {pdf_file}")
-    
+
     return results, pdf_file
+
 
 def generate_overdraft_pdf(results, pdf_file):
     """Generate Overdraft Facility PDF"""
-    doc = SimpleDocTemplate(pdf_file, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    doc = SimpleDocTemplate(
+        pdf_file, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
-    
-    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=18, alignment=1, spaceAfter=20)
-    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=14, spaceAfter=10, spaceBefore=15)
-    normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=10, spaceAfter=6)
-    
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Heading1"],
+        fontSize=18,
+        alignment=1,
+        spaceAfter=20,
+    )
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading2"],
+        fontSize=14,
+        spaceAfter=10,
+        spaceBefore=15,
+    )
+    normal_style = ParagraphStyle(
+        "CustomNormal", parent=styles["Normal"], fontSize=10, spaceAfter=6
+    )
+
     story = []
-    
+
     # Header
     story.append(Paragraph("JPMORGAN CHASE", title_style))
     story.append(Paragraph("OVERDRAFT FACILITY CONFIRMATION", title_style))
@@ -284,106 +317,122 @@ def generate_overdraft_pdf(results, pdf_file):
     story.append(Paragraph(f"Operation ID: {results['operation_id']}", normal_style))
     story.append(Paragraph(f"Date: {results['timestamp']}", normal_style))
     story.append(Spacer(1, 20))
-    
+
     # Facility Details
     story.append(Paragraph("FACILITY DETAILS", heading_style))
     od = results["overdraft"]
     facility_data = [
-        ["Overdraft ID", od['overdraft_id']],
-        ["Beneficiary", od['beneficiary']],
-        ["Account Number", od['account']],
-        ["Bank", od['bank']],
-        ["Routing (WA)", od['routing_wa']],
-        ["Routing (General)", od['routing_general']],
-        ["SWIFT Code", od['swift']],
-        ["Branch", od['branch']],
-        ["Country", od['country']],
-        ["Currency", od['currency']],
+        ["Overdraft ID", od["overdraft_id"]],
+        ["Beneficiary", od["beneficiary"]],
+        ["Account Number", od["account"]],
+        ["Bank", od["bank"]],
+        ["Routing (WA)", od["routing_wa"]],
+        ["Routing (General)", od["routing_general"]],
+        ["SWIFT Code", od["swift"]],
+        ["Branch", od["branch"]],
+        ["Country", od["country"]],
+        ["Currency", od["currency"]],
         ["Facility Amount", f"USD {od['facility_amount']:,.2f}"],
         ["Available Credit", f"USD {od['available_credit']:,.2f}"],
         ["Utilized", f"USD {od['utilized']:,.2f}"],
-        ["Interest Rate", od['interest_rate']],
-        ["Term", od['term']],
-        ["Status", od['status']]
+        ["Interest Rate", od["interest_rate"]],
+        ["Term", od["term"]],
+        ["Status", od["status"]],
     ]
-    f_table = Table(facility_data, colWidths=[2.5*inch, 3*inch])
-    f_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, -1), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    f_table = Table(facility_data, colWidths=[2.5 * inch, 3 * inch])
+    f_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, -1), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(f_table)
     story.append(Spacer(1, 20))
-    
+
     # Liquidity Pool
     story.append(Paragraph("LIQUIDITY POOL BACKING", heading_style))
     lp = results["liquidity_pool"]
     lp_data = [
-        ["Pool ID", lp['pool_id']],
-        ["Bank", lp['bank']],
-        ["SWIFT", lp['swift']],
+        ["Pool ID", lp["pool_id"]],
+        ["Bank", lp["bank"]],
+        ["SWIFT", lp["swift"]],
         ["Capacity", f"USD {lp['capacity']:,.2f}"],
         ["Available", f"USD {lp['available']:,.2f}"],
         ["Allocated", f"USD {lp['allocated']:,.2f}"],
-        ["Status", lp['status']],
-        ["OmniVision", "ENABLED" if lp['omnivision'] else "DISABLED"]
+        ["Status", lp["status"]],
+        ["OmniVision", "ENABLED" if lp["omnivision"] else "DISABLED"],
     ]
-    lp_table = Table(lp_data, colWidths=[2.5*inch, 3*inch])
-    lp_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    lp_table = Table(lp_data, colWidths=[2.5 * inch, 3 * inch])
+    lp_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(lp_table)
     story.append(Spacer(1, 20))
-    
+
     # Drawdown
     story.append(Paragraph("DRAWDOWN EXECUTED", heading_style))
     dd = results["drawdown"]
     dd_data = [
-        ["Drawdown ID", dd['drawdown_id']],
-        ["UETR", dd['uetr']],
+        ["Drawdown ID", dd["drawdown_id"]],
+        ["UETR", dd["uetr"]],
         ["Amount", f"USD {dd['amount']:,.2f}"],
-        ["Status", dd['status']],
-        ["Settlement", dd['settlement_type']],
-        ["Timestamp", dd['timestamp']]
+        ["Status", dd["status"]],
+        ["Settlement", dd["settlement_type"]],
+        ["Timestamp", dd["timestamp"]],
     ]
-    dd_table = Table(dd_data, colWidths=[2.5*inch, 3*inch])
-    dd_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, 3), (1, 3), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    dd_table = Table(dd_data, colWidths=[2.5 * inch, 3 * inch])
+    dd_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, 3), (1, 3), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(dd_table)
     story.append(Spacer(1, 20))
-    
+
     # Compliance
     story.append(Paragraph("COMPLIANCE VERIFICATION", heading_style))
     comp = results["compliance"]
     comp_data = [
-        ["AML Screening", comp['aml_screening']],
-        ["Sanctions Check", comp['sanctions_check']],
-        ["KYC Verification", comp['kyc_verification']],
-        ["Risk Assessment", comp['risk_assessment']],
-        ["Jurisdiction", comp['jurisdiction']],
-        ["Regulatory Framework", comp['regulatory_framework']]
+        ["AML Screening", comp["aml_screening"]],
+        ["Sanctions Check", comp["sanctions_check"]],
+        ["KYC Verification", comp["kyc_verification"]],
+        ["Risk Assessment", comp["risk_assessment"]],
+        ["Jurisdiction", comp["jurisdiction"]],
+        ["Regulatory Framework", comp["regulatory_framework"]],
     ]
-    c_table = Table(comp_data, colWidths=[2.5*inch, 3*inch])
-    c_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, 0), (1, 2), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    c_table = Table(comp_data, colWidths=[2.5 * inch, 3 * inch])
+    c_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, 0), (1, 2), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(c_table)
     story.append(Spacer(1, 20))
-    
+
     # LICK Authentication
     story.append(Paragraph("LICK AUTHENTICATION", heading_style))
     lick = results["lick_authentication"]
@@ -391,29 +440,95 @@ def generate_overdraft_pdf(results, pdf_file):
     story.append(Paragraph(f"Algorithm: {lick['algorithm']}", normal_style))
     story.append(Paragraph(f"Signature: {lick['signature'][:48]}...", normal_style))
     story.append(Paragraph(f"Status: {lick['status']}", normal_style))
-    
+
     # ULL Broadcast
     story.append(Paragraph("ULL BROADCAST", heading_style))
     ull = results["ull_broadcast"]
     story.append(Paragraph(f"Broadcast ID: {ull['broadcast_id']}", normal_style))
-    story.append(Paragraph(f"Targets: {ull['acknowledgments']}/{len(ull['targets'])}", normal_style))
+    story.append(
+        Paragraph(
+            f"Targets: {ull['acknowledgments']}/{len(ull['targets'])}", normal_style
+        )
+    )
     story.append(Paragraph(f"Status: {ull['status']}", normal_style))
-    
+
     # Footer
     story.append(Spacer(1, 30))
-    story.append(Paragraph("This document confirms the establishment of an overdraft facility", normal_style))
-    story.append(Paragraph("at JPMorgan Chase for the above-named beneficiary.", normal_style))
+    story.append(
+        Paragraph(
+            "This document confirms the establishment of an overdraft facility",
+            normal_style,
+        )
+    )
+    story.append(
+        Paragraph("at JPMorgan Chase for the above-named beneficiary.", normal_style)
+    )
     story.append(Spacer(1, 10))
     story.append(Paragraph("Authorized Signatories:", normal_style))
     story.append(Paragraph("  - BW Maiden, Governor", normal_style))
     story.append(Paragraph("  - Kore Society Sovereign DAO Cooperative", normal_style))
     story.append(Paragraph("  - General Benjii", normal_style))
     story.append(Paragraph("  - JPMorgan Chase Private Banking", normal_style))
-    
+
     doc.build(story)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 if __name__ == "__main__":
     results, pdf_file = execute_lara_lavi_overdraft()
     print(f"\n{'='*80}")
     print("LARA LAVI JPM OVERDRAFT COMPLETE")
     print(f"{'='*80}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

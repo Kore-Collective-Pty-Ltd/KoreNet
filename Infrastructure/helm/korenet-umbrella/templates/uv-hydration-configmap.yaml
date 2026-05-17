@@ -8,22 +8,24 @@ metadata:
     app.kubernetes.io/component: uv-hydration
     app.kubernetes.io/part-of: korenet
     tier: uv-hydration
+{{- $uv := .Values.uvHydration | default dict }}
+{{- $modes := $uv.modes | default dict }}
 data:
-  UV_ENABLED: {{ .Values.uvHydration.enabled | quote }}
-  UV_ENDPOINT: {{ .Values.uvHydration.endpoint | quote }}
-  UV_CELESTIAL_ENDPOINT: {{ .Values.uvHydration.celestialEndpoint | quote }}
-  UV_QUANTUM_ENDPOINT: {{ .Values.uvHydration.quantumEndpoint | quote }}
-  UV_SOVEREIGN_ENDPOINT: {{ .Values.uvHydration.sovereignEndpoint | quote }}
-  UV_UNIVERSAL_ENDPOINT: {{ .Values.uvHydration.universalEndpoint | quote }}
-  UV_EVENT_TOPIC: {{ .Values.uvHydration.eventTopic | quote }}
-  UV_MODE_STANDARD: {{ .Values.uvHydration.modes.standard | quote }}
-  UV_MODE_ENHANCED: {{ .Values.uvHydration.modes.enhanced | quote }}
-  UV_MODE_ENTERPRISE: {{ .Values.uvHydration.modes.enterprise | quote }}
-  UV_MODE_EXPERT: {{ .Values.uvHydration.modes.expert | quote }}
-  UV_MODE_MILITARY: {{ .Values.uvHydration.modes.military | quote }}
-  UV_MODE_QUANTUM: {{ .Values.uvHydration.modes.quantum | quote }}
-  UV_MODE_SOVEREIGN: {{ .Values.uvHydration.modes.sovereign | quote }}
-  UV_MODE_WORLD: {{ .Values.uvHydration.modes.world | quote }}
-  LICK_VARIANT_UV_ENABLED: {{ .Values.uvHydration.lickVariantEnabled | quote }}
-  UV_PERPETUAL_SYNC_ENABLED: {{ .Values.uvHydration.perpetualSyncEnabled | quote }}
-  UV_PERPETUAL_SYNC_INTERVAL_SECONDS: {{ .Values.uvHydration.perpetualSyncIntervalSeconds | quote }}
+  UV_ENABLED: {{ $uv.enabled | default "false" | quote }}
+  UV_ENDPOINT: {{ $uv.endpoint | default "" | quote }}
+  UV_CELESTIAL_ENDPOINT: {{ $uv.celestialEndpoint | default "" | quote }}
+  UV_QUANTUM_ENDPOINT: {{ $uv.quantumEndpoint | default "" | quote }}
+  UV_SOVEREIGN_ENDPOINT: {{ $uv.sovereignEndpoint | default "" | quote }}
+  UV_UNIVERSAL_ENDPOINT: {{ $uv.universalEndpoint | default "" | quote }}
+  UV_EVENT_TOPIC: {{ $uv.eventTopic | default "" | quote }}
+  UV_MODE_STANDARD: {{ $modes.standard | default "false" | quote }}
+  UV_MODE_ENHANCED: {{ $modes.enhanced | default "false" | quote }}
+  UV_MODE_ENTERPRISE: {{ $modes.enterprise | default "false" | quote }}
+  UV_MODE_EXPERT: {{ $modes.expert | default "false" | quote }}
+  UV_MODE_MILITARY: {{ $modes.military | default "false" | quote }}
+  UV_MODE_QUANTUM: {{ $modes.quantum | default "false" | quote }}
+  UV_MODE_SOVEREIGN: {{ $modes.sovereign | default "false" | quote }}
+  UV_MODE_WORLD: {{ $modes.world | default "false" | quote }}
+  LICK_VARIANT_UV_ENABLED: {{ $uv.lickVariantEnabled | default "false" | quote }}
+  UV_PERPETUAL_SYNC_ENABLED: {{ $uv.perpetualSyncEnabled | default "false" | quote }}
+  UV_PERPETUAL_SYNC_INTERVAL_SECONDS: {{ $uv.perpetualSyncIntervalSeconds | default "30" | quote }}

@@ -2,13 +2,26 @@
   "bank": {
     "name": "BANK OF CHINA, KUNSHAN BRANCH",
     "address": "NO. 306 QIANJIN MID-ROAD, KUNSHAN CITY, JIANGSU PROVINCE, CHINA",
-    "swift": "BKCHCNBJ95B"
+    "swift": "BKCHCNBJ95B",
+    "country": "CN",
+    "jurisdiction": "CHINA"
   },
   "account": {
     "name": "GONGGU INVESTMENT CO., LTD.",
     "number_eur": "4767 7651 4071",
     "number_usd": "4598 7650 8082",
     "number_rmb": "5469 7651 7284"
+  },
+  "nostro_account": {
+    "bank_name": "BANK OF CHINA, KUNSHAN BRANCH",
+    "swift_code": "BKCHCNBJ95B",
+    "account_number_eur": "4767 7651 4071",
+    "account_number_usd": "4598 7650 8082",
+    "account_number_rmb": "5469 7651 7284",
+    "currencies": ["EUR", "USD", "CNY"],
+    "jurisdiction": "CHINA",
+    "nostro_reference": "BOC-476776514071",
+    "is_active": true
   },
   "vault": {
     "type": "institutional",

@@ -2,8 +2,8 @@ apiVersion: v2
 name: licksovereign
 description: LICK Sovereign Onboarding Kit - Full sovereign onboarding with JWT zero-trust enforcement, SLA tracking, certificate automation
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - sovereign
   - onboarding

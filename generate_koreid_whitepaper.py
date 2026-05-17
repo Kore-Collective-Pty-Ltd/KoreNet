@@ -200,7 +200,7 @@ def generate_koreid_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Paragraph("https://koreid.korenet.cloud", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
@@ -691,7 +691,7 @@ def generate_koreid_whitepaper():
         ["Kubernetes Cluster", "akskoreneet (Azure AKS)"],
         ["Namespace", "koreid"],
         ["Replicas", "5\u201320 (auto-scaling on CPU 70% / Memory 80%)"],
-        ["Image", "korenetsacr.azurecr.io/koreid:77.7.7"],
+        ["Image", "korenetsacr.azurecr.io/koreid:7.7.7"],
         ["HTTP Port", "8080"],
         ["gRPC Port", "50051"],
         ["Metrics Port", "9090 (Prometheus)"],

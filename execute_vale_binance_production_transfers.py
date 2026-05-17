@@ -30,7 +30,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 BINANCE_EMAIL = "bryanvillage45@gmail.com"
-JWT_BEARER = os.getenv("JWT_BEARER")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
 
 USDT_AMOUNT = 1000000
 USDT_CURRENCY = "USDT"
@@ -44,13 +44,17 @@ VALE_SOURCE = "vale-liquidity-bridge"
 VIA_EXCHANGE = "ovex"
 DESTINATION_EXCHANGE = "binance"
 
+
 def generate_lick_signature(body_json, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature"""
     message = body_json + str(timestamp)
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
+
 
 def execute_production_transfer(currency, amount, network, trace_id):
     """Execute production blockchain transfer via Vale → OVEX → Binance"""
@@ -90,7 +94,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
         "autoApprove": True,
         "flashSettle": True,
         "traceId": trace_id,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     headers = {
@@ -160,6 +164,7 @@ def execute_production_transfer(currency, amount, network, trace_id):
         "📡 API endpoints unavailable, attempting direct blockchain service execution..."
     )
     return execute_direct_blockchain_transfer(currency, amount, network, trace_id)
+
 
 def execute_direct_blockchain_transfer(currency, amount, network, trace_id):
     """Execute blockchain transfer using ProductionBlockchainService"""
@@ -251,13 +256,14 @@ def execute_direct_blockchain_transfer(currency, amount, network, trace_id):
 
     return None
 
+
 def main():
     """Main execution function"""
 
     logger.info("=" * 80)
     logger.info("🌉 VALE → OVEX → BINANCE PRODUCTION TRANSFERS")
     logger.info("=" * 80)
-    logger.info(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     logger.info(f"Source: {VALE_SOURCE}")
     logger.info(f"Via: {VIA_EXCHANGE}")
     logger.info(f"Destination: {DESTINATION_EXCHANGE}")
@@ -392,6 +398,7 @@ def main():
     else:
         logger.error("\n❌ ALL TRANSFERS FAILED")
         return 2
+
 
 if __name__ == "__main__":
     sys.exit(main())

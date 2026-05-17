@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/threat-defense
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -28,10 +28,10 @@ ingress:
 resources:
   requests:
     cpu: 100m
-    memory: 256Mi
+    memory: 4Gi
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
 env:
   - name: LICK__HmacKey
     valueFrom:

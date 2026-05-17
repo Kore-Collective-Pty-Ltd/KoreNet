@@ -30,7 +30,7 @@ class Capitec10BZARRootTraceAnalysis:
             "primaryAccount": "1560706447",  # Primary Capitec personal account
             "businessAccount": "1051447178",  # NKEZA TRADING business account
             "personalBranchCode": "250655",
-            "businessBranchCode": "450105",
+            "businessBranchCode": "470010",
             "bankName": "CAPITEC BANK",
             "swiftCode": "CABLZAJJ",
             "reference": "CAPITEC-10B-SOVEREIGN-TRANSFER",
@@ -49,7 +49,7 @@ class Capitec10BZARRootTraceAnalysis:
             "beneficiaryBank": "CAPITEC BANK",
             "beneficiarySwift": "CABLZAJJ",
             "personalBranchCode": "250655",
-            "businessBranchCode": "450105",
+            "businessBranchCode": "470010",
             "beneficiaryCountry": "ZA",
             "beneficiaryAddress": "South Africa",
             "businessEntity": "NKEZA TRADING AND PROJ",

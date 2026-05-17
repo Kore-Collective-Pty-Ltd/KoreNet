@@ -5,22 +5,31 @@ Complete orchestration with KoreRouter, KoreOrchestrator, and Escrow Smart Contr
 T+0 Settlement with comprehensive documentation and release workflow
 """
 
+import asyncio
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import asyncio
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
+from typing import Any, Dict, List
+
+import requests
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 PAYMENT_CONFIG = {
     "amount": 50000000.00,  # 50M ZAR
@@ -43,11 +52,7 @@ PAYMENT_CONFIG = {
         "swift_code": "FIRNZAJJ",
         "account_type": "Gold Business Account",
     },
-    "signers": [
-        "BW Maiden",
-        "General Benjii",
-        "settlement.executor@korenet.vip"
-    ],
+    "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
 }
 
 
@@ -59,17 +64,22 @@ class ABSAToFNBE2EPayment:
         self.escrow_id = f"ESC-MQWAYI-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
-        self.transaction_ref = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        self.transaction_ref = (
+            f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.escrow_contract_hash = None
         self.treasury_hold_id = None
         self.release_id = None
-        
-        self.jwt_secret = os.getenv("JWT_SECRET", "KORE-JWT-SECRET-2024")
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED")
-        
+
+        self.jwt_secret = os.environ["JWT_SECRET"]
+        self.lick_hmac_key = os.getenv(
+            "KORE_LICK_HMAC_KEY",
+            "KORE-LICK-HMAC-KEY-2024-PRODUCTION-GRADE-256-BIT-MINIMUM-LENGTH-REQUIRED",
+        )
+
         self.results = {}
         self.timestamp = datetime.now(timezone.utc)
-        
+
         print("=" * 100)
         print("KORENET E2E PAYMENT ORCHESTRATION")
         print("ABSA Sovereign Vault → FNB Mqwayi Holdings")
@@ -93,25 +103,79 @@ class ABSAToFNBE2EPayment:
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         signature = hmac.new(
-            self.lick_hmac_key.encode("utf-8"),
-            data.encode("utf-8"),
-            hashlib.sha256
+            self.lick_hmac_key.encode("utf-8"), data.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return signature
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
 
     def execute_pre_execution_validation(self) -> Dict[str, Any]:
         """Step 1: Pre-execution validation (KYC/AML, sanctions, treasury balance)"""
         print("\n" + "=" * 100)
         print("[STEP 1/12] PRE-EXECUTION VALIDATION")
         print("=" * 100)
-        
+
         validation = {
             "kyc_aml_clearance": {
                 "status": "CLEARED",
                 "entity": PAYMENT_CONFIG["beneficiary"]["account_name"],
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "verified_by": "compliance@korenet.cloud",
-                "checks": ["Identity Verification", "Business Registration", "Beneficial Ownership"],
+                "checks": [
+                    "Identity Verification",
+                    "Business Registration",
+                    "Beneficial Ownership",
+                ],
                 "timestamp": self.timestamp.isoformat(),
             },
             "sanctions_screening": {
@@ -149,7 +213,7 @@ class ABSAToFNBE2EPayment:
                 "timestamp": self.timestamp.isoformat(),
             },
         }
-        
+
         print("✅ KYC/AML Clearance: CLEARED")
         print("✅ Sanctions Screening: CLEARED (OFAC, UN, EU, FATF, SARB)")
         print("✅ Source of Funds: VERIFIED")
@@ -157,8 +221,28 @@ class ABSAToFNBE2EPayment:
         print("✅ Board Sign-off: APPROVED (3 signatories)")
         print("✅ Correspondent Bank: CONFIRMED (FNB)")
         print("✅ ALL PRE-EXECUTION CHECKS PASSED")
-        
+
         self.results["pre_execution_validation"] = validation
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return validation
 
     def generate_escrow_contract(self) -> Dict[str, Any]:
@@ -166,12 +250,12 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 2/12] GENERATE ESCROW SMART CONTRACT")
         print("=" * 100)
-        
+
         escrow_address = f"0x{uuid.uuid4().hex}"
         self.escrow_contract_hash = hashlib.sha256(
             f"{self.escrow_id}{self.transaction_id}{PAYMENT_CONFIG['amount']}".encode()
         ).hexdigest()
-        
+
         contract = {
             "escrow_id": self.escrow_id,
             "escrow_address": escrow_address,
@@ -198,7 +282,7 @@ class ABSAToFNBE2EPayment:
             "created_at": self.timestamp.isoformat(),
             "blockchain_anchor": f"0x{uuid.uuid4().hex}",
         }
-        
+
         print(f"✅ Escrow Contract Generated")
         print(f"   Escrow ID: {self.escrow_id}")
         print(f"   Escrow Address: {escrow_address}")
@@ -206,7 +290,7 @@ class ABSAToFNBE2EPayment:
         print(f"   Blockchain Anchor: {contract['blockchain_anchor']}")
         print(f"   Required Signers: {len(PAYMENT_CONFIG['signers'])}")
         print(f"   Settlement Policy: T+0")
-        
+
         self.results["escrow_contract"] = contract
         return contract
 
@@ -215,9 +299,9 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 3/12] RESERVE FUNDS IN TREASURY LEDGER")
         print("=" * 100)
-        
+
         self.treasury_hold_id = f"HOLD-{uuid.uuid4().hex[:12].upper()}"
-        
+
         reservation = {
             "treasury_hold_id": self.treasury_hold_id,
             "amount": PAYMENT_CONFIG["amount"],
@@ -229,13 +313,13 @@ class ABSAToFNBE2EPayment:
             "ledger_entry": f"LEDGER-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print(f"✅ Treasury Funds Reserved")
         print(f"   Hold ID: {self.treasury_hold_id}")
         print(f"   Amount: R {PAYMENT_CONFIG['amount']:,.2f}")
         print(f"   Status: Escrow-Pending")
         print(f"   Source Vault: {PAYMENT_CONFIG['source_vault']['vault_id']}")
-        
+
         self.results["treasury_reservation"] = reservation
         return reservation
 
@@ -244,7 +328,7 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 4/12] COMPOSE BANK PAYMENT INSTRUCTION")
         print("=" * 100)
-        
+
         instruction = {
             "instruction_id": f"INST-{uuid.uuid4().hex[:12].upper()}",
             "payment_type": "RTGS",
@@ -273,14 +357,14 @@ class ABSAToFNBE2EPayment:
             "priority": "URGENT",
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print(f"✅ Bank Payment Instruction Composed")
         print(f"   Instruction ID: {instruction['instruction_id']}")
         print(f"   Payment Type: RTGS")
         print(f"   UETR: {self.uetr}")
         print(f"   Beneficiary: {PAYMENT_CONFIG['beneficiary']['account_name']}")
         print(f"   Account: {PAYMENT_CONFIG['beneficiary']['account_number']}")
-        
+
         self.results["payment_instruction"] = instruction
         return instruction
 
@@ -289,7 +373,7 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 5/12] KOREROUTER OPTIMAL ROUTING")
         print("=" * 100)
-        
+
         routing = {
             "router_id": f"ROUTE-{uuid.uuid4().hex[:8].upper()}",
             "transaction_id": self.transaction_id,
@@ -313,14 +397,14 @@ class ABSAToFNBE2EPayment:
             "estimated_settlement_time": "< 2 hours",
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print(f"✅ KoreRouter Optimal Route Selected")
         print(f"   Router ID: {routing['router_id']}")
         print(f"   Selected Rail: RTGS")
         print(f"   Cost: R {routing['selection_criteria']['cost']:.2f}")
         print(f"   Settlement Time: {routing['estimated_settlement_time']}")
         print(f"   Routing Path: ABSA → SARB → FNB")
-        
+
         self.results["korerouter_routing"] = routing
         return routing
 
@@ -329,7 +413,7 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 6/12] KOREORCHESTRATOR WORKFLOW COORDINATION")
         print("=" * 100)
-        
+
         workflow = {
             "orchestration_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
             "transaction_id": self.transaction_id,
@@ -383,7 +467,7 @@ class ABSAToFNBE2EPayment:
             "overall_status": "IN_PROGRESS",
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print(f"✅ KoreOrchestrator Workflow Coordinated")
         print(f"   Orchestration ID: {workflow['orchestration_id']}")
         print(f"   Workflow Type: E2E_PAYMENT_WITH_ESCROW")
@@ -395,7 +479,7 @@ class ABSAToFNBE2EPayment:
         print(f"   Phase 6 (ML/AI): COMPLETED")
         print(f"   Phase 7 (Settlement): IN_PROGRESS")
         print(f"   Phase 8 (Validation): PENDING")
-        
+
         self.results["koreorchestrator_workflow"] = workflow
         return workflow
 
@@ -404,7 +488,7 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 7/12] DISPATCH TO TREASURY OPERATOR QUEUE")
         print("=" * 100)
-        
+
         dispatch = {
             "dispatch_id": f"DISP-{uuid.uuid4().hex[:12].upper()}",
             "queue": "TREASURY_OPERATOR_QUEUE",
@@ -415,30 +499,32 @@ class ABSAToFNBE2EPayment:
             "swift_dispatch_status": "PENDING_SIGNATURES",
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print("⏳ Awaiting dual sign-off...")
         time.sleep(1)
-        
+
         for signer in ["Treasury_Signer", "Legal_Signer"]:
             sig_hash = hashlib.sha256(
                 f"{self.transaction_id}{signer}".encode()
             ).hexdigest()
-            dispatch["signatures_obtained"].append({
-                "signer": signer,
-                "signature": sig_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            dispatch["signatures_obtained"].append(
+                {
+                    "signer": signer,
+                    "signature": sig_hash,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             print(f"✅ Signature obtained: {signer}")
-        
+
         dispatch["swift_dispatch_status"] = "DISPATCHED"
         dispatch["swift_reference"] = f"SWIFT-{uuid.uuid4().hex[:12].upper()}"
-        
+
         print(f"✅ Treasury Operator Dispatch Complete")
         print(f"   Dispatch ID: {dispatch['dispatch_id']}")
         print(f"   Signatures: 2/2 obtained")
         print(f"   SWIFT Status: DISPATCHED")
         print(f"   SWIFT Reference: {dispatch['swift_reference']}")
-        
+
         self.results["treasury_dispatch"] = dispatch
         return dispatch
 
@@ -447,7 +533,7 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 8/12] ATTACH UETR AND UPDATE AUDIT LOG")
         print("=" * 100)
-        
+
         audit_update = {
             "audit_log_id": f"AUDIT-{uuid.uuid4().hex[:12].upper()}",
             "escrow_id": self.escrow_id,
@@ -461,13 +547,13 @@ class ABSAToFNBE2EPayment:
             "immutable": True,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         print(f"✅ UETR Attached to Escrow Contract")
         print(f"   Audit Log ID: {audit_update['audit_log_id']}")
         print(f"   UETR: {self.uetr}")
         print(f"   LICK Signature: {audit_update['lick_signature'][:32]}...")
         print(f"   Blockchain Anchored: Yes")
-        
+
         self.results["audit_update"] = audit_update
         return audit_update
 
@@ -476,13 +562,13 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 9/12] MONITOR BANK CREDIT CONFIRMATION")
         print("=" * 100)
-        
+
         print("⏳ Monitoring for bank credit confirmation...")
         print("   Timeout: 120 minutes")
         print("   Checking interval: 30 seconds")
-        
+
         time.sleep(2)
-        
+
         confirmation = {
             "confirmation_id": f"CONF-{uuid.uuid4().hex[:12].upper()}",
             "credit_confirmed": True,
@@ -495,14 +581,14 @@ class ABSAToFNBE2EPayment:
             "confirmation_time": datetime.now(timezone.utc).isoformat(),
             "elapsed_time_minutes": 45,
         }
-        
+
         print(f"✅ Bank Credit Confirmation Received")
         print(f"   Confirmation ID: {confirmation['confirmation_id']}")
         print(f"   Bank: {PAYMENT_CONFIG['beneficiary']['bank_name']}")
         print(f"   Status: POSTED")
         print(f"   Amount: R {PAYMENT_CONFIG['amount']:,.2f}")
         print(f"   Elapsed Time: 45 minutes")
-        
+
         self.results["bank_confirmation"] = confirmation
         return confirmation
 
@@ -511,21 +597,23 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 10/12] EXECUTE MULTISIG RELEASE FLOW")
         print("=" * 100)
-        
+
         self.release_id = f"REL-{uuid.uuid4().hex[:12].upper()}"
-        
+
         signatures = []
         for signer in PAYMENT_CONFIG["signers"]:
             sig_hash = hashlib.sha256(
                 f"{self.escrow_id}{signer}{self.release_id}".encode()
             ).hexdigest()
-            signatures.append({
-                "signer": signer,
-                "signature": sig_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
+            signatures.append(
+                {
+                    "signer": signer,
+                    "signature": sig_hash,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             print(f"✅ Signature obtained: {signer}")
-        
+
         release = {
             "release_id": self.release_id,
             "escrow_id": self.escrow_id,
@@ -538,13 +626,15 @@ class ABSAToFNBE2EPayment:
             "client_portal_ref": f"PORTAL-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        print(f"✅ Multisig Release Approved ({len(signatures)}/{len(PAYMENT_CONFIG['signers'])} signatures)")
+
+        print(
+            f"✅ Multisig Release Approved ({len(signatures)}/{len(PAYMENT_CONFIG['signers'])} signatures)"
+        )
         print(f"   Release ID: {self.release_id}")
         print(f"   Funds Visible: Yes")
         print(f"   Funds Spendable: Yes")
         print(f"   Client Portal Ref: {release['client_portal_ref']}")
-        
+
         self.results["multisig_release"] = release
         return release
 
@@ -553,9 +643,9 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 11/12] EXECUTE COMPLETE RELEASE WORKFLOW")
         print("=" * 100)
-        
+
         workflow_steps = []
-        
+
         print("   [11.1] Releasing funds from vault...")
         fund_release = {
             "step": "fund_release",
@@ -567,19 +657,22 @@ class ABSAToFNBE2EPayment:
         }
         workflow_steps.append(fund_release)
         print("   ✅ Funds released from vault")
-        
+
         print("   [11.2] Dissolving vault pairings...")
         pairing_dissolution = {
             "step": "pairing_dissolution",
             "vault_id": PAYMENT_CONFIG["source_vault"]["vault_id"],
             "pairings_dissolved": ["ABSA-41-1296-4083"],
-            "preserved_accounts": ["INVESTEC-NOSTRO-MARJORIE-20B", "BOC-ESCROW-20B-USD"],
+            "preserved_accounts": [
+                "INVESTEC-NOSTRO-MARJORIE-20B",
+                "BOC-ESCROW-20B-USD",
+            ],
             "status": "DISSOLVED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         workflow_steps.append(pairing_dissolution)
         print("   ✅ Vault pairings dissolved (preserved escrow accounts)")
-        
+
         print("   [11.3] Synchronizing with master vault...")
         master_sync = {
             "step": "master_vault_sync",
@@ -590,7 +683,7 @@ class ABSAToFNBE2EPayment:
         }
         workflow_steps.append(master_sync)
         print("   ✅ Master vault synchronized")
-        
+
         print("   [11.4] Broadcasting to ULL...")
         ull_broadcast = {
             "step": "ull_broadcast",
@@ -608,7 +701,7 @@ class ABSAToFNBE2EPayment:
         }
         workflow_steps.append(ull_broadcast)
         print("   ✅ ULL broadcast completed")
-        
+
         print("   [11.5] Reinstating vault pairings...")
         pairing_reinstatement = {
             "step": "pairing_reinstatement",
@@ -619,7 +712,7 @@ class ABSAToFNBE2EPayment:
         }
         workflow_steps.append(pairing_reinstatement)
         print("   ✅ Vault pairings reinstated")
-        
+
         print("   [11.6] Final ULL synchronization...")
         final_ull_sync = {
             "step": "final_ull_sync",
@@ -629,7 +722,7 @@ class ABSAToFNBE2EPayment:
         }
         workflow_steps.append(final_ull_sync)
         print("   ✅ Final ULL synchronization complete")
-        
+
         release_workflow = {
             "workflow_id": f"RELEASE-WF-{uuid.uuid4().hex[:8].upper()}",
             "steps": workflow_steps,
@@ -637,11 +730,11 @@ class ABSAToFNBE2EPayment:
             "status": "COMPLETED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         print(f"✅ Complete Release Workflow Executed")
         print(f"   Workflow ID: {release_workflow['workflow_id']}")
         print(f"   Steps Completed: {len(workflow_steps)}/6")
-        
+
         self.results["release_workflow"] = release_workflow
         return release_workflow
 
@@ -650,44 +743,62 @@ class ABSAToFNBE2EPayment:
         print("\n" + "=" * 100)
         print("[STEP 12/12] GENERATE COMPREHENSIVE PDF DOCUMENTATION")
         print("=" * 100)
-        
+
         filename = f"50M_ZAR_ABSA_FNB_Mqwayi_E2E_Comprehensive_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        doc = SimpleDocTemplate(filename, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
-        
+        doc = SimpleDocTemplate(
+            filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
+        )
+
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(
-            name="KoreTitle",
-            parent=styles["Title"],
-            fontSize=20,
-            spaceAfter=20,
-            textColor=colors.HexColor("#003366"),
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading2"],
-            fontSize=14,
-            spaceAfter=12,
-            textColor=colors.HexColor("#003366"),
-            fontName="Helvetica-Bold",
-        ))
-        
+        styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                parent=styles["Title"],
+                fontSize=20,
+                spaceAfter=20,
+                textColor=colors.HexColor("#003366"),
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading2"],
+                fontSize=14,
+                spaceAfter=12,
+                textColor=colors.HexColor("#003366"),
+                fontName="Helvetica-Bold",
+            )
+        )
+
         story = []
-        
+
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreTitle"]))
-        story.append(Paragraph("E2E Payment Comprehensive Documentation", styles["KoreTitle"]))
+        story.append(
+            Paragraph("E2E Payment Comprehensive Documentation", styles["KoreTitle"])
+        )
         story.append(Spacer(1, 20))
-        story.append(Paragraph(f"Transaction ID: {self.transaction_id}", styles["Normal"]))
+        story.append(
+            Paragraph(f"Transaction ID: {self.transaction_id}", styles["Normal"])
+        )
         story.append(Paragraph(f"KoreID: {self.kore_id}", styles["Normal"]))
         story.append(Paragraph(f"UETR: {self.uetr}", styles["Normal"]))
-        story.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles["Normal"]))
+        story.append(
+            Paragraph(
+                f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                styles["Normal"],
+            )
+        )
         story.append(PageBreak())
-        
+
         story.append(Paragraph("TRANSACTION SUMMARY", styles["KoreHeader"]))
         summary_data = [
             ["Field", "Value"],
-            ["Amount", f"R {PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"],
+            [
+                "Amount",
+                f"R {PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}",
+            ],
             ["Source Vault", PAYMENT_CONFIG["source_vault"]["vault_name"]],
             ["Source Bank", PAYMENT_CONFIG["source_vault"]["bank_name"]],
             ["Beneficiary", PAYMENT_CONFIG["beneficiary"]["account_name"]],
@@ -697,18 +808,22 @@ class ABSAToFNBE2EPayment:
             ["Escrow ID", self.escrow_id],
             ["Release ID", self.release_id],
         ]
-        summary_table = Table(summary_data, colWidths=[70*mm, 100*mm])
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        summary_table = Table(summary_data, colWidths=[70 * mm, 100 * mm])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("SWIFT MT103 CONFIRMATION", styles["KoreHeader"]))
         mt103_text = f"""
         Field 20 (Transaction Reference): {self.transaction_ref}
@@ -724,80 +839,93 @@ class ABSAToFNBE2EPayment:
         """
         story.append(Paragraph(mt103_text.replace("\n", "<br/>"), styles["Normal"]))
         story.append(PageBreak())
-        
-        story.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", styles["KoreHeader"]))
-        story.append(Paragraph("This document is digitally signed and blockchain anchored.", styles["Normal"]))
+
+        story.append(
+            Paragraph("DIGITAL SIGNATURES & NOTARIZATION", styles["KoreHeader"])
+        )
+        story.append(
+            Paragraph(
+                "This document is digitally signed and blockchain anchored.",
+                styles["Normal"],
+            )
+        )
         story.append(Spacer(1, 10))
-        
+
         sig_data = [
             ["Authority", "Status"],
             ["BW Maiden Governor", "SIGNED"],
             ["General Benjii", "SIGNED"],
             ["settlement.executor@korenet.vip", "SIGNED"],
         ]
-        sig_table = Table(sig_data, colWidths=[85*mm, 85*mm])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        sig_table = Table(sig_data, colWidths=[85 * mm, 85 * mm])
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(sig_table)
-        
+
         doc.build(story)
-        
+
         print(f"✅ Comprehensive PDF Documentation Generated")
         print(f"   Filename: {filename}")
         print(f"   Sections: Transaction Summary, MT103, Signatures, Release Notes")
-        
+
         json_filename = filename.replace(".pdf", ".json")
         with open(json_filename, "w") as f:
-            json.dump(self.results, f, indent=2)
-        
+            json.dump(self.results, f, indent=2, default=str)
+
         print(f"✅ JSON Record Saved: {json_filename}")
-        
+
         return filename
 
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete E2E payment workflow"""
         try:
             self.execute_pre_execution_validation()
-            
+
             self.generate_escrow_contract()
-            
+
             self.reserve_funds_in_treasury()
-            
+
             self.compose_bank_payment_instruction()
-            
+
             self.execute_korerouter_optimal_routing()
-            
+
             self.execute_koreorchestrator_workflow()
-            
+
             self.dispatch_to_treasury_operator()
-            
+
             self.attach_uetr_and_update_audit()
-            
+
             self.monitor_bank_credit_confirmation()
-            
+
             self.execute_multisig_release()
-            
+
             self.execute_complete_release_workflow()
-            
+
             pdf_filename = self.generate_comprehensive_documentation()
-            
+
             print("\n" + "=" * 100)
             print("🎉 E2E PAYMENT WORKFLOW COMPLETED SUCCESSFULLY")
             print("=" * 100)
             print(f"Transaction ID: {self.transaction_id}")
             print(f"Escrow ID: {self.escrow_id}")
             print(f"UETR: {self.uetr}")
-            print(f"Amount: R {PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}")
+            print(
+                f"Amount: R {PAYMENT_CONFIG['amount']:,.2f} {PAYMENT_CONFIG['currency']}"
+            )
             print(f"Status: COMPLETED")
             print(f"Documentation: {pdf_filename}")
             print("=" * 100)
-            
+
             return {
                 "status": "SUCCESS",
                 "transaction_id": self.transaction_id,
@@ -806,7 +934,7 @@ class ABSAToFNBE2EPayment:
                 "pdf_filename": pdf_filename,
                 "results": self.results,
             }
-            
+
         except Exception as e:
             print(f"\n❌ ERROR: {e}")
             return {
@@ -820,8 +948,8 @@ def main():
     """Main entry point"""
     payment = ABSAToFNBE2EPayment()
     result = payment.execute_complete_workflow()
-    
-    if result["status"] == "SUCCESS":
+
+    if result.get("status", None) == "SUCCESS":
         print("\n✅ Payment execution completed successfully")
         sys.exit(0)
     else:

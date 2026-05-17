@@ -97,3 +97,5 @@ public record ReportRequest(string ReportType, DateTime From, DateTime To, strin
 public record SovereignReport(string ReportId, byte[] Content, string Format, DateTime GeneratedAt);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveAuthorities, int PendingProposals);
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);

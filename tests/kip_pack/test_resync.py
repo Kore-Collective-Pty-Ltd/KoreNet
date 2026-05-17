@@ -3,7 +3,7 @@ import time
 import os
 import json
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -39,7 +39,7 @@ def test_resync_offline_generates_packs(tmp_path, monkeypatch):
             "koreId": "KORE-TXN-AAAA1111-BBBB",
             "message_format": "swift",
             "beneficiaryCountry": "US",
-            "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         },
         {
             "pid": "PID-002",
@@ -55,7 +55,7 @@ def test_resync_offline_generates_packs(tmp_path, monkeypatch):
             "koreId": "KORE-TXN-CCCC2222-DDDD",
             "message_format": "swift",
             "beneficiaryCountry": "ZA",
-            "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+            "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         },
     ]
     with open(offline, "w") as f:
@@ -108,7 +108,7 @@ def test_numeric_account_fallback(monkeypatch, tmp_path, acct, expected):
         "koreId": "KORE-TXN-XXXX0000-YYYY",
         "message_format": "swift",
         "beneficiaryCountry": "US",
-        "valueDate": datetime.utcnow().strftime("%Y-%m-%d"),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     }
     ctx = resync_script._payment_to_ctx(payment)
     if expected:

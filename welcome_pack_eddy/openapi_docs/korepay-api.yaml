@@ -30,13 +30,13 @@ info:
   version: 8.1.3
   contact:
     name: KorePay Support
-    url: https://korepay.korenet.com/support
-    email: support@korepay.com
+    url: https://korepay.korenet.cloud/support
+    email: support@korepay.korenet.cloud
 
 servers:
-  - url: https://api.korepay.com/v8
+  - url: https://api.korepay.korenet.cloud/v8
     description: Production KorePay server
-  - url: https://sandbox.korepay.com/v8
+  - url: https://sandbox.korepay.korenet.cloud/v8
     description: Sandbox environment
 
 security:

@@ -169,7 +169,7 @@ def lick_signature(payload_str: str) -> str:
     """Generate LICK verification hash for document authenticity."""
     ts = str(int(time.time() * 1000))
     message = f"{payload_str}\n{ts}"
-    hmac_key = os.getenv(LICK_HMAC_ENV_VAR, "")
+    hmac_key = os.getenv(LICK_HMAC_ENV_VAR)
     if hmac_key:
         import hmac as hmac_mod
         return hmac_mod.new(hmac_key.encode(), message.encode(), hashlib.sha256).hexdigest()

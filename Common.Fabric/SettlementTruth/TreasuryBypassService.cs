@@ -1,21 +1,25 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using System.Security.Cryptography;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// TREASURY BYPASS SERVICE (Section 9)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// If retail posting blocks persist:
     /// - Execute Treasury-to-Treasury liquidity bridge
@@ -44,9 +48,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IBankRegulatorProfileService _bankProfileService;
         private readonly ISentinelEnforcementService _sentinelEnforcement;
         private readonly ISettlementTruthDashboardService _dashboardService;
-
-        private static readonly ConcurrentDictionary<string, TreasuryBypassRequest> _activeRequests = new();
-        private static readonly ConcurrentDictionary<string, TreasuryBypassResult> _executedBypasses = new();
+        private readonly FabricDbContext _db;
 
         public TreasuryBypassService(
             ILogger<TreasuryBypassService> logger,
@@ -55,7 +57,8 @@ namespace Common.Fabric.SettlementTruth
             IMessageBus messageBus,
             IBankRegulatorProfileService bankProfileService,
             ISentinelEnforcementService sentinelEnforcement,
-            ISettlementTruthDashboardService dashboardService)
+            ISettlementTruthDashboardService dashboardService,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -64,6 +67,7 @@ namespace Common.Fabric.SettlementTruth
             _bankProfileService = bankProfileService;
             _sentinelEnforcement = sentinelEnforcement;
             _dashboardService = dashboardService;
+            _db = db;
         }
 
         public async Task<bool> CheckBypassEligibilityAsync(string koreId, string bankCode, CancellationToken ct = default)
@@ -92,7 +96,10 @@ namespace Common.Fabric.SettlementTruth
             // In production, would check actual SLA breach time
 
             // Check 4: No existing active bypass for this KoreId
-            if (_activeRequests.Values.Any(r => r.KoreId == koreId && r.Mode == TreasuryBypassMode.ACTIVE))
+            var activeMode = (int)TreasuryBypassMode.ACTIVE;
+            var hasActive = await _db.TreasuryBypassRequests.AsNoTracking()
+                .AnyAsync(r => r.KoreId == koreId && r.Mode == activeMode, ct);
+            if (hasActive)
             {
                 _logger.LogDebug("TreasuryBypass: Active bypass already exists for {KoreId}", koreId);
                 return false;
@@ -153,7 +160,32 @@ namespace Common.Fabric.SettlementTruth
 
                 // Update request mode to ACTIVE
                 request.Mode = TreasuryBypassMode.ACTIVE;
-                _activeRequests.AddOrUpdate(request.RequestId, request, (_, _) => request);
+                var requestEntity = await _db.TreasuryBypassRequests.FirstOrDefaultAsync(e => e.RequestId == request.RequestId, ct);
+                if (requestEntity == null)
+                {
+                    requestEntity = new TreasuryBypassRequestEntity
+                    {
+                        RequestId = request.RequestId,
+                        KoreId = request.KoreId,
+                        BankCode = request.BankCode,
+                        SourceVaultId = request.SourceVaultId,
+                        DestinationVaultId = request.DestinationVaultId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        Reason = request.Reason,
+                        Mode = (int)request.Mode,
+                        RequestedAt = request.RequestedAt,
+                        RequestedBy = request.RequestedBy,
+                        LickSignature = request.LickSignature
+                    };
+                    _db.TreasuryBypassRequests.Add(requestEntity);
+                }
+                else
+                {
+                    requestEntity.Mode = (int)request.Mode;
+                    requestEntity.LickSignature = request.LickSignature;
+                }
+                await _db.SaveChangesAsync(ct);
 
                 result.Success = true;
                 result.ExecutedMode = TreasuryBypassMode.ACTIVE;
@@ -173,7 +205,23 @@ namespace Common.Fabric.SettlementTruth
                 result.LickSignature = _lickSigner.Sign(resultSignaturePayload, resultTs);
 
                 // Store executed bypass
-                _executedBypasses.TryAdd(result.ResultId, result);
+                var resultEntity = new TreasuryBypassResultEntity
+                {
+                    ResultId = result.ResultId,
+                    RequestId = result.RequestId,
+                    Success = result.Success,
+                    ExecutedMode = (int)result.ExecutedMode,
+                    BridgeTransactionId = result.BridgeTransactionId,
+                    AmountCredited = result.AmountCredited,
+                    CreditedToVaultId = result.CreditedToVaultId,
+                    FormalPostingPending = result.FormalPostingPending,
+                    ExecutedAt = result.ExecutedAt,
+                    ExecutedBy = result.ExecutedBy,
+                    LickSignature = result.LickSignature,
+                    ErrorsJson = JsonSerializer.Serialize(result.Errors)
+                };
+                _db.TreasuryBypassResults.Add(resultEntity);
+                await _db.SaveChangesAsync(ct);
 
                 // Record in dashboard
                 await _dashboardService.RecordTreasuryBypassAsync(request.KoreId, request.Amount, request.Currency, ct);
@@ -226,10 +274,11 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("TreasuryBypass: Activating standby bypass for {KoreId}", koreId);
 
             // Find standby request for this KoreId
-            var standbyRequest = _activeRequests.Values
-                .FirstOrDefault(r => r.KoreId == koreId && r.Mode == TreasuryBypassMode.STANDBY);
+            var standbyMode = (int)TreasuryBypassMode.STANDBY;
+            var standbyEntity = await _db.TreasuryBypassRequests.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.KoreId == koreId && r.Mode == standbyMode, ct);
 
-            if (standbyRequest == null)
+            if (standbyEntity == null)
             {
                 return new TreasuryBypassResult
                 {
@@ -237,6 +286,22 @@ namespace Common.Fabric.SettlementTruth
                     Errors = new List<string> { $"No standby bypass found for KoreId {koreId}" }
                 };
             }
+
+            var standbyRequest = new TreasuryBypassRequest
+            {
+                RequestId = standbyEntity.RequestId,
+                KoreId = standbyEntity.KoreId,
+                BankCode = standbyEntity.BankCode,
+                SourceVaultId = standbyEntity.SourceVaultId,
+                DestinationVaultId = standbyEntity.DestinationVaultId,
+                Amount = standbyEntity.Amount,
+                Currency = standbyEntity.Currency,
+                Reason = standbyEntity.Reason,
+                Mode = (TreasuryBypassMode)standbyEntity.Mode,
+                RequestedAt = standbyEntity.RequestedAt,
+                RequestedBy = standbyEntity.RequestedBy,
+                LickSignature = standbyEntity.LickSignature
+            };
 
             // Execute the standby bypass
             return await ExecuteTreasuryBypassAsync(standbyRequest, ct);
@@ -247,7 +312,8 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("TreasuryBypass: Deactivating bypass {RequestId}, Reason: {Reason}",
                 requestId, reason);
 
-            if (!_activeRequests.TryGetValue(requestId, out var request))
+            var requestEntity = await _db.TreasuryBypassRequests.FirstOrDefaultAsync(e => e.RequestId == requestId, ct);
+            if (requestEntity == null)
             {
                 return new TreasuryBypassResult
                 {
@@ -258,8 +324,10 @@ namespace Common.Fabric.SettlementTruth
             }
 
             // Update mode to DISABLED
-            request.Mode = TreasuryBypassMode.DISABLED;
-            _activeRequests.AddOrUpdate(requestId, request, (_, _) => request);
+            requestEntity.Mode = (int)TreasuryBypassMode.DISABLED;
+            await _db.SaveChangesAsync(ct);
+
+            var koreId = requestEntity.KoreId;
 
             var result = new TreasuryBypassResult
             {
@@ -288,7 +356,7 @@ namespace Common.Fabric.SettlementTruth
                 EventType = "TREASURY_BYPASS_DEACTIVATED",
                 result.ResultId,
                 RequestId = requestId,
-                request.KoreId,
+                KoreId = koreId,
                 Reason = reason,
                 result.ExecutedAt
             });
@@ -296,7 +364,7 @@ namespace Common.Fabric.SettlementTruth
             await _auditTrail.LogAsync("TreasuryBypass.Deactivated", new
             {
                 RequestId = requestId,
-                request.KoreId,
+                KoreId = koreId,
                 Reason = reason,
                 DeactivatedAt = result.ExecutedAt
             });
@@ -306,19 +374,51 @@ namespace Common.Fabric.SettlementTruth
             return result;
         }
 
-        public Task<List<TreasuryBypassRequest>> GetActiveBypassesAsync(CancellationToken ct = default)
+        public async Task<List<TreasuryBypassRequest>> GetActiveBypassesAsync(CancellationToken ct = default)
         {
-            var activeBypasses = _activeRequests.Values
-                .Where(r => r.Mode == TreasuryBypassMode.ACTIVE || r.Mode == TreasuryBypassMode.STANDBY)
-                .ToList();
+            var activeMode = (int)TreasuryBypassMode.ACTIVE;
+            var standbyMode = (int)TreasuryBypassMode.STANDBY;
+            var entities = await _db.TreasuryBypassRequests.AsNoTracking()
+                .Where(r => r.Mode == activeMode || r.Mode == standbyMode)
+                .ToListAsync(ct);
 
-            return Task.FromResult(activeBypasses); // Production: sync result wrapped
+            return entities.Select(e => new TreasuryBypassRequest
+            {
+                RequestId = e.RequestId,
+                KoreId = e.KoreId,
+                BankCode = e.BankCode,
+                SourceVaultId = e.SourceVaultId,
+                DestinationVaultId = e.DestinationVaultId,
+                Amount = e.Amount,
+                Currency = e.Currency,
+                Reason = e.Reason,
+                Mode = (TreasuryBypassMode)e.Mode,
+                RequestedAt = e.RequestedAt,
+                RequestedBy = e.RequestedBy,
+                LickSignature = e.LickSignature
+            }).ToList();
         }
 
-        public Task<TreasuryBypassRequest?> GetBypassStatusAsync(string requestId, CancellationToken ct = default)
+        public async Task<TreasuryBypassRequest?> GetBypassStatusAsync(string requestId, CancellationToken ct = default)
         {
-            _activeRequests.TryGetValue(requestId, out var request);
-            return Task.FromResult(request); // Production: sync result wrapped
+            var e = await _db.TreasuryBypassRequests.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.RequestId == requestId, ct);
+            if (e == null) return null;
+            return new TreasuryBypassRequest
+            {
+                RequestId = e.RequestId,
+                KoreId = e.KoreId,
+                BankCode = e.BankCode,
+                SourceVaultId = e.SourceVaultId,
+                DestinationVaultId = e.DestinationVaultId,
+                Amount = e.Amount,
+                Currency = e.Currency,
+                Reason = e.Reason,
+                Mode = (TreasuryBypassMode)e.Mode,
+                RequestedAt = e.RequestedAt,
+                RequestedBy = e.RequestedBy,
+                LickSignature = e.LickSignature
+            };
         }
 
         public async Task ReconcileFormalPostingAsync(string requestId, string formalPostingReference, CancellationToken ct = default)
@@ -326,32 +426,31 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("TreasuryBypass: Reconciling formal posting for bypass {RequestId}, Reference: {Reference}",
                 requestId, formalPostingReference);
 
-            if (!_activeRequests.TryGetValue(requestId, out var request))
+            var requestEntity = await _db.TreasuryBypassRequests.FirstOrDefaultAsync(e => e.RequestId == requestId, ct);
+            if (requestEntity == null)
             {
                 _logger.LogWarning("TreasuryBypass: Bypass request {RequestId} not found for reconciliation", requestId);
                 return;
             }
 
-            if (!_executedBypasses.TryGetValue(requestId, out var result))
+            var resultEntity = await _db.TreasuryBypassResults.FirstOrDefaultAsync(e => e.ResultId == requestId || e.RequestId == requestId, ct);
+            if (resultEntity != null)
             {
-                // Find by request ID in results
-                result = _executedBypasses.Values.FirstOrDefault(r => r.RequestId == requestId);
-            }
-
-            if (result != null)
-            {
-                result.FormalPostingPending = false;
+                resultEntity.FormalPostingPending = false;
+                await _db.SaveChangesAsync(ct);
             }
 
             // Update request mode to EXECUTED (fully reconciled)
-            request.Mode = TreasuryBypassMode.EXECUTED;
-            _activeRequests.AddOrUpdate(requestId, request, (_, _) => request);
+            requestEntity.Mode = (int)TreasuryBypassMode.EXECUTED;
+            await _db.SaveChangesAsync(ct);
+
+            var koreId = requestEntity.KoreId;
 
             await _messageBus.PublishAsync("treasury-bypass-events", new
             {
                 EventType = "TREASURY_BYPASS_RECONCILED",
                 RequestId = requestId,
-                request.KoreId,
+                KoreId = koreId,
                 FormalPostingReference = formalPostingReference,
                 ReconciledAt = DateTime.UtcNow
             });
@@ -359,7 +458,7 @@ namespace Common.Fabric.SettlementTruth
             await _auditTrail.LogAsync("TreasuryBypass.Reconciled", new
             {
                 RequestId = requestId,
-                request.KoreId,
+                KoreId = koreId,
                 FormalPostingReference = formalPostingReference,
                 ReconciledAt = DateTime.UtcNow,
                 Note = "Formal posting has trailed - bypass fully reconciled"

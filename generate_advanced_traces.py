@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import datetime
+from datetime import timezone
 import uuid
 from pathlib import Path
 from typing import List, Dict, Any
@@ -48,7 +49,7 @@ def styles():
 
 
 def now_utc():
-    return datetime.datetime.utcnow()
+    return datetime.datetime.now(timezone.utc)
 
 
 def footer_paragraph(sty):

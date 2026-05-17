@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Auth;
 using Watchdog.Module;
 using Watchdog.Module.Data;
+using Watchdog.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -70,10 +71,12 @@ if (!string.IsNullOrEmpty(connectionString))
 }
 else
 {
-    // Fallback to in-memory service (ephemeral, for development/testing only)
-    builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
-    Console.WriteLine("WARNING: No database connection string configured. Using in-memory storage (ephemeral).");
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
 }
+
+// Watchdog service — delegates to real monitoring infrastructure via HTTP
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IWatchdogService, Watchdog.Module.Services.WatchdogService>();
 
 builder.Services.AddHealthChecks();
 
@@ -133,7 +136,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "Watchdog.Module",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "PRODUCTION",
     mode = "MILITARY_GRADE",
     description = "System monitoring and health check service for KoreNet infrastructure"
@@ -168,25 +171,25 @@ app.MapPost("/api/healthcheck/{serviceId}", async (string serviceId, IMonitoring
 app.MapGet("/health", () => Results.Ok(new { 
     status = "healthy", 
     module = "Watchdog", 
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new { 
     status = "ready", 
     module = "Watchdog", 
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "live", 
     module = "Watchdog", 
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new { 
     status = "omniversal", 
     module = "Watchdog", 
-    version = "77.7.7",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -205,7 +208,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "Watchdog",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -214,7 +217,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "Watchdog",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -270,7 +273,7 @@ app.MapGet("/health/lick", async (HttpContext context) => {
         authMessage,
         traceId,
         module = "Watchdog",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
@@ -311,4 +314,5 @@ app.MapGet("/health/lick", async (HttpContext context) => {
     });
 });
 
+app.MapGrpcService<WatchdogGrpcService>();
 app.Run();

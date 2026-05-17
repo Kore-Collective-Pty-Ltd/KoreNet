@@ -9,7 +9,7 @@ import json
 import logging
 import stripe
 from typing import Dict, Any, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 import asyncio
 
@@ -41,7 +41,7 @@ class StripeEnvironmentDiagnostic:
         """Execute complete diagnostic workflow"""
         self.logger.info("Starting Stripe environment diagnostic...")
         try:
-            self.report["timestamp"] = datetime.utcnow().isoformat() + "Z"
+            self.report["timestamp"] = datetime.now(timezone.utc).isoformat() + "Z"
             config_check = self._check_configuration()
             self.report["status"].update(config_check)
             if not config_check.get("keys_present"):
