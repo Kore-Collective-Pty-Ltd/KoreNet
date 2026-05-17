@@ -22,7 +22,7 @@ jobs:
       - name: Run compliance audit
         continue-on-error: true
         run: |
-          python production_compliance_audit.py || true
+          timeout 10m python production_compliance_audit.py || true
       - name: Upload audit report
         if: always()
         continue-on-error: true
