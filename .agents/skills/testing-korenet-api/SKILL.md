@@ -13,7 +13,7 @@ Test the KoreNet FastAPI application locally using Docker or direct uvicorn. For
 - `GITHUB_TOKEN` or `GH_TOKEN` — Needed only when verifying live GitHub repository posture endpoints
 - `KUBECONFIG` or AKS workload identity environment — Needed only for read-only live cluster/resource metadata inspection; do not read Kubernetes secret values or use `kubectl exec`.
 - Azure CLI access — Needed when inspecting live `akskoreneet` deployment/resource metadata through approved OIDC/MCP paths.
-- `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` — Needed only for redacted Microsoft Graph mailbox metadata checks; never print token values or message subjects/bodies.
+- `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` — Needed only for redacted Microsoft Graph mailbox metadata checks against the configured Ops mailbox; never print token values or message subjects/bodies.
 - `KORENET_EVENTHUB_CONNECTION_STRING` — Needed only when verifying live EventHub publishing/fallback behavior
 
 ## Prerequisites
@@ -75,14 +75,14 @@ General rules:
 - For `teams-bot.korenet.cloud/api/messages`, an unsigned empty Bot Framework POST should reach route-level validation/auth and return `400`, `401`, or `403`. A `404`, `503`, TLS hostname mismatch, or connection error is a routing failure.
 - Verify the live `korenet-comms-teams-bot` ingress backend in namespace `default`; it should route `teams-bot.korenet.cloud` to the deployed bot backend service/port, not to a service that lacks `/api/messages`.
 - Confirm the TLS certificate SAN covers each host being tested. Do not bypass TLS verification for pass/fail evidence.
-- For Ops mailbox checks, query Microsoft Graph metadata only (`receivedDateTime`, `isRead`, counts/status). Do not read or print subjects, bodies, tokens, or attachment contents; do not send email unless the user explicitly requests it.
+- For Ops mailbox checks, query Microsoft Graph metadata only (`receivedDateTime`, `isRead`, counts/status). Do not read or print subjects, bodies, tokens, or attachment contents. Do not send email as part of this skill.
 
 Suggested live checks:
 1. `kubectl get ingress korenet-comms-teams-bot -n default -o json` shows `teams-bot.korenet.cloud` with the expected TLS secret and backend service/port.
 2. `kubectl get certificate teams-bot-korenet-cloud-tls -n default -o json` has `Ready=True` and `dnsNames` includes `teams-bot.korenet.cloud`.
 3. `POST https://teams-bot.korenet.cloud/api/messages` with `{}` returns `400`, `401`, or `403`, not `404`/`5xx`.
 4. `GET https://teams.korenet.cloud/health`, `https://msteams.korenet.cloud/health`, `https://msteams-notification.korenet.cloud/health`, `https://ops.korenet.cloud/`, and `https://koreops.korenet.cloud/` return non-5xx and no visible config errors.
-5. If Azure Graph app credentials are available, verify `acbops@korenet.cloud` mailbox metadata returns status `200` without reading message content. Report invalid auxiliary mailboxes separately but do not fail the primary Ops path if `acbops@korenet.cloud` passes.
+5. If Azure Graph app credentials are available, verify the configured Ops mailbox from deployment/runbook context (current production default: `acbops@korenet.cloud`) returns status `200` without reading message content. Report invalid auxiliary mailboxes separately but do not fail the primary Ops path if the configured Ops mailbox passes.
 6. For Fleet/Copilot, verify workload readiness and manifest health endpoints without requiring tenant interaction; mark tenant-runtime message exchange untested unless signed runtime credentials are available.
 
 ## Key Endpoints to Test
