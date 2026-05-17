@@ -49,6 +49,22 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
+  name: teams-bot-korenet-cloud-tls
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-teams
+    app.kubernetes.io/part-of: korenet
+spec:
+  secretName: teams-bot-korenet-cloud-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - teams-bot.korenet.cloud
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
   name: koreops-korenet-cloud-tls
   namespace: default
   labels:
@@ -83,6 +99,37 @@ spec:
       secretName: teams-korenet-cloud-tls
   rules:
     - host: teams.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-comms-teams
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-comms-teams-bot
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-comms-teams
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/service-upstream: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - teams-bot.korenet.cloud
+      secretName: teams-bot-korenet-cloud-tls
+  rules:
+    - host: teams-bot.korenet.cloud
       http:
         paths:
           - path: /
