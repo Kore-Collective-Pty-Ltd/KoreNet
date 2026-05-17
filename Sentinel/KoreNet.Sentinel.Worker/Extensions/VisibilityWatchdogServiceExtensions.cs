@@ -24,7 +24,17 @@ public static class VisibilityWatchdogServiceExtensions
         services.Configure<VisibilitySlaOptions>(configuration.GetSection("VisibilitySla"));
         services.Configure<TeamsEscalationOptions>(configuration.GetSection("Escalation:Teams"));
         services.Configure<EmailEscalationOptions>(configuration.GetSection("Escalation:Email"));
-        services.Configure<CrmEscalationOptions>(configuration.GetSection("Escalation:Crm"));
+        services.Configure<CrmEscalationOptions>(options =>
+        {
+            configuration.GetSection("Escalation:Crm").Bind(options);
+            if (string.IsNullOrWhiteSpace(options.CrmApiKey))
+            {
+                options.CrmApiKey = configuration["CRM:ApiKey"]
+                    ?? Environment.GetEnvironmentVariable("CRM_API_KEY")
+                    ?? Environment.GetEnvironmentVariable("SENTINEL_BEARER")
+                    ?? Environment.GetEnvironmentVariable("SENTINEL-BEARER");
+            }
+        });
         services.Configure<ServiceBusEscalationOptions>(configuration.GetSection("Escalation:ServiceBus"));
         services.Configure<BankEscalationOptions>(configuration.GetSection("Escalation:Bank"));
         services.Configure<KorsEscalationOptions>(configuration.GetSection("Escalation:Kors"));
