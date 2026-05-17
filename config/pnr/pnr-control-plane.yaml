@@ -31,6 +31,7 @@ eventBus:
     - pnr.go_live.revoked
     - pnr.kill.armed
     - pnr.kill.revoked
+    - pnr.day1.attested
     - pnr.ready
     - pnr.not.ready
 

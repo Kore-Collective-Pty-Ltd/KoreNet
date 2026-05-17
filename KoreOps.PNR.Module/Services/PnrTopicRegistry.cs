@@ -23,6 +23,7 @@ public static class PnrTopicRegistry
     public const string GoLiveRevoked = "pnr.go_live.revoked";
     public const string KillArmed = "pnr.kill.armed";
     public const string KillRevoked = "pnr.kill.revoked";
+    public const string Day1Attested = "pnr.day1.attested";
     public const string Ready = "pnr.ready";
     public const string NotReady = "pnr.not.ready";
 
@@ -31,6 +32,6 @@ public static class PnrTopicRegistry
         Ingested, Classified, TicketCreated, Acknowledged, Assigned,
         ApprovalRequested, ApprovalApproved, ApprovalRejected,
         Executed, Verified, AuditComplete, SlaWarning, SlaBreached, PolicyViolation,
-        GoLiveArmed, GoLiveRevoked, KillArmed, KillRevoked, Ready, NotReady
+        GoLiveArmed, GoLiveRevoked, KillArmed, KillRevoked, Day1Attested, Ready, NotReady
     ];
 }
