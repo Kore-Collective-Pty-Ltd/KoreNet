@@ -17,7 +17,8 @@ public enum ApprovalSubjectType
     EscalationAction = 3,
     ComplianceOverride = 4,
     ChannelRefresh = 5,
-    SweepExecution = 6
+    SweepExecution = 6,
+    TreasurySwiftRequest = 7
 }
 
 public enum ApprovalStepAction

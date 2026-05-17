@@ -1,6 +1,6 @@
 # System Clearance Certificate (SCC) and System Invalidation Record (SIR) Runbook
 
-Version: 77.7.7
+Version: 7.7.7
 
 ## Overview
 
@@ -276,7 +276,7 @@ services.AddScoped<ISystemInvalidationRecordService, SystemInvalidationRecordSer
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 77.7.7 | 2024-12-19 | Initial release of SCC/SIR infrastructure |
+| 7.7.7 | 2024-12-19 | Initial release of SCC/SIR infrastructure |
 
 ## Support
 
@@ -284,5 +284,5 @@ For issues with SCC/SIR operations:
 
 1. Check this runbook for troubleshooting steps
 2. Review audit logs in Sentinel
-3. Contact KoreNet Operations: ops@korenet.cloud
+3. Contact KoreNet Operations: acbops@korenet.cloud
 4. Escalate to KoreNet Engineering if required

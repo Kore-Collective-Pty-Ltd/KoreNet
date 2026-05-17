@@ -6,6 +6,7 @@ using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -18,6 +19,8 @@ namespace KoreNet.API.Controllers
         private readonly IVaultSetupIntegrationService _vaultSetupService;
         private readonly ILickUniversalOrchestrator _universalOrchestrator;
         private readonly IBarclaysQuantumService _barclaysQuantumService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<VaultPairingInitializationController> _logger;
 
         public VaultPairingInitializationController(
@@ -25,13 +28,29 @@ namespace KoreNet.API.Controllers
             IVaultSetupIntegrationService vaultSetupService,
             ILickUniversalOrchestrator universalOrchestrator,
             IBarclaysQuantumService barclaysQuantumService,
-            ILogger<VaultPairingInitializationController> logger)
+            ILogger<VaultPairingInitializationController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _bankRegistrationHandler = bankRegistrationHandler;
             _vaultSetupService = vaultSetupService;
             _universalOrchestrator = universalOrchestrator;
             _barclaysQuantumService = barclaysQuantumService;
             _logger = logger;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("[PAIR-AND-INIT] Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -60,9 +79,9 @@ namespace KoreNet.API.Controllers
                 };
 
                 _logger.LogInformation("[PAIR-AND-INIT] Step 1: Retrieving account details via OpenBanking");
-                string accountNumber = request.AccountNumber ?? "PENDING-ASSIGNMENT";
-                string iban = request.IBAN ?? "PENDING-ASSIGNMENT";
-                string sortCode = request.RoutingNumber ?? "200000";
+                string accountNumber = request.AccountNumber ?? string.Empty;
+                string iban = request.IBAN ?? string.Empty;
+                string sortCode = request.RoutingNumber ?? string.Empty;
                 bool openBankingSuccess = false;
 
                 try
@@ -86,19 +105,35 @@ namespace KoreNet.API.Controllers
                     }
                     else
                     {
-                        _logger.LogWarning("[PAIR-AND-INIT] OpenBanking returned pending assignment, using placeholders");
+                        _logger.LogWarning("[PAIR-AND-INIT] OpenBanking returned unresolved account details");
                     }
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "[PAIR-AND-INIT] OpenBanking retrieval failed, using placeholders");
+                    _logger.LogWarning(ex, "[PAIR-AND-INIT] OpenBanking retrieval failed");
+                }
+
+                if (!HasAssignedValue(accountNumber) || !HasAssignedValue(iban) || !HasAssignedValue(sortCode))
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "Bank account pairing requires real accountNumber, IBAN, and routingNumber values from the request or a successful OpenBanking lookup.";
+                    result.Steps.Add(new InitializationStep
+                    {
+                        StepName = "OpenBanking Account Retrieval",
+                        Success = false,
+                        Details = "Account details unresolved; pairing aborted",
+                        Timestamp = DateTime.UtcNow
+                    });
+
+                    _logger.LogWarning("[PAIR-AND-INIT] Aborting pairing for vault {VaultId} because real account details were not resolved", request.VaultId);
+                    return StatusCode(503, result);
                 }
 
                 result.Steps.Add(new InitializationStep
                 {
                     StepName = "OpenBanking Account Retrieval",
                     Success = openBankingSuccess,
-                    Details = openBankingSuccess ? $"Retrieved: {accountNumber}" : "Using PENDING-ASSIGNMENT placeholders",
+                    Details = openBankingSuccess ? $"Retrieved: {accountNumber}" : "Using caller-supplied account details",
                     Timestamp = DateTime.UtcNow
                 });
 
@@ -297,7 +332,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "VaultPairingInitialization", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -309,7 +344,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "VaultPairingInitialization", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -321,7 +356,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "VaultPairingInitialization", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "VaultPairingInitialization", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -333,10 +368,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "VaultPairingInitialization-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("VaultPairingInitialization", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "VaultPairingInitialization",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -349,10 +396,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "VaultPairingInitialization",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -365,10 +423,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            return Ok(new { executed = true, operations = ops.Length, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -381,7 +438,10 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("cross-integration/sync");
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -393,7 +453,20 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "VaultPairingInitialization", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            return ProductionEndpointUnavailable("orchestrator/execute");
+        }
+
+        private static bool HasAssignedValue(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            return !string.Equals(value, "PENDING-ASSIGNMENT", StringComparison.OrdinalIgnoreCase);
+        }
 
     }
 

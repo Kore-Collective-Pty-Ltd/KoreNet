@@ -13,7 +13,7 @@ namespace KoreNet.Recognition.Engines
     /// <summary>
     /// Ledger Mapping Engine Interface.
     /// Maps Vault to Bank Account to General Ledger.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface ILedgerMappingEngine
     {

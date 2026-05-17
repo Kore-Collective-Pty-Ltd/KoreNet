@@ -1,5 +1,5 @@
 // FinancialControlPlaneService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 6: Financial Control Plane - Master Orchestration Service
 // Revenue recognition, Fee accrual, Interest engines, Transfer pricing, Intercompany settlement
 // Invariant: No profit recognition may reduce systemic survivability
@@ -27,7 +27,7 @@ public class FinancialControlPlaneService : IFinancialControlPlaneService
     private readonly IInterestEngineService _interestService;
     private readonly ITransferPricingService _transferPricingService;
     private readonly IIntercompanySettlementService _intercompanyService;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public FinancialControlPlaneService(
         ILogger<FinancialControlPlaneService> logger,

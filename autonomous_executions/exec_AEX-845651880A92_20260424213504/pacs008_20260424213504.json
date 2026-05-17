@@ -1,0 +1,10 @@
+{
+  "message_id": "PACS008-20260424213504-8C643BF9",
+  "message_type": "pacs.008.001.08",
+  "instruction_id": "INSTR-2026-04-24-164E",
+  "end_to_end_id": "f791a099-4207-4972-9075-0b4601fa1049",
+  "settlement_amount": "ZAR 40,000.00",
+  "settlement_date": "2026-04-24",
+  "debtor": "KoreNet Test Sender 3",
+  "creditor": "KoreNet Beneficiary 3 (KNBA-0003)"
+}

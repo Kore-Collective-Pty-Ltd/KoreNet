@@ -1,6 +1,6 @@
 # KoreNation Country Onboarding Playbook
 
-**Version**: 77.7.7
+**Version**: 7.7.7
 **Entity Type**: Country (Republics, Federations, States)
 **Last Updated**: 2026-02-14
 

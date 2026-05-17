@@ -5,16 +5,17 @@ Funds source from Sohar Bank vault and broadcasts to Bitcoin network
 Split: 25 BTC from Bryan's allocation, 25 BTC from Sarah's allocation
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import requests
-import hmac
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any
 import uuid
-import hashlib
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 BTC_AMOUNT = 50.0
@@ -25,12 +26,14 @@ BRYAN_KORESAFE_ADDRESS = "bc1qp4urfte2hfeg4655naweg5dntegjn8ukuxtzlw"
 SARAH_KORESAFE_ADDRESS = "bc1qmftcg9svzhrrewc4zhfva244hxyvn0q0ggryav"
 
 KORENET_API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
-UNIVERSAL_LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+UNIVERSAL_LICK_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not UNIVERSAL_LICK_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    UNIVERSAL_from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_SECRET = _lick_shim()
+if not LICK_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 BTC_SERVICE_BASE = f"{KORENET_API_BASE}/btc"
 VAULT_API_BASE = f"{KORENET_API_BASE}/vault"
 
@@ -457,7 +460,7 @@ def execute_production_transfer():
                 else {"error": sarah_vault_release.get("error")}
             ),
         },
-        "status": tx_details["status"],
+        "status": tx_details.get("status", "unknown"),
         "operator": OPERATOR,
     }
 

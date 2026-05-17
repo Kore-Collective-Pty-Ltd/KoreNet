@@ -10,12 +10,12 @@ import json
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 TRON_API_KEY = "327ef4c2-2683-4fc0-aa1b-556236e67101"
-OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 if not OVEX_JWT_TOKEN:
     raise RuntimeError("OVEX_JWT_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -165,7 +165,7 @@ def main():
     print("⚠️  WARNING: This script executes REAL blockchain transactions")
     print("⚠️  Real funds will be transferred from KCSA vault")
     print("=" * 70)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print("Transfers:")
     print("  1. 1000 USDT TRC20 → TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")

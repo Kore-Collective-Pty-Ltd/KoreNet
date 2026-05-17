@@ -15,7 +15,7 @@ from azure.servicebus import ServiceBusClient, ServiceBusReceiveMode
 import requests
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-SERVICEBUS_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING", "")
+SERVICEBUS_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING")
 QUEUE_NAME = os.getenv("QUEUE_NAME", os.getenv("KAFKA_TOPIC", "fx.queue.za"))
 AUTO_RELEASE_THRESHOLD = float(os.getenv("AUTO_RELEASE_THRESHOLD", "0.01"))
 MAX_AUTO_RELEASE_PER_RUN = int(os.getenv("MAX_AUTO_RELEASE_PER_RUN", "200"))

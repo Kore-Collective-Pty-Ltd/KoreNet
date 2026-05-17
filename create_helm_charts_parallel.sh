@@ -3,7 +3,7 @@
 
 set -e
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 CHART_DIR="Infrastructure/helm/korenet-umbrella/charts"
 
 mkdir -p ${CHART_DIR}

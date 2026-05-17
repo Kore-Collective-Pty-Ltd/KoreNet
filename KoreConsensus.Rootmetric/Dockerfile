@@ -1,10 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /src
 
 # Copy project files
 COPY ["KoreConsensus.Rootmetric/KoreConsensus.Rootmetric.csproj", "KoreConsensus.Rootmetric/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 

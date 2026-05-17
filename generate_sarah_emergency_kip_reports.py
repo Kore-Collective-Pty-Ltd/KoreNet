@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -124,14 +124,14 @@ class KIPReportGenerator:
         canvas_obj.drawCentredString(
             letter[0] / 2,
             0.5 * inch,
-            f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')} | Page {doc.page}",
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | Page {doc.page}",
         )
 
         canvas_obj.restoreState()
 
     def _generate_swift_mt103(self, payment_data: dict) -> str:
         """Generate SWIFT MT103 message"""
-        timestamp = datetime.utcnow().strftime("%y%m%d%H%M")
+        timestamp = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
 
         mt103 = f"""{{1:F01KORENETZAXXX0000000000}}
 {{2:O1031200{timestamp}KORENETZAXXX00000000000000{timestamp}N}}
@@ -139,7 +139,7 @@ class KIPReportGenerator:
 {{4:
 :20:{payment_data['koreId']}
 :23B:CRED
-:32A:{datetime.utcnow().strftime('%y%m%d')}{payment_data['payment']['currency']}{payment_data['payment']['amount']:.2f}
+:32A:{datetime.now(timezone.utc).strftime('%y%m%d')}{payment_data['payment']['currency']}{payment_data['payment']['amount']:.2f}
 :50K:/EMERGENCY-VAULT-001
 KORENET EMERGENCY VAULT
 UNIVERSAL SETTLEMENT SYSTEM
@@ -157,7 +157,7 @@ SSI: {payment_data.get('ssiNumber', 'N/A')}
 
     def _generate_pacs008(self, payment_data: dict) -> str:
         """Generate ISO 20022 PACS.008 message"""
-        timestamp = datetime.utcnow().isoformat()
+        timestamp = datetime.now(timezone.utc).isoformat()
 
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
@@ -221,7 +221,7 @@ SSI: {payment_data.get('ssiNumber', 'N/A')}
         )
         story.append(
             Paragraph(
-                f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
                 self.styles["KoreBody"],
             )
         )

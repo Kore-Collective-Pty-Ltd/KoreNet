@@ -27,7 +27,9 @@ class VaultToOvexBitcoinPurchase:
         self.korenet_api_url = "http://4.236.240.87/api"
         self.korenet_api_host = "api.korenet.cloud"
         self.ovex_api_url = "https://www.ovex.io/api/v2"
-        self.korenet_token = os.getenv("KORENET_PROD_TOKEN")
+        self.korenet_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
         self.ovex_jwt_token = os.getenv("OVEX_JWT_TOKEN")
 
         print(f"🚀 Initializing Vault-to-OVEX Bitcoin Purchase: {self.operation_id}")

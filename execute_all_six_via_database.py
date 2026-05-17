@@ -4,11 +4,16 @@ Execute all 6 SWIFT transfers via direct PostgreSQL database insertion
 Bypasses API authentication layer entirely
 """
 
+import hashlib
+import hmac
 import json
-import psycopg2
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
-import sys
+
+import psycopg2
+import requests
 
 PG_HOST = "10.0.80.160"
 PG_PORT = 5432
@@ -37,7 +42,7 @@ def execute_transfer_via_database(transfer_data):
 
     exec_data = transfer_data.get("transferExecution", transfer_data)
     transfer_id = exec_data["transferId"]
-    uetr = exec_data["uetr"]
+    uetr = exec_data.get("uetr", "")
     amount = exec_data["amount"]
     currency = exec_data["currency"]
     beneficiary = exec_data["beneficiary"]
@@ -210,6 +215,57 @@ ZA
         return {"success": False, "transfer_id": transfer_id, "error": str(e)}
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     print("\n" + "=" * 80)
     print("🚀 EXECUTING ALL 6 TRANSFERS VIA DIRECT DATABASE INSERTION")
@@ -254,6 +310,19 @@ def main():
     print("🔄 Settlement workers will process these transfers in the background")
     print("📄 MT103 messages have been generated and queued for SWIFT transmission")
     print()
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

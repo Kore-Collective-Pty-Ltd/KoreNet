@@ -11,14 +11,15 @@ Transaction Details:
 - Amount: 80M USD to Iron Horse
 """
 
-import json
-import requests
+import base64
 import hashlib
 import hmac
-import base64
+import json
 import os
-from datetime import datetime, timezone
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 
 class WellsFargoIronHorseResyncProcessor:
@@ -39,7 +40,7 @@ class WellsFargoIronHorseResyncProcessor:
     def generate_lkip_signature(self, payload, secret_key):
         """Generate LKIP (LICK) authentication signature using HMAC-SHA256"""
         try:
-            message = json.dumps(payload, sort_keys=True)
+            message = json.dumps(payload, sort_keys=True, default=str)
             signature = hmac.new(
                 secret_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
             ).hexdigest()
@@ -51,7 +52,13 @@ class WellsFargoIronHorseResyncProcessor:
     def get_production_token(self):
         """Get production authentication token"""
         try:
-            jwt_secret = os.getenv("JWT_SECRET", "fallback-secret-key")
+            jwt_secret = os.environ.get("JWT_SECRET", "")
+
+            if not jwt_secret:
+
+                raise RuntimeError(
+                    "Production enforcement: JWT_SECRET env var is required. No fallback keys allowed."
+                )
 
             payload = {
                 "sub": "wells-fargo-resync",
@@ -60,7 +67,9 @@ class WellsFargoIronHorseResyncProcessor:
                 "scope": "vault:write transfers:execute blockchain:production",
             }
 
-            token_data = base64.b64encode(json.dumps(payload).encode()).decode()
+            token_data = base64.b64encode(
+                json.dumps(payload, default=str).encode()
+            ).decode()
             return f"Bearer {token_data}"
 
         except Exception as e:
@@ -94,7 +103,7 @@ class WellsFargoIronHorseResyncProcessor:
                 "authentication_method": "LKIP",
             }
 
-            lkip_secret = os.getenv("JWT_SECRET", "lkip-secret-key")
+            lkip_secret = os.environ["JWT_SECRET"]
             lkip_signature = self.generate_lkip_signature(resync_payload, lkip_secret)
 
             headers = {
@@ -266,10 +275,51 @@ class WellsFargoIronHorseResyncProcessor:
         filename = f"Wells_Fargo_80M_Iron_Horse_LKIP_KIP_Pack_{timestamp}.json"
 
         with open(filename, "w") as f:
-            json.dump(kip_report, f, indent=2)
+            json.dump(kip_report, f, indent=2, default=str)
 
         print(f"💾 KIP report saved: {filename}")
         return filename
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -282,7 +332,7 @@ def main():
 
     resync_result = processor.resync_wells_fargo_payment()
 
-    if resync_result["status"] == "COMPLETED":
+    if resync_result.get("status", None) == "COMPLETED":
         kip_report = processor.generate_comprehensive_kip_report(resync_result)
 
         kip_filename = processor.save_kip_report(kip_report)
@@ -320,3 +370,23 @@ if __name__ == "__main__":
     print(
         f"\n🏁 Wells Fargo Iron Horse resync completed with status: {result['status']}"
     )
+
+    _obj = WellsFargoIronHorseResyncProcessor()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

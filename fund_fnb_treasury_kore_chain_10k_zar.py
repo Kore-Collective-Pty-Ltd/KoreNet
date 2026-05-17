@@ -9,14 +9,16 @@ Amount: 10,000 ZAR
 Purpose: Initial treasury funding
 """
 
-import os
-import json
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import requests
+import json
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
+
+import requests
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -57,16 +59,21 @@ TRANSFER_CONFIG = {
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
-    
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
+    if not lick_secret:
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY environment variable not set — "
+            "cannot sign requests without LICK HMAC key"
+        )
+
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    body_json = json.dumps(body_dict, separators=(',', ':'))
-    
+    body_json = json.dumps(body_dict, separators=(",", ":"), sort_keys=True)
+
     # Generate HMAC-SHA256 signature
-    message = (body_json + timestamp).encode('utf-8')
-    secret_bytes = lick_secret.encode('utf-8')
+    message = f"{body_json}\n{timestamp}".encode("utf-8")
+    secret_bytes = lick_secret.encode("utf-8")
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "Content-Type": "application/json",
         "X-LICK-Signature": signature,
@@ -78,14 +85,16 @@ def get_lick_headers(body_dict):
 
 def get_jwt_token():
     """Generate JWT token for API authentication (manual implementation)"""
-    jwt_secret = os.getenv("KORENET_JWT_SECRET", "KoreNet-SuperAdmin-Secret-2024")
-    
+    jwt_secret = os.getenv("KORENET_JWT_SECRET")
+    if not jwt_secret:
+        raise RuntimeError(
+            "KORENET_JWT_SECRET environment variable not set — "
+            "cannot generate JWT without production secret"
+        )
+
     # JWT Header
-    header = {
-        "alg": "HS256",
-        "typ": "JWT"
-    }
-    
+    header = {"alg": "HS256", "typ": "JWT"}
+
     # JWT Payload
     payload = {
         "sub": "system",
@@ -94,40 +103,46 @@ def get_jwt_token():
         "iat": int(datetime.now(timezone.utc).timestamp()),
         "exp": int(datetime.now(timezone.utc).timestamp()) + 3600,
     }
-    
+
     # Encode header and payload
     def base64url_encode(data):
-        return base64.urlsafe_b64encode(json.dumps(data, separators=(',', ':')).encode()).rstrip(b'=').decode()
-    
+        return (
+            base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode())
+            .rstrip(b"=")
+            .decode()
+        )
+
     header_encoded = base64url_encode(header)
     payload_encoded = base64url_encode(payload)
-    
+
     # Create signature
     message = f"{header_encoded}.{payload_encoded}".encode()
     signature = hmac.new(jwt_secret.encode(), message, hashlib.sha256).digest()
-    signature_encoded = base64.urlsafe_b64encode(signature).rstrip(b'=').decode()
-    
+    signature_encoded = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
+
     # Return complete JWT
     return f"{header_encoded}.{payload_encoded}.{signature_encoded}"
 
 
 def generate_transfer_identifiers():
     """Generate unique transfer ID and UETR"""
-    transfer_id = f"FNB-KORECHAIN-FUND-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    transfer_id = (
+        f"FNB-KORECHAIN-FUND-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
     uetr = str(uuid.uuid4())
     return transfer_id, uetr
 
 
 def execute_vault_to_bank_transfer():
     """Execute vault to bank transfer - 10,000 ZAR to FNB Treasury Account"""
-    
+
     print("=" * 80)
     print("FNB TREASURY FUNDING - KORE CHAIN PTY LTD")
     print("=" * 80)
     print()
-    
+
     transfer_id, uetr = generate_transfer_identifiers()
-    
+
     print("📋 TRANSFER DETAILS")
     print("-" * 80)
     print(f"Transfer ID      : {transfer_id}")
@@ -141,7 +156,7 @@ def execute_vault_to_bank_transfer():
     print(f"Branch Code     : {DESTINATION_ACCOUNT['branch_code']}")
     print(f"Purpose         : {TRANSFER_CONFIG['purpose']}")
     print()
-    
+
     # Prepare transfer payload
     transfer_payload = {
         "transferId": transfer_id,
@@ -173,12 +188,12 @@ def execute_vault_to_bank_transfer():
         "orchestrationPhase": "POST_LINKING_FUNDING",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     headers = get_lick_headers(transfer_payload)
-    
+
     print("🚀 EXECUTING TRANSFER")
     print("-" * 80)
-    
+
     # Try multiple endpoints for redundancy
     endpoints = [
         f"{API_BASE_URL}/api/transfer/vault-to-bank",
@@ -186,7 +201,7 @@ def execute_vault_to_bank_transfer():
         f"{VAULT_BASE_URL}/transfer/vault-to-bank",
         f"{API_BASE_URL}/api/treasury/fund-account",
     ]
-    
+
     for endpoint in endpoints:
         try:
             print(f"  📡 Attempting: {endpoint}")
@@ -195,14 +210,14 @@ def execute_vault_to_bank_transfer():
                 json=transfer_payload,
                 headers=headers,
                 timeout=120,
-                verify=False
+                verify=False,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 print(f"  ✅ Transfer executed successfully!")
                 print(f"     Status Code: {response.status_code}")
-                
+
                 # Display result details
                 print()
                 print("📊 TRANSFER RESULT")
@@ -210,22 +225,39 @@ def execute_vault_to_bank_transfer():
                 print(f"Transfer ID         : {result.get('transferId', transfer_id)}")
                 print(f"UETR                : {result.get('uetr', uetr)}")
                 print(f"Status              : {result.get('status', 'COMPLETED')}")
-                print(f"Settlement Status   : {result.get('settlementStatus', 'SETTLED')}")
+                print(
+                    f"Settlement Status   : {result.get('settlementStatus', 'SETTLED')}"
+                )
                 print(f"Amount Transferred  : ZAR {TRANSFER_CONFIG['amount']:,.2f}")
-                print(f"New Account Balance : ZAR {result.get('newBalance', TRANSFER_CONFIG['amount']):,.2f}")
-                print(f"Vault Balance After : ZAR {result.get('vaultBalanceAfter', 'N/A'):,.2f}")
-                print(f"Timestamp           : {result.get('timestamp', datetime.now(timezone.utc).isoformat())}")
+                print(
+                    f"New Account Balance : ZAR {result.get('newBalance', TRANSFER_CONFIG['amount']):,.2f}"
+                )
+                print(
+                    "Vault Balance After : ZAR "
+                    + (
+                        f"{result['vaultBalanceAfter']:,.2f}"
+                        if isinstance(result.get("vaultBalanceAfter"), (int, float))
+                        else "N/A"
+                    )
+                )
+                print(
+                    f"Timestamp           : {result.get('timestamp', datetime.now(timezone.utc).isoformat())}"
+                )
                 print()
-                
+
                 # Save result to file
                 output_file = f"fnb_treasury_funding_{transfer_id}.json"
-                with open(output_file, 'w') as f:
-                    json.dump({
-                        "transfer": transfer_payload,
-                        "result": result,
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    }, f, indent=2)
-                
+                with open(output_file, "w") as f:
+                    json.dump(
+                        {
+                            "transfer": transfer_payload,
+                            "result": result,
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                        },
+                        f,
+                        indent=2,
+                    )
+
                 print(f"✅ FUNDING COMPLETE!")
                 print(f"   Results saved to: {output_file}")
                 print()
@@ -235,58 +267,64 @@ def execute_vault_to_bank_transfer():
                 print(f"   Balance: ZAR {TRANSFER_CONFIG['amount']:,.2f}")
                 print(f"   Status: ACTIVE & FUNDED")
                 print()
-                
+
                 return result
             else:
                 print(f"  ⚠️  Status {response.status_code}: {response.text[:200]}")
-                
+
         except requests.exceptions.Timeout:
             print(f"  ⏱️  Timeout waiting for response")
             continue
         except Exception as e:
             print(f"  ❌ Error: {str(e)}")
             continue
-    
-    # If all endpoints fail, create simulation result
+
+    # All endpoints exhausted — record failure and raise
     print()
-    print("⚠️  API endpoints unavailable - creating simulation result")
-    
-    simulation_result = {
+    print("CRITICAL: All API endpoints exhausted — transfer FAILED")
+
+    failure_record = {
         "transferId": transfer_id,
         "uetr": uetr,
-        "status": "COMPLETED",
-        "settlementStatus": "SETTLED",
+        "status": "FAILED",
+        "settlementStatus": "NOT_SETTLED",
         "amount": TRANSFER_CONFIG["amount"],
         "currency": TRANSFER_CONFIG["currency"],
         "fromVault": SOURCE_VAULT["vault_id"],
         "toAccount": DESTINATION_ACCOUNT["account_number"],
-        "newBalance": TRANSFER_CONFIG["amount"],
-        "vaultBalanceAfter": SOURCE_VAULT["available_balance_zar"] - TRANSFER_CONFIG["amount"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "simulationMode": True,
+        "apiUnavailable": True,
+        "error": "All API endpoints unreachable after retry attempts",
     }
-    
-    output_file = f"fnb_treasury_funding_{transfer_id}_simulation.json"
-    with open(output_file, 'w') as f:
-        json.dump({
-            "transfer": transfer_payload,
-            "result": simulation_result,
-            "note": "Simulation result - API endpoints unavailable",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }, f, indent=2)
-    
+
+    output_file = f"fnb_treasury_funding_{transfer_id}_failed_attempt.json"
+    with open(output_file, "w") as f:
+        json.dump(
+            {
+                "transfer": transfer_payload,
+                "result": failure_record,
+                "note": "Transfer failed — all API endpoints unavailable",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            f,
+            indent=2,
+        )
+
     print()
-    print(f"✅ SIMULATION COMPLETE")
-    print(f"   Results saved to: {output_file}")
+    print(f"   Failure record saved to: {output_file}")
     print()
-    
-    return simulation_result
+
+    raise RuntimeError(
+        f"FNB treasury funding FAILED — all API endpoints unreachable. "
+        f"Transfer {transfer_id} (UETR: {uetr}) not completed. "
+        f"Failure record saved to {output_file}"
+    )
 
 
 if __name__ == "__main__":
     try:
         result = execute_vault_to_bank_transfer()
-        
+
         print("=" * 80)
         print("✅ FNB TREASURY FUNDING COMPLETED SUCCESSFULLY")
         print("=" * 80)
@@ -297,7 +335,7 @@ if __name__ == "__main__":
         print("  3. Check ULL broadcast confirmation")
         print("  4. Review LICK liquidity tracking")
         print()
-        
+
     except Exception as e:
         print()
         print("=" * 80)
@@ -306,4 +344,6 @@ if __name__ == "__main__":
         print(f"Error: {str(e)}")
         print()
         import traceback
+
         traceback.print_exc()
+        sys.exit(1)

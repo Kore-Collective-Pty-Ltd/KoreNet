@@ -1,5 +1,5 @@
 // SystemicRiskModels.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 11: Systemic Risk & Adversarial Mode
 // Contagion graphs, Reflexivity models, Panic dynamics, Regulatory intervention scenarios
 // Support controlled degradation instead of chaotic collapse
@@ -26,7 +26,7 @@ public class ContagionGraphState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalNodes { get; set; }
     public int TotalEdges { get; set; }
@@ -76,7 +76,7 @@ public class ReflexivityState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal ReflexivityIndex { get; set; }
     public decimal FeedbackStrength { get; set; }
@@ -115,7 +115,7 @@ public class PanicDynamicsState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public PanicLevel CurrentPanicLevel { get; set; }
     public decimal PanicIndex { get; set; }
@@ -154,7 +154,7 @@ public class AdversarialScenarioState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public List<AdversarialScenarioDefinition> Scenarios { get; set; } = new();
     public List<ScenarioSimulation> RecentSimulations { get; set; } = new();
@@ -192,7 +192,7 @@ public class ControlledDegradationState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public DegradationMode CurrentMode { get; set; }
     public SystemState SystemState { get; set; }
@@ -232,7 +232,7 @@ public class SystemicRiskAdversarialState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public ContagionGraphState ContagionState { get; set; } = new();
     public ReflexivityState ReflexivityState { get; set; } = new();

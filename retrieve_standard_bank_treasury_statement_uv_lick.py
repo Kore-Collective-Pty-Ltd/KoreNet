@@ -28,50 +28,51 @@ Author: Devin AI
 Date: 2026-04-01
 """
 
-import os
-import sys
-import json
+import base64
 import hashlib
 import hmac
-import uuid
-import base64
-import time
+import json
 import logging
-import requests
-from datetime import datetime, timezone, timedelta
+import os
+import sys
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    HRFlowable,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # KoreNet Standard Bank connector
 sys.path.insert(0, os.path.dirname(__file__))
+from korenet_infrastructure.banking_rails.base import BankingRailType
 from korenet_infrastructure.banking_rails.standard_bank_connector import (
-    StandardBankConnector,
-    SB_BIC,
-    SB_BRANCH,
     SB_API_BASE,
     SB_AUTH_URL,
+    SB_BIC,
+    SB_BRANCH,
+    StandardBankConnector,
 )
-from korenet_infrastructure.banking_rails.base import BankingRailType
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(
             f"standard_bank_treasury_statement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
@@ -87,18 +88,20 @@ logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
-OPENBANKING_BASE_URL = os.getenv("OPENBANKING_API_URL", "https://openbanking.korenet.cloud/api")
+OPENBANKING_BASE_URL = os.getenv(
+    "OPENBANKING_API_URL", "https://openbanking.korenet.cloud/api"
+)
 SENTINEL_URL = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
 
 # LICK HMAC Key - from environment or Azure Key Vault
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
-JWT_SECRET = os.getenv('JWT_SECRET', '')
-KORENET_PROD_TOKEN = os.getenv('KORENET_PROD_TOKEN', '')
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+JWT_SECRET = os.getenv("JWT_SECRET")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 # Standard Bank API credentials (from environment or Key Vault)
-SB_CLIENT_ID = os.getenv('SB_CLIENT_ID', '')
-SB_CLIENT_SECRET = os.getenv('SB_CLIENT_SECRET', '')
-SB_API_KEY = os.getenv('SB_API_KEY', '')
+SB_CLIENT_ID = os.getenv("SB_CLIENT_ID")
+SB_CLIENT_SECRET = os.getenv("SB_CLIENT_SECRET")
+SB_API_KEY = os.getenv("SB_API_KEY")
 
 # Standard Bank Operational Treasury Account
 SB_TREASURY_ACCOUNT = {
@@ -142,28 +145,40 @@ ENTITY_CONFIG = {
 
 # Authorized Signatories
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden Governor", "title": "Director", "organization": "Kore Collective Pty Ltd"},
-    {"name": "General Benjii", "title": "Primary Authority", "organization": "Kore Collective Pty Ltd"},
+    {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+    },
     {
         "name": "Kore Society Sovereign DAO Cooperative",
         "title": "Institutional Authority",
         "organization": "Kore Society",
     },
-    {"name": "Notary Public", "title": "Legal Certification", "organization": "KoreNet Legal Services"},
+    {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+    },
 ]
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork',
-    'KorePulse',
-    'KoreGuard',
-    'KoreRouter',
-    'KoreSettlement',
-    'MasterVault',
-    'BALKC',
-    'KoreLedger',
-    'KoreOracle',
-    'KoreOrchestrator',
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 # All LICK variant names
@@ -194,9 +209,10 @@ def get_server_timestamp() -> int:
     try:
         response = requests.get(f"{API_BASE_URL}/health", timeout=5)
         if response.status_code == 200:
-            server_time = response.headers.get('Date')
+            server_time = response.headers.get("Date")
             if server_time:
                 from email.utils import parsedate_to_datetime
+
                 server_dt = parsedate_to_datetime(server_time)
                 return int(server_dt.timestamp())
     except Exception as e:
@@ -213,7 +229,7 @@ def get_lick_hmac_key() -> bytes:
         try:
             return base64.b64decode(LICK_HMAC_KEY)
         except Exception:
-            return LICK_HMAC_KEY.encode('utf-8')
+            return LICK_HMAC_KEY.encode("utf-8")
 
     # Try to fetch from Azure Key Vault if available
     try:
@@ -229,11 +245,12 @@ def get_lick_hmac_key() -> bytes:
             try:
                 return base64.b64decode(secret.value)
             except Exception:
-                return secret.value.encode('utf-8')
+                return secret.value.encode("utf-8")
     except Exception as e:
         logger.warning(f"Could not fetch LICK key from Azure Key Vault: {e}")
 
     import secrets
+
     return secrets.token_bytes(32)
 
 
@@ -243,15 +260,19 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
 
-def generate_classic_lick_signature(payload_str: str, timestamp: int, hmac_key: bytes) -> str:
+def generate_classic_lick_signature(
+    payload_str: str, timestamp: int, hmac_key: bytes
+) -> str:
     """Generate Classic LICK HMAC-SHA256 signature (hex output) — 'any' variant."""
     message = f"{payload_str}\n{timestamp}"
-    return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+    return (
+        hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    )
 
 
 def generate_universal_lick_signature(
@@ -259,42 +280,56 @@ def generate_universal_lick_signature(
 ) -> str:
     """Generate Universal LICK signature (base64 output with nonce) — 'uv' variant."""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}"
-    sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-    return base64.b64encode(sig_bytes).decode('utf-8')
+    sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(sig_bytes).decode("utf-8")
 
 
 def generate_omniview_lick_signature(
-    payload_str: str, timestamp: int, nonce: str, signer_id: str, vault_id: str, hmac_key: bytes
+    payload_str: str,
+    timestamp: int,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
+    hmac_key: bytes,
 ) -> str:
     """Generate OmniView LICK signature — 'omni-view' variant."""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|OMNIVIEW"
-    sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-    return base64.b64encode(sig_bytes).decode('utf-8')
+    sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(sig_bytes).decode("utf-8")
 
 
 def generate_sovereign_lick_signature(
-    payload_str: str, timestamp: int, nonce: str, signer_id: str, vault_id: str, hmac_key: bytes
+    payload_str: str,
+    timestamp: int,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
+    hmac_key: bytes,
 ) -> str:
     """Generate Sovereign LICK signature (enhanced with vault context) — 'sovereign' variant."""
     message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|SOVEREIGN"
-    sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-    return base64.b64encode(sig_bytes).decode('utf-8')
+    sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(sig_bytes).decode("utf-8")
 
 
-def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
+def generate_all_lick_signatures(
+    payload: Dict[str, Any], vault_id: str
+) -> Dict[str, Any]:
     """
     Generate all LICK signature variants: any, uv, omni-view, sovereign.
     """
     hmac_key = get_lick_hmac_key()
     timestamp = get_server_timestamp()
     nonce = uuid.uuid4().hex
-    signer_id = 'korenet-standard-bank-treasury-retrieval'
+    signer_id = "korenet-standard-bank-treasury-retrieval"
 
-    payload_str = json.dumps(payload, separators=(',', ':'))
+    payload_str = json.dumps(payload, separators=(",", ":"))
     canonical = canonicalize_json(payload_str)
 
     any_sig = generate_classic_lick_signature(canonical, timestamp, hmac_key)
-    uv_sig = generate_universal_lick_signature(canonical, timestamp, nonce, signer_id, hmac_key)
+    uv_sig = generate_universal_lick_signature(
+        canonical, timestamp, nonce, signer_id, hmac_key
+    )
     omniview_sig = generate_omniview_lick_signature(
         canonical, timestamp, nonce, signer_id, vault_id, hmac_key
     )
@@ -344,14 +379,16 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
     hmac_key = get_lick_hmac_key()
     timestamp = get_server_timestamp()
     nonce = uuid.uuid4().hex
-    signer_id = 'korenet-standard-bank-treasury-retrieval'
+    signer_id = "korenet-standard-bank-treasury-retrieval"
 
-    payload_str = json.dumps(payload, separators=(',', ':'))
+    payload_str = json.dumps(payload, separators=(",", ":"))
     canonical = canonicalize_json(payload_str)
 
     # Generate all signature variants
     any_sig = generate_classic_lick_signature(canonical, timestamp, hmac_key)
-    uv_sig = generate_universal_lick_signature(canonical, timestamp, nonce, signer_id, hmac_key)
+    uv_sig = generate_universal_lick_signature(
+        canonical, timestamp, nonce, signer_id, hmac_key
+    )
     omniview_sig = generate_omniview_lick_signature(
         canonical, timestamp, nonce, signer_id, vault_id, hmac_key
     )
@@ -470,15 +507,15 @@ def generate_jwt_token_manual() -> Optional[str]:
     }
 
     def b64url_encode(data: bytes) -> str:
-        return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("utf-8")
 
-    header_b64 = b64url_encode(json.dumps(header, separators=(',', ':')).encode())
-    payload_b64 = b64url_encode(json.dumps(payload, separators=(',', ':')).encode())
+    header_b64 = b64url_encode(json.dumps(header, separators=(",", ":")).encode())
+    payload_b64 = b64url_encode(json.dumps(payload, separators=(",", ":")).encode())
 
     message = f"{header_b64}.{payload_b64}"
     signature = hmac.new(
-        JWT_SECRET.encode('utf-8'),
-        message.encode('utf-8'),
+        JWT_SECRET.encode("utf-8"),
+        message.encode("utf-8"),
         hashlib.sha256,
     ).digest()
     signature_b64 = b64url_encode(signature)
@@ -520,7 +557,9 @@ def generate_all_uv_events(
     """Generate all UV variant events for the treasury account statement retrieval."""
     events = {}
     for operation in ALL_UV_VARIANTS:
-        events[operation] = generate_uv_event(transaction_id, account_number, vault_id, operation)
+        events[operation] = generate_uv_event(
+            transaction_id, account_number, vault_id, operation
+        )
     return events
 
 
@@ -556,24 +595,24 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
 def generate_kore_id(entity_type: str = "retrieval") -> str:
     """Generate KoreID following specification format."""
     now = datetime.now(timezone.utc)
-    date_prefix = now.strftime('%d%m%y')
+    date_prefix = now.strftime("%d%m%y")
 
     type_codes = {
-        'vault': '01',
-        'transaction': '02',
-        'message': '03',
-        'voucher': '04',
-        'krpt': '05',
-        'lick': '06',
-        'entity': '07',
-        'treasury': '08',
-        'account': '09',
-        'retrieval': '10',
-        'openbanking': '11',
-        'statement': '12',
+        "vault": "01",
+        "transaction": "02",
+        "message": "03",
+        "voucher": "04",
+        "krpt": "05",
+        "lick": "06",
+        "entity": "07",
+        "treasury": "08",
+        "account": "09",
+        "retrieval": "10",
+        "openbanking": "11",
+        "statement": "12",
     }
 
-    type_code = type_codes.get(entity_type, '10')
+    type_code = type_codes.get(entity_type, "10")
     unique_id = uuid.uuid4().hex[:24].upper()
 
     return (
@@ -583,7 +622,7 @@ def generate_kore_id(entity_type: str = "retrieval") -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)."""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -631,7 +670,7 @@ def retrieve_account_statement(
     )
     logger.info("=" * 80)
 
-    kore_id = generate_kore_id('statement')
+    kore_id = generate_kore_id("statement")
     uetr = generate_uetr()
     transaction_id = f"SB-STMT-{uuid.uuid4().hex[:16].upper()}"
     account_number = SB_TREASURY_ACCOUNT["account_number"]
@@ -680,9 +719,7 @@ def retrieve_account_statement(
 
     # Connector-level balance retrieval to verify connectivity
     balance_info = connector.get_account_balance(account_number)
-    logger.info(
-        f"   Balance endpoint: {balance_info.get('api_endpoint', 'N/A')}"
-    )
+    logger.info(f"   Balance endpoint: {balance_info.get('api_endpoint', 'N/A')}")
     logger.info(f"   Connectivity status: {balance_info.get('status', 'UNKNOWN')}")
 
     statement_data = None
@@ -738,10 +775,10 @@ def retrieve_account_statement(
             "channel": SB_TREASURY_ACCOUNT["channel"],
             "vault_id": vault_id,
             "vault_type": VAULT_CONFIG["vault_type"],
-            "statement_date": now.strftime('%Y-%m-%d'),
+            "statement_date": now.strftime("%Y-%m-%d"),
             "statement_period": {
-                "from": (now - timedelta(days=30)).strftime('%Y-%m-%d'),
-                "to": now.strftime('%Y-%m-%d'),
+                "from": (now - timedelta(days=30)).strftime("%Y-%m-%d"),
+                "to": now.strftime("%Y-%m-%d"),
             },
             "connector": "StandardBankConnector",
             "sovereign": True,
@@ -821,7 +858,9 @@ def retrieve_account_statement(
 # =============================================================================
 
 
-def store_statement_on_vault(vault_id: str, statement_details: Dict[str, Any]) -> Dict[str, Any]:
+def store_statement_on_vault(
+    vault_id: str, statement_details: Dict[str, Any]
+) -> Dict[str, Any]:
     """Store the retrieved treasury account statement on the vault record."""
     logger.info("\n" + "=" * 80)
     logger.info("STORING TREASURY ACCOUNT STATEMENT ON VAULT RECORD")
@@ -836,7 +875,9 @@ def store_statement_on_vault(vault_id: str, statement_details: Dict[str, Any]) -
             "swift_code": statement_details["bank"]["swift"],
             "currency": statement_details["account"]["currency"],
             "statement_id": statement_details["statement"].get("statement_id", ""),
-            "statement_type": statement_details["statement"].get("statement_type", "camt.053"),
+            "statement_type": statement_details["statement"].get(
+                "statement_type", "camt.053"
+            ),
             "statement_date": statement_details["statement"].get("statement_date", ""),
         },
         "updated_by": "korenet-standard-bank-treasury-retrieval",
@@ -877,7 +918,10 @@ def store_statement_on_vault(vault_id: str, statement_details: Dict[str, Any]) -
             logger.warning(f"   Connection issue: {e}")
 
     if not update_result:
-        logger.info("   API unavailable — storing statement details locally")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("   API unavailable — storing statement details locally")
+        )
         update_result = {
             "status": "STORED_LOCALLY",
             "message": "Statement details stored in local configuration",
@@ -943,21 +987,25 @@ def get_base_styles() -> Dict[str, ParagraphStyle]:
 def _make_table(data: List[List[str]], col_widths: List[int]) -> Table:
     """Create a styled KoreNet table."""
     table = Table(data, colWidths=col_widths)
-    table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2c5282")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 8),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-    ]))
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     return table
 
 
@@ -995,7 +1043,9 @@ def generate_confirmation_pdf(
         )
     )
     story.append(Spacer(1, 20))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d")))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 20))
 
     # Document title
@@ -1006,7 +1056,9 @@ def generate_confirmation_pdf(
         )
     )
     story.append(
-        Paragraph(f"Document Reference: {statement_details['kore_id']}", styles["KoreCenter"])
+        Paragraph(
+            f"Document Reference: {statement_details['kore_id']}", styles["KoreCenter"]
+        )
     )
     story.append(
         Paragraph(
@@ -1083,25 +1135,31 @@ def generate_confirmation_pdf(
         "sovereign": "Sovereign-LICK",
     }
     for variant in ALL_LICK_VARIANTS:
-        lick_table_data.append([
-            variant,
-            "VERIFIED",
-            lick_type_map.get(variant, variant),
-        ])
+        lick_table_data.append(
+            [
+                variant,
+                "VERIFIED",
+                lick_type_map.get(variant, variant),
+            ]
+        )
     lick_table = Table(lick_table_data, colWidths=[150, 100, 200])
-    lick_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2c5282")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-    ]))
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(lick_table)
     story.append(Spacer(1, 20))
 
@@ -1111,19 +1169,23 @@ def generate_confirmation_pdf(
     for operation, event in statement_details.get("uv_events", {}).items():
         uv_table_data.append([operation, event.get("event_id", "N/A"), "EMITTED"])
     uv_table = Table(uv_table_data, colWidths=[170, 160, 120])
-    uv_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#2c5282")),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-    ]))
+    uv_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#e2e8f0")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(uv_table)
     story.append(Spacer(1, 20))
 
@@ -1154,7 +1216,9 @@ def generate_confirmation_pdf(
     story.append(Spacer(1, 20))
 
     # Footer
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#e2e8f0")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#e2e8f0"))
+    )
     story.append(Spacer(1, 10))
     story.append(
         Paragraph(
@@ -1234,7 +1298,7 @@ def main():
         OUTPUT_DIR,
         f"standard_bank_treasury_statement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
     )
-    with open(summary_path, 'w') as f:
+    with open(summary_path, "w") as f:
         json.dump(results, f, indent=2, default=str)
 
     logger.info("\n" + "=" * 80)
@@ -1242,7 +1306,9 @@ def main():
     logger.info("=" * 80)
     logger.info(f"\nSummary:")
     logger.info(f"   Statement Retrieval: {statement_details['status']}")
-    logger.info(f"   Account Number:      {statement_details['account']['account_number']}")
+    logger.info(
+        f"   Account Number:      {statement_details['account']['account_number']}"
+    )
     logger.info(f"   Currency:            {statement_details['account']['currency']}")
     logger.info(
         f"   LICK Variants:       {statement_details['connector']['lick_variants_count']}"
@@ -1263,10 +1329,13 @@ if __name__ == "__main__":
     try:
         results = main()
         sys.exit(
-            0 if results["operations"]["statement_retrieval"]["status"] == "SUCCESS" else 1
+            0
+            if results["operations"]["statement_retrieval"]["status"] == "SUCCESS"
+            else 1
         )
     except Exception as e:
         logger.error(f"\nFATAL ERROR: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

@@ -42,12 +42,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -61,24 +69,24 @@ app.MapControllers();
 app.MapGrpcReflectionService();
 
 // Health Endpoints
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "GBCC-PerBankAutomation",
+    version = "7.7.7",
     state = "gbcc-authority-control-plane"
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "GBCC-PerBankAutomation",
+    version = "7.7.7",
     controlPlaneMode = "STANDARD"
 }));
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "GBCC-PerBankAutomation", 
-    version = "77.7.7",
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "GBCC-PerBankAutomation",
+    version = "7.7.7",
     liveEnforcement = true
 }));
 
@@ -88,7 +96,7 @@ app.MapGet("/api/gbcc/banks", async (IGBCCPerBankAutomationService gbccService) 
     return Results.Ok(new {
         status = "operational",
         module = "GBCC-PerBankAutomation",
-        version = "77.7.7",
+        version = "7.7.7",
         bankCount = profiles.Count,
         banks = profiles.Select(p => new {
             bankCode = p.BankCode,
@@ -107,7 +115,7 @@ app.MapGet("/api/gbcc/banks/{bankCode}", async (string bankCode, IGBCCPerBankAut
     var profile = await gbccService.GetBankProfileAsync(bankCode);
     if (profile == null)
         return Results.NotFound(new { error = $"Bank profile not found: {bankCode}" });
-    
+
     return Results.Ok(new {
         bankCode = profile.BankCode,
         bankSwift = profile.BankSwift,
@@ -132,19 +140,19 @@ app.MapPost("/api/gbcc/automation/execute", async (
     HttpContext context,
     IGBCCPerBankAutomationService gbccService,
     IAuditTrail auditTrail) => {
-    
+
     var bankCode = context.Request.Query["bankCode"].ToString();
     var koreId = context.Request.Query["koreId"].ToString();
     var elapsedHours = double.Parse(context.Request.Query["elapsedHours"].ToString() ?? "0");
-    
+
     if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
         return Results.BadRequest(new { error = "bankCode and koreId are required" });
-    
+
     var result = await gbccService.ExecuteAutomationTimelineAsync(
-        bankCode, 
-        koreId, 
+        bankCode,
+        koreId,
         TimeSpan.FromHours(elapsedHours));
-    
+
     await auditTrail.LogAsync("GBCC.AutomationExecuted", new {
         bankCode,
         koreId,
@@ -152,7 +160,7 @@ app.MapPost("/api/gbcc/automation/execute", async (
         success = result.Success,
         actionsTaken = result.ActionsTaken
     });
-    
+
     return Results.Ok(result);
 });
 
@@ -161,23 +169,23 @@ app.MapPost("/api/gbcc/sla/evaluate", async (
     HttpContext context,
     IGBCCPerBankAutomationService gbccService,
     IAuditTrail auditTrail) => {
-    
+
     var bankCode = context.Request.Query["bankCode"].ToString();
     var koreId = context.Request.Query["koreId"].ToString();
     var isPosted = bool.Parse(context.Request.Query["isPosted"].ToString() ?? "false");
     var isVisible = bool.Parse(context.Request.Query["isVisible"].ToString() ?? "false");
     var elapsedHours = double.Parse(context.Request.Query["elapsedHours"].ToString() ?? "0");
-    
+
     if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
         return Results.BadRequest(new { error = "bankCode and koreId are required" });
-    
+
     var result = await gbccService.EvaluateSlaBreach(
         bankCode,
         koreId,
         isPosted,
         isVisible,
         TimeSpan.FromHours(elapsedHours));
-    
+
     await auditTrail.LogAsync("GBCC.SlaEvaluated", new {
         bankCode,
         koreId,
@@ -187,7 +195,7 @@ app.MapPost("/api/gbcc/sla/evaluate", async (
         success = result.Success,
         actionsTaken = result.ActionsTaken
     });
-    
+
     return Results.Ok(result);
 });
 
@@ -196,15 +204,15 @@ app.MapPost("/api/gbcc/rules/apply", async (
     HttpContext context,
     IGBCCPerBankAutomationService gbccService,
     IAuditTrail auditTrail) => {
-    
+
     var bankCode = context.Request.Query["bankCode"].ToString();
     var koreId = context.Request.Query["koreId"].ToString();
-    
+
     if (string.IsNullOrEmpty(bankCode) || string.IsNullOrEmpty(koreId))
         return Results.BadRequest(new { error = "bankCode and koreId are required" });
-    
+
     var result = await gbccService.ApplyGlobalRulesAsync(bankCode, koreId);
-    
+
     await auditTrail.LogAsync("GBCC.GlobalRulesApplied", new {
         bankCode,
         koreId,
@@ -213,7 +221,7 @@ app.MapPost("/api/gbcc/rules/apply", async (
         autoRegulatorSendEnabled = result.AutoRegulatorSendEnabled,
         skipNoticePhase = result.SkipNoticePhase
     });
-    
+
     return Results.Ok(result);
 });
 
@@ -303,7 +311,7 @@ app.MapPost("/api/v1/compliance/activate", async (
 app.MapGet("/api/gbcc/status", () => Results.Ok(new {
     status = "operational",
     module = "GBCC-PerBankAutomation",
-    version = "77.7.7",
+    version = "7.7.7",
     controlPlaneMode = Environment.GetEnvironmentVariable("GBCC_MODE") ?? "STANDARD",
     liveEnforcement = Environment.GetEnvironmentVariable("LIVE_ENFORCEMENT") ?? "true",
     dryRun = Environment.GetEnvironmentVariable("DRY_RUN") ?? "false",

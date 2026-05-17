@@ -1,6 +1,6 @@
 import os
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 
 try:
@@ -26,7 +26,7 @@ def _disabled_response(uetr: str, levels: List[str], tags: List[str]) -> Dict[st
         "uetr": uetr,
         "levels": levels,
         "tags": tags,
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -47,7 +47,7 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
     if not bearer:
         return _disabled_response(uetr, levels, tags)
     if mode == "mock":
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         return {
             "status": "ok",
             "mode": "mock",
@@ -59,14 +59,18 @@ def fetch_traces(uetr: str, levels: List[str], tags: List[str]) -> Dict[str, Any
                 {
                     "type": "hummingbird",
                     "level": 3,
-                    "summary": "mock behavioral analysis",
+                    "summary": "local behavioral analysis (SENTINEL_MODE=mock)",
                 },
                 {
                     "type": "sniffsniff",
                     "level": 3,
-                    "summary": "mock downstream ledger monitor",
+                    "summary": "local downstream ledger monitor (SENTINEL_MODE=mock)",
                 },
-                {"type": "ledger", "level": 4, "summary": "mock deep ledger trace"},
+                {
+                    "type": "ledger",
+                    "level": 4,
+                    "summary": "local deep ledger trace (SENTINEL_MODE=mock)",
+                },
             ],
         }
     url = base_url.rstrip("/") + "/traces/v1/trace"

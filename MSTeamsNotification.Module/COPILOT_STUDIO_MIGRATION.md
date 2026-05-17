@@ -234,14 +234,14 @@ Copilot Studio natively integrates with Azure OpenAI:
 2. Choose **Azure OpenAI Service**
 3. Enter your endpoint and deployment:
    - Endpoint: `https://[your-openai].openai.azure.com/`
-   - Deployment: `gpt-4o`
+   - Deployment: `gpt-5.4`
    - API Key: (from Azure portal)
 
 **Or use Generative Actions:**
 ```
 Node: Call Generative AI
 Properties:
-  - Model: gpt-4o
+  - Model: gpt-5.4
   - System Prompt: [From persona configuration]
   - Context: {Conversation.History}
   - Max Tokens: 1000

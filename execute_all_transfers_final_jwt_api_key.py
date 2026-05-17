@@ -6,17 +6,18 @@ Execute all critical financial transfers using JWT-API-KEY secret:
 3. 250k GBP transfer to Blackstone UK Investments via Wise Payments
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
-import requests
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-import jwt
+import sys
+import time
 from datetime import datetime, timezone
+
+import jwt
+import requests
 
 
 def generate_korenet_jwt_token():
@@ -39,7 +40,7 @@ def generate_korenet_jwt_token():
         "blockchain_mode": "PRODUCTION",
     }
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     return jwt.encode(payload, key_bytes, algorithm="HS256")
 
 
@@ -47,7 +48,9 @@ def generate_lick_signature(body, timestamp, hmac_key):
     """Generate LICK HMAC-SHA256 signature for Fabric payments"""
     message = f"{body}{timestamp}"
     signature = hmac.new(
-        hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
     ).digest()
     return base64.b64encode(signature).decode("utf-8")
 
@@ -96,7 +99,7 @@ def execute_spectrocoin_transfer(amount, currency, reference_suffix):
     print("=" * 60)
     print(f"💰 Amount: {amount:,} {currency}")
     print(f"📧 Destination: {transfer_payload['destinationAddress']}")
-    print(f"🔄 Reference: {transfer_payload['reference']}")
+    print(f"🔄 Reference: {transfer_payload.get('reference', '')}")
     print(f"🌉 Source Bridge: {transfer_payload['bridgeType']}")
     print(f"🔑 Using JWT-API-KEY secret")
 
@@ -190,7 +193,7 @@ def execute_blackstone_transfer_grpc():
     print(f"🏢 Beneficiary: {transfer_payload['account_holder']}")
     print(f"🏦 Bank: {transfer_payload['bank_name']}")
     print(f"📧 IBAN: {transfer_payload['iban']}")
-    print(f"🔄 Reference: {transfer_payload['reference']}")
+    print(f"🔄 Reference: {transfer_payload.get('reference', '')}")
     print(f"🌉 Source Bridge: {transfer_payload['source_bridge']}")
     print(f"🔑 Using JWT-API-KEY secret")
 

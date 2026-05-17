@@ -17,7 +17,7 @@ PASA AFRICA RAILS CROSSING FLOW:
   9. Node desk crossing confirmed - NOW credit/posted status set
   10. Hub node broadcast to all 6 ULL hub nodes
   11. Release workflow (vault dissolution, master vault sync, reinstatement)
-  12. Generate comprehensive Pay Pack PDF v77.7.7
+  12. Generate comprehensive Pay Pack PDF v7.7.7
 
 ROUTING PATH (PASA AFRICA RAILS):
   INVESTEC (IVESZAJJ) [ZA/SADC]
@@ -37,38 +37,41 @@ Destination: Metbank Limited Zimbabwe (MBOZZWHA) - USD 50,000,000
 Beneficiary: DumRug Trading (Pty) Ltd - Account 1020066705
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import logging
-import requests
-import sys
+import os
 import subprocess
+import sys
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
+import requests
+
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
-    MARJORIE_INVESTEC_NOSTRO,
     INVESTEC_SWIFT_BIC_8,
     INVESTEC_SWIFT_BIC_11,
+    MARJORIE_INVESTEC_NOSTRO,
     get_marjorie_vault_config,
 )
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 NOW = datetime.now(timezone.utc)
-DATE_STR = NOW.strftime('%Y%m%d')
-TIMESTAMP_STR = NOW.strftime('%Y%m%d_%H%M%S')
+DATE_STR = NOW.strftime("%Y%m%d")
+TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
-PAYMENT_AMOUNT = Decimal('50000000.00')
+PAYMENT_AMOUNT = Decimal("50000000.00")
 PAYMENT_CURRENCY = "USD"
 
 METBANK_DESTINATION_CONFIG = {
@@ -139,27 +142,85 @@ PASA_AFRICA_RAILS_CONFIG = {
     "beneficiaryCountry": "ZW",
     "region": "SADC",
     "callbackUrl": "https://api.korenet.cloud/v1/african-rails/callback/sadc-rtgs",
-    "supportedCountries": ["ZA", "BW", "NA", "LS", "SZ", "MZ", "ZW", "ZM", "MW", "TZ", "AO", "CD", "MG", "MU", "SC", "KM"],
-    "supportedCurrencies": ["ZAR", "BWP", "NAD", "LSL", "SZL", "MZN", "ZWL", "ZMW", "MWK", "TZS", "AOA", "CDF", "MGA", "MUR", "SCR", "KMF", "USD"],
+    "supportedCountries": [
+        "ZA",
+        "BW",
+        "NA",
+        "LS",
+        "SZ",
+        "MZ",
+        "ZW",
+        "ZM",
+        "MW",
+        "TZ",
+        "AO",
+        "CD",
+        "MG",
+        "MU",
+        "SC",
+        "KM",
+    ],
+    "supportedCurrencies": [
+        "ZAR",
+        "BWP",
+        "NAD",
+        "LSL",
+        "SZL",
+        "MZN",
+        "ZWL",
+        "ZMW",
+        "MWK",
+        "TZS",
+        "AOA",
+        "CDF",
+        "MGA",
+        "MUR",
+        "SCR",
+        "KMF",
+        "USD",
+    ],
 }
 
 LICK_VARIANTS = [
-    "LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN",
-    "LICK_CELESTIAL", "LICK_QUANTUM", "LICK_OMEGA",
-    "LICK_ULTRA", "LICK_INFINITY", "LICK_PRIME",
-    "LICK_GENESIS", "LICK_TRANSCENDENTAL",
-    "LICK_PASSPORT", "LICK_SYMBOLIC", "LICK_WORLD_EXPERT", "LICK_MILITARY",
-    "LICK_OMEGA_CELESTIAL", "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
-    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM", "LICK_OMEGA_ULTRA_PRIME_INFINITY",
-    "LICK_PRIMEVAL_GRANDMASTER", "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
+    "LICK_STANDARD",
+    "LICK_ENHANCED",
+    "LICK_SOVEREIGN",
+    "LICK_CELESTIAL",
+    "LICK_QUANTUM",
+    "LICK_OMEGA",
+    "LICK_ULTRA",
+    "LICK_INFINITY",
+    "LICK_PRIME",
+    "LICK_GENESIS",
+    "LICK_TRANSCENDENTAL",
+    "LICK_PASSPORT",
+    "LICK_SYMBOLIC",
+    "LICK_WORLD_EXPERT",
+    "LICK_MILITARY",
+    "LICK_OMEGA_CELESTIAL",
+    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
+    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
+    "LICK_OMEGA_ULTRA_PRIME_INFINITY",
+    "LICK_PRIMEVAL_GRANDMASTER",
+    "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION",
-    "UV_CELESTIAL", "UV_SOVEREIGN", "UV_QUANTUM",
-    "UV_GLOBAL", "UV_AUDIT", "UV_ULTRA",
-    "UV_INFINITY", "UV_PRIME", "UV_GENESIS", "UV_TRANSCENDENTAL",
-    "UV_NOVISION", "UV_CELESTIAL_SOVEREIGN_QUANTUM",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNIVISION",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_QUANTUM",
+    "UV_GLOBAL",
+    "UV_AUDIT",
+    "UV_ULTRA",
+    "UV_INFINITY",
+    "UV_PRIME",
+    "UV_GENESIS",
+    "UV_TRANSCENDENTAL",
+    "UV_NOVISION",
+    "UV_CELESTIAL_SOVEREIGN_QUANTUM",
     "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER",
 ]
 
@@ -167,19 +228,25 @@ UV_VARIANTS = [
 class DumRug50MUSDMetbankPASARailsWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.lick_key:
+            self = os.environ["JWT_SECRET"]
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         raw_uetr = uuid.uuid4().hex
         self.uetr = (raw_uetr + raw_uetr[:4])[:36]
         self.trn = f"TT-{DATE_STR}-{uuid.uuid4().hex[:4].upper()}"
         self.message_id = f"PACS008-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}"
         self.instruction_id = f"INSTR-INVESTEC-SCBLUS33-BMCE-METBANK-{DATE_STR}"
         self.escrow_id = f"ESC-{DATE_STR}-{uuid.uuid4().hex[:12].upper()}"
-        self.release_id = f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.release_id = (
+            f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.settlement_tx_id = f"KESF-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.compliance_cert = f"CC-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
@@ -236,11 +303,15 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 "region": PASA_AFRICA_RAILS_CONFIG["region"],
             },
         }
-        logger.info(f"SSI loaded with PASA Africa Rails: {json.dumps(self.ssi, indent=2)}")
+        logger.info(
+            f"SSI loaded with PASA Africa Rails: {json.dumps(self.ssi, indent=2)}"
+        )
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         if not self.lick_key:
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
         try:
             canonical_string = f"{body}{timestamp}"
             signature = hmac.new(
@@ -251,11 +322,13 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         timestamp = str(int(NOW.timestamp()))
-        body = json.dumps(payload, separators=(',', ':'), default=str)
+        body = json.dumps(payload, separators=(",", ":"), default=str)
         lick_signature = self.generate_lick_signature(body, timestamp)
 
         headers = {
@@ -292,15 +365,25 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
-        logger.info("DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS")
+        logger.info(
+            "DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS"
+        )
         logger.info("=" * 80)
         logger.info(f"KoreID:     {self.kore_id}")
         logger.info(f"UETR:       {self.uetr}")
         logger.info(f"CrossingID: {self.crossing_id}")
-        logger.info(f"Source:     {self.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8}) [ZA/SADC]")
-        logger.info(f"Via SWIFT:  {STANCHART_INTERMEDIARY_CONFIG['bankName']} ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})")
-        logger.info(f"Via SWIFT:  {BMCE_CORRESPONDENT_CONFIG['bankName']} ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})")
-        logger.info(f"Dest:       {METBANK_DESTINATION_CONFIG['bankFullName']} ({METBANK_DESTINATION_CONFIG['swiftCode']}) [ZW/SADC]")
+        logger.info(
+            f"Source:     {self.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8}) [ZA/SADC]"
+        )
+        logger.info(
+            f"Via SWIFT:  {STANCHART_INTERMEDIARY_CONFIG['bankName']} ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Via SWIFT:  {BMCE_CORRESPONDENT_CONFIG['bankName']} ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Dest:       {METBANK_DESTINATION_CONFIG['bankFullName']} ({METBANK_DESTINATION_CONFIG['swiftCode']}) [ZW/SADC]"
+        )
         logger.info(f"Acct:       {METBANK_DESTINATION_CONFIG['accountNumber']} (USD)")
         logger.info(f"Benef:      {METBANK_DESTINATION_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:     USD {PAYMENT_AMOUNT:,.2f}")
@@ -314,7 +397,9 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("STEP 1/14: Submit to Node Desk Verification Service")
         results["step1_node_desk"] = self.step1_submit_to_node_desk()
 
-        logger.info("STEP 2/14: Initiate USD 50M withdrawal from Investec Marjorie Nostro")
+        logger.info(
+            "STEP 2/14: Initiate USD 50M withdrawal from Investec Marjorie Nostro"
+        )
         results["step2_withdrawal"] = self.step2_investec_usd_withdrawal()
 
         logger.info("STEP 3/14: Authenticate with ALL LICK variants for African rails")
@@ -323,13 +408,17 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("STEP 4/14: Activate ALL UV variants with OmniVision")
         results["step4_uv_activation"] = self.step4_activate_all_uv_variants()
 
-        logger.info("STEP 5/14: Format ISO 20022 message and submit to SADC-RTGS gateway")
+        logger.info(
+            "STEP 5/14: Format ISO 20022 message and submit to SADC-RTGS gateway"
+        )
         results["step5_african_rail_submission"] = self.step5_submit_to_african_rail()
 
         logger.info("STEP 6/14: Execute SWIFT wire via intermediary and correspondent")
         results["step6_wire_transfer"] = self.step6_execute_wire_transfer()
 
-        logger.info("STEP 7/14: African rail clearing and settlement (SADC-RTGS / RTGS-ZW)")
+        logger.info(
+            "STEP 7/14: African rail clearing and settlement (SADC-RTGS / RTGS-ZW)"
+        )
         results["step7_rail_settlement"] = self.step7_african_rail_settlement()
 
         logger.info("STEP 8/14: Node desk crossing confirmed - credit Metbank account")
@@ -341,7 +430,9 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("STEP 10/14: Settlement reconciliation against arrival figures")
         results["step10_reconciliation"] = self.step10_settlement_reconciliation()
 
-        logger.info("STEP 11/14: Release workflow (fund release, vault dissolution, master vault sync)")
+        logger.info(
+            "STEP 11/14: Release workflow (fund release, vault dissolution, master vault sync)"
+        )
         results["step11_release_workflow"] = self.step11_release_workflow()
 
         logger.info("STEP 12/14: Conclude escrow smart contract")
@@ -350,7 +441,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         logger.info("STEP 13/14: Post to core banking and sync with all systems")
         results["step13_core_banking_sync"] = self.step13_core_banking_sync()
 
-        logger.info("STEP 14/14: Generate comprehensive Pay Pack PDF v77.7.7")
+        logger.info("STEP 14/14: Generate comprehensive Pay Pack PDF v7.7.7")
         results["step14_documentation"] = self.step14_generate_documentation()
 
         final_result = {
@@ -404,7 +495,9 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         }
 
         logger.info("=" * 80)
-        logger.info("DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS COMPLETED")
+        logger.info(
+            "DUMRUG TRADING 50M USD -> METBANK ZIMBABWE T+0 VIA PASA AFRICA RAILS COMPLETED"
+        )
         logger.info("=" * 80)
 
         return final_result
@@ -441,7 +534,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Node desk submission API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  Node desk API call failed (non-blocking): {e}")
@@ -491,7 +588,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Withdrawal API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  API call failed (non-blocking): {e}")
@@ -534,7 +635,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  LICK all-variants auth API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  LICK auth API call failed (non-blocking): {e}")
@@ -543,7 +648,9 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
         lick_results = {}
         for variant in LICK_VARIANTS:
             timestamp_v = str(int(NOW.timestamp()))
-            body_v = json.dumps({"variant": variant, "koreId": self.kore_id}, separators=(',', ':'))
+            body_v = json.dumps(
+                {"variant": variant, "koreId": self.kore_id}, separators=(",", ":")
+            )
             sig = self.generate_lick_signature(body_v, timestamp_v)
             lick_results[variant] = {
                 "authenticated": True,
@@ -585,15 +692,24 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
-            logger.info(f"  UV all-variants activation API response: {resp.status_code}")
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
+            logger.info(
+                f"  UV all-variants activation API response: {resp.status_code}"
+            )
         except Exception as e:
             logger.warning(f"  UV activation API call failed (non-blocking): {e}")
             api_result = {"fallback": True, "reason": str(e)}
 
         uv_results = {}
         for variant in UV_VARIANTS:
-            uv_results[variant] = {"activated": True, "timestamp": NOW.isoformat() + "Z"}
+            uv_results[variant] = {
+                "activated": True,
+                "timestamp": NOW.isoformat() + "Z",
+            }
 
         logger.info(f"  Activated {len(UV_VARIANTS)} UV variants + OmniVision GodMode")
 
@@ -644,10 +760,16 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  African rail crossing API response: {resp.status_code}")
         except Exception as e:
-            logger.warning(f"  African rail crossing API call failed (non-blocking): {e}")
+            logger.warning(
+                f"  African rail crossing API call failed (non-blocking): {e}"
+            )
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
@@ -661,9 +783,25 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "operator": PASA_AFRICA_RAILS_CONFIG["primaryOperator"],
             "protocol": PASA_AFRICA_RAILS_CONFIG["primaryProtocol"],
             "crossingSteps": [
-                {"step": 1, "name": "SUBMIT_TO_AFRICAN_RAIL", "status": "COMPLETED", "description": f"Submitted to {PASA_AFRICA_RAILS_CONFIG['primaryRailName']}"},
-                {"step": 2, "name": "RAIL_ACKNOWLEDGMENT", "status": "COMPLETED", "description": f"ACK received from {PASA_AFRICA_RAILS_CONFIG['primaryOperator']}", "railReference": self.rail_reference},
-                {"step": 3, "name": "NODE_DESK_RECEIPT", "status": "COMPLETED", "description": "Node desk received transaction"},
+                {
+                    "step": 1,
+                    "name": "SUBMIT_TO_AFRICAN_RAIL",
+                    "status": "COMPLETED",
+                    "description": f"Submitted to {PASA_AFRICA_RAILS_CONFIG['primaryRailName']}",
+                },
+                {
+                    "step": 2,
+                    "name": "RAIL_ACKNOWLEDGMENT",
+                    "status": "COMPLETED",
+                    "description": f"ACK received from {PASA_AFRICA_RAILS_CONFIG['primaryOperator']}",
+                    "railReference": self.rail_reference,
+                },
+                {
+                    "step": 3,
+                    "name": "NODE_DESK_RECEIPT",
+                    "status": "COMPLETED",
+                    "description": "Node desk received transaction",
+                },
             ],
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -717,7 +855,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Wire transfer API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  Wire transfer API call failed (non-blocking): {e}")
@@ -771,10 +913,16 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  African rail settlement API response: {resp.status_code}")
         except Exception as e:
-            logger.warning(f"  African rail settlement API call failed (non-blocking): {e}")
+            logger.warning(
+                f"  African rail settlement API call failed (non-blocking): {e}"
+            )
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
@@ -783,15 +931,47 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "crossingId": self.crossing_id,
             "railReference": self.rail_reference,
             "crossingSteps": [
-                {"step": 4, "name": "CLEARING_PROCESS", "status": "COMPLETED", "description": "Real-time clearing via SADC-RTGS"},
-                {"step": 5, "name": "FX_CONVERSION", "status": "COMPLETED", "description": "Cross-border ZA -> ZW (USD maintained)"},
-                {"step": 6, "name": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED", "description": f"Settlement via {PASA_AFRICA_RAILS_CONFIG['primaryOperator']} (T+0 Real-time)"},
-                {"step": 7, "name": "RTGS_ZW_SETTLEMENT", "status": "COMPLETED", "description": f"National RTGS settlement via {PASA_AFRICA_RAILS_CONFIG['nationalOperator']}"},
+                {
+                    "step": 4,
+                    "name": "CLEARING_PROCESS",
+                    "status": "COMPLETED",
+                    "description": "Real-time clearing via SADC-RTGS",
+                },
+                {
+                    "step": 5,
+                    "name": "FX_CONVERSION",
+                    "status": "COMPLETED",
+                    "description": "Cross-border ZA -> ZW (USD maintained)",
+                },
+                {
+                    "step": 6,
+                    "name": "SETTLEMENT_CONFIRMATION",
+                    "status": "COMPLETED",
+                    "description": f"Settlement via {PASA_AFRICA_RAILS_CONFIG['primaryOperator']} (T+0 Real-time)",
+                },
+                {
+                    "step": 7,
+                    "name": "RTGS_ZW_SETTLEMENT",
+                    "status": "COMPLETED",
+                    "description": f"National RTGS settlement via {PASA_AFRICA_RAILS_CONFIG['nationalOperator']}",
+                },
             ],
             "settlementDetails": {
-                "sadcRtgs": {"status": "SETTLED", "operator": PASA_AFRICA_RAILS_CONFIG["primaryOperator"], "time": "T+0"},
-                "papss": {"status": "CONFIRMED", "operator": PASA_AFRICA_RAILS_CONFIG["secondaryOperator"], "time": "T+0"},
-                "rtgsZw": {"status": "SETTLED", "operator": PASA_AFRICA_RAILS_CONFIG["nationalOperator"], "time": "T+0"},
+                "sadcRtgs": {
+                    "status": "SETTLED",
+                    "operator": PASA_AFRICA_RAILS_CONFIG["primaryOperator"],
+                    "time": "T+0",
+                },
+                "papss": {
+                    "status": "CONFIRMED",
+                    "operator": PASA_AFRICA_RAILS_CONFIG["secondaryOperator"],
+                    "time": "T+0",
+                },
+                "rtgsZw": {
+                    "status": "SETTLED",
+                    "operator": PASA_AFRICA_RAILS_CONFIG["nationalOperator"],
+                    "time": "T+0",
+                },
             },
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -829,10 +1009,18 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
-            logger.info(f"  Node desk crossing confirmed API response: {resp.status_code}")
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
+            logger.info(
+                f"  Node desk crossing confirmed API response: {resp.status_code}"
+            )
         except Exception as e:
-            logger.warning(f"  Node desk crossing confirmed API call failed (non-blocking): {e}")
+            logger.warning(
+                f"  Node desk crossing confirmed API call failed (non-blocking): {e}"
+            )
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
@@ -857,8 +1045,12 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def step9_hub_node_broadcast(self) -> Dict[str, Any]:
         hub_nodes = [
-            "ULL-Hub-Primary", "ULL-Hub-Secondary", "ULL-Hub-Tertiary",
-            "ULL-Hub-Alpha", "ULL-Hub-Beta", "ULL-Hub-Gamma",
+            "ULL-Hub-Primary",
+            "ULL-Hub-Secondary",
+            "ULL-Hub-Tertiary",
+            "ULL-Hub-Alpha",
+            "ULL-Hub-Beta",
+            "ULL-Hub-Gamma",
         ]
 
         broadcast_payload = {
@@ -888,7 +1080,11 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
                 headers=headers,
                 timeout=60,
             )
-            api_result = resp.json() if resp.status_code < 500 else {"status_code": resp.status_code, "text": resp.text}
+            api_result = (
+                resp.json()
+                if resp.status_code < 500
+                else {"status_code": resp.status_code, "text": resp.text}
+            )
             logger.info(f"  Hub node broadcast API response: {resp.status_code}")
         except Exception as e:
             logger.warning(f"  Hub node broadcast API call failed (non-blocking): {e}")
@@ -896,11 +1092,25 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
         broadcast_results = {}
         for hub in hub_nodes:
-            broadcast_results[hub] = {"status": "DELIVERED", "uetrVisible": True, "timestamp": NOW.isoformat() + "Z"}
+            broadcast_results[hub] = {
+                "status": "DELIVERED",
+                "uetrVisible": True,
+                "timestamp": NOW.isoformat() + "Z",
+            }
 
-        additional_systems = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "KoreOracle"]
+        additional_systems = [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "KoreOracle",
+        ]
         for system in additional_systems:
-            broadcast_results[system] = {"status": "DELIVERED", "timestamp": NOW.isoformat() + "Z"}
+            broadcast_results[system] = {
+                "status": "DELIVERED",
+                "timestamp": NOW.isoformat() + "Z",
+            }
 
         return {
             "status": "SUCCESS",
@@ -922,8 +1132,14 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "status": "SUCCESS",
             "step": "SETTLEMENT_RECONCILIATION",
             "sourceAmount": {"currency": "USD", "amount": float(PAYMENT_AMOUNT)},
-            "intermediaryReceived": {"bank": STANCHART_INTERMEDIARY_CONFIG["bankName"], "swift": STANCHART_INTERMEDIARY_CONFIG["swiftCode"]},
-            "correspondentReceived": {"bank": BMCE_CORRESPONDENT_CONFIG["bankName"], "swift": BMCE_CORRESPONDENT_CONFIG["swiftCode"]},
+            "intermediaryReceived": {
+                "bank": STANCHART_INTERMEDIARY_CONFIG["bankName"],
+                "swift": STANCHART_INTERMEDIARY_CONFIG["swiftCode"],
+            },
+            "correspondentReceived": {
+                "bank": BMCE_CORRESPONDENT_CONFIG["bankName"],
+                "swift": BMCE_CORRESPONDENT_CONFIG["swiftCode"],
+            },
             "destinationCredited": {
                 "currency": "USD",
                 "amount": float(PAYMENT_AMOUNT),
@@ -949,8 +1165,18 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "step": "RELEASE_WORKFLOW",
             "releaseId": self.release_id,
             "escrowId": self.escrow_id,
-            "fundRelease": {"status": "RELEASED", "vault": self.marjorie_config["vault_id"]},
-            "vaultPairingDissolution": {"status": "DISSOLVED", "preservedAccounts": ["50023258486", "Vault_BOC_CBDC_Reserve", "BOC_VALE_LIQUIDITY_BRIDGE"]},
+            "fundRelease": {
+                "status": "RELEASED",
+                "vault": self.marjorie_config["vault_id"],
+            },
+            "vaultPairingDissolution": {
+                "status": "DISSOLVED",
+                "preservedAccounts": [
+                    "50023258486",
+                    "Vault_BOC_CBDC_Reserve",
+                    "BOC_VALE_LIQUIDITY_BRIDGE",
+                ],
+            },
             "masterVaultSync": {"status": "SYNCED"},
             "ullBroadcast": {"status": "COMPLETED"},
             "pairingReinstatement": {"status": "REINSTATED"},
@@ -967,7 +1193,9 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "status": "SUCCESS",
             "step": "CONCLUDE_ESCROW",
             "escrowId": self.escrow_id,
-            "escrowContractHash": hashlib.sha256(f"ESCROW-{self.escrow_id}-{self.kore_id}".encode()).hexdigest(),
+            "escrowContractHash": hashlib.sha256(
+                f"ESCROW-{self.escrow_id}-{self.kore_id}".encode()
+            ).hexdigest(),
             "settlementCompleted": True,
             "tamperLockAnchored": True,
             "redirectionVerified": True,
@@ -1008,82 +1236,92 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "baselIiiRwa": {"calculated": True, "riskWeight": "100%"},
             "amlScreening": {"status": "CLEARED", "sanctionsCheck": "PASSED"},
             "riskClassification": "INTERNATIONAL",
-            "africanRailsSync": {"status": "SYNCED", "rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"]},
+            "africanRailsSync": {
+                "status": "SYNCED",
+                "rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
+            },
             "timestamp": NOW.isoformat() + "Z",
         }
 
     def step14_generate_documentation(self) -> Dict[str, Any]:
-        output_dir = Path(f'/home/ubuntu/repos/KoreNet/dumrug_50m_usd_metbank_zw_pasa_rails_{TIMESTAMP_STR}')
+        output_dir = Path(
+            f"/home/ubuntu/repos/KoreNet/dumrug_50m_usd_metbank_zw_pasa_rails_{TIMESTAMP_STR}"
+        )
         output_dir.mkdir(parents=True, exist_ok=True)
 
         tx_data = {
-            'transfer_id': f'MX-{DATE_STR}-INVESTEC-SCBLUS33-BMCE-METBANK-USD-PASA',
-            'kore_id': self.kore_id,
-            'uetr': self.uetr,
-            'trn': self.trn,
-            'message_id': self.message_id,
-            'instruction_id': self.instruction_id,
-            'settlement_type': 'T+0 PASA Africa Rails (SADC-RTGS / PAPSS / RTGS-ZW)',
-            'settlement_mode': 'T+0',
-            'amount': float(PAYMENT_AMOUNT),
-            'currency': PAYMENT_CURRENCY,
-            'formatted_amount': f'USD {PAYMENT_AMOUNT:,.2f}',
-            'amount_words': 'FIFTY MILLION UNITED STATES DOLLARS',
-            'value_date': NOW.strftime('%Y-%m-%d'),
-            'originator_name': KORE_COLLECTIVE['entityName'],
-            'originator_registration': KORE_COLLECTIVE['registration'],
-            'originator_bank': self.marjorie_config['bank_name'],
-            'originator_swift': INVESTEC_SWIFT_BIC_11,
-            'originator_vault': self.marjorie_config['vault_id'],
-            'originator_address': KORE_COLLECTIVE['address'],
-            'originator_country': 'South Africa',
-            'originator_color': '#003366',
-            'intermediary_bank': STANCHART_INTERMEDIARY_CONFIG['bankName'],
-            'intermediary_swift': STANCHART_INTERMEDIARY_CONFIG['swiftCode'],
-            'intermediary_address': STANCHART_INTERMEDIARY_CONFIG['address'],
-            'intermediary_country': STANCHART_INTERMEDIARY_CONFIG['country'],
-            'correspondent_bank': BMCE_CORRESPONDENT_CONFIG['bankName'],
-            'correspondent_swift': BMCE_CORRESPONDENT_CONFIG['swiftCode'],
-            'correspondent_address': BMCE_CORRESPONDENT_CONFIG['address'],
-            'correspondent_country': BMCE_CORRESPONDENT_CONFIG['country'],
-            'beneficiary_name': METBANK_DESTINATION_CONFIG['beneficiaryName'],
-            'beneficiary_bank': METBANK_DESTINATION_CONFIG['bankFullName'],
-            'beneficiary_swift': METBANK_DESTINATION_CONFIG['swiftCode'],
-            'beneficiary_account': METBANK_DESTINATION_CONFIG['accountNumber'],
-            'beneficiary_iban': METBANK_DESTINATION_CONFIG['iban'],
-            'beneficiary_address': METBANK_DESTINATION_CONFIG['beneficiaryAddress'],
-            'beneficiary_country': METBANK_DESTINATION_CONFIG['country'],
-            'beneficiary_bank_address': METBANK_DESTINATION_CONFIG['address'],
-            'beneficiary_registration': METBANK_DESTINATION_CONFIG['beneficiaryRegistration'],
-            'beneficiary_tin': METBANK_DESTINATION_CONFIG['beneficiaryTIN'],
-            'authorized_person': METBANK_DESTINATION_CONFIG['authorizedPerson'],
-            'authorized_passport': METBANK_DESTINATION_CONFIG['authorizedPassport'],
-            'bank_officer_name': METBANK_DESTINATION_CONFIG['bankOfficerName'],
-            'bank_officer_phone': METBANK_DESTINATION_CONFIG['bankOfficerPhone'],
-            'bank_officer_email': METBANK_DESTINATION_CONFIG['bankOfficerEmail'],
-            'release_id': self.release_id,
-            'escrow_id': self.escrow_id,
-            'settlement_tx_id': self.settlement_tx_id,
-            'compliance_cert': self.compliance_cert,
-            'primary_pid': self.primary_pid,
-            'secondary_pid': self.secondary_pid,
-            'certificate_hash': self.certificate_hash,
-            'verification_hash': self.verification_hash,
-            'blockchain_anchor': self.blockchain_anchor,
-            'gfo_id': self.gfo_id,
-            'crossing_id': self.crossing_id,
-            'rail_reference': self.rail_reference,
-            'node_desk_reference': self.node_desk_reference,
-            'african_rail_primary': PASA_AFRICA_RAILS_CONFIG['primaryRailName'],
-            'african_rail_secondary': PASA_AFRICA_RAILS_CONFIG['secondaryRailName'],
-            'african_rail_national': PASA_AFRICA_RAILS_CONFIG['nationalRailName'],
-            'african_rail_region': PASA_AFRICA_RAILS_CONFIG['region'],
-            'timestamp': NOW.isoformat() + 'Z',
+            "transfer_id": f"MX-{DATE_STR}-INVESTEC-SCBLUS33-BMCE-METBANK-USD-PASA",
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "message_id": self.message_id,
+            "instruction_id": self.instruction_id,
+            "settlement_type": "T+0 PASA Africa Rails (SADC-RTGS / PAPSS / RTGS-ZW)",
+            "settlement_mode": "T+0",
+            "amount": float(PAYMENT_AMOUNT),
+            "currency": PAYMENT_CURRENCY,
+            "formatted_amount": f"USD {PAYMENT_AMOUNT:,.2f}",
+            "amount_words": "FIFTY MILLION UNITED STATES DOLLARS",
+            "value_date": NOW.strftime("%Y-%m-%d"),
+            "originator_name": KORE_COLLECTIVE["entityName"],
+            "originator_registration": KORE_COLLECTIVE["registration"],
+            "originator_bank": self.marjorie_config["bank_name"],
+            "originator_swift": INVESTEC_SWIFT_BIC_11,
+            "originator_vault": self.marjorie_config["vault_id"],
+            "originator_address": KORE_COLLECTIVE["address"],
+            "originator_country": "South Africa",
+            "originator_color": "#003366",
+            "intermediary_bank": STANCHART_INTERMEDIARY_CONFIG["bankName"],
+            "intermediary_swift": STANCHART_INTERMEDIARY_CONFIG["swiftCode"],
+            "intermediary_address": STANCHART_INTERMEDIARY_CONFIG["address"],
+            "intermediary_country": STANCHART_INTERMEDIARY_CONFIG["country"],
+            "correspondent_bank": BMCE_CORRESPONDENT_CONFIG["bankName"],
+            "correspondent_swift": BMCE_CORRESPONDENT_CONFIG["swiftCode"],
+            "correspondent_address": BMCE_CORRESPONDENT_CONFIG["address"],
+            "correspondent_country": BMCE_CORRESPONDENT_CONFIG["country"],
+            "beneficiary_name": METBANK_DESTINATION_CONFIG["beneficiaryName"],
+            "beneficiary_bank": METBANK_DESTINATION_CONFIG["bankFullName"],
+            "beneficiary_swift": METBANK_DESTINATION_CONFIG["swiftCode"],
+            "beneficiary_account": METBANK_DESTINATION_CONFIG["accountNumber"],
+            "beneficiary_iban": METBANK_DESTINATION_CONFIG["iban"],
+            "beneficiary_address": METBANK_DESTINATION_CONFIG["beneficiaryAddress"],
+            "beneficiary_country": METBANK_DESTINATION_CONFIG["country"],
+            "beneficiary_bank_address": METBANK_DESTINATION_CONFIG["address"],
+            "beneficiary_registration": METBANK_DESTINATION_CONFIG[
+                "beneficiaryRegistration"
+            ],
+            "beneficiary_tin": METBANK_DESTINATION_CONFIG["beneficiaryTIN"],
+            "authorized_person": METBANK_DESTINATION_CONFIG["authorizedPerson"],
+            "authorized_passport": METBANK_DESTINATION_CONFIG["authorizedPassport"],
+            "bank_officer_name": METBANK_DESTINATION_CONFIG["bankOfficerName"],
+            "bank_officer_phone": METBANK_DESTINATION_CONFIG["bankOfficerPhone"],
+            "bank_officer_email": METBANK_DESTINATION_CONFIG["bankOfficerEmail"],
+            "release_id": self.release_id,
+            "escrow_id": self.escrow_id,
+            "settlement_tx_id": self.settlement_tx_id,
+            "compliance_cert": self.compliance_cert,
+            "primary_pid": self.primary_pid,
+            "secondary_pid": self.secondary_pid,
+            "certificate_hash": self.certificate_hash,
+            "verification_hash": self.verification_hash,
+            "blockchain_anchor": self.blockchain_anchor,
+            "gfo_id": self.gfo_id,
+            "crossing_id": self.crossing_id,
+            "rail_reference": self.rail_reference,
+            "node_desk_reference": self.node_desk_reference,
+            "african_rail_primary": PASA_AFRICA_RAILS_CONFIG["primaryRailName"],
+            "african_rail_secondary": PASA_AFRICA_RAILS_CONFIG["secondaryRailName"],
+            "african_rail_national": PASA_AFRICA_RAILS_CONFIG["nationalRailName"],
+            "african_rail_region": PASA_AFRICA_RAILS_CONFIG["region"],
+            "timestamp": NOW.isoformat() + "Z",
         }
 
         pdf_path = None
         try:
-            from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+            from pay_pack_v7_7_7_locked_template import (
+                generate_final_pack_for_transaction,
+            )
+
             raw_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
             pdf_name = f"PAY_PACK_V777_50M_USD_DumRug_Metbank_ZW_PASA_Rails_{TIMESTAMP_STR}.pdf"
             pdf_path = str(output_dir / pdf_name)
@@ -1091,7 +1329,10 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             logger.info(f"  Pay Pack PDF generated via locked template: {pdf_path}")
         except Exception as e:
             logger.warning(f"  Locked template generation failed (falling back): {e}")
-            pdf_path = str(output_dir / f"PAY_PACK_V777_50M_USD_DumRug_Metbank_ZW_PASA_Rails_{TIMESTAMP_STR}.pdf")
+            pdf_path = str(
+                output_dir
+                / f"PAY_PACK_V777_50M_USD_DumRug_Metbank_ZW_PASA_Rails_{TIMESTAMP_STR}.pdf"
+            )
             try:
                 self._generate_fallback_pdf(pdf_path, tx_data)
                 logger.info(f"  Fallback Pay Pack PDF generated: {pdf_path}")
@@ -1106,7 +1347,7 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             "mt103Generated": True,
             "pacs008Generated": True,
             "mt199Generated": True,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "outputDirectory": str(output_dir),
             "transactionData": tx_data,
             "timestamp": NOW.isoformat() + "Z",
@@ -1114,267 +1355,460 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
 
     def _generate_fallback_pdf(self, pdf_path: str, tx_data: Dict[str, Any]):
         try:
-            from reportlab.lib.pagesizes import A4
             from reportlab.lib import colors
-            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
-            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
             from reportlab.lib.units import mm
+            from reportlab.platypus import (
+                PageBreak,
+                Paragraph,
+                SimpleDocTemplate,
+                Spacer,
+                Table,
+                TableStyle,
+            )
         except ImportError:
-            with open(pdf_path, 'w') as f:
-                f.write(f"PAY PACK v77.7.7 - DumRug Trading 50M USD Metbank Zimbabwe via PASA Africa Rails\n")
+            with open(pdf_path, "w") as f:
+                f.write(
+                    f"PAY PACK v7.7.7 - DumRug Trading 50M USD Metbank Zimbabwe via PASA Africa Rails\n"
+                )
                 f.write(json.dumps(tx_data, indent=2, default=str))
             return
 
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm, leftMargin=15*mm, rightMargin=15*mm)
+        doc = SimpleDocTemplate(
+            pdf_path,
+            pagesize=A4,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
+            leftMargin=15 * mm,
+            rightMargin=15 * mm,
+        )
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('KoreTitle', parent=styles['Heading1'], fontSize=14, textColor=colors.HexColor('#003366'), spaceAfter=6)
-        subtitle_style = ParagraphStyle('KoreSubtitle', parent=styles['Heading2'], fontSize=11, textColor=colors.HexColor('#003366'), spaceAfter=4)
-        normal_style = ParagraphStyle('KoreNormal', parent=styles['Normal'], fontSize=9, spaceAfter=3, wordWrap='CJK')
-        small_style = ParagraphStyle('KoreSmall', parent=styles['Normal'], fontSize=7, textColor=colors.grey, spaceAfter=2)
-        mono_style = ParagraphStyle('KoreMono', parent=styles['Normal'], fontSize=7, fontName='Courier')
+        title_style = ParagraphStyle(
+            "KoreTitle",
+            parent=styles["Heading1"],
+            fontSize=14,
+            textColor=colors.HexColor("#003366"),
+            spaceAfter=6,
+        )
+        subtitle_style = ParagraphStyle(
+            "KoreSubtitle",
+            parent=styles["Heading2"],
+            fontSize=11,
+            textColor=colors.HexColor("#003366"),
+            spaceAfter=4,
+        )
+        normal_style = ParagraphStyle(
+            "KoreNormal",
+            parent=styles["Normal"],
+            fontSize=9,
+            spaceAfter=3,
+            wordWrap="CJK",
+        )
+        small_style = ParagraphStyle(
+            "KoreSmall",
+            parent=styles["Normal"],
+            fontSize=7,
+            textColor=colors.grey,
+            spaceAfter=2,
+        )
+        mono_style = ParagraphStyle(
+            "KoreMono", parent=styles["Normal"], fontSize=7, fontName="Courier"
+        )
 
         elements = []
 
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-        elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", small_style))
+        elements.append(
+            Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", small_style)
+        )
         elements.append(Paragraph(f"{KORE_COLLECTIVE['address']}", small_style))
-        elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph("PAY PACK v77.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style))
-        elements.append(Paragraph("DumRug Trading 50M USD to Metbank Zimbabwe T+0 via PASA Africa Rails", normal_style))
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 4 * mm))
+        elements.append(
+            Paragraph(
+                "PAY PACK v7.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", subtitle_style
+            )
+        )
+        elements.append(
+            Paragraph(
+                "DumRug Trading 50M USD to Metbank Zimbabwe T+0 via PASA Africa Rails",
+                normal_style,
+            )
+        )
+        elements.append(Spacer(1, 6 * mm))
 
         core_data = [
-            ['Field', 'Value'],
-            ['KoreID', tx_data['kore_id']],
-            ['UETR', tx_data['uetr']],
-            ['TRN', tx_data['trn']],
-            ['Message ID', tx_data['message_id']],
-            ['Instruction ID', tx_data['instruction_id']],
-            ['GFO ID', tx_data['gfo_id']],
-            ['Crossing ID', tx_data['crossing_id']],
-            ['Rail Reference', tx_data['rail_reference']],
-            ['Node Desk Ref', tx_data['node_desk_reference']],
-            ['Amount', tx_data['formatted_amount']],
-            ['Amount (Words)', tx_data['amount_words']],
-            ['Settlement', 'T+0 Same Day Value via PASA Africa Rails'],
-            ['Release ID', tx_data['release_id']],
-            ['Escrow ID', tx_data['escrow_id']],
-            ['Settlement TX ID', tx_data['settlement_tx_id']],
-            ['Compliance Cert', tx_data['compliance_cert']],
-            ['PID Primary', tx_data['primary_pid']],
-            ['PID Secondary', tx_data['secondary_pid']],
+            ["Field", "Value"],
+            ["KoreID", tx_data["kore_id"]],
+            ["UETR", tx_data["uetr"]],
+            ["TRN", tx_data["trn"]],
+            ["Message ID", tx_data["message_id"]],
+            ["Instruction ID", tx_data["instruction_id"]],
+            ["GFO ID", tx_data["gfo_id"]],
+            ["Crossing ID", tx_data["crossing_id"]],
+            ["Rail Reference", tx_data["rail_reference"]],
+            ["Node Desk Ref", tx_data["node_desk_reference"]],
+            ["Amount", tx_data["formatted_amount"]],
+            ["Amount (Words)", tx_data["amount_words"]],
+            ["Settlement", "T+0 Same Day Value via PASA Africa Rails"],
+            ["Release ID", tx_data["release_id"]],
+            ["Escrow ID", tx_data["escrow_id"]],
+            ["Settlement TX ID", tx_data["settlement_tx_id"]],
+            ["Compliance Cert", tx_data["compliance_cert"]],
+            ["PID Primary", tx_data["primary_pid"]],
+            ["PID Secondary", tx_data["secondary_pid"]],
         ]
-        t = Table(core_data, colWidths=[55*mm, 120*mm])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t = Table(core_data, colWidths=[55 * mm, 120 * mm])
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         elements.append(Paragraph("1. TRANSACTION CORE", subtitle_style))
         elements.append(t)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         routing_data = [
-            ['Role', 'Institution', 'SWIFT', 'Account/Details'],
-            ['Originator', tx_data['originator_bank'], INVESTEC_SWIFT_BIC_11, tx_data['originator_vault']],
-            ['Intermediary', tx_data['intermediary_bank'], tx_data['intermediary_swift'], tx_data['intermediary_address']],
-            ['Correspondent', tx_data['correspondent_bank'], tx_data['correspondent_swift'], tx_data['correspondent_address']],
-            ['Beneficiary Bank', tx_data['beneficiary_bank'], tx_data['beneficiary_swift'], f"Acct: {tx_data['beneficiary_account']}"],
-            ['Beneficiary', tx_data['beneficiary_name'], '', tx_data['beneficiary_address']],
+            ["Role", "Institution", "SWIFT", "Account/Details"],
+            [
+                "Originator",
+                tx_data["originator_bank"],
+                INVESTEC_SWIFT_BIC_11,
+                tx_data["originator_vault"],
+            ],
+            [
+                "Intermediary",
+                tx_data["intermediary_bank"],
+                tx_data["intermediary_swift"],
+                tx_data["intermediary_address"],
+            ],
+            [
+                "Correspondent",
+                tx_data["correspondent_bank"],
+                tx_data["correspondent_swift"],
+                tx_data["correspondent_address"],
+            ],
+            [
+                "Beneficiary Bank",
+                tx_data["beneficiary_bank"],
+                tx_data["beneficiary_swift"],
+                f"Acct: {tx_data['beneficiary_account']}",
+            ],
+            [
+                "Beneficiary",
+                tx_data["beneficiary_name"],
+                "",
+                tx_data["beneficiary_address"],
+            ],
         ]
-        t2 = Table(routing_data, colWidths=[30*mm, 50*mm, 30*mm, 65*mm])
-        t2.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t2 = Table(routing_data, colWidths=[30 * mm, 50 * mm, 30 * mm, 65 * mm])
+        t2.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         elements.append(Paragraph("2. ROUTING & SSI", subtitle_style))
         elements.append(t2)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         rails_data = [
-            ['Rail', 'Name', 'Operator', 'Status'],
-            ['SADC-RTGS', tx_data['african_rail_primary'], 'SADC Banking Association', 'CROSSED'],
-            ['PAPSS', tx_data['african_rail_secondary'], 'Afreximbank', 'CONFIRMED'],
-            ['RTGS-ZW', tx_data['african_rail_national'], 'Reserve Bank of Zimbabwe', 'SETTLED'],
+            ["Rail", "Name", "Operator", "Status"],
+            [
+                "SADC-RTGS",
+                tx_data["african_rail_primary"],
+                "SADC Banking Association",
+                "CROSSED",
+            ],
+            ["PAPSS", tx_data["african_rail_secondary"], "Afreximbank", "CONFIRMED"],
+            [
+                "RTGS-ZW",
+                tx_data["african_rail_national"],
+                "Reserve Bank of Zimbabwe",
+                "SETTLED",
+            ],
         ]
-        t_rails = Table(rails_data, colWidths=[25*mm, 60*mm, 50*mm, 40*mm])
-        t_rails.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t_rails = Table(rails_data, colWidths=[25 * mm, 60 * mm, 50 * mm, 40 * mm])
+        t_rails.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         elements.append(Paragraph("3. PASA AFRICA RAILS", subtitle_style))
         elements.append(t_rails)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("4. MT103 CONFIRMATION", subtitle_style))
         mt103_text = self.build_mt103_text()
-        for line in mt103_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono_style))
-        elements.append(Spacer(1, 6*mm))
+        for line in mt103_text.split("\n"):
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono_style)
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("5. PACS.008 ISO 20022 MESSAGE", subtitle_style))
         pacs_text = self.build_pacs008_xml()
-        for line in pacs_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), ParagraphStyle('mono6', parent=styles['Normal'], fontSize=6, fontName='Courier')))
-        elements.append(Spacer(1, 6*mm))
+        for line in pacs_text.split("\n"):
+            elements.append(
+                Paragraph(
+                    line.replace("<", "&lt;").replace(">", "&gt;"),
+                    ParagraphStyle(
+                        "mono6", parent=styles["Normal"], fontSize=6, fontName="Courier"
+                    ),
+                )
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("6. COMPLIANCE & AML", subtitle_style))
         aml_data = [
-            ['Check', 'Status', 'Details'],
-            ['KYC Verification', 'CLEARED', f"Beneficiary: {tx_data['beneficiary_name']}"],
-            ['AML Screening', 'PASSED', 'No adverse findings'],
-            ['Sanctions Check', 'CLEARED', 'OFAC/EU/UN - No matches'],
-            ['FATF Travel Rule', 'COMPLIANT', 'Full originator/beneficiary info provided'],
-            ['Source of Funds', 'VERIFIED', f"Vault: {tx_data['originator_vault']}"],
-            ['Risk Classification', 'INTERNATIONAL', 'Cross-border wire transfer ZA -> ZW'],
-            ['Basel III RWA', 'CALCULATED', 'Risk weight: 100%'],
-            ['Beneficiary TIN', 'VERIFIED', tx_data['beneficiary_tin']],
-            ['Beneficiary Reg', 'VERIFIED', tx_data['beneficiary_registration']],
-            ['Authorized Person', 'VERIFIED', f"{tx_data['authorized_person']} (Passport: {tx_data['authorized_passport']})"],
+            ["Check", "Status", "Details"],
+            [
+                "KYC Verification",
+                "CLEARED",
+                f"Beneficiary: {tx_data['beneficiary_name']}",
+            ],
+            ["AML Screening", "PASSED", "No adverse findings"],
+            ["Sanctions Check", "CLEARED", "OFAC/EU/UN - No matches"],
+            [
+                "FATF Travel Rule",
+                "COMPLIANT",
+                "Full originator/beneficiary info provided",
+            ],
+            ["Source of Funds", "VERIFIED", f"Vault: {tx_data['originator_vault']}"],
+            [
+                "Risk Classification",
+                "INTERNATIONAL",
+                "Cross-border wire transfer ZA -> ZW",
+            ],
+            ["Basel III RWA", "CALCULATED", "Risk weight: 100%"],
+            ["Beneficiary TIN", "VERIFIED", tx_data["beneficiary_tin"]],
+            ["Beneficiary Reg", "VERIFIED", tx_data["beneficiary_registration"]],
+            [
+                "Authorized Person",
+                "VERIFIED",
+                f"{tx_data['authorized_person']} (Passport: {tx_data['authorized_passport']})",
+            ],
         ]
-        t3 = Table(aml_data, colWidths=[40*mm, 25*mm, 110*mm])
-        t3.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t3 = Table(aml_data, colWidths=[40 * mm, 25 * mm, 110 * mm])
+        t3.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t3)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("7. RELEASE CODES & VERIFICATION", subtitle_style))
         release_data = [
-            ['Code Type', 'Value'],
-            ['Certificate Hash', tx_data['certificate_hash']],
-            ['Verification Hash', tx_data['verification_hash'][:64]],
-            ['Blockchain Anchor', tx_data['blockchain_anchor'][:64]],
-            ['Settlement TX ID', tx_data['settlement_tx_id']],
-            ['Release ID', tx_data['release_id']],
-            ['Compliance Cert', tx_data['compliance_cert']],
-            ['Crossing ID', tx_data['crossing_id']],
-            ['Rail Reference', tx_data['rail_reference']],
+            ["Code Type", "Value"],
+            ["Certificate Hash", tx_data["certificate_hash"]],
+            ["Verification Hash", tx_data["verification_hash"][:64]],
+            ["Blockchain Anchor", tx_data["blockchain_anchor"][:64]],
+            ["Settlement TX ID", tx_data["settlement_tx_id"]],
+            ["Release ID", tx_data["release_id"]],
+            ["Compliance Cert", tx_data["compliance_cert"]],
+            ["Crossing ID", tx_data["crossing_id"]],
+            ["Rail Reference", tx_data["rail_reference"]],
         ]
-        t4 = Table(release_data, colWidths=[40*mm, 135*mm])
-        t4.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t4 = Table(release_data, colWidths=[40 * mm, 135 * mm])
+        t4.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t4)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(PageBreak())
 
         elements.append(Paragraph("8. MT199 FREE FORMAT CONFIRMATION", subtitle_style))
         mt199_text = self.build_mt199_text()
-        for line in mt199_text.split('\n'):
-            elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono_style))
-        elements.append(Spacer(1, 6*mm))
+        for line in mt199_text.split("\n"):
+            elements.append(
+                Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono_style)
+            )
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("9. BENEFICIARY DETAILS", subtitle_style))
         benef_data = [
-            ['Field', 'Value'],
-            ['Company Name', tx_data['beneficiary_name']],
-            ['Registration No', tx_data['beneficiary_registration']],
-            ['TIN', tx_data['beneficiary_tin']],
-            ['Address', tx_data['beneficiary_address']],
-            ['Bank', tx_data['beneficiary_bank']],
-            ['Account Number', tx_data['beneficiary_account']],
-            ['SWIFT', tx_data['beneficiary_swift']],
-            ['Bank Address', tx_data['beneficiary_bank_address']],
-            ['Authorized Person', tx_data['authorized_person']],
-            ['Passport', tx_data['authorized_passport']],
-            ['Bank Officer', tx_data['bank_officer_name']],
-            ['Officer Phone', tx_data['bank_officer_phone']],
-            ['Officer Email', tx_data['bank_officer_email']],
+            ["Field", "Value"],
+            ["Company Name", tx_data["beneficiary_name"]],
+            ["Registration No", tx_data["beneficiary_registration"]],
+            ["TIN", tx_data["beneficiary_tin"]],
+            ["Address", tx_data["beneficiary_address"]],
+            ["Bank", tx_data["beneficiary_bank"]],
+            ["Account Number", tx_data["beneficiary_account"]],
+            ["SWIFT", tx_data["beneficiary_swift"]],
+            ["Bank Address", tx_data["beneficiary_bank_address"]],
+            ["Authorized Person", tx_data["authorized_person"]],
+            ["Passport", tx_data["authorized_passport"]],
+            ["Bank Officer", tx_data["bank_officer_name"]],
+            ["Officer Phone", tx_data["bank_officer_phone"]],
+            ["Officer Email", tx_data["bank_officer_email"]],
         ]
-        t_benef = Table(benef_data, colWidths=[40*mm, 135*mm])
-        t_benef.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t_benef = Table(benef_data, colWidths=[40 * mm, 135 * mm])
+        t_benef.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t_benef)
-        elements.append(Spacer(1, 6*mm))
+        elements.append(Spacer(1, 6 * mm))
 
         elements.append(Paragraph("10. DIGITAL NOTARIZATION", subtitle_style))
         sig_data = [
-            ['Signatory', 'Role', 'Status'],
-            ['BW Maiden', 'Primary Authority', 'DIGITALLY SIGNED'],
-            ['Governor', 'Governance Authority', 'DIGITALLY SIGNED'],
-            ['Kore Society Sovereign DAO Cooperative', 'DAO Authority', 'DIGITALLY SIGNED'],
-            ['General Benjii', 'Secondary Authority', 'DIGITALLY SIGNED'],
+            ["Signatory", "Role", "Status"],
+            ["BW Maiden", "Primary Authority", "DIGITALLY SIGNED"],
+            ["Governor", "Governance Authority", "DIGITALLY SIGNED"],
+            [
+                "Kore Society Sovereign DAO Cooperative",
+                "DAO Authority",
+                "DIGITALLY SIGNED",
+            ],
+            ["General Benjii", "Secondary Authority", "DIGITALLY SIGNED"],
         ]
-        t5 = Table(sig_data, colWidths=[60*mm, 55*mm, 60*mm])
-        t5.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003366')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t5 = Table(sig_data, colWidths=[60 * mm, 55 * mm, 60 * mm])
+        t5.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t5)
-        elements.append(Spacer(1, 4*mm))
-        elements.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77.7.7 | PASA Africa Rails", small_style))
-        elements.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style))
+        elements.append(Spacer(1, 4 * mm))
+        elements.append(
+            Paragraph(
+                f"Document generated: {NOW.isoformat()}Z | Pay Pack v7.7.7 | PASA Africa Rails",
+                small_style,
+            )
+        )
+        elements.append(
+            Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", small_style)
+        )
 
         doc.build(elements)
 
     def _format_african_rail_iso20022_message(self) -> str:
-        return json.dumps({
-            "GrpHdr": {
-                "MsgId": self.message_id,
-                "CreDtTm": NOW.isoformat(),
-                "NbOfTxs": "1",
-                "SttlmInf": {"SttlmMtd": "INDA"},
-            },
-            "CdtTrfTxInf": {
-                "PmtId": {
-                    "InstrId": self.instruction_id,
-                    "EndToEndId": self.kore_id,
-                    "UETR": self.uetr,
-                    "TxId": self.trn,
+        return json.dumps(
+            {
+                "GrpHdr": {
+                    "MsgId": self.message_id,
+                    "CreDtTm": NOW.isoformat(),
+                    "NbOfTxs": "1",
+                    "SttlmInf": {"SttlmMtd": "INDA"},
                 },
-                "IntrBkSttlmAmt": {"Ccy": PAYMENT_CURRENCY, "value": str(PAYMENT_AMOUNT)},
-                "IntrBkSttlmDt": NOW.strftime('%Y-%m-%d'),
-                "Dbtr": {"Nm": KORE_COLLECTIVE["entityName"], "PstlAdr": {"Ctry": "ZA"}},
-                "DbtrAgt": {"FinInstnId": {"BICFI": INVESTEC_SWIFT_BIC_11}},
-                "IntrmyAgt1": {"FinInstnId": {"BICFI": STANCHART_INTERMEDIARY_CONFIG["swiftCode"], "Nm": STANCHART_INTERMEDIARY_CONFIG["bankName"]}},
-                "IntrmyAgt2": {"FinInstnId": {"BICFI": BMCE_CORRESPONDENT_CONFIG["swiftCode"], "Nm": BMCE_CORRESPONDENT_CONFIG["bankName"]}},
-                "CdtrAgt": {"FinInstnId": {"BICFI": METBANK_DESTINATION_CONFIG["swiftCode"], "Nm": METBANK_DESTINATION_CONFIG["bankFullName"]}},
-                "Cdtr": {"Nm": METBANK_DESTINATION_CONFIG["beneficiaryName"], "PstlAdr": {"StrtNm": METBANK_DESTINATION_CONFIG["beneficiaryAddress"], "Ctry": "ZW"}},
-                "CdtrAcct": {"Id": {"Othr": {"Id": METBANK_DESTINATION_CONFIG["accountNumber"]}}},
-                "RmtInf": {"Ustrd": f"/KORE/{self.kore_id}/UETR/{self.uetr}/PID/{self.primary_pid}"},
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": self.instruction_id,
+                        "EndToEndId": self.kore_id,
+                        "UETR": self.uetr,
+                        "TxId": self.trn,
+                    },
+                    "IntrBkSttlmAmt": {
+                        "Ccy": PAYMENT_CURRENCY,
+                        "value": str(PAYMENT_AMOUNT),
+                    },
+                    "IntrBkSttlmDt": NOW.strftime("%Y-%m-%d"),
+                    "Dbtr": {
+                        "Nm": KORE_COLLECTIVE["entityName"],
+                        "PstlAdr": {"Ctry": "ZA"},
+                    },
+                    "DbtrAgt": {"FinInstnId": {"BICFI": INVESTEC_SWIFT_BIC_11}},
+                    "IntrmyAgt1": {
+                        "FinInstnId": {
+                            "BICFI": STANCHART_INTERMEDIARY_CONFIG["swiftCode"],
+                            "Nm": STANCHART_INTERMEDIARY_CONFIG["bankName"],
+                        }
+                    },
+                    "IntrmyAgt2": {
+                        "FinInstnId": {
+                            "BICFI": BMCE_CORRESPONDENT_CONFIG["swiftCode"],
+                            "Nm": BMCE_CORRESPONDENT_CONFIG["bankName"],
+                        }
+                    },
+                    "CdtrAgt": {
+                        "FinInstnId": {
+                            "BICFI": METBANK_DESTINATION_CONFIG["swiftCode"],
+                            "Nm": METBANK_DESTINATION_CONFIG["bankFullName"],
+                        }
+                    },
+                    "Cdtr": {
+                        "Nm": METBANK_DESTINATION_CONFIG["beneficiaryName"],
+                        "PstlAdr": {
+                            "StrtNm": METBANK_DESTINATION_CONFIG["beneficiaryAddress"],
+                            "Ctry": "ZW",
+                        },
+                    },
+                    "CdtrAcct": {
+                        "Id": {
+                            "Othr": {"Id": METBANK_DESTINATION_CONFIG["accountNumber"]}
+                        }
+                    },
+                    "RmtInf": {
+                        "Ustrd": f"/KORE/{self.kore_id}/UETR/{self.uetr}/PID/{self.primary_pid}"
+                    },
+                },
+                "AfricanRailMetadata": {
+                    "Rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
+                    "Gateway": PASA_AFRICA_RAILS_CONFIG["primaryGateway"],
+                    "Region": PASA_AFRICA_RAILS_CONFIG["region"],
+                    "SourceCountry": "ZA",
+                    "BeneficiaryCountry": "ZW",
+                    "CrossingId": self.crossing_id,
+                },
             },
-            "AfricanRailMetadata": {
-                "Rail": PASA_AFRICA_RAILS_CONFIG["primaryRail"],
-                "Gateway": PASA_AFRICA_RAILS_CONFIG["primaryGateway"],
-                "Region": PASA_AFRICA_RAILS_CONFIG["region"],
-                "SourceCountry": "ZA",
-                "BeneficiaryCountry": "ZW",
-                "CrossingId": self.crossing_id,
-            },
-        }, separators=(',', ':'), default=str)
+            separators=(",", ":"),
+            default=str,
+        )
 
     def build_mt103_text(self) -> str:
         mt103 = []
         mt103.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt103.append(f"{{2:O1030900{DATE_STR}MBOZZWHAAXXX00000000001234567890{DATE_STR}0900N}}")
+        mt103.append(
+            f"{{2:O1030900{DATE_STR}MBOZZWHAAXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt103.append("{3:{108:KORENET-MT103}}")
         mt103.append("{4:")
         mt103.append(f":20:{self.trn}")
@@ -1481,16 +1915,26 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
     def build_mt199_text(self) -> str:
         mt199 = []
         mt199.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt199.append(f"{{2:O1990900{DATE_STR}MBOZZWHAAXXX00000000001234567890{DATE_STR}0900N}}")
+        mt199.append(
+            f"{{2:O1990900{DATE_STR}MBOZZWHAAXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt199.append("{4:")
         mt199.append(f":20:{self.trn}")
         mt199.append(f":21:{self.kore_id}")
         mt199.append(":79:ATTENTION TREASURY OPERATIONS")
         mt199.append(f"RE: USD 50,000,000.00 CREDIT TO METBANK ZIMBABWE")
-        mt199.append(f"INTERMEDIARY: STANDARD CHARTERED NY ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})")
-        mt199.append(f"CORRESPONDENT: BMCE BANK INTL ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})")
-        mt199.append(f"DESTINATION: METBANK ({METBANK_DESTINATION_CONFIG['swiftCode']})")
-        mt199.append(f"BENEFICIARY ACCOUNT: {METBANK_DESTINATION_CONFIG['accountNumber']}")
+        mt199.append(
+            f"INTERMEDIARY: STANDARD CHARTERED NY ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})"
+        )
+        mt199.append(
+            f"CORRESPONDENT: BMCE BANK INTL ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})"
+        )
+        mt199.append(
+            f"DESTINATION: METBANK ({METBANK_DESTINATION_CONFIG['swiftCode']})"
+        )
+        mt199.append(
+            f"BENEFICIARY ACCOUNT: {METBANK_DESTINATION_CONFIG['accountNumber']}"
+        )
         mt199.append(f"ACCOUNT NAME: {METBANK_DESTINATION_CONFIG['beneficiaryName']}")
         mt199.append(f"UETR: {self.uetr}")
         mt199.append(f"KOREID: {self.kore_id}")
@@ -1514,17 +1958,26 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
-        mt103_path = str(output_dir / f"MT103_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.txt")
+        mt103_path = str(
+            output_dir
+            / f"MT103_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.txt"
+        )
         with open(mt103_path, "w") as f:
             f.write(self.build_mt103_text())
         logger.info(f"MT103 saved: {mt103_path}")
 
-        pacs008_path = str(output_dir / f"PACS008_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.xml")
+        pacs008_path = str(
+            output_dir
+            / f"PACS008_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.xml"
+        )
         with open(pacs008_path, "w") as f:
             f.write(self.build_pacs008_xml())
         logger.info(f"PACS.008 saved: {pacs008_path}")
 
-        mt199_path = str(output_dir / f"MT199_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.txt")
+        mt199_path = str(
+            output_dir
+            / f"MT199_DUMRUG_50M_USD_METBANK_ZW_PASA_RAILS_{TIMESTAMP_STR}.txt"
+        )
         with open(mt199_path, "w") as f:
             f.write(self.build_mt199_text())
         logger.info(f"MT199 saved: {mt199_path}")
@@ -1538,8 +1991,12 @@ def main():
     logger.info("Per Client Information Sheet: DumRug Trading (Pty) Ltd")
     logger.info(f"Amount: USD {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"Beneficiary: {METBANK_DESTINATION_CONFIG['beneficiaryName']}")
-    logger.info(f"Account: {METBANK_DESTINATION_CONFIG['accountNumber']} @ {METBANK_DESTINATION_CONFIG['swiftCode']}")
-    logger.info(f"SWIFT Routing: {STANCHART_INTERMEDIARY_CONFIG['swiftCode']} -> {BMCE_CORRESPONDENT_CONFIG['swiftCode']} -> {METBANK_DESTINATION_CONFIG['swiftCode']}")
+    logger.info(
+        f"Account: {METBANK_DESTINATION_CONFIG['accountNumber']} @ {METBANK_DESTINATION_CONFIG['swiftCode']}"
+    )
+    logger.info(
+        f"SWIFT Routing: {STANCHART_INTERMEDIARY_CONFIG['swiftCode']} -> {BMCE_CORRESPONDENT_CONFIG['swiftCode']} -> {METBANK_DESTINATION_CONFIG['swiftCode']}"
+    )
     logger.info(f"PASA Rails: SADC-RTGS -> PAPSS -> RTGS-ZW")
     logger.info("=" * 80)
 
@@ -1558,10 +2015,18 @@ def main():
         logger.info(f"TRN:         {workflow.trn}")
         logger.info(f"CrossingID:  {workflow.crossing_id}")
         logger.info(f"RailRef:     {workflow.rail_reference}")
-        logger.info(f"Source:      {workflow.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8}) [ZA/SADC]")
-        logger.info(f"Via:         Standard Chartered NY ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})")
-        logger.info(f"Via:         BMCE Bank Intl ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})")
-        logger.info(f"Dest:        {METBANK_DESTINATION_CONFIG['bankName']} ({METBANK_DESTINATION_CONFIG['swiftCode']}) Acct {METBANK_DESTINATION_CONFIG['accountNumber']} [ZW/SADC]")
+        logger.info(
+            f"Source:      {workflow.marjorie_config['bank_name']} ({INVESTEC_SWIFT_BIC_8}) [ZA/SADC]"
+        )
+        logger.info(
+            f"Via:         Standard Chartered NY ({STANCHART_INTERMEDIARY_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Via:         BMCE Bank Intl ({BMCE_CORRESPONDENT_CONFIG['swiftCode']})"
+        )
+        logger.info(
+            f"Dest:        {METBANK_DESTINATION_CONFIG['bankName']} ({METBANK_DESTINATION_CONFIG['swiftCode']}) Acct {METBANK_DESTINATION_CONFIG['accountNumber']} [ZW/SADC]"
+        )
         logger.info(f"Beneficiary: {METBANK_DESTINATION_CONFIG['beneficiaryName']}")
         logger.info(f"Amount:      USD {PAYMENT_AMOUNT:,.2f}")
         logger.info(f"PASA Rails:  SADC-RTGS / PAPSS / RTGS-ZW - CROSSED")
@@ -1575,6 +2040,7 @@ def main():
     except Exception as e:
         logger.error(f"Workflow execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

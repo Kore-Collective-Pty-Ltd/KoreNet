@@ -35,7 +35,7 @@ public sealed class EmergencyPayrollInitiateRequest
     public string? PayslipBundleRef { get; init; }
     public string? PayrollSummaryPath { get; init; }
     public DateOnly? PayrollRunDate { get; init; }
-    public string CeoNotified { get; init; } = "Bryan Maiden";
+    public string CeoNotified { get; init; } = "";
     public bool ConfirmTeamsVisibilityPosted { get; init; }
     public string? TeamsPostReference { get; init; }
 }
@@ -74,6 +74,10 @@ public sealed class EmergencyPayrollRosterLine
     public string? BankBranch { get; init; }
     public string? Email { get; init; }
     public EmergencyPayrollRail Rail { get; init; }
+    public string? DestinationAccountNumber { get; init; }
+    public string? DestinationAccountHolder { get; init; }
+    public string? DestinationBranchCode { get; init; }
+    public string? DestinationBankName { get; init; }
 }
 
 public sealed class EmergencyPayrollRosterFile
@@ -89,6 +93,11 @@ public sealed record EmergencyPayrollPaymentLine
     public EmergencyPayrollRail Rail { get; init; }
     public string? MaskedBankRef { get; init; }
     public string? SsiRef { get; init; }
+    public string? DestinationAccountNumber { get; init; }
+    public string? DestinationAccountHolder { get; init; }
+    public string? DestinationBranchCode { get; init; }
+    public string? DestinationBankName { get; init; }
+    public string? BeneficiaryBic { get; init; }
     public string? Mt199Reference { get; init; }
     public string? EftBatchReference { get; init; }
     public string? Uetr { get; init; }

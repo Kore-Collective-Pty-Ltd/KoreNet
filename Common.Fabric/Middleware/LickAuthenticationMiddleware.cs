@@ -13,7 +13,7 @@ namespace Common.Fabric.Middleware
     /// <summary>
     /// LICK Authentication Middleware - Verifies HMAC-SHA256 signatures for protected endpoints
     /// Supports all LICK variants: Standard, UV, OmniView, Omega-Celestial, Sovereign, Liquidity, Settlement
-    /// Version 77.7.7 - Omega-Celestial-Sovereign Quantum State
+    /// Version 7.7.7 - Omega-Celestial-Sovereign Quantum State
     /// </summary>
     public class LickAuthenticationMiddleware
     {

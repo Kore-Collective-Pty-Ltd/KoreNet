@@ -422,7 +422,7 @@ public class BicDirectoryPopulationService : IHostedService
             OmegaIdentityActive = true,
             SovereignIdentityId = $"OMEGA-ID-{bank.InstitutionId}",
             OmegaMandateActive = true,
-            MandateVersion = "77.7.7",
+            MandateVersion = "7.7.7",
             MandateAuthority = "Sole Signatory, Mandate Holder, Beneficiary",
             OmegaTrustActive = true,
             TrustChainId = $"TRUST-{bank.InstitutionId}",

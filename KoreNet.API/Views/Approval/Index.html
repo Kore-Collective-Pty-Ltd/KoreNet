@@ -241,14 +241,37 @@
     </div>
 
     <script>
-        // Mock JWT token for demo - in production this would come from authentication
-        const mockJWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZm8uYXV0aG9yaXplZEBrb3JlbmV0LnZpcCIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImV4cCI6MTc1MTQyNzM3NiwiaWF0IjoxNzUxNDIwMTc2LCJuYW1lIjoiY2ZvLmF1dGhvcml6ZWRAa29yZW5ldC52aXAiLCJyb2xlIjoidmF1bHRfYWRtaW4iLCJ2YXVsdF9hY2Nlc3MiOlsia2NzYSJdfQ.example';
+        function getBearerToken() {
+            const candidates = [
+                window.koreNetAuthToken,
+                window.__KORENET_AUTH_TOKEN__,
+                localStorage.getItem('authToken'),
+                localStorage.getItem('token'),
+                localStorage.getItem('jwt'),
+                sessionStorage.getItem('authToken'),
+                sessionStorage.getItem('token'),
+                sessionStorage.getItem('jwt')
+            ];
+
+            const token = candidates.find(value => typeof value === 'string' && value.trim().length > 0);
+            return token ? token.trim() : null;
+        }
+
+        function requireBearerToken() {
+            const token = getBearerToken();
+            if (!token) {
+                throw new Error('Authentication token is required to use the approval console.');
+            }
+
+            return token;
+        }
         
         async function loadPendingApprovals() {
             try {
+                const bearerToken = requireBearerToken();
                 const response = await fetch('/api/approval/pending', {
                     headers: {
-                        'Authorization': `Bearer ${mockJWT}`,
+                        'Authorization': `Bearer ${bearerToken}`,
                         'Content-Type': 'application/json'
                     }
                 });
@@ -349,10 +372,11 @@
             const reason = reasonElement ? reasonElement.value : '';
             
             try {
+                const bearerToken = requireBearerToken();
                 const response = await fetch('/api/approval/vote', {
                     method: 'POST',
                     headers: {
-                        'Authorization': `Bearer ${mockJWT}`,
+                        'Authorization': `Bearer ${bearerToken}`,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({

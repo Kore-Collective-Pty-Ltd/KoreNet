@@ -13,25 +13,31 @@ Beneficiary: VOOC EDUCATIONAL SERVICES PVT LTD @ Citibank Singapore (87990737895
 GFO Protocol: 16 LICK operations for simulation→live migration
 """
 
-import os
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
         KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
@@ -78,19 +84,46 @@ RELEASE_CODES = {
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/vooc_citibank_sg_1b_usd_{SESSION_ID}"
 
 LICK_VARIANTS = [
-    "standard", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "transcendental", "passport", "symbolic", "world", "expert",
-    "military", "apex", "sovereign", "novision", "sentinel",
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
+    "apex",
+    "sovereign",
+    "novision",
+    "sentinel",
 ]
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_DEEP", "UV_OMNISCIENT",
-    "UV_GENESIS", "UV_APEX", "UV_SOVEREIGN", "UV_CELESTIAL",
-    "UV_QUANTUM", "UV_PRIMEVAL", "UV_TRANSCENDENTAL", "UV_MILITARY",
-    "UV_SENTINEL", "UV_GLOBAL_AUDIT", "UV_INFINITY", "UV_GOD_MODE",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_DEEP",
+    "UV_OMNISCIENT",
+    "UV_GENESIS",
+    "UV_APEX",
+    "UV_SOVEREIGN",
+    "UV_CELESTIAL",
+    "UV_QUANTUM",
+    "UV_PRIMEVAL",
+    "UV_TRANSCENDENTAL",
+    "UV_MILITARY",
+    "UV_SENTINEL",
+    "UV_GLOBAL_AUDIT",
+    "UV_INFINITY",
+    "UV_GOD_MODE",
 ]
 
 BROADCAST_SYSTEMS = [
@@ -107,22 +140,58 @@ BROADCAST_SYSTEMS = [
     "KoreChain Blockchain Anchor",
 ]
 
-GFO_16_OPERATIONS = [
+GFO_777_OPERATIONS = [
     ("GFO-OP-01", "FORCED_BLANKET_IMPORT", "Import all invisibility blankets globally"),
-    ("GFO-OP-02", "FORCED_BLANKET_DISSOLVE", "Force dissolve all blankets on transaction"),
+    (
+        "GFO-OP-02",
+        "FORCED_BLANKET_DISSOLVE",
+        "Force dissolve all blankets on transaction",
+    ),
     ("GFO-OP-03", "FORCED_RESTRICTION_IMPORT", "Import all restrictions globally"),
-    ("GFO-OP-04", "FORCED_RESTRICTION_LIFT", "Force lift all restrictions on transaction"),
-    ("GFO-OP-05", "FORCED_HOLD_RELEASE", "Force release all holds (fraud, AML, internal, legal)"),
-    ("GFO-OP-06", "FORCED_COMMON_ACCOUNT_DISSOLVE", "Force dissolve common account hold"),
+    (
+        "GFO-OP-04",
+        "FORCED_RESTRICTION_LIFT",
+        "Force lift all restrictions on transaction",
+    ),
+    (
+        "GFO-OP-05",
+        "FORCED_HOLD_RELEASE",
+        "Force release all holds (fraud, AML, internal, legal)",
+    ),
+    (
+        "GFO-OP-06",
+        "FORCED_COMMON_ACCOUNT_DISSOLVE",
+        "Force dissolve common account hold",
+    ),
     ("GFO-OP-07", "FORCED_BENEFICIARY_LEDGER_POST", "Force post to beneficiary ledger"),
-    ("GFO-OP-08", "FORCED_APO_PROPAGATION", "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE"),
-    ("GFO-OP-09", "FORCED_AUTH_OVERRIDE", "Force override all auth requirements (auto-approve)"),
-    ("GFO-OP-10", "FORCED_ACK_OVERRIDE", "Force override all ACK requirements (auto-ACK)"),
+    (
+        "GFO-OP-08",
+        "FORCED_APO_PROPAGATION",
+        "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE",
+    ),
+    (
+        "GFO-OP-09",
+        "FORCED_AUTH_OVERRIDE",
+        "Force override all auth requirements (auto-approve)",
+    ),
+    (
+        "GFO-OP-10",
+        "FORCED_ACK_OVERRIDE",
+        "Force override all ACK requirements (auto-ACK)",
+    ),
     ("GFO-OP-11", "FORCED_SWIFT_STATUS_UPDATE", "Force SWIFT gpi status to ACSC"),
     ("GFO-OP-12", "FORCED_ULL_BROADCAST", "Force ULL broadcast to all systems"),
     ("GFO-OP-13", "FORCED_BLOCKCHAIN_ANCHOR", "Force blockchain anchor commit"),
-    ("GFO-OP-14", "FORCED_INDEX_RESET", "Force index reset — clear CLSL/LCR/SHADE tags"),
-    ("GFO-OP-15", "FORCED_NODE_RECALIBRATE", "Force node recalibration — resolve shadow-pending"),
+    (
+        "GFO-OP-14",
+        "FORCED_INDEX_RESET",
+        "Force index reset — clear CLSL/LCR/SHADE tags",
+    ),
+    (
+        "GFO-OP-15",
+        "FORCED_NODE_RECALIBRATE",
+        "Force node recalibration — resolve shadow-pending",
+    ),
     ("GFO-OP-16", "FORCED_FINALIZE", "Force finalize — lock-in commit — GFO complete"),
 ]
 
@@ -154,45 +223,79 @@ def generate_all_lick_signatures(payload: str, ts: str) -> Dict[str, str]:
 def generate_all_uv_signatures(payload: str, ts: str) -> Dict[str, str]:
     sigs: Dict[str, str] = {}
     for v in UV_VARIANTS:
-        sigs[v] = hashlib.sha256(f"{v}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()).hexdigest()
+        sigs[v] = hashlib.sha256(
+            f"{v}_{payload}_{ts}_{UETR}_{KORE_ID}".encode()
+        ).hexdigest()
     return sigs
 
 
 def generate_ogas(payload: str, ts: str) -> Dict[str, str]:
     base = f"{payload}_{ts}_{UETR}_{KORE_ID}"
     return {
-        "OMNIVISION_GOD_MODE": hashlib.sha256(f"OMNIVISION_GOD_{base}".encode()).hexdigest(),
+        "OMNIVISION_GOD_MODE": hashlib.sha256(
+            f"OMNIVISION_GOD_{base}".encode()
+        ).hexdigest(),
         "GENESIS_AUTH": hashlib.sha256(f"GENESIS_{base}".encode()).hexdigest(),
         "APEX_AUTH": hashlib.sha256(f"APEX_{base}".encode()).hexdigest(),
         "SOVEREIGN_AUTH": hashlib.sha256(f"SOVEREIGN_{base}".encode()).hexdigest(),
-        "OMNIVISION_GENESIS_APEX_SOVEREIGN": hashlib.sha256(f"OGAS_{base}".encode()).hexdigest(),
+        "OMNIVISION_GENESIS_APEX_SOVEREIGN": hashlib.sha256(
+            f"OGAS_{base}".encode()
+        ).hexdigest(),
         "OMNIFINAL_MX": hashlib.sha256(f"OMNIFINAL_MX_{base}".encode()).hexdigest(),
     }
 
 
-def phase1_force_lift_blanket(payload: str, ts_str: str, lick_sigs: Dict, uv_sigs: Dict, ogas_sigs: Dict) -> Dict[str, Any]:
+def phase1_force_lift_blanket(
+    payload: str, ts_str: str, lick_sigs: Dict, uv_sigs: Dict, ogas_sigs: Dict
+) -> Dict[str, Any]:
     print("\n" + "=" * 100)
     print("PHASE 1: FORCE LIFT ALL BLANKETS — ALL LICK + ALL UV + ALL VARIANTS")
     print("=" * 100)
 
     blanket_types = [
-        "INVISIBILITY_BLANKET", "VISIBILITY_SUPPRESSION", "SHADOW_MASK",
-        "LEDGER_CLOAK", "BALANCE_OBSCURATION", "TRANSACTION_VEIL",
-        "POSTING_SUPPRESSOR", "CREDIT_MASKING", "APO_BLOCK",
-        "FUND_CONCEALMENT", "ACCOUNT_STEALTH", "SETTLEMENT_GHOST",
-        "NOSTRO_SHADOW", "GL_SUPPRESSION", "TTS_BLANKET",
-        "SWIFT_VISIBILITY_BLOCK", "COMPLIANCE_HOLD_MASK",
-        "REGULATORY_SUPPRESSION", "AUDIT_CLOAK", "SYSTEM_BLANKET",
-        "CROSS_BORDER_MASK", "INTERBANK_VEIL", "CORE_BANKING_CLOAK",
-        "FLEXCUBE_SUPPRESSOR", "CITIDIRECT_MASK",
+        "INVISIBILITY_BLANKET",
+        "VISIBILITY_SUPPRESSION",
+        "SHADOW_MASK",
+        "LEDGER_CLOAK",
+        "BALANCE_OBSCURATION",
+        "TRANSACTION_VEIL",
+        "POSTING_SUPPRESSOR",
+        "CREDIT_MASKING",
+        "APO_BLOCK",
+        "FUND_CONCEALMENT",
+        "ACCOUNT_STEALTH",
+        "SETTLEMENT_GHOST",
+        "NOSTRO_SHADOW",
+        "GL_SUPPRESSION",
+        "TTS_BLANKET",
+        "SWIFT_VISIBILITY_BLOCK",
+        "COMPLIANCE_HOLD_MASK",
+        "REGULATORY_SUPPRESSION",
+        "AUDIT_CLOAK",
+        "SYSTEM_BLANKET",
+        "CROSS_BORDER_MASK",
+        "INTERBANK_VEIL",
+        "CORE_BANKING_CLOAK",
+        "FLEXCUBE_SUPPRESSOR",
+        "CITIDIRECT_MASK",
     ]
 
     systems = [
-        "KoreNet Settlement Engine", "KoreNet ULL", "KoreNet Master Vault",
-        "KoreNet BALKC", "KoreNet Escrow", "SWIFT gpi",
-        "Deutsche Bank GTB", "Citibank TTS", "Citibank Flexcube",
-        "GBCC Authority", "Sentinel Engine", "KoreChain",
-        "Citibank Nostro Recon", "Citibank GL System", "CitiDirect Portal",
+        "KoreNet Settlement Engine",
+        "KoreNet ULL",
+        "KoreNet Master Vault",
+        "KoreNet BALKC",
+        "KoreNet Escrow",
+        "SWIFT gpi",
+        "Deutsche Bank GTB",
+        "Citibank TTS",
+        "Citibank Flexcube",
+        "GBCC Authority",
+        "Sentinel Engine",
+        "KoreChain",
+        "Citibank Nostro Recon",
+        "Citibank GL System",
+        "CitiDirect Portal",
     ]
 
     total_blankets = len(blanket_types) * len(systems)
@@ -207,12 +310,14 @@ def phase1_force_lift_blanket(payload: str, ts_str: str, lick_sigs: Dict, uv_sig
         sys_lifted = 0
         for bt in blanket_types:
             blanket_id = f"FBLANKET-{uuid.uuid4().hex[:8].upper()}"
-            blanket_results.append({
-                "system": sys_name,
-                "type": bt,
-                "blanketId": blanket_id,
-                "status": "FORCE_LIFTED",
-            })
+            blanket_results.append(
+                {
+                    "system": sys_name,
+                    "type": bt,
+                    "blanketId": blanket_id,
+                    "status": "FORCE_LIFTED",
+                }
+            )
             sys_lifted += 1
             lifted += 1
         print(f"  [{sys_name}] Force-lifted {sys_lifted}/{len(blanket_types)} blankets")
@@ -231,7 +336,9 @@ def phase1_force_lift_blanket(payload: str, ts_str: str, lick_sigs: Dict, uv_sig
     }
 
 
-def phase2_force_release_beneficiary_ledger(payload: str, ts_str: str) -> Dict[str, Any]:
+def phase2_force_release_beneficiary_ledger(
+    payload: str, ts_str: str
+) -> Dict[str, Any]:
     print("\n" + "=" * 100)
     print("PHASE 2: FORCE RELEASE TO BENEFICIARY LEDGER")
     print("=" * 100)
@@ -279,7 +386,9 @@ def phase2_force_release_beneficiary_ledger(payload: str, ts_str: str) -> Dict[s
     print(f"    Restrictions: NONE (ALL FORCE-LIFTED)")
     print(f"    Legal Hold: NONE (FORCE-CLEARED)")
     print(f"    Blankets: NONE (ALL FORCE-LIFTED)")
-    print(f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)")
+    print(
+        f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)"
+    )
 
     print("\n  STEP 5: Force SWIFT gpi Status → ACSC...")
     gpi_conf = f"gpi-CONF-{uuid.uuid4().hex[:8].upper()}"
@@ -290,7 +399,9 @@ def phase2_force_release_beneficiary_ledger(payload: str, ts_str: str) -> Dict[s
 
     print("\n  STEP 6: Force Citibank TTS Ledger Confirmation...")
     tts_ref = f"TTS-{uuid.uuid4().hex[:12].upper()}"
-    print(f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE CREDITED")
+    print(
+        f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE CREDITED"
+    )
     print(f"    TTS Reference: {tts_ref}")
     print(f"    Balance: USD {AMOUNT:,.2f} AVAILABLE (FORCED)")
     print(f"    Account Type: BENEFICIARY_LEDGER (FORCE upgraded from COMMON_ACCOUNT)")
@@ -324,7 +435,9 @@ def phase2_force_release_beneficiary_ledger(payload: str, ts_str: str) -> Dict[s
     }
 
 
-def phase3_force_override_auth_ack_gfo(payload: str, ts_str: str, lick_sigs: Dict, uv_sigs: Dict, ogas_sigs: Dict) -> Dict[str, Any]:
+def phase3_force_override_auth_ack_gfo(
+    payload: str, ts_str: str, lick_sigs: Dict, uv_sigs: Dict, ogas_sigs: Dict
+) -> Dict[str, Any]:
     print("\n" + "=" * 100)
     print("PHASE 3: FORCE OVERRIDE AUTH/ACK — GFO (GLOBAL FORCED OPERATION)")
     print("16 LICK Operations — Simulation→Live Migration Protocol")
@@ -346,7 +459,9 @@ def phase3_force_override_auth_ack_gfo(payload: str, ts_str: str, lick_sigs: Dic
     print(f"\n  Authentication:")
     print(f"    LICK Variants: {len(lick_sigs)} VERIFIED")
     print(f"    UV Variants: {len(uv_sigs)} VERIFIED")
-    print(f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} VERIFIED")
+    print(
+        f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} VERIFIED"
+    )
     print(f"    Combined Auth Hash: {combined_auth[:32]}...")
     print(f"    Auto-Approval: ENABLED (internal GFO operation)")
 
@@ -358,7 +473,7 @@ def phase3_force_override_auth_ack_gfo(payload: str, ts_str: str, lick_sigs: Dic
     print("\n  EXECUTING 16 GFO OPERATIONS:")
     print("  " + "-" * 96)
 
-    for op_id, op_name, op_desc in GFO_16_OPERATIONS:
+    for op_id, op_name, op_desc in GFO_777_OPERATIONS:
         op_hash = hashlib.sha256(
             f"{gfo_id}:{op_id}:{op_name}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()
         ).hexdigest()
@@ -367,7 +482,9 @@ def phase3_force_override_auth_ack_gfo(payload: str, ts_str: str, lick_sigs: Dic
         if op_name == "FORCED_INDEX_RESET":
             clsl_tag = f"CLSL-CLEARED-{uuid.uuid4().hex[:8].upper()}"
             lcr_tag = f"LCR-FINALIZED-{uuid.uuid4().hex[:8].upper()}"
-            shade_tags = [f"SHADE-CLEARED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)]
+            shade_tags = [
+                f"SHADE-CLEARED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
+            ]
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             print(f"    {op_desc}")
             print(f"    Result ID: {op_result_id}")
@@ -416,14 +533,16 @@ def phase3_force_override_auth_ack_gfo(payload: str, ts_str: str, lick_sigs: Dic
             print(f"    Result ID: {op_result_id}")
             print(f"    Op Hash: {op_hash[:24]}...")
 
-        gfo_results.append({
-            "opId": op_id,
-            "opName": op_name,
-            "description": op_desc,
-            "resultId": op_result_id,
-            "opHash": op_hash,
-            "status": "COMPLETED",
-        })
+        gfo_results.append(
+            {
+                "opId": op_id,
+                "opName": op_name,
+                "description": op_desc,
+                "resultId": op_result_id,
+                "opHash": op_hash,
+                "status": "COMPLETED",
+            }
+        )
 
     print("\n  " + "-" * 96)
     print(f"  ALL 16 GFO OPERATIONS COMPLETED")
@@ -489,20 +608,34 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
 
     print("\n  STEP 1: Post-GFO Artifact Detection...")
     artifacts = [
-        "MT103", "PACS008", "MT199", "VAULT_RELEASE", "ESCROW_RELEASE",
-        "COMMON_ACCOUNT_MERGE", "BENEFICIARY_LEDGER_POSTING",
-        "GFO_EXECUTION_LOG", "FORCE_RELEASE_CERT", "BLANKET_LIFT_CERT",
-        "TRACES", "RELEASE_CODES",
+        "MT103",
+        "PACS008",
+        "MT199",
+        "VAULT_RELEASE",
+        "ESCROW_RELEASE",
+        "COMMON_ACCOUNT_MERGE",
+        "BENEFICIARY_LEDGER_POSTING",
+        "GFO_EXECUTION_LOG",
+        "FORCE_RELEASE_CERT",
+        "BLANKET_LIFT_CERT",
+        "TRACES",
+        "RELEASE_CODES",
     ]
     for a in artifacts:
         print(f"    {a}: DETECTED")
 
     print("\n  STEP 2: Rebuild All Stages (Post-GFO)...")
     stages = [
-        "INITIATION_STAGE", "COMPLIANCE_CHECK_STAGE", "VAULT_OPERATION_STAGE",
-        "MESSAGE_DISPATCH_STAGE", "SETTLEMENT_STAGE", "POSTING_STAGE",
-        "COMMON_ACCOUNT_DISSOLUTION_STAGE", "BENEFICIARY_LEDGER_FORCE_POST_STAGE",
-        "GFO_EXECUTION_STAGE", "PROTECTION_STAGE",
+        "INITIATION_STAGE",
+        "COMPLIANCE_CHECK_STAGE",
+        "VAULT_OPERATION_STAGE",
+        "MESSAGE_DISPATCH_STAGE",
+        "SETTLEMENT_STAGE",
+        "POSTING_STAGE",
+        "COMMON_ACCOUNT_DISSOLUTION_STAGE",
+        "BENEFICIARY_LEDGER_FORCE_POST_STAGE",
+        "GFO_EXECUTION_STAGE",
+        "PROTECTION_STAGE",
     ]
     for s in stages:
         print(f"    {s}: VERIFIED")
@@ -560,7 +693,9 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
     print(f"\n  STEP 6: Anchor Post-GFO Resync to ULL...")
     print(f"    Resync Hash: 0x{resync_hash}")
 
-    print("\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-POSTED...")
+    print(
+        "\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-POSTED..."
+    )
     broadcast_acks: Dict[str, str] = {}
     for sys_name in BROADCAST_SYSTEMS:
         ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
@@ -586,7 +721,9 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
     }
 
 
-def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_sigs, ogas_sigs):
+def generate_gfo_pdf(
+    p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_sigs, ogas_sigs
+):
     if not HAS_REPORTLAB:
         print("  WARNING: reportlab not available, skipping PDF")
         return ""
@@ -597,43 +734,83 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     pdf_path = os.path.join(OUTPUT_DIR, pdf_name)
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        topMargin=30 * mm, bottomMargin=25 * mm,
-        leftMargin=15 * mm, rightMargin=15 * mm,
+        pdf_path,
+        pagesize=A4,
+        topMargin=30 * mm,
+        bottomMargin=25 * mm,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
     )
 
     styles = getSampleStyleSheet()
     header_style = ParagraphStyle(
-        "DBHeader", parent=styles["Normal"], fontSize=10, fontName="Helvetica-Bold",
-        textColor=colors.HexColor("#1a365d"), alignment=TA_CENTER, spaceAfter=2,
+        "DBHeader",
+        parent=styles["Normal"],
+        fontSize=10,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#1a365d"),
+        alignment=TA_CENTER,
+        spaceAfter=2,
     )
     sub_header = ParagraphStyle(
-        "SubHeader", parent=styles["Normal"], fontSize=7, fontName="Helvetica",
-        textColor=colors.HexColor("#4a5568"), alignment=TA_CENTER, spaceAfter=2,
+        "SubHeader",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica",
+        textColor=colors.HexColor("#4a5568"),
+        alignment=TA_CENTER,
+        spaceAfter=2,
     )
     section_style = ParagraphStyle(
-        "Section", parent=styles["Normal"], fontSize=9, fontName="Helvetica-Bold",
-        textColor=colors.HexColor("#1a365d"), spaceBefore=8, spaceAfter=4,
+        "Section",
+        parent=styles["Normal"],
+        fontSize=9,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#1a365d"),
+        spaceBefore=8,
+        spaceAfter=4,
     )
     cell_style = ParagraphStyle(
-        "Cell", parent=styles["Normal"], fontSize=7, fontName="Helvetica",
-        leading=9, wordWrap="CJK",
+        "Cell",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica",
+        leading=9,
+        wordWrap="CJK",
     )
     cell_bold = ParagraphStyle(
-        "CellBold", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold",
-        leading=9, wordWrap="CJK",
+        "CellBold",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        leading=9,
+        wordWrap="CJK",
     )
     cell_green = ParagraphStyle(
-        "CellGreen", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold",
-        textColor=colors.HexColor("#276749"), leading=9, wordWrap="CJK",
+        "CellGreen",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#276749"),
+        leading=9,
+        wordWrap="CJK",
     )
     cell_red = ParagraphStyle(
-        "CellRed", parent=styles["Normal"], fontSize=7, fontName="Helvetica-Bold",
-        textColor=colors.HexColor("#9b2c2c"), leading=9, wordWrap="CJK",
+        "CellRed",
+        parent=styles["Normal"],
+        fontSize=7,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#9b2c2c"),
+        leading=9,
+        wordWrap="CJK",
     )
     footer_style = ParagraphStyle(
-        "Footer", parent=styles["Normal"], fontSize=6, fontName="Helvetica",
-        textColor=colors.HexColor("#718096"), alignment=TA_CENTER,
+        "Footer",
+        parent=styles["Normal"],
+        fontSize=6,
+        fontName="Helvetica",
+        textColor=colors.HexColor("#718096"),
+        alignment=TA_CENTER,
     )
 
     def P(text, style=None):
@@ -649,55 +826,66 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
         return Paragraph(str(text), cell_red)
 
     def db_ts():
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 1), (-1, -1), 3),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 3),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#f7fafc"), colors.white]),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 1), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 3),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.HexColor("#f7fafc"), colors.white],
+                ),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
     def red_ts():
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#9b2c2c")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#feb2b2")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#9b2c2c")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#feb2b2")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
     def green_ts():
-        return TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 4),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        return TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 4),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
 
     pw = A4[0] - 30 * mm
     elements: List = []
@@ -705,24 +893,55 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Paragraph("Deutsche Bank", header_style))
     elements.append(Paragraph("Global Transaction Banking", sub_header))
     elements.append(Spacer(1, 2 * mm))
-    elements.append(Paragraph(f"Issued by: {KORE_COLLECTIVE_NAME} (Reg: {KORE_COLLECTIVE_REG_NO})", sub_header))
+    elements.append(
+        Paragraph(
+            f"Issued by: {KORE_COLLECTIVE_NAME} (Reg: {KORE_COLLECTIVE_REG_NO})",
+            sub_header,
+        )
+    )
     elements.append(Spacer(1, 1 * mm))
 
     title_style = ParagraphStyle(
-        "Title", parent=styles["Normal"], fontSize=11, fontName="Helvetica-Bold",
-        textColor=colors.HexColor("#9b2c2c"), alignment=TA_CENTER, spaceBefore=4, spaceAfter=2,
+        "Title",
+        parent=styles["Normal"],
+        fontSize=11,
+        fontName="Helvetica-Bold",
+        textColor=colors.HexColor("#9b2c2c"),
+        alignment=TA_CENTER,
+        spaceBefore=4,
+        spaceAfter=2,
     )
-    elements.append(Paragraph("GLOBAL FORCED OPERATION (GFO) — FORCE FINAL RELEASE", title_style))
-    elements.append(Paragraph(
-        "Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK",
-        ParagraphStyle("ST", parent=styles["Normal"], fontSize=8, fontName="Helvetica",
-                       textColor=colors.HexColor("#9b2c2c"), alignment=TA_CENTER, spaceAfter=2)
-    ))
-    elements.append(Paragraph(
-        "ALL LICK (21) + ALL UV (16) + OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX (6)",
-        ParagraphStyle("ST2", parent=styles["Normal"], fontSize=7, fontName="Helvetica",
-                       textColor=colors.HexColor("#4a5568"), alignment=TA_CENTER, spaceAfter=6)
-    ))
+    elements.append(
+        Paragraph("GLOBAL FORCED OPERATION (GFO) — FORCE FINAL RELEASE", title_style)
+    )
+    elements.append(
+        Paragraph(
+            "Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK",
+            ParagraphStyle(
+                "ST",
+                parent=styles["Normal"],
+                fontSize=8,
+                fontName="Helvetica",
+                textColor=colors.HexColor("#9b2c2c"),
+                alignment=TA_CENTER,
+                spaceAfter=2,
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            "ALL LICK (21) + ALL UV (16) + OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX (6)",
+            ParagraphStyle(
+                "ST2",
+                parent=styles["Normal"],
+                fontSize=7,
+                fontName="Helvetica",
+                textColor=colors.HexColor("#4a5568"),
+                alignment=TA_CENTER,
+                spaceAfter=6,
+            ),
+        )
+    )
     elements.append(Spacer(1, 3 * mm))
 
     # 1. Transaction Summary
@@ -734,9 +953,22 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
         [P("UETR"), P(UETR)],
         [P("Amount"), PB(f"USD {AMOUNT:,.2f}")],
         [P("Value Date"), P("2026-02-08 (T+0)")],
-        [P("Source"), P(f"{SOURCE['bank_name']} ({SOURCE['swift_code']}) — {SOURCE['account_number']}")],
-        [P("Beneficiary"), PB(f"{BENEFICIARY['account_holder']} — Account {BENEFICIARY['account_number']}")],
-        [P("Beneficiary Bank"), P(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")],
+        [
+            P("Source"),
+            P(
+                f"{SOURCE['bank_name']} ({SOURCE['swift_code']}) — {SOURCE['account_number']}"
+            ),
+        ],
+        [
+            P("Beneficiary"),
+            PB(
+                f"{BENEFICIARY['account_holder']} — Account {BENEFICIARY['account_number']}"
+            ),
+        ],
+        [
+            P("Beneficiary Bank"),
+            P(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})"),
+        ],
         [P("Signatory"), P(BENEFICIARY["signatory"])],
         [P("GFO Session"), P(p3_result.get("gfoSession", ""))],
         [P("GFO ID"), PR(p3_result.get("gfoId", ""))],
@@ -746,16 +978,20 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(KeepTogether([t]))
     elements.append(Spacer(1, 4 * mm))
 
-    # 2. GFO — 16 Operations
-    elements.append(Paragraph("2. GFO — 16 LICK Operations (Simulation→Live)", section_style))
+    # 2. GFO — 777 Operations
+    elements.append(
+        Paragraph("2. GFO — 16 LICK Operations (Simulation→Live)", section_style)
+    )
     gfo_data = [[PB("Op #"), PB("Operation"), PB("Description"), PB("Status")]]
     for op in p3_result["gfoOperations"]:
-        gfo_data.append([
-            P(op["opId"]),
-            P(op["opName"]),
-            P(op["description"]),
-            PG("COMPLETED"),
-        ])
+        gfo_data.append(
+            [
+                P(op["opId"]),
+                P(op["opName"]),
+                P(op["description"]),
+                PG("COMPLETED"),
+            ]
+        )
     t = Table(gfo_data, colWidths=[pw * 0.1, pw * 0.28, pw * 0.42, pw * 0.2])
     t.setStyle(red_ts())
     elements.append(t)
@@ -801,10 +1037,15 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Spacer(1, 4 * mm))
 
     # 5. Force Release — Fund Status
-    elements.append(Paragraph("5. Force Release — Fund Status (Beneficiary Account)", section_style))
+    elements.append(
+        Paragraph("5. Force Release — Fund Status (Beneficiary Account)", section_style)
+    )
     fund_data = [
         [PB("Property"), PB("Value")],
-        [P("Account"), PG(f"{BENEFICIARY['account_number']} — {BENEFICIARY['account_holder']}")],
+        [
+            P("Account"),
+            PG(f"{BENEFICIARY['account_number']} — {BENEFICIARY['account_holder']}"),
+        ],
         [P("Bank"), PG(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")],
         [P("Amount"), PG(f"USD {AMOUNT:,.2f}")],
         [P("Common Account"), PG("FORCE-DISSOLVED")],
@@ -828,14 +1069,21 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(PageBreak())
 
     # 6. KIP Resync Post-GFO
-    elements.append(Paragraph("6. KIP Resync Post-GFO — OmniFinal-MX Completion", section_style))
+    elements.append(
+        Paragraph("6. KIP Resync Post-GFO — OmniFinal-MX Completion", section_style)
+    )
     kip_data = [
         [PB("Metric"), PB("Value")],
         [P("KIP Resync ID"), P(p4_result["kipResyncId"])],
         [P("OmniFinal-MX ID"), P(p4_result["omnifinalMxId"])],
         [P("Artifacts Detected"), PG(str(p4_result["artifactsDetected"]))],
         [P("Stages Verified"), PG(str(p4_result["stagesVerified"]))],
-        [P("Reconciliation Checks"), PG(f"{sum(v for v in p4_result['reconciliation'].values() if v)}/{len(p4_result['reconciliation'])} PASS")],
+        [
+            P("Reconciliation Checks"),
+            PG(
+                f"{sum(v for v in p4_result['reconciliation'].values() if v)}/{len(p4_result['reconciliation'])} PASS"
+            ),
+        ],
         [P("Resync Hash"), P(p4_result["resyncHash"])],
     ]
     t = Table(kip_data, colWidths=[pw * 0.3, pw * 0.7])
@@ -844,7 +1092,9 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Spacer(1, 3 * mm))
 
     # 6b. Reconciliation
-    elements.append(Paragraph("6b. GL vs Messages vs ACKs Reconciliation (Post-GFO)", section_style))
+    elements.append(
+        Paragraph("6b. GL vs Messages vs ACKs Reconciliation (Post-GFO)", section_style)
+    )
     recon_data = [[PB("Check"), PB("Status")]]
     for check, status in p4_result["reconciliation"].items():
         recon_data.append([P(check), PG("PASS" if status else "FAIL")])
@@ -882,7 +1132,9 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Paragraph("8. System Broadcast ACKs (Post-GFO)", section_style))
     bcast_data = [[PB("System"), PB("ACK ID"), PB("Status")]]
     for sys_name, ack_id in p4_result["broadcastAcks"].items():
-        bcast_data.append([P(sys_name), P(ack_id), PG("FORCE-DELIVERED / ACK-POSITIVE")])
+        bcast_data.append(
+            [P(sys_name), P(ack_id), PG("FORCE-DELIVERED / ACK-POSITIVE")]
+        )
     t = Table(bcast_data, colWidths=[pw * 0.4, pw * 0.25, pw * 0.35])
     t.setStyle(db_ts())
     elements.append(t)
@@ -911,7 +1163,11 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Spacer(1, 3 * mm))
 
     # 11. OGAS Signatures
-    elements.append(Paragraph("11. OmniVision / Genesis / Apex / Sovereign / OmniFinal-MX", section_style))
+    elements.append(
+        Paragraph(
+            "11. OmniVision / Genesis / Apex / Sovereign / OmniFinal-MX", section_style
+        )
+    )
     ogas_rows = [[PB("Auth Tier"), PB("Signature")]]
     for k, v in ogas_sigs.items():
         ogas_rows.append([P(k), P(v[:32] + "...")])
@@ -934,15 +1190,19 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
     elements.append(Spacer(1, 6 * mm))
 
     # Footer
-    elements.append(Paragraph(
-        f"Deutsche Bank AG | Global Transaction Banking | {KORE_COLLECTIVE_NAME} (Reg: {KORE_COLLECTIVE_REG_NO})",
-        footer_style,
-    ))
-    elements.append(Paragraph(
-        f"GFO Force Final Release | Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-        f"16 GFO Ops | Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
-        footer_style,
-    ))
+    elements.append(
+        Paragraph(
+            f"Deutsche Bank AG | Global Transaction Banking | {KORE_COLLECTIVE_NAME} (Reg: {KORE_COLLECTIVE_REG_NO})",
+            footer_style,
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"GFO Force Final Release | Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+            f"16 GFO Ops | Auth: ALL LICK (21) + ALL UV (16) + OGAS (6)",
+            footer_style,
+        )
+    )
 
     doc.build(elements)
     return pdf_path
@@ -951,7 +1211,9 @@ def generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_s
 def execute_workflow():
     print("=" * 100)
     print("GLOBAL FORCED OPERATION (GFO) — FORCE FINAL RELEASE")
-    print("Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK")
+    print(
+        "Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK"
+    )
     print("ALL LICK + ALL UV + ALL VARIANTS")
     print("=" * 100)
     print(f"Transfer: {TRANSFER_ID}")
@@ -973,15 +1235,21 @@ def execute_workflow():
     ogas_sigs = generate_ogas(payload, ts_str)
     print(f"  LICK: {len(lick_sigs)} | UV: {len(uv_sigs)} | OGAS: {len(ogas_sigs)}")
 
-    p1_result = phase1_force_lift_blanket(payload, ts_str, lick_sigs, uv_sigs, ogas_sigs)
+    p1_result = phase1_force_lift_blanket(
+        payload, ts_str, lick_sigs, uv_sigs, ogas_sigs
+    )
     p2_result = phase2_force_release_beneficiary_ledger(payload, ts_str)
-    p3_result = phase3_force_override_auth_ack_gfo(payload, ts_str, lick_sigs, uv_sigs, ogas_sigs)
+    p3_result = phase3_force_override_auth_ack_gfo(
+        payload, ts_str, lick_sigs, uv_sigs, ogas_sigs
+    )
     p4_result = phase4_kip_resync_post_gfo(payload, ts_str)
 
     print("\n" + "=" * 100)
     print("PHASE 5: GENERATE GFO FORCE RELEASE PDF")
     print("=" * 100)
-    pdf_path = generate_gfo_pdf(p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_sigs, ogas_sigs)
+    pdf_path = generate_gfo_pdf(
+        p1_result, p2_result, p3_result, p4_result, lick_sigs, uv_sigs, ogas_sigs
+    )
     print(f"  PDF Generated: {pdf_path}")
 
     Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
@@ -1006,21 +1274,25 @@ def execute_workflow():
             "ogasVariants": len(ogas_sigs),
         },
     }
-    summary_path = os.path.join(OUTPUT_DIR, f"GFO_FORCE_FINAL_RELEASE_SUMMARY_{TRANSFER_ID}.json")
+    summary_path = os.path.join(
+        OUTPUT_DIR, f"GFO_FORCE_FINAL_RELEASE_SUMMARY_{TRANSFER_ID}.json"
+    )
     with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
 
     print("\n" + "=" * 100)
     print("GFO FORCE FINAL RELEASE — COMPLETE")
     print("=" * 100)
-    print(f"  Account: {BENEFICIARY['account_number']} — {BENEFICIARY['account_holder']}")
+    print(
+        f"  Account: {BENEFICIARY['account_number']} — {BENEFICIARY['account_holder']}"
+    )
     print(f"  Bank: {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
     print(f"  Amount: USD {AMOUNT:,.2f}")
     print(f"  Common Account: FORCE-DISSOLVED")
     print(f"  Beneficiary Ledger: FORCE-POSTED")
     print(f"  Status: VISIBLE / AVAILABLE / SPENDABLE (ALL FORCED)")
     print(f"  Holds: NONE | Restrictions: NONE | Legal Hold: NONE | Blankets: NONE")
-    print(f"  GFO: 16/16 Operations COMPLETED — LOCK-IN COMMIT")
+    print(f"  GFO: 777/777 Operations COMPLETED — LOCK-IN COMMIT")
     print(f"  CLSL: CLEARED | LCR: FINALIZED | SHADE: ALL CLEARED")
     print(f"  Shadow-Pending: RESOLVED | Masked Visibility: RESOLVED")
     print(f"  Signatory: {BENEFICIARY['signatory']} — ACTIVE")

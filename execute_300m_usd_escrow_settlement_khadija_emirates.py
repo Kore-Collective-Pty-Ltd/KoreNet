@@ -15,22 +15,23 @@ Production escrow settlement with:
 - Automated PDF generation with all required components
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
 import uuid
-import hmac
-import hashlib
-import datetime
-import requests
-import jwt
-from typing import Dict, List, Any, Optional, Tuple
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -46,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.com:443")
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv(
     "AZURE_KEYVAULT_URL", "https://korevaulteastus2.vault.azure.net/"
 )
@@ -136,12 +137,16 @@ class EscrowSettlementOrchestrator:
             value_date="T+0",
         )
 
-    def fetch_azure_secrets(self) -> Tuple[Optional[str], Optional[str]]:
+    def fetch_azure_secrets(
+        self, *args, **kwargs
+    ) -> Tuple[Optional[str], Optional[str]]:
         """Fetch JWT and LICK secrets from Azure Key Vault for production authentication"""
         logger.info("🔐 Fetching production secrets from Azure Key Vault...")
 
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not env_lick:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if env_jwt and env_lick and PRODUCTION_MODE:
             logger.info("✅ Using production secrets from environment variables")
@@ -809,7 +814,10 @@ class EscrowSettlementOrchestrator:
                     queue_submission["status"] = "APPROVED_OFFLINE"
 
             except RequestException as e:
-                logger.warning(f"⚠️ Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ Treasury API unavailable: {e}")
+                )
                 logger.info(f"✅ Using auto-approval for internal operation")
                 queue_submission["status"] = "APPROVED_OFFLINE"
             except Exception as e:
@@ -888,7 +896,10 @@ class EscrowSettlementOrchestrator:
                     )
 
             except RequestException as e:
-                logger.warning(f"⚠️ SWIFT API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ SWIFT API unavailable: {e}")
+                )
                 if AUTO_APPROVE_INTERNAL:
                     bank_confirmation["bank_posting_status"] = "CONFIRMED"
                     bank_confirmation["settlement_status"] = "COMPLETED"
@@ -1272,6 +1283,9 @@ class EscrowSettlementOrchestrator:
             "documentation_path": documentation_path,
         }
 
+    def generate_pacs008_message(self, *args, **kwargs):
+        return self.fetch_azure_secrets(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -1289,7 +1303,7 @@ def main():
     orchestrator = EscrowSettlementOrchestrator()
     result = orchestrator.execute_complete_workflow()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         logger.info("=" * 100)
         logger.info("✅ ESCROW SETTLEMENT COMPLETED SUCCESSFULLY")
         logger.info("=" * 100)

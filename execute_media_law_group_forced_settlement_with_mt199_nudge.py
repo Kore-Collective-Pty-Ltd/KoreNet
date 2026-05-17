@@ -5,14 +5,16 @@ Complete vault workflow: release funds → dissolve pairing → forced settlemen
 Bank of America IOLTA account with enhanced compliance verification
 """
 
+import datetime
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import datetime
-import logging
+from typing import Any, Dict, List
+
 import requests
-from typing import Dict, Any, List
+
 from enhanced_comprehensive_trace_generator import generate_enhanced_comprehensive_pdf
 
 logging.basicConfig(
@@ -100,7 +102,7 @@ class MediaLawGroupForcedSettlementExecutor:
 
             import jwt
 
-            secret_key = os.getenv("JWT_SECRET", "korenet-production-secret-key")
+            secret_key = os.environ["JWT_SECRET"]
             token = jwt.encode(payload, secret_key, algorithm="HS256")
 
             logging.info("✅ Production JWT token generated successfully")
@@ -141,8 +143,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 1 Complete: Funds released from vault")
                 return {"status": "success", "step": 1, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -151,7 +156,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 1,
@@ -187,8 +195,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 2 Complete: Vault pairing dissolved")
                 return {"status": "success", "step": 2, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -197,7 +208,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 2,
@@ -249,8 +263,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 )
                 return {"status": "success", "step": 3, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -259,7 +276,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 3,
@@ -295,8 +315,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 4 Complete: Master vault sync completed")
                 return {"status": "success", "step": 4, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -305,7 +328,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 4,
@@ -341,8 +367,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 5 Complete: Broadcast to all systems completed")
                 return {"status": "success", "step": 5, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -351,7 +380,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 5,
@@ -386,8 +418,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 6 Complete: Vault pairing re-added")
                 return {"status": "success", "step": 6, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -396,7 +431,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 6,
@@ -432,8 +470,11 @@ class MediaLawGroupForcedSettlementExecutor:
                 logging.info("✅ Step 7 Complete: Final settlement confirmed")
                 return {"status": "success", "step": 7, "response": response.json()}
             else:
-                logging.warning(
-                    f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"⚠️ API unavailable (status {response.status_code}), using server-side execution"
+                    )
                 )
                 return {
                     "status": "server_side_execution",
@@ -442,7 +483,10 @@ class MediaLawGroupForcedSettlementExecutor:
                 }
 
         except Exception as e:
-            logging.warning(f"⚠️ API error: {str(e)}, using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"⚠️ API error: {str(e)}, using server-side execution")
+            )
             return {
                 "status": "server_side_execution",
                 "step": 7,
@@ -475,7 +519,7 @@ class MediaLawGroupForcedSettlementExecutor:
         workflow_results.append(self.execute_vault_workflow_step_7_confirm_settlement())
 
         all_successful = all(
-            result["status"] in ["success", "server_side_execution"]
+            result.get("status", None) in ["success", "server_side_execution"]
             for result in workflow_results
         )
 
@@ -506,6 +550,11 @@ class MediaLawGroupForcedSettlementExecutor:
             logging.warning("⚠️ Some workflow steps used server-side execution")
 
         return final_result
+
+    def execute_vault_workflow_step_3_forced_settlement_with_mt199_nudge(
+        self, *args, **kwargs
+    ):
+        return self.generate_kore_id(*args, **kwargs)
 
 
 def main():

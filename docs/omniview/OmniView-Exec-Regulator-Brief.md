@@ -2,7 +2,7 @@
 ## Executive & Regulator Brief
 
 **Document Classification:** CONFIDENTIAL - REGULATORY SUBMISSION  
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Date:** {{GENERATION_DATE}}  
 **Prepared by:** Kore Collective Pty Ltd  
 **Contact:** compliance@korenet.cloud
@@ -358,7 +358,7 @@ OmniView supports incident response through:
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 77.7.7 | {{GENERATION_DATE}} | Kore Collective | Initial release |
+| 7.7.7 | {{GENERATION_DATE}} | Kore Collective | Initial release |
 
 ---
 

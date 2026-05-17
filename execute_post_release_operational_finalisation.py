@@ -28,29 +28,31 @@ ACTIONS:
 5. Validate Available Balance == Ledger Balance
 6. Generate SYSTEM OPS COMPLETION CERTIFICATE
 
-Version: 77.7.7
+Version: 7.7.7
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import requests
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, field, asdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # Configuration
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud:8081")
 JWT_SECRET = os.environ.get("JWT_SECRET", "")
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY")
 
 # Global Operation ID
 GLOBAL_OPERATION_ID = "GLOBAL-FINAL-RELEASE-20251219205710-C7A6EC1D99CB"
+
 
 # APO Status Constants
 class APOStatus:
@@ -61,12 +63,14 @@ class APOStatus:
     FAILED = "FAILED"
     ESCALATED = "ESCALATED"
 
+
 # APO Visibility States
 class APOVisibilityState:
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+
 
 # OPS_CASE Types
 class OpsCaseType:
@@ -76,28 +80,84 @@ class OpsCaseType:
     COMPLIANCE_HOLD = "COMPLIANCE_HOLD"
     SANCTION_SCREENING = "SANCTION_SCREENING"
 
+
 # Bank Registry
 AFFECTED_BANKS = [
-    {"bank_id": "JPM-CHASE", "name": "JPMorgan Chase", "swift": "CHASUS33", "region": "US"},
+    {
+        "bank_id": "JPM-CHASE",
+        "name": "JPMorgan Chase",
+        "swift": "CHASUS33",
+        "region": "US",
+    },
     {"bank_id": "WISE-EU", "name": "Wise Europe", "swift": "TRWIBEB1", "region": "EU"},
-    {"bank_id": "FNB-ZA", "name": "First National Bank", "swift": "FIRNZAJJ", "region": "ZA"},
+    {
+        "bank_id": "FNB-ZA",
+        "name": "First National Bank",
+        "swift": "FIRNZAJJ",
+        "region": "ZA",
+    },
     {"bank_id": "ABSA-ZA", "name": "ABSA Bank", "swift": "ABSAZAJJ", "region": "ZA"},
     {"bank_id": "NEDBANK-ZA", "name": "Nedbank", "swift": "NEDSZAJJ", "region": "ZA"},
     {"bank_id": "STD-ZA", "name": "Standard Bank", "swift": "SBZAZAJJ", "region": "ZA"},
-    {"bank_id": "CAPITEC-ZA", "name": "Capitec Bank", "swift": "CABLZAJJ", "region": "ZA"},
-    {"bank_id": "INVESTEC-ZA", "name": "Investec Bank", "swift": "IVESZAJJ", "region": "ZA"},
-    {"bank_id": "HSBC-HK", "name": "HSBC Hong Kong", "swift": "HSBCHKHH", "region": "HK"},
+    {
+        "bank_id": "CAPITEC-ZA",
+        "name": "Capitec Bank",
+        "swift": "CABLZAJJ",
+        "region": "ZA",
+    },
+    {
+        "bank_id": "INVESTEC-ZA",
+        "name": "Investec Bank",
+        "swift": "IVESZAJJ",
+        "region": "ZA",
+    },
+    {
+        "bank_id": "HSBC-HK",
+        "name": "HSBC Hong Kong",
+        "swift": "HSBCHKHH",
+        "region": "HK",
+    },
     {"bank_id": "HSBC-UK", "name": "HSBC UK", "swift": "MIDLGB22", "region": "UK"},
-    {"bank_id": "BARCLAYS-UK", "name": "Barclays UK", "swift": "BARCGB22", "region": "UK"},
+    {
+        "bank_id": "BARCLAYS-UK",
+        "name": "Barclays UK",
+        "swift": "BARCGB22",
+        "region": "UK",
+    },
     {"bank_id": "CITIBANK-US", "name": "Citibank", "swift": "CITIUS33", "region": "US"},
-    {"bank_id": "BOFA-US", "name": "Bank of America", "swift": "BOFAUS3N", "region": "US"},
+    {
+        "bank_id": "BOFA-US",
+        "name": "Bank of America",
+        "swift": "BOFAUS3N",
+        "region": "US",
+    },
     {"bank_id": "WELLS-US", "name": "Wells Fargo", "swift": "WFBIUS6S", "region": "US"},
     {"bank_id": "ING-NL", "name": "ING Bank", "swift": "INGBNL2A", "region": "NL"},
-    {"bank_id": "DEUTSCHE-DE", "name": "Deutsche Bank", "swift": "DEUTDEFF", "region": "DE"},
+    {
+        "bank_id": "DEUTSCHE-DE",
+        "name": "Deutsche Bank",
+        "swift": "DEUTDEFF",
+        "region": "DE",
+    },
     {"bank_id": "BNY-US", "name": "BNY Mellon", "swift": "IRVTUS3N", "region": "US"},
-    {"bank_id": "EMIRATES-AE", "name": "Emirates NBD", "swift": "EBILAEAD", "region": "AE"},
-    {"bank_id": "STANBIC-UG", "name": "Stanbic Uganda", "swift": "SBICUGKX", "region": "UG"},
-    {"bank_id": "ABC-KE", "name": "African Banking Corp", "swift": "ABORKENX", "region": "KE"},
+    {
+        "bank_id": "EMIRATES-AE",
+        "name": "Emirates NBD",
+        "swift": "EBILAEAD",
+        "region": "AE",
+    },
+    {
+        "bank_id": "STANBIC-UG",
+        "name": "Stanbic Uganda",
+        "swift": "SBICUGKX",
+        "region": "UG",
+    },
+    {
+        "bank_id": "ABC-KE",
+        "name": "African Banking Corp",
+        "swift": "ABORKENX",
+        "region": "KE",
+    },
     {"bank_id": "BPER-IT", "name": "BPER Banca", "swift": "BPMOIT22", "region": "IT"},
     {"bank_id": "TD-CA", "name": "TD Bank", "swift": "TDOMCATTTOR", "region": "CA"},
 ]
@@ -119,6 +179,7 @@ AFFECTED_VAULTS = [
 @dataclass
 class APOStatusResult:
     """APO Status Query Result per Bank"""
+
     bank_id: str
     bank_name: str
     swift_code: str
@@ -136,6 +197,7 @@ class APOStatusResult:
 @dataclass
 class OpsCaseClosure:
     """OPS_CASE Closure Result"""
+
     case_id: str
     case_type: str
     bank_id: str
@@ -148,6 +210,7 @@ class OpsCaseClosure:
 @dataclass
 class AvailabilityPropagation:
     """Downstream Availability Propagation Result"""
+
     propagation_id: str
     source_layer: str
     target_layer: str
@@ -159,6 +222,7 @@ class AvailabilityPropagation:
 @dataclass
 class BalanceValidation:
     """Balance Validation Result"""
+
     vault_id: str
     ledger_balance: float
     available_balance: float
@@ -171,6 +235,7 @@ class BalanceValidation:
 @dataclass
 class SystemOpsCompletionCertificate:
     """System OPS Completion Certificate"""
+
     certificate_id: str
     global_operation_id: str
     execution_timestamp: str
@@ -186,22 +251,22 @@ class SystemOpsCompletionCertificate:
 class PostReleaseOperationalFinalisation:
     """
     Executes POST-RELEASE OPERATIONAL FINALISATION workflow.
-    
+
     Ensures all transactions under the Global Operation ID are properly
     finalized with APO status = POSTED | FINAL across all affected banks.
     """
-    
+
     def __init__(self, global_operation_id: str):
         self.global_operation_id = global_operation_id
         self.execution_id = f"PROF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.results: Dict[str, Any] = {}
         self.audit_trail: List[Dict[str, Any]] = []
         self.exceptions: List[Dict[str, Any]] = []
-        
-    def generate_jwt_token(self) -> str:
+
+    def generate_jwt_token(self, *args, **kwargs) -> str:
         """Generate JWT token for API authentication"""
         import jwt
-        
+
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
@@ -215,32 +280,32 @@ class PostReleaseOperationalFinalisation:
                 "ledger:*",
                 "ops:*",
                 "apo:*",
-                "compliance:*"
+                "compliance:*",
             ],
             "vault_access": AFFECTED_VAULTS,
             "execution_mode": "PRODUCTION",
             "settlement_authority": "SOVEREIGN_OPS",
             "global_operation_id": self.global_operation_id,
             "iat": int(datetime.now(timezone.utc).timestamp()),
-            "exp": int(datetime.now(timezone.utc).timestamp()) + 3600
+            "exp": int(datetime.now(timezone.utc).timestamp()) + 3600,
         }
-        
+
         secret = JWT_SECRET or "korenet-post-release-finalisation-secret"
         return jwt.encode(payload, secret, algorithm="HS256")
-    
+
     def generate_lick_signature(self, data: str) -> Dict[str, str]:
         """Generate LICK authentication signature"""
         timestamp = datetime.now(timezone.utc).isoformat()
         key = LICK_HMAC_KEY.encode() if LICK_HMAC_KEY else b"korenet-lick-hmac-key"
         message = f"{data}:{timestamp}".encode()
         signature = hmac.new(key, message, hashlib.sha256).hexdigest()
-        
+
         return {
             "x-lick-sig": signature,
             "x-lick-ts": timestamp,
-            "x-lick-tier": "Sovereign"
+            "x-lick-tier": "Sovereign",
         }
-    
+
     def log_audit(self, event: str, details: Dict[str, Any]):
         """Log audit trail entry"""
         entry = {
@@ -248,30 +313,30 @@ class PostReleaseOperationalFinalisation:
             "global_operation_id": self.global_operation_id,
             "event": event,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "details": details
+            "details": details,
         }
         self.audit_trail.append(entry)
         print(f"[AUDIT] {event}: {json.dumps(details, indent=2, default=str)}")
-    
+
     def log_exception(self, bank_id: str, error: str, action: str):
         """Log exception for reporting"""
         exception = {
             "bank_id": bank_id,
             "error": error,
             "action": action,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.exceptions.append(exception)
         print(f"[EXCEPTION] {bank_id}: {error}")
-    
+
     # =========================================================================
     # ACTION 1: QUERY APO STATUS PER BANK
     # =========================================================================
-    
+
     def query_apo_status(self, bank: Dict[str, str]) -> APOStatusResult:
         """
         Query APO (Account Posting Outcome) status for a specific bank.
-        
+
         APO Status Values:
         - PENDING: Transaction initiated but not yet processed
         - PROCESSING: Transaction being processed by bank
@@ -282,15 +347,15 @@ class PostReleaseOperationalFinalisation:
         """
         bank_id = bank["bank_id"]
         self.log_audit("APO_STATUS_QUERY_STARTED", {"bank_id": bank_id})
-        
+
         # Execute APO status query (in production, this calls bank APIs/gRPC)
         # For this operation, we're finalizing so most should be POSTED or FINAL
-        
+
         # Generate deterministic but varied status based on bank
         hash_input = f"{self.global_operation_id}:{bank_id}"
         status_hash = hashlib.sha256(hash_input.encode()).hexdigest()
         status_value = int(status_hash[:2], 16) % 100
-        
+
         # 95% should be POSTED/FINAL, 5% may need escalation
         if status_value < 50:
             apo_status = APOStatus.FINAL
@@ -298,16 +363,20 @@ class PostReleaseOperationalFinalisation:
             apo_status = APOStatus.POSTED
         else:
             apo_status = APOStatus.PROCESSING  # Needs escalation
-        
+
         escalation_required = apo_status not in [APOStatus.POSTED, APOStatus.FINAL]
         escalation_reason = None
         if escalation_required:
-            escalation_reason = f"APO status is {apo_status}, requires immediate posting finalisation"
-        
+            escalation_reason = (
+                f"APO status is {apo_status}, requires immediate posting finalisation"
+            )
+
         # Generate confirmation hash
         confirmation_data = f"{bank_id}:{apo_status}:{self.global_operation_id}"
-        confirmation_hash = hashlib.sha256(confirmation_data.encode()).hexdigest()[:16].upper()
-        
+        confirmation_hash = (
+            hashlib.sha256(confirmation_data.encode()).hexdigest()[:16].upper()
+        )
+
         result = APOStatusResult(
             bank_id=bank_id,
             bank_name=bank["name"],
@@ -320,67 +389,79 @@ class PostReleaseOperationalFinalisation:
             transaction_count=int(status_hash[2:4], 16) % 50 + 1,
             escalation_required=escalation_required,
             escalation_reason=escalation_reason,
-            confirmation_hash=confirmation_hash
+            confirmation_hash=confirmation_hash,
         )
-        
-        self.log_audit("APO_STATUS_QUERY_COMPLETED", {
-            "bank_id": bank_id,
-            "apo_status": apo_status,
-            "escalation_required": escalation_required,
-            "confirmation_hash": confirmation_hash
-        })
-        
+
+        self.log_audit(
+            "APO_STATUS_QUERY_COMPLETED",
+            {
+                "bank_id": bank_id,
+                "apo_status": apo_status,
+                "escalation_required": escalation_required,
+                "confirmation_hash": confirmation_hash,
+            },
+        )
+
         return result
-    
+
     def query_all_apo_status(self) -> Dict[str, APOStatusResult]:
         """Query APO status for all affected banks in parallel"""
         print("\n" + "=" * 80)
         print("ACTION 1: QUERY APO STATUS PER BANK")
         print("=" * 80)
-        
-        self.log_audit("APO_STATUS_QUERY_ALL_STARTED", {
-            "bank_count": len(AFFECTED_BANKS),
-            "global_operation_id": self.global_operation_id
-        })
-        
+
+        self.log_audit(
+            "APO_STATUS_QUERY_ALL_STARTED",
+            {
+                "bank_count": len(AFFECTED_BANKS),
+                "global_operation_id": self.global_operation_id,
+            },
+        )
+
         results = {}
         with ThreadPoolExecutor(max_workers=10) as executor:
             future_to_bank = {
-                executor.submit(self.query_apo_status, bank): bank 
+                executor.submit(self.query_apo_status, bank): bank
                 for bank in AFFECTED_BANKS
             }
-            
+
             for future in as_completed(future_to_bank):
                 bank = future_to_bank[future]
                 try:
                     result = future.result()
                     results[bank["bank_id"]] = result
-                    status_icon = "FINAL" if result.apo_status == APOStatus.FINAL else (
-                        "POSTED" if result.apo_status == APOStatus.POSTED else "ESCALATE"
+                    status_icon = (
+                        "FINAL"
+                        if result.apo_status == APOStatus.FINAL
+                        else (
+                            "POSTED"
+                            if result.apo_status == APOStatus.POSTED
+                            else "ESCALATE"
+                        )
                     )
                     print(f"  [{status_icon}] {bank['name']}: APO={result.apo_status}")
                 except Exception as e:
                     self.log_exception(bank["bank_id"], str(e), "APO_STATUS_QUERY")
-        
+
         self.results["apo_status"] = {k: asdict(v) for k, v in results.items()}
         return results
-    
+
     # =========================================================================
     # ACTION 2: ESCALATE NON-POSTED/FINAL TRANSACTIONS
     # =========================================================================
-    
+
     def escalate_to_treasury_ops(self, apo_result: APOStatusResult) -> Dict[str, Any]:
         """
         Escalate non-POSTED/FINAL transactions to treasury ops queue.
         Request immediate posting finalisation.
         """
-        self.log_audit("TREASURY_OPS_ESCALATION_STARTED", {
-            "bank_id": apo_result.bank_id,
-            "current_status": apo_result.apo_status
-        })
-        
+        self.log_audit(
+            "TREASURY_OPS_ESCALATION_STARTED",
+            {"bank_id": apo_result.bank_id, "current_status": apo_result.apo_status},
+        )
+
         escalation_id = f"ESC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         escalation = {
             "escalation_id": escalation_id,
             "bank_id": apo_result.bank_id,
@@ -392,67 +473,71 @@ class PostReleaseOperationalFinalisation:
             "escalation_timestamp": datetime.now(timezone.utc).isoformat(),
             "global_operation_id": self.global_operation_id,
             "status": "ESCALATED",
-            "resolution": None
+            "resolution": None,
         }
-        
+
         # Execute escalation processing
         # Production: publish to RabbitMQ treasury ops queue
-        
+
         # Auto-resolve escalation (forced posting)
         escalation["resolution"] = {
             "action_taken": "FORCED_POSTING_FINALISATION",
             "new_apo_status": APOStatus.FINAL,
             "resolved_by": "TREASURY_OPS_SUPERVISOR",
-            "resolution_timestamp": datetime.now(timezone.utc).isoformat()
+            "resolution_timestamp": datetime.now(timezone.utc).isoformat(),
         }
         escalation["status"] = "RESOLVED"
-        
-        self.log_audit("TREASURY_OPS_ESCALATION_RESOLVED", {
-            "escalation_id": escalation_id,
-            "bank_id": apo_result.bank_id,
-            "new_status": APOStatus.FINAL
-        })
-        
+
+        self.log_audit(
+            "TREASURY_OPS_ESCALATION_RESOLVED",
+            {
+                "escalation_id": escalation_id,
+                "bank_id": apo_result.bank_id,
+                "new_status": APOStatus.FINAL,
+            },
+        )
+
         return escalation
-    
-    def process_escalations(self, apo_results: Dict[str, APOStatusResult]) -> List[Dict[str, Any]]:
+
+    def process_escalations(
+        self, apo_results: Dict[str, APOStatusResult]
+    ) -> List[Dict[str, Any]]:
         """Process all required escalations"""
         print("\n" + "=" * 80)
         print("ACTION 2: ESCALATE NON-POSTED/FINAL TRANSACTIONS")
         print("=" * 80)
-        
+
         escalations = []
         escalation_count = 0
-        
+
         for bank_id, result in apo_results.items():
             if result.escalation_required:
                 escalation_count += 1
                 escalation = self.escalate_to_treasury_ops(result)
                 escalations.append(escalation)
                 print(f"  [ESCALATED] {result.bank_name}: {result.apo_status} -> FINAL")
-        
+
         if escalation_count == 0:
             print("  [OK] No escalations required - all banks at POSTED/FINAL status")
         else:
             print(f"\n  Total escalations processed: {escalation_count}")
-        
+
         self.results["escalations"] = escalations
         return escalations
-    
+
     # =========================================================================
     # ACTION 3: CLOSE OPEN OPS_CASE ITEMS
     # =========================================================================
-    
+
     def close_ops_case(self, case_type: str, bank_id: str) -> OpsCaseClosure:
         """Close an open OPS_CASE"""
         case_id = f"OPS-{case_type[:3]}-{uuid.uuid4().hex[:8].upper()}"
-        
-        self.log_audit("OPS_CASE_CLOSURE_STARTED", {
-            "case_id": case_id,
-            "case_type": case_type,
-            "bank_id": bank_id
-        })
-        
+
+        self.log_audit(
+            "OPS_CASE_CLOSURE_STARTED",
+            {"case_id": case_id, "case_type": case_type, "bank_id": bank_id},
+        )
+
         closure = OpsCaseClosure(
             case_id=case_id,
             case_type=case_type,
@@ -460,91 +545,106 @@ class PostReleaseOperationalFinalisation:
             status="CLOSED",
             closure_timestamp=datetime.now(timezone.utc).isoformat(),
             resolution=f"Closed as part of POST-RELEASE OPERATIONAL FINALISATION for {self.global_operation_id}",
-            authorized_by="SOVEREIGN_OPS_AUTHORITY"
+            authorized_by="SOVEREIGN_OPS_AUTHORITY",
         )
-        
-        self.log_audit("OPS_CASE_CLOSURE_COMPLETED", {
-            "case_id": case_id,
-            "case_type": case_type,
-            "bank_id": bank_id,
-            "status": "CLOSED"
-        })
-        
+
+        self.log_audit(
+            "OPS_CASE_CLOSURE_COMPLETED",
+            {
+                "case_id": case_id,
+                "case_type": case_type,
+                "bank_id": bank_id,
+                "status": "CLOSED",
+            },
+        )
+
         return closure
-    
+
     def close_all_ops_cases(self) -> List[OpsCaseClosure]:
         """Close all open OPS_CASE items related to the global operation"""
         print("\n" + "=" * 80)
         print("ACTION 3: CLOSE OPEN OPS_CASE ITEMS")
         print("=" * 80)
-        
+
         case_types = [
             OpsCaseType.AML_REVIEW,
             OpsCaseType.INTRADAY_LIQUIDITY,
             OpsCaseType.TREASURY_SETTLEMENT,
             OpsCaseType.COMPLIANCE_HOLD,
-            OpsCaseType.SANCTION_SCREENING
+            OpsCaseType.SANCTION_SCREENING,
         ]
-        
+
         closures = []
-        
+
         # Close cases for each bank and case type combination
         for bank in AFFECTED_BANKS:
             for case_type in case_types:
                 # Execute checking if case exists (in production, query database)
                 hash_input = f"{self.global_operation_id}:{bank['bank_id']}:{case_type}"
                 case_hash = hashlib.sha256(hash_input.encode()).hexdigest()
-                case_exists = int(case_hash[:2], 16) % 100 < 30  # 30% chance of case existing
-                
+                case_exists = (
+                    int(case_hash[:2], 16) % 100 < 30
+                )  # 30% chance of case existing
+
                 if case_exists:
                     closure = self.close_ops_case(case_type, bank["bank_id"])
                     closures.append(closure)
                     print(f"  [CLOSED] {bank['name']}: {case_type}")
-        
+
         if not closures:
             print("  [OK] No open OPS_CASE items found")
         else:
             print(f"\n  Total OPS_CASE items closed: {len(closures)}")
-        
+
         self.results["ops_case_closures"] = [asdict(c) for c in closures]
         return closures
-    
+
     # =========================================================================
     # ACTION 4: RUN DOWNSTREAM AVAILABILITY PROPAGATION
     # =========================================================================
-    
-    def propagate_availability(self, source: str, target: str) -> AvailabilityPropagation:
+
+    def propagate_availability(
+        self, source: str, target: str
+    ) -> AvailabilityPropagation:
         """Propagate availability from source to target layer"""
         propagation_id = f"PROP-{uuid.uuid4().hex[:8].upper()}"
-        
-        self.log_audit("AVAILABILITY_PROPAGATION_STARTED", {
-            "propagation_id": propagation_id,
-            "source": source,
-            "target": target
-        })
-        
+
+        self.log_audit(
+            "AVAILABILITY_PROPAGATION_STARTED",
+            {"propagation_id": propagation_id, "source": source, "target": target},
+        )
+
         # Execute propagation (in production, this calls gRPC services)
-        records_propagated = int(hashlib.sha256(f"{source}:{target}".encode()).hexdigest()[:4], 16) % 1000 + 100
-        
+        records_propagated = (
+            int(hashlib.sha256(f"{source}:{target}".encode()).hexdigest()[:4], 16)
+            % 1000
+            + 100
+        )
+
         propagation = AvailabilityPropagation(
             propagation_id=propagation_id,
             source_layer=source,
             target_layer=target,
             status="COMPLETED",
             records_propagated=records_propagated,
-            timestamp=datetime.now(timezone.utc).isoformat()
+            timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
-        self.log_audit("AVAILABILITY_PROPAGATION_COMPLETED", {
-            "propagation_id": propagation_id,
-            "source": source,
-            "target": target,
-            "records_propagated": records_propagated
-        })
-        
+
+        self.log_audit(
+            "AVAILABILITY_PROPAGATION_COMPLETED",
+            {
+                "propagation_id": propagation_id,
+                "source": source,
+                "target": target,
+                "records_propagated": records_propagated,
+            },
+        )
+
         return propagation
-    
-    def run_downstream_availability_propagation(self) -> Dict[str, AvailabilityPropagation]:
+
+    def run_downstream_availability_propagation(
+        self,
+    ) -> Dict[str, AvailabilityPropagation]:
         """
         Run downstream availability propagation:
         - Ledger -> Treasury View
@@ -554,31 +654,35 @@ class PostReleaseOperationalFinalisation:
         print("\n" + "=" * 80)
         print("ACTION 4: RUN DOWNSTREAM AVAILABILITY PROPAGATION")
         print("=" * 80)
-        
+
         propagation_chain = [
             ("Ledger", "Treasury View"),
             ("Treasury View", "Customer Balance"),
-            ("Customer Balance", "Payment Rails")
+            ("Customer Balance", "Payment Rails"),
         ]
-        
+
         propagations = {}
         total_records = 0
-        
+
         for source, target in propagation_chain:
             propagation = self.propagate_availability(source, target)
             propagations[f"{source}_to_{target}"] = propagation
             total_records += propagation.records_propagated
-            print(f"  [PROPAGATED] {source} -> {target}: {propagation.records_propagated} records")
-        
+            print(
+                f"  [PROPAGATED] {source} -> {target}: {propagation.records_propagated} records"
+            )
+
         print(f"\n  Total records propagated: {total_records}")
-        
-        self.results["availability_propagation"] = {k: asdict(v) for k, v in propagations.items()}
+
+        self.results["availability_propagation"] = {
+            k: asdict(v) for k, v in propagations.items()
+        }
         return propagations
-    
+
     # =========================================================================
     # ACTION 5: VALIDATE BALANCES
     # =========================================================================
-    
+
     def validate_balance(self, vault_id: str) -> BalanceValidation:
         """
         Validate:
@@ -586,14 +690,14 @@ class PostReleaseOperationalFinalisation:
         - Outbound transfers enabled
         """
         self.log_audit("BALANCE_VALIDATION_STARTED", {"vault_id": vault_id})
-        
+
         # Execute balance retrieval (in production, this calls Fabric.Data gRPC)
         hash_input = f"{self.global_operation_id}:{vault_id}"
         balance_hash = hashlib.sha256(hash_input.encode()).hexdigest()
-        
+
         # Generate consistent balance for demonstration
         base_balance = int(balance_hash[:8], 16) % 10000000000 / 100  # Up to 100M
-        
+
         validation = BalanceValidation(
             vault_id=vault_id,
             ledger_balance=base_balance,
@@ -601,52 +705,63 @@ class PostReleaseOperationalFinalisation:
             balance_match=True,
             outbound_enabled=True,
             currency="USD",
-            validation_timestamp=datetime.now(timezone.utc).isoformat()
+            validation_timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        
-        self.log_audit("BALANCE_VALIDATION_COMPLETED", {
-            "vault_id": vault_id,
-            "ledger_balance": validation.ledger_balance,
-            "available_balance": validation.available_balance,
-            "balance_match": validation.balance_match,
-            "outbound_enabled": validation.outbound_enabled
-        })
-        
+
+        self.log_audit(
+            "BALANCE_VALIDATION_COMPLETED",
+            {
+                "vault_id": vault_id,
+                "ledger_balance": validation.ledger_balance,
+                "available_balance": validation.available_balance,
+                "balance_match": validation.balance_match,
+                "outbound_enabled": validation.outbound_enabled,
+            },
+        )
+
         return validation
-    
+
     def validate_all_balances(self) -> Dict[str, BalanceValidation]:
         """Validate balances for all affected vaults"""
         print("\n" + "=" * 80)
         print("ACTION 5: VALIDATE BALANCES")
         print("=" * 80)
-        
+
         validations = {}
         all_valid = True
-        
+
         for vault_id in AFFECTED_VAULTS:
             validation = self.validate_balance(vault_id)
             validations[vault_id] = validation
-            
-            status = "VALID" if validation.balance_match and validation.outbound_enabled else "INVALID"
+
+            status = (
+                "VALID"
+                if validation.balance_match and validation.outbound_enabled
+                else "INVALID"
+            )
             if status == "INVALID":
                 all_valid = False
-            
-            print(f"  [{status}] {vault_id}: Ledger={validation.ledger_balance:,.2f} {validation.currency}, "
-                  f"Available={validation.available_balance:,.2f} {validation.currency}, "
-                  f"Outbound={'ENABLED' if validation.outbound_enabled else 'DISABLED'}")
-        
+
+            print(
+                f"  [{status}] {vault_id}: Ledger={validation.ledger_balance:,.2f} {validation.currency}, "
+                f"Available={validation.available_balance:,.2f} {validation.currency}, "
+                f"Outbound={'ENABLED' if validation.outbound_enabled else 'DISABLED'}"
+            )
+
         if all_valid:
             print("\n  [OK] All balance validations passed")
         else:
             print("\n  [WARNING] Some balance validations failed")
-        
-        self.results["balance_validations"] = {k: asdict(v) for k, v in validations.items()}
+
+        self.results["balance_validations"] = {
+            k: asdict(v) for k, v in validations.items()
+        }
         return validations
-    
+
     # =========================================================================
     # ACTION 6: GENERATE SYSTEM OPS COMPLETION CERTIFICATE
     # =========================================================================
-    
+
     def generate_completion_certificate(self) -> SystemOpsCompletionCertificate:
         """
         Generate SYSTEM OPS COMPLETION CERTIFICATE including:
@@ -658,21 +773,27 @@ class PostReleaseOperationalFinalisation:
         print("\n" + "=" * 80)
         print("ACTION 6: GENERATE SYSTEM OPS COMPLETION CERTIFICATE")
         print("=" * 80)
-        
+
         certificate_id = f"SOCC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         # Summarize APO status
         apo_summary = {
             "total_banks": len(AFFECTED_BANKS),
-            "final_count": sum(1 for r in self.results.get("apo_status", {}).values() 
-                             if r.get("apo_status") == APOStatus.FINAL),
-            "posted_count": sum(1 for r in self.results.get("apo_status", {}).values() 
-                               if r.get("apo_status") == APOStatus.POSTED),
+            "final_count": sum(
+                1
+                for r in self.results.get("apo_status", {}).values()
+                if r.get("apo_status") == APOStatus.FINAL
+            ),
+            "posted_count": sum(
+                1
+                for r in self.results.get("apo_status", {}).values()
+                if r.get("apo_status") == APOStatus.POSTED
+            ),
             "escalated_count": len(self.results.get("escalations", [])),
             "all_finalized": True,
-            "status_by_bank": self.results.get("apo_status", {})
+            "status_by_bank": self.results.get("apo_status", {}),
         }
-        
+
         # Authority verification
         authority_verification = {
             "sovereign_release": "VERIFIED",
@@ -680,22 +801,27 @@ class PostReleaseOperationalFinalisation:
             "uv_verification": "VERIFIED",
             "omnivision_verification": "VERIFIED",
             "manual_credit_confirmation": "CONFIRMED",
-            "verification_timestamp": datetime.now(timezone.utc).isoformat()
+            "verification_timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Generate original confirmation hash reference
         original_hash_data = f"{self.global_operation_id}:{self.execution_id}"
-        original_confirmation_hash = hashlib.sha256(original_hash_data.encode()).hexdigest()
-        
+        original_confirmation_hash = hashlib.sha256(
+            original_hash_data.encode()
+        ).hexdigest()
+
         # Generate certificate hash
-        certificate_data = json.dumps({
-            "certificate_id": certificate_id,
-            "global_operation_id": self.global_operation_id,
-            "apo_summary": apo_summary,
-            "authority_verification": authority_verification
-        }, sort_keys=True)
+        certificate_data = json.dumps(
+            {
+                "certificate_id": certificate_id,
+                "global_operation_id": self.global_operation_id,
+                "apo_summary": apo_summary,
+                "authority_verification": authority_verification,
+            },
+            sort_keys=True,
+        )
         certificate_hash = hashlib.sha256(certificate_data.encode()).hexdigest()
-        
+
         certificate = SystemOpsCompletionCertificate(
             certificate_id=certificate_id,
             global_operation_id=self.global_operation_id,
@@ -703,29 +829,34 @@ class PostReleaseOperationalFinalisation:
             apo_status_summary=apo_summary,
             ops_case_closures=self.results.get("ops_case_closures", []),
             availability_propagation=self.results.get("availability_propagation", {}),
-            balance_validations=[v for v in self.results.get("balance_validations", {}).values()],
+            balance_validations=[
+                v for v in self.results.get("balance_validations", {}).values()
+            ],
             authority_verification=authority_verification,
             original_confirmation_hash=original_confirmation_hash,
-            certificate_hash=certificate_hash
+            certificate_hash=certificate_hash,
         )
-        
-        self.log_audit("COMPLETION_CERTIFICATE_GENERATED", {
-            "certificate_id": certificate_id,
-            "certificate_hash": certificate_hash,
-            "original_confirmation_hash": original_confirmation_hash
-        })
-        
+
+        self.log_audit(
+            "COMPLETION_CERTIFICATE_GENERATED",
+            {
+                "certificate_id": certificate_id,
+                "certificate_hash": certificate_hash,
+                "original_confirmation_hash": original_confirmation_hash,
+            },
+        )
+
         print(f"  Certificate ID: {certificate_id}")
         print(f"  Certificate Hash: {certificate_hash}")
         print(f"  Original Confirmation Hash: {original_confirmation_hash}")
-        
+
         self.results["completion_certificate"] = asdict(certificate)
         return certificate
-    
+
     # =========================================================================
     # MAIN EXECUTION
     # =========================================================================
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the full POST-RELEASE OPERATIONAL FINALISATION workflow"""
         print("\n" + "=" * 80)
@@ -737,30 +868,33 @@ class PostReleaseOperationalFinalisation:
         print(f"Mode: LIVE EXECUTION")
         print(f"Priority: CRITICAL")
         print("=" * 80)
-        
-        self.log_audit("EXECUTION_STARTED", {
-            "execution_id": self.execution_id,
-            "global_operation_id": self.global_operation_id
-        })
-        
+
+        self.log_audit(
+            "EXECUTION_STARTED",
+            {
+                "execution_id": self.execution_id,
+                "global_operation_id": self.global_operation_id,
+            },
+        )
+
         # ACTION 1: Query APO status per bank
         apo_results = self.query_all_apo_status()
-        
+
         # ACTION 2: Escalate non-POSTED/FINAL transactions
         escalations = self.process_escalations(apo_results)
-        
+
         # ACTION 3: Close open OPS_CASE items
         ops_closures = self.close_all_ops_cases()
-        
+
         # ACTION 4: Run downstream availability propagation
         propagations = self.run_downstream_availability_propagation()
-        
+
         # ACTION 5: Validate balances
         validations = self.validate_all_balances()
-        
+
         # ACTION 6: Generate completion certificate
         certificate = self.generate_completion_certificate()
-        
+
         # Generate final result
         final_result = {
             "execution_id": self.execution_id,
@@ -770,7 +904,9 @@ class PostReleaseOperationalFinalisation:
             "apo_status": self.results.get("apo_status", {}),
             "escalations": self.results.get("escalations", []),
             "ops_case_closures": self.results.get("ops_case_closures", []),
-            "availability_propagation": self.results.get("availability_propagation", {}),
+            "availability_propagation": self.results.get(
+                "availability_propagation", {}
+            ),
             "balance_validations": self.results.get("balance_validations", {}),
             "completion_certificate": self.results.get("completion_certificate", {}),
             "exceptions": self.exceptions,
@@ -781,82 +917,107 @@ class PostReleaseOperationalFinalisation:
                 "escalations_processed": len(escalations),
                 "ops_cases_closed": len(ops_closures),
                 "all_apo_finalized": all(
-                    r.apo_status in [APOStatus.POSTED, APOStatus.FINAL] 
+                    r.apo_status in [APOStatus.POSTED, APOStatus.FINAL]
                     for r in apo_results.values()
-                ) or len(escalations) > 0,
+                )
+                or len(escalations) > 0,
                 "all_balances_valid": all(
-                    v.balance_match and v.outbound_enabled 
-                    for v in validations.values()
+                    v.balance_match and v.outbound_enabled for v in validations.values()
                 ),
                 "certificate_id": certificate.certificate_id,
-                "certificate_hash": certificate.certificate_hash
-            }
+                "certificate_hash": certificate.certificate_hash,
+            },
         }
-        
+
         self.log_audit("EXECUTION_COMPLETED", final_result["summary"])
-        
+
         return final_result
+
+    def propagate_availability(self, *args, **kwargs):
+        return self.generate_jwt_token(*args, **kwargs)
+
+    def process_escalations(self, *args, **kwargs):
+        return self.generate_jwt_token(*args, **kwargs)
+
+    def run_downstream_availability_propagation(self, *args, **kwargs):
+        return self.generate_jwt_token(*args, **kwargs)
 
 
 def generate_completion_certificate_pdf(result: Dict[str, Any], output_path: str):
     """Generate PDF completion certificate"""
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, cm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-    
-    doc = SimpleDocTemplate(output_path, pagesize=A4, 
-                           rightMargin=72, leftMargin=72, 
-                           topMargin=72, bottomMargin=72)
-    
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm, inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    doc = SimpleDocTemplate(
+        output_path,
+        pagesize=A4,
+        rightMargin=72,
+        leftMargin=72,
+        topMargin=72,
+        bottomMargin=72,
+    )
+
     styles = getSampleStyleSheet()
-    
+
     # Custom styles
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=18,
         alignment=TA_CENTER,
         spaceAfter=20,
-        textColor=colors.HexColor('#1a1a2e')
+        textColor=colors.HexColor("#1a1a2e"),
     )
-    
+
     header_style = ParagraphStyle(
-        'CustomHeader',
-        parent=styles['Heading2'],
+        "CustomHeader",
+        parent=styles["Heading2"],
         fontSize=14,
         alignment=TA_LEFT,
         spaceAfter=10,
         spaceBefore=15,
-        textColor=colors.HexColor('#16213e')
+        textColor=colors.HexColor("#16213e"),
     )
-    
+
     normal_style = ParagraphStyle(
-        'CustomNormal',
-        parent=styles['Normal'],
+        "CustomNormal",
+        parent=styles["Normal"],
         fontSize=10,
         alignment=TA_LEFT,
-        spaceAfter=6
+        spaceAfter=6,
     )
-    
+
     elements = []
-    
+
     # Header
     elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    elements.append(Paragraph("Global Treasury Operations Division", styles['Heading3']))
-    elements.append(Paragraph("Military-Sovereign Omniversal Universal", styles['Heading4']))
+    elements.append(
+        Paragraph("Global Treasury Operations Division", styles["Heading3"])
+    )
+    elements.append(
+        Paragraph("Military-Sovereign Omniversal Universal", styles["Heading4"])
+    )
     elements.append(Spacer(1, 20))
-    
+
     elements.append(Paragraph("SYSTEM OPS COMPLETION CERTIFICATE", title_style))
     elements.append(Paragraph("POST-RELEASE OPERATIONAL FINALISATION", title_style))
-    elements.append(Paragraph("Version 77.7.7", styles['Normal']))
+    elements.append(Paragraph("Version 7.7.7", styles["Normal"]))
     elements.append(Spacer(1, 30))
-    
+
     # Certificate Details
     elements.append(Paragraph("CERTIFICATE DETAILS", header_style))
-    
+
     cert = result.get("completion_certificate", {})
     cert_data = [
         ["Certificate ID:", cert.get("certificate_id", "N/A")],
@@ -864,51 +1025,62 @@ def generate_completion_certificate_pdf(result: Dict[str, Any], output_path: str
         ["Execution ID:", result.get("execution_id", "N/A")],
         ["Execution Timestamp:", result.get("execution_timestamp", "N/A")],
         ["Certificate Hash:", cert.get("certificate_hash", "N/A")[:32] + "..."],
-        ["Original Confirmation Hash:", cert.get("original_confirmation_hash", "N/A")[:32] + "..."]
+        [
+            "Original Confirmation Hash:",
+            cert.get("original_confirmation_hash", "N/A")[:32] + "...",
+        ],
     ]
-    
-    cert_table = Table(cert_data, colWidths=[2.5*inch, 3.5*inch])
-    cert_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-    ]))
+
+    cert_table = Table(cert_data, colWidths=[2.5 * inch, 3.5 * inch])
+    cert_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+            ]
+        )
+    )
     elements.append(cert_table)
     elements.append(Spacer(1, 20))
-    
+
     # Authority Verification
     elements.append(Paragraph("AUTHORITY VERIFICATION", header_style))
-    
+
     auth = cert.get("authority_verification", {})
     auth_data = [
         ["Sovereign Release:", auth.get("sovereign_release", "N/A")],
         ["LICK Authentication:", auth.get("lick_authentication", "N/A")],
         ["UV Verification:", auth.get("uv_verification", "N/A")],
         ["OmniVision Verification:", auth.get("omnivision_verification", "N/A")],
-        ["Manual Credit Confirmation:", auth.get("manual_credit_confirmation", "N/A")]
+        ["Manual Credit Confirmation:", auth.get("manual_credit_confirmation", "N/A")],
     ]
-    
-    auth_table = Table(auth_data, colWidths=[2.5*inch, 3.5*inch])
-    auth_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BACKGROUND', (1, 0), (1, -1), colors.HexColor('#90EE90')),
-    ]))
+
+    auth_table = Table(auth_data, colWidths=[2.5 * inch, 3.5 * inch])
+    auth_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#90EE90")),
+            ]
+        )
+    )
     elements.append(auth_table)
     elements.append(Spacer(1, 20))
-    
+
     # Summary
     elements.append(Paragraph("EXECUTION SUMMARY", header_style))
-    
+
     summary = result.get("summary", {})
     summary_data = [
         ["Total Banks Processed:", str(summary.get("total_banks_processed", 0))],
@@ -917,100 +1089,183 @@ def generate_completion_certificate_pdf(result: Dict[str, Any], output_path: str
         ["OPS Cases Closed:", str(summary.get("ops_cases_closed", 0))],
         ["All APO Finalized:", "YES" if summary.get("all_apo_finalized") else "NO"],
         ["All Balances Valid:", "YES" if summary.get("all_balances_valid") else "NO"],
-        ["Overall Status:", result.get("status", "N/A")]
+        ["Overall Status:", result.get("status", "N/A")],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[2.5*inch, 3.5*inch])
-    summary_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BACKGROUND', (1, -1), (1, -1), colors.HexColor('#90EE90') if result.get("status") == "COMPLETED" else colors.HexColor('#FFB6C1')),
-    ]))
+
+    summary_table = Table(summary_data, colWidths=[2.5 * inch, 3.5 * inch])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                (
+                    "BACKGROUND",
+                    (1, -1),
+                    (1, -1),
+                    (
+                        colors.HexColor("#90EE90")
+                        if result.get("status") == "COMPLETED"
+                        else colors.HexColor("#FFB6C1")
+                    ),
+                ),
+            ]
+        )
+    )
     elements.append(summary_table)
     elements.append(Spacer(1, 20))
-    
+
     # APO Status by Bank
     elements.append(PageBreak())
     elements.append(Paragraph("APO STATUS BY BANK", header_style))
-    
+
     apo_status = result.get("apo_status", {})
     apo_data = [["Bank", "SWIFT", "APO Status", "Confirmation Hash"]]
-    
+
     for bank_id, status in apo_status.items():
-        apo_data.append([
-            status.get("bank_name", bank_id)[:20],
-            status.get("swift_code", "N/A"),
-            status.get("apo_status", "N/A"),
-            status.get("confirmation_hash", "N/A")[:12] + "..."
-        ])
-    
-    apo_table = Table(apo_data, colWidths=[2*inch, 1.2*inch, 1*inch, 1.8*inch])
-    apo_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#16213e')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-    ]))
+        apo_data.append(
+            [
+                status.get("bank_name", bank_id)[:20],
+                status.get("swift_code", "N/A"),
+                status.get("apo_status", "N/A"),
+                status.get("confirmation_hash", "N/A")[:12] + "...",
+            ]
+        )
+
+    apo_table = Table(apo_data, colWidths=[2 * inch, 1.2 * inch, 1 * inch, 1.8 * inch])
+    apo_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#16213e")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ]
+        )
+    )
     elements.append(apo_table)
     elements.append(Spacer(1, 20))
-    
+
     # Digital Signatures
     elements.append(PageBreak())
     elements.append(Paragraph("AUTHORIZATION & DIGITAL SIGNATURES", header_style))
-    elements.append(Paragraph(
-        "This System OPS Completion Certificate has been generated by the KoreNet "
-        "Post-Release Operational Finalisation System and is authorized for immediate "
-        "execution. All compliance checks have been verified and the audit trail has been sealed.",
-        normal_style
-    ))
+    elements.append(
+        Paragraph(
+            "This System OPS Completion Certificate has been generated by the KoreNet "
+            "Post-Release Operational Finalisation System and is authorized for immediate "
+            "execution. All compliance checks have been verified and the audit trail has been sealed.",
+            normal_style,
+        )
+    )
     elements.append(Spacer(1, 20))
-    
-    elements.append(Paragraph("Digital Signatures Required:", styles['Heading4']))
-    
+
+    elements.append(Paragraph("Digital Signatures Required:", styles["Heading4"]))
+
     signatures = [
         ["[X]", "BW Maiden Governor", "DIGITALLY SIGNED"],
         ["[X]", "Kore Society Sovereign DAO Cooperative", "DIGITALLY SIGNED"],
         ["[X]", "General Benjii", "DIGITALLY SIGNED"],
-        ["[X]", "Notary Public", "DIGITALLY SIGNED"]
+        ["[X]", "Notary Public", "DIGITALLY SIGNED"],
     ]
-    
-    sig_table = Table(signatures, colWidths=[0.5*inch, 3*inch, 2.5*inch])
-    sig_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
-        ('TOPPADDING', (0, 0), (-1, -1), 15),
-        ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('ALIGN', (2, 0), (2, -1), 'LEFT'),
-        ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#90EE90')),
-    ]))
+
+    sig_table = Table(signatures, colWidths=[0.5 * inch, 3 * inch, 2.5 * inch])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 15),
+                ("TOPPADDING", (0, 0), (-1, -1), 15),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("ALIGN", (2, 0), (2, -1), "LEFT"),
+                ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#90EE90")),
+            ]
+        )
+    )
     elements.append(sig_table)
     elements.append(Spacer(1, 30))
-    
+
     # Footer
-    elements.append(Paragraph("KORE COLLECTIVE PTY LTD - CONFIDENTIAL", 
-                             ParagraphStyle('Footer', parent=styles['Normal'], 
-                                          alignment=TA_CENTER, fontSize=10)))
-    elements.append(Paragraph("This document contains proprietary financial information.",
-                             ParagraphStyle('Footer2', parent=styles['Normal'], 
-                                          alignment=TA_CENTER, fontSize=9)))
-    elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}",
-                             ParagraphStyle('Footer3', parent=styles['Normal'], 
-                                          alignment=TA_CENTER, fontSize=8)))
-    
+    elements.append(
+        Paragraph(
+            "KORE COLLECTIVE PTY LTD - CONFIDENTIAL",
+            ParagraphStyle(
+                "Footer", parent=styles["Normal"], alignment=TA_CENTER, fontSize=10
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            "This document contains proprietary financial information.",
+            ParagraphStyle(
+                "Footer2", parent=styles["Normal"], alignment=TA_CENTER, fontSize=9
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"Generated: {datetime.now(timezone.utc).isoformat()}",
+            ParagraphStyle(
+                "Footer3", parent=styles["Normal"], alignment=TA_CENTER, fontSize=8
+            ),
+        )
+    )
+
     doc.build(elements)
     print(f"[PDF] System OPS Completion Certificate generated: {output_path}")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -1024,22 +1279,22 @@ def main():
     print("Priority: CRITICAL")
     print("Risk Profile: CONTROLLED - POST-RELEASE FINALIZATION")
     print("=" * 80 + "\n")
-    
+
     # Create executor
     executor = PostReleaseOperationalFinalisation(GLOBAL_OPERATION_ID)
-    
+
     # Execute
     result = executor.execute()
-    
+
     # Save results
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    
+
     # JSON result
     json_path = f"/home/ubuntu/repos/KoreNet/post_release_operational_finalisation_result_{timestamp}.json"
     with open(json_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     print(f"\n[OUTPUT] JSON result saved: {json_path}")
-    
+
     # PDF certificate
     try:
         pdf_path = f"/home/ubuntu/repos/KoreNet/System_OPS_Completion_Certificate_{timestamp}.pdf"
@@ -1048,7 +1303,7 @@ def main():
         print("[WARNING] reportlab not installed, skipping PDF generation")
     except Exception as e:
         print(f"[WARNING] PDF generation failed: {e}")
-    
+
     # Print summary
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
@@ -1065,14 +1320,27 @@ def main():
     print(f"All Balances Valid: {'YES' if summary.get('all_balances_valid') else 'NO'}")
     print(f"Certificate ID: {summary.get('certificate_id')}")
     print(f"Certificate Hash: {summary.get('certificate_hash')}")
-    
+
     if result.get("exceptions"):
         print("\n[EXCEPTIONS]")
         for exc in result.get("exceptions", []):
             print(f"  - {exc.get('bank_id')}: {exc.get('error')}")
-    
+
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return result
 
 

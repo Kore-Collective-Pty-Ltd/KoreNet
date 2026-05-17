@@ -6,19 +6,20 @@ Execute 100 BTC Transfer to OVEX from Vaults
 Direct deposit to OVEX using their API
 """
 
-import os
-import sys
-import json
-import requests
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+import json
+import os
+import sys
 import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
-OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN", "")
+OVEX_JWT_TOKEN = os.getenv("OVEX_JWT_TOKEN")
 OVEX_API_URL = "https://www.ovex.io/api/v2"
 
 OPERATOR = "bryan@korechain.cloud"
@@ -302,7 +303,7 @@ def main():
 
     json_filename = f"100btc_ovex_vault_deposits_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
-        json.dump(json_record, f, indent=2)
+        json.dump(json_record, f, indent=2, default=str)
 
     print(f"💾 JSON record saved to: {json_filename}")
 

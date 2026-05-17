@@ -6,7 +6,7 @@ metadata:
   labels:
     app: kip-platform
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -42,7 +42,7 @@ metadata:
   labels:
     app: kip-vaults
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -72,7 +72,7 @@ metadata:
   labels:
     app: kip-sentinel
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -96,7 +96,7 @@ metadata:
   labels:
     app: kip-korechain
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -120,7 +120,7 @@ metadata:
   labels:
     app: kip-ull
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -144,7 +144,7 @@ metadata:
   labels:
     app: kip-lick
 spec:
-  project: default
+  project: kip-project
   source:
     repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
     targetRevision: main
@@ -176,6 +176,10 @@ spec:
     server: https://kubernetes.default.svc
   - namespace: 'kip-production'
     server: https://kubernetes.default.svc
+  - namespace: 'kip-monitoring'
+    server: https://kubernetes.default.svc
+  - namespace: 'kip-sentinel'
+    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
   - group: ''
     kind: Namespace
@@ -185,6 +189,8 @@ spec:
     kind: ClusterRoleBinding
   - group: 'apiextensions.k8s.io'
     kind: CustomResourceDefinition
+  - group: 'cert-manager.io'
+    kind: ClusterIssuer
   namespaceResourceWhitelist:
   - group: ''
     kind: Secret
@@ -194,6 +200,8 @@ spec:
     kind: Service
   - group: ''
     kind: ServiceAccount
+  - group: ''
+    kind: PersistentVolumeClaim
   - group: 'apps'
     kind: Deployment
   - group: 'apps'
@@ -208,6 +216,18 @@ spec:
     kind: NetworkPolicy
   - group: 'networking.k8s.io'
     kind: Ingress
+  - group: 'policy'
+    kind: PodDisruptionBudget
+  - group: 'autoscaling'
+    kind: HorizontalPodAutoscaler
+  - group: 'monitoring.coreos.com'
+    kind: ServiceMonitor
+  - group: 'monitoring.coreos.com'
+    kind: PrometheusRule
+  - group: 'cert-manager.io'
+    kind: Certificate
+  - group: 'cert-manager.io'
+    kind: Issuer
   roles:
   - name: admin
     description: "Admin access to KIP project"

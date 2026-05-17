@@ -2,25 +2,21 @@ apiVersion: v2
 name: korenet
 description: KoreNet PASSPORT Financial Settlement System - Production Helm Chart
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - financial
   - settlement
   - blockchain
   - quantum-secure
   - banking
-home: https://korenet.io
+home: https://korenet.cloud
 sources:
   - https://github.com/kore-collective/korenet
 maintainers:
   - name: KoreNet Team
-    email: devops@korenet.io
+    email: devops@korenet.cloud
 dependencies:
-  - name: postgresql
-    version: "12.1.9"
-    repository: "https://charts.bitnami.com/bitnami"
-    condition: postgresql.enabled
   - name: redis
     version: "17.3.7"
     repository: "https://charts.bitnami.com/bitnami"

@@ -109,11 +109,11 @@ Verification Checklist
 Operational Notes
 - No mocks/stubs in production; ensure real providers are active
 - Ingress requires TLS and HTTP2/gRPC annotations; bind to wildcardcloudcert/korenetvip secrets
-- Image tag policy: 77.7.7 for production across all services
+- Image tag policy: 7.7.7 for production across all services
 - Deploy with Helm umbrella release “korenet” into namespace “default” on cluster akskoreneet
 
 Troubleshooting
-- If ImagePullBackOff: verify korenetsacr.azurecr.io images at tag 77.7.7
+- If ImagePullBackOff: verify korenetsacr.azurecr.io images at tag 7.7.7
 - If TLS issues: confirm secrets exist and ingress annotations target HTTP2/gRPC where needed
 - If KoreID missing on MT103: validate KoreIdService is invoked and Field 70 mapping remains intact
 - If ULL logs missing: ensure ULL__Enabled=true and DI registrations are active

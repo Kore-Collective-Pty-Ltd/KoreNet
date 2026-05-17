@@ -7,7 +7,7 @@ Compliance Certificates, Release Notes, Digital Notarization
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -30,7 +30,7 @@ STATUS = "COMPLETED"
 def generate_comprehensive_kip_pack():
     """Generate comprehensive KIP pack PDF with all traces and documentation"""
     
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"PT_Strategis_EUR_49_5M_Comprehensive_KIP_Pack_{timestamp}.pdf"
     filepath = f"/home/ubuntu/repos/KoreNet/{filename}"
     
@@ -88,7 +88,7 @@ def generate_comprehensive_kip_pack():
         ["SWIFT MT103 Reference:", SWIFT_REF],
         ["KoreID:", KORE_ID],
         ["Settlement Type:", SETTLEMENT],
-        ["Execution Date:", datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Execution Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
     summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
     summary_table.setStyle(TableStyle([
@@ -140,7 +140,7 @@ def generate_comprehensive_kip_pack():
     
     story.append(Paragraph("ISO 20022 PACS.008 MESSAGE", heading_style))
     story.append(Paragraph(f"Message ID: {SWIFT_REF}", body_style))
-    story.append(Paragraph(f"Creation Date/Time: {datetime.utcnow().isoformat()}Z", body_style))
+    story.append(Paragraph(f"Creation Date/Time: {datetime.now(timezone.utc).isoformat()}Z", body_style))
     story.append(Paragraph(f"Instructed Amount: {AMOUNT}", body_style))
     story.append(Paragraph(f"Settlement Method: T+0 (Same Day)", body_style))
     story.append(Paragraph(f"Payment Type: International Credit Transfer", body_style))
@@ -149,7 +149,7 @@ def generate_comprehensive_kip_pack():
     
     story.append(Paragraph("SWIFT MT103 CONFIRMATION", heading_style))
     story.append(Paragraph(f"Transaction Reference (Field 20): {SWIFT_REF}", body_style))
-    story.append(Paragraph(f"Value Date/Currency/Amount (Field 32A): {datetime.utcnow().strftime('%y%m%d')}EUR49514000,00", body_style))
+    story.append(Paragraph(f"Value Date/Currency/Amount (Field 32A): {datetime.now(timezone.utc).strftime('%y%m%d')}EUR49514000,00", body_style))
     story.append(Paragraph(f"Ordering Institution (Field 52A): KORENETVXXX", body_style))
     story.append(Paragraph(f"Beneficiary Bank (Field 57A): {SWIFT_CODE}", body_style))
     story.append(Paragraph(f"Beneficiary (Field 59): {BENEFICIARY}", body_style))
@@ -178,7 +178,7 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph(f"• Settlement Type: T+0 (Same Day)", body_style))
     story.append(Paragraph(f"• Settlement Status: FINALIZED", body_style))
     story.append(Paragraph(f"• SWIFT Network: Processing Initiated", body_style))
-    story.append(Paragraph(f"• Confirmation Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
+    story.append(Paragraph(f"• Confirmation Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
     story.append(Spacer(1, 0.2*inch))
     
     story.append(Paragraph("HUMMINGBIRD TRACES", heading_style))
@@ -296,31 +296,31 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph("• Name: General Benjii", body_style))
     story.append(Paragraph("• Role: Primary Settlement Authority", body_style))
     story.append(Paragraph(f"• Signature: RSA-SHA256", body_style))
-    story.append(Paragraph(f"• Timestamp: {datetime.utcnow().isoformat()}Z", body_style))
+    story.append(Paragraph(f"• Timestamp: {datetime.now(timezone.utc).isoformat()}Z", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("Secondary Authority:", body_style))
     story.append(Paragraph("• Name: BW Maiden", body_style))
     story.append(Paragraph("• Role: Secondary Settlement Authority", body_style))
     story.append(Paragraph(f"• Signature: RSA-SHA256", body_style))
-    story.append(Paragraph(f"• Timestamp: {datetime.utcnow().isoformat()}Z", body_style))
+    story.append(Paragraph(f"• Timestamp: {datetime.now(timezone.utc).isoformat()}Z", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("System Authority:", body_style))
     story.append(Paragraph("• Name: Kore Society Sovereign DAO Cooperative", body_style))
     story.append(Paragraph("• Role: System Settlement Authority", body_style))
     story.append(Paragraph(f"• Signature: RSA-SHA256", body_style))
-    story.append(Paragraph(f"• Timestamp: {datetime.utcnow().isoformat()}Z", body_style))
+    story.append(Paragraph(f"• Timestamp: {datetime.now(timezone.utc).isoformat()}Z", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("Notary Public:", body_style))
     story.append(Paragraph("• Jurisdiction: South Africa", body_style))
     story.append(Paragraph("• Notary Registration: Active", body_style))
-    story.append(Paragraph(f"• Notarization Date: {datetime.utcnow().strftime('%Y-%m-%d')}", body_style))
+    story.append(Paragraph(f"• Notarization Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", body_style))
     story.append(Spacer(1, 0.2*inch))
     
     story.append(Paragraph("RELEASE NOTES", heading_style))
-    story.append(Paragraph(f"Release Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
+    story.append(Paragraph(f"Release Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
     story.append(Paragraph(f"Release Status: COMPLETED", body_style))
     story.append(Paragraph(f"Transfer Status: FINALIZED", body_style))
     story.append(Paragraph(f"Settlement Status: T+0 COMPLETED", body_style))
@@ -345,7 +345,7 @@ def generate_comprehensive_kip_pack():
     story.append(Spacer(1, 0.3*inch))
     
     story.append(Paragraph("END OF COMPREHENSIVE KIP PACK", heading_style))
-    story.append(Paragraph(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
+    story.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
     story.append(Paragraph("Kore Collective (Pty) Ltd - Registration No. 2020/118214/07", body_style))
     
     doc.build(story)

@@ -35,6 +35,12 @@ metadata:
     {{- range $key, $value := .Values.apiGateway.ingress.annotations }}
     {{ $key }}: {{ $value | quote }}
     {{- end }}
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.apiGateway.ingress.className | default "nginx" }}
   tls:
@@ -50,8 +56,8 @@ spec:
     - host: {{ .host }}
       http:
         paths:
-          # API v77.7.7 routes
-          - path: /api/v77.7.7
+          # API v7.7.7 routes
+          - path: /api/v7.7.7
             pathType: Prefix
             backend:
               service:
@@ -101,11 +107,19 @@ metadata:
     nginx.ingress.kubernetes.io/grpc-backend: "true"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - fabric.korenet.cloud
+        - fabric-data.korenet.cloud
       secretName: wildcardcloudcert
   rules:
     - host: fabric.korenet.cloud
@@ -116,6 +130,16 @@ spec:
             backend:
               service:
                 name: fabric-service
+                port:
+                  number: 50051
+    - host: fabric-data.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fabric-data
                 port:
                   number: 50051
 ---
@@ -139,6 +163,13 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
     nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:

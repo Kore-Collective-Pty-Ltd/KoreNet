@@ -7,7 +7,7 @@ The Genesis Transaction must contain:
 - 1 payment confirmation slip
 - 1 Kore ID
 - 1 UETR
-- 1 PayPack 77.7.7
+- 1 PayPack 7.7.7
 - 1 ledger record
 - 1 transaction visibility broadcast
 """
@@ -144,7 +144,7 @@ class GenesisTransactionExecutor:
         2. 1 payment confirmation slip -> bank_slip captured
         3. 1 Kore ID -> kore_id assigned
         4. 1 UETR -> uetr assigned
-        5. 1 PayPack 77.7.7 -> paypack_path set
+        5. 1 PayPack 7.7.7 -> paypack_path set
         6. 1 ledger record -> ledger_records non-empty
         7. 1 transaction visibility broadcast -> visibility_broadcast set
         """

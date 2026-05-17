@@ -1,6 +1,6 @@
 # OmniView Universal Visibility Pipeline
 
-**Version:** 77.7.77.7  
+**Version:** 7.7.77.7  
 **Vendor:** Kore Collective Pty Ltd (Registration: 2020/118214/07)
 
 ## Overview
@@ -168,11 +168,11 @@ dotnet run --project OmniView.Job/OmniView.Job.csproj -- \
 dotnet run --project OmniView.Service/OmniView.Service.csproj
 
 # Or via Docker
-docker build -f Dockerfile.service -t omniview-service:77.7.77.7 .
+docker build -f Dockerfile.service -t omniview-service:7.7.77.7 .
 docker run -d --name omniview-service \
   -v /data/omniview:/data/omniview \
   -e OmniView__KoreNetSources__ServiceBus__ConnectionString="..." \
-  omniview-service:77.7.77.7
+  omniview-service:7.7.77.7
 ```
 
 ## Docker Images
@@ -188,15 +188,15 @@ Build commands:
 
 ```bash
 # Build job image
-docker build -f Dockerfile.job -t korenetsacr.azurecr.io/korenet/omniview-job:77.7.77.7 .
+docker build -f Dockerfile.job -t korenetsacr.azurecr.io/korenet/omniview-job:7.7.77.7 .
 
 # Build service image
-docker build -f Dockerfile.service -t korenetsacr.azurecr.io/korenet/omniview-service:77.7.77.7 .
+docker build -f Dockerfile.service -t korenetsacr.azurecr.io/korenet/omniview-service:7.7.77.7 .
 
 # Push to ACR
 az acr login --name korenetsacr
-docker push korenetsacr.azurecr.io/korenet/omniview-job:77.7.77.7
-docker push korenetsacr.azurecr.io/korenet/omniview-service:77.7.77.7
+docker push korenetsacr.azurecr.io/korenet/omniview-job:7.7.77.7
+docker push korenetsacr.azurecr.io/korenet/omniview-service:7.7.77.7
 ```
 
 ## Kubernetes Deployment
@@ -207,7 +207,7 @@ Deploy using Helm:
 # Deploy to AKS
 helm upgrade --install omniview ./helm/omniview-service \
   --namespace default \
-  --set image.tag=77.7.77.7 \
+  --set image.tag=7.7.77.7 \
   --set config.omniview.lick.sovereign.apiKey=$LICK_SOVEREIGN_API_KEY \
   --set config.omniview.lick.standard.apiKey=$LICK_STANDARD_API_KEY \
   --set config.omniview.lick.universal.apiKey=$LICK_UNIVERSAL_API_KEY \

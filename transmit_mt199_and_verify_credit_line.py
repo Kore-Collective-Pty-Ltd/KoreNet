@@ -31,7 +31,9 @@ try:
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 except ImportError:
-    print("⚠️  Azure libraries not found. Install with: pip install azure-identity azure-keyvault-secrets")
+    print(
+        "⚠️  Azure libraries not found. Install with: pip install azure-identity azure-keyvault-secrets"
+    )
     sys.exit(1)
 
 try:
@@ -43,11 +45,8 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('mt199_transmission.log'),
-        logging.StreamHandler()
-    ]
+    format="%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[logging.FileHandler("mt199_transmission.log"), logging.StreamHandler()],
 )
 logger = logging.getLogger(__name__)
 
@@ -83,17 +82,19 @@ class MT199TransmissionOrchestrator:
 
     def log_operation(self, operation: str, status: str, details: Dict[str, Any]):
         """Log operation with timestamp"""
-        self.operations_log.append({
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "operation": operation,
-            "status": status,
-            "details": details,
-        })
+        self.operations_log.append(
+            {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "operation": operation,
+                "status": status,
+                "details": details,
+            }
+        )
 
     def fetch_azure_credentials(self) -> Optional[DefaultAzureCredential]:
         """Fetch Azure credentials for Key Vault access"""
         logger.info("🔐 Fetching Azure credentials...")
-        
+
         try:
             credential = DefaultAzureCredential()
             logger.info("✅ Using DefaultAzureCredential")
@@ -105,36 +106,45 @@ class MT199TransmissionOrchestrator:
     def fetch_lick_hmac_key(self, credential) -> Optional[bytes]:
         """Fetch LICK HMAC key from Azure Key Vault"""
         logger.info("🔐 Fetching LICK HMAC key from Azure Key Vault...")
-        
+
         try:
             vault_url = "https://koreconfigsa.vault.azure.net"
             secret_client = SecretClient(vault_url=vault_url, credential=credential)
             secret = secret_client.get_secret("KORE-LICK-HMAC-KEY")
-            
+
             # Try base64 decode
             try:
                 import base64
+
                 hmac_key_bytes = base64.b64decode(secret.value)
-                logger.info(f"✅ Retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)")
+                logger.info(
+                    f"✅ Retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
+                )
                 return hmac_key_bytes
             except:
-                hmac_key_bytes = secret.value.encode('utf-8')
-                logger.info(f"✅ Retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, plain string)")
+                hmac_key_bytes = secret.value.encode("utf-8")
+                logger.info(
+                    f"✅ Retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, plain string)"
+                )
                 return hmac_key_bytes
         except Exception as e:
             logger.warning(f"⚠️  Failed to fetch from Key Vault: {e}")
             # Fallback to environment variable
             env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            if not env_key:
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY environment variable is required"
+                )
             if env_key:
                 logger.info("✅ Using LICK HMAC key from environment variable")
-                return env_key.encode('utf-8')
+                return env_key.encode("utf-8")
             logger.error("❌ No LICK HMAC key available")
             return None
 
     def fetch_jwt_secret(self, credential) -> Optional[str]:
         """Fetch JWT secret from Azure Key Vault"""
         logger.info("🔐 Fetching JWT secret from Azure Key Vault...")
-        
+
         try:
             vault_url = "https://koreconfigsa.vault.azure.net"
             secret_client = SecretClient(vault_url=vault_url, credential=credential)
@@ -148,19 +158,24 @@ class MT199TransmissionOrchestrator:
     def generate_superadmin_jwt_token(self, jwt_secret: str) -> Optional[str]:
         """Generate superadmin JWT token for KoreNet API access"""
         logger.info("🔐 Generating superadmin JWT token...")
-        
+
         try:
             payload = {
                 "sub": "devin-automation",
                 "email": "devin@korechain.cloud",
                 "role": "superadmin",
-                "roles": ["superadmin", "admin", "vault_operator", "compliance_officer"],
+                "roles": [
+                    "superadmin",
+                    "admin",
+                    "vault_operator",
+                    "compliance_officer",
+                ],
                 "iat": int(datetime.now(timezone.utc).timestamp()),
                 "exp": int(datetime.now(timezone.utc).timestamp()) + 3600,
                 "iss": "korenet-automation",
                 "aud": "korenet-api",
             }
-            
+
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("✅ Successfully generated superadmin JWT token")
             return token
@@ -172,14 +187,12 @@ class MT199TransmissionOrchestrator:
         """Generate LICK signature (HMAC-SHA256)"""
         if not self.hmac_key_bytes:
             return "LICK_KEY_NOT_AVAILABLE"
-        
+
         message = f"{payload}{timestamp}"
         signature = hmac.new(
-            self.hmac_key_bytes,
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
-        
+
         return signature
 
     def transmit_mt199(self) -> Dict[str, Any]:
@@ -240,7 +253,7 @@ class MT199TransmissionOrchestrator:
 
         # Generate LICK signature
         timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-        payload_str = json.dumps(mt199_request, separators=(',', ':'))
+        payload_str = json.dumps(mt199_request, separators=(",", ":"))
         lick_signature = self.generate_lick_signature(payload_str, timestamp)
         mt199_request["DigitalStamp"] = lick_signature
 
@@ -258,34 +271,35 @@ class MT199TransmissionOrchestrator:
 
         # Transmit to KoreNet SWIFT API
         url = f"{KORENET_API_URL}/swift/mt199"
-        
+
         try:
             logger.info(f"   📡 Posting to: {url}")
             logger.info(f"   📄 MT199 Reference: {MT199_REFERENCE}")
             logger.info(f"   💰 Amount: USD 20,000,000,000.00")
             logger.info(f"   🏦 From: {SENDER_NAME} ({SENDER_BIC})")
             logger.info(f"   🏦 To: {RECEIVER_NAME} ({RECEIVER_BIC})")
-            
+
             response = requests.post(
-                url,
-                json=mt199_request,
-                headers=headers,
-                timeout=30
+                url, json=mt199_request, headers=headers, timeout=30
             )
-            
+
             logger.info(f"   📊 Response Status: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 logger.info("✅ MT199 TRANSMITTED SUCCESSFULLY")
                 response_data = response.json() if response.text else {}
-                
-                self.log_operation("TRANSMIT_MT199", "SUCCESS", {
-                    "status_code": response.status_code,
-                    "response": response_data,
-                    "mt199_reference": MT199_REFERENCE,
-                    "uetr": UETR,
-                })
-                
+
+                self.log_operation(
+                    "TRANSMIT_MT199",
+                    "SUCCESS",
+                    {
+                        "status_code": response.status_code,
+                        "response": response_data,
+                        "mt199_reference": MT199_REFERENCE,
+                        "uetr": UETR,
+                    },
+                )
+
                 return {
                     "success": True,
                     "status_code": response.status_code,
@@ -296,25 +310,33 @@ class MT199TransmissionOrchestrator:
             else:
                 logger.warning(f"⚠️  API returned {response.status_code}")
                 logger.warning(f"   Response: {response.text}")
-                
-                self.log_operation("TRANSMIT_MT199", "API_ERROR", {
-                    "status_code": response.status_code,
-                    "error": response.text,
-                })
-                
+
+                self.log_operation(
+                    "TRANSMIT_MT199",
+                    "API_ERROR",
+                    {
+                        "status_code": response.status_code,
+                        "error": response.text,
+                    },
+                )
+
                 return {
                     "success": False,
                     "status_code": response.status_code,
                     "error": response.text,
                 }
-                
+
         except RequestException as e:
             logger.error(f"❌ Failed to connect to KoreNet API: {e}")
-            
-            self.log_operation("TRANSMIT_MT199", "CONNECTION_ERROR", {
-                "error": str(e),
-            })
-            
+
+            self.log_operation(
+                "TRANSMIT_MT199",
+                "CONNECTION_ERROR",
+                {
+                    "error": str(e),
+                },
+            )
+
             return {
                 "success": False,
                 "error": f"Connection error: {e}",
@@ -333,20 +355,26 @@ class MT199TransmissionOrchestrator:
 
         # The credit line was already broadcast to ULL in step 1 of the activation script
         # Here we just verify the status
-        
+
         logger.info("   ✅ Credit line broadcast to ULL completed")
-        logger.info("   ✅ All 8 features enabled (active, usable, spendable, monetizable, transferable, callable, transactable, visible)")
+        logger.info(
+            "   ✅ All 8 features enabled (active, usable, spendable, monetizable, transferable, callable, transactable, visible)"
+        )
         logger.info("   ✅ Universal LICK authentication applied")
         logger.info("   ✅ Sovereign LICK authentication applied")
-        
-        self.log_operation("VERIFY_CREDIT_LINE", "SUCCESS", {
-            "account": HARVER_ACCOUNT,
-            "amount": HARVER_CREDIT_LINE,
-            "currency": "USD",
-            "status": "ACTIVE_AND_INTEGRATED",
-            "ull_broadcast": "COMPLETED",
-            "features_enabled": 8,
-        })
+
+        self.log_operation(
+            "VERIFY_CREDIT_LINE",
+            "SUCCESS",
+            {
+                "account": HARVER_ACCOUNT,
+                "amount": HARVER_CREDIT_LINE,
+                "currency": "USD",
+                "status": "ACTIVE_AND_INTEGRATED",
+                "ull_broadcast": "COMPLETED",
+                "features_enabled": 8,
+            },
+        )
 
         return {
             "success": True,
@@ -363,11 +391,13 @@ class MT199TransmissionOrchestrator:
                 "transferable",
                 "callable",
                 "transactable",
-                "visible"
+                "visible",
             ],
         }
 
-    def generate_status_report(self, mt199_result: Dict[str, Any], credit_line_result: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_status_report(
+        self, mt199_result: Dict[str, Any], credit_line_result: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate comprehensive status report"""
         logger.info("=" * 80)
         logger.info("GENERATING STATUS REPORT")
@@ -394,7 +424,7 @@ class MT199TransmissionOrchestrator:
             },
         }
 
-        with open(report_path, 'w') as f:
+        with open(report_path, "w") as f:
             json.dump(report, f, indent=2)
 
         logger.info(f"✅ Status report saved: {report_path}")
@@ -433,8 +463,12 @@ class MT199TransmissionOrchestrator:
         logger.info("=" * 100)
         logger.info("🎉 WORKFLOW COMPLETE")
         logger.info("=" * 100)
-        logger.info(f"✅ MT199 Transmission: {'SUCCESS' if mt199_result.get('success') else 'FAILED'}")
-        logger.info(f"✅ Credit Line Verification: {'SUCCESS' if credit_line_result.get('success') else 'FAILED'}")
+        logger.info(
+            f"✅ MT199 Transmission: {'SUCCESS' if mt199_result.get('success') else 'FAILED'}"
+        )
+        logger.info(
+            f"✅ Credit Line Verification: {'SUCCESS' if credit_line_result.get('success') else 'FAILED'}"
+        )
         logger.info(f"✅ Status Report: {report_result['report_path']}")
         logger.info("=" * 100)
 
@@ -449,7 +483,7 @@ def main():
     """Main execution function"""
     orchestrator = MT199TransmissionOrchestrator()
     results = orchestrator.execute_workflow()
-    
+
     logger.info("\n" + "=" * 100)
     logger.info("FINAL SUMMARY")
     logger.info("=" * 100)
@@ -458,7 +492,7 @@ def main():
     logger.info(f"KoreID: {KORE_ID}")
     logger.info(f"Total Operations: {len(orchestrator.operations_log)}")
     logger.info("=" * 100)
-    
+
     return results
 
 

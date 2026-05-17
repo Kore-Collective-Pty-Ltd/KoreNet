@@ -2,17 +2,18 @@
 """
 Execute $2B USD Transfer - Try with LICK-KEY-BRYAN-MAIDEN
 """
-import os
-import json
-import requests
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
 
+import requests
+
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # LICK-KEY-BRYAN-MAIDEN from Azure Key Vault (hex format)
 LICK_BRYAN_MAIDEN_KEY = (

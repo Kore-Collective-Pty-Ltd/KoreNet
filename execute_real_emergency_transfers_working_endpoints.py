@@ -7,12 +7,13 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses correct API endpoints based on working transfer scripts.
 Final implementation with verified endpoint structure.
 """
-import requests
-import json
 import datetime
+import json
 import os
-import uuid
 import time
+import uuid
+
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/nostro-transfer"
@@ -63,7 +64,7 @@ def get_production_token():
     try:
         print("🔍 Getting production token from environment...")
 
-        jwt_bearer = os.getenv("JWT_BEARER")
+        jwt_bearer = os.getenv("JWT_BEARER", "")
         if jwt_bearer:
             print("✅ Found JWT_BEARER token")
             return jwt_bearer
@@ -140,7 +141,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
             try:
                 response_data = response.json()
                 print("✅ Luke EUR Transfer executed successfully!")
-                print(f"Response: {json.dumps(response_data, indent=2)}")
+                print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
                 transaction_id = (
                     response_data.get("transferId")
@@ -176,7 +177,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
 
                 filename = f"real_luke_eur_working_endpoints_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -213,7 +214,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
 
                 filename = f"real_luke_eur_working_endpoints_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -283,7 +284,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
             try:
                 response_data = response.json()
                 print("✅ Lara USD Transfer executed successfully!")
-                print(f"Response: {json.dumps(response_data, indent=2)}")
+                print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
                 transaction_id = (
                     response_data.get("transferId")
@@ -318,7 +319,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
 
                 filename = f"real_lara_usd_working_endpoints_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -354,7 +355,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
 
                 filename = f"real_lara_usd_working_endpoints_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -443,7 +444,7 @@ def main():
 
         for method, data in results.items():
             if data.get("success") and data.get("result"):
-                result_data = data["result"]
+                result_data = data.get("result", None)
                 amount = result_data.get("amount", 0)
                 status = result_data.get("status", "null")
                 real_exec = result_data.get("real_execution", False)

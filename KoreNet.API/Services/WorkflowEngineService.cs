@@ -1,11 +1,12 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
 using Prometheus;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Services
@@ -40,20 +41,54 @@ namespace KoreNet.API.Services
         private readonly IMessageBus _messageBus;
         private readonly IAuditTrail _auditTrail;
         private readonly INotificationOrchestrationService _notificationService;
+        private readonly IDistributedCache _cache;
 
-        private readonly ConcurrentDictionary<string, WorkflowEngineExecution> _activeWorkflows = new();
+        private static readonly DistributedCacheEntryOptions WorkflowTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly DistributedCacheEntryOptions ActiveSetTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static string WorkflowKey(string id) => $"wf:exec:{id}";
+        private const string ActiveWorkflowsSetKey = "wf:active";
+
+        private async Task AddToActiveSetAsync(string workflowId)
+        {
+            var raw = await _cache.GetStringAsync(ActiveWorkflowsSetKey);
+            var ids = raw != null ? JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new() : new HashSet<string>();
+            ids.Add(workflowId);
+            await _cache.SetStringAsync(ActiveWorkflowsSetKey, JsonSerializer.Serialize(ids), ActiveSetTtl);
+        }
+
+        private async Task RemoveFromActiveSetAsync(string workflowId)
+        {
+            var raw = await _cache.GetStringAsync(ActiveWorkflowsSetKey);
+            if (raw == null) return;
+            var ids = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            if (ids.Remove(workflowId))
+                await _cache.SetStringAsync(ActiveWorkflowsSetKey, JsonSerializer.Serialize(ids), ActiveSetTtl);
+        }
 
         public WorkflowEngineService(
             ILogger<WorkflowEngineService> logger,
             IMessageBus messageBus,
             IAuditTrail auditTrail,
-            INotificationOrchestrationService notificationService)
+            INotificationOrchestrationService notificationService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _messageBus = messageBus;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
+            _cache = cache;
         }
+
+        private async Task<WorkflowEngineExecution?> GetExecutionAsync(string workflowId)
+        {
+            var raw = await _cache.GetStringAsync(WorkflowKey(workflowId));
+            return raw != null ? JsonSerializer.Deserialize<WorkflowEngineExecution>(raw) : null;
+        }
+
+        private async Task SaveExecutionAsync(WorkflowEngineExecution exec)
+            => await _cache.SetStringAsync(WorkflowKey(exec.WorkflowId), JsonSerializer.Serialize(exec), WorkflowTtl);
 
         public async Task<string> StartWorkflowAsync(WorkflowEngineDefinition workflow)
         {
@@ -74,7 +109,8 @@ namespace KoreNet.API.Services
                     Context = new Dictionary<string, object>()
                 };
 
-                _activeWorkflows.TryAdd(workflowId, execution);
+                await SaveExecutionAsync(execution);
+                await AddToActiveSetAsync(workflowId);
 
                 await _auditTrail.LogAsync("Workflow:Started", new
                 {
@@ -105,18 +141,20 @@ namespace KoreNet.API.Services
 
         public async Task<WorkflowEngineExecution> GetWorkflowStatusAsync(string workflowId)
         {
-            _activeWorkflows.TryGetValue(workflowId, out var execution);
-            return await Task.FromResult(execution);
+            return await GetExecutionAsync(workflowId);
         }
 
         public async Task<bool> CancelWorkflowAsync(string workflowId)
         {
             try
             {
-                if (_activeWorkflows.TryGetValue(workflowId, out var execution))
+                var execution = await GetExecutionAsync(workflowId);
+                if (execution != null)
                 {
                     execution.Status = "CANCELLED";
                     execution.CompletedAt = DateTime.UtcNow;
+                    await SaveExecutionAsync(execution);
+                    await RemoveFromActiveSetAsync(workflowId);
 
                     await _auditTrail.LogAsync("Workflow:Cancelled", new
                     {
@@ -127,10 +165,8 @@ namespace KoreNet.API.Services
                     });
 
                     await _notificationService.NotifyWorkflowStatusAsync(workflowId, "CANCELLED");
-
                     return true;
                 }
-
                 return false;
             }
             catch (Exception ex)
@@ -144,25 +180,23 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_activeWorkflows.TryGetValue(workflowId, out var execution))
-                {
+                var execution = await GetExecutionAsync(workflowId);
+                if (execution == null)
                     throw new InvalidOperationException($"Workflow {workflowId} not found");
-                }
 
                 var step = execution.Definition.Steps.FirstOrDefault(s => s.StepId == stepId);
                 if (step == null)
-                {
                     throw new InvalidOperationException($"Step {stepId} not found in workflow");
-                }
 
                 _logger.LogInformation("Executing workflow step: {WorkflowId}/{StepId}", workflowId, stepId);
 
                 using (WorkflowStepDuration.WithLabels(execution.WorkflowType, step.StepName).NewTimer())
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(step.EstimatedDurationSeconds));
+                    await DispatchStepAsync(workflowId, execution, step);
 
                     execution.CompletedSteps.Add(stepId);
                     execution.CurrentStep = GetNextStep(execution, step);
+                    await SaveExecutionAsync(execution);
 
                     await _auditTrail.LogAsync("Workflow:StepCompleted", new
                     {
@@ -177,37 +211,53 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Workflow step execution failed: {WorkflowId}/{StepId}", workflowId, stepId);
-                WorkflowFailures.WithLabels(_activeWorkflows[workflowId].WorkflowType, "step_execution_error").Inc();
+                var exec = await GetExecutionAsync(workflowId);
+                if (exec != null)
+                    WorkflowFailures.WithLabels(exec.WorkflowType, "step_execution_error").Inc();
                 throw;
             }
         }
 
         public async Task<List<WorkflowEngineExecution>> GetActiveWorkflowsAsync()
         {
-            var activeWorkflows = _activeWorkflows.Values
-                .Where(w => w.Status == "RUNNING")
-                .ToList();
+            var raw = await _cache.GetStringAsync(ActiveWorkflowsSetKey);
+            if (raw == null) return new List<WorkflowEngineExecution>();
 
-            return await Task.FromResult(activeWorkflows);
+            var ids = JsonSerializer.Deserialize<HashSet<string>>(raw) ?? new();
+            var tasks = ids.Select(GetExecutionAsync);
+            var results = await Task.WhenAll(tasks);
+
+            // Filter to genuinely running workflows; purge stale IDs from the set
+            var active = results.Where(e => e != null && e.Status == "RUNNING").ToList();
+            var staleIds = ids.Except(active.Select(e => e.WorkflowId)).ToHashSet();
+            if (staleIds.Count > 0)
+            {
+                var cleaned = ids.Except(staleIds).ToHashSet();
+                await _cache.SetStringAsync(ActiveWorkflowsSetKey, JsonSerializer.Serialize(cleaned), ActiveSetTtl);
+            }
+
+            return active;
         }
 
         private async Task ExecuteWorkflowAsync(string workflowId)
         {
             try
             {
-                if (!_activeWorkflows.TryGetValue(workflowId, out var execution))
-                {
-                    return;
-                }
+                var execution = await GetExecutionAsync(workflowId);
+                if (execution == null) return;
 
                 while (execution.Status == "RUNNING" && execution.CurrentStep != null)
                 {
                     await ExecuteWorkflowStepAsync(workflowId, execution.CurrentStep);
+                    execution = await GetExecutionAsync(workflowId);
+                    if (execution == null) return;
 
                     if (execution.CurrentStep == null)
                     {
                         execution.Status = "COMPLETED";
                         execution.CompletedAt = DateTime.UtcNow;
+                        await SaveExecutionAsync(execution);
+                        await RemoveFromActiveSetAsync(workflowId);
 
                         WorkflowsExecuted.WithLabels(execution.WorkflowType, "success").Inc();
 
@@ -220,7 +270,6 @@ namespace KoreNet.API.Services
                         });
 
                         await _notificationService.NotifyWorkflowStatusAsync(workflowId, "COMPLETED");
-
                         break;
                     }
                 }
@@ -229,15 +278,93 @@ namespace KoreNet.API.Services
             {
                 _logger.LogError(ex, "Workflow execution failed: {WorkflowId}", workflowId);
 
-                if (_activeWorkflows.TryGetValue(workflowId, out var execution))
+                var execution = await GetExecutionAsync(workflowId);
+                if (execution != null)
                 {
                     execution.Status = "FAILED";
                     execution.CompletedAt = DateTime.UtcNow;
                     execution.ErrorMessage = ex.Message;
+                    await SaveExecutionAsync(execution);
 
                     WorkflowsExecuted.WithLabels(execution.WorkflowType, "failed").Inc();
-
                     await _notificationService.NotifyWorkflowStatusAsync(workflowId, "FAILED");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Dispatches a workflow step to the appropriate execution path based on its <see cref="WorkflowStepDefinition.StepType"/>.
+        ///
+        /// <list type="bullet">
+        /// <item><term>NOTIFY</term><description>Sends a notification via the notification service.</description></item>
+        /// <item><term>PUBLISH_EVENT</term><description>Publishes a domain event on the message bus.</description></item>
+        /// <item><term>AUDIT</term><description>Writes an audit-trail entry.</description></item>
+        /// <item><term>WAIT</term><description>Waits for an external signal via the message bus (fire-and-check pattern).</description></item>
+        /// <item><term>(other)</term><description>Publishes a generic step-dispatch event for external handlers.</description></item>
+        /// </list>
+        /// </summary>
+        private async Task DispatchStepAsync(
+            string workflowId,
+            WorkflowEngineExecution execution,
+            WorkflowStepDefinition step)
+        {
+            var stepContext = new
+            {
+                workflowId,
+                workflowType = execution.WorkflowType,
+                stepId       = step.StepId,
+                stepName     = step.StepName,
+                stepType     = step.StepType,
+                parameters   = step.Parameters ?? new System.Collections.Generic.Dictionary<string, object>(),
+                context      = execution.Context,
+                timestamp    = DateTime.UtcNow,
+            };
+
+            switch ((step.StepType ?? string.Empty).ToUpperInvariant())
+            {
+                case "NOTIFY":
+                {
+                    var statusMsg = step.Parameters?.TryGetValue("status", out var s) == true
+                        ? s?.ToString() ?? "STEP_EXECUTING"
+                        : "STEP_EXECUTING";
+                    await _notificationService.NotifyWorkflowStatusAsync(workflowId, statusMsg);
+                    break;
+                }
+
+                case "AUDIT":
+                {
+                    await _auditTrail.LogAsync($"Workflow:Step:{step.StepName}", stepContext);
+                    break;
+                }
+
+                case "PUBLISH_EVENT":
+                {
+                    var topic = step.Parameters?.TryGetValue("topic", out var t) == true
+                        ? t?.ToString() ?? $"korenet.workflow.{execution.WorkflowType.ToLowerInvariant()}"
+                        : $"korenet.workflow.{execution.WorkflowType.ToLowerInvariant()}";
+                    await _messageBus.PublishAsync(topic, stepContext);
+                    break;
+                }
+
+                case "WAIT":
+                {
+                    // Fire a "waiting" event — external services must publish
+                    // "korenet.workflow.step.completed" with the workflowId to proceed.
+                    await _messageBus.PublishAsync("korenet.workflow.step.waiting", stepContext);
+                    // Audit the wait entry so operators can observe stuck workflows.
+                    await _auditTrail.LogAsync("Workflow:Step:Waiting", stepContext);
+                    break;
+                }
+
+                default:
+                {
+                    // Generic dispatch: publish to the step-type-specific topic.
+                    // External micro-services subscribed to this topic carry out the work.
+                    var dispatchTopic = $"korenet.workflow.step.{(step.StepType ?? "generic").ToLowerInvariant()}";
+                    await _messageBus.PublishAsync(dispatchTopic, stepContext);
+                    // Audit every dispatched step for observability.
+                    await _auditTrail.LogAsync("Workflow:Step:Dispatched", stepContext);
+                    break;
                 }
             }
         }

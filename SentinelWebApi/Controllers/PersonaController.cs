@@ -17,10 +17,24 @@ public class PersonaController : ControllerBase
         _logger = logger;
         _personas = new List<Persona>
         {
-            new BryanFuryPersona(),
-            // new TheTricksterPersona(), // Commented out - class not available
+            new GeneralBenjiiPersona(),
+            new AdmiralTogoPersona(),
+            new CaptainBentonPersona(),
+            new KingKongPersona(),
+            new HachikoPersona(),
+            new SentinelPersona(),
+            new KoreMeshPersona(),
+            new MASSPersona(),
+            new AnanziPersona(),
+            new TheDominatrixPersona(),
+            new TheOraclePersona(),
+            new InspectorGadgetPersona(),
+            new TheJuristPersona(),
+            new BobTheBuilderPersona(),
             new LexPersona(),
-            new InspectorGadgetPersona()
+            new BryanFuryPersona(),
+            new LordVaderPersona(),
+            new LiVinciPersona()
         };
     }
 
@@ -72,7 +86,7 @@ public class PersonaController : ControllerBase
     {
         try
         {
-            var persona = _personas.FirstOrDefault(p => 
+            var persona = _personas.FirstOrDefault(p =>
                 p.Name.Equals(personaName, StringComparison.OrdinalIgnoreCase));
 
             if (persona == null)
@@ -124,7 +138,7 @@ public class PersonaController : ControllerBase
     {
         try
         {
-            var persona = _personas.FirstOrDefault(p => 
+            var persona = _personas.FirstOrDefault(p =>
                 p.Name.Equals(personaName, StringComparison.OrdinalIgnoreCase));
 
             if (persona == null)
@@ -136,7 +150,7 @@ public class PersonaController : ControllerBase
             persona.Status = PersonaStatus.Training;
 
             List<ProcessResult> results;
-            
+
             if (string.IsNullOrEmpty(request.ModuleName))
             {
                 results = await persona.ExecuteAllTrainingModules();
@@ -189,7 +203,7 @@ public class PersonaController : ControllerBase
     {
         try
         {
-            var persona = _personas.FirstOrDefault(p => 
+            var persona = _personas.FirstOrDefault(p =>
                 p.Name.Equals(personaName, StringComparison.OrdinalIgnoreCase));
 
             if (persona == null)
@@ -229,7 +243,7 @@ public class PersonaController : ControllerBase
     {
         try
         {
-            var persona = _personas.FirstOrDefault(p => 
+            var persona = _personas.FirstOrDefault(p =>
                 p.Name.Equals(personaName, StringComparison.OrdinalIgnoreCase));
 
             if (persona == null)
@@ -269,7 +283,7 @@ public class PersonaController : ControllerBase
     {
         try
         {
-            var persona = _personas.FirstOrDefault(p => 
+            var persona = _personas.FirstOrDefault(p =>
                 p.Name.Equals(personaName, StringComparison.OrdinalIgnoreCase));
 
             if (persona == null)
@@ -324,7 +338,7 @@ public class PersonaController : ControllerBase
         var specialtyCount = persona.Specialties.Count;
         var moduleCount = persona.TrainingModules.Count;
         var completionBonus = persona.TrainingCompletionPercentage / 100.0;
-        
+
         return Math.Min(100, (specialtyCount * 10) + (moduleCount * 5) + (completionBonus * 30));
     }
 }

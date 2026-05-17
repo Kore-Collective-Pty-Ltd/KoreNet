@@ -8,7 +8,7 @@ namespace KoreNet.Tools.Verify;
 /// <summary>
 /// KoreNet Genesis Anchor Offline Verifier CLI
 /// Verifies genesis.anchor.json files without requiring KoreNet access.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// 
 /// Usage:
 ///   korenet-verify genesis.anchor.json
@@ -18,12 +18,12 @@ namespace KoreNet.Tools.Verify;
 /// </summary>
 class Program
 {
-    private const string Version = "77.7.7";
+    private const string Version = "7.7.7";
     private const string Banner = @"
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║                    KORENET GENESIS ANCHOR VERIFIER                            ║
 ║                         Offline Verification CLI                              ║
-║                            Version 77.7.7                                      ║
+║                            Version 7.7.7                                      ║
 ╚═══════════════════════════════════════════════════════════════════════════════╝
 ";
 
@@ -178,7 +178,11 @@ Genesis anchors are cryptographically verifiable without KoreNet access.
         bool verbose, 
         bool quiet)
     {
-        var repository = new InMemoryGenesisAnchorRepository();
+        // Tools.Verify is an offline CLI — uses in-process repository for verification only (no DB needed)
+        var verifyConnStr = Environment.GetEnvironmentVariable("GENESIS_DB_CONNECTION_STRING") ?? "";
+        KoreNet.Genesis.IGenesisAnchorRepository repository = !string.IsNullOrEmpty(verifyConnStr)
+            ? new PostgresGenesisAnchorRepository(verifyConnStr)
+            : throw new InvalidOperationException("[PRODUCTION ENFORCEMENT] GENESIS_DB_CONNECTION_STRING is required for genesis verification.");
         var service = new GenesisAnchorService(repository);
 
         var result = await service.VerifyAsync(jsonContent);

@@ -387,7 +387,7 @@ This integration complies with:
 
 ## Version History
 
-- v77.7.7 - Current production version
+- v7.7.7 - Current production version
 - Released: November 2025
 - Maintained by: Kore Collective Pty Ltd
 

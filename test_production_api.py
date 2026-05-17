@@ -15,7 +15,7 @@ def test_production_pairing():
     """Test production API pairing endpoint with env token"""
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_BEARER_TOKEN')}",
         "Content-Type": "application/json",
     }
 
@@ -25,7 +25,7 @@ def test_production_pairing():
         "bankName": "Capitec Business",
         "swiftCode": "CABLZAJJ",
         "accountNumber": "1053597150",
-        "branchCode": "450105",
+        "branchCode": "470010",
         "accountHolder": "KORE COLLECTIVE (PTY)LTD",
         "accountType": "business",
     }

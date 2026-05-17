@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "koremesh.fullname" . }}
-  labels:
-    {{- include "koremesh.labels" . | nindent 4 }}
+  labels: {{ include "koremesh.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
     targetPort: grpc
     protocol: TCP
     name: grpc
-  selector:
-    {{- include "koremesh.selectorLabels" . | nindent 4 }}
+  selector: {{ include "koremesh.selectorLabels" . | nindent 4 }}

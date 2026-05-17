@@ -19,6 +19,7 @@ Currencies supported:
 """
 
 import logging
+import os
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -26,7 +27,11 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
 
+import requests
+
 logger = logging.getLogger("KoreNet.MultiCurrency")
+
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
 # Live FX rate cache TTL (seconds)
 _FX_CACHE_TTL = 3600  # 1 hour
@@ -34,6 +39,7 @@ _FX_CACHE_TTL = 3600  # 1 hour
 
 class SettlementCurrency(Enum):
     """Supported settlement currencies."""
+
     ZAR = "ZAR"
     USD = "USD"
     EUR = "EUR"
@@ -51,11 +57,12 @@ class SettlementCurrency(Enum):
 
 class FXRateSource(Enum):
     """FX rate data sources."""
-    SARB = "SARB"              # South African Reserve Bank
-    REUTERS = "REUTERS"        # Thomson Reuters
-    BLOOMBERG = "BLOOMBERG"    # Bloomberg
-    ECB = "ECB"                # European Central Bank
-    INTERNAL = "INTERNAL"      # KoreNet internal rates
+
+    SARB = "SARB"  # South African Reserve Bank
+    REUTERS = "REUTERS"  # Thomson Reuters
+    BLOOMBERG = "BLOOMBERG"  # Bloomberg
+    ECB = "ECB"  # European Central Bank
+    INTERNAL = "INTERNAL"  # KoreNet internal rates
 
 
 # CMA (Common Monetary Area) members -- pegged 1:1 to ZAR
@@ -63,24 +70,24 @@ CMA_CURRENCIES = {"ZAR", "NAD", "SZL", "LSL"}
 
 # Reference FX rates (ZAR-based, indicative for development)
 _REFERENCE_RATES: Dict[str, float] = {
-    "ZAR/USD": 0.0526,    # 1 ZAR = 0.0526 USD (~19 ZAR/USD)
-    "ZAR/EUR": 0.0488,    # 1 ZAR = 0.0488 EUR (~20.5 ZAR/EUR)
-    "ZAR/GBP": 0.0417,    # 1 ZAR = 0.0417 GBP (~24 ZAR/GBP)
-    "ZAR/BWP": 0.7143,    # 1 ZAR = 0.7143 BWP
-    "ZAR/MZN": 3.3684,    # 1 ZAR = 3.3684 MZN
-    "ZAR/ZMW": 1.4211,    # 1 ZAR = 1.4211 ZMW
-    "ZAR/MWK": 91.053,    # 1 ZAR = 91.053 MWK
-    "ZAR/TZS": 138.95,    # 1 ZAR = 138.95 TZS
-    "ZAR/KES": 7.3684,    # 1 ZAR = 7.3684 KES
-    "ZAR/NAD": 1.0000,    # CMA peg
-    "ZAR/SZL": 1.0000,    # CMA peg
-    "ZAR/LSL": 1.0000,    # CMA peg
+    "ZAR/USD": 0.0526,  # 1 ZAR = 0.0526 USD (~19 ZAR/USD)
+    "ZAR/EUR": 0.0488,  # 1 ZAR = 0.0488 EUR (~20.5 ZAR/EUR)
+    "ZAR/GBP": 0.0417,  # 1 ZAR = 0.0417 GBP (~24 ZAR/GBP)
+    "ZAR/BWP": 0.7143,  # 1 ZAR = 0.7143 BWP
+    "ZAR/MZN": 3.3684,  # 1 ZAR = 3.3684 MZN
+    "ZAR/ZMW": 1.4211,  # 1 ZAR = 1.4211 ZMW
+    "ZAR/MWK": 91.053,  # 1 ZAR = 91.053 MWK
+    "ZAR/TZS": 138.95,  # 1 ZAR = 138.95 TZS
+    "ZAR/KES": 7.3684,  # 1 ZAR = 7.3684 KES
+    "ZAR/NAD": 1.0000,  # CMA peg
+    "ZAR/SZL": 1.0000,  # CMA peg
+    "ZAR/LSL": 1.0000,  # CMA peg
 }
 
 # Corridor fee schedule (basis points)
 _CORRIDOR_FEES: Dict[str, int] = {
-    "CMA": 5,         # 0.05% for CMA members
-    "SADC": 25,        # 0.25% for SADC
+    "CMA": 5,  # 0.05% for CMA members
+    "SADC": 25,  # 0.25% for SADC
     "INTERNATIONAL": 50,  # 0.50% for international
 }
 
@@ -88,13 +95,16 @@ _CORRIDOR_FEES: Dict[str, int] = {
 @dataclass
 class FXQuote:
     """Foreign exchange rate quote."""
+
     quote_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     source_currency: str = "ZAR"
     target_currency: str = "USD"
     rate: float = 0.0
     inverse_rate: float = 0.0
     source: FXRateSource = FXRateSource.INTERNAL
-    quoted_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    quoted_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     valid_until: str = ""
     spread_bps: int = 0
 
@@ -115,6 +125,7 @@ class FXQuote:
 @dataclass
 class SettlementResult:
     """Result of a multi-currency settlement."""
+
     settlement_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     source_amount: float = 0.0
     source_currency: str = "ZAR"
@@ -128,7 +139,9 @@ class SettlementResult:
     corridor_type: str = ""
     is_cma: bool = False
     quote: Optional[FXQuote] = None
-    settled_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    settled_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     status: str = "SETTLED"
 
     def to_dict(self) -> Dict[str, Any]:
@@ -167,7 +180,9 @@ class MultiCurrencySettlementEngine:
         self._live_rates: Dict[str, float] = {}
         self._live_rates_fetched_at: float = 0.0
         self._live_rates_source: str = "INTERNAL"
-        logger.info("MultiCurrencySettlementEngine initialized (source=%s)", rate_source.value)
+        logger.info(
+            "MultiCurrencySettlementEngine initialized (source=%s)", rate_source.value
+        )
 
     def set_rate(self, pair: str, rate: float) -> None:
         """Set a custom FX rate (e.g., 'ZAR/USD' = 0.0526)."""
@@ -182,11 +197,9 @@ class MultiCurrencySettlementEngine:
         Falls back to hardcoded reference rates if API unavailable.
         Returns metadata about the fetch operation.
         """
-        import os
-        import urllib.request
         import json as _json
 
-        api_key = os.environ.get("KORENET_FX_API_KEY", "")
+        api_key = os.environ.get("KORENET_FX_API_KEY")
         base_url = os.environ.get(
             "KORENET_FX_API_URL",
             "https://openexchangerates.org/api/latest.json",
@@ -200,46 +213,61 @@ class MultiCurrencySettlementEngine:
         }
 
         if api_key:
-            try:
-                url = f"{base_url}?app_id={api_key}&base=USD"
-                req = urllib.request.Request(url, headers={"Accept": "application/json"})
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    data = _json.loads(resp.read().decode())
+            url = f"{base_url}?app_id={api_key}&base=USD"
+            resp = requests.get(url, headers={"Accept": "application/json"}, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"FX rate fetch failed: HTTP {resp.status_code} — {resp.text[:300]}"
+                )
+            data = resp.json()
 
-                usd_rates = data.get("rates", {})
-                zar_per_usd = usd_rates.get("ZAR", 19.0)
+            usd_rates = data["rates"]
+            zar_per_usd = usd_rates["ZAR"]
 
-                updated = 0
-                for currency in ["USD", "EUR", "GBP", "BWP", "MZN", "ZMW",
-                                 "MWK", "TZS", "KES"]:
-                    if currency in usd_rates and currency != "ZAR":
-                        # Convert USD-based rate to ZAR-based
-                        usd_to_currency = usd_rates[currency]
-                        zar_to_currency = usd_to_currency / zar_per_usd
-                        pair = f"ZAR/{currency}"
-                        self._live_rates[pair] = round(zar_to_currency, 6)
-                        updated += 1
+            updated = 0
+            for currency in [
+                "USD",
+                "EUR",
+                "GBP",
+                "BWP",
+                "MZN",
+                "ZMW",
+                "MWK",
+                "TZS",
+                "KES",
+            ]:
+                if currency in usd_rates and currency != "ZAR":
+                    # Convert USD-based rate to ZAR-based
+                    usd_to_currency = usd_rates[currency]
+                    zar_to_currency = usd_to_currency / zar_per_usd
+                    pair = f"ZAR/{currency}"
+                    self._live_rates[pair] = round(zar_to_currency, 6)
+                    updated += 1
 
-                self._live_rates_fetched_at = time.time()
-                self._live_rates_source = "OPEN_EXCHANGE_RATES"
-                self._rate_source = FXRateSource.REUTERS
-                result["source"] = "OPEN_EXCHANGE_RATES"
-                result["rates_updated"] = updated
-                result["status"] = "LIVE"
-                logger.info("Live FX rates fetched: %d rates updated", updated)
-
-            except Exception as exc:
-                logger.warning("Failed to fetch live FX rates: %s -- using fallback", exc)
-                result["error"] = str(exc)
+            self._live_rates_fetched_at = time.time()
+            self._live_rates_source = "OPEN_EXCHANGE_RATES"
+            self._rate_source = FXRateSource.REUTERS
+            result["source"] = "OPEN_EXCHANGE_RATES"
+            result["rates_updated"] = updated
+            result["status"] = "LIVE"
+            logger.info("Live FX rates fetched: %d rates updated", updated)
         else:
-            logger.info("No FX API key configured (KORENET_FX_API_KEY) -- using reference rates")
-            result["message"] = "No API key configured. Set KORENET_FX_API_KEY for live rates."
+            logger.info(
+                "No FX API key configured (KORENET_FX_API_KEY) -- using reference rates"
+            )
+            result["message"] = (
+                "No API key configured. Set KORENET_FX_API_KEY for live rates."
+            )
 
         return result
 
     def get_live_rate_status(self) -> Dict[str, Any]:
         """Get status of live FX rate feed."""
-        age = time.time() - self._live_rates_fetched_at if self._live_rates_fetched_at > 0 else -1
+        age = (
+            time.time() - self._live_rates_fetched_at
+            if self._live_rates_fetched_at > 0
+            else -1
+        )
         return {
             "source": self._live_rates_source,
             "rates_cached": len(self._live_rates),
@@ -249,8 +277,11 @@ class MultiCurrencySettlementEngine:
             "reference_rates": len(_REFERENCE_RATES),
             "custom_rates": len(self._custom_rates),
             "last_fetched_at": (
-                datetime.fromtimestamp(self._live_rates_fetched_at, tz=timezone.utc).isoformat()
-                if self._live_rates_fetched_at > 0 else None
+                datetime.fromtimestamp(
+                    self._live_rates_fetched_at, tz=timezone.utc
+                ).isoformat()
+                if self._live_rates_fetched_at > 0
+                else None
             ),
         }
 
@@ -335,6 +366,22 @@ class MultiCurrencySettlementEngine:
         converted = round(amount * quote.rate, 2)
         return converted, quote
 
+    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a production POST request with idempotency."""
+        url = f"{API_BASE_URL}/settlement/multicurrency/{path}"
+        headers = {
+            "Content-Type": "application/json",
+            "X-Idempotency-Key": str(uuid.uuid4()),
+            "X-KoreNet-Service": "MultiCurrencySettlementEngine",
+        }
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"MultiCurrencySettlement {path} failed: "
+                f"HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        return resp.json()
+
     def settle(
         self,
         amount: float,
@@ -358,16 +405,33 @@ class MultiCurrencySettlementEngine:
             corridor_type = "INTERNATIONAL"
 
         # Calculate fee
-        fee_bps = _CORRIDOR_FEES.get(corridor_type, 50)
+        fee_bps = _CORRIDOR_FEES[corridor_type]
         fee_amount = round(amount * fee_bps / 10000, 2)
 
         # Net amount after fee
         net_source = amount - fee_amount
 
         # FX conversion
-        target_amount, quote = self.convert(net_source, source_currency, target_currency)
+        target_amount, quote = self.convert(
+            net_source, source_currency, target_currency
+        )
+
+        # Submit settlement to production API
+        payload = {
+            "source_amount": amount,
+            "source_currency": source_currency,
+            "target_amount": target_amount,
+            "target_currency": target_currency,
+            "fx_rate": quote.rate,
+            "fee_amount": fee_amount,
+            "fee_bps": fee_bps,
+            "corridor_type": corridor_type,
+            "corridor": corridor,
+        }
+        api_result = self._post("execute", payload)
 
         result = SettlementResult(
+            settlement_id=api_result["settlement_id"],
             source_amount=amount,
             source_currency=source_currency,
             target_amount=target_amount,
@@ -380,21 +444,36 @@ class MultiCurrencySettlementEngine:
             corridor_type=corridor_type,
             is_cma=is_cma,
             quote=quote,
+            settled_at=api_result["settled_at"],
+            status=api_result["status"],
         )
         self._settlements.append(result)
 
         logger.info(
             "Settlement: %.2f %s -> %.2f %s (fee=%.2f %s, corridor=%s)",
-            amount, source_currency, target_amount, target_currency,
-            fee_amount, source_currency, corridor_type,
+            amount,
+            source_currency,
+            target_amount,
+            target_currency,
+            fee_amount,
+            source_currency,
+            corridor_type,
         )
         return result
 
     def _is_sadc_pair(self, source: str, target: str) -> bool:
         """Check if a currency pair is within SADC region."""
         sadc_currencies = {
-            "ZAR", "BWP", "MZN", "ZMW", "MWK", "TZS", "KES",
-            "NAD", "SZL", "LSL",
+            "ZAR",
+            "BWP",
+            "MZN",
+            "ZMW",
+            "MWK",
+            "TZS",
+            "KES",
+            "NAD",
+            "SZL",
+            "LSL",
         }
         return source in sadc_currencies and target in sadc_currencies
 
@@ -419,8 +498,12 @@ class MultiCurrencySettlementEngine:
         total_volume: Dict[str, float] = {}
         corridor_counts: Dict[str, int] = {}
         for s in self._settlements:
-            total_volume[s.source_currency] = total_volume.get(s.source_currency, 0) + s.source_amount
-            corridor_counts[s.corridor_type] = corridor_counts.get(s.corridor_type, 0) + 1
+            total_volume[s.source_currency] = (
+                total_volume.get(s.source_currency, 0) + s.source_amount
+            )
+            corridor_counts[s.corridor_type] = (
+                corridor_counts.get(s.corridor_type, 0) + 1
+            )
 
         return {
             "total_settlements": len(self._settlements),

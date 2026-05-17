@@ -60,7 +60,7 @@ public class IntegrationService : IIntegrationService
                     ModuleName = m,
                     Status = DeserializeStatus(resp, m),
                     Latency = ExtractLatency(resp),
-                    Version = "77.7.7"
+                    Version = "7.7.7"
                 };
             });
             result.ModuleHealth = (await Task.WhenAll(moduleTasks)).ToList();

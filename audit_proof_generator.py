@@ -1,5 +1,5 @@
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict
 import hmac
 
@@ -35,7 +35,7 @@ class AuditProofGenerator:
             "uetr": uetr,
             "amount": amount,
             "timestamp": timestamp,
-            "proof_timestamp": datetime.utcnow().isoformat(),
+            "proof_timestamp": datetime.now(timezone.utc).isoformat(),
             "proof_state": "generated",
             "data_components": {
                 "txid": txid,
@@ -73,7 +73,7 @@ class AuditProofGenerator:
     ) -> Dict:
         """Synchronize audit proofs across both ledgers"""
         sync_report = {
-            "sync_timestamp": datetime.utcnow().isoformat(),
+            "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             "proofs_synced": 0,
             "sync_errors": [],
             "timestamp_consistency": True,
@@ -139,7 +139,7 @@ class AuditProofGenerator:
         )
 
         return {
-            "report_timestamp": datetime.utcnow().isoformat(),
+            "report_timestamp": datetime.now(timezone.utc).isoformat(),
             "total_audit_proofs": total_proofs,
             "synchronized_proofs": synchronized,
             "sync_success_rate": (

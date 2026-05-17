@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume II: JPM Totality Playbook
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025

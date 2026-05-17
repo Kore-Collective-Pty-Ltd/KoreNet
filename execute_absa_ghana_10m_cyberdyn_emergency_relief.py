@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 
-import json
-import time
 import hashlib
+import hmac
+import json
+import logging
+import os
+import time
 import uuid
 from datetime import datetime, timezone
+
 import requests
-import logging
 
 
 class ABSAGhanaCyberdynEmergencyRelief:
@@ -54,6 +57,46 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
             "priority": "URGENT",
             "processing_code": "IMMEDIATE",
         }
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_force_credit_payment(self):
         """Execute force credit payment with flash settlement"""
@@ -116,6 +159,25 @@ FORCE CREDIT AUTHORIZED - IMMEDIATE SETTLEMENT REQUIRED
         except Exception as e:
             self.logger.error(f"❌ Payment execution failed: {str(e)}")
             return {"payment_data": payment_data, "error": str(e), "success": False}
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def generate_comprehensive_kip_data(self, payment_result):
         """Generate comprehensive KIP data with all 9 sections"""

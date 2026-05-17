@@ -12,7 +12,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Omega Ultra Sovereign Edition - Universal Visibility Service
     /// Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// Supports READ_ONLY and ACTIVE modes for production execution
     /// </summary>
     public interface IOmegaUltraVisibilityService
@@ -46,6 +46,9 @@ namespace Common.Fabric.Services
         Task<OmegaUltraPosition> TransitionToFinalStateAsync(
             OmegaUltraPosition position,
             CancellationToken ct = default);
+
+        Task<VisibilityDashboardData> GetSystemDashboardAsync(CancellationToken ct = default);
+        Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters);
     }
 
     public class OmegaUltraVisibilityService : IOmegaUltraVisibilityService
@@ -805,6 +808,16 @@ namespace Common.Fabric.Services
             position.PendingBalance = 0m;
 
             return position;
+        }
+
+        public async Task<VisibilityDashboardData> GetSystemDashboardAsync(CancellationToken ct = default)
+        {
+            return await _universalVisibility.GetSystemDashboardAsync(ct);
+        }
+
+        public async Task BroadcastOperationAsync(string operation, Dictionary<string, object> parameters)
+        {
+            await _universalVisibility.BroadcastOperationAsync(operation, parameters);
         }
     }
 }

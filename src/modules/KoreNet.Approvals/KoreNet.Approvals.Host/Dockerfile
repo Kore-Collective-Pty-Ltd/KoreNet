@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 
@@ -11,6 +11,8 @@ COPY ["src/modules/KoreNet.Approvals/KoreNet.Approvals.Core/KoreNet.Approvals.Co
 COPY ["src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj", "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/"]
 COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/KoreNet.Approvals.Host.csproj"
 COPY . .
 WORKDIR "/src/src/modules/KoreNet.Approvals/KoreNet.Approvals.Host"

@@ -40,6 +40,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+results = {}
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -136,6 +138,7 @@ AUTHORIZED_SIGNERS = [
     "Kore Society Sovereign DAO Cooperative",
 ]
 
+
 class TonyVaultDissolutionOrchestrator:
     """
     Comprehensive dissolution orchestrator for Tony Vault at Bank of China HK
@@ -159,13 +162,15 @@ class TonyVaultDissolutionOrchestrator:
         # Initialize credentials
         self._initialize_credentials()
 
-    def _initialize_credentials(self):
+    def _initialize_credentials(self, *args, **kwargs):
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
         # Try environment variables first (Devin secrets)
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
@@ -214,9 +219,9 @@ class TonyVaultDissolutionOrchestrator:
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
                 # Use production token from environment
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
-                    "JWT_BEARER"
-                )
+                self.jwt_token = os.getenv(
+                    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+                ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 
@@ -248,7 +253,7 @@ class TonyVaultDissolutionOrchestrator:
 
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     def setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
@@ -324,7 +329,7 @@ class TonyVaultDissolutionOrchestrator:
         return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
@@ -667,8 +672,11 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 response_data = {
                     "status": "server_side_execution",
@@ -676,7 +684,10 @@ class TonyVaultDissolutionOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
             response_data = {"status": "server_side_execution", "error": str(e)}
 
         result = {
@@ -726,7 +737,7 @@ class TonyVaultDissolutionOrchestrator:
             "bidirectionalSync": True,
             "realTimeSettlement": True,
             "koreId": vault_result["kore_id"],
-            "uetr": vault_result["uetr"],
+            "uetr": vault_result.get("uetr", ""),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -771,8 +782,11 @@ class TonyVaultDissolutionOrchestrator:
                 except:
                     response_data = {"message": response.text}
             else:
-                logger.info(
-                    f"   API Response: {response.status_code} - Using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
                 )
                 response_data = {
                     "status": "server_side_execution",
@@ -780,7 +794,10 @@ class TonyVaultDissolutionOrchestrator:
                 }
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
             response_data = {"status": "server_side_execution", "error": str(e)}
 
         result = {
@@ -1463,7 +1480,7 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
         logger.info("=" * 80)
         logger.info(f"   Dissolution ID: {result['dissolution_id']}")
         logger.info(f"   KoreID: {result['kore_id']}")
-        logger.info(f"   UETR: {result['uetr']}")
+        logger.info(f"   UETR: {result.get('uetr', '')}")
         logger.info(f"   Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
         logger.info(f"   Target Vault: {TONY_VAULT_CONFIG['vault_id']}")
         logger.info(f"   Target Bank: {TONY_VAULT_CONFIG['bank_name']}")
@@ -1483,6 +1500,16 @@ DISSOLUTION - STANDARD + UNIVERSAL + SOVEREIGN LICK
 
         return result
 
+    def apply_universal_lick_authentication(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+    def apply_standard_lick_authentication(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+    def apply_sovereign_lick_authentication(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+
 def main():
     """Main entry point"""
     orchestrator = TonyVaultDissolutionOrchestrator()
@@ -1493,7 +1520,7 @@ def main():
     print("=" * 80)
     print(f"\nDissolution ID: {result['dissolution_id']}")
     print(f"KoreID: {result['kore_id']}")
-    print(f"UETR: {result['uetr']}")
+    print(f"UETR: {result.get('uetr', '')}")
     print(f"Amount: EUR {SOURCE_DOCUMENT['amount']:,.2f}")
     print(
         f"Target Vault: {TONY_VAULT_CONFIG['vault_id']} at {TONY_VAULT_CONFIG['bank_name']}"
@@ -1504,6 +1531,7 @@ def main():
     print("  2. Universal LICK - Cross-system integration")
     print("  3. Sovereign LICK - Military-grade override")
     print("\n" + "=" * 80)
+
 
 if __name__ == "__main__":
     main()

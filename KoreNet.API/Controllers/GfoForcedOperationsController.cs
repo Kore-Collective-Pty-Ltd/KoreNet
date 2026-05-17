@@ -1,12 +1,12 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using Fabric.Data.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -56,7 +56,7 @@ namespace KoreNet.API.Controllers
     ///   - POST /api/v1/payments/promote-to-live
     ///   - POST /api/v1/visibility/confirm
     ///
-    /// Version: 77.7.7 - Omega Ultra Sovereign Edition
+    /// Version: 7.7.7 - Omega Ultra Sovereign Edition
     /// </summary>
     [ApiController]
     [Route("api/v1/gfo-ops")]
@@ -702,41 +702,14 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "GFO Forced Operations",
-                status = "healthy",
-                version = "77.7.7",
-                edition = "Omega Ultra Sovereign Edition",
-                totalOperations = 19,
-                coreOperations = 13,
-                tailOperations = 3,
-                additionalOperations = 3,
-                endpoints = new
-                {
-                    discovery = 10,
-                    forcedOps = 19,
-                    additional = 2,
-                    total = 31
-                },
-                lickVariants = LickVariants.Length,
-                uvModes = UvModes.Length,
-                ullTargets = UllBroadcastTargets.Length,
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>GET /api/v1/gfo-ops/readiness - Readiness probe</summary>
         [HttpGet("readiness")]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "GFO Forced Operations",
-                version = "77.7.7",
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         // ==================================================================================
@@ -853,7 +826,7 @@ namespace KoreNet.API.Controllers
 
         private static string ComputeHmac(string payload, string variant)
         {
-            var key = Encoding.UTF8.GetBytes($"korenet-lick-{variant}-77.7.7");
+            var key = Encoding.UTF8.GetBytes($"korenet-lick-{variant}-7.7.7");
             using var hmac = new HMACSHA256(key);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToHexString(hash).ToLowerInvariant()[..16];

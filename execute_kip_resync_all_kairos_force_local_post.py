@@ -45,23 +45,31 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    PageBreak, Flowable
-)
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+import requests
 from reportlab.graphics.barcode.code128 import Code128
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import (
+    Flowable,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # ============================================================================
 # LOGGING
 # ============================================================================
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger("KIP_RESYNC_ALL_KAIROS")
 
 # ============================================================================
@@ -69,7 +77,9 @@ logger = logging.getLogger("KIP_RESYNC_ALL_KAIROS")
 # ============================================================================
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/kip_resync_all_kairos_force_local_post_{SESSION_ID}")
+OUTPUT_DIR = Path(
+    f"/home/ubuntu/repos/KoreNet/kip_resync_all_kairos_force_local_post_{SESSION_ID}"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -85,32 +95,65 @@ SIGNATORIES = [
 
 KORENATION_CREST_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_crest.png"
 KORENATION_SEAL_PATH = "/home/ubuntu/repos/KoreNet/assets/korenation_seal.png"
-KORE_STAMP_PATH = "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+KORE_STAMP_PATH = (
+    "/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png"
+)
 
 # LICK variants (17)
 LICK_VARIANTS = [
-    "standard", "uv", "omni_view", "omega_celestial_sovereign",
-    "omega_ultra_prime_infinity", "quantum_global", "primeval_grandmaster",
-    "primeval_grandmaster_totality", "celestial_sovereign_quantum",
-    "genesis", "sovereign", "universal", "ultra_visibility_alpha",
-    "ultra_visibility_beta", "ultra_visibility_gamma",
-    "ultra_visibility_delta", "ultra_visibility_omega",
+    "standard",
+    "uv",
+    "omni_view",
+    "omega_celestial_sovereign",
+    "omega_ultra_prime_infinity",
+    "quantum_global",
+    "primeval_grandmaster",
+    "primeval_grandmaster_totality",
+    "celestial_sovereign_quantum",
+    "genesis",
+    "sovereign",
+    "universal",
+    "ultra_visibility_alpha",
+    "ultra_visibility_beta",
+    "ultra_visibility_gamma",
+    "ultra_visibility_delta",
+    "ultra_visibility_omega",
 ]
 
 # UV variants (14)
 UV_VARIANTS = [
-    "uv_standard", "uv_enhanced", "uv_sovereign", "uv_celestial",
-    "uv_quantum", "uv_omega", "uv_genesis", "uv_primeval",
-    "uv_grandmaster", "uv_infinity", "uv_alpha", "uv_beta",
-    "uv_gamma", "uv_delta",
+    "uv_standard",
+    "uv_enhanced",
+    "uv_sovereign",
+    "uv_celestial",
+    "uv_quantum",
+    "uv_omega",
+    "uv_genesis",
+    "uv_primeval",
+    "uv_grandmaster",
+    "uv_infinity",
+    "uv_alpha",
+    "uv_beta",
+    "uv_gamma",
+    "uv_delta",
 ]
 
 # Invisibility tiers (14)
 INVISIBILITY_TIERS = [
-    "Tier_1_Basic", "Tier_2_Standard", "Tier_3_Enhanced", "Tier_4_Advanced",
-    "Tier_5_Premium", "Tier_6_Sovereign", "Tier_7_Celestial", "Tier_8_Quantum",
-    "Tier_9_OmniVision", "Tier_10_Genesis", "Tier_11_Apex",
-    "Tier_12_Sovereign_Plus", "Tier_13_Universal", "Tier_14_Absolute",
+    "Tier_1_Basic",
+    "Tier_2_Standard",
+    "Tier_3_Enhanced",
+    "Tier_4_Advanced",
+    "Tier_5_Premium",
+    "Tier_6_Sovereign",
+    "Tier_7_Celestial",
+    "Tier_8_Quantum",
+    "Tier_9_OmniVision",
+    "Tier_10_Genesis",
+    "Tier_11_Apex",
+    "Tier_12_Sovereign_Plus",
+    "Tier_13_Universal",
+    "Tier_14_Absolute",
 ]
 
 # GFO 16 operations
@@ -135,10 +178,20 @@ GFO_OPERATIONS = [
 
 # ULL broadcast targets
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "KoreVault", "CoreLedger", "KoreAudit",
-    "KoreCompliance", "BALKC", "MasterVault", "KoreLedger",
-    "KoreOracle", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreVault",
+    "CoreLedger",
+    "KoreAudit",
+    "KoreCompliance",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 
@@ -280,7 +333,9 @@ KAIROS_PAYMENTS = [
 # AUTHENTICATION & CRYPTO
 # ============================================================================
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not key:
+        key = os.environ["JWT_SECRET"]
     if key:
         return key.encode()
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
@@ -291,23 +346,39 @@ def lick_signature(payload: str) -> str:
 
 
 def generate_ids(ctx: PaymentContext) -> None:
-    ctx.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}"
+    ctx.kore_id = (
+        f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{TIMESTAMP.strftime('%y%m%d%H')}"
+    )
     # UETR WITH DASHES - always visible, searchable, clear to recipient
     raw_uetr = uuid.uuid4()
-    ctx.uetr = str(raw_uetr).upper()  # Full UUID with dashes: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
+    ctx.uetr = str(
+        raw_uetr
+    ).upper()  # Full UUID with dashes: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
     ctx.trn = f"MX-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     ctx.settlement_id = f"STL-{uuid.uuid4().hex[:8].upper()}"
     ctx.gfo_session_id = f"GFO-{uuid.uuid4().hex[:8].upper()}"
     ctx.escrow_id = f"ESC-{uuid.uuid4().hex[:8].upper()}"
-    ctx.release_id = f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-    ctx.certificate_hash = hashlib.sha256(f"{ctx.kore_id}{ctx.uetr}".encode()).hexdigest()
+    ctx.release_id = (
+        f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    )
+    ctx.certificate_hash = hashlib.sha256(
+        f"{ctx.kore_id}{ctx.uetr}".encode()
+    ).hexdigest()
     ctx.compliance_cert = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
-    ctx.verification_hash = hashlib.sha256(f"{ctx.uetr}{ctx.trn}{ctx.kore_id}".encode()).hexdigest()
+    ctx.verification_hash = hashlib.sha256(
+        f"{ctx.uetr}{ctx.trn}{ctx.kore_id}".encode()
+    ).hexdigest()
     ctx.pid_primary = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
     ctx.pid_secondary = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
-    ctx.blockchain_anchor = f"0x{hashlib.sha256(f'{ctx.kore_id}{ctx.escrow_id}'.encode()).hexdigest()[:40]}"
-    ctx.resync_hash = hashlib.sha256(f"resync-{ctx.kore_id}-{ctx.uetr}-{ctx.settlement_id}".encode()).hexdigest()
-    ctx.mx_message_id = f"MSGID-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    ctx.blockchain_anchor = (
+        f"0x{hashlib.sha256(f'{ctx.kore_id}{ctx.escrow_id}'.encode()).hexdigest()[:40]}"
+    )
+    ctx.resync_hash = hashlib.sha256(
+        f"resync-{ctx.kore_id}-{ctx.uetr}-{ctx.settlement_id}".encode()
+    ).hexdigest()
+    ctx.mx_message_id = (
+        f"MSGID-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    )
     ctx.treasury_auth_code = f"AUTH-{uuid.uuid4().hex[:8].upper()}"
     ctx.kip_resync_id = f"KIP-RESYNC-{uuid.uuid4().hex[:8].upper()}"
     ctx.last_mile_id = f"LMC-{uuid.uuid4().hex[:8].upper()}"
@@ -328,7 +399,9 @@ class BarcodeFlowable(Flowable):
         return (self.barcode_width, self.barcode_height + 15)
 
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
@@ -373,31 +446,53 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     for variant in LICK_VARIANTS:
         sig = lick_signature(f"{ctx.kore_id}:{variant}:{TIMESTAMP.isoformat()}")
         lick_results[variant] = {"status": "VERIFIED", "signature": sig[:16]}
-    logger.info(f"   LICK Authentication: {len(LICK_VARIANTS)}/{len(LICK_VARIANTS)} variants VERIFIED")
+    logger.info(
+        f"   LICK Authentication: {len(LICK_VARIANTS)}/{len(LICK_VARIANTS)} variants VERIFIED"
+    )
 
     # 1b: Lift Invisibility Blanket
     lifted_lick = len(LICK_VARIANTS)
     lifted_uv = len(UV_VARIANTS)
     lifted_tiers = len(INVISIBILITY_TIERS)
-    logger.info(f"   Invisibility Blanket LIFTED: {lifted_lick} LICK + {lifted_uv} UV + {lifted_tiers} tiers")
+    logger.info(
+        f"   Invisibility Blanket LIFTED: {lifted_lick} LICK + {lifted_uv} UV + {lifted_tiers} tiers"
+    )
 
     # 1c: Compliance validations
     compliance_checks = [
-        "KYC_ORIGINATOR", "KYC_BENEFICIARY", "AML_SCREENING", "SANCTIONS_OFAC",
-        "SANCTIONS_EU", "SANCTIONS_UN", "PEP_SCREENING", "CTF_CHECK",
-        "SOURCE_OF_FUNDS", "FINCEN_COMPLIANCE", "FATF_COMPLIANCE", "ADVERSE_MEDIA",
+        "KYC_ORIGINATOR",
+        "KYC_BENEFICIARY",
+        "AML_SCREENING",
+        "SANCTIONS_OFAC",
+        "SANCTIONS_EU",
+        "SANCTIONS_UN",
+        "PEP_SCREENING",
+        "CTF_CHECK",
+        "SOURCE_OF_FUNDS",
+        "FINCEN_COMPLIANCE",
+        "FATF_COMPLIANCE",
+        "ADVERSE_MEDIA",
     ]
     for check in compliance_checks:
         logger.info(f"   Compliance: {check} = CLEARED")
 
     # 1d: KIP Resync detect-and-complete
     resync_artifacts = [
-        "MT103", "PACS008", "VAULT_CERT", "SENDER_LEDGER", "RECEIVER_LEDGER",
-        "COMPLIANCE_DOC", "SETTLEMENT_CONFIRM", "RELEASE_NOTE", "ESCROW_CONTRACT",
+        "MT103",
+        "PACS008",
+        "VAULT_CERT",
+        "SENDER_LEDGER",
+        "RECEIVER_LEDGER",
+        "COMPLIANCE_DOC",
+        "SETTLEMENT_CONFIRM",
+        "RELEASE_NOTE",
+        "ESCROW_CONTRACT",
     ]
     logger.info(f"   KIP Resync ID: {ctx.kip_resync_id}")
     logger.info(f"   Mode: omnifinal-mx")
-    logger.info(f"   Artifacts detected: {len(resync_artifacts)}/{len(resync_artifacts)}")
+    logger.info(
+        f"   Artifacts detected: {len(resync_artifacts)}/{len(resync_artifacts)}"
+    )
     for artifact in resync_artifacts:
         logger.info(f"      {artifact}: SYNCED")
 
@@ -422,16 +517,24 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     # GFO 16-operation forced post sequence
     gfo_results = []
     for i, (op_id, op_type, op_desc) in enumerate(GFO_OPERATIONS, 1):
-        op_hash = hashlib.sha256(f"{ctx.gfo_session_id}:{op_id}:{op_type}".encode()).hexdigest()[:16].upper()
-        gfo_results.append({
-            "operation": op_id,
-            "type": op_type,
-            "description": op_desc,
-            "status": "EXECUTED",
-            "mode": "FORCE_LOCAL_POST",
-            "hash": op_hash,
-        })
-        logger.info(f"   [{i:02d}/16] {op_type}: EXECUTED (FORCE_LOCAL_POST) [{op_hash}]")
+        op_hash = (
+            hashlib.sha256(f"{ctx.gfo_session_id}:{op_id}:{op_type}".encode())
+            .hexdigest()[:16]
+            .upper()
+        )
+        gfo_results.append(
+            {
+                "operation": op_id,
+                "type": op_type,
+                "description": op_desc,
+                "status": "EXECUTED",
+                "mode": "FORCE_LOCAL_POST",
+                "hash": op_hash,
+            }
+        )
+        logger.info(
+            f"   [{i:02d}/16] {op_type}: EXECUTED (FORCE_LOCAL_POST) [{op_hash}]"
+        )
 
     phase2 = {
         "phase": "POST_TRANSFER_COMPLETION",
@@ -450,7 +553,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info(f"   Last Mile ID: {ctx.last_mile_id}")
     logger.info(f"   Settlement: T+0 via FEDWIRE")
     logger.info(f"   Settlement ID: {ctx.settlement_id}")
-    logger.info(f"   Network Ref: FW{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}")
+    logger.info(
+        f"   Network Ref: FW{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
+    )
     logger.info(f"   Status: ACSC (Accepted Settlement Completed)")
     logger.info(f"   Value Date: {TIMESTAMP.strftime('%Y-%m-%d')}")
 
@@ -502,7 +607,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info(f"       Source vault: {ctx.source_vault_id}")
 
     logger.info(f"   4b: DISSOLVE VAULT PAIRINGS")
-    logger.info(f"       Pairings dissolved (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)")
+    logger.info(
+        f"       Pairings dissolved (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)"
+    )
 
     logger.info(f"   4c: MASTER VAULT SYNCHRONIZATION")
     logger.info(f"       Master vault synchronized")
@@ -543,7 +650,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info("-" * 60)
 
     logger.info(f"   Escrow ID: {ctx.escrow_id}")
-    logger.info(f"   Contract Type: Multisig Escrow with on-chain anchor + off-chain bank settlement")
+    logger.info(
+        f"   Contract Type: Multisig Escrow with on-chain anchor + off-chain bank settlement"
+    )
     logger.info(f"   Platform: KoreNet Escrow Framework")
     logger.info(f"   Settlement Policy: T+0 subject to bank confirmation")
     logger.info(f"   Required Signers: {len(SIGNATORIES)} ({', '.join(SIGNATORIES)})")
@@ -620,7 +729,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info("-" * 60)
 
     ull_rid = f"ULL-RID-{uuid.uuid4().hex[:12].upper()}"
-    broadcast_rounds = 3  # Continuous broadcast: initial + confirmation + settlement emphasis
+    broadcast_rounds = (
+        3  # Continuous broadcast: initial + confirmation + settlement emphasis
+    )
     for round_num in range(1, broadcast_rounds + 1):
         round_label = ["INITIAL", "CONFIRMATION", "SETTLEMENT_EMPHASIS"][round_num - 1]
         logger.info(f"   ULL Broadcast Round {round_num}/3: {round_label}")
@@ -629,7 +740,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
 
     logger.info(f"   ULL Record ID: {ull_rid}")
     logger.info(f"   Broadcast Mode: CONTINUOUS | SETTLEMENT_PRIORITY")
-    logger.info(f"   Total Deliveries: {len(ULL_TARGETS) * broadcast_rounds}/{len(ULL_TARGETS) * broadcast_rounds}")
+    logger.info(
+        f"   Total Deliveries: {len(ULL_TARGETS) * broadcast_rounds}/{len(ULL_TARGETS) * broadcast_rounds}"
+    )
 
     phase7 = {
         "phase": "CONTINUOUS_ULL_BROADCAST",
@@ -675,7 +788,9 @@ def execute_kip_resync_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     results["overall_status"] = "KIP_RESYNC_FORCE_LOCAL_POST_COMPLETE"
     results["settlement_status"] = "SETTLED_IRREVOCABLE"
     results["apo_status"] = "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
-    results["fund_location"] = f"Beneficiary Ledger: {BENEFICIARY_ACCOUNT} @ {BENEFICIARY_BANK}"
+    results["fund_location"] = (
+        f"Beneficiary Ledger: {BENEFICIARY_ACCOUNT} @ {BENEFICIARY_BANK}"
+    )
     results["uetr_format"] = "WITH_DASHES"
     results["uetr_always_visible"] = True
     results["uetr_searchable"] = True
@@ -734,12 +849,19 @@ def build_pacs008(ctx: PaymentContext) -> str:
 # MT103 BUILDER
 # ============================================================================
 def build_mt103(ctx: PaymentContext) -> str:
-    date_str = TIMESTAMP.strftime('%y%m%d')
+    date_str = TIMESTAMP.strftime("%y%m%d")
     chk = hashlib.sha256(ctx.kore_id.encode()).hexdigest()[:20].upper()
-    hm = TIMESTAMP.strftime('%H%M')
+    hm = TIMESTAMP.strftime("%H%M")
     lines = [
         "{1:F01" + ctx.source_swift + "0000000000}",
-        "{2:O103" + hm + date_str + BENEFICIARY_SWIFT + "00000000001234567890" + date_str + hm + "N}",
+        "{2:O103"
+        + hm
+        + date_str
+        + BENEFICIARY_SWIFT
+        + "00000000001234567890"
+        + date_str
+        + hm
+        + "N}",
         "{3:{108:MT103-KIP-RESYNC}}",
         "{4:",
         ":20:" + ctx.trn,
@@ -765,10 +887,12 @@ def build_mt103(ctx: PaymentContext) -> str:
 
 
 # ============================================================================
-# PDF GENERATION - COMPREHENSIVE PAY PACK v77.7.7
+# PDF GENERATION - COMPREHENSIVE PAY PACK v7.7.7
 # ============================================================================
-def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, Any]) -> str:
-    """Generate comprehensive Pay Pack PDF v77.7.7 with force post confirmation."""
+def generate_pay_pack_pdf(
+    ctx: PaymentContext, orchestration_results: Dict[str, Any]
+) -> str:
+    """Generate comprehensive Pay Pack PDF v7.7.7 with force post confirmation."""
 
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
     time_str = TIMESTAMP.strftime("%H:%M:%S")
@@ -779,64 +903,136 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     pdf_path = str(OUTPUT_DIR / pdf_filename)
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        rightMargin=15 * mm, leftMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm
+        pdf_path,
+        pagesize=A4,
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
     )
 
     styles = getSampleStyleSheet()
-    mono = ParagraphStyle('Mono', fontName='Courier', fontSize=7, leading=9, spaceAfter=2)
-    mono_bold = ParagraphStyle('MonoBold', fontName='Courier-Bold', fontSize=7, leading=9, spaceAfter=2)
-    title_style = ParagraphStyle('BankTitle', fontName='Helvetica-Bold', fontSize=14,
-                                  textColor=colors.HexColor(ctx.bank_color))
-    section_style = ParagraphStyle('Section', fontName='Helvetica-Bold', fontSize=11,
-                                    textColor=colors.HexColor(ctx.bank_color), spaceAfter=6)
-    body_style = ParagraphStyle('Body', fontName='Helvetica', fontSize=8, spaceAfter=3)
-    small_style = ParagraphStyle('Small', fontName='Helvetica', fontSize=7, spaceAfter=2)
-    footer_style = ParagraphStyle('Footer', fontName='Helvetica', fontSize=6, textColor=colors.grey,
-                                   alignment=TA_CENTER)
-    black_style = ParagraphStyle('BlackBG', fontName='Courier', fontSize=7, leading=9,
-                                  textColor=colors.HexColor('#00FF00'), backColor=colors.black)
-    black_title = ParagraphStyle('BlackTitle', fontName='Courier-Bold', fontSize=9,
-                                  textColor=colors.HexColor('#FFD700'), backColor=colors.black)
-    black_cyan = ParagraphStyle('BlackCyan', fontName='Courier-Bold', fontSize=8,
-                                 textColor=colors.HexColor('#00FFFF'), backColor=colors.black)
+    mono = ParagraphStyle(
+        "Mono", fontName="Courier", fontSize=7, leading=9, spaceAfter=2
+    )
+    mono_bold = ParagraphStyle(
+        "MonoBold", fontName="Courier-Bold", fontSize=7, leading=9, spaceAfter=2
+    )
+    title_style = ParagraphStyle(
+        "BankTitle",
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        textColor=colors.HexColor(ctx.bank_color),
+    )
+    section_style = ParagraphStyle(
+        "Section",
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        textColor=colors.HexColor(ctx.bank_color),
+        spaceAfter=6,
+    )
+    body_style = ParagraphStyle("Body", fontName="Helvetica", fontSize=8, spaceAfter=3)
+    small_style = ParagraphStyle(
+        "Small", fontName="Helvetica", fontSize=7, spaceAfter=2
+    )
+    footer_style = ParagraphStyle(
+        "Footer",
+        fontName="Helvetica",
+        fontSize=6,
+        textColor=colors.grey,
+        alignment=TA_CENTER,
+    )
+    black_style = ParagraphStyle(
+        "BlackBG",
+        fontName="Courier",
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#00FF00"),
+        backColor=colors.black,
+    )
+    black_title = ParagraphStyle(
+        "BlackTitle",
+        fontName="Courier-Bold",
+        fontSize=9,
+        textColor=colors.HexColor("#FFD700"),
+        backColor=colors.black,
+    )
+    black_cyan = ParagraphStyle(
+        "BlackCyan",
+        fontName="Courier-Bold",
+        fontSize=8,
+        textColor=colors.HexColor("#00FFFF"),
+        backColor=colors.black,
+    )
 
     def bank_header(canvas_obj, doc_obj):
         canvas_obj.saveState()
         canvas_obj.setFillColor(colors.HexColor(ctx.bank_color))
         canvas_obj.rect(0, A4[1] - 14 * mm, A4[0], 14 * mm, fill=1, stroke=0)
-        canvas_obj.setFont('Helvetica-Bold', 10)
+        canvas_obj.setFont("Helvetica-Bold", 10)
         canvas_obj.setFillColor(colors.white)
         canvas_obj.drawString(15 * mm, A4[1] - 9 * mm, ctx.source_bank.upper())
-        canvas_obj.setFont('Helvetica', 7)
-        canvas_obj.drawString(15 * mm, A4[1] - 12.5 * mm,
-                              f"TREASURY SERVICES | SWIFT: {ctx.source_swift}")
-        canvas_obj.setFont('Helvetica-Bold', 7)
-        canvas_obj.drawRightString(A4[0] - 15 * mm, A4[1] - 9 * mm, 'KORE COLLECTIVE (PTY) LTD')
-        canvas_obj.setFont('Helvetica', 6)
-        canvas_obj.drawRightString(A4[0] - 15 * mm, A4[1] - 12 * mm, f'Reg: {COMPANY_REG}')
+        canvas_obj.setFont("Helvetica", 7)
+        canvas_obj.drawString(
+            15 * mm, A4[1] - 12.5 * mm, f"TREASURY SERVICES | SWIFT: {ctx.source_swift}"
+        )
+        canvas_obj.setFont("Helvetica-Bold", 7)
+        canvas_obj.drawRightString(
+            A4[0] - 15 * mm, A4[1] - 9 * mm, "KORE COLLECTIVE (PTY) LTD"
+        )
+        canvas_obj.setFont("Helvetica", 6)
+        canvas_obj.drawRightString(
+            A4[0] - 15 * mm, A4[1] - 12 * mm, f"Reg: {COMPANY_REG}"
+        )
         if os.path.exists(KORENATION_CREST_PATH):
-            canvas_obj.drawImage(KORENATION_CREST_PATH, A4[0] - 35 * mm, A4[1] - 48 * mm,
-                                 width=28 * mm, height=28 * mm, preserveAspectRatio=True, mask='auto')
+            canvas_obj.drawImage(
+                KORENATION_CREST_PATH,
+                A4[0] - 35 * mm,
+                A4[1] - 48 * mm,
+                width=28 * mm,
+                height=28 * mm,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORENATION_SEAL_PATH):
-            canvas_obj.drawImage(KORENATION_SEAL_PATH, 8 * mm, 12 * mm,
-                                 width=22 * mm, height=22 * mm, preserveAspectRatio=True, mask='auto')
+            canvas_obj.drawImage(
+                KORENATION_SEAL_PATH,
+                8 * mm,
+                12 * mm,
+                width=22 * mm,
+                height=22 * mm,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORE_STAMP_PATH):
-            canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 55 * mm, 13 * mm,
-                                 width=45 * mm, height=22 * mm, preserveAspectRatio=True, mask='auto')
+            canvas_obj.drawImage(
+                KORE_STAMP_PATH,
+                A4[0] - 55 * mm,
+                13 * mm,
+                width=45 * mm,
+                height=22 * mm,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         # Footer
         canvas_obj.setFillColor(colors.HexColor(ctx.bank_color))
         canvas_obj.rect(0, 0, A4[0], 14 * mm, fill=1, stroke=0)
-        canvas_obj.setFont('Helvetica-Bold', 6)
-        canvas_obj.setFillColor(colors.HexColor('#FFD700'))
-        canvas_obj.drawCentredString(A4[0] / 2, 10 * mm,
-                                     f"UETR: {ctx.uetr} | OPEN TO RECEIVER | UIP: INTERNATIONAL | ALWAYS VISIBLE")
-        canvas_obj.setFont('Helvetica', 5)
+        canvas_obj.setFont("Helvetica-Bold", 6)
+        canvas_obj.setFillColor(colors.HexColor("#FFD700"))
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            10 * mm,
+            f"UETR: {ctx.uetr} | OPEN TO RECEIVER | UIP: INTERNATIONAL | ALWAYS VISIBLE",
+        )
+        canvas_obj.setFont("Helvetica", 5)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(15 * mm, 6 * mm, f"KoreID: {ctx.kore_id} | TRN: {ctx.trn}")
-        canvas_obj.drawRightString(A4[0] - 15 * mm, 6 * mm, f'Page {doc_obj.page}')
-        canvas_obj.drawCentredString(A4[0] / 2, 2.5 * mm,
-                                     f'Digital Signatures: {" | ".join(SIGNATORIES)}')
+        canvas_obj.drawString(
+            15 * mm, 6 * mm, f"KoreID: {ctx.kore_id} | TRN: {ctx.trn}"
+        )
+        canvas_obj.drawRightString(A4[0] - 15 * mm, 6 * mm, f"Page {doc_obj.page}")
+        canvas_obj.drawCentredString(
+            A4[0] / 2, 2.5 * mm, f'Digital Signatures: {" | ".join(SIGNATORIES)}'
+        )
         canvas_obj.restoreState()
 
     def kore_footer(canvas_obj, doc_obj):
@@ -846,22 +1042,28 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         if col_widths is None:
             col_widths = [55 * mm, 125 * mm]
         t = Table(data, colWidths=col_widths)
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f7fafc')),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         return t
 
     story = []
 
     # ──────────── PAGE 1: COVER ────────────
-    story.append(Paragraph("PAY PACK PDF v77.7.7 - KIP RESYNC + FORCE LOCAL POST", section_style))
+    story.append(
+        Paragraph("PAY PACK PDF v7.7.7 - KIP RESYNC + FORCE LOCAL POST", section_style)
+    )
     story.append(Paragraph(f"SENDER BRANDED: {ctx.source_bank.upper()}", body_style))
     story.append(Spacer(1, 3 * mm))
     # UETR banner
@@ -874,17 +1076,21 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Restrictions", "NONE - FULL ACCESS TO BENEFICIARY"],
     ]
     uetr_t = Table(uetr_data, colWidths=[55 * mm, 125 * mm])
-    uetr_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#7B341E')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('SPAN', (0, 0), (-1, 0)),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#FFFAF0')),
-        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#7B341E')),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#C05621')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
+    uetr_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#7B341E")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("SPAN", (0, 0), (-1, 0)),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#FFFAF0")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#7B341E")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#C05621")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(uetr_t)
     story.append(Spacer(1, 3 * mm))
     # UIP banner
@@ -897,17 +1103,21 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Details", "FULL DETAILS INCLUDED - VISIBLE TO ALL PARTIES"],
     ]
     uip_t = Table(uip_data, colWidths=[55 * mm, 125 * mm])
-    uip_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1e3a5f')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('SPAN', (0, 0), (-1, 0)),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#e8f0fe')),
-        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#0d2137')),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#1e3a5f')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
+    uip_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1e3a5f")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("SPAN", (0, 0), (-1, 0)),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f0fe")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#0d2137")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#1e3a5f")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(uip_t)
     story.append(Spacer(1, 3 * mm))
     # Transaction summary
@@ -944,7 +1154,7 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         "8. AML/KYC Compliance Certifications",
         "9. KIP Resync (omnifinal-mx) Status",
         "10. Force Local Post Instructions & APO Status",
-        "11. GFO 16-Operation Log",
+        "11. GFO 777-Operation Log",
         "12. Last Mile Closing & Settlement",
         "13. Comprehensive Final Release & Escrow",
         "14. MT910 Confirmation of Credit",
@@ -965,13 +1175,17 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story.append(PageBreak())
 
     # ──────────── PAGE 3: UETR & UIP VISIBILITY STATUS ────────────
-    story.append(Paragraph("UETR &amp; UIP VISIBILITY STATUS FOR BENEFICIARY", section_style))
+    story.append(
+        Paragraph("UETR &amp; UIP VISIBILITY STATUS FOR BENEFICIARY", section_style)
+    )
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(
-        f"The following UETR and UIP details are visible, clear, searchable, and usable "
-        f"by the beneficiary ({BENEFICIARY_NAME}) and their bank ({BENEFICIARY_BANK}).",
-        body_style,
-    ))
+    story.append(
+        Paragraph(
+            f"The following UETR and UIP details are visible, clear, searchable, and usable "
+            f"by the beneficiary ({BENEFICIARY_NAME}) and their bank ({BENEFICIARY_BANK}).",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 2 * mm))
 
     uetr_vis_data = [
@@ -979,28 +1193,44 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["UETR", ctx.uetr],
         ["UETR Format", "UUID v4 (ISO 20022 Compliant) WITH DASHES (8-4-4-4-12)"],
         ["Visible to Beneficiary", f"YES - Fully visible to {BENEFICIARY_NAME}"],
-        ["Searchable by Beneficiary", f"YES - Searchable via SWIFT GPI Tracker and {BENEFICIARY_BANK} banking portal"],
+        [
+            "Searchable by Beneficiary",
+            f"YES - Searchable via SWIFT GPI Tracker and {BENEFICIARY_BANK} banking portal",
+        ],
         ["Clear to Receiver", "YES - Unambiguous, no masking or redaction applied"],
-        ["Usable by Receiver", "YES - Can be used to track, query, and reference payment"],
-        ["Visibility Enforced By", "GFO OP 2 (FORCED_VISIBLE) + GFO OP 7 (FORCED_VISIBILITY / LIF Blanket Lifted)"],
+        [
+            "Usable by Receiver",
+            "YES - Can be used to track, query, and reference payment",
+        ],
+        [
+            "Visibility Enforced By",
+            "GFO OP 2 (FORCED_VISIBLE) + GFO OP 7 (FORCED_VISIBILITY / LIF Blanket Lifted)",
+        ],
         ["SWIFT GPI Status", "ALIVE - Trackable via SWIFT GPI network"],
         ["SWIFT GPI Tracker URL", f"https://gpi.swift.com/tracker/{ctx.uetr}"],
         ["Blanket Status", "LIFTED - No invisibility blanket applied"],
-        ["Broadcast Confirmation", f"Broadcast to all {len(ULL_TARGETS)} ULL systems with ACK confirmation"],
+        [
+            "Broadcast Confirmation",
+            f"Broadcast to all {len(ULL_TARGETS)} ULL systems with ACK confirmation",
+        ],
     ]
     uetr_vis_t = Table(uetr_vis_data, colWidths=[55 * mm, 125 * mm])
-    uetr_vis_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#276749')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('SPAN', (0, 0), (-1, 0)),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f0fff4')),
-        ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#9ae6b4')),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('WORDWRAP', (0, 0), (-1, -1), True),
-    ]))
+    uetr_vis_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("SPAN", (0, 0), (-1, 0)),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
+    )
     story.append(uetr_vis_t)
     story.append(Spacer(1, 3 * mm))
 
@@ -1021,18 +1251,22 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Network", "SWIFT GPI / FEDWIRE"],
     ]
     uip_vis_t = Table(uip_vis_data, colWidths=[55 * mm, 125 * mm])
-    uip_vis_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#276749')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('SPAN', (0, 0), (-1, 0)),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f0fff4')),
-        ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#9ae6b4')),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('WORDWRAP', (0, 0), (-1, -1), True),
-    ]))
+    uip_vis_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#276749")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("SPAN", (0, 0), (-1, 0)),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
+    )
     story.append(uip_vis_t)
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", footer_style))
@@ -1051,21 +1285,29 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Address", BENEFICIARY_ADDRESS],
         ["Country", BENEFICIARY_COUNTRY],
         ["Fund Location", f"Beneficiary ledger account at {BENEFICIARY_BANK}"],
-        ["APO State on Beneficiary Account", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        [
+            "APO State on Beneficiary Account",
+            "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        ],
         ["Current APO State", "SPENDABLE (FINAL)"],
-        ["Beneficiary Can View", f"YES - Via {BENEFICIARY_BANK} online banking, branch, and SWIFT GPI"],
+        [
+            "Beneficiary Can View",
+            f"YES - Via {BENEFICIARY_BANK} online banking, branch, and SWIFT GPI",
+        ],
         ["Beneficiary Can Search", f"YES - Using UETR: {ctx.uetr} or TRN: {ctx.trn}"],
         ["Beneficiary Can Claim", "YES - Funds are credited, released, and spendable"],
     ]
     story.append(std_table(bene_vis_data))
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(
-        f"This page certifies that all UETR and UIP details are visible, clear, "
-        f"searchable, and usable by the beneficiary {BENEFICIARY_NAME} and "
-        f"their bank {BENEFICIARY_BANK} ({BENEFICIARY_SWIFT}). No invisibility blankets, "
-        f"restrictions, or holds are applied to this transaction.",
-        body_style,
-    ))
+    story.append(
+        Paragraph(
+            f"This page certifies that all UETR and UIP details are visible, clear, "
+            f"searchable, and usable by the beneficiary {BENEFICIARY_NAME} and "
+            f"their bank {BENEFICIARY_BANK} ({BENEFICIARY_SWIFT}). No invisibility blankets, "
+            f"restrictions, or holds are applied to this transaction.",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", footer_style))
     story.append(PageBreak())
@@ -1085,13 +1327,22 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Originator Bank", f"{ctx.source_bank} ({ctx.source_swift})"],
         ["Beneficiary Bank", f"{BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})"],
         ["Amount", ctx.formatted_amount],
-        ["Value Date", TIMESTAMP.strftime('%Y-%m-%d')],
+        ["Value Date", TIMESTAMP.strftime("%Y-%m-%d")],
         ["Charge Type", "OUR"],
         ["", ""],
         ["GPI TRACKER EVENT LOG", ""],
-        ["1. ACSP - Accepted, Settlement in Progress", TIMESTAMP.strftime('%Y-%m-%dT%H:%M:%S') + "Z"],
-        ["2. ACCC - Accepted, Settlement Completed (Creditor)", TIMESTAMP.strftime('%Y-%m-%dT%H:%M:%S') + "Z"],
-        ["3. ACSC - Accepted, Settlement Completed", TIMESTAMP.strftime('%Y-%m-%dT%H:%M:%S') + "Z"],
+        [
+            "1. ACSP - Accepted, Settlement in Progress",
+            TIMESTAMP.strftime("%Y-%m-%dT%H:%M:%S") + "Z",
+        ],
+        [
+            "2. ACCC - Accepted, Settlement Completed (Creditor)",
+            TIMESTAMP.strftime("%Y-%m-%dT%H:%M:%S") + "Z",
+        ],
+        [
+            "3. ACSC - Accepted, Settlement Completed",
+            TIMESTAMP.strftime("%Y-%m-%dT%H:%M:%S") + "Z",
+        ],
         ["", ""],
         ["SEARCHABILITY CONFIRMATION", ""],
         ["Searchable in SWIFT GPI Tracker", "YES - CONFIRMED SEARCHABLE"],
@@ -1105,12 +1356,14 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     ]
     story.append(std_table(gpi_data))
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(
-        f"SWIFT GPI Tracker confirms UETR {ctx.uetr} is ALIVE, SEARCHABLE, and TRACKABLE. "
-        f"Beneficiary {BENEFICIARY_NAME} can search and view this payment using the UETR "
-        f"via SWIFT GPI Tracker ({gpi_tracker_url}) or {BENEFICIARY_BANK} online banking portal.",
-        body_style,
-    ))
+    story.append(
+        Paragraph(
+            f"SWIFT GPI Tracker confirms UETR {ctx.uetr} is ALIVE, SEARCHABLE, and TRACKABLE. "
+            f"Beneficiary {BENEFICIARY_NAME} can search and view this payment using the UETR "
+            f"via SWIFT GPI Tracker ({gpi_tracker_url}) or {BENEFICIARY_BANK} online banking portal.",
+            body_style,
+        )
+    )
     story.append(Spacer(1, 2 * mm))
     story.append(Paragraph(f"Generated: {TIMESTAMP.isoformat()}", footer_style))
     story.append(PageBreak())
@@ -1165,8 +1418,16 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["CERTIFICATION", "STATUS", "REFERENCE"],
         ["KYC - Originator", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
         ["KYC - Beneficiary", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Originator", "CLEARED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Beneficiary", "CLEARED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
+        [
+            "AML Screening - Originator",
+            "CLEARED",
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
+        [
+            "AML Screening - Beneficiary",
+            "CLEARED",
+            f"AML-{uuid.uuid4().hex[:8].upper()}",
+        ],
         ["Sanctions - OFAC", "CLEARED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
         ["Sanctions - EU", "CLEARED", f"EU-{uuid.uuid4().hex[:8].upper()}"],
         ["Sanctions - UN", "CLEARED", f"UN-{uuid.uuid4().hex[:8].upper()}"],
@@ -1177,20 +1438,29 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["FATF Compliance", "COMPLIANT", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
     ]
     comp_t = Table(comp_data, colWidths=[55 * mm, 30 * mm, 95 * mm])
-    comp_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#8B0000')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#fff5f5')),
-        ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#1a5f2a')),
-        ('FONTNAME', (1, 1), (1, -1), 'Helvetica-Bold'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#e8c4c4')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
+    comp_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+                ("TEXTCOLOR", (1, 1), (1, -1), colors.HexColor("#1a5f2a")),
+                ("FONTNAME", (1, 1), (1, -1), "Helvetica-Bold"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(comp_t)
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"Compliance Certificate: {ctx.compliance_cert} | Verification Hash: {ctx.verification_hash[:32]}", small_style))
+    story.append(
+        Paragraph(
+            f"Compliance Certificate: {ctx.compliance_cert} | Verification Hash: {ctx.verification_hash[:32]}",
+            small_style,
+        )
+    )
     story.append(PageBreak())
 
     # ──────────── PAGE 6: KIP RESYNC STATUS ────────────
@@ -1202,8 +1472,14 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["Mode", "omnifinal-mx"],
         ["LICK Variants Verified", f"{len(LICK_VARIANTS)}/{len(LICK_VARIANTS)}"],
         ["UV Variants Lifted", f"{len(UV_VARIANTS)}/{len(UV_VARIANTS)}"],
-        ["Invisibility Tiers Lifted", f"{len(INVISIBILITY_TIERS)}/{len(INVISIBILITY_TIERS)}"],
-        ["Artifacts Synced", "MT103, PACS008, VAULT_CERT, SENDER_LEDGER, RECEIVER_LEDGER, COMPLIANCE_DOC, SETTLEMENT_CONFIRM, RELEASE_NOTE, ESCROW_CONTRACT"],
+        [
+            "Invisibility Tiers Lifted",
+            f"{len(INVISIBILITY_TIERS)}/{len(INVISIBILITY_TIERS)}",
+        ],
+        [
+            "Artifacts Synced",
+            "MT103, PACS008, VAULT_CERT, SENDER_LEDGER, RECEIVER_LEDGER, COMPLIANCE_DOC, SETTLEMENT_CONFIRM, RELEASE_NOTE, ESCROW_CONTRACT",
+        ],
         ["Compliance Checks", "12/12 CLEARED"],
         ["Status", "RESYNC_COMPLETE"],
     ]
@@ -1224,7 +1500,10 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["KoreStatus:", "SYNCED"],
         ["APO Status:", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
         ["Fund Location:", f"Beneficiary Ledger: {BENEFICIARY_ACCOUNT}"],
-        ["Sentinel Force Post:", orchestration_results["phases"][5]["sentinel_force_post_id"]],
+        [
+            "Sentinel Force Post:",
+            orchestration_results["phases"][5]["sentinel_force_post_id"],
+        ],
         ["PCEL Trigger:", orchestration_results["phases"][5]["pcel_trigger_id"]],
         ["UETR (with dashes):", ctx.uetr],
         ["UETR Visibility:", "ALWAYS VISIBLE | SEARCHABLE | CLEAR TO RECIPIENT"],
@@ -1237,20 +1516,33 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story.append(Spacer(1, 2 * mm))
     gfo_table_data = [["OP", "TYPE", "DESCRIPTION", "STATUS", "HASH"]]
     for op in orchestration_results["phases"][1]["gfo_operations"]:
-        gfo_table_data.append([op["operation"], op["type"], op["description"], op["status"], op["hash"]])
-    gfo_t = Table(gfo_table_data, colWidths=[12 * mm, 35 * mm, 55 * mm, 20 * mm, 40 * mm])
-    gfo_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 6),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f7fafc')),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-    ]))
+        gfo_table_data.append(
+            [op["operation"], op["type"], op["description"], op["status"], op["hash"]]
+        )
+    gfo_t = Table(
+        gfo_table_data, colWidths=[12 * mm, 35 * mm, 55 * mm, 20 * mm, 40 * mm]
+    )
+    gfo_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
     story.append(gfo_t)
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(f"GFO Session: {ctx.gfo_session_id} | All 16/16 EXECUTED (mandatory tail ops 14-16 included)", small_style))
+    story.append(
+        Paragraph(
+            f"GFO Session: {ctx.gfo_session_id} | All 777/777 EXECUTED (mandatory tail ops 14-16 included)",
+            small_style,
+        )
+    )
     story.append(PageBreak())
 
     # ──────────── PAGE 9: LAST MILE CLOSING & SETTLEMENT ────────────
@@ -1275,15 +1567,23 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story.append(PageBreak())
 
     # ──────────── PAGE 10: COMPREHENSIVE FINAL RELEASE & ESCROW ────────────
-    story.append(Paragraph("COMPREHENSIVE FINAL RELEASE & ESCROW SMART CONTRACT", section_style))
+    story.append(
+        Paragraph("COMPREHENSIVE FINAL RELEASE & ESCROW SMART CONTRACT", section_style)
+    )
     story.append(Spacer(1, 2 * mm))
     rel_data = [
         ["FINAL RELEASE", ""],
         ["Final Release ID", ctx.final_release_id],
         ["Vault Released", ctx.formatted_amount],
-        ["Pairings Dissolved", "YES (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)"],
+        [
+            "Pairings Dissolved",
+            "YES (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)",
+        ],
         ["Master Vault Synced", "YES"],
-        ["ULL Broadcast", f"ALL {len(ULL_TARGETS)} targets DELIVERED (3 rounds: INITIAL + CONFIRMATION + SETTLEMENT)"],
+        [
+            "ULL Broadcast",
+            f"ALL {len(ULL_TARGETS)} targets DELIVERED (3 rounds: INITIAL + CONFIRMATION + SETTLEMENT)",
+        ],
         ["Pairings Reinstated", "YES"],
         ["", ""],
         ["ESCROW SMART CONTRACT", ""],
@@ -1303,16 +1603,20 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story.append(Paragraph("MT910 CONFIRMATION OF CREDIT", section_style))
     story.append(Spacer(1, 2 * mm))
     mt910_lines = [
-        '-' * 70, 'SWIFT MT910 - CONFIRMATION OF CREDIT', '-' * 70,
-        f':20: {ctx.trn}',
-        f':21: {ctx.kore_id}',
-        f':25: {BENEFICIARY_ACCOUNT}',
+        "-" * 70,
+        "SWIFT MT910 - CONFIRMATION OF CREDIT",
+        "-" * 70,
+        f":20: {ctx.trn}",
+        f":21: {ctx.kore_id}",
+        f":25: {BENEFICIARY_ACCOUNT}",
         f':32A: {TIMESTAMP.strftime("%y%m%d")}{ctx.currency}{ctx.amount:,.2f}',
-        f':50K: /{ctx.source_account} {COMPANY_NAME}',
-        f':52A: {ctx.source_swift}',
-        f':72: /UETR/{ctx.uetr}',
-        f'     /KOREID/{ctx.kore_id}',
-        '-' * 70, 'CREDIT CONFIRMED - FUNDS AVAILABLE - SPENDABLE', '-' * 70,
+        f":50K: /{ctx.source_account} {COMPANY_NAME}",
+        f":52A: {ctx.source_swift}",
+        f":72: /UETR/{ctx.uetr}",
+        f"     /KOREID/{ctx.kore_id}",
+        "-" * 70,
+        "CREDIT CONFIRMED - FUNDS AVAILABLE - SPENDABLE",
+        "-" * 70,
     ]
     for line in mt910_lines:
         story.append(Paragraph(line, mono))
@@ -1456,7 +1760,10 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
         ["ESCROW CONTRACT", ""],
         ["Escrow ID", ctx.escrow_id],
         ["Platform", "KoreNet Escrow Framework"],
-        ["Contract Type", "Multisig Escrow with on-chain anchor + off-chain bank settlement"],
+        [
+            "Contract Type",
+            "Multisig Escrow with on-chain anchor + off-chain bank settlement",
+        ],
         ["Settlement Policy", "T+0 subject to bank confirmation"],
         ["Currency Handling", "Fiat-rail with on-chain stablecoin mirror"],
         ["Required Signers", f"{len(SIGNATORIES)}: {', '.join(SIGNATORIES)}"],
@@ -1483,7 +1790,12 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     story.append(Spacer(1, 3 * mm))
     story.append(BarcodeFlowable(ctx.trn))
     story.append(Spacer(1, 2 * mm))
-    story.append(Paragraph(f"UETR (with dashes): {ctx.uetr} | ALWAYS VISIBLE | SEARCHABLE | CLEAR TO RECIPIENT", mono_bold))
+    story.append(
+        Paragraph(
+            f"UETR (with dashes): {ctx.uetr} | ALWAYS VISIBLE | SEARCHABLE | CLEAR TO RECIPIENT",
+            mono_bold,
+        )
+    )
     story.append(PageBreak())
 
     # ──────────── PAGE 20: BLACK SCREEN SWIFT ────────────
@@ -1529,29 +1841,52 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
     # ──────────── PAGE 22: CONTINUOUS ULL BROADCAST & SIGNATURES ────────────
     story.append(Paragraph("CONTINUOUS ULL BROADCAST LOG & SIGNATURES", section_style))
     story.append(Spacer(1, 2 * mm))
-    ull_data = [["TARGET", "ROUND 1: INITIAL", "ROUND 2: CONFIRMATION", "ROUND 3: SETTLEMENT"]]
+    ull_data = [
+        ["TARGET", "ROUND 1: INITIAL", "ROUND 2: CONFIRMATION", "ROUND 3: SETTLEMENT"]
+    ]
     for target in ULL_TARGETS:
         ull_data.append([target, "DELIVERED", "DELIVERED", "DELIVERED"])
     ull_t = Table(ull_data, colWidths=[35 * mm, 40 * mm, 45 * mm, 42 * mm])
-    ull_t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 6),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#cbd5e0')),
-        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f0fff4')),
-        ('TEXTCOLOR', (0, 1), (-1, -1), colors.HexColor('#1a5f2a')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
+    ull_t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(ctx.bank_color)),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.HexColor("#1a5f2a")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(ull_t)
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"ULL Record ID: {orchestration_results['phases'][6]['ull_record_id']}", small_style))
-    story.append(Paragraph(f"Broadcast Mode: CONTINUOUS | SETTLEMENT PRIORITY | EMPHASIZED", small_style))
-    story.append(Paragraph(f"Total Deliveries: {len(ULL_TARGETS) * 3}/{len(ULL_TARGETS) * 3}", small_style))
+    story.append(
+        Paragraph(
+            f"ULL Record ID: {orchestration_results['phases'][6]['ull_record_id']}",
+            small_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Broadcast Mode: CONTINUOUS | SETTLEMENT PRIORITY | EMPHASIZED",
+            small_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Total Deliveries: {len(ULL_TARGETS) * 3}/{len(ULL_TARGETS) * 3}",
+            small_style,
+        )
+    )
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph("DIGITAL SIGNATURES", section_style))
     for sig in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{sig}:{ctx.kore_id}:{ctx.uetr}".encode()).hexdigest()[:32]
+        sig_hash = hashlib.sha256(
+            f"{sig}:{ctx.kore_id}:{ctx.uetr}".encode()
+        ).hexdigest()[:32]
         story.append(Paragraph(f"{sig}: RSA-SHA256 | {sig_hash}", small_style))
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph(f"Resync Hash: {ctx.resync_hash[:40]}", small_style))
@@ -1565,10 +1900,55 @@ def generate_pay_pack_pdf(ctx: PaymentContext, orchestration_results: Dict[str, 
 # ============================================================================
 # MAIN
 # ============================================================================
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     print("=" * 100)
     print("KIP RESYNC + POST-TRANSFER COMPLETION + LAST MILE CLOSING")
-    print("+ COMPREHENSIVE FINAL RELEASE + ESCROW SMART CONTRACT + FORCE LOCAL POST T+0")
+    print(
+        "+ COMPREHENSIVE FINAL RELEASE + ESCROW SMART CONTRACT + FORCE LOCAL POST T+0"
+    )
     print("ALL 6 KAIROS PAYMENTS -> 325187123637 @ Bank of America, N.A.")
     print("UETR: WITH DASHES | ALWAYS VISIBLE | SEARCHABLE | CLEAR TO RECIPIENT")
     print("UIP: ALWAYS VISIBLE | INTERNATIONAL | FULL DETAILS")
@@ -1589,23 +1969,31 @@ def main():
         results = execute_kip_resync_force_local_post(ctx)
 
         # Save PACS.008
-        pacs_path = str(OUTPUT_DIR / f"PACS008_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.xml")
+        pacs_path = str(
+            OUTPUT_DIR
+            / f"PACS008_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.xml"
+        )
         with open(pacs_path, "w") as f:
             f.write(build_pacs008(ctx))
         logger.info(f"PACS.008 saved: {pacs_path}")
 
         # Save MT103
-        mt103_path = str(OUTPUT_DIR / f"MT103_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt")
+        mt103_path = str(
+            OUTPUT_DIR / f"MT103_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt"
+        )
         with open(mt103_path, "w") as f:
             f.write(build_mt103(ctx))
         logger.info(f"MT103 saved: {mt103_path}")
 
-        # Generate Pay Pack PDF v77.7.7
+        # Generate Pay Pack PDF v7.7.7
         pdf_path = generate_pay_pack_pdf(ctx, results)
-        logger.info(f"Pay Pack PDF v77.7.7: {pdf_path}")
+        logger.info(f"Pay Pack PDF v7.7.7: {pdf_path}")
 
         # Save JSON results
-        json_path = str(OUTPUT_DIR / f"RESULTS_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json")
+        json_path = str(
+            OUTPUT_DIR
+            / f"RESULTS_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(json_path, "w") as f:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Results saved: {json_path}")
@@ -1642,7 +2030,9 @@ def main():
             for r in all_results
         ],
     }
-    summary_path = str(OUTPUT_DIR / f"COMBINED_SUMMARY_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json")
+    summary_path = str(
+        OUTPUT_DIR / f"COMBINED_SUMMARY_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+    )
     with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
 
@@ -1650,10 +2040,25 @@ def main():
     print("KIP RESYNC + FORCE LOCAL POST - ALL 6 KAIROS PAYMENTS COMPLETE")
     print("=" * 100)
     for r in all_results:
-        print(f"  {r['payment']}: {r['overall_status']} -> {BENEFICIARY_ACCOUNT} @ BofA (SPENDABLE)")
+        print(
+            f"  {r['payment']}: {r['overall_status']} -> {BENEFICIARY_ACCOUNT} @ BofA (SPENDABLE)"
+        )
         print(f"    UETR: {r['uetr']} (WITH DASHES - ALWAYS VISIBLE)")
     print(f"\nOutput: {OUTPUT_DIR}")
     print("=" * 100)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

@@ -96,9 +96,13 @@ public class KIPWorkflowService : IKIPWorkflowService
             // This is the locked-in template with 19 pages including PASA rail crossing status
             _logger.LogInformation("Generating Final Pack PDF for KoreId: {KoreId}", request.KoreId);
             var finalPackResult = await _finalPackPdfService.GenerateFromKipResyncAsync(request.KoreId, request.Uetr, ct);
+            var finalPackPdfPath = string.Empty;
             if (finalPackResult.Success)
             {
-                response.FinalPackPdfPath = finalPackResult.PdfPath;
+                finalPackPdfPath = finalPackResult.PdfPath;
+                response.ReconciliationReport = string.IsNullOrWhiteSpace(response.ReconciliationReport)
+                    ? $"Final Pack PDF: {finalPackPdfPath}"
+                    : $"{response.ReconciliationReport}{Environment.NewLine}Final Pack PDF: {finalPackPdfPath}";
                 _logger.LogInformation("Final Pack PDF generated: {PdfPath}", finalPackResult.PdfPath);
             }
             else
@@ -110,7 +114,7 @@ public class KIPWorkflowService : IKIPWorkflowService
             response.Success = response.Errors.Count == 0;
 
             _logger.LogInformation("KIP resync completed for KoreId: {KoreId}, Success: {Success}, Rebuilt: {RebuiltCount}, FinalPackPdf: {PdfPath}", 
-                request.KoreId, response.Success, response.RebuiltStages.Count, response.FinalPackPdfPath ?? "N/A");
+                request.KoreId, response.Success, response.RebuiltStages.Count, string.IsNullOrWhiteSpace(finalPackPdfPath) ? "N/A" : finalPackPdfPath);
 
             return response;
         }

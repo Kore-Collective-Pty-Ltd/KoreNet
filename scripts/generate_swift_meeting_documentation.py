@@ -14,13 +14,13 @@ This script creates professional documentation including:
 
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any
 
 
 class SwiftMeetingDocumentationGenerator:
     def __init__(self):
-        self.timestamp = datetime.utcnow()
+        self.timestamp = datetime.now(timezone.utc)
         self.output_dir = "/home/ubuntu/repos/KoreNet/docs/swift_meeting"
         os.makedirs(self.output_dir, exist_ok=True)
 

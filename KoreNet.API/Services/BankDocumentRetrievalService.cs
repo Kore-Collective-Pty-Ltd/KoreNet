@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using Korenet.Database;
+using Grpc.Core;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
 using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
@@ -37,10 +40,8 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IKoreIdService _koreIdService;
+        private readonly DatabaseService.DatabaseServiceClient _databaseClient;
 
-        /// <summary>
-        /// Bank code to display name mapping for folder naming and branding.
-        /// </summary>
         private static readonly Dictionary<string, string> BankDisplayNames = new()
         {
             ["ABN_AMRO"] = "ABN_AMRO",
@@ -61,9 +62,6 @@ namespace KoreNet.API.Services
             ["CITI"] = "Citibank"
         };
 
-        /// <summary>
-        /// Document types retrieved from sender bank connector.
-        /// </summary>
         private static readonly string[] DocumentTypes = new[]
         {
             "ProofOfPayment",
@@ -75,16 +73,20 @@ namespace KoreNet.API.Services
             "SettlementConfirmation"
         };
 
+        private const int MaxRetries = 3;
+
         public BankDocumentRetrievalService(
             ILogger<BankDocumentRetrievalService> logger,
             IAuditTrail auditTrail,
             IHttpClientFactory httpClientFactory,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            DatabaseService.DatabaseServiceClient databaseClient)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _httpClientFactory = httpClientFactory;
             _koreIdService = koreIdService;
+            _databaseClient = databaseClient;
         }
 
         public async Task<BankDocumentRetrievalResult> RetrievePaymentDocumentsAsync(
@@ -116,8 +118,6 @@ namespace KoreNet.API.Services
 
             var bankConnectorEndpoint = Environment.GetEnvironmentVariable("BANK_CONNECTOR_ENDPOINT")
                 ?? "https://api.korenet.cloud/api/bankconnector";
-            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-                ?? "https://fabric-data.korenet.cloud";
 
             var client = _httpClientFactory.CreateClient("BankConnector");
             var documentsRetrieved = 0;
@@ -129,8 +129,7 @@ namespace KoreNet.API.Services
 
                 try
                 {
-                    // Step 1: Get payment details from Fabric.Data to resolve receiving bank
-                    var paymentDetails = await GetPaymentDetailsAsync(client, fabricDataEndpoint, paymentId, ct);
+                    var paymentDetails = await GetPaymentDetailsAsync(paymentId, ct);
                     var receivingBankCode = paymentDetails.ReceivingBankCode;
                     var receivingBankName = GetBankDisplayName(receivingBankCode);
                     var senderBankName = GetBankDisplayName(request.SenderBankCode);
@@ -155,7 +154,6 @@ namespace KoreNet.API.Services
                         FolderPath = folderPath
                     };
 
-                    // Step 2: Retrieve each document type from the sender's bank connector
                     var requestedTypes = GetRequestedDocumentTypes(request);
 
                     foreach (var docType in requestedTypes)
@@ -166,51 +164,42 @@ namespace KoreNet.API.Services
                                 client, bankConnectorEndpoint, request.SenderBankCode,
                                 paymentId, paymentDetails, docType, senderBankName, ct);
 
-                            if (document != null)
-                            {
-                                package.Documents.Add(document);
-                                documentsRetrieved++;
-                                auditTrail.Add($"[{DateTime.UtcNow:O}] Retrieved {docType} for {paymentId}: TXT={document.RawTextFileName}, PDF={document.BrandedPdfFileName}");
-                            }
-                            else
-                            {
-                                documentsFailed++;
-                                errors.Add($"Payment {paymentId}: {docType} not available from bank connector");
-                            }
+                            package.Documents.Add(document);
+                            documentsRetrieved++;
+                            auditTrail.Add($"[{DateTime.UtcNow:O}] Retrieved {docType} for {paymentId}: TXT={document.RawTextFileName}, PDF={document.BrandedPdfFileName}");
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            throw;
                         }
                         catch (Exception ex)
                         {
                             documentsFailed++;
                             _logger.LogWarning(ex, "Failed to retrieve {DocType} for payment {PaymentId}", docType, paymentId);
                             errors.Add($"Payment {paymentId}: {docType} retrieval failed — {ex.Message}");
+                            auditTrail.Add($"[{DateTime.UtcNow:O}] FAILED: {docType} for {paymentId} — {ex.Message}");
                         }
                     }
 
                     packages.Add(package);
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
+                    documentsFailed++;
                     _logger.LogError(ex, "Failed to retrieve documents for payment {PaymentId}", paymentId);
                     errors.Add($"Payment {paymentId}: {ex.Message}");
                     auditTrail.Add($"[{DateTime.UtcNow:O}] FAILED: Payment {paymentId} — {ex.Message}");
                 }
             }
 
-            // Step 3: Build ZIP archive with folder structure: /{receiving_bank}/{payment_id}/documents
             byte[] zipBytes;
             string zipFileName;
-            try
-            {
-                (zipBytes, zipFileName) = BuildZipArchive(retrievalId, request.SenderBankCode, packages);
-                auditTrail.Add($"[{DateTime.UtcNow:O}] ZIP archive built: {zipFileName} ({zipBytes.Length} bytes)");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to build ZIP archive for retrieval {RetrievalId}", retrievalId);
-                zipBytes = Array.Empty<byte>();
-                zipFileName = string.Empty;
-                errors.Add($"ZIP archive build failed: {ex.Message}");
-            }
+            (zipBytes, zipFileName) = BuildZipArchive(retrievalId, request.SenderBankCode, packages);
+            auditTrail.Add($"[{DateTime.UtcNow:O}] ZIP archive built: {zipFileName} ({zipBytes.Length} bytes)");
 
             var result = new BankDocumentRetrievalResult
             {
@@ -247,11 +236,7 @@ namespace KoreNet.API.Services
         public async Task<BankDocumentRetrievalResult> RetrieveSettlementDocumentsAsync(
             string settlementId, string senderBankCode, CancellationToken ct = default)
         {
-            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-                ?? "https://fabric-data.korenet.cloud";
-            var client = _httpClientFactory.CreateClient("BankConnector");
-
-            var paymentIds = await GetPaymentIdsForSettlementAsync(client, fabricDataEndpoint, settlementId, ct);
+            var paymentIds = await GetPaymentIdsForSettlementAsync(settlementId, ct);
 
             return await RetrievePaymentDocumentsAsync(new BankDocumentRetrievalRequest
             {
@@ -264,11 +249,7 @@ namespace KoreNet.API.Services
         public async Task<BankDocumentRetrievalResult> RetrieveBatchDocumentsAsync(
             string batchId, string senderBankCode, CancellationToken ct = default)
         {
-            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-                ?? "https://fabric-data.korenet.cloud";
-            var client = _httpClientFactory.CreateClient("BankConnector");
-
-            var paymentIds = await GetPaymentIdsForBatchAsync(client, fabricDataEndpoint, batchId, ct);
+            var paymentIds = await GetPaymentIdsForBatchAsync(batchId, ct);
 
             return await RetrievePaymentDocumentsAsync(new BankDocumentRetrievalRequest
             {
@@ -281,11 +262,7 @@ namespace KoreNet.API.Services
         public async Task<BankDocumentRetrievalResult> RetrieveRemediationDocumentsAsync(
             string remediationId, string senderBankCode, CancellationToken ct = default)
         {
-            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-                ?? "https://fabric-data.korenet.cloud";
-            var client = _httpClientFactory.CreateClient("BankConnector");
-
-            var paymentIds = await GetPaymentIdsForRemediationAsync(client, fabricDataEndpoint, remediationId, ct);
+            var paymentIds = await GetPaymentIdsForRemediationAsync(remediationId, ct);
 
             return await RetrievePaymentDocumentsAsync(new BankDocumentRetrievalRequest
             {
@@ -310,14 +287,13 @@ namespace KoreNet.API.Services
             return types;
         }
 
-        private async Task<BankDocument?> RetrieveDocumentFromBankConnectorAsync(
+        private async Task<BankDocument> RetrieveDocumentFromBankConnectorAsync(
             HttpClient client, string bankConnectorEndpoint, string senderBankCode,
             string paymentId, PaymentDetailInfo paymentDetails, string docType,
             string senderBankName, CancellationToken ct)
         {
             var documentId = $"DOC-{docType}-{paymentId}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            // Request raw bank-issued document from the sender's bank connector
             var requestPayload = new
             {
                 paymentId,
@@ -335,58 +311,64 @@ namespace KoreNet.API.Services
                 format = "raw_text"
             };
 
-            // Retrieve raw text document (bank-issued, verifiable, untouched)
-            var rawTextResponse = await client.PostAsync(
-                $"{bankConnectorEndpoint}/{senderBankCode}/documents/{docType}/raw",
-                new StringContent(JsonSerializer.Serialize(requestPayload), Encoding.UTF8, "application/json"),
-                ct);
+            var payloadJson = JsonSerializer.Serialize(requestPayload);
 
-            if (!rawTextResponse.IsSuccessStatusCode)
+            // Retrieve raw text document with retry
+            byte[] rawTextBytes = await ExecuteWithRetryAsync(async () =>
             {
-                _logger.LogWarning(
-                    "Bank connector returned {StatusCode} for {DocType} raw text on payment {PaymentId}",
-                    (int)rawTextResponse.StatusCode, docType, paymentId);
-                return null;
-            }
+                var rawTextResponse = await client.PostAsync(
+                    $"{bankConnectorEndpoint}/{senderBankCode}/documents/{docType}/raw",
+                    new StringContent(payloadJson, Encoding.UTF8, "application/json"),
+                    ct);
 
-            var rawTextBytes = await rawTextResponse.Content.ReadAsByteArrayAsync(ct);
+                if (!rawTextResponse.IsSuccessStatusCode)
+                {
+                    var errorBody = await rawTextResponse.Content.ReadAsStringAsync(ct);
+                    throw new HttpRequestException(
+                        $"Bank connector returned {(int)rawTextResponse.StatusCode} for {docType} raw text on payment {paymentId}: {errorBody}",
+                        null, rawTextResponse.StatusCode);
+                }
+
+                return await rawTextResponse.Content.ReadAsByteArrayAsync(ct);
+            }, $"raw text {docType} for {paymentId}", ct);
+
             var rawTextHash = ComputeSha256Hash(rawTextBytes);
 
-            // Retrieve bank-branded PDF version of the same document
-            requestPayload = new
+            // Retrieve branded PDF with retry
+            byte[] brandedPdfBytes = await ExecuteWithRetryAsync(async () =>
             {
-                paymentId,
-                transactionId = paymentDetails.TransactionId,
-                uetr = paymentDetails.Uetr,
-                koreId = paymentDetails.KoreId,
-                documentType = docType,
-                senderBankCode,
-                beneficiaryName = paymentDetails.BeneficiaryName,
-                beneficiaryAccount = paymentDetails.BeneficiaryAccount,
-                amount = paymentDetails.Amount,
-                currency = paymentDetails.Currency,
-                receivingBankCode = paymentDetails.ReceivingBankCode,
-                authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
-                format = "branded_pdf"
-            };
+                var brandedPayload = new
+                {
+                    paymentId,
+                    transactionId = paymentDetails.TransactionId,
+                    uetr = paymentDetails.Uetr,
+                    koreId = paymentDetails.KoreId,
+                    documentType = docType,
+                    senderBankCode,
+                    beneficiaryName = paymentDetails.BeneficiaryName,
+                    beneficiaryAccount = paymentDetails.BeneficiaryAccount,
+                    amount = paymentDetails.Amount,
+                    currency = paymentDetails.Currency,
+                    receivingBankCode = paymentDetails.ReceivingBankCode,
+                    authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
+                    format = "branded_pdf"
+                };
 
-            var brandedPdfResponse = await client.PostAsync(
-                $"{bankConnectorEndpoint}/{senderBankCode}/documents/{docType}/branded-pdf",
-                new StringContent(JsonSerializer.Serialize(requestPayload), Encoding.UTF8, "application/json"),
-                ct);
+                var brandedPdfResponse = await client.PostAsync(
+                    $"{bankConnectorEndpoint}/{senderBankCode}/documents/{docType}/branded-pdf",
+                    new StringContent(JsonSerializer.Serialize(brandedPayload), Encoding.UTF8, "application/json"),
+                    ct);
 
-            byte[] brandedPdfBytes;
-            if (brandedPdfResponse.IsSuccessStatusCode)
-            {
-                brandedPdfBytes = await brandedPdfResponse.Content.ReadAsByteArrayAsync(ct);
-            }
-            else
-            {
-                _logger.LogWarning(
-                    "Bank connector returned {StatusCode} for {DocType} branded PDF on payment {PaymentId}, falling back to text-only",
-                    (int)brandedPdfResponse.StatusCode, docType, paymentId);
-                brandedPdfBytes = Array.Empty<byte>();
-            }
+                if (!brandedPdfResponse.IsSuccessStatusCode)
+                {
+                    var errorBody = await brandedPdfResponse.Content.ReadAsStringAsync(ct);
+                    throw new HttpRequestException(
+                        $"Bank connector returned {(int)brandedPdfResponse.StatusCode} for {docType} branded PDF on payment {paymentId}: {errorBody}",
+                        null, brandedPdfResponse.StatusCode);
+                }
+
+                return await brandedPdfResponse.Content.ReadAsByteArrayAsync(ct);
+            }, $"branded PDF {docType} for {paymentId}", ct);
 
             var rawFileName = $"{docType}_{paymentId}.txt";
             var pdfFileName = $"{docType}_{paymentId}_{senderBankName}_branded.pdf";
@@ -408,95 +390,164 @@ namespace KoreNet.API.Services
             };
         }
 
-        private async Task<PaymentDetailInfo> GetPaymentDetailsAsync(
-            HttpClient client, string fabricDataEndpoint, string paymentId, CancellationToken ct)
+        private async Task<PaymentDetailInfo> GetPaymentDetailsAsync(string paymentId, CancellationToken ct)
         {
-            var response = await client.GetAsync(
-                $"{fabricDataEndpoint}/api/v1/payments/{paymentId}", ct);
-
-            if (response.IsSuccessStatusCode)
+            return await ExecuteWithRetryAsync(async () =>
             {
-                var json = await response.Content.ReadAsStringAsync(ct);
-                var doc = JsonDocument.Parse(json);
-                var root = doc.RootElement;
+                var grpcResponse = await _databaseClient.GetTransactionAsync(
+                    new GetTransactionRequest { TransactionId = paymentId },
+                    cancellationToken: ct);
+
+                var receivingBankCode = grpcResponse.Metadata.TryGetValue("receivingBankCode", out var rb) ? rb : "";
+                var beneficiaryName = grpcResponse.Metadata.TryGetValue("beneficiaryName", out var bn) ? bn : grpcResponse.Receiver;
+                var beneficiaryAccount = grpcResponse.Metadata.TryGetValue("beneficiaryAccount", out var ba) ? ba : "";
+                var uetr = grpcResponse.Metadata.TryGetValue("uetr", out var u) ? u : "";
+                var koreId = grpcResponse.Metadata.TryGetValue("koreId", out var k) ? k : "";
+                var bankSwift = grpcResponse.Metadata.TryGetValue("bankSwift", out var bs) ? bs : "";
+
+                if (string.IsNullOrEmpty(receivingBankCode) && !string.IsNullOrEmpty(bankSwift))
+                    receivingBankCode = ResolveBankCodeFromSwift(bankSwift);
 
                 return new PaymentDetailInfo
                 {
                     PaymentId = paymentId,
-                    TransactionId = root.TryGetProperty("transactionId", out var txId) ? txId.GetString() ?? "" : "",
-                    Uetr = root.TryGetProperty("uetr", out var uetr) ? uetr.GetString() ?? "" : "",
-                    KoreId = root.TryGetProperty("koreId", out var kId) ? kId.GetString() ?? "" : "",
-                    Amount = root.TryGetProperty("amount", out var amt) ? amt.GetDecimal() : 0m,
-                    Currency = root.TryGetProperty("currency", out var cur) ? cur.GetString() ?? "ZAR" : "ZAR",
-                    ReceivingBankCode = root.TryGetProperty("receivingBankCode", out var rb) ? rb.GetString() ?? "" : "",
-                    BeneficiaryName = root.TryGetProperty("beneficiaryName", out var bn) ? bn.GetString() ?? "" : "",
-                    BeneficiaryAccount = root.TryGetProperty("beneficiaryAccount", out var ba) ? ba.GetString() ?? "" : ""
+                    TransactionId = grpcResponse.TransactionId,
+                    Uetr = !string.IsNullOrEmpty(uetr) ? uetr : grpcResponse.TransactionId,
+                    KoreId = !string.IsNullOrEmpty(koreId) ? koreId : grpcResponse.TransactionId,
+                    Amount = decimal.TryParse(grpcResponse.Amount, out var amt) ? amt : 0m,
+                    Currency = grpcResponse.Currency,
+                    ReceivingBankCode = receivingBankCode,
+                    BeneficiaryName = beneficiaryName,
+                    BeneficiaryAccount = beneficiaryAccount
                 };
+            }, $"payment details for {paymentId}", ct);
+        }
+
+        private async Task<List<string>> GetPaymentIdsForSettlementAsync(string settlementId, CancellationToken ct)
+        {
+            return await ExecuteWithRetryAsync(async () =>
+            {
+                var grpcResponse = await _databaseClient.GetSettlementAsync(
+                    new GetSettlementRequest { SettlementId = settlementId },
+                    cancellationToken: ct);
+
+                var ids = grpcResponse.TransactionIds.ToList();
+                if (ids.Count == 0)
+                    throw new InvalidOperationException($"Settlement {settlementId} returned zero transaction IDs from Fabric.Data gRPC");
+
+                return ids;
+            }, $"settlement payment IDs for {settlementId}", ct);
+        }
+
+        private async Task<List<string>> GetPaymentIdsForBatchAsync(string batchId, CancellationToken ct)
+        {
+            return await ExecuteWithRetryAsync(async () =>
+            {
+                var grpcResponse = await _databaseClient.ListTransactionsAsync(
+                    new ListTransactionsRequest
+                    {
+                        ReferenceFilter = batchId,
+                        Limit = 1000
+                    },
+                    cancellationToken: ct);
+
+                var ids = grpcResponse.Transactions.Select(t => t.TransactionId).ToList();
+                if (ids.Count == 0)
+                    throw new InvalidOperationException($"Batch {batchId} returned zero transactions from Fabric.Data gRPC");
+
+                return ids;
+            }, $"batch payment IDs for {batchId}", ct);
+        }
+
+        private async Task<List<string>> GetPaymentIdsForRemediationAsync(string remediationId, CancellationToken ct)
+        {
+            return await ExecuteWithRetryAsync(async () =>
+            {
+                var grpcResponse = await _databaseClient.ListTransactionsAsync(
+                    new ListTransactionsRequest
+                    {
+                        ReferenceFilter = remediationId,
+                        Limit = 1000
+                    },
+                    cancellationToken: ct);
+
+                var ids = grpcResponse.Transactions.Select(t => t.TransactionId).ToList();
+                if (ids.Count == 0)
+                    throw new InvalidOperationException($"Remediation {remediationId} returned zero transactions from Fabric.Data gRPC");
+
+                return ids;
+            }, $"remediation payment IDs for {remediationId}", ct);
+        }
+
+        private async Task<T> ExecuteWithRetryAsync<T>(Func<Task<T>> operation, string operationName, CancellationToken ct)
+        {
+            Exception? lastException = null;
+
+            for (int attempt = 1; attempt <= MaxRetries; attempt++)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                try
+                {
+                    return await operation();
+                }
+                catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)
+                {
+                    throw; // Not Found is not retriable
+                }
+                catch (RpcException ex) when (ex.StatusCode == StatusCode.Unavailable || ex.StatusCode == StatusCode.DeadlineExceeded || ex.StatusCode == StatusCode.Internal)
+                {
+                    lastException = ex;
+                    _logger.LogWarning(ex, "gRPC call failed for {Operation} (attempt {Attempt}/{MaxRetries})", operationName, attempt, MaxRetries);
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode == null || (int)ex.StatusCode >= 500)
+                {
+                    lastException = ex;
+                    _logger.LogWarning(ex, "HTTP call failed for {Operation} (attempt {Attempt}/{MaxRetries})", operationName, attempt, MaxRetries);
+                }
+                catch (HttpRequestException)
+                {
+                    throw; // 4xx client errors are not retriable
+                }
+                catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+                {
+                    lastException = ex;
+                    _logger.LogWarning(ex, "Timeout for {Operation} (attempt {Attempt}/{MaxRetries})", operationName, attempt, MaxRetries);
+                }
+
+                if (attempt < MaxRetries)
+                {
+                    var delay = TimeSpan.FromSeconds(Math.Pow(2, attempt - 1));
+                    _logger.LogInformation("Retrying {Operation} in {Delay}s", operationName, delay.TotalSeconds);
+                    await Task.Delay(delay, ct);
+                }
             }
 
-            _logger.LogWarning("Could not fetch payment details for {PaymentId} from Fabric.Data, using payment ID as reference", paymentId);
-            return new PaymentDetailInfo
+            throw new InvalidOperationException(
+                $"FAIL-GATE: {operationName} failed after {MaxRetries} retries. Last error: {lastException?.Message}", lastException);
+        }
+
+        private static string ResolveBankCodeFromSwift(string? swift)
+        {
+            if (string.IsNullOrWhiteSpace(swift)) return "";
+            return swift.ToUpperInvariant() switch
             {
-                PaymentId = paymentId,
-                TransactionId = paymentId,
-                Uetr = paymentId,
-                KoreId = paymentId
+                var s when s.StartsWith("FIRN") => "FNB",
+                var s when s.StartsWith("SBZA") => "STANDARD_BANK",
+                var s when s.StartsWith("ABSA") => "ABSA",
+                var s when s.StartsWith("NEDS") => "NEDBANK",
+                var s when s.StartsWith("IVES") => "INVESTEC",
+                var s when s.StartsWith("CABL") => "CAPITEC_BIZ_OPS",
+                var s when s.StartsWith("HSBC") => "HSBC",
+                var s when s.StartsWith("CHAS") => "JPMORGAN",
+                var s when s.StartsWith("BARC") => "BARCLAYS",
+                var s when s.StartsWith("DEUT") => "DEUTSCHE_BANK",
+                var s when s.StartsWith("UBSW") => "UBS",
+                var s when s.StartsWith("CITI") => "CITI",
+                _ => swift
             };
         }
 
-        private async Task<List<string>> GetPaymentIdsForSettlementAsync(
-            HttpClient client, string fabricDataEndpoint, string settlementId, CancellationToken ct)
-        {
-            var response = await client.GetAsync(
-                $"{fabricDataEndpoint}/api/v1/settlements/{settlementId}/payments", ct);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync(ct);
-                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-            }
-
-            _logger.LogWarning("Could not fetch payment IDs for settlement {SettlementId}", settlementId);
-            return new List<string> { settlementId };
-        }
-
-        private async Task<List<string>> GetPaymentIdsForBatchAsync(
-            HttpClient client, string fabricDataEndpoint, string batchId, CancellationToken ct)
-        {
-            var response = await client.GetAsync(
-                $"{fabricDataEndpoint}/api/v1/batches/{batchId}/payments", ct);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync(ct);
-                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-            }
-
-            _logger.LogWarning("Could not fetch payment IDs for batch {BatchId}", batchId);
-            return new List<string> { batchId };
-        }
-
-        private async Task<List<string>> GetPaymentIdsForRemediationAsync(
-            HttpClient client, string fabricDataEndpoint, string remediationId, CancellationToken ct)
-        {
-            var response = await client.GetAsync(
-                $"{fabricDataEndpoint}/api/v1/remediations/{remediationId}/payments", ct);
-
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync(ct);
-                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-            }
-
-            _logger.LogWarning("Could not fetch payment IDs for remediation {RemediationId}", remediationId);
-            return new List<string> { remediationId };
-        }
-
-        /// <summary>
-        /// Build a ZIP archive with folder structure:
-        /// /{receiving_bank}/{payment_id}/{document_files}
-        /// Each payment folder contains raw TXT and branded PDF versions of each document.
-        /// </summary>
         private (byte[] zipBytes, string zipFileName) BuildZipArchive(
             string retrievalId, string senderBankCode, List<PaymentDocumentPackage> packages)
         {
@@ -513,7 +564,6 @@ namespace KoreNet.API.Services
 
                     foreach (var doc in package.Documents)
                     {
-                        // Add raw bank-issued TXT file (verifiable, untouched)
                         if (doc.RawTextContent.Length > 0)
                         {
                             var txtEntry = archive.CreateEntry($"{basePath}/{doc.RawTextFileName}", CompressionLevel.Optimal);
@@ -521,7 +571,6 @@ namespace KoreNet.API.Services
                             txtStream.Write(doc.RawTextContent, 0, doc.RawTextContent.Length);
                         }
 
-                        // Add bank-branded PDF version
                         if (doc.BrandedPdfContent.Length > 0)
                         {
                             var pdfEntry = archive.CreateEntry($"{basePath}/{doc.BrandedPdfFileName}", CompressionLevel.Optimal);
@@ -530,7 +579,6 @@ namespace KoreNet.API.Services
                         }
                     }
 
-                    // Add a manifest file per payment folder
                     var manifestContent = BuildPaymentManifest(package);
                     var manifestEntry = archive.CreateEntry($"{basePath}/manifest.json", CompressionLevel.Optimal);
                     using var manifestStream = manifestEntry.Open();
@@ -590,7 +638,7 @@ namespace KoreNet.API.Services
                 "ProofOfPayment" => "Proof of Payment (POP)",
                 "PaymentSlip" => "Payment Slip",
                 "BankReply" => "Bank Reply / ACK",
-                "MT103Confirmation" => "SWIFT MT103 Confirmation",
+                "MT103Confirmation" => "SWIFT MT103 Official Confirmation",
                 "PACS008Confirmation" => "ISO 20022 pacs.008 Confirmation",
                 "ComplianceCertificate" => "Compliance Certificate",
                 "SettlementConfirmation" => "Settlement Confirmation",
@@ -600,25 +648,8 @@ namespace KoreNet.API.Services
 
         private static string ComputeSha256Hash(byte[] data)
         {
-            using var sha256 = SHA256.Create();
-            var hash = sha256.ComputeHash(data);
-            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-        }
-
-        /// <summary>
-        /// Internal DTO for payment details fetched from Fabric.Data.
-        /// </summary>
-        private class PaymentDetailInfo
-        {
-            public string PaymentId { get; set; } = string.Empty;
-            public string TransactionId { get; set; } = string.Empty;
-            public string Uetr { get; set; } = string.Empty;
-            public string KoreId { get; set; } = string.Empty;
-            public decimal Amount { get; set; }
-            public string Currency { get; set; } = "ZAR";
-            public string ReceivingBankCode { get; set; } = string.Empty;
-            public string BeneficiaryName { get; set; } = string.Empty;
-            public string BeneficiaryAccount { get; set; } = string.Empty;
+            var hash = SHA256.HashData(data);
+            return Convert.ToHexString(hash).ToLowerInvariant();
         }
     }
 }

@@ -37,10 +37,10 @@ KoreDoctor is an automated cluster healing system that detects and remediates co
 ```bash
 # Build and push images
 cd Infrastructure/koredoctor/docker
-docker build -t korenetsacr.azurecr.io/korenet/koredoctor:77.7.7 -f Dockerfile.koredoctor .
-docker build -t korenetsacr.azurecr.io/korenet/kore-health-adapter:77.7.7 -f Dockerfile.adapter .
-docker push korenetsacr.azurecr.io/korenet/koredoctor:77.7.7
-docker push korenetsacr.azurecr.io/korenet/kore-health-adapter:77.7.7
+docker build -t korenetsacr.azurecr.io/korenet/koredoctor:7.7.7 -f Dockerfile.koredoctor .
+docker build -t korenetsacr.azurecr.io/korenet/kore-health-adapter:7.7.7 -f Dockerfile.adapter .
+docker push korenetsacr.azurecr.io/korenet/koredoctor:7.7.7
+docker push korenetsacr.azurecr.io/korenet/kore-health-adapter:7.7.7
 
 # Deploy manifests
 kubectl apply -f manifests/rbac.yaml

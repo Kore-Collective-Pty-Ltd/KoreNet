@@ -150,10 +150,8 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
         return snapshot;
     }
 
-    // NOTE: Intentional soft-fail (returns UNAVAILABLE instead of throwing) for per-layer HTTP errors.
-    // This is the opposite of FAIL CLOSED by design: ComputeDriftScore detects UNAVAILABLE layers and
-    // returns CRITICAL grade with IsPassing: false, which blocks corridor activation. This allows
-    // the merge to continue for other corridors rather than halting the entire pipeline.
+    // Per-layer ledger state is now fail-closed. Missing or unreadable layer state is treated
+    // as a hard stop because the canonical ledger merge is part of the authority chain.
     private async Task<LedgerLayerState> FetchLayerStateAsync(
         string orchestratorUrl, string corridor, string layer, CancellationToken ct)
     {
@@ -167,31 +165,31 @@ public class CanonicalLedgerMergeService : ICanonicalLedgerMergeService
                 var state = JsonSerializer.Deserialize<LedgerLayerState>(content,
                     new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
                 if (state != null) return state;
+
+                throw new InvalidOperationException(
+                    $"Ledger state payload for {layer} in corridor {corridor} was empty or invalid.");
             }
             else
             {
-                _logger.LogWarning("[SECTION 8] HTTP {StatusCode} fetching {Layer} state for corridor {Corridor} — returning UNAVAILABLE",
-                    (int)response.StatusCode, layer, corridor);
-                return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+                throw new InvalidOperationException(
+                    $"HTTP {(int)response.StatusCode} fetching {layer} state for corridor {corridor}.");
             }
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 8] Orchestrator unreachable for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
-            return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+            _logger.LogError(ex, "[SECTION 8] Orchestrator unreachable for {Layer} state of corridor {Corridor} — FAIL CLOSED", layer, corridor);
+            throw new InvalidOperationException($"Orchestrator unreachable for {layer} state of corridor {corridor}.", ex);
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "[SECTION 8] Orchestrator timed out for {Layer} state of corridor {Corridor} — returning empty state", layer, corridor);
-            return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
+            _logger.LogError(ex, "[SECTION 8] Orchestrator timed out for {Layer} state of corridor {Corridor} — FAIL CLOSED", layer, corridor);
+            throw new InvalidOperationException($"Orchestrator timed out for {layer} state of corridor {corridor}.", ex);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "[SECTION 8] Failed to fetch {Layer} state for corridor {Corridor}", layer, corridor);
             throw; // FAIL CLOSED
         }
-
-        return new LedgerLayerState(LayerName: layer, Balance: 0m, Currency: "USD", AsOfDate: DateTime.UtcNow, TransactionCount: 0, SourceSystem: "UNAVAILABLE");
     }
 
     private static DriftScore ComputeDriftScore(string corridor,

@@ -13,6 +13,7 @@ Supports:
 All connectors implement the BankingRailConnector interface.
 """
 
+from .absa_connector import ABSAConnector
 from .base import (
     BankingRailConnector,
     BankingRailType,
@@ -21,13 +22,19 @@ from .base import (
     PaymentStatus,
     SlipCapture,
 )
+from .capitec_connector import CapitecConnector
+from .citibank_connector import CitibankConnector
+from .clearstream_connector import ClearstreamConnector
+from .euroclear_connector import EuroclearConnector
+from .fnb_connector import FNBConnector
+from .international_connector import InternationalConnector
+from .investec_connector import InvestecConnector
+from .rail_dispatcher import RailDispatcher
 from .sa_rail_connector import SARailConnector
 from .standard_bank_connector import StandardBankConnector
-from .capitec_connector import CapitecConnector
 from .stanlib_connector import StanlibConnector
 from .wells_fargo_connector import WellsFargoConnector
-from .international_connector import InternationalConnector
-from .rail_dispatcher import RailDispatcher
+from .zig_rail_connector import ZIGRailConnector
 
 __all__ = [
     "BankingRailConnector",
@@ -39,8 +46,15 @@ __all__ = [
     "SARailConnector",
     "StandardBankConnector",
     "CapitecConnector",
+    "CitibankConnector",
     "StanlibConnector",
     "WellsFargoConnector",
     "InternationalConnector",
+    "ZIGRailConnector",
+    "EuroclearConnector",
+    "ClearstreamConnector",
+    "InvestecConnector",
+    "ABSAConnector",
+    "FNBConnector",
     "RailDispatcher",
 ]

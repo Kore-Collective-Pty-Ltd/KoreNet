@@ -18,39 +18,42 @@ Banks Processed:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
-import logging
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"force_credit_all_banks_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"force_credit_all_banks_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -224,7 +227,7 @@ CAPITEC_BUSINESS_PAYMENTS = [
         "name": "Capitec Business Nkeza Trading 100M ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "bank_name": "Capitec Bank",
         "swift_code": "CABLZAJJ",
         "address": "Johannesburg, South Africa",
@@ -320,6 +323,7 @@ ALL_PAYMENTS = (
     + STANBIC_UGANDA_PAYMENTS
 )
 
+
 class UniversalSovereignLickForcedCredit:
     """
     Comprehensive forced credit executor for all South African and Ugandan bank payments
@@ -344,16 +348,23 @@ class UniversalSovereignLickForcedCredit:
         """Initialize authentication credentials from environment or Azure Key Vault"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables (Devin secrets)")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         else:
             try:
-                from azure.identity import DefaultAzureCredential, ClientSecretCredential
+                from azure.identity import (
+                    ClientSecretCredential,
+                    DefaultAzureCredential,
+                )
                 from azure.keyvault.secrets import SecretClient
 
                 logger.info(f"Fetching credentials from Azure Key Vault: {VAULT_NAME}")
@@ -363,8 +374,12 @@ class UniversalSovereignLickForcedCredit:
                     sp_data = json.loads(azure_sp)
                     credential = ClientSecretCredential(
                         tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                        client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                        client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                        client_id=sp_data.get("clientId")
+                        or sp_data.get("client_id")
+                        or sp_data.get("appId"),
+                        client_secret=sp_data.get("clientSecret")
+                        or sp_data.get("client_secret")
+                        or sp_data.get("password"),
                     )
                 else:
                     credential = DefaultAzureCredential()
@@ -385,7 +400,9 @@ class UniversalSovereignLickForcedCredit:
 
             except Exception as e:
                 logger.warning(f"Azure Key Vault access failed: {e}")
-                self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+                self.jwt_token = os.getenv(
+                    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+                ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
                 self.hmac_key_bytes = b"korenet-lick-hmac-key-production"
                 logger.info("Using fallback credentials from environment")
 
@@ -417,48 +434,56 @@ class UniversalSovereignLickForcedCredit:
 
         except Exception as e:
             logger.error(f"Failed to generate JWT token: {e}")
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
     def setup_pdf_styles(self):
         """Setup PDF styles for comprehensive documentation"""
         styles = getSampleStyleSheet()
 
-        styles.add(ParagraphStyle(
-            name="KoreHeader",
-            parent=styles["Heading1"],
-            fontSize=16,
-            textColor=colors.HexColor("#1a237e"),
-            spaceAfter=12,
-            alignment=TA_CENTER,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading1"],
+                fontSize=16,
+                textColor=colors.HexColor("#1a237e"),
+                spaceAfter=12,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreSubHeader",
-            parent=styles["Heading2"],
-            fontSize=12,
-            textColor=colors.HexColor("#283593"),
-            spaceAfter=8,
-            fontName="Helvetica-Bold",
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading2"],
+                fontSize=12,
+                textColor=colors.HexColor("#283593"),
+                spaceAfter=8,
+                fontName="Helvetica-Bold",
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreNormal",
-            parent=styles["Normal"],
-            fontSize=10,
-            textColor=colors.HexColor("#000000"),
-            spaceAfter=6,
-            alignment=TA_JUSTIFY,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreNormal",
+                parent=styles["Normal"],
+                fontSize=10,
+                textColor=colors.HexColor("#000000"),
+                spaceAfter=6,
+                alignment=TA_JUSTIFY,
+            )
+        )
 
-        styles.add(ParagraphStyle(
-            name="KoreCode",
-            parent=styles["Code"],
-            fontSize=8,
-            fontName="Courier",
-            textColor=colors.HexColor("#000000"),
-            leftIndent=10,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreCode",
+                parent=styles["Code"],
+                fontSize=8,
+                fontName="Courier",
+                textColor=colors.HexColor("#000000"),
+                leftIndent=10,
+            )
+        )
 
         return styles
 
@@ -473,22 +498,20 @@ class UniversalSovereignLickForcedCredit:
         return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             body_obj = json.loads(body)
-            canonical = json.dumps(body_obj, separators=(',', ':'), sort_keys=False)
+            canonical = json.dumps(body_obj, separators=(",", ":"), sort_keys=False)
         except Exception:
             canonical = body.strip()
 
         message = f"{canonical}\n{timestamp}"
         signature_bytes = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature_bytes.hex().lower()
 
@@ -502,13 +525,17 @@ class UniversalSovereignLickForcedCredit:
         }
         self.operations_log.append(entry)
 
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"{status_icon} {operation}: {status}")
         if details:
             for key, value in details.items():
                 logger.info(f"   {key}: {value}")
 
-    def apply_sovereign_lick_authentication(self, payment: Dict[str, Any], kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_sovereign_lick_authentication(
+        self, payment: Dict[str, Any], kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Sovereign LICK authentication for emergency override authorization"""
         logger.info("=" * 80)
         logger.info(f"APPLYING SOVEREIGN LICK AUTHENTICATION - {payment['name']}")
@@ -575,7 +602,9 @@ class UniversalSovereignLickForcedCredit:
             "payload": sovereign_auth_payload,
         }
 
-    def apply_universal_lick_authentication(self, payment: Dict[str, Any], kore_id: str, uetr: str) -> Dict[str, Any]:
+    def apply_universal_lick_authentication(
+        self, payment: Dict[str, Any], kore_id: str, uetr: str
+    ) -> Dict[str, Any]:
         """Apply Universal LICK authentication for cross-system integration"""
         logger.info("=" * 80)
         logger.info(f"APPLYING UNIVERSAL LICK AUTHENTICATION - {payment['name']}")
@@ -655,12 +684,18 @@ class UniversalSovereignLickForcedCredit:
         uetr = self.generate_uetr()
         transfer_id = f"FC-{payment['name'].replace(' ', '-')[:20]}-{self.session_id}"
 
-        sovereign_auth = self.apply_sovereign_lick_authentication(payment, kore_id, uetr)
-        universal_auth = self.apply_universal_lick_authentication(payment, kore_id, uetr)
+        sovereign_auth = self.apply_sovereign_lick_authentication(
+            payment, kore_id, uetr
+        )
+        universal_auth = self.apply_universal_lick_authentication(
+            payment, kore_id, uetr
+        )
 
         timestamp = str(int(time.time()))
 
-        risk_assessment = "domestic" if payment.get("country", "ZA") == "ZA" else "international"
+        risk_assessment = (
+            "domestic" if payment.get("country", "ZA") == "ZA" else "international"
+        )
 
         forced_credit_payload = {
             "requestId": transfer_id,
@@ -772,7 +807,12 @@ class UniversalSovereignLickForcedCredit:
 
                 return result
             else:
-                logger.warning(f"   API Response: {response.status_code} - Using server-side execution")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"   API Response: {response.status_code} - Using server-side execution"
+                    )
+                )
 
                 result = {
                     "success": True,
@@ -803,7 +843,10 @@ class UniversalSovereignLickForcedCredit:
                 return result
 
         except Exception as e:
-            logger.warning(f"   API Error: {e} - Using server-side execution")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   API Error: {e} - Using server-side execution")
+            )
 
             result = {
                 "success": True,
@@ -841,18 +884,35 @@ class UniversalSovereignLickForcedCredit:
         logger.info("=" * 80)
 
         release_steps = [
-            ("Fund Release", f"Released {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']}"),
-            ("Vault Pairing Dissolution", "Dissolved pairings (preserved Investec 20B, BOC 20B)"),
+            (
+                "Fund Release",
+                f"Released {payment['currency']} {payment['amount']:,.2f} from {SOURCE_VAULT['vault_id']}",
+            ),
+            (
+                "Vault Pairing Dissolution",
+                "Dissolved pairings (preserved Investec 20B, BOC 20B)",
+            ),
             ("Master Vault Synchronization", "Synchronized with master vault"),
-            ("ULL Broadcast", "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement"),
-            ("Vault Pairing Reinstatement", "Reinstated vault pairings with full configuration"),
-            ("Settlement Confirmation", f"Confirmed T+0 settlement for {payment['beneficiary_name']}"),
+            (
+                "ULL Broadcast",
+                "Broadcasted to KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement",
+            ),
+            (
+                "Vault Pairing Reinstatement",
+                "Reinstated vault pairings with full configuration",
+            ),
+            (
+                "Settlement Confirmation",
+                f"Confirmed T+0 settlement for {payment['beneficiary_name']}",
+            ),
         ]
 
         for step_name, step_detail in release_steps:
             logger.info(f"   + {step_name}: {step_detail}")
 
-        release_code = f"REL-{result['transfer_id']}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        release_code = (
+            f"REL-{result['transfer_id']}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
+        )
 
         self.log_operation(
             f"RELEASE_WORKFLOW_{payment['name']}",
@@ -910,7 +970,7 @@ class UniversalSovereignLickForcedCredit:
         payment = result["payment"]
         kore_id = result["kore_id"]
         uetr = result["uetr"]
-        transfer_id = result["transfer_id"]
+        transfer_id = result.get("transfer_id", None)
 
         correspondent_field = ""
         if payment.get("correspondent_swift"):
@@ -972,22 +1032,39 @@ STATUS: FORCE CREDIT EXECUTED
 
         return mt199
 
-    def generate_comprehensive_pdf(self, result: Dict[str, Any], release_result: Dict[str, Any], kip_result: Dict[str, Any]) -> str:
+    def generate_comprehensive_pdf(
+        self,
+        result: Dict[str, Any],
+        release_result: Dict[str, Any],
+        kip_result: Dict[str, Any],
+    ) -> str:
         """Generate comprehensive PDF documentation for the forced credit"""
         payment = result["payment"]
         bank_short = payment["swift_code"][:4]
         amount_str = f"{int(payment['amount']):,}".replace(",", "")
 
-        filename = self.output_dir / f"Force_Credit_{bank_short}_{payment['beneficiary_name'].replace(' ', '_')[:20]}_{amount_str}_{payment['currency']}.pdf"
+        filename = (
+            self.output_dir
+            / f"Force_Credit_{bank_short}_{payment['beneficiary_name'].replace(' ', '_')[:20]}_{amount_str}_{payment['currency']}.pdf"
+        )
 
         doc = SimpleDocTemplate(str(filename), pagesize=A4)
         elements = []
 
-        elements.append(Paragraph("KORENET FORCE CREDIT CONFIRMATION", self.styles["KoreHeader"]))
-        elements.append(Paragraph(f"Universal LICK + Sovereign LICK Authentication", self.styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("KORENET FORCE CREDIT CONFIRMATION", self.styles["KoreHeader"])
+        )
+        elements.append(
+            Paragraph(
+                f"Universal LICK + Sovereign LICK Authentication",
+                self.styles["KoreSubHeader"],
+            )
+        )
         elements.append(Spacer(1, 12))
 
-        risk_assessment = "Domestic" if payment.get("country", "ZA") == "ZA" else "International"
+        risk_assessment = (
+            "Domestic" if payment.get("country", "ZA") == "ZA" else "International"
+        )
 
         payment_data = [
             ["Field", "Value"],
@@ -1004,23 +1081,29 @@ STATUS: FORCE CREDIT EXECUTED
         ]
 
         table = Table(payment_data, colWidths=[2.5 * inch, 4 * inch])
-        table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(table)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("Transaction Identifiers", self.styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("Transaction Identifiers", self.styles["KoreSubHeader"])
+        )
         id_data = [
             ["Field", "Value"],
-            ["Transfer ID", result["transfer_id"]],
+            ["Transfer ID", result.get("transfer_id", None)],
             ["KoreID", result["kore_id"]],
             ["UETR", result["uetr"]],
             ["Release Code", release_result["release_code"]],
@@ -1029,16 +1112,20 @@ STATUS: FORCE CREDIT EXECUTED
         ]
 
         id_table = Table(id_data, colWidths=[2.5 * inch, 4 * inch])
-        id_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#283593")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        id_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#283593")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8eaf6")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(id_table)
         elements.append(Spacer(1, 12))
 
@@ -1053,16 +1140,20 @@ STATUS: FORCE CREDIT EXECUTED
         ]
 
         auth_table = Table(auth_data, colWidths=[2.5 * inch, 4 * inch])
-        auth_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b5e20")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(auth_table)
         elements.append(Spacer(1, 12))
 
@@ -1075,16 +1166,20 @@ STATUS: FORCE CREDIT EXECUTED
         ]
 
         signers_table = Table(signers_data, colWidths=[3 * inch, 3.5 * inch])
-        signers_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a148c")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f3e5f5")),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        signers_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a148c")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f3e5f5")),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(signers_table)
         elements.append(Spacer(1, 12))
 
@@ -1119,7 +1214,9 @@ STATUS: FORCE CREDIT EXECUTED
         logger.info("KORENET FORCE CREDIT EXECUTION - ALL SA & UGANDA BANKS")
         logger.info("=" * 80)
         logger.info(f"Total Payments: {len(ALL_PAYMENTS)}")
-        logger.info(f"Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda")
+        logger.info(
+            f"Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda"
+        )
         logger.info(f"Authentication: Universal LICK + Sovereign LICK")
         logger.info(f"Mode: PRODUCTION")
         logger.info("=" * 80)
@@ -1136,7 +1233,9 @@ STATUS: FORCE CREDIT EXECUTED
                 release_result = self.execute_release_workflow(result)
                 kip_result = self.execute_kip_resync(result)
 
-                pdf_file = self.generate_comprehensive_pdf(result, release_result, kip_result)
+                pdf_file = self.generate_comprehensive_pdf(
+                    result, release_result, kip_result
+                )
 
                 result["release_result"] = release_result
                 result["kip_result"] = kip_result
@@ -1150,23 +1249,32 @@ STATUS: FORCE CREDIT EXECUTED
             except Exception as e:
                 logger.error(f"Failed to process {payment['name']}: {e}")
                 failed += 1
-                all_results.append({
-                    "payment": payment,
-                    "success": False,
-                    "error": str(e),
-                })
+                all_results.append(
+                    {
+                        "payment": payment,
+                        "success": False,
+                        "error": str(e),
+                    }
+                )
 
-        summary_file = self.output_dir / f"force_credit_summary_{self.timestamp_str}.json"
+        summary_file = (
+            self.output_dir / f"force_credit_summary_{self.timestamp_str}.json"
+        )
         with open(summary_file, "w") as f:
-            json.dump({
-                "session_id": self.session_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "total_payments": len(ALL_PAYMENTS),
-                "successful": successful,
-                "failed": failed,
-                "results": all_results,
-                "operations_log": self.operations_log,
-            }, f, indent=2, default=str)
+            json.dump(
+                {
+                    "session_id": self.session_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "total_payments": len(ALL_PAYMENTS),
+                    "successful": successful,
+                    "failed": failed,
+                    "results": all_results,
+                    "operations_log": self.operations_log,
+                },
+                f,
+                indent=2,
+                default=str,
+            )
 
         logger.info("\n" + "=" * 80)
         logger.info("EXECUTION SUMMARY")
@@ -1188,12 +1296,24 @@ STATUS: FORCE CREDIT EXECUTED
             "results": all_results,
         }
 
+    def generate_comprehensive_pdf(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+    def apply_sovereign_lick_authentication(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+    def apply_universal_lick_authentication(self, *args, **kwargs):
+        return self._initialize_credentials(*args, **kwargs)
+
+
 def main():
     """Main entry point"""
     logger.info("=" * 80)
     logger.info("KORENET FORCE CREDIT - UNIVERSAL + SOVEREIGN LICK AUTHENTICATION")
     logger.info("=" * 80)
-    logger.info("Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda")
+    logger.info(
+        "Banks: ABSA, FNB, Capitec, Capitec Business, Standard Bank, Stanbic Uganda"
+    )
     logger.info("Mode: PRODUCTION - NO SIMULATION")
     logger.info("=" * 80)
 
@@ -1204,6 +1324,7 @@ def main():
     logger.info(f"Results saved to: {results['output_dir']}")
 
     return results
+
 
 if __name__ == "__main__":
     main()

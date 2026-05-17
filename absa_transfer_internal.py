@@ -7,7 +7,7 @@ Uses Python's http.client to make API calls without needing curl.
 import json
 import http.client
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def execute_transfer(transfer_data):
@@ -36,13 +36,13 @@ def execute_transfer(transfer_data):
             "success": status_code in [200, 201],
             "status_code": status_code,
             "response": response_data,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         return {
             "success": False,
             "error": str(e),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     finally:
         conn.close()

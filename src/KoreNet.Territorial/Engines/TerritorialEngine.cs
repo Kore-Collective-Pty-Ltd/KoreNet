@@ -65,7 +65,7 @@ namespace KoreNet.Territorial.Engines
 
             InitializeDefaultConflictRules();
 
-            _logger.LogInformation("TerritorialEngine initialized - Version 77.7.7");
+            _logger.LogInformation("TerritorialEngine initialized - Version 7.7.7");
         }
 
         public Task<AcquisitionPathway> RegisterPathwayAsync(

@@ -239,9 +239,9 @@ The comprehensive test suite (`test_comprehensive_bridge_systems.py`) includes:
 Set environment variables for production endpoints:
 
 ```bash
-export KORE_LEDGER_ENDPOINT="https://api.korenet.io/ledger"
+export KORE_LEDGER_ENDPOINT="https://api.korenet.cloud/ledger"
 export SWIFT_COMPLIANCE_ENDPOINT="https://swift.compliance.io/api"
-export HSM_ENDPOINT="https://hsm.korenet.io/api"
+export HSM_ENDPOINT="https://hsm.korenet.cloud/api"
 ```
 
 ### Best Practices

@@ -13,7 +13,7 @@ namespace Common.Fabric.GAPA
     /// - constraints.utilisationCap=NONE, complianceHold=NONE, creditAuthority=SATISFIED
     ///
     /// This entity is IMMUTABLE - no update/delete operations are permitted.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("system_clearance_certificates")]
     public class SystemClearanceCertificateEntity
@@ -248,7 +248,7 @@ namespace Common.Fabric.GAPA
     /// References the original SCC certificateId and finalConfirmationHash.
     ///
     /// This entity is IMMUTABLE and APPEND-ONLY - no update/delete operations are permitted.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     [Table("system_invalidation_records")]
     public class SystemInvalidationRecordEntity

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Messaging;
 using global::Common.Fabric.Audit;
@@ -40,7 +41,7 @@ namespace KoreNet.API.Services
         private readonly INotificationOrchestrationService _notificationService;
         private readonly IAITransactionIntelligenceService _aiService;
 
-        private readonly Dictionary<string, BankConfiguration> _bankConfigs = new()
+        private static readonly IReadOnlyDictionary<string, BankConfiguration> _bankConfigs = new Dictionary<string, BankConfiguration>
         {
             { "CAPITEC", new BankConfiguration { BankCode = "CAPITEC", Priority = 1, AvgFeeRate = 0.008m, AvgProcessingMinutes = 120, SuccessRate = 0.95 } },
             { "FNB", new BankConfiguration { BankCode = "FNB", Priority = 2, AvgFeeRate = 0.007m, AvgProcessingMinutes = 90, SuccessRate = 0.92 } },
@@ -49,23 +50,33 @@ namespace KoreNet.API.Services
             { "NEDBANK", new BankConfiguration { BankCode = "NEDBANK", Priority = 5, AvgFeeRate = 0.01m, AvgProcessingMinutes = 110, SuccessRate = 0.91 } }
         };
 
-        private readonly Dictionary<string, List<TransactionRecord>> _bankHistory = new();
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2) };
+        private static string HistoryKey(string bankCode) => $"multibank:history:{bankCode}";
+
+        private async Task<List<TransactionRecord>> GetHistoryAsync(string bankCode)
+        {
+            var raw = await _cache.GetStringAsync(HistoryKey(bankCode));
+            return raw != null ? System.Text.Json.JsonSerializer.Deserialize<List<TransactionRecord>>(raw) ?? new() : new();
+        }
+
+        private async Task SetHistoryAsync(string bankCode, List<TransactionRecord> history)
+            => await _cache.SetStringAsync(HistoryKey(bankCode), System.Text.Json.JsonSerializer.Serialize(history), HistoryTtl);
 
         public MultiBankOrchestrationService(
             ILogger<MultiBankOrchestrationService> logger,
             IAuditTrail auditTrail,
             INotificationOrchestrationService notificationService,
-            IAITransactionIntelligenceService aiService)
+            IAITransactionIntelligenceService aiService,
+            IDistributedCache cache)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _notificationService = notificationService;
             _aiService = aiService;
-
-            foreach (var bankCode in _bankConfigs.Keys)
-            {
-                _bankHistory[bankCode] = new List<TransactionRecord>();
-            }
+            _cache = cache;
         }
 
         public async Task<BankRoutingResult> SelectOptimalBankAsync(decimal amount, string sourceCurrency, string targetCurrency)
@@ -169,7 +180,7 @@ namespace KoreNet.API.Services
 
             foreach (var (bankCode, config) in _bankConfigs)
             {
-                var recentTransactions = _bankHistory[bankCode].TakeLast(100).ToList();
+                var recentTransactions = (await GetHistoryAsync(bankCode)).TakeLast(100).ToList();
                 var successCount = recentTransactions.Count(t => t.Success);
                 var successRate = recentTransactions.Any() ? (double)successCount / recentTransactions.Count : config.SuccessRate;
 
@@ -195,28 +206,12 @@ namespace KoreNet.API.Services
         {
             try
             {
-                if (!_bankHistory.ContainsKey(bankCode))
-                {
-                    _bankHistory[bankCode] = new List<TransactionRecord>();
-                }
+                var history = await GetHistoryAsync(bankCode);
+                history.Add(new TransactionRecord { BankCode = bankCode, Success = success, Duration = duration, Amount = amount, Timestamp = DateTime.UtcNow });
+                if (history.Count > 200) history = history.Skip(100).ToList();
+                await SetHistoryAsync(bankCode, history);
 
-                var record = new TransactionRecord
-                {
-                    BankCode = bankCode,
-                    Success = success,
-                    Duration = duration,
-                    Amount = amount,
-                    Timestamp = DateTime.UtcNow
-                };
-
-                _bankHistory[bankCode].Add(record);
-
-                if (_bankHistory[bankCode].Count > 200)
-                {
-                    _bankHistory[bankCode] = _bankHistory[bankCode].Skip(100).ToList();
-                }
-
-                var recentSuccessRate = _bankHistory[bankCode].TakeLast(50).Count(r => r.Success) / 50.0;
+                var recentSuccessRate = history.TakeLast(50).Count(r => r.Success) / 50.0;
                 BankSuccessRate.WithLabels(bankCode).Set(recentSuccessRate);
 
                 await _auditTrail.LogAsync("MultiBankRouting:OutcomeRecorded", new

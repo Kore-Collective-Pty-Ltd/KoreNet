@@ -33,7 +33,7 @@ builder.Services.AddSwaggerGen(c =>
 // Add HTTP client for UMA/LNURL requests
 builder.Services.AddHttpClient("UMA", client =>
 {
-    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/77.7.7");
+    client.DefaultRequestHeaders.Add("User-Agent", "KoreNet-UMA/7.7.7");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
@@ -53,12 +53,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -73,33 +81,33 @@ app.MapGrpcReflectionService();
 app.MapGrpcService<UMAGrpcService>();
 
 // Health Endpoints
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "UMA", 
-    version = "77.7.7",
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "UMA",
+    version = "7.7.7",
     protocol = "UMA-1.0",
     state = "omega-celestial-sovereign"
 }));
 
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "UMA", 
-    version = "77.7.7",
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "UMA",
+    version = "7.7.7",
     umaProtocolVersion = "1.0",
     quantumState = "entangled"
 }));
 
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "UMA", 
-    version = "77.7.7",
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "UMA",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "UMA", 
-    version = "77.7.7",
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "UMA",
+    version = "7.7.7",
     umaProtocolVersion = "1.0",
     lightningNetworkEnabled = true,
     travelRuleCompliance = true,
@@ -119,7 +127,7 @@ app.MapGet("/.well-known/lnurlp/{username}", async (string username, HttpContext
 {
     var domain = context.Request.Host.Host;
     var callbackUrl = $"https://{domain}/api/uma/payreq/{username}";
-    
+
     return Results.Ok(new
     {
         tag = "payRequest",
@@ -158,19 +166,19 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
     var traceId = Guid.NewGuid().ToString("N");
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
         if (long.TryParse(timestamp, out var ts))
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -187,7 +195,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new
     {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
@@ -195,7 +203,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         authMessage,
         traceId,
         module = "UMA",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         umaProtocolVersion = "1.0",
         lickVariant,
         lickVariants = new

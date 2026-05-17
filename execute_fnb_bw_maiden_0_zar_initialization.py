@@ -12,30 +12,31 @@ This script:
 5. Generates comprehensive documentation (11 PDFs)
 """
 
+import base64
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import datetime
-import logging
-import requests
-import base64
 from datetime import datetime as dt
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -43,7 +44,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
@@ -147,7 +148,7 @@ class FNBBWMaiden0ZARInitialization:
                     logger.info("✅ JWT token retrieved from Azure Key Vault")
                 except Exception as jwt_error:
                     logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
-                    self.jwt_token = os.getenv("JWT_BEARER")
+                    self.jwt_token = os.getenv("JWT_BEARER", "")
 
                 try:
                     hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
@@ -163,10 +164,16 @@ class FNBBWMaiden0ZARInitialization:
                     logger.warning(
                         f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}"
                     )
-                    self.lick_key = os.getenv("JWT_SECRET")
+                    self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
             else:
-                self.jwt_token = os.getenv("JWT_BEARER")
-                self.lick_key = os.getenv("JWT_SECRET")
+                self.jwt_token = os.getenv("JWT_BEARER", "")
+                self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
                 logger.info("⚠️ Azure SDK not available - using environment variables")
 
             if not self.jwt_token or not self.lick_key:
@@ -180,20 +187,17 @@ class FNBBWMaiden0ZARInitialization:
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
-        try:
-            if not self.lick_key:
-                logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_LICK_SIGNATURE"
-            canonical_string = f"{body}\n{timestamp}"
-            signature = hmac.new(
-                self.lick_key.encode("utf-8"),
-                canonical_string.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            return signature
-        except Exception as e:
-            logger.error(f"Failed to generate LICK signature: {e}")
-            return "ERROR_LICK_SIGNATURE"
+        if not self.lick_key:
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
+        canonical_string = f"{body}\n{timestamp}"
+        signature = hmac.new(
+            self.lick_key.encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        return signature
 
     def setup_pdf_styles(self):
         """Setup PDF styles"""

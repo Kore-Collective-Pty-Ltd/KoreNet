@@ -74,7 +74,7 @@ except ImportError:
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 AUTHORIZED_SIGNATORY = "Bryan Wayne Maiden A10475783"
 CLEARSTREAM_DEPOSITORY_CODE = "CEDELULLXXX"
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', '')
+LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY')
 
 SCB_TEAL = HexColor('#0072AA') if PDF_AVAILABLE else None
 SCB_DARK = HexColor('#003B5C') if PDF_AVAILABLE else None
@@ -170,7 +170,7 @@ ASSISTANCE_CONTACTS = {
         "name": "Kore Collective Legal Department",
         "department": "Corporate Securities",
         "phone": "+27 11 123 4568",
-        "email": "legal@korecollective.com",
+        "email": "legal@korecollective.korenet.cloud",
         "hours": "Monday-Friday 08:00-17:00 SAST"
     }
 }

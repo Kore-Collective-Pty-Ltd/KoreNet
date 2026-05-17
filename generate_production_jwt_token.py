@@ -5,7 +5,7 @@ import jwt
 import datetime
 
 # Production JWT secret from notes
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Token configuration
 payload = {

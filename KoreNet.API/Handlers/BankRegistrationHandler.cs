@@ -1,3 +1,5 @@
+extern alias FabricDataRef;
+
 using System;
 
 using System.Threading.Tasks;
@@ -12,6 +14,9 @@ using Fabric.Data.Data.Models;
 
 using Fabric.Data.Repositories;
 
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
+
 
 
 namespace KoreNet.API.Handlers
@@ -22,7 +27,7 @@ namespace KoreNet.API.Handlers
 
     {
 
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDataClient _client;
 
         private readonly IBankAccountPairingRepository _bankAccountRepository;
 
@@ -34,7 +39,7 @@ namespace KoreNet.API.Handlers
 
         public BankRegistrationHandler(
 
-            Fabric.Data.Protos.FabricData.FabricDataClient client,
+            FabricDataClient client,
 
             IBankAccountPairingRepository bankAccountRepository,
 
@@ -63,7 +68,7 @@ namespace KoreNet.API.Handlers
 
 
 
-            var request = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
+            var request = new FabricDataProtos.CreateInstitutionalVaultRequest
 
             {
 
@@ -108,7 +113,7 @@ namespace KoreNet.API.Handlers
 
 
 
-            var request = new Fabric.Data.Protos.CreateSovereignVaultRequest
+            var request = new FabricDataProtos.CreateSovereignVaultRequest
 
             {
 

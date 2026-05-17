@@ -32,15 +32,15 @@ info:
   version: 2.1.8
   contact:
     name: KorePayX Innovation Team
-    url: https://korepayx.korenet.com/developers
-    email: innovation@korepayx.com
+    url: https://korepayx.korenet.cloud/developers
+    email: innovation@korepayx.korenet.cloud
 
 servers:
-  - url: https://api.korepayx.com/v2
+  - url: https://api.korepayx.korenet.cloud/v2
     description: Production KorePayX server
-  - url: https://quantum.korepayx.com/v2
+  - url: https://quantum.korepayx.korenet.cloud/v2
     description: Quantum-safe processing environment
-  - url: https://sandbox.korepayx.com/v2
+  - url: https://sandbox.korepayx.korenet.cloud/v2
     description: Sandbox environment
 
 security:

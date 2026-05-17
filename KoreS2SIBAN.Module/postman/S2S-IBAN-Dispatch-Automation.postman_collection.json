@@ -3,7 +3,7 @@
     "name": "KoreNet S2S-IBAN Dispatch Automation",
     "description": "Comprehensive API testing for S2S-IBAN Dispatch Automation with sovereign onboarding, IBAN validation, MT103 generation, and SWIFT dispatch",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "version": "77.7.7"
+    "version": "7.7.7"
   },
   "auth": {
     "type": "bearer",
@@ -52,7 +52,7 @@
               "    var jsonData = pm.response.json();",
               "    pm.expect(jsonData.status).to.eql('healthy');",
               "    pm.expect(jsonData.service).to.eql('KoreS2SIBAN.Module');",
-              "    pm.expect(jsonData.version).to.eql('77.7.7');",
+              "    pm.expect(jsonData.version).to.eql('7.7.7');",
               "});"
             ],
             "type": "text/javascript"
@@ -83,7 +83,7 @@
               "pm.test('Service info is valid', function() {",
               "    var jsonData = pm.response.json();",
               "    pm.expect(jsonData.service).to.eql('KoreS2SIBAN.Module');",
-              "    pm.expect(jsonData.version).to.eql('77.7.7');",
+              "    pm.expect(jsonData.version).to.eql('7.7.7');",
               "    pm.expect(jsonData.status).to.eql('operational');",
               "    pm.expect(jsonData.mode).to.eql('PRODUCTION');",
               "});"

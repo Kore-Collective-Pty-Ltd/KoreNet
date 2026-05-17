@@ -10,8 +10,12 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using Common.Fabric.DLT;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.SettlementTruth
 {
@@ -119,6 +123,7 @@ namespace Common.Fabric.SettlementTruth
         private readonly IUetrHubNodeCommunicationService _hubNodeCommunication;
         private readonly HttpClient _httpClient;
         private readonly IKoreDoctorGatewayResolver _gatewayResolver;
+        private readonly IConfiguration _configuration;
 
         // PASA Rail Gateway Endpoints (production)
         private static readonly Dictionary<PasaRail, PasaRailGatewayConfig> _railGateways = new()
@@ -175,10 +180,6 @@ namespace Common.Fabric.SettlementTruth
             }
         };
 
-        // In-memory storage for crossing states
-        private static readonly Dictionary<string, PasaRailCrossingState> _crossingStates = new();
-        private static readonly object _lock = new();
-
         public PasaRailExecutionService(
             ILogger<PasaRailExecutionService> logger,
             IAuditTrail auditTrail,
@@ -188,7 +189,9 @@ namespace Common.Fabric.SettlementTruth
             INodeDeskVerificationService nodeDeskVerification,
             IUetrHubNodeCommunicationService hubNodeCommunication,
             HttpClient httpClient,
-            IKoreDoctorGatewayResolver gatewayResolver)
+            IKoreDoctorGatewayResolver gatewayResolver,
+            IConfiguration configuration,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -199,6 +202,12 @@ namespace Common.Fabric.SettlementTruth
             _hubNodeCommunication = hubNodeCommunication;
             _httpClient = httpClient;
             _gatewayResolver = gatewayResolver;
+            _configuration = configuration;
+            _db = db;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(PasaRailExecutionService));
         }
 
         public async Task<PasaRailCrossingResult> ExecuteRailCrossingAsync(
@@ -338,7 +347,7 @@ namespace Common.Fabric.SettlementTruth
             if (!railSubmissionResult.Success)
             {
                 crossingState.Status = PasaRailCrossingStatusEnum.FAILED;
-                StoreCrossingState(crossingState);
+                await StoreCrossingStateAsync(crossingState, ct);
                 return new PasaRailCrossingResult
                 {
                     Success = false,
@@ -469,7 +478,7 @@ namespace Common.Fabric.SettlementTruth
             }
 
             // Store crossing state
-            StoreCrossingState(crossingState);
+            await StoreCrossingStateAsync(crossingState, ct);
 
             // Publish crossing event
             await _messageBus.PublishAsync("pasa-rail-crossing", new
@@ -532,32 +541,35 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = DateTime.UtcNow
             });
 
-            lock (_lock)
-            {
-                if (!_crossingStates.TryGetValue(koreId, out var state))
-                {
-                    return new PasaRailCrossingStatus
-                    {
-                        KoreId = koreId,
-                        Found = false
-                    };
-                }
+            var entity = await _db.PasaRailCrossingStates.AsNoTracking()
+                .FirstOrDefaultAsync(e => e.KoreId == koreId, ct);
 
+            if (entity == null)
+            {
                 return new PasaRailCrossingStatus
                 {
                     KoreId = koreId,
-                    Found = true,
-                    CrossingId = state.CrossingId,
-                    Rail = state.Rail,
-                    Status = state.Status,
-                    RailReference = state.RailReference,
-                    NodeDeskCrossed = state.NodeDeskCrossedAt != null,
-                    NodeDeskCrossedAt = state.NodeDeskCrossedAt,
-                    CreatedAt = state.CreatedAt,
-                    CompletedAt = state.CompletedAt,
-                    Steps = state.Steps
+                    Found = false
                 };
             }
+
+            var stateData = JsonSerializer.Deserialize<PasaRailCrossingStateJson>(entity.StateJson)
+                            ?? new PasaRailCrossingStateJson();
+
+            return new PasaRailCrossingStatus
+            {
+                KoreId = koreId,
+                Found = true,
+                CrossingId = entity.CrossingId,
+                Rail = (PasaRail)entity.Rail,
+                Status = (PasaRailCrossingStatusEnum)entity.Status,
+                RailReference = entity.RailReference,
+                NodeDeskCrossed = entity.NodeDeskCrossedAt != null,
+                NodeDeskCrossedAt = entity.NodeDeskCrossedAt,
+                CreatedAt = entity.CreatedAt,
+                CompletedAt = entity.CompletedAt,
+                Steps = stateData.Steps ?? new List<PasaRailCrossingStep>()
+            };
         }
 
         public async Task<PasaRailCallbackResult> HandleRailCallbackAsync(
@@ -568,120 +580,130 @@ namespace Common.Fabric.SettlementTruth
                 "Handling PASA rail callback for {KoreId}: {CallbackType}",
                 callback.KoreId, callback.CallbackType);
 
-            lock (_lock)
+            var entity = await _db.PasaRailCrossingStates.FirstOrDefaultAsync(e => e.KoreId == callback.KoreId, ct);
+            if (entity == null)
             {
-                if (!_crossingStates.TryGetValue(callback.KoreId, out var state))
-                {
-                    return new PasaRailCallbackResult
-                    {
-                        Success = false,
-                        ErrorMessage = $"Crossing state not found for {callback.KoreId}"
-                    };
-                }
-
-                // Update state based on callback type
-                switch (callback.CallbackType)
-                {
-                    case PasaRailCallbackType.ACKNOWLEDGED:
-                        state.Status = PasaRailCrossingStatusEnum.ACKNOWLEDGED;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "RAIL_ACKNOWLEDGMENT",
-                            Description = $"Acknowledgment received: {callback.Message}",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow,
-                            RailReference = callback.RailReference
-                        });
-                        break;
-
-                    case PasaRailCallbackType.CLEARING:
-                        state.Status = PasaRailCrossingStatusEnum.CLEARING;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "CLEARING",
-                            Description = $"Clearing in progress: {callback.Message}",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case PasaRailCallbackType.SETTLED:
-                        state.Status = PasaRailCrossingStatusEnum.SETTLING;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "SETTLEMENT",
-                            Description = $"Settlement confirmed: {callback.Message}",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case PasaRailCallbackType.NODE_DESK_CROSSED:
-                        state.Status = PasaRailCrossingStatusEnum.NODE_DESK_CROSSED;
-                        state.NodeDeskCrossedAt = DateTime.UtcNow;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "NODE_DESK_CROSSING",
-                            Description = "PASA rail has CROSSED the node desk",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case PasaRailCallbackType.COMPLETED:
-                        state.Status = PasaRailCrossingStatusEnum.COMPLETED;
-                        state.CompletedAt = DateTime.UtcNow;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "COMPLETED",
-                            Description = "PASA rail crossing completed",
-                            Status = "COMPLETED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case PasaRailCallbackType.FAILED:
-                        state.Status = PasaRailCrossingStatusEnum.FAILED;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "FAILED",
-                            Description = $"PASA rail crossing failed: {callback.Message}",
-                            Status = "FAILED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-
-                    case PasaRailCallbackType.REJECTED:
-                        state.Status = PasaRailCrossingStatusEnum.REJECTED;
-                        state.Steps.Add(new PasaRailCrossingStep
-                        {
-                            StepNumber = state.Steps.Count + 1,
-                            StepName = "REJECTED",
-                            Description = $"PASA rail crossing rejected: {callback.Message}",
-                            Status = "REJECTED",
-                            Timestamp = DateTime.UtcNow
-                        });
-                        break;
-                }
-
-                _logger.LogInformation(
-                    "PASA rail callback processed for {KoreId}: Status now {Status}",
-                    callback.KoreId, state.Status);
-
                 return new PasaRailCallbackResult
                 {
-                    Success = true,
-                    KoreId = callback.KoreId,
-                    NewStatus = state.Status,
-                    NodeDeskCrossed = state.NodeDeskCrossedAt != null
+                    Success = false,
+                    ErrorMessage = $"Crossing state not found for {callback.KoreId}"
                 };
             }
+
+            var stateData = JsonSerializer.Deserialize<PasaRailCrossingStateJson>(entity.StateJson)
+                            ?? new PasaRailCrossingStateJson();
+            var steps = stateData.Steps ?? new List<PasaRailCrossingStep>();
+            var currentStatus = (PasaRailCrossingStatusEnum)entity.Status;
+            DateTime? nodeDeskCrossedAt = entity.NodeDeskCrossedAt;
+
+            // Update state based on callback type
+            switch (callback.CallbackType)
+            {
+                case PasaRailCallbackType.ACKNOWLEDGED:
+                    currentStatus = PasaRailCrossingStatusEnum.ACKNOWLEDGED;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "RAIL_ACKNOWLEDGMENT",
+                        Description = $"Acknowledgment received: {callback.Message}",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow,
+                        RailReference = callback.RailReference
+                    });
+                    break;
+
+                case PasaRailCallbackType.CLEARING:
+                    currentStatus = PasaRailCrossingStatusEnum.CLEARING;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "CLEARING",
+                        Description = $"Clearing in progress: {callback.Message}",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case PasaRailCallbackType.SETTLED:
+                    currentStatus = PasaRailCrossingStatusEnum.SETTLING;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "SETTLEMENT",
+                        Description = $"Settlement confirmed: {callback.Message}",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case PasaRailCallbackType.NODE_DESK_CROSSED:
+                    currentStatus = PasaRailCrossingStatusEnum.NODE_DESK_CROSSED;
+                    nodeDeskCrossedAt = DateTime.UtcNow;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "NODE_DESK_CROSSING",
+                        Description = "PASA rail has CROSSED the node desk",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case PasaRailCallbackType.COMPLETED:
+                    currentStatus = PasaRailCrossingStatusEnum.COMPLETED;
+                    entity.CompletedAt = DateTime.UtcNow;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "COMPLETED",
+                        Description = "PASA rail crossing completed",
+                        Status = "COMPLETED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case PasaRailCallbackType.FAILED:
+                    currentStatus = PasaRailCrossingStatusEnum.FAILED;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "FAILED",
+                        Description = $"PASA rail crossing failed: {callback.Message}",
+                        Status = "FAILED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+
+                case PasaRailCallbackType.REJECTED:
+                    currentStatus = PasaRailCrossingStatusEnum.REJECTED;
+                    steps.Add(new PasaRailCrossingStep
+                    {
+                        StepNumber = steps.Count + 1,
+                        StepName = "REJECTED",
+                        Description = $"PASA rail crossing rejected: {callback.Message}",
+                        Status = "REJECTED",
+                        Timestamp = DateTime.UtcNow
+                    });
+                    break;
+            }
+
+            entity.Status = (int)currentStatus;
+            entity.NodeDeskCrossedAt = nodeDeskCrossedAt;
+            stateData.Steps = steps;
+            entity.StateJson = JsonSerializer.Serialize(stateData);
+            await _db.SaveChangesAsync(ct);
+
+            _logger.LogInformation(
+                "PASA rail callback processed for {KoreId}: Status now {Status}",
+                callback.KoreId, currentStatus);
+
+            return new PasaRailCallbackResult
+            {
+                Success = true,
+                KoreId = callback.KoreId,
+                NewStatus = currentStatus,
+                NodeDeskCrossed = nodeDeskCrossedAt != null
+            };
         }
 
         private string FormatRailMessage(PasaRailCrossingRequest request, PasaRailGatewayConfig gateway)
@@ -782,12 +804,51 @@ namespace Common.Fabric.SettlementTruth
             }
         }
 
-        private void StoreCrossingState(PasaRailCrossingState state)
+        private async Task StoreCrossingStateAsync(PasaRailCrossingState state, CancellationToken ct = default)
         {
-            lock (_lock)
+            var stateJson = JsonSerializer.Serialize(new PasaRailCrossingStateJson { Steps = state.Steps, Gateway = state.Gateway });
+            var existing = await _db.PasaRailCrossingStates.FirstOrDefaultAsync(e => e.KoreId == state.KoreId, ct);
+            if (existing == null)
             {
-                _crossingStates[state.KoreId] = state;
+                _db.PasaRailCrossingStates.Add(new PasaRailCrossingStateEntity
+                {
+                    KoreId = state.KoreId,
+                    CrossingId = state.CrossingId,
+                    Uetr = state.Uetr,
+                    Rail = (int)state.Rail,
+                    Amount = state.Amount,
+                    Currency = state.Currency,
+                    SourceBank = state.SourceBank,
+                    SourceAccount = state.SourceAccount,
+                    BeneficiaryBank = state.BeneficiaryBank,
+                    BeneficiaryAccount = state.BeneficiaryAccount,
+                    BeneficiaryName = state.BeneficiaryName,
+                    Status = (int)state.Status,
+                    RailReference = state.RailReference,
+                    CreatedAt = state.CreatedAt,
+                    NodeDeskCrossedAt = state.NodeDeskCrossedAt,
+                    CompletedAt = state.CompletedAt,
+                    StateJson = stateJson
+                });
             }
+            else
+            {
+                existing.CrossingId = state.CrossingId;
+                existing.Rail = (int)state.Rail;
+                existing.Amount = state.Amount;
+                existing.Currency = state.Currency;
+                existing.SourceBank = state.SourceBank;
+                existing.SourceAccount = state.SourceAccount;
+                existing.BeneficiaryBank = state.BeneficiaryBank;
+                existing.BeneficiaryAccount = state.BeneficiaryAccount;
+                existing.BeneficiaryName = state.BeneficiaryName;
+                existing.Status = (int)state.Status;
+                existing.RailReference = state.RailReference;
+                existing.NodeDeskCrossedAt = state.NodeDeskCrossedAt;
+                existing.CompletedAt = state.CompletedAt;
+                existing.StateJson = stateJson;
+            }
+            await _db.SaveChangesAsync(ct);
         }
 
         private static string GenerateKoreId(string prefix)
@@ -953,6 +1014,12 @@ namespace Common.Fabric.SettlementTruth
         public bool Success { get; set; }
         public string? ErrorMessage { get; set; }
         public string? RailReference { get; set; }
+    }
+
+    internal class PasaRailCrossingStateJson
+    {
+        public List<PasaRailCrossingStep>? Steps { get; set; }
+        public PasaRailGatewayConfig? Gateway { get; set; }
     }
 
     #endregion

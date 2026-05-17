@@ -13,7 +13,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Global Force Release Service - Version 77.7.7
+    /// Global Force Release Service - Version 7.7.7
     /// Implements global force release operations with override auth/ack for all vault types.
     /// Supports: Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable,
     /// Infinity, Exchange, Mirror, CryptoWallet, FiatWallet, Escrow, Nostro, Bridge.
@@ -101,7 +101,7 @@ namespace Common.Fabric.Services
                 : request.IdempotencyKey;
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Starting operation {OperationId} with force context: " +
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Starting operation {OperationId} with force context: " +
                 "BypassPreservation={BypassPreservation}, BypassGate={BypassGate}, BypassHumanAck={BypassHumanAck}, " +
                 "BypassLickValidation={BypassLickValidation}, Actor={Actor}, Reason={Reason}",
                 operationId,
@@ -238,7 +238,7 @@ namespace Common.Fabric.Services
                 });
 
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77.7.7: Operation {OperationId} completed - Status: {Status}, " +
+                    "GLOBAL_FORCE_RELEASE_V7.7.7: Operation {OperationId} completed - Status: {Status}, " +
                     "Processed: {Total}, Success: {Success}, Failed: {Failed}, Skipped: {Skipped}",
                     operationId, result.Status, result.TotalVaultsProcessed,
                     result.SuccessfulReleases, result.FailedReleases, result.SkippedReleases);
@@ -247,7 +247,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: Operation {OperationId} failed", operationId);
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V7.7.7: Operation {OperationId} failed", operationId);
                 throw;
             }
         }
@@ -260,12 +260,15 @@ namespace Common.Fabric.Services
             ForceOverrideContext forceContext,
             CancellationToken ct = default)
         {
+            var koreVaultId = _koreIdService.ValidateKoreId(vaultId)
+                ? vaultId
+                : ToStableKoreId("VLT", vaultId);
             var preservedAccounts = forceContext.BypassPreservation
                 ? new List<string>()
                 : DefaultPreservedAccounts;
 
             return await ExecuteSingleVaultReleaseInternalAsync(
-                vaultId, vaultType, currency, amount, forceContext, preservedAccounts, ct);
+                koreVaultId, vaultType, currency, amount, forceContext, preservedAccounts, ct);
         }
 
         public async Task<GlobalForceReleaseOperationResult?> GetOperationStatusAsync(
@@ -298,7 +301,7 @@ namespace Common.Fabric.Services
                     vaultId.Contains(pa, StringComparison.OrdinalIgnoreCase)))
                 {
                     _logger.LogInformation(
-                        "GLOBAL_FORCE_RELEASE_V77.7.7: Skipping preserved vault {VaultId}", vaultId);
+                        "GLOBAL_FORCE_RELEASE_V7.7.7: Skipping preserved vault {VaultId}", vaultId);
 
                     result.Status = "skipped";
                     result.Success = false;
@@ -352,7 +355,7 @@ namespace Common.Fabric.Services
                 });
 
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77.7.7: Released {Amount} {Currency} from vault {VaultId}",
+                    "GLOBAL_FORCE_RELEASE_V7.7.7: Released {Amount} {Currency} from vault {VaultId}",
                     releaseAmount, currency, vaultId);
 
                 return result;
@@ -373,7 +376,7 @@ namespace Common.Fabric.Services
                 throw new ArgumentException("Override reason is required for force release operations");
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Force context validated - Actor: {Actor}, Role: {Role}",
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Force context validated - Actor: {Actor}, Role: {Role}",
                 context.Actor, context.ActorRole);
         }
 
@@ -391,11 +394,15 @@ namespace Common.Fabric.Services
                         ? request.Currencies
                         : new List<string> { "USD", "EUR", "ZAR", "GBP", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
 
+                    var koreVaultId = _koreIdService.ValidateKoreId(vaultId)
+                        ? vaultId
+                        : ToStableKoreId("VLT", vaultId);
+
                     foreach (var currency in currencies)
                     {
                         targets.Add(new VaultTarget
                         {
-                            VaultId = vaultId,
+                            VaultId = koreVaultId,
                             VaultType = GlobalForceVaultType.Standard,
                             Currency = currency,
                             Balance = null
@@ -405,7 +412,7 @@ namespace Common.Fabric.Services
             }
             else
             {
-                var vaultTypes = request.TargetVaultTypes.Count > 0
+                var vaultTypes = request.TargetVaultTypes.Count > 0 && !request.TargetVaultTypes.Contains(GlobalForceVaultType.All)
                     ? request.TargetVaultTypes
                     : Enum.GetValues<GlobalForceVaultType>().Where(t => t != GlobalForceVaultType.All).ToList();
 
@@ -433,7 +440,7 @@ namespace Common.Fabric.Services
             }
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Identified {Count} target vault/currency combinations",
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Identified {Count} target vault/currency combinations",
                 targets.Count);
 
             return targets;
@@ -446,44 +453,55 @@ namespace Common.Fabric.Services
             switch (vaultType)
             {
                 case GlobalForceVaultType.Standard:
-                    vaultIds.AddRange(new[] { "VAULT-STD-001", "VAULT-STD-002", "VAULT-STD-003" });
+                    vaultIds.AddRange(ToStableVaultIds("VAULT-STD-001-KORE", "VAULT-STD-002-KORE", "VAULT-STD-003-KORE"));
                     break;
                 case GlobalForceVaultType.Institutional:
-                    vaultIds.AddRange(new[] { "VAULT-INST-FNB", "VAULT-INST-ABSA", "VAULT-INST-CAPITEC", "VAULT-INST-NEDBANK" });
+                    vaultIds.AddRange(ToStableVaultIds("VAULT-INST-FNB-ZA", "VAULT-INST-ABSA-ZA", "VAULT-INST-CAPITEC-ZA", "VAULT-INST-NEDBANK-ZA"));
                     break;
                 case GlobalForceVaultType.Sovereign:
-                    vaultIds.AddRange(new[] { "VAULT-SOV-ZA", "VAULT-SOV-US", "VAULT-SOV-EU", "VAULT-SOV-GB" });
+                    vaultIds.AddRange(ToStableVaultIds("VAULT-SOV-ZA-KORE", "VAULT-SOV-US-KORE", "VAULT-SOV-EU-KORE", "VAULT-SOV-GB-KORE"));
                     break;
                 case GlobalForceVaultType.Infinity:
-                    vaultIds.AddRange(new[] { "VAULT-INF-MASTER", "VAULT-INF-MIRROR" });
+                    vaultIds.AddRange(ToStableVaultIds("VAULT-INF-MASTER-KORE", "VAULT-INF-MIRROR-KORE"));
                     break;
                 case GlobalForceVaultType.Exchange:
-                    // VAULT-EX-LUNO is a legitimate exchange vault (see appsettings.json:1031-1036).
-                    // The fabricated Luno association was in the threat detection patterns (now removed),
-                    // not in this vault configuration.
-                    vaultIds.AddRange(new[] { "VAULT-EX-BINANCE", "VAULT-EX-OVEX", "VAULT-EX-LUNO" });
+                    vaultIds.AddRange(ToStableVaultIds("VAULT-EX-BINANCE-KORE", "VAULT-EX-OVEX-KORE", "VAULT-EX-LUNO-KORE"));
                     break;
                 case GlobalForceVaultType.CryptoWallet:
-                    vaultIds.AddRange(new[] { "WALLET-BTC-001", "WALLET-ETH-001", "WALLET-USDT-001" });
+                    vaultIds.AddRange(ToStableVaultIds("WALLET-BTC-001-KORE", "WALLET-ETH-001-KORE", "WALLET-USDT-001-KORE"));
                     break;
                 case GlobalForceVaultType.FiatWallet:
-                    vaultIds.AddRange(new[] { "WALLET-USD-001", "WALLET-EUR-001", "WALLET-ZAR-001" });
+                    vaultIds.AddRange(ToStableVaultIds("WALLET-USD-001-KORE", "WALLET-EUR-001-KORE", "WALLET-ZAR-001-KORE"));
                     break;
                 case GlobalForceVaultType.Escrow:
-                    vaultIds.AddRange(new[] { "ESCROW-001", "ESCROW-002" });
+                    vaultIds.AddRange(ToStableVaultIds("ESCROW-VAULT-001-KORE", "ESCROW-VAULT-002-KORE"));
                     break;
                 case GlobalForceVaultType.Nostro:
-                    vaultIds.AddRange(new[] { "NOSTRO-INVESTEC", "NOSTRO-ABSA", "NOSTRO-FNB" });
+                    vaultIds.AddRange(ToStableVaultIds("NOSTRO-INVESTEC-ZA-KORE", "NOSTRO-ABSA-ZA-KORE", "NOSTRO-FNB-ZA-KORE"));
                     break;
                 case GlobalForceVaultType.Bridge:
-                    vaultIds.AddRange(new[] { "BRIDGE-BOC-VALE", "BRIDGE-CITIBANK" });
+                    vaultIds.AddRange(ToStableVaultIds("BRIDGE-BOC-VALE-KORE", "BRIDGE-CITIBANK-US-KORE"));
                     break;
                 default:
-                    vaultIds.Add($"VAULT-{vaultType}-001");
+                    vaultIds.Add(ToStableKoreId("VLT", $"VAULT-{vaultType}-001-KORE"));
                     break;
             }
 
             return await Task.FromResult(vaultIds);
+        }
+
+        private static IEnumerable<string> ToStableVaultIds(params string[] logicalVaultIds)
+        {
+            return logicalVaultIds.Select(id => ToStableKoreId("VLT", id));
+        }
+
+        private static string ToStableKoreId(string typePrefix, string stableInput)
+        {
+            var normalizedInput = string.IsNullOrWhiteSpace(stableInput)
+                ? $"{typePrefix}-DEFAULT"
+                : stableInput.Trim().ToUpperInvariant();
+            var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalizedInput)));
+            return $"KORE-{typePrefix}-{hash[..8]}-{hash.Substring(8, 4)}";
         }
 
         private async Task<decimal> GetVaultBalanceAsync(string vaultId, string currency, CancellationToken ct)
@@ -500,11 +518,11 @@ namespace Common.Fabric.Services
             CancellationToken ct)
         {
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Executing release - Vault: {VaultId}, Type: {VaultType}, " +
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Executing release - Vault: {VaultId}, Type: {VaultType}, " +
                 "Amount: {Amount} {Currency}, Actor: {Actor}",
                 vaultId, vaultType, amount, currency, forceContext.Actor);
 
-            var transactionKoreId = $"GFR-TX-{Guid.NewGuid():N}";
+            var transactionKoreId = ToStableKoreId("TXN", $"GFR-TX-{Guid.NewGuid():N}");
             var transactionData = new VaultTransactionData
             {
                 TransactionKoreId = transactionKoreId,
@@ -515,12 +533,21 @@ namespace Common.Fabric.Services
                 Status = "EXECUTED",
                 Timestamp = DateTime.UtcNow,
                 SourceAccountKoreId = vaultId,
-                TargetAccountKoreId = $"RELEASE-{forceContext.Actor}"
+                TargetAccountKoreId = ToStableKoreId("ENT", $"RELEASE-{forceContext.Actor}")
             };
 
             await _vaultBroadcastService.BroadcastVaultTransaction(vaultId, transactionKoreId, transactionData);
 
-            await Task.Delay(10, ct);
+            await _auditTrail.LogAsync("VaultReleaseExecuted", new
+            {
+                transactionKoreId,
+                vaultId,
+                vaultType,
+                amount,
+                currency,
+                actor = forceContext.Actor,
+                timestamp = DateTime.UtcNow
+            });
         }
 
         private async Task<string> GenerateLickSignatureAsync(string data, string signer, CancellationToken ct)
@@ -546,7 +573,7 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77.7.7: Syncing {Count} vaults with master vault",
+                    "GLOBAL_FORCE_RELEASE_V7.7.7: Syncing {Count} vaults with master vault",
                     result.SuccessfulReleases);
 
                 syncResult.VaultsSynced = result.SuccessfulReleases;
@@ -562,7 +589,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: Master vault sync failed");
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V7.7.7: Master vault sync failed");
                 syncResult.Success = false;
                 syncResult.Error = ex.Message;
             }
@@ -585,7 +612,7 @@ namespace Common.Fabric.Services
             try
             {
                 _logger.LogInformation(
-                    "GLOBAL_FORCE_RELEASE_V77.7.7: Broadcasting to {Count} ULL targets",
+                    "GLOBAL_FORCE_RELEASE_V7.7.7: Broadcasting to {Count} ULL targets",
                     DefaultUllTargets.Count);
 
                 foreach (var target in DefaultUllTargets)
@@ -618,7 +645,7 @@ namespace Common.Fabric.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V77.7.7: ULL broadcast failed");
+                _logger.LogError(ex, "GLOBAL_FORCE_RELEASE_V7.7.7: ULL broadcast failed");
                 broadcastResult.Success = false;
             }
 
@@ -628,7 +655,7 @@ namespace Common.Fabric.Services
         private async Task ReinstatePairingsAsync(GlobalForceReleaseOperationResult result, CancellationToken ct)
         {
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Reinstating pairings for {Count} vaults",
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Reinstating pairings for {Count} vaults",
                 result.SuccessfulReleases);
 
             await _auditTrail.LogAsync("VaultPairingsReinstated", new
@@ -671,7 +698,7 @@ namespace Common.Fabric.Services
             }
 
             _logger.LogInformation(
-                "GLOBAL_FORCE_RELEASE_V77.7.7: Generated {Count} documents for operation {OperationId}",
+                "GLOBAL_FORCE_RELEASE_V7.7.7: Generated {Count} documents for operation {OperationId}",
                 documents.Count, result.OperationId);
 
             return documents;

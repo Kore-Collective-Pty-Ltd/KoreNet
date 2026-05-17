@@ -4,20 +4,21 @@ Execute Production Funding for SARAH BETH THOMPSON Card
 Load 6M total (2M EUR + 2M USD + 2M GBP) using live Wise API
 """
 
+import json
 import os
 import sys
-import json
 import time
-import requests
 from datetime import datetime, timezone
+
+import requests
 
 
 class SarahCardProductionFunding:
     def __init__(self):
         self.wise_api_token = os.getenv("WISE_API")
         self.wise_profile_id = os.getenv("WISE_PROFILEID")
-        self.jwt_bearer = os.getenv("JWT_BEARER")
-        self.jwt_secret = os.getenv("JWT_SECRET")
+        self.jwt_bearer = os.getenv("JWT_BEARER", "")
+        self.jwt_secret = os.environ["JWT_SECRET"]
 
         if not all([self.wise_api_token, self.wise_profile_id]):
             raise ValueError(
@@ -280,7 +281,7 @@ class SarahCardProductionFunding:
 
         report_file = f"/tmp/sarah_card_production_funding_{int(time.time())}.json"
         with open(report_file, "w") as f:
-            json.dump(completion_report, f, indent=2)
+            json.dump(completion_report, f, indent=2, default=str)
 
         print(f"\n📄 Production funding report saved: {report_file}")
 

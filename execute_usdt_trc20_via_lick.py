@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-import json
-import hmac
 import hashlib
-import time
-import uuid
+import hmac
+import json
 import os
 import subprocess
-from datetime import datetime
+import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
 
 print("=" * 80)
 print("🚀 USDT TRC20 TRANSFER VIA LICK LIQUIDITY API - PRODUCTION MODE")
@@ -18,7 +20,7 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_AMOUNT = 100
 USDT_AMOUNT = BTC_AMOUNT * 95000  # Approximate 100 BTC in USDT
 TRACE_ID = str(uuid.uuid4())
-TRANSACTION_REF = f"USDT-TRC20-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = f"USDT-TRC20-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
 
 print("Transfer Details:")
 print(f"  Original Request: {BTC_AMOUNT} BTC")
@@ -202,7 +204,7 @@ if http_status in ["200", "201", "202"]:
 
             # Save production record
             production_record = {
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "transfer_reference": TRANSACTION_REF,
                 "trace_id": TRACE_ID,
                 "original_request": f"{BTC_AMOUNT} BTC",
@@ -290,3 +292,58 @@ else:
 
 print()
 print("=" * 80)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

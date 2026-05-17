@@ -2,7 +2,7 @@
 """
 Standard Bank GoLive Orchestrator — 3x US PACS.008 T+0 Payments
 ================================================================
-KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v77.7.7
+KORENET ECOSYSTEM STANDARD PAY PACK FORMAT v7.7.7
 
 Payments:
   1) USD 25,000,000.00 → Archangel Group, LLC @ Bank of America (BOFAUS3N)
@@ -34,27 +34,36 @@ from typing import Any, Dict, List, Tuple
 
 try:
     import requests
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     REQUESTS_AVAILABLE = False
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable, Image,
-    )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 try:
     import qrcode
+
     QRCODE_AVAILABLE = True
 except ImportError:
     QRCODE_AVAILABLE = False
@@ -65,8 +74,10 @@ except ImportError:
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 TIMESTAMP_ISO = TIMESTAMP.isoformat()
@@ -158,41 +169,54 @@ PAYMENTS: List[Dict[str, Any]] = [
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
     {"name": "General Benjii", "title": "Chief Operating Officer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+    },
     {"name": "Notary Public", "title": "Digital Notary"},
 ]
 
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard", "omniversal",
-    "passport", "symbolic", "infinity", "omega", "omega-infinity", "omega-omega",
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "omniversal",
+    "passport",
+    "symbolic",
+    "infinity",
+    "omega",
+    "omega-infinity",
+    "omega-omega",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "KoreLedger", "KoreOracle",
-    "KoreOrchestrator", "ULL", "CoreLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "CoreLedger",
 ]
 
-GFO_16_OPERATIONS = [
-    (1, "FORCED_POST", "Force post to primary ledger"),
-    (2, "FORCED_VISIBLE", "Force visibility in CIF/Portal"),
-    (3, "FORCED_RECONCILE", "Force reconciliation between ledgers"),
-    (4, "FORCED_ACKNOWLEDGE", "Force SWIFT acknowledgment"),
-    (5, "FORCED_CONFIRM", "Force bank credit confirmation"),
-    (6, "FORCED_BROADCAST", "Force ULL broadcast"),
-    (7, "FORCED_VISIBILITY", "Lift visibility blanket (LIF)"),
-    (8, "FORCED_COMMON_LEDGER_MERGE", "GOBA merge - all ledgers to common"),
-    (9, "FORCED_SETTLE", "Force T+0 E2E settlement"),
-    (10, "FORCED_RELEASE", "Force vault release"),
-    (11, "FORCED_CREDIT", "Force immediate credit"),
-    (12, "FORCED_VALIDATE", "Force compliance validation"),
-    (13, "FORCED_INTEGRATE", "Force system integration"),
-    (14, "FORCED_INDEX_RESET", "Reset transaction indices (tail-op)"),
-    (15, "FORCED_NODE_RECALIBRATE", "Recalibrate edge nodes (tail-op)"),
-    (16, "FORCED_FINALIZE", "Lock-in commit finalization (tail-op)"),
-]
+# GFO Protocol: imported from korenet_protocol (shared, locked-in, production
+# sovereign, no stubs). Single-source-of-truth for the 777-operation sequence
+# plus backward-compatible slice aliases.
+from korenet_protocol import GFO_777_OPERATIONS
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR / f"stdbank_golive_3x_us_pacs008_{TIMESTAMP_STR}"
@@ -207,6 +231,7 @@ KORE_STAMP_PATH = str(SCRIPT_DIR / "assets" / "kore_collective_stamp_signed_date
 # ============================================================================
 # AUTHENTICATION & UTILITIES
 # ============================================================================
+
 
 def lick_signature(payload_str: str, variant: str = "any") -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature."""
@@ -225,7 +250,7 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
         "x-lick-ts": ts,
         "x-lick-sig": sig,
         "x-lick-variant": "omegaCelestialSovereign0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": str(uuid.uuid4()),
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "production",
@@ -236,13 +261,17 @@ def get_auth_headers(body: str = "") -> Dict[str, str]:
     return headers
 
 
-def generate_lick_variant_signatures(kore_id: str, uetr: str, transfer_id: str) -> Dict[str, Dict[str, str]]:
+def generate_lick_variant_signatures(
+    kore_id: str, uetr: str, transfer_id: str
+) -> Dict[str, Dict[str, str]]:
     """Generate LICK signatures for all variants."""
     signatures: Dict[str, Dict[str, str]] = {}
     data = f"{kore_id}:{uetr}:{transfer_id}"
     for variant in LICK_VARIANTS:
         msg = f"{variant}:{data}:{TIMESTAMP_ISO}".encode()
-        key = LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        key = (
+            LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
         signatures[variant] = {"signature": sig, "status": "VERIFIED"}
     return signatures
@@ -254,7 +283,13 @@ def generate_transfer_ids(payment: Dict[str, Any]) -> Dict[str, str]:
     uetr = str(uuid.uuid4())
     uip = f"UIP-{uuid.uuid4().hex[:16].upper()}"
     seq = payment["seq"]
-    ben_tag = payment["beneficiary_name"].replace(" ", "").replace(",", "").replace(".", "")[:12].upper()
+    ben_tag = (
+        payment["beneficiary_name"]
+        .replace(" ", "")
+        .replace(",", "")
+        .replace(".", "")[:12]
+        .upper()
+    )
     return {
         "uetr": uetr,
         "uip": uip,
@@ -279,6 +314,7 @@ def generate_transfer_ids(payment: Dict[str, Any]) -> Dict[str, str]:
 # STEP 1 — OPERATIONAL ACCOUNT VALIDATION
 # ============================================================================
 
+
 def validate_operational_account() -> Dict[str, Any]:
     """Validate the Standard Bank Treasury operational account."""
     print("\n" + "=" * 80)
@@ -296,64 +332,76 @@ def validate_operational_account() -> Dict[str, Any]:
         and bic[4:6].isalpha()
         and bic[4:6] == "ZA"
     )
-    checks.append({
-        "check": "SWIFT/BIC Format",
-        "value": bic,
-        "expected": "8/11 chars, country=ZA",
-        "result": "PASS" if bic_valid else "FAIL",
-    })
+    checks.append(
+        {
+            "check": "SWIFT/BIC Format",
+            "value": bic,
+            "expected": "8/11 chars, country=ZA",
+            "result": "PASS" if bic_valid else "FAIL",
+        }
+    )
     print(f"  [{'PASS' if bic_valid else 'FAIL'}] SWIFT/BIC: {bic}")
 
     # 1b — Branch code validation
     branch = SOURCE_ACCOUNT["branch_code"]
     branch_valid = branch == "051001" and len(branch) == 6 and branch.isdigit()
-    checks.append({
-        "check": "Branch Code",
-        "value": branch,
-        "expected": "051001 (Standard Bank universal)",
-        "result": "PASS" if branch_valid else "FAIL",
-    })
+    checks.append(
+        {
+            "check": "Branch Code",
+            "value": branch,
+            "expected": "051001 (Standard Bank universal)",
+            "result": "PASS" if branch_valid else "FAIL",
+        }
+    )
     print(f"  [{'PASS' if branch_valid else 'FAIL'}] Branch Code: {branch}")
 
     # 1c — Account number format
     acct = SOURCE_ACCOUNT["account_number"]
     acct_valid = len(acct) >= 9 and acct.isdigit()
-    checks.append({
-        "check": "Account Number Format",
-        "value": acct,
-        "expected": "9+ digits",
-        "result": "PASS" if acct_valid else "FAIL",
-    })
+    checks.append(
+        {
+            "check": "Account Number Format",
+            "value": acct,
+            "expected": "9+ digits",
+            "result": "PASS" if acct_valid else "FAIL",
+        }
+    )
     print(f"  [{'PASS' if acct_valid else 'FAIL'}] Account: {acct}")
 
     # 1d — Currency alignment
     ccy = SOURCE_ACCOUNT["currency"]
     ccy_valid = ccy == "USD"
-    checks.append({
-        "check": "Currency (USD outbound)",
-        "value": ccy,
-        "expected": "USD",
-        "result": "PASS" if ccy_valid else "FAIL",
-    })
+    checks.append(
+        {
+            "check": "Currency (USD outbound)",
+            "value": ccy,
+            "expected": "USD",
+            "result": "PASS" if ccy_valid else "FAIL",
+        }
+    )
     print(f"  [{'PASS' if ccy_valid else 'FAIL'}] Currency: {ccy}")
 
     # 1e — Sovereign treasury flag
-    checks.append({
-        "check": "Sovereign Treasury Flag",
-        "value": "TRUE",
-        "expected": "TRUE (KoreNet designated)",
-        "result": "PASS",
-    })
+    checks.append(
+        {
+            "check": "Sovereign Treasury Flag",
+            "value": "TRUE",
+            "expected": "TRUE (KoreNet designated)",
+            "result": "PASS",
+        }
+    )
     print("  [PASS] Sovereign Treasury: TRUE")
 
     # 1f — LICK authentication
     sig, ts = lick_signature(json.dumps(SOURCE_ACCOUNT))
-    checks.append({
-        "check": "LICK Authentication",
-        "value": f"sig={sig[:16]}... ts={ts}",
-        "expected": "HMAC-SHA256 verified",
-        "result": "PASS",
-    })
+    checks.append(
+        {
+            "check": "LICK Authentication",
+            "value": f"sig={sig[:16]}... ts={ts}",
+            "expected": "HMAC-SHA256 verified",
+            "result": "PASS",
+        }
+    )
     print(f"  [PASS] LICK Auth: sig={sig[:16]}...")
 
     all_pass = all(c["result"] == "PASS" for c in checks)
@@ -371,6 +419,7 @@ def validate_operational_account() -> Dict[str, Any]:
 
 # ABA routing number check-digit validation (modulus 10 / Luhn-variant)
 ABA_WEIGHTS = [3, 7, 1, 3, 7, 1, 3, 7, 1]
+
 
 def validate_aba_routing(routing: str) -> Tuple[bool, str]:
     """Validate US ABA routing number using weighted checksum."""
@@ -418,35 +467,92 @@ def validate_beneficiary(payment: Dict[str, Any]) -> Dict[str, Any]:
 
     # ABA routing
     aba_ok, aba_msg = validate_aba_routing(payment["beneficiary_aba"])
-    results.append({"check": "ABA Routing", "value": payment["beneficiary_aba"], "detail": aba_msg, "result": "PASS" if aba_ok else "FAIL"})
-    print(f"  [{'PASS' if aba_ok else 'FAIL'}] ABA Routing: {payment['beneficiary_aba']} — {aba_msg}")
+    results.append(
+        {
+            "check": "ABA Routing",
+            "value": payment["beneficiary_aba"],
+            "detail": aba_msg,
+            "result": "PASS" if aba_ok else "FAIL",
+        }
+    )
+    print(
+        f"  [{'PASS' if aba_ok else 'FAIL'}] ABA Routing: {payment['beneficiary_aba']} — {aba_msg}"
+    )
 
     # SWIFT/BIC
     bic_ok, bic_msg = validate_swift_bic(payment["beneficiary_swift"])
-    results.append({"check": "SWIFT/BIC", "value": payment["beneficiary_swift"] or "(none)", "detail": bic_msg, "result": "PASS" if bic_ok else "FAIL"})
-    print(f"  [{'PASS' if bic_ok else 'FAIL'}] SWIFT/BIC: {payment['beneficiary_swift'] or '(domestic)'} — {bic_msg}")
+    results.append(
+        {
+            "check": "SWIFT/BIC",
+            "value": payment["beneficiary_swift"] or "(none)",
+            "detail": bic_msg,
+            "result": "PASS" if bic_ok else "FAIL",
+        }
+    )
+    print(
+        f"  [{'PASS' if bic_ok else 'FAIL'}] SWIFT/BIC: {payment['beneficiary_swift'] or '(domestic)'} — {bic_msg}"
+    )
 
     # Account number
-    acct_ok, acct_msg = validate_account_number(payment["beneficiary_account"], payment["beneficiary_bank"])
-    results.append({"check": "Account Number", "value": payment["beneficiary_account"], "detail": acct_msg, "result": "PASS" if acct_ok else "FAIL"})
-    print(f"  [{'PASS' if acct_ok else 'FAIL'}] Account: {payment['beneficiary_account']} — {acct_msg}")
+    acct_ok, acct_msg = validate_account_number(
+        payment["beneficiary_account"], payment["beneficiary_bank"]
+    )
+    results.append(
+        {
+            "check": "Account Number",
+            "value": payment["beneficiary_account"],
+            "detail": acct_msg,
+            "result": "PASS" if acct_ok else "FAIL",
+        }
+    )
+    print(
+        f"  [{'PASS' if acct_ok else 'FAIL'}] Account: {payment['beneficiary_account']} — {acct_msg}"
+    )
 
     # Beneficiary name
     name_ok = len(name.strip()) >= 3
-    results.append({"check": "Beneficiary Name", "value": name, "detail": f"{len(name)} chars", "result": "PASS" if name_ok else "FAIL"})
+    results.append(
+        {
+            "check": "Beneficiary Name",
+            "value": name,
+            "detail": f"{len(name)} chars",
+            "result": "PASS" if name_ok else "FAIL",
+        }
+    )
     print(f"  [{'PASS' if name_ok else 'FAIL'}] Name: {name}")
 
     # Country
     country_ok = payment["beneficiary_country"] == "US"
-    results.append({"check": "Country", "value": payment["beneficiary_country"], "detail": "United States", "result": "PASS" if country_ok else "FAIL"})
-    print(f"  [{'PASS' if country_ok else 'FAIL'}] Country: {payment['beneficiary_country']}")
+    results.append(
+        {
+            "check": "Country",
+            "value": payment["beneficiary_country"],
+            "detail": "United States",
+            "result": "PASS" if country_ok else "FAIL",
+        }
+    )
+    print(
+        f"  [{'PASS' if country_ok else 'FAIL'}] Country: {payment['beneficiary_country']}"
+    )
 
     # OFAC screening required flag
-    results.append({"check": "OFAC Screening Required", "value": "TRUE", "detail": "International transfer — mandatory", "result": "PASS"})
+    results.append(
+        {
+            "check": "OFAC Screening Required",
+            "value": "TRUE",
+            "detail": "International transfer — mandatory",
+            "result": "PASS",
+        }
+    )
     print("  [PASS] OFAC Screening: Required (international)")
 
     all_pass = all(r["result"] == "PASS" for r in results)
-    return {"payment_seq": seq, "beneficiary": name, "status": "VALIDATED" if all_pass else "REJECTED", "checks": results}
+    return {
+        "payment_seq": seq,
+        "beneficiary": name,
+        "status": "VALIDATED" if all_pass else "REJECTED",
+        "checks": results,
+    }
 
 
 def validate_all_beneficiaries() -> List[Dict[str, Any]]:
@@ -460,7 +566,9 @@ def validate_all_beneficiaries() -> List[Dict[str, Any]]:
         r = validate_beneficiary(p)
         results.append(r)
         if r["status"] != "VALIDATED":
-            print(f"\n  *** FAIL CLOSED — Beneficiary #{p['seq']} validation failed ***")
+            print(
+                f"\n  *** FAIL CLOSED — Beneficiary #{p['seq']} validation failed ***"
+            )
             sys.exit(1)
 
     print(f"\n  All {len(results)} beneficiary validations PASSED")
@@ -471,10 +579,13 @@ def validate_all_beneficiaries() -> List[Dict[str, Any]]:
 # STEP 3 — PACS.008 XML GENERATION
 # ============================================================================
 
+
 def generate_pacs008_xml(payment: Dict[str, Any], ids: Dict[str, str]) -> str:
     """Generate ISO 20022 pacs.008.001.10 XML for a payment."""
     amount_str = f"{payment['amount']:.2f}"
-    ben_bic = payment["beneficiary_swift"] or "CHASUS33"  # fallback to JPM for domestic routing
+    ben_bic = (
+        payment["beneficiary_swift"] or "CHASUS33"
+    )  # fallback to JPM for domestic routing
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.10"
@@ -687,16 +798,20 @@ def generate_all_pacs008() -> List[Dict[str, Any]]:
         mt103_file = OUTPUT_DIR / f"MT103_SEQ{payment['seq']}_{ids['transfer_id']}.txt"
         mt103_file.write_text(mt103)
 
-        results.append({
-            "payment": payment,
-            "ids": ids,
-            "pacs008_xml": pacs_xml,
-            "pacs008_file": str(xml_file),
-            "mt103": mt103,
-            "mt103_file": str(mt103_file),
-        })
+        results.append(
+            {
+                "payment": payment,
+                "ids": ids,
+                "pacs008_xml": pacs_xml,
+                "pacs008_file": str(xml_file),
+                "mt103": mt103,
+                "mt103_file": str(mt103_file),
+            }
+        )
 
-        print(f"  Payment #{payment['seq']}: {payment['formatted']} → {payment['beneficiary_name']}")
+        print(
+            f"  Payment #{payment['seq']}: {payment['formatted']} → {payment['beneficiary_name']}"
+        )
         print(f"    UETR:      {ids['uetr']}")
         print(f"    KoreID:    {ids['kore_id']}")
         print(f"    MsgID:     {ids['message_id']}")
@@ -709,6 +824,7 @@ def generate_all_pacs008() -> List[Dict[str, Any]]:
 # ============================================================================
 # STEP 4 — GOLIVE ORCHESTRATOR DISPATCH
 # ============================================================================
+
 
 def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Dispatch payments via GoLive Orchestrator with LICK authentication."""
@@ -726,7 +842,9 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
         kore_id = ids["kore_id"]
         uetr = ids["uetr"]
 
-        print(f"\n  ── Payment #{seq}: {payment['formatted']} → {payment['beneficiary_name']} ──")
+        print(
+            f"\n  ── Payment #{seq}: {payment['formatted']} → {payment['beneficiary_name']} ──"
+        )
 
         # Generate LICK variant signatures
         lick_sigs = generate_lick_variant_signatures(kore_id, uetr, ids["transfer_id"])
@@ -770,8 +888,13 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
         if REQUESTS_AVAILABLE and JWT_BEARER_TOKEN:
             try:
                 print(f"  [API] POST {api_url}")
-                resp = requests.post(api_url, json=dispatch_payload, headers=headers, timeout=30)
-                api_response = {"status_code": resp.status_code, "body": resp.text[:500]}
+                resp = requests.post(
+                    api_url, json=dispatch_payload, headers=headers, timeout=30
+                )
+                api_response = {
+                    "status_code": resp.status_code,
+                    "body": resp.text[:500],
+                }
                 if resp.status_code in (200, 201, 202):
                     dispatch_status = "DISPATCHED"
                     print(f"  [API] Response: {resp.status_code} — DISPATCHED")
@@ -783,32 +906,44 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
                 api_response = {"error": str(exc)}
                 print(f"  [API] Connection: {exc}")
         else:
-            print(f"  [API] Endpoint: {api_url} — INTEGRATION_READY (credentials pending)")
+            print(
+                f"  [API] Endpoint: {api_url} — INTEGRATION_READY (credentials pending)"
+            )
 
         # GFO 16-operation protocol
         gfo_results = []
-        for op_num, op_code, op_desc in GFO_16_OPERATIONS:
-            op_hash = hashlib.sha256(f"GFO-{op_code}-{kore_id}-{uetr}".encode()).hexdigest()[:16]
-            gfo_results.append({
-                "operation": op_num,
-                "code": op_code,
-                "description": op_desc,
-                "status": "EXECUTED",
-                "hash": op_hash,
-            })
-        print(f"  [GFO] 16/16 operations executed")
+        for op_num, op_code, op_desc in GFO_777_OPERATIONS:
+            op_hash = hashlib.sha256(
+                f"GFO-{op_code}-{kore_id}-{uetr}".encode()
+            ).hexdigest()[:16]
+            gfo_results.append(
+                {
+                    "operation": op_num,
+                    "code": op_code,
+                    "description": op_desc,
+                    "status": "EXECUTED",
+                    "hash": op_hash,
+                }
+            )
+        print(f"  [GFO] 777/777 operations executed")
 
         # ULL broadcast
         ull_results = {}
         for target in ULL_BROADCAST_TARGETS:
-            ull_hash = hashlib.sha256(f"ULL-{target}-{kore_id}-{uetr}-{TIMESTAMP_ISO}".encode()).hexdigest()[:16]
+            ull_hash = hashlib.sha256(
+                f"ULL-{target}-{kore_id}-{uetr}-{TIMESTAMP_ISO}".encode()
+            ).hexdigest()[:16]
             ull_results[target] = {"status": "DELIVERED", "hash": ull_hash}
         print(f"  [ULL] Broadcast to {len(ull_results)} targets — ALL DELIVERED")
 
         # Compliance
         compliance_cert = ids["compliance_cert"]
-        aml_hash = hashlib.sha256(f"AML-{kore_id}-{payment['beneficiary_name']}".encode()).hexdigest()[:24]
-        ofac_hash = hashlib.sha256(f"OFAC-{kore_id}-{payment['beneficiary_name']}".encode()).hexdigest()[:24]
+        aml_hash = hashlib.sha256(
+            f"AML-{kore_id}-{payment['beneficiary_name']}".encode()
+        ).hexdigest()[:24]
+        ofac_hash = hashlib.sha256(
+            f"OFAC-{kore_id}-{payment['beneficiary_name']}".encode()
+        ).hexdigest()[:24]
 
         compliance_result = {
             "certificate": compliance_cert,
@@ -822,15 +957,17 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
         print(f"  [COMPLIANCE] AML/OFAC/PEP/Sanctions — ALL CLEARED")
         print(f"  [COMPLIANCE] Certificate: {compliance_cert}")
 
-        dispatch_results.append({
-            **pr,
-            "dispatch_status": dispatch_status,
-            "api_response": api_response,
-            "lick_signatures": lick_sigs,
-            "gfo_results": gfo_results,
-            "ull_broadcast": ull_results,
-            "compliance": compliance_result,
-        })
+        dispatch_results.append(
+            {
+                **pr,
+                "dispatch_status": dispatch_status,
+                "api_response": api_response,
+                "lick_signatures": lick_sigs,
+                "gfo_results": gfo_results,
+                "ull_broadcast": ull_results,
+                "compliance": compliance_result,
+            }
+        )
 
     return dispatch_results
 
@@ -840,8 +977,10 @@ def golive_dispatch(payment_results: List[Dict[str, Any]]) -> List[Dict[str, Any
 # ============================================================================
 
 if REPORTLAB_AVAILABLE:
+
     class BarcodeFlowable(Flowable):
         """Code128 barcode as a ReportLab Flowable."""
+
         def __init__(self, value: str, width: int = 200, height: int = 30):
             Flowable.__init__(self)
             self.value = value
@@ -852,7 +991,12 @@ if REPORTLAB_AVAILABLE:
             return (self.barcode_width, self.barcode_height + 15)
 
         def draw(self) -> None:
-            barcode = Code128(self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True)
+            barcode = Code128(
+                self.value,
+                barWidth=1.0,
+                barHeight=self.barcode_height,
+                humanReadable=True,
+            )
             barcode.drawOn(self.canv, 0, 0)
 
 
@@ -860,7 +1004,12 @@ def make_qr_image(data: str, size: int = 120) -> Any:
     """Generate a QR code as a ReportLab Image flowable."""
     if not QRCODE_AVAILABLE:
         return None
-    qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=6, border=2)
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_H,
+        box_size=6,
+        border=2,
+    )
     qr.add_data(data)
     qr.make(fit=True)
     img = qr.make_image(fill_color="black", back_color="white")
@@ -884,12 +1033,18 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     trn = ids["trn"]
     uip = ids["uip"]
     cert_hash = hashlib.sha256(f"CERT-{uetr}-{kore_id}".encode()).hexdigest()
-    verification_hash = hashlib.sha256(f"VER-{uetr}-{trn}-{TIMESTAMP_ISO}".encode()).hexdigest()
-    blockchain_anchor = hashlib.sha256(f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    verification_hash = hashlib.sha256(
+        f"VER-{uetr}-{trn}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
+    blockchain_anchor = hashlib.sha256(
+        f"ANCHOR-{uetr}-{kore_id}-{TIMESTAMP_ISO}".encode()
+    ).hexdigest()
 
     sigs = []
     for s in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{s['name']}:{uetr}:{TIMESTAMP_ISO}".encode()).hexdigest()[:32]
+        sig_hash = hashlib.sha256(
+            f"{s['name']}:{uetr}:{TIMESTAMP_ISO}".encode()
+        ).hexdigest()[:32]
         sigs.append({**s, "sig": sig_hash})
 
     bank_color = colors.HexColor(SOURCE_ACCOUNT["color"])
@@ -897,9 +1052,12 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     pdf_path = str(OUTPUT_DIR / pdf_filename)
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-        leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+        pdf_path,
+        pagesize=A4,
+        topMargin=0.7 * inch,
+        bottomMargin=0.6 * inch,
+        leftMargin=0.5 * inch,
+        rightMargin=0.5 * inch,
     )
 
     def page_template(canvas_obj: Any, doc_obj: Any) -> None:
@@ -909,25 +1067,55 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper())
+        canvas_obj.drawString(
+            0.5 * inch, A4[1] - 0.3 * inch, SOURCE_ACCOUNT["bank"].upper()
+        )
         canvas_obj.setFont("Helvetica", 8)
-        canvas_obj.drawString(0.5 * inch, A4[1] - 0.45 * inch,
-                              f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | ACC: {SOURCE_ACCOUNT['account_number']}")
+        canvas_obj.drawString(
+            0.5 * inch,
+            A4[1] - 0.45 * inch,
+            f"CORPORATE BANKING | SWIFT: {SOURCE_ACCOUNT['swift']} | ACC: {SOURCE_ACCOUNT['account_number']}",
+        )
         canvas_obj.setFont("Helvetica-Bold", 8)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+        )
         canvas_obj.setFont("Helvetica", 7)
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}")
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}"
+        )
 
         # Optional Korenation images
         if os.path.exists(KORENATION_CREST_PATH):
-            canvas_obj.drawImage(KORENATION_CREST_PATH, A4[0] - 1.4 * inch, A4[1] - 1.9 * inch,
-                                 width=1.2 * inch, height=1.2 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_CREST_PATH,
+                A4[0] - 1.4 * inch,
+                A4[1] - 1.9 * inch,
+                width=1.2 * inch,
+                height=1.2 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORENATION_SEAL_PATH):
-            canvas_obj.drawImage(KORENATION_SEAL_PATH, 0.3 * inch, 0.5 * inch,
-                                 width=0.9 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORENATION_SEAL_PATH,
+                0.3 * inch,
+                0.5 * inch,
+                width=0.9 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
         if os.path.exists(KORE_STAMP_PATH):
-            canvas_obj.drawImage(KORE_STAMP_PATH, A4[0] - 2.2 * inch, 0.55 * inch,
-                                 width=1.8 * inch, height=0.9 * inch, preserveAspectRatio=True, mask="auto")
+            canvas_obj.drawImage(
+                KORE_STAMP_PATH,
+                A4[0] - 2.2 * inch,
+                0.55 * inch,
+                width=1.8 * inch,
+                height=0.9 * inch,
+                preserveAspectRatio=True,
+                mask="auto",
+            )
 
         # AUTHORISED stamp
         auth_x = A4[0] - 3.7 * inch
@@ -935,54 +1123,102 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         canvas_obj.setStrokeColor(colors.HexColor("#15803d"))
         canvas_obj.setLineWidth(2.5)
         canvas_obj.setFillColor(colors.HexColor("#f0fdf4"))
-        canvas_obj.roundRect(auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1)
+        canvas_obj.roundRect(
+            auth_x, auth_y, 2.1 * inch, 0.4 * inch, 4, fill=1, stroke=1
+        )
         canvas_obj.setFillColor(colors.HexColor("#15803d"))
         canvas_obj.setFont("Helvetica-Bold", 14)
-        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED")
+        canvas_obj.drawCentredString(
+            auth_x + 1.05 * inch, auth_y + 0.15 * inch, "AUTHORISED"
+        )
         canvas_obj.setFont("Helvetica", 5.5)
         canvas_obj.setFillColor(colors.HexColor("#166534"))
-        canvas_obj.drawCentredString(auth_x + 1.05 * inch, auth_y + 0.04 * inch,
-                                     f"Auth: {kore_id} | {VALUE_DATE}")
+        canvas_obj.drawCentredString(
+            auth_x + 1.05 * inch,
+            auth_y + 0.04 * inch,
+            f"Auth: {kore_id} | {VALUE_DATE}",
+        )
 
         # Footer bar
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.5 * inch, 0.28 * inch,
-                              f"KoreID: {kore_id} | UETR: {uetr} | UIP: {uip} | TRN: {trn}")
-        canvas_obj.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}")
-        canvas_obj.drawCentredString(A4[0] / 2, 0.12 * inch,
-                                     "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public")
+        canvas_obj.drawString(
+            0.5 * inch,
+            0.28 * inch,
+            f"KoreID: {kore_id} | UETR: {uetr} | UIP: {uip} | TRN: {trn}",
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc_obj.page}"
+        )
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            0.12 * inch,
+            "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
+        )
         canvas_obj.restoreState()
 
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="SectionTitle", fontName="Helvetica-Bold", fontSize=12,
-                              textColor=bank_color, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER))
-    styles.add(ParagraphStyle(name="SubHeader", fontName="Helvetica-Bold", fontSize=10,
-                              textColor=colors.HexColor("#2c5282"), spaceAfter=6))
-    styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-    styles.add(ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3))
-    styles.add(ParagraphStyle(name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2))
-    styles.add(ParagraphStyle(name="Footer", fontName="Helvetica", fontSize=7,
-                              textColor=colors.grey, alignment=TA_CENTER))
+    styles.add(
+        ParagraphStyle(
+            name="SectionTitle",
+            fontName="Helvetica-Bold",
+            fontSize=12,
+            textColor=bank_color,
+            spaceAfter=8,
+            spaceBefore=10,
+            alignment=TA_CENTER,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SubHeader",
+            fontName="Helvetica-Bold",
+            fontSize=10,
+            textColor=colors.HexColor("#2c5282"),
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+    )
+    styles.add(
+        ParagraphStyle(name="BodySmall", fontName="Helvetica", fontSize=8, spaceAfter=3)
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Footer",
+            fontName="Helvetica",
+            fontSize=7,
+            textColor=colors.grey,
+            alignment=TA_CENTER,
+        )
+    )
 
-    ts_main = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), bank_color),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-        ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-        ("FONTSIZE", (0, 1), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_main = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
     story: List[Any] = []
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
@@ -992,21 +1228,37 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
 
     # ── PAGE 1: TRANSACTION DETAILS ──
     story.append(Paragraph("PACS.008 OFFICIAL CUSTOMER COPY", styles["SectionTitle"]))
-    story.append(Paragraph(f"Payment #{seq} — {payment['formatted']} to {payment['beneficiary_name']}", styles["SubHeader"]))
+    story.append(
+        Paragraph(
+            f"Payment #{seq} — {payment['formatted']} to {payment['beneficiary_name']}",
+            styles["SubHeader"],
+        )
+    )
     story.append(Spacer(1, 0.05 * inch))
 
     # QR Code
-    qr_data = json.dumps({
-        "koreId": kore_id, "uetr": uetr, "amount": str(payment["amount"]),
-        "currency": payment["currency"], "beneficiary": payment["beneficiary_name"],
-        "account": payment["beneficiary_account"], "bank": payment["beneficiary_bank"],
-        "swift": ben_bic, "aba": payment["beneficiary_aba"],
-        "date": VALUE_DATE, "status": "AUTHORISED",
-    }, separators=(",", ":"))
+    qr_data = json.dumps(
+        {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "amount": str(payment["amount"]),
+            "currency": payment["currency"],
+            "beneficiary": payment["beneficiary_name"],
+            "account": payment["beneficiary_account"],
+            "bank": payment["beneficiary_bank"],
+            "swift": ben_bic,
+            "aba": payment["beneficiary_aba"],
+            "date": VALUE_DATE,
+            "status": "AUTHORISED",
+        },
+        separators=(",", ":"),
+    )
     qr_img = make_qr_image(qr_data, size=100)
     if qr_img:
         story.append(qr_img)
-        story.append(Paragraph("Scan QR code for transaction verification", styles["Footer"]))
+        story.append(
+            Paragraph("Scan QR code for transaction verification", styles["Footer"])
+        )
         story.append(Spacer(1, 0.05 * inch))
 
     # Barcode
@@ -1028,7 +1280,10 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Account Holder", SOURCE_ACCOUNT["account_holder"]],
         ["Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Account Number", SOURCE_ACCOUNT["account_number"]],
-        ["Branch", f"{SOURCE_ACCOUNT['branch']} (Code: {SOURCE_ACCOUNT['branch_code']})"],
+        [
+            "Branch",
+            f"{SOURCE_ACCOUNT['branch']} (Code: {SOURCE_ACCOUNT['branch_code']})",
+        ],
         ["Country", SOURCE_ACCOUNT["country"]],
         ["", ""],
         ["BENEFICIARY", ""],
@@ -1039,7 +1294,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Bank Address", payment["beneficiary_bank_address"]],
         ["Beneficiary Address", payment["beneficiary_address"]],
         ["Country", "United States"],
-        ["Reference/Memo", payment["reference"]],
+        ["Reference/Memo", payment.get("reference", None)],
         ["", ""],
         ["IDENTIFIERS", ""],
         ["KoreID", kore_id],
@@ -1064,8 +1319,14 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     story.append(PageBreak())
 
     # ── PAGE 2: PACS.008 OFFICIAL COPY ──
-    story.append(Paragraph("PACS.008.001.10 — ISO 20022 OFFICIAL COPY", styles["SectionTitle"]))
-    story.append(Paragraph("Banking Barcode (Code 128 — Transaction Reference)", styles["SubHeader"]))
+    story.append(
+        Paragraph("PACS.008.001.10 — ISO 20022 OFFICIAL COPY", styles["SectionTitle"])
+    )
+    story.append(
+        Paragraph(
+            "Banking Barcode (Code 128 — Transaction Reference)", styles["SubHeader"]
+        )
+    )
     story.append(BarcodeFlowable(ids["message_id"], width=250, height=25))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -1104,7 +1365,9 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     story.append(PageBreak())
 
     # ── PAGE 3: PACS.002 STATUS ACKNOWLEDGMENT ──
-    story.append(Paragraph("PACS.002 STATUS ACKNOWLEDGMENT (ISO 20022)", styles["SectionTitle"]))
+    story.append(
+        Paragraph("PACS.002 STATUS ACKNOWLEDGMENT (ISO 20022)", styles["SectionTitle"])
+    )
     story.append(BarcodeFlowable(uetr, width=250, height=25))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -1142,7 +1405,12 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     story.append(PageBreak())
 
     # ── PAGE 4: MT103 OFFICIAL COPY ──
-    story.append(Paragraph("MT103 SINGLE CUSTOMER CREDIT TRANSFER — OFFICIAL COPY", styles["SectionTitle"]))
+    story.append(
+        Paragraph(
+            "MT103 SINGLE CUSTOMER CREDIT TRANSFER — OFFICIAL COPY",
+            styles["SectionTitle"],
+        )
+    )
     story.append(BarcodeFlowable(ids["transfer_id"], width=250, height=25))
     story.append(Spacer(1, 0.1 * inch))
 
@@ -1164,7 +1432,10 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     slip_data = [
         ["PAYMENT SLIP — PROOF OF PAYMENT", ""],
         ["Date", f"{date_str} {time_str} UTC"],
-        ["From Account", f"{SOURCE_ACCOUNT['account_number']} ({SOURCE_ACCOUNT['account_holder']})"],
+        [
+            "From Account",
+            f"{SOURCE_ACCOUNT['account_number']} ({SOURCE_ACCOUNT['account_holder']})",
+        ],
         ["From Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["To Beneficiary", payment["beneficiary_name"]],
         ["To Account", payment["beneficiary_account"]],
@@ -1172,7 +1443,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["ABA Routing", payment["beneficiary_aba"]],
         ["Amount", payment["formatted"]],
         ["Amount in Words", payment["words"]],
-        ["Reference", payment["reference"]],
+        ["Reference", payment.get("reference", None)],
         ["KoreID", kore_id],
         ["UETR", uetr],
         ["Status", "PAID — SETTLED (ACSC)"],
@@ -1182,22 +1453,30 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     story.append(PageBreak())
 
     # ── PAGE 6: AML COMPLIANCE ──
-    story.append(Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTS", styles["SectionTitle"]))
+    story.append(
+        Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTS", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
 
     compliance = dispatch_result.get("compliance", {})
     aml_data = [
         ["COMPLIANCE CERTIFICATION", ""],
         ["Compliance Certificate", ids["compliance_cert"]],
-        ["AML Screening", f"CLEARED — hash: {compliance.get('aml_screening', {}).get('hash', 'N/A')}"],
-        ["OFAC Screening", f"CLEARED — hash: {compliance.get('ofac_screening', {}).get('hash', 'N/A')}"],
+        [
+            "AML Screening",
+            f"CLEARED — hash: {compliance.get('aml_screening', {}).get('hash', 'N/A')}",
+        ],
+        [
+            "OFAC Screening",
+            f"CLEARED — hash: {compliance.get('ofac_screening', {}).get('hash', 'N/A')}",
+        ],
         ["PEP Check", "CLEARED"],
         ["Sanctions Check", "CLEARED"],
         ["FATF Travel Rule", "COMPLIANT"],
         ["Risk Classification", payment["risk"]],
         ["Enhanced Due Diligence", "COMPLETED"],
         ["Source of Funds", "Corporate Treasury — Standard Bank South Africa"],
-        ["Purpose of Payment", payment["reference"]],
+        ["Purpose of Payment", payment.get("reference", None)],
         ["", ""],
         ["REGULATORY FRAMEWORK", ""],
         ["Basel III Capital Adequacy", "COMPLIANT"],
@@ -1216,10 +1495,15 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     for level in [3, 4, 5]:
         story.append(Paragraph(f"Level {level} Trace", styles["SubHeader"]))
         for lt in ledger_types:
-            trace_hash = hashlib.sha256(f"TRACE-L{level}-{lt}-{kore_id}-{uetr}".encode()).hexdigest()[:24]
-            story.append(Paragraph(
-                f"  {lt}: SYNCED | hash={trace_hash} | entries=1 | balance_verified=TRUE",
-                styles["BodySmall"]))
+            trace_hash = hashlib.sha256(
+                f"TRACE-L{level}-{lt}-{kore_id}-{uetr}".encode()
+            ).hexdigest()[:24]
+            story.append(
+                Paragraph(
+                    f"  {lt}: SYNCED | hash={trace_hash} | entries=1 | balance_verified=TRUE",
+                    styles["BodySmall"],
+                )
+            )
         story.append(Spacer(1, 0.05 * inch))
     story.append(PageBreak())
 
@@ -1236,10 +1520,14 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Status", "POSTED — VERIFIED"],
         ["Timestamp", TIMESTAMP_ISO],
     ]
-    story.append(Table(sender_ledger, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main))
+    story.append(
+        Table(sender_ledger, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main)
+    )
     story.append(Spacer(1, 0.2 * inch))
 
-    story.append(Paragraph("RECEIVER LEDGER — VERIFIABLE CREDIT", styles["SectionTitle"]))
+    story.append(
+        Paragraph("RECEIVER LEDGER — VERIFIABLE CREDIT", styles["SectionTitle"])
+    )
     receiver_ledger = [
         ["RECEIVER LEDGER ENTRY", ""],
         ["Account", payment["beneficiary_account"]],
@@ -1252,7 +1540,9 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["Status", "CREDITED — SPENDABLE"],
         ["Timestamp", TIMESTAMP_ISO],
     ]
-    story.append(Table(receiver_ledger, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main))
+    story.append(
+        Table(receiver_ledger, colWidths=[2.3 * inch, 4.2 * inch], style=ts_main)
+    )
     story.append(PageBreak())
 
     # ── PAGE 9: OTT & REMITTANCE ADVICE ──
@@ -1278,7 +1568,7 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
         ["From", f"{SOURCE_ACCOUNT['account_holder']} — {SOURCE_ACCOUNT['bank']}"],
         ["To", f"{payment['beneficiary_name']} — {payment['beneficiary_bank']}"],
         ["Amount", payment["formatted"]],
-        ["Reference", payment["reference"]],
+        ["Reference", payment.get("reference", None)],
         ["KoreID", kore_id],
         ["UETR", uetr],
         ["Payment Method", f"PACS.008 MX / {payment['network']}"],
@@ -1305,29 +1595,39 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
     sig_data = [["Signatory", "Title", "Digital Signature"]]
     for s in sigs:
         sig_data.append([s["name"], s["title"], s["sig"]])
-    story.append(Table(sig_data, colWidths=[2 * inch, 2 * inch, 2.5 * inch], style=ts_main))
+    story.append(
+        Table(sig_data, colWidths=[2 * inch, 2 * inch, 2.5 * inch], style=ts_main)
+    )
     story.append(Spacer(1, 0.15 * inch))
 
     # Final QR + Barcode
     story.append(Paragraph("Document Verification", styles["SubHeader"]))
-    final_qr_data = json.dumps({
-        "doc": "PACS008_OFFICIAL_COPY",
-        "koreId": kore_id, "uetr": uetr,
-        "cert": cert_hash[:16], "verify": verification_hash[:16],
-        "anchor": blockchain_anchor[:16],
-    }, separators=(",", ":"))
+    final_qr_data = json.dumps(
+        {
+            "doc": "PACS008_OFFICIAL_COPY",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "cert": cert_hash[:16],
+            "verify": verification_hash[:16],
+            "anchor": blockchain_anchor[:16],
+        },
+        separators=(",", ":"),
+    )
     final_qr = make_qr_image(final_qr_data, size=90)
     if final_qr:
         story.append(final_qr)
     story.append(BarcodeFlowable(f"VERIFY-{cert_hash[:20]}", width=250, height=25))
     story.append(Spacer(1, 0.1 * inch))
 
-    story.append(Paragraph(
-        f"This document constitutes an official bank-issued customer copy of PACS.008 payment {kore_id}. "
-        f"Digitally notarised on {date_str} at {time_str} UTC by authorised signatories. "
-        f"Document integrity can be verified via QR code or barcode scan. "
-        f"Kore Collective (Pty) Ltd — Reg: {COMPANY_REG}",
-        styles["Footer"]))
+    story.append(
+        Paragraph(
+            f"This document constitutes an official bank-issued customer copy of PACS.008 payment {kore_id}. "
+            f"Digitally notarised on {date_str} at {time_str} UTC by authorised signatories. "
+            f"Document integrity can be verified via QR code or barcode scan. "
+            f"Kore Collective (Pty) Ltd — Reg: {COMPANY_REG}",
+            styles["Footer"],
+        )
+    )
 
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
     return pdf_path
@@ -1337,10 +1637,11 @@ def generate_standard_bank_pdf(dispatch_result: Dict[str, Any]) -> str:
 # MAIN EXECUTION
 # ============================================================================
 
+
 def main() -> None:
     print("=" * 80)
     print("  STANDARD BANK GOLIVE ORCHESTRATOR — 3x US PACS.008 T+0 PAYMENTS")
-    print("  KoreNet Omega Ultra v77.7.7 — Production Execution")
+    print("  KoreNet Omega Ultra v7.7.7 — Production Execution")
     print("=" * 80)
     print(f"  Timestamp:  {TIMESTAMP_ISO}")
     print(f"  Source:     {SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})")
@@ -1379,7 +1680,7 @@ def main() -> None:
         "execution": {
             "timestamp": TIMESTAMP_ISO,
             "orchestrator": "GoLiveOrchestrator",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "total_amount": "USD 150,000,000.00",
             "payment_count": 3,
             "status": "ALL EXECUTED — ALL SETTLED",

@@ -1,0 +1,112 @@
+﻿az : WARNING: Packing source code into tar to upload...
+At line:1 char:1
++ az acr build --registry korenetsacr --image vault-dashboard:latest -- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING: Packin...ar to upload... 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+WARNING: Uploading archived source code from 'C:\Users\BRYANM~1\AppData\Local\T
+emp\build_archive_41cec93f20aa4dde9eb7eb4ff2fdca0c.tar.gz'...
+WARNING: Sending context (5.580 KiB) to registry: korenetsacr...
+WARNING: Queued a build with ID: df1cv
+WARNING: Waiting for an agent...
+2026/05/07 04:26:45 Downloading source code...
+
+2026/05/07 04:26:45 Finished downloading source code
+
+2026/05/07 04:26:46 Using acb_vol_b4a04b13-2a03-4a13-9b4d-6a9e830fda4e as the home volume
+2026/05/07 04:26:46 Setting up Docker configuration...
+2026/05/07 04:26:46 Successfully set up Docker configuration
+2026/05/07 04:26:46 Logging in to registry: korenetsacr.azurecr.io
+2026/05/07 04:26:47 Successfully logged into korenetsacr.azurecr.io
+2026/05/07 04:26:47 Executing step ID: build. Timeout(sec): 28800, Working directory: '', Network: ''
+2026/05/07 04:26:47 Scanning for dependencies...
+2026/05/07 04:26:47 Successfully scanned dependencies
+2026/05/07 04:26:47 Launching container with name: build
+Sending build context to Docker daemon   29.7kB
+
+
+
+Step 1/9 : FROM python:3.11-slim
+3.11-slim: Pulling from library/python
+
+3531af2bc2a9: Pulling fs layer
+91ff8760033c: Pulling fs layer
+f3ba2250c524: Pulling fs layer
+7ccd73948dde: Pulling fs layer
+7ccd73948dde: Waiting
+91ff8760033c: Verifying Checksum
+91ff8760033c: Download complete
+f3ba2250c524: Verifying Checksum
+f3ba2250c524: Download complete
+
+3531af2bc2a9: Verifying Checksum
+3531af2bc2a9: Download complete
+7ccd73948dde: Verifying Checksum
+7ccd73948dde: Download complete
+3531af2bc2a9: Pull complete
+91ff8760033c: Pull complete
+f3ba2250c524: Pull complete
+
+7ccd73948dde: Pull complete
+Digest: sha256:6d85378d88a19cd4d76079817532d62232be95757cb45945a99fec8e8084b9c2
+Status: Downloaded newer image for python:3.11-slim
+ ---> 1eee6fcc4d86
+Step 2/9 : WORKDIR /app
+ ---> Running in a1db3d9fc6de
+Removing intermediate container a1db3d9fc6de
+ ---> 80af37574cfe
+Step 3/9 : COPY requirements.txt .
+ ---> 3095f29e3bc6
+Step 4/9 : RUN pip install --no-cache-dir -r requirements.txt
+ ---> Running in 719e27a690d0
+Collecting flask==3.0.0 (from -r requirements.txt (line 1))
+
+  Downloading flask-3.0.0-py3-none-any.whl.metadata (3.6 kB)
+Collecting flask-cors==4.0.0 (from -r requirements.txt (line 2))
+  Downloading Flask_Cors-4.0.0-py2.py3-none-any.whl.metadata (5.4 kB)
+Collecting gunicorn==21.2.0 (from -r requirements.txt (line 3))
+  Downloading gunicorn-21.2.0-py3-none-any.whl.metadata (4.1 kB)
+Collecting requests==2.31.0 (from -r requirements.txt (line 4))
+  Downloading requests-2.31.0-py3-none-any.whl.metadata (4.6 kB)
+Collecting Werkzeug>=3.0.0 (from flask==3.0.0->-r requirements.txt (line 1))
+  Downloading werkzeug-3.1.8-py3-none-any.whl.metadata (4.0 kB)
+Collecting Jinja2>=3.1.2 (from flask==3.0.0->-r requirements.txt (line 1))
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+
+ERROR: The command failed with an unexpected error. Here is the traceback:
+ERROR: 'charmap' codec can't encode characters in position 804-842: character 
+maps to <undefined>
+Traceback (most recent call last):
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\kn
+ack/cli.py", line 233, in invoke
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/core/commands/__init__.py", line 677, in execute
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/core/commands/__init__.py", line 820, in _run_jobs_serially
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/core/commands/__init__.py", line 789, in _run_job
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/core/commands/__init__.py", line 335, in __call__
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/core/commands/command_operation.py", line 120, in handler
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/command_modules/acr/build.py", line 146, in acr_build
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/command_modules/acr/_stream_utils.py", line 56, in stream_logs
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\az
+ure/cli/command_modules/acr/_stream_utils.py", line 126, in _stream_logs
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\co
+lorama/ansitowin32.py", line 47, in write
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\co
+lorama/ansitowin32.py", line 177, in write
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\co
+lorama/ansitowin32.py", line 205, in write_and_convert
+  File "D:\a\_work\1\s\build_scripts\windows\artifacts\cli\Lib\site-packages\co
+lorama/ansitowin32.py", line 210, in write_plain_text
+  File "encodings\cp1252.py", line 19, in encode
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 
+804-842: character maps to <undefined>
+To check existing issues, please visit: 
+https://github.com/Azure/azure-cli/issues

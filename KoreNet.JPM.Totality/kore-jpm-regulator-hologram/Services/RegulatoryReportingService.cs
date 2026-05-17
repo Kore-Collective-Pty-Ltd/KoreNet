@@ -33,7 +33,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<ReportResult> GenerateReportAsync(ReportRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating report {ReportId}: {ReportType} for {Regulator}",
                 reportId, request.ReportType, request.RegulatorCode);
 
@@ -52,7 +52,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     Sections = GenerateReportSections(request),
                     Metadata = new ReportMetadata
                     {
-                        Version = "77.7.7",
+                        Version = "7.7.7",
                         GeneratedBy = "KoreNet JPM Regulator Hologram",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555)
@@ -101,7 +101,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     };
                 }
 
-                var report = JsonSerializer.Deserialize<RegulatoryReport>(reportJson!);
+                var report = JsonSerializer.Deserialize<RegulatoryReport>((string)reportJson!);
                 return new ReportResult
                 {
                     Success = true,
@@ -118,7 +118,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
 
         public async Task<SubmissionResult> SubmitReportAsync(string reportId, string regulatorCode, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var submissionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Submitting report {ReportId} to {Regulator}, submission {SubmissionId}",
                 reportId, regulatorCode, submissionId);
 
@@ -193,7 +193,7 @@ namespace KoreNet.JPM.RegulatorHologram.Services
                     var reportJson = await db.StringGetAsync($"regulatory:report:{reportId}");
                     if (reportJson.HasValue)
                     {
-                        var report = JsonSerializer.Deserialize<RegulatoryReport>(reportJson!);
+                        var report = JsonSerializer.Deserialize<RegulatoryReport>((string)reportJson!);
                         if (report != null)
                         {
                             summaries.Add(new ReportSummary

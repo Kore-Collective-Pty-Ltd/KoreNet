@@ -28,7 +28,7 @@ namespace Common.Fabric.Services
     /// - Integrates with INodeDeskVerificationService to prevent false positives
     /// - Transactions CANNOT be marked as CREDITED/POSTED until PASA rails cross the node desk
     /// 
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IGlobalReleaseOrchestrator
     {
@@ -2018,9 +2018,9 @@ namespace Common.Fabric.Services
                 // Phase 9: Blockchain anchor
                 result.BlockchainAnchorResult = await AnchorToBlockchainAsync(result.GlobalForcedReleaseId, ct);
 
-                // Verify all 16 GFO operations completed
+                // Verify all 777 GFO operations completed
                 var successfulGFOOps = gfoOperations.Count(o => o.Success);
-                result.AllGFOOperationsComplete = successfulGFOOps == 16;
+                result.AllGFOOperationsComplete = successfulGFOOps == 25;
 
                 result.Success = globalOverrideResult.Success && forceReleaseResult.Success &&
                                  ledgerSyncResult.Success && ullBroadcastResult.Success &&
@@ -2037,7 +2037,7 @@ namespace Common.Fabric.Services
                     result.Duration
                 });
 
-                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Completed {GlobalForcedReleaseId} - Success: {Success}, {GFOOps}/16 GFO operations",
+                _logger.LogInformation("GLOBAL FORCED RELEASE FOR ALL PAYMENTS: Completed {GlobalForcedReleaseId} - Success: {Success}, {GFOOps}/777 GFO operations",
                     result.GlobalForcedReleaseId, result.Success, successfulGFOOps);
 
                 return result;

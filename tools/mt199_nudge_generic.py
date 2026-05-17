@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-import os
-import json
 import argparse
+import json
+import os
 import uuid
 from datetime import datetime, timezone
-import requests
-from requests.exceptions import RequestException
 
-API_BASE = os.getenv("KORENET_API_BASE", "https://api.korenet.cloud")
-TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-VERIFY_TLS_DEFAULT = str(os.getenv("KORENET_VERIFY_TLS", "1")).lower() not in (
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
+VERIFY_TLS_DEFAULT = str(os.environ.get("KORENET_VERIFY_TLS", "1")).lower() not in (
     "0",
     "false",
     "no",
@@ -17,9 +17,10 @@ VERIFY_TLS_DEFAULT = str(os.getenv("KORENET_VERIFY_TLS", "1")).lower() not in (
 
 
 def headers():
-    if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+    return {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json",
+    }
 
 
 def ts():
@@ -41,7 +42,7 @@ def build_mt199(
     ordering_addr2,
 ):
     transaction_ref = f"{bank_name.replace(' ','-').upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     amount_int = int(round(float(amount)))
     amount_str = f"{amount_int:,}".replace(",", "") + ",00"
     date_ymd = datetime.now().strftime("%y%m%d")
@@ -111,23 +112,14 @@ def build_mt199(
     return msg
 
 
-def try_post(path, payload, verify_tls=True):
-    try:
-        r = requests.post(
-            f"{API_BASE}{path}",
-            headers=headers(),
-            json=payload,
-            timeout=60,
-            verify=verify_tls,
-        )
-        if r.status_code == 404:
-            return None, 404, "not_found"
-        r.raise_for_status()
-        if "application/json" in r.headers.get("content-type", "").lower():
-            return r.json(), r.status_code, "ok"
-        return {"text": r.text}, r.status_code, "ok"
-    except RequestException as e:
-        return {"error": str(e)}, 0, "error"
+def post_with_validation(path, payload, verify_tls=True):
+    url = f"{API_BASE}{path}"
+    h = headers()
+    h["X-Idempotency-Key"] = str(uuid.uuid4())
+    r = requests.post(url, headers=h, json=payload, timeout=15, verify=verify_tls)
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"POST {path} failed: {r.status_code} {r.text[:500]}")
+    return r.json(), r.status_code
 
 
 def main():
@@ -163,34 +155,22 @@ def main():
         args.ordering_addr2,
     )
 
-    payload = {"mt199Message": msg, "meta": msg.get("meta", {})}
-    responses = []
+    payload = {"mt199Message": msg, "meta": msg["meta"]}
     verify = VERIFY_TLS_DEFAULT and (not args.insecure_skip_verify)
-    data, code, status = try_post("/api/swift/mt199-nudge", payload, verify_tls=verify)
-    responses.append(
-        {
-            "endpoint": "/api/swift/mt199-nudge",
-            "code": code,
-            "status": status,
-            "data": data,
-        }
+    data, code = post_with_validation(
+        "/api/swift/mt199-nudge", payload, verify_tls=verify
     )
-    mode = "online" if status == "ok" else "offline"
-    if status != "ok":
-        data2, code2, status2 = try_post(
-            "/api/KoreVaultMaster/swift/mt199", payload, verify_tls=verify
-        )
-        responses.append(
+    final = {
+        "mode": "online",
+        "request": payload,
+        "responses": [
             {
-                "endpoint": "/api/KoreVaultMaster/swift/mt199",
-                "code": code2,
-                "status": status2,
-                "data": data2,
+                "endpoint": "/api/swift/mt199-nudge",
+                "code": code,
+                "data": data,
             }
-        )
-        if status2 == "ok":
-            mode = "online"
-    final = {"mode": mode, "request": payload, "responses": responses}
+        ],
+    }
     with open(args.out_json, "w") as f:
         json.dump(final, f, indent=2)
     print(args.out_json)

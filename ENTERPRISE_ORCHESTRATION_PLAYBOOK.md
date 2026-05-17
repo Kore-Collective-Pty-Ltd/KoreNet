@@ -1,6 +1,6 @@
 # KoreNet Enterprise Orchestration & AI Integration Playbook
 
-## Version: v77.7.7 | Last Updated: 2025-10-13
+## Version: v7.7.7 | Last Updated: 2025-10-13
 
 ---
 
@@ -746,14 +746,14 @@ ENTRYPOINT ["dotnet", "YourService.dll"]
 apiVersion: v2
 name: {module-name}
 description: KoreNet {module-name} with AI integration
-version: 77.7.7
-appVersion: 77.7.7
+version: 7.7.7
+appVersion: 7.7.7
 
 # values.yaml
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/{module-name}
-  tag: 77.7.7
+  tag: 7.7.7
   pullPolicy: Always
 
 service:
@@ -822,8 +822,8 @@ env:
 
 #### 4. Build & Push (Parallel 15)
 ```bash
-docker build -t korenetsacr.azurecr.io/{module}:77.7.7 .
-docker push korenetsacr.azurecr.io/{module}:77.7.7
+docker build -t korenetsacr.azurecr.io/{module}:7.7.7 .
+docker push korenetsacr.azurecr.io/{module}:7.7.7
 ```
 
 #### 5. Deploy (Parallel 20)

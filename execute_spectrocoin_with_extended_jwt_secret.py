@@ -4,13 +4,14 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using the extended JWT secre
 Final execution using the proven JWT secret format that works with production
 """
 
+import json
 import os
 import sys
-import json
-import requests
-import jwt
 import time
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 SPECTROCOIN TRANSFER EXECUTION - EXTENDED JWT SECRET")
@@ -34,7 +35,7 @@ KORENET_API_URL = "https://api.korenet.cloud"
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-EXTENDED_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+EXTENDED_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_extended_jwt_token():
@@ -144,7 +145,7 @@ def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, refe
         print(f"📋 Reference: {reference}")
         print(f"📋 Destination: {SPECTROCOIN_ETH_ADDRESS}")
         print(f"📋 Using Extended JWT Secret (278 chars)")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         print(f"\n🔍 Testing primary endpoint: /api/transfer/crypto-transfer")
 
@@ -198,7 +199,7 @@ def execute_spectrocoin_transfer_with_extended_jwt(token, amount, currency, refe
                     f"spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json",
                     "w",
                 ) as f:
-                    json.dump(log_entry, f, indent=2)
+                    json.dump(log_entry, f, indent=2, default=str)
 
                 print(
                     f"📝 Transfer logged to: spectrocoin_extended_jwt_{currency.lower()}_transfer_log.json"

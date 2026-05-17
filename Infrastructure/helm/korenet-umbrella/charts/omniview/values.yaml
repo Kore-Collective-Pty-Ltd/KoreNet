@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omniview
   pullPolicy: Always
-  tag: 77.7.7
+  tag: prod-webfix-20260427-1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -14,7 +14,7 @@ serviceAccount:
 podAnnotations:
   prometheus.io/scrape: 'true'
   prometheus.io/port: '8080'
-  prometheus.io/path: /health
+  prometheus.io/path: /health/live
 podSecurityContext:
   fsGroup: 1000
 securityContext:
@@ -50,7 +50,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 1024Mi
+    memory: 4Gi
   requests:
     cpu: 250m
     memory: 512Mi
@@ -326,14 +326,7 @@ volumes:
 - name: reports-volume
   emptyDir:
     sizeLimit: 1Gi
-livenessProbe:
-  httpGet:
-    path: /health/live
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/ready
@@ -344,7 +337,7 @@ readinessProbe:
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5

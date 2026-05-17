@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/itt-dashboard
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -28,10 +28,10 @@ ingress:
 resources:
   limits:
     cpu: 500m
-    memory: 512Mi
+    memory: 4Gi
   requests:
     cpu: 100m
-    memory: 128Mi
+    memory: 256Mi
 autoscaling:
   enabled: true
   minReplicas: 1

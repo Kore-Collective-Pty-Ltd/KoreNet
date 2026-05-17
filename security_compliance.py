@@ -2,7 +2,7 @@ import hmac
 import hashlib
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Optional
 import ssl
 import logging
@@ -39,7 +39,7 @@ class SecurityComplianceManager:
             "message_hash": hashlib.sha256(message.encode()).hexdigest(),
             "signature": signature,
             "key_id": key_id,
-            "validation_timestamp": datetime.utcnow().isoformat(),
+            "validation_timestamp": datetime.now(timezone.utc).isoformat(),
             "valid": False,
             "hsm_verified": False,
         }
@@ -97,7 +97,7 @@ class SecurityComplianceManager:
     def _log_hsm_activity(self, validation_result: Dict):
         """Log HSM signing activity for audit"""
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "action": "hsm_signature_validation",
             "result": validation_result,
             "compliance_level": "HIGH",
@@ -111,7 +111,7 @@ class SecurityComplianceManager:
         policy_check = {
             "endpoint": api_endpoint,
             "user_identity": user_identity,
-            "access_timestamp": datetime.utcnow().isoformat(),
+            "access_timestamp": datetime.now(timezone.utc).isoformat(),
             "granted": False,
             "checks_passed": [],
             "checks_failed": [],
@@ -199,7 +199,7 @@ class SecurityComplianceManager:
     def perform_penetration_test(self, target_endpoints: list) -> Dict:
         """Perform basic penetration testing"""
         pen_test_results = {
-            "test_timestamp": datetime.utcnow().isoformat(),
+            "test_timestamp": datetime.now(timezone.utc).isoformat(),
             "targets_tested": target_endpoints,
             "vulnerabilities_found": [],
             "security_score": 100,  # Start with perfect score

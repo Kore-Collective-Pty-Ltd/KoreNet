@@ -9,7 +9,9 @@ dns_zone_name = "korenet-staging.cloud"
 # API server authorized IP ranges (staging security)
 admin_authorized_ip_ranges = [
   "52.183.72.253/32",   # Devin automation
-  "105.184.108.119/32"  # Bryan
+  "105.184.108.119/32", # Bryan
+  "172.58.51.253/32",   # Vector Zulu
+  "63.245.138.38/32"    # Vector Zulu
 ]
 
 # Network configuration for staging (different CIDR to avoid conflicts)

@@ -6,14 +6,14 @@ Generate PDF-compliant ledger mirror for The 4one7 Movement bank verification
 import json
 import hashlib
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Any
 
 
 class FourOne7MovementLedgerMirror:
     def __init__(self):
         self.korenet_api_base = "https://api.korenet.cloud"
-        self.report_timestamp = datetime.utcnow()
+        self.report_timestamp = datetime.now(timezone.utc)
         self.movement_name = "The 4one7 Movement NPO"
 
     def generate_koreid(
@@ -24,7 +24,7 @@ class FourOne7MovementLedgerMirror:
         id_type: str = "02",
     ) -> str:
         """Generate KoreID in official PDF specification format"""
-        utc_now = datetime.utcnow()
+        utc_now = datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
         s2 = hashlib.sha256(f"{vault_id}_{transaction_id}".encode()).hexdigest()[:8]
@@ -242,7 +242,7 @@ class FourOne7MovementLedgerMirror:
             "ledger_hash": self.generate_4one7_ledger_hash(
                 vault_id, transaction_id, amount, koreid
             ),
-            "verification_timestamp": datetime.utcnow().isoformat(),
+            "verification_timestamp": datetime.now(timezone.utc).isoformat(),
             "bank_system_response": "VERIFIED",
             "compliance_status": "SARB_COMPLIANT",
             "verification_method": "Enhanced Cryptographic Hash Verification",
@@ -260,7 +260,7 @@ class FourOne7MovementLedgerMirror:
         self, vault_id: str, transaction_id: str, amount: float, koreid: str
     ) -> str:
         """Generate cryptographic hash for 4one7 Movement ledger verification"""
-        input_string = f"4ONE7_MOVEMENT_{vault_id}_{transaction_id}_{amount}_{koreid}_{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        input_string = f"4ONE7_MOVEMENT_{vault_id}_{transaction_id}_{amount}_{koreid}_{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
         return hashlib.sha256(input_string.encode()).hexdigest()
 
     def generate_audit_hash(self, transactions: List[Dict[str, Any]]) -> str:

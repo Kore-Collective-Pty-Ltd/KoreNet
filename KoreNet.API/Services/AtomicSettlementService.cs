@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿extern alias AtomicSettlementRef;
+
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Messaging;
@@ -6,6 +9,9 @@ using KoreNet.API.Models;
 using KoreNet.Treasury.SA.Application.Services;
 using KoreNet.Treasury.SA.Core.Entities;
 using KoreNet.Treasury.SA.Core.Enums;
+using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
+using CanonicalAtomicSettlementRequest = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementRequest;
+using CanonicalSettlementLeg = AtomicSettlementRef::AtomicSettlement.Module.Services.SettlementLeg;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +28,7 @@ namespace KoreNet.API.Services
         Task<AtomicSettlementResult> ExecuteFedNowSettlementAsync(FedNowSettlementRequest request);
         Task<AtomicSettlementResult> ExecuteRippleNetSettlementAsync(RippleNetSettlementRequest request);
         Task<AtomicSettlementResult> ExecuteCBDCRailsSettlementAsync(CBDCSettlementRequest request);
+        Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(AtomicSettlementExecutionRequest request, CancellationToken ct = default);
         Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount);
         Task<InfinityFundSettlementResult> ExecuteInfinityFundSettlementAsync(InfinityFundSettlementRequest request, CancellationToken ct = default);
         Task<PrePaymentTestResult> ExecutePrePaymentTestAsync(PrePaymentTestRequest request, CancellationToken ct = default);
@@ -37,6 +44,8 @@ namespace KoreNet.API.Services
         private readonly IMessageBus _messageBus;
         private readonly IKoreIdService _koreIdService;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private readonly CanonicalAtomicSettlementService _canonicalAtomicSettlementService;
 
         /// <summary>
         /// Currency-to-bank mappings for resolving the nearest active operational treasury account.
@@ -78,7 +87,9 @@ namespace KoreNet.API.Services
             InfinityFundTreasuryService infinityFundTreasury,
             IMessageBus messageBus,
             IKoreIdService koreIdService,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration,
+            CanonicalAtomicSettlementService canonicalAtomicSettlementService)
         {
             _logger = logger;
             _auditTrail = auditTrail;
@@ -86,6 +97,8 @@ namespace KoreNet.API.Services
             _messageBus = messageBus;
             _koreIdService = koreIdService;
             _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+            _canonicalAtomicSettlementService = canonicalAtomicSettlementService;
         }
 
         // ── Rail-Specific Settlement (FedNow, RippleNet, CBDC) ──
@@ -322,86 +335,158 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
+        public Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(string settlementId, decimal obligeeAmount, decimal lenderAmount)
+        {
+            return ExecuteAtomicSettlementAsync(new AtomicSettlementExecutionRequest
+            {
+                SettlementId = settlementId,
+                ObligeeAmount = obligeeAmount,
+                LenderAmount = lenderAmount
+            });
+        }
+
+        public async Task<AtomicSettlementResult> ExecuteAtomicSettlementAsync(AtomicSettlementExecutionRequest request, CancellationToken ct = default)
         {
             var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            var totalAmount = obligeeAmount + lenderAmount;
+            var totalAmount = request.ObligeeAmount + request.LenderAmount;
 
             await _auditTrail.LogAsync("AtomicSettlementExecution", new
             {
                 transactionId,
                 koreId,
-                settlementId,
-                obligeeAmount,
-                lenderAmount,
+                settlementId = request.SettlementId,
+                obligeeAmount = request.ObligeeAmount,
+                lenderAmount = request.LenderAmount,
                 totalAmount,
                 authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE"
             });
 
             _logger.LogInformation(
                 "Executing atomic settlement {SettlementId} - Total: {TotalAmount}, Obligee: {ObligeeAmount}, Lender: {LenderAmount}",
-                settlementId, totalAmount, obligeeAmount, lenderAmount);
-
-            var settlementEndpoint = Environment.GetEnvironmentVariable("SETTLEMENT_RAIL_ENDPOINT")
-                ?? "https://api.settlement.korenet.cloud/v1";
-
-            var client = _httpClientFactory.CreateClient("SettlementRail");
-            var payload = new
-            {
-                settlementId,
-                transactionId,
-                koreId,
-                obligeeAmount,
-                lenderAmount,
-                totalAmount,
-                clearingSystem = "PASA_UNIVERSAL",
-                authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE"
-            };
+                request.SettlementId, totalAmount, request.ObligeeAmount, request.LenderAmount);
 
             try
             {
-                var response = await client.PostAsync(
-                    $"{settlementEndpoint}/atomic",
-                    new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+                var canonicalRequest = BuildCanonicalSettlementRequest(request);
+                var canonicalResult = await _canonicalAtomicSettlementService.InitiateAtomicSettlementAsync(
+                    canonicalRequest,
+                    ct);
 
-                var responseBody = await response.Content.ReadAsStringAsync();
+                if (!canonicalResult.Success)
+                {
+                    await _auditTrail.LogAsync("AtomicSettlementFinalizationSkipped", new
+                    {
+                        transactionId,
+                        koreId,
+                        canonicalOperationId = canonicalResult.OperationId,
+                        canonicalStatus = canonicalResult.Status,
+                        reason = "Canonical initiation was not successful"
+                    });
+
+                    return new AtomicSettlementResult
+                    {
+                        Success = false,
+                        TransactionId = canonicalResult.OperationId,
+                        Status = canonicalResult.Status,
+                        TotalAmount = totalAmount,
+                        ObligeeAmount = request.ObligeeAmount,
+                        LenderAmount = request.LenderAmount,
+                        ErrorMessage = canonicalResult.ErrorMessage ?? string.Empty
+                    };
+                }
+
+                var finalizeSignature = ResolveAtomicSettlementLickSignature(request, canonicalRequest);
+                var finalizationResult = await _canonicalAtomicSettlementService.FinalizeSettlementAsync(
+                    canonicalResult.OperationId,
+                    finalizeSignature,
+                    ct);
 
                 await _auditTrail.LogAsync("AtomicSettlementResponse", new
                 {
                     transactionId,
                     koreId,
-                    statusCode = (int)response.StatusCode,
-                    success = response.IsSuccessStatusCode
+                    canonicalOperationId = canonicalResult.OperationId,
+                    canonicalStatus = canonicalResult.Status,
+                    finalizationStatus = finalizationResult.Status,
+                    success = finalizationResult.Success
                 });
 
                 return new AtomicSettlementResult
                 {
-                    Success = response.IsSuccessStatusCode,
-                    TransactionId = transactionId,
-                    Status = response.IsSuccessStatusCode ? "SUBMITTED_TO_SETTLEMENT_RAIL" : "SETTLEMENT_RAIL_REJECTED",
+                    Success = finalizationResult.Success,
+                    TransactionId = finalizationResult.OperationId,
+                    Status = finalizationResult.Status,
                     TotalAmount = totalAmount,
-                    ObligeeAmount = obligeeAmount,
-                    LenderAmount = lenderAmount,
-                    ErrorMessage = response.IsSuccessStatusCode ? string.Empty : responseBody
+                    ObligeeAmount = request.ObligeeAmount,
+                    LenderAmount = request.LenderAmount,
+                    ErrorMessage = finalizationResult.ErrorMessage ?? string.Empty
                 };
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogError(ex, "Settlement rail API call failed for {SettlementId}", settlementId);
+                _logger.LogError(ex, "Canonical atomic settlement call failed for {SettlementId}", request.SettlementId);
                 await _auditTrail.LogAsync("AtomicSettlementFailed", new { transactionId, koreId, error = ex.Message });
 
                 return new AtomicSettlementResult
                 {
                     Success = false,
                     TransactionId = transactionId,
-                    Status = "SETTLEMENT_RAIL_CONNECTION_FAILED",
+                    Status = "ATOMIC_SETTLEMENT_CONNECTION_FAILED",
                     TotalAmount = totalAmount,
-                    ObligeeAmount = obligeeAmount,
-                    LenderAmount = lenderAmount,
-                    ErrorMessage = $"Settlement rail API unreachable: {ex.Message}"
+                    ObligeeAmount = request.ObligeeAmount,
+                    LenderAmount = request.LenderAmount,
+                    ErrorMessage = $"Canonical atomic settlement service unreachable: {ex.Message}"
                 };
             }
+        }
+
+        private CanonicalAtomicSettlementRequest BuildCanonicalSettlementRequest(AtomicSettlementExecutionRequest request)
+        {
+            var sourceChain = request.SourceChain
+                ?? _configuration["AtomicSettlement:SourceChain"]
+                ?? Environment.GetEnvironmentVariable("ATOMIC_SETTLEMENT_SOURCE_CHAIN")
+                ?? "KoreTreasury";
+            var destinationChain = request.DestinationChain
+                ?? _configuration["AtomicSettlement:DestinationChain"]
+                ?? Environment.GetEnvironmentVariable("ATOMIC_SETTLEMENT_DESTINATION_CHAIN")
+                ?? "KoreSettlement";
+            var sourceAddress = request.SourceAddress ?? $"treasury://{request.SettlementId}/source";
+            var obligeeAddress = request.ObligeeAddress ?? $"beneficiary://{request.SettlementId}/obligee";
+            var lenderAddress = request.LenderAddress ?? $"beneficiary://{request.SettlementId}/lender";
+            var currency = request.Currency
+                ?? _configuration["AtomicSettlement:Currency"]
+                ?? Environment.GetEnvironmentVariable("ATOMIC_SETTLEMENT_CURRENCY")
+                ?? "USD";
+
+            var legs = new List<CanonicalSettlementLeg>
+            {
+                new(sourceAddress, obligeeAddress, request.ObligeeAmount, currency, destinationChain),
+                new(sourceAddress, lenderAddress, request.LenderAmount, currency, destinationChain)
+            };
+
+            return new CanonicalAtomicSettlementRequest(
+                sourceChain,
+                destinationChain,
+                legs,
+                request.LickSignature ?? ComputeInternalLickSignature(request.SettlementId, request.ObligeeAmount, request.LenderAmount, currency));
+        }
+
+        private string ResolveAtomicSettlementLickSignature(
+            AtomicSettlementExecutionRequest request,
+            CanonicalAtomicSettlementRequest canonicalRequest)
+        {
+            return request.LickSignature ?? canonicalRequest.LickSignature;
+        }
+
+        private string ComputeInternalLickSignature(string settlementId, decimal obligeeAmount, decimal lenderAmount, string currency)
+        {
+            var secret = _configuration["LICK:HmacSecret"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? throw new InvalidOperationException("LICK HMAC secret not configured for atomic settlement.");
+            var payload = $"{settlementId}|{obligeeAmount}|{lenderAmount}|{currency}";
+            using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
         }
 
         // ── Infinity Fund Atomic Settlement ──

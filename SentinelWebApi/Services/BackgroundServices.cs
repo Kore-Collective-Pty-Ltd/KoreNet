@@ -12,7 +12,7 @@ public class SniffSniffBackgroundScanner : BackgroundService
     private readonly IServiceProvider _serviceProvider;
 
     public SniffSniffBackgroundScanner(
-        ISniffSniffDetector detector, 
+        ISniffSniffDetector detector,
         ILogger<SniffSniffBackgroundScanner> logger,
         IServiceProvider serviceProvider)
     {
@@ -30,12 +30,12 @@ public class SniffSniffBackgroundScanner : BackgroundService
             try
             {
                 var anomalies = await _detector.ScanRecentTelemetry();
-                
+
                 foreach (var anomaly in anomalies.Where(a => a.Severity > 0.8))
                 {
-                    _logger.LogWarning("High-severity anomaly detected: {Description} (Severity: {Severity})", 
+                    _logger.LogWarning("High-severity anomaly detected: {Description} (Severity: {Severity})",
                         anomaly.Description, anomaly.Severity);
-                    
+
                 }
 
                 if (anomalies.Any())
@@ -66,9 +66,24 @@ public class PersonaHealthMonitor : BackgroundService
         _logger = logger;
         _personas = new List<Persona>
         {
+            new GeneralBenjiiPersona(),
+            new AdmiralTogoPersona(),
+            new CaptainBentonPersona(),
+            new KingKongPersona(),
+            new HachikoPersona(),
+            new SentinelPersona(),
+            new KoreMeshPersona(),
+            new MASSPersona(),
+            new AnanziPersona(),
+            new TheDominatrixPersona(),
+            new TheOraclePersona(),
+            new InspectorGadgetPersona(),
+            new TheJuristPersona(),
+            new BobTheBuilderPersona(),
+            new LexPersona(),
             new BryanFuryPersona(),
-            // new TheTricksterPersona(), // Commented out - class not available
-            new LexPersona()
+            new LordVaderPersona(),
+            new LiVinciPersona()
         };
     }
 
@@ -103,22 +118,22 @@ public class PersonaHealthMonitor : BackgroundService
         {
             if (persona.LastTrainingDate < DateTime.UtcNow.AddDays(-30))
             {
-                _logger.LogWarning("Persona {PersonaName} training is outdated. Last training: {LastTraining}", 
+                _logger.LogWarning("Persona {PersonaName} training is outdated. Last training: {LastTraining}",
                     persona.Name, persona.LastTrainingDate);
-                
+
                 persona.Status = PersonaStatus.Maintenance;
             }
 
             if (persona.TrainingCompletionPercentage < 80)
             {
-                _logger.LogWarning("Persona {PersonaName} training completion is below threshold: {Percentage}%", 
+                _logger.LogWarning("Persona {PersonaName} training completion is below threshold: {Percentage}%",
                     persona.Name, persona.TrainingCompletionPercentage);
             }
 
             persona.Metrics["LastHealthCheck"] = DateTime.UtcNow;
             persona.Metrics["HealthStatus"] = persona.Status.ToString();
 
-            _logger.LogDebug("Health check completed for persona {PersonaName}: Status={Status}, Training={Training}%", 
+            _logger.LogDebug("Health check completed for persona {PersonaName}: Status={Status}, Training={Training}%",
                 persona.Name, persona.Status, persona.TrainingCompletionPercentage);
         }
         catch (Exception ex)

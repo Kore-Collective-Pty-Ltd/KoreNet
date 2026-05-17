@@ -4,7 +4,7 @@ namespace KoreExchange.Module.Services;
 
 /// <summary>
 /// KoreExchange Service Interface
-/// Version 77.7.7 — Sovereign Production Exchange Engine
+/// Version 7.7.7 — Sovereign Production Exchange Engine
 /// </summary>
 public interface IExchangeService
 {

@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "kma.fullname" . }}
-  labels:
-    {{- include "kma.labels" . | nindent 4 }}
+  labels: {{ include "kma.labels" . | nindent 4 }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
@@ -19,5 +18,4 @@ spec:
       targetPort: grpc
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "kma.selectorLabels" . | nindent 4 }}
+  selector: {{ include "kma.selectorLabels" . | nindent 4 }}

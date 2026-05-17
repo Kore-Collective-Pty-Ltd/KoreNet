@@ -1997,7 +1997,7 @@ Decision:
   version:
     alie: "1.0.0"
     policies: "2026.02.14"
-    models: "fraud-77.7.7"
+    models: "fraud-7.7.7"
   traceHash: "sha256 hex"
 ```
 

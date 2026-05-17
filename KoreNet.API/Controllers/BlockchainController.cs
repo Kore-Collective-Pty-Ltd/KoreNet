@@ -1,5 +1,5 @@
 ﻿using System.Text;
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -212,10 +212,17 @@ namespace KoreNet.API.Controllers
                 var usdtContractAddress = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
                 var amountInUnits = (long)(request.Amount * 1000000);
 
+                var tronVaultAddress = _configuration["KoreChain:Validators:Tron:VaultAddress"];
+                if (string.IsNullOrWhiteSpace(tronVaultAddress))
+                {
+                    _logger.LogError("[TRON_VAULT_MISCONFIGURED] KoreChain:Validators:Tron:VaultAddress is not configured � aborting TRON USDT transfer");
+                    return (false, null, null, "TRON vault address is not configured. Set KoreChain:Validators:Tron:VaultAddress.");
+                }
+
                 var transactionData = new
                 {
                     to_address = request.Destination,
-                    owner_address = _configuration["KoreChain:Validators:Tron:VaultAddress"] ?? "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
+                    owner_address = tronVaultAddress,
                     contract_address = usdtContractAddress,
                     function_selector = "transfer(address,uint256)",
                     fee_limit = 50000000,
@@ -287,7 +294,12 @@ namespace KoreNet.API.Controllers
                     return (false, null, null, "Ethereum private key not configured - cannot sign real blockchain transactions");
                 }
 
-                var vaultAddress = _configuration["KoreChain:Validators:Ethereum:VaultAddress"] ?? "0x742d35Cc6634C0532925a3b844Bc9e7595f5bE21";
+                var vaultAddress = _configuration["KoreChain:Validators:Ethereum:VaultAddress"];
+                if (string.IsNullOrWhiteSpace(vaultAddress))
+                {
+                    _logger.LogError("[ETH_VAULT_MISCONFIGURED] KoreChain:Validators:Ethereum:VaultAddress is not configured � aborting ETH transfer");
+                    return (false, null, null, "Ethereum vault address is not configured. Set KoreChain:Validators:Ethereum:VaultAddress.");
+                }
                 var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
                 var amountInWei = (long)(request.Amount * 1000000);
 
@@ -413,14 +425,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "Blockchain",
-                status = "HEALTHY",
-                version = "77.7.7",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -435,13 +440,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "Blockchain",
-                ready = true,
-                dependencies = new { database = true, messageBus = true, cache = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -462,7 +461,7 @@ namespace KoreNet.API.Controllers
                 uptime = (DateTime.UtcNow - System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
                 requestCount = 0,
                 errorCount = 0,
-                version = "77.7.7",
+                version = "7.7.7",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -479,10 +478,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Blockchain-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Blockchain", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Blockchain",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -495,10 +506,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Blockchain", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Blockchain",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -511,10 +533,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Blockchain");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Blockchain", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Blockchain", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

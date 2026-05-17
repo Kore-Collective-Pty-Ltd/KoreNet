@@ -5,11 +5,19 @@ Using the user's exact Azure Key Vault LICK authentication template
 Final implementation with proper API endpoints and authentication
 """
 
-import hmac, hashlib, base64, subprocess, json, uuid
+import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
-import time
 
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -39,7 +47,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 def call_api(api_url: str, body_dict: dict, description: str):
     """Call API using user's exact LICK authentication template"""
     body = json.dumps(body_dict, separators=(",", ":"))
-    ts = str(int(datetime.utcnow().timestamp()))
+    ts = str(int(datetime.now(timezone.utc).timestamp()))
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -168,11 +176,62 @@ def execute_250k_gbp_blackstone_transfer():
     return call_api(api_url, transfer_data, "250k GBP Blackstone Transfer")
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Execute all transfers using Azure Key Vault LICK authentication"""
     print("🚀 KoreNet Azure Key Vault LICK Authentication Transfer Execution")
     print("=" * 70)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Authentication: Azure Key Vault LICK HMAC-SHA256")
     print("Vault: koreconfigsa")
     print("Secret: KORE-LICK-HMAC-KEY")
@@ -189,6 +248,20 @@ def main():
         print(f"✅ HMAC key retrieved successfully (length: {len(hmac_key)} bytes)")
     except Exception as e:
         print(f"❌ Failed to fetch HMAC key: {e}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
         return False
 
     results = {}

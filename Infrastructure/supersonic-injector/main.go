@@ -40,9 +40,36 @@ func init() {
 	_ = admissionv1.AddToScheme(runtimeScheme)
 }
 
-func shouldInjectSupersonic(labels map[string]string, name string) bool {
+// shouldInjectSupersonic reports whether the admission webhook should
+// attempt injection for a deployment. It returns false when any of
+// the following is true:
+//
+//  1. The deployment carries the documented opt-out label
+//     `supersonic-injected: "true"` on its top-level metadata. This is
+//     the user-facing mechanism described in
+//     Infrastructure/SUPERSONIC_AUTO_INJECTION.md ("Disabling
+//     Auto-Injection → For specific deployment") and must be honoured.
+//  2. The pod template already carries the `supersonic-injected=true`
+//     annotation. This is the idempotency marker this webhook writes
+//     itself on every successful injection (see buildSupersonicPatch)
+//     and prevents the webhook from re-rendering a patch on every
+//     reconciliation.
+//  3. The deployment name does not match any of the blockchain-service
+//     keyword heuristics.
+//
+// Historically the webhook only consulted (1) but wrote its marker to
+// the pod-template annotations in (2), so the self-idempotency guard
+// was dead code. This function intentionally checks both: labels for
+// the documented user opt-out, annotations for the webhook's own
+// idempotency marker.
+func shouldInjectSupersonic(labels, annotations map[string]string, name string) bool {
 	if labels != nil {
 		if val, ok := labels["supersonic-injected"]; ok && val == "true" {
+			return false
+		}
+	}
+	if annotations != nil {
+		if val, ok := annotations["supersonic-injected"]; ok && val == "true" {
 			return false
 		}
 	}
@@ -63,24 +90,77 @@ func shouldInjectSupersonic(labels map[string]string, name string) bool {
 	return false
 }
 
-func hasSupersonicEnv(containers []corev1.Container) bool {
-	for _, container := range containers {
-		for _, env := range container.Env {
-			if env.Name == "SUPERSONIC_ENABLED" {
-				return true
-			}
+// jsonPatchOp is a single RFC 6902 JSON Patch operation. The admission
+// webhook returns these (marshaled as a JSON array) when PatchType is
+// set to admissionv1.PatchTypeJSONPatch.
+type jsonPatchOp struct {
+	Op    string      `json:"op"`
+	Path  string      `json:"path"`
+	Value interface{} `json:"value,omitempty"`
+}
+
+// containerHasSupersonicEnv reports whether the given container already
+// has the SUPERSONIC_ENABLED env var (our idempotency marker).
+func containerHasSupersonicEnv(c corev1.Container) bool {
+	for _, env := range c.Env {
+		if env.Name == "SUPERSONIC_ENABLED" {
+			return true
 		}
 	}
 	return false
 }
 
-func injectSupersonicEnv(containers []corev1.Container) []corev1.Container {
-	for i := range containers {
-		if !hasSupersonicEnv([]corev1.Container{containers[i]}) {
-			containers[i].Env = append(containers[i].Env, supersonicEnvVars...)
+// buildSupersonicPatch returns the RFC 6902 operations required to
+// inject SUPERSONIC_* env vars into every container that doesn't already
+// have them, plus the `supersonic-injected=true` pod-template annotation.
+// Returns an empty slice if nothing needs changing.
+func buildSupersonicPatch(deployment *appsv1.Deployment) []jsonPatchOp {
+	var ops []jsonPatchOp
+
+	containers := deployment.Spec.Template.Spec.Containers
+	for i, c := range containers {
+		if containerHasSupersonicEnv(c) {
+			continue
+		}
+		if len(c.Env) == 0 {
+			// Container has no env slice at all — add it wholesale.
+			ops = append(ops, jsonPatchOp{
+				Op:    "add",
+				Path:  fmt.Sprintf("/spec/template/spec/containers/%d/env", i),
+				Value: supersonicEnvVars,
+			})
+			continue
+		}
+		// Append each supersonic env var to the existing slice.
+		for _, env := range supersonicEnvVars {
+			ops = append(ops, jsonPatchOp{
+				Op:    "add",
+				Path:  fmt.Sprintf("/spec/template/spec/containers/%d/env/-", i),
+				Value: env,
+			})
 		}
 	}
-	return containers
+
+	// Mark the pod template as injected (idempotency for future
+	// admission reviews and visibility for operators). If the
+	// annotations map doesn't exist yet, create it in a single op.
+	if deployment.Spec.Template.Annotations == nil {
+		ops = append(ops, jsonPatchOp{
+			Op:   "add",
+			Path: "/spec/template/metadata/annotations",
+			Value: map[string]string{
+				"supersonic-injected": "true",
+			},
+		})
+	} else if deployment.Spec.Template.Annotations["supersonic-injected"] != "true" {
+		ops = append(ops, jsonPatchOp{
+			Op:    "add",
+			Path:  "/spec/template/metadata/annotations/supersonic-injected",
+			Value: "true",
+		})
+	}
+
+	return ops
 }
 
 func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionResponse {
@@ -98,31 +178,22 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 
 	log.Printf("Reviewing deployment: %s/%s", deployment.Namespace, deployment.Name)
 
-	if !shouldInjectSupersonic(deployment.Labels, deployment.Name) {
+	if !shouldInjectSupersonic(deployment.Labels, deployment.Spec.Template.Annotations, deployment.Name) {
 		log.Printf("Skipping injection for %s (not a blockchain service)", deployment.Name)
 		return &admissionv1.AdmissionResponse{
 			Allowed: true,
 		}
 	}
 
-	if hasSupersonicEnv(deployment.Spec.Template.Spec.Containers) {
-		log.Printf("Skipping injection for %s (already has Supersonic)", deployment.Name)
-		return &admissionv1.AdmissionResponse{
-			Allowed: true,
-		}
+	patch := buildSupersonicPatch(&deployment)
+	if len(patch) == 0 {
+		// Nothing to change — allow without a patch.
+		return &admissionv1.AdmissionResponse{Allowed: true}
 	}
 
-	log.Printf("Injecting Supersonic into %s", deployment.Name)
-	deployment.Spec.Template.Spec.Containers = injectSupersonicEnv(deployment.Spec.Template.Spec.Containers)
-
-	if deployment.Spec.Template.Annotations == nil {
-		deployment.Spec.Template.Annotations = make(map[string]string)
-	}
-	deployment.Spec.Template.Annotations["supersonic-injected"] = "true"
-
-	marshaledDeployment, err := json.Marshal(deployment)
+	patchBytes, err := json.Marshal(patch)
 	if err != nil {
-		log.Printf("Could not marshal deployment: %v", err)
+		log.Printf("Could not marshal JSON patch: %v", err)
 		return &admissionv1.AdmissionResponse{
 			Result: &metav1.Status{
 				Message: err.Error(),
@@ -130,13 +201,13 @@ func mutateDeployment(ar *admissionv1.AdmissionReview) *admissionv1.AdmissionRes
 		}
 	}
 
+	log.Printf("Injecting Supersonic into %s (%d patch op(s))", deployment.Name, len(patch))
+
+	pt := admissionv1.PatchTypeJSONPatch
 	return &admissionv1.AdmissionResponse{
-		Allowed: true,
-		Patch:   marshaledDeployment,
-		PatchType: func() *admissionv1.PatchType {
-			pt := admissionv1.PatchTypeJSONPatch
-			return &pt
-		}(),
+		Allowed:   true,
+		Patch:     patchBytes,
+		PatchType: &pt,
 	}
 }
 

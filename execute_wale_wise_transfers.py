@@ -4,12 +4,13 @@ Execute cryptocurrency transfers via Wale/Wise bridge system
 Based on user instruction "Wale" - attempting Wale/Wise transfer routes
 """
 
-import requests
 import json
 import os
 from datetime import datetime, timezone
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+import requests
+
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def execute_wale_wise_transfers():

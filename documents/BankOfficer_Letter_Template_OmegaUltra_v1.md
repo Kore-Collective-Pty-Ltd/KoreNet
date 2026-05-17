@@ -11,7 +11,7 @@
 
 **KORE COLLECTIVE PTY LTD**  
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*  
-*Version 77.7.7 - GLOBALLY ACTIVATED*
+*Version 7.7.7 - GLOBALLY ACTIVATED*
 
 ---
 
@@ -189,7 +189,7 @@ Signature
 For verification or inquiries regarding this document, please contact:
 
 **Kore Collective Pty Ltd**  
-Email: compliance@korecollective.com  
+Email: compliance@korecollective.korenet.cloud  
 Website: https://korenet.cloud
 
 **Omega Ultra Support**  
@@ -210,7 +210,7 @@ The Kore Collective Sovereign DAO Cooperative certifies that all information pro
 
 **Kore Collective Pty Ltd**  
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*  
-*Version 77.7.7 - GLOBALLY ACTIVATED*
+*Version 7.7.7 - GLOBALLY ACTIVATED*
 
 **Document ID:** [LETTER_ID]  
 **Generated:** [TIMESTAMP]  

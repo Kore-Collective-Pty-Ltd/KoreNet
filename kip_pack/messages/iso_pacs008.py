@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict
 
 
@@ -16,7 +16,7 @@ def build_pacs008_xml(
   <FIToFICstmrCdtTrf>
     <GrpHdr>
       <MsgId>{message_id}</MsgId>
-      <CreDtTm>{datetime.utcnow().isoformat()}Z</CreDtTm>
+      <CreDtTm>{datetime.now(timezone.utc).isoformat()}Z</CreDtTm>
       <NbOfTxs>1</NbOfTxs>
       <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
     </GrpHdr>
@@ -24,11 +24,11 @@ def build_pacs008_xml(
       <PmtId>
         <InstrId>{kore_id}</InstrId>
         <EndToEndId>{beneficiary_name.replace(' ', '').upper()}-END2END</EndToEndId>
-        <TxId>TX{datetime.utcnow().strftime('%Y%m%d%H%M%S')}</TxId>
+        <TxId>TX{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}</TxId>
         <UETR>{uetr}</UETR>
       </PmtId>
       <IntrBkSttlmAmt Ccy="{ccy}">{amount:.2f}</IntrBkSttlmAmt>
-      <IntrBkSttlmDt>{datetime.utcnow().strftime('%Y-%m-%d')}</IntrBkSttlmDt>
+      <IntrBkSttlmDt>{datetime.now(timezone.utc).strftime('%Y-%m-%d')}</IntrBkSttlmDt>
       <Cdtr><Nm>{beneficiary_name}</Nm></Cdtr>
       <CdtrAcct><Id><Othr><Id>{beneficiary_account}</Id></Othr></Id></CdtrAcct>
       <RmtInf><Ustrd>{kore_id}</Ustrd></RmtInf>

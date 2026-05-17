@@ -8,13 +8,13 @@ from email.mime.base import MIMEBase
 from email import encoders
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import base64
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KoreNet Email Service", version="77.7.7")
+app = FastAPI(title="KoreNet Email Service", version="7.7.7")
 
 
 class EmailHeaders(BaseModel):
@@ -42,8 +42,8 @@ class EmailRequest(BaseModel):
 async def health():
     return {
         "status": "healthy",
-        "timestamp": datetime.utcnow().isoformat(),
-        "version": "77.7.7",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "version": "7.7.7",
         "service": "email-service",
     }
 
@@ -58,7 +58,7 @@ async def send_email(request: EmailRequest):
         smtp_host = os.getenv("SMTP_HOST", "smtp.korenet.cloud")
         smtp_port = int(os.getenv("SMTP_PORT", "587"))
         smtp_user = os.getenv("SMTP_USER", request.from_address)
-        smtp_password = os.getenv("SMTP_PASSWORD", "")
+        smtp_password = os.getenv("SMTP_PASSWORD")
 
         if not smtp_password:
             logger.error("SMTP password not configured - email cannot be sent. Set SMTP_PASSWORD environment variable.")
@@ -113,7 +113,7 @@ async def send_email(request: EmailRequest):
         return {
             "status": "sent",
             "message": "Email sent successfully",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:

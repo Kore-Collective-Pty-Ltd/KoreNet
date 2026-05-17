@@ -10,7 +10,7 @@ Generates:
 - South Africa Launch Binder
 - Compliance Architecture Paper
 - Operations Command Manual
-- PayPack Specification 77.7.7
+- PayPack Specification 7.7.7
 """
 
 import json
@@ -53,7 +53,7 @@ class DocumentationSuiteGenerator:
 
         manifest = {
             "suite": "KoreNet Documentation Suite",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "documents": {k: v["path"] for k, v in docs.items()},
             "total_documents": len(docs),
@@ -76,7 +76,7 @@ class DocumentationSuiteGenerator:
         self, system_status: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         content = """# KoreNet Architecture White Paper
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Executive Summary
 
@@ -101,7 +101,7 @@ and monitor real bank payments with military-grade security and compliance.
 13. **Transaction Repair Engine** - Historical transaction repair
 14. **Compliance Engine** - AML/PEP/Sanctions checks (FAIL CLOSED)
 15. **Monitoring Fabric** - Real-time monitoring and alerting
-16. **PayPack Generator** - PayPack v77.7.7 documentation
+16. **PayPack Generator** - PayPack v7.7.7 documentation
 
 #### 2.2 KorePaymentInterceptor
 All payments pass through the central interceptor which orchestrates 15 responsibilities:
@@ -147,7 +147,7 @@ from CREATED to FINAL_SETTLED.
 
     def _generate_life_white_paper(self) -> Dict[str, Any]:
         content = """# LIFE Infrastructure White Paper
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Overview
 LIFE (Ledger Infrastructure for Financial Ecosystems) provides the foundational
@@ -181,7 +181,7 @@ together or not at all, with cryptographic proof linking both entries.
 
     def _generate_settlement_atlas(self) -> Dict[str, Any]:
         content = """# Global Settlement Atlas
-## Version 77.7.7
+## Version 7.7.7
 
 ### Payment Rails
 | Rail | Region | Currency | Speed |
@@ -217,7 +217,7 @@ together or not at all, with cryptographic proof linking both entries.
         self, genesis_result: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         content = """# Transaction Bible
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Transaction Lifecycle
 
@@ -285,7 +285,7 @@ Without slip: SLIP_MISSING state or policy waiver.
 
     def _generate_bank_onboarding_pack(self) -> Dict[str, Any]:
         content = """# Bank Onboarding Pack
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Overview
 This document outlines the requirements and process for onboarding
@@ -310,7 +310,7 @@ banks to the KoreNet financial operations platform.
 - Payment Interceptor
 - Ledger Fabric (5 layers)
 - Compliance Pipeline
-- PayPack v77.7.7 Generator
+- PayPack v7.7.7 Generator
 - Monitoring Fabric
 - Visibility Dashboard
 
@@ -326,7 +326,7 @@ banks to the KoreNet financial operations platform.
         self, genesis_result: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         content = """# South Africa Launch Binder
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Target Banks
 | Bank | BIC | Branch Code | EFT | RTGS | SAMOS | Status |
@@ -365,7 +365,7 @@ deployment infrastructure, demonstrating complete lifecycle processing.
 
     def _generate_compliance_paper(self) -> Dict[str, Any]:
         content = """# Compliance Architecture Paper
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. FAIL CLOSED Policy
 All compliance checks operate under FAIL CLOSED policy.
@@ -397,7 +397,7 @@ Any validation failure blocks the transaction.
 - SHA-256 certificate hash
 - Links to Kore ID and UETR
 - Timestamped compliance record
-- Included in PayPack v77.7.7
+- Included in PayPack v7.7.7
 
 ### 5. Digital Signatures
 All compliance documents signed by:
@@ -411,7 +411,7 @@ All compliance documents signed by:
 
     def _generate_ops_manual(self) -> Dict[str, Any]:
         content = """# Operations Command Manual
-## Version 77.7.7
+## Version 7.7.7
 
 ### 1. Payment Processing
 All payments enter through `KorePaymentInterceptor.process_payment()`.
@@ -452,7 +452,7 @@ The interceptor manages the complete 32-state lifecycle.
         return {"title": "Operations Command Manual", "path": path}
 
     def _generate_paypack_spec(self) -> Dict[str, Any]:
-        content = """# PayPack Specification v77.7.7
+        content = """# PayPack Specification v7.7.7
 
 ### 1. Overview
 PayPack is the standardized payment documentation format for KoreNet.
@@ -462,7 +462,7 @@ Every settled transaction generates a PayPack document.
 ```json
 {
   "paypack_id": "PPK-<UUID>",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "kore_id": "KID-TXN-<UUID>",
   "uetr": "<UUID v4>",
   "transaction_summary": {
@@ -518,7 +518,7 @@ PayPack documents are stored as JSON files in the designated
 output directory, indexed by PayPack ID and Kore ID.
 """
         path = self._write_doc("paypack_specification_7_7_7.md", content)
-        return {"title": "PayPack Specification 77.7.7", "path": path}
+        return {"title": "PayPack Specification 7.7.7", "path": path}
 
     def to_dict(self) -> Dict[str, Any]:
         return {

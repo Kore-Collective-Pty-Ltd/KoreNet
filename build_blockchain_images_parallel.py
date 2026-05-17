@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build missing blockchain module container images in parallel for KoreNet v77.7.7
+Build missing blockchain module container images in parallel for KoreNet v7.7.7
 Focus on core blockchain modules with known Dockerfile paths
 """
 
@@ -20,7 +20,7 @@ def build_and_push_image(module_name, dockerfile_path):
                 "docker",
                 "build",
                 "-t",
-                f"korenetsacr.azurecr.io/{module_name}:77.7.7",
+                f"korenetsacr.azurecr.io/{module_name}:7.7.7",
                 "-f",
                 dockerfile_path,
                 ".",
@@ -34,7 +34,7 @@ def build_and_push_image(module_name, dockerfile_path):
             print(f"✅ {module_name}: Build successful, pushing...")
 
             push_result = subprocess.run(
-                ["docker", "push", f"korenetsacr.azurecr.io/{module_name}:77.7.7"],
+                ["docker", "push", f"korenetsacr.azurecr.io/{module_name}:7.7.7"],
                 capture_output=True,
                 text=True,
                 timeout=180,
@@ -59,7 +59,7 @@ def build_and_push_image(module_name, dockerfile_path):
 
 
 def main():
-    print("🚀 Building Missing Blockchain Module Images for KoreNet v77.7.7")
+    print("🚀 Building Missing Blockchain Module Images for KoreNet v7.7.7")
     print("=" * 70)
 
     modules_to_build = [

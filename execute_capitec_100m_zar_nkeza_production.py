@@ -5,20 +5,25 @@ T+0 settlement with full ledger reconciliation and comprehensive documentation
 Full Capitec Bank integration
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
+
+execution_results = []
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -38,8 +43,11 @@ class Capitec100MZARProductionTransfer:
         self.kore_id = f"KORE-TXN-100M-NKEZA-{uuid.uuid4().hex[:8].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 100000000.00
@@ -50,7 +58,7 @@ class Capitec100MZARProductionTransfer:
             "account_number": "1051447178",
             "bank": "Capitec Bank",
             "swift": "CABLZAJJ",
-            "branch_code": "450105",
+            "branch_code": "470010",
             "country": "ZA",
         }
 

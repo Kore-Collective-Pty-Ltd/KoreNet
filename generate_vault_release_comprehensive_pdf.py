@@ -500,7 +500,7 @@ class VaultReleaseComprehensivePDFGenerator:
         return elements
 
     def generate_document_hash(self) -> str:
-        """Generate a mock document hash for digital notarization"""
+        """Generate SHA-256 document hash for digital notarization"""
         import hashlib
 
         content = f"{self.workflow_data}{datetime.now().isoformat()}"

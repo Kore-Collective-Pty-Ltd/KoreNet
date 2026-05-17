@@ -67,7 +67,7 @@ namespace KoreNet.Sovereign.Engines
             _articles = new ConcurrentDictionary<string, ConstitutionalArticle>();
             _sequenceCounter = 0;
 
-            _logger.LogInformation("ConstitutionalEngine initialized - Version 77.7.7");
+            _logger.LogInformation("ConstitutionalEngine initialized - Version 7.7.7");
         }
 
         public Task<ConstitutionalArticle> RegisterArticleAsync(
@@ -88,7 +88,7 @@ namespace KoreNet.Sovereign.Engines
                 Content = content,
                 Preamble = preamble,
                 Status = ConstitutionalStatus.Draft,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 SequenceNumber = sequence,
                 GenesisAnchorHash = ComputeAnchorHash(articleId, content),
                 CreatedAt = DateTime.UtcNow,
@@ -163,7 +163,7 @@ namespace KoreNet.Sovereign.Engines
                 Content = newContent,
                 Preamble = existing.Preamble,
                 Status = ConstitutionalStatus.Active,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 SequenceNumber = sequence,
                 ParentArticleId = articleId,
                 CrossLinkedArticleIds = new List<string>(existing.CrossLinkedArticleIds),
@@ -194,7 +194,7 @@ namespace KoreNet.Sovereign.Engines
             var manifest = new ConstitutionalManifest
             {
                 ManifestId = $"MANIFEST-{DateTime.UtcNow:yyyyMMddHHmmss}-{ComputeShortHash(Guid.NewGuid().ToString())}",
-                Version = "77.7.7",
+                Version = "7.7.7",
                 Articles = allArticles,
                 Exemptions = new List<SovereignExemption>(),
                 Guardrails = _guardrailEngine.GetAllGuardrails(),

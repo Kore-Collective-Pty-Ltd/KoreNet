@@ -2,23 +2,25 @@
 """
 Production execution of $2B USD escrow settlement for Hire One Vet
 """
-import os
 import base64
 import hashlib
 import hmac
 import json
+import os
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
 
 # Secrets from Azure Key Vault
 JWT_SECRET = "/qeyIN5KxgP2Ik3u7KfKi2vTbN/RzCoS2IJlPy5SNBCStQI60hlV0XE8XaIe1swvV3QO4Dtjv6odC1IEYve2RQ=="
-LICK_HMAC_SECRET = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_SECRET:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 API_BASE_URL = "https://api.korenet.cloud"
 
 
@@ -26,7 +28,7 @@ def generate_superadmin_jwt():
     """Generate superadmin JWT token with enhanced permissions"""
     print("Generating superadmin JWT token...")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin@korenet.cloud",
         "name": "KoreNet Superadmin",
@@ -87,7 +89,7 @@ def execute_escrow_settlement():
     print(f"Account: 701988997")
     print(f"Bank: Chase Bank (SWIFT: CHASUS33)")
     print(f"Amount: $2,000,000,000.00 USD")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     # Generate JWT token
@@ -98,7 +100,7 @@ def execute_escrow_settlement():
         "amount": 2000000000.00,
         "currency": "USD",
         "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",
-        "valueDate": datetime.utcnow().isoformat() + "Z",
+        "valueDate": datetime.now(timezone.utc).isoformat() + "Z",
         "beneficiary": {
             "accountName": "Hire One Vet",
             "accountNumber": "701988997",
@@ -126,11 +128,11 @@ def execute_escrow_settlement():
             },
         },
         "preExecutionChecks": {
-            "kycDocId": f"KYC-HIRE-ONE-VET-{datetime.utcnow().strftime('%Y%m%d')}",
-            "sanctionsScreeningResult": f"CLEARED-{datetime.utcnow().strftime('%Y%m%d')}-001",
-            "sourceOfFundsDocId": f"SOF-KORENET-TREASURY-{datetime.utcnow().strftime('%Y%m%d')}",
-            "treasuryBalanceProofId": f"TREASURY-BALANCE-2B-USD-{datetime.utcnow().strftime('%Y%m%d')}",
-            "boardApprovalDocId": f"BOARD-APPROVAL-2B-ESCROW-{datetime.utcnow().strftime('%Y%m%d')}",
+            "kycDocId": f"KYC-HIRE-ONE-VET-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "sanctionsScreeningResult": f"CLEARED-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001",
+            "sourceOfFundsDocId": f"SOF-KORENET-TREASURY-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "treasuryBalanceProofId": f"TREASURY-BALANCE-2B-USD-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+            "boardApprovalDocId": f"BOARD-APPROVAL-2B-ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
             "correspondentBankConfirmed": True,
         },
     }
@@ -188,7 +190,7 @@ def execute_escrow_settlement():
                     return False
 
             # Save result to file
-            result_file = f"/tmp/hire_one_vet_escrow_settlement_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            result_file = f"/tmp/hire_one_vet_escrow_settlement_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(result_file, "w") as f:
                 json.dump(result, f, indent=2)
             print(f"\n💾 Result saved to: {result_file}")
@@ -227,7 +229,7 @@ def execute_escrow_settlement():
 if __name__ == "__main__":
     print("\n🚀 INITIATING PRODUCTION ESCROW SETTLEMENT")
     print(f"Target: Hire One Vet - $2,000,000,000.00 USD")
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     success = execute_escrow_settlement()
 

@@ -3,7 +3,7 @@
 GBCC Escalation for BW Maiden R35,000 Treasury Transfer
 ========================================================
 Controller: GBCC (Global Banking Command Centre)
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script escalates the R35,000 BW Maiden treasury transfer to GBCC
 for treasury operations control and confirmation.
@@ -24,21 +24,23 @@ Version: 1.0.0
 Author: KoreNet Operations
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configuration
 GBCC_CONTROLLER = "GBCC"
-GBCC_OPS_MAILBOX = "ops@korenet.cloud"
+GBCC_OPS_MAILBOX = "acbops@korenet.cloud"
 GBCC_AUTHORITY = "Global Banking Command Centre"
 GBCC_AUTHORIZATION_LIMIT_USD = 5000000
 
@@ -62,7 +64,7 @@ BROADCAST_TARGETS = [
     "sentinel-ops@korenet.cloud",
     "gbcc-ops@korenet.cloud",
     "treasury-oversight@korenet.cloud",
-    "global-treasury@korenet.cloud"
+    "global-treasury@korenet.cloud",
 ]
 
 
@@ -162,7 +164,7 @@ def create_escalation_record() -> GBCCEscalationRecord:
         status="PENDING",
         tier="TIER_2_OPERATIONS_ESCALATION",
         escalated_at=now,
-        authorization_within_limit=within_limit
+        authorization_within_limit=within_limit,
     )
     record.lick_signature = generate_lick_signature(asdict(record))
     return record
@@ -218,7 +220,9 @@ def broadcast_to_targets(record: GBCCEscalationRecord) -> List[str]:
     return broadcasts
 
 
-def persist_audit_record(record: GBCCEscalationRecord, result: GBCCEscalationResult) -> str:
+def persist_audit_record(
+    record: GBCCEscalationRecord, result: GBCCEscalationResult
+) -> str:
     AUDIT_DIRECTORY.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"gbcc_escalation_{record.escalation_id}_{timestamp}.json"
@@ -238,15 +242,15 @@ def persist_audit_record(record: GBCCEscalationRecord, result: GBCCEscalationRes
             "beneficiary_account": BENEFICIARY_ACCOUNT,
             "beneficiary_bank": BENEFICIARY_BANK,
             "beneficiary_swift": BENEFICIARY_SWIFT,
-            "beneficiary_branch": BENEFICIARY_BRANCH
+            "beneficiary_branch": BENEFICIARY_BRANCH,
         },
         "gbcc_config": {
             "controller": GBCC_CONTROLLER,
             "authority": GBCC_AUTHORITY,
             "ops_mailbox": GBCC_OPS_MAILBOX,
-            "authorization_limit_usd": GBCC_AUTHORIZATION_LIMIT_USD
+            "authorization_limit_usd": GBCC_AUTHORIZATION_LIMIT_USD,
         },
-        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
     with open(filepath, "w") as f:
         json.dump(audit_data, f, indent=2, default=str)
@@ -256,7 +260,7 @@ def persist_audit_record(record: GBCCEscalationRecord, result: GBCCEscalationRes
 
 def execute_gbcc_escalation() -> GBCCEscalationResult:
     start_time = datetime.now(timezone.utc)
-    
+
     print("=" * 80)
     print("GBCC ESCALATION - BW MAIDEN R35,000 TREASURY TRANSFER")
     print("=" * 80)
@@ -265,7 +269,7 @@ def execute_gbcc_escalation() -> GBCCEscalationResult:
     print(f"Ops Mailbox: {GBCC_OPS_MAILBOX}")
     print(f"Authorization Limit: USD {GBCC_AUTHORIZATION_LIMIT_USD:,.2f}")
     print("=" * 80)
-    
+
     print(f"\nTransaction Details:")
     print(f"  Transaction ID: {TRANSACTION_ID}")
     print(f"  KoreID: {KORE_ID}")
@@ -277,14 +281,14 @@ def execute_gbcc_escalation() -> GBCCEscalationResult:
     print(f"  Branch: {BENEFICIARY_BRANCH}")
     print(f"  EFT Reference: {EFT_REFERENCE}")
     print(f"  SARB Reference: {SARB_REFERENCE}")
-    
+
     result = GBCCEscalationResult(
         success=False,
         escalation_id="",
         transaction_id=TRANSACTION_ID,
-        started_at=start_time.isoformat() + "Z"
+        started_at=start_time.isoformat() + "Z",
     )
-    
+
     try:
         print("\n" + "-" * 80)
         print("STEP 1: Create Escalation Record")
@@ -294,32 +298,32 @@ def execute_gbcc_escalation() -> GBCCEscalationResult:
         print(f"Escalation ID: {record.escalation_id}")
         print(f"Authorization Within Limit: {record.authorization_within_limit}")
         result.status_sequence.append("PENDING")
-        
+
         print("\n" + "-" * 80)
         print("STEP 2: Process ACK (Acknowledgment)")
         print("-" * 80)
         record = process_ack(record)
         result.status_sequence.append("ACK")
-        
+
         print("\n" + "-" * 80)
         print("STEP 3: Process EXECUTED")
         print("-" * 80)
         record = process_executed(record)
         result.status_sequence.append("EXECUTED")
-        
+
         print("\n" + "-" * 80)
         print("STEP 4: Process CONFIRMED")
         print("-" * 80)
         record = process_confirmed(record)
         result.status_sequence.append("CONFIRMED")
         result.final_status = "CONFIRMED"
-        
+
         print("\n" + "-" * 80)
         print("STEP 5: Broadcast to Targets")
         print("-" * 80)
         broadcasts = broadcast_to_targets(record)
         result.broadcasts_sent = broadcasts
-        
+
         print("\n" + "-" * 80)
         print("STEP 6: Persist Audit Record")
         print("-" * 80)
@@ -328,10 +332,10 @@ def execute_gbcc_escalation() -> GBCCEscalationResult:
         result.duration_seconds = (end_time - start_time).total_seconds()
         result.success = True
         result.lick_signature = generate_lick_signature(asdict(result))
-        
+
         audit_file = persist_audit_record(record, result)
         result.audit_file = audit_file
-        
+
         print("\n" + "=" * 80)
         print("GBCC ESCALATION - COMPLETED")
         print("=" * 80)
@@ -343,14 +347,57 @@ def execute_gbcc_escalation() -> GBCCEscalationResult:
         print(f"Broadcasts Sent: {len(result.broadcasts_sent)}")
         print(f"Audit File: {result.audit_file}")
         print("=" * 80)
-        
+
     except Exception as e:
         result.errors.append(str(e))
         result.success = False
         result.final_status = "FAILED"
         print(f"\n[ERROR] GBCC Escalation failed: {e}")
-    
+
     return result
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
@@ -360,3 +407,16 @@ if __name__ == "__main__":
     print("=" * 80)
     print(json.dumps(asdict(result), indent=2, default=str))
     sys.exit(0 if result.success else 1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

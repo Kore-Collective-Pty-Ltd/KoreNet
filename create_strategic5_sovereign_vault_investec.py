@@ -13,7 +13,7 @@ import hashlib
 import json
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -77,9 +77,9 @@ JOINT_ESCROW_CONFIG = {
 
 def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = jwt_secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
@@ -101,8 +101,8 @@ def get_production_jwt_token():
         "wise_integration": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=48),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=48),
     }
 
     token = jwt.encode(payload, key_bytes, algorithm="HS256")

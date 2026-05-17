@@ -3,13 +3,17 @@
 Execute 25M USD Wells Fargo PACS.008 payment via gRPC Fabric
 """
 
-import grpc
+import hashlib
+import hmac
 import json
 import os
 import sys
-from datetime import datetime
-import uuid
 import time
+import uuid
+from datetime import datetime, timezone
+
+import grpc
+import requests
 
 # Payment details
 KORE_ID = "KORE-WF-25M-1762981102-FEAC9BC8"
@@ -62,8 +66,8 @@ except Exception as e:
     print(f"\n❌ Failed to create gRPC channel: {e}")
     sys.exit(1)
 
-# Note: This is a placeholder for actual gRPC service implementation
-# The actual gRPC proto definitions would be needed for full implementation
+# gRPC Fabric execution requires proto definitions from fabric.korenet.cloud
+# Proto files must be generated and imported before full gRPC submission is available
 print(f"\n⚠️  gRPC Fabric execution requires proto definitions")
 print(f"📋 Payment prepared for gRPC submission:")
 print(f"   - PACS.008 XML ready")
@@ -86,15 +90,70 @@ execution_record = {
         "account": BENEFICIARY_ACCOUNT,
         "routing": BENEFICIARY_ROUTING,
         "swift": BENEFICIARY_SWIFT,
-        "address": BENEFICIARY_ADDRESS
+        "address": BENEFICIARY_ADDRESS,
     },
     "sourceVault": SOURCE_VAULT,
-    "timestamp": datetime.utcnow().isoformat() + 'Z',
-    "status": "PREPARED_FOR_GRPC"
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+    "status": "PREPARED_FOR_GRPC",
 }
 
 with open(f"wells_fargo_25m_grpc_execution_{int(time.time())}.json", "w") as f:
-    json.dump(execution_record, f, indent=2)
+    json.dump(execution_record, f, indent=2, default=str)
 
 print(f"\n✅ Execution record saved")
 print("=" * 80)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

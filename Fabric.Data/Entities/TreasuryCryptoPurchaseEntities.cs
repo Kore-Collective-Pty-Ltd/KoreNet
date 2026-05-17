@@ -7,7 +7,7 @@ namespace Fabric.Data.Entities
     /// <summary>
     /// Treasury Crypto Purchase Workflow Entities
     /// Implements: Citi NY Treasury USD -> KoreNet -> Market Buy USDT -> Withdraw ERC20
-    /// Version: 77.7.7 - Production-grade, auditable, compliance-first
+    /// Version: 7.7.7 - Production-grade, auditable, compliance-first
     /// </summary>
 
     #region State Machine Enums

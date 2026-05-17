@@ -13,7 +13,7 @@ namespace CardManagementPortal.Module.Services
 {
     /// <summary>
     /// Cards-KMA Omniversal Integration Service
-    /// Version: 777.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
+    /// Version: 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
     /// 
     /// Provides comprehensive cross-integration of cards.korenet.cloud with kma.korenet.cloud
     /// and the entire KoreNet ecosystem.
@@ -49,7 +49,7 @@ namespace CardManagementPortal.Module.Services
         private readonly ILickSigner _lickSigner;
         private readonly IAuditTrail _auditTrail;
 
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
 
         private static readonly string[] AllLickVariants = new[]
@@ -668,7 +668,7 @@ namespace CardManagementPortal.Module.Services
             return Task.FromResult(new CardsEcosystemStatus
             {
                 Status = "operational",
-                Version = "777.7.7",
+                Version = "7.7.7",
                 OrchestrationState = "CARDS_KMA_OMNIVERSAL_INTEGRATION",
                 OrchestrationLevel = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE",
                 DefaultParallelConcurrency = DEFAULT_PARALLEL_CONCURRENCY,

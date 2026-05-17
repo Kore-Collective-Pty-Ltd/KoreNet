@@ -3,8 +3,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: {{ include "ledger-monitor.fullname" . }}
-  labels:
-    {{- include "ledger-monitor.labels" . | nindent 4 }}
+  labels: {{ include "ledger-monitor.labels" . | nindent 4 }}
     app.kubernetes.io/component: cronjob
 spec:
   schedule: {{ .Values.cronJob.schedule | quote }}
@@ -15,8 +14,7 @@ spec:
     spec:
       template:
         metadata:
-          labels:
-            {{- include "ledger-monitor.selectorLabels" . | nindent 12 }}
+          labels: {{ include "ledger-monitor.selectorLabels" . | nindent 12 }}
             app.kubernetes.io/component: cronjob
           annotations:
             prometheus.io/scrape: "true"
@@ -33,8 +31,10 @@ spec:
           - name: ledger-monitor
             image: "{{ .Values.cronJob.image.repository }}:{{ .Values.cronJob.image.tag }}"
             imagePullPolicy: {{ .Values.image.pullPolicy }}
+            {{- if .Values.cronJob.command }}
             command:
               {{- toYaml .Values.cronJob.command | nindent 14 }}
+            {{- end }}
             env:
             {{- toYaml .Values.env | nindent 12 }}
             resources:

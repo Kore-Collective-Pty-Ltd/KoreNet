@@ -17,7 +17,7 @@ Branch: Village Mall Bugolobi
 
 import json
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -31,7 +31,7 @@ API_BASE_URL = "https://api.korenet.cloud"
 KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -44,8 +44,8 @@ def generate_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.utcnow() + timedelta(hours=24),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+        "iat": datetime.now(timezone.utc),
         "sub": "uganda-rtgs-transfer",
         "permissions": ["vault:read", "transfer:execute", "blockchain:mainnet"],
         "username": "bryan@korenet.cloud",
@@ -85,7 +85,7 @@ def generate_jwt_token():
 
 # print(f"Transfer Method: RTGS via SWIFT MT103")
 
-# print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+# print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 # print("=" * 60)
 
@@ -297,7 +297,7 @@ def generate_jwt_token():
 
 # "transfer_id": result.get('transferId'),
 
-# "timestamp": datetime.utcnow().isoformat() + "Z",
+# "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 
 # "status": result.get('status'),
 
@@ -347,7 +347,7 @@ def generate_jwt_token():
 
 # "reference": request['reference'],
 
-# "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+# "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
 
 # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT"
 
@@ -370,7 +370,7 @@ def generate_jwt_token():
 # }
 
 
-# filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+# filename = f"uganda_rtgs_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
 # with open(filename, 'w') as f:
 
@@ -462,7 +462,7 @@ def generate_jwt_token():
 # KCSA_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
 
 
-# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 # JWT_ISSUER = "korenet.cloud"
 
@@ -480,9 +480,9 @@ def generate_jwt_token():
 
 # 'aud': JWT_AUDIENCE,
 
-# 'exp': datetime.utcnow() + timedelta(hours=24),
+# 'exp': datetime.now(timezone.utc) + timedelta(hours=24),
 
-# 'iat': datetime.utcnow(),
+# 'iat': datetime.now(timezone.utc),
 
 # 'sub': 'uganda-rtgs-transfer',
 
@@ -530,7 +530,7 @@ def generate_jwt_token():
 
 # print(f"Transfer Method: RTGS via SWIFT MT103")
 
-# print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+# print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
 # print("=" * 60)
 
@@ -742,7 +742,7 @@ def generate_jwt_token():
 
 # "transfer_id": result.get('transferId'),
 
-# "timestamp": datetime.utcnow().isoformat() + "Z",
+# "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 
 # "status": result.get('status'),
 
@@ -792,7 +792,7 @@ def generate_jwt_token():
 
 # "reference": request['reference'],
 
-# "settlement_date": datetime.utcnow().strftime("%Y-%m-%d"),
+# "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
 
 # "processing_mode": "REAL_TIME_GROSS_SETTLEMENT"
 
@@ -815,7 +815,7 @@ def generate_jwt_token():
 # }
 
 
-# filename = f"uganda_rtgs_transfer_confirmation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+# filename = f"uganda_rtgs_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
 # with open(filename, 'w') as f:
 

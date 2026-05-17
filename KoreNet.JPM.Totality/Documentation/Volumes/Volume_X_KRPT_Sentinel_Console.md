@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume X: KRPT + Sentinel Console
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025
@@ -66,7 +66,7 @@ The KRPT + Sentinel Console volume documents the Kore Real-time Payment Terminal
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  KRPT v77.7.7                              [GOLD] operator@korenet  │
+│  KRPT v7.7.7                              [GOLD] operator@korenet  │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
 │  TRANSACTION STREAM                                                      │
@@ -207,7 +207,7 @@ The KRPT + Sentinel Console volume documents the Kore Real-time Payment Terminal
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  SENTINEL CONSOLE v77.7.7                                           │
+│  SENTINEL CONSOLE v7.7.7                                           │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
 │  SYSTEM HEALTH                                                           │
@@ -443,7 +443,7 @@ POST /api/v1/sentinel/incident/create
 ```json
 POST /api/v1/sentinel/maintenance/schedule
 {
-  "title": "Gateway upgrade to v77.7.77.7.8",
+  "title": "Gateway upgrade to v7.7.77.7.8",
   "start_time": "2025-12-04T02:00:00Z",
   "end_time": "2025-12-04T04:00:00Z",
   "affected_services": ["kore-jpm-gateway-v2"],

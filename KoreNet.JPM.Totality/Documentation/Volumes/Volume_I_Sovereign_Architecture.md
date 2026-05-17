@@ -1,7 +1,7 @@
 # JPM TOTALITY CODEX
 ## Volume I: Sovereign Architecture
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Classification:** SOVEREIGN CONFIDENTIAL  
 **Issuing Authority:** Kore Collective Pty Ltd (2020/118214/07)  
 **Effective Date:** December 2025
@@ -211,7 +211,7 @@ Container images are stored in Azure Container Registry:
 
 ```
 Registry: korenetsacr.azurecr.io
-Image Tag: 77.7.7
+Image Tag: 7.7.7
 ```
 
 ### 4.3 TLS Configuration
@@ -358,7 +358,7 @@ Automated failover with manual override capability:
 
 | Version | Date | Changes |
 |---------|------|---------|
-| 77.7.7 | Dec 2025 | Initial release |
+| 7.7.7 | Dec 2025 | Initial release |
 
 ---
 

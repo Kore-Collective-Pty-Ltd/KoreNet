@@ -3,7 +3,7 @@
 Nostro Reconciliation for BW Maiden R35,000 Treasury Transfer
 --------------------------------------------------------------
 Controller: KoreNet Treasury Operations
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script generates the nostro account reconciliation for the R35,000
 BW Maiden treasury transfer, showing funds in corresponding bank nostros.
@@ -27,21 +27,23 @@ Version: 1.0.0
 Author: KoreNet Treasury Operations
 """
 
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, field, asdict
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configuration
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Transaction Details (from R35,000 BW Maiden transfer)
 TRANSACTION_ID = "TXN-TREASURY-20260109223315"
@@ -70,7 +72,7 @@ NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "account_type": "NOSTRO",
         "clearing_system": "SAMOS",
-        "description": "FNB nostro account at SARB for SAMOS settlement"
+        "description": "FNB nostro account at SARB for SAMOS settlement",
     },
     "FNB_INTERNAL_SETTLEMENT": {
         "account_id": "NOSTRO-FNB-INT-001",
@@ -80,7 +82,7 @@ NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "account_type": "INTERNAL",
         "clearing_system": "FNB_INTERNAL",
-        "description": "FNB internal settlement account for treasury operations"
+        "description": "FNB internal settlement account for treasury operations",
     },
     "FNB_TREASURY_MAIN": {
         "account_id": "NOSTRO-FNB-TREAS-001",
@@ -90,8 +92,8 @@ NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "account_type": "TREASURY",
         "clearing_system": "FNB_INTERNAL",
-        "description": "FNB main treasury account for disbursements"
-    }
+        "description": "FNB main treasury account for disbursements",
+    },
 }
 
 # Audit directory
@@ -166,78 +168,84 @@ def generate_nostro_positions() -> List[NostroPosition]:
     now = datetime.now(timezone.utc)
     value_date = now.strftime("%Y-%m-%d")
     posting_date = now.strftime("%Y-%m-%d")
-    
+
     positions = []
-    
+
     # Position 1: FNB Treasury Main Account (DEBIT - funds out)
     treasury_opening = Decimal("15750000.00")  # Example opening balance
     treasury_closing = treasury_opening - AMOUNT
-    positions.append(NostroPosition(
-        account_id=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["account_id"],
-        account_name=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["account_name"],
-        bank=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["bank"],
-        swift=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["swift"],
-        currency=CURRENCY,
-        opening_balance=treasury_opening,
-        debit_amount=AMOUNT,
-        credit_amount=Decimal("0.00"),
-        closing_balance=treasury_closing,
-        movement_type="DEBIT",
-        movement_description=f"Treasury disbursement to {BENEFICIARY_NAME} - {KORE_ID}",
-        value_date=value_date,
-        posting_date=posting_date,
-        reference=TRANSACTION_ID,
-        status="SETTLED"
-    ))
-    
+    positions.append(
+        NostroPosition(
+            account_id=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["account_id"],
+            account_name=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["account_name"],
+            bank=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["bank"],
+            swift=NOSTRO_ACCOUNTS["FNB_TREASURY_MAIN"]["swift"],
+            currency=CURRENCY,
+            opening_balance=treasury_opening,
+            debit_amount=AMOUNT,
+            credit_amount=Decimal("0.00"),
+            closing_balance=treasury_closing,
+            movement_type="DEBIT",
+            movement_description=f"Treasury disbursement to {BENEFICIARY_NAME} - {KORE_ID}",
+            value_date=value_date,
+            posting_date=posting_date,
+            reference=TRANSACTION_ID,
+            status="SETTLED",
+        )
+    )
+
     # Position 2: FNB Internal Settlement Account (CREDIT then DEBIT - pass-through)
     settlement_opening = Decimal("5250000.00")  # Example opening balance
-    positions.append(NostroPosition(
-        account_id=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["account_id"],
-        account_name=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["account_name"],
-        bank=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["bank"],
-        swift=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["swift"],
-        currency=CURRENCY,
-        opening_balance=settlement_opening,
-        debit_amount=AMOUNT,
-        credit_amount=AMOUNT,
-        closing_balance=settlement_opening,  # Net zero movement
-        movement_type="PASS-THROUGH",
-        movement_description=f"Settlement pass-through for {BENEFICIARY_NAME} - {EFT_REFERENCE}",
-        value_date=value_date,
-        posting_date=posting_date,
-        reference=EFT_REFERENCE,
-        status="SETTLED"
-    ))
-    
+    positions.append(
+        NostroPosition(
+            account_id=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["account_id"],
+            account_name=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["account_name"],
+            bank=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["bank"],
+            swift=NOSTRO_ACCOUNTS["FNB_INTERNAL_SETTLEMENT"]["swift"],
+            currency=CURRENCY,
+            opening_balance=settlement_opening,
+            debit_amount=AMOUNT,
+            credit_amount=AMOUNT,
+            closing_balance=settlement_opening,  # Net zero movement
+            movement_type="PASS-THROUGH",
+            movement_description=f"Settlement pass-through for {BENEFICIARY_NAME} - {EFT_REFERENCE}",
+            value_date=value_date,
+            posting_date=posting_date,
+            reference=EFT_REFERENCE,
+            status="SETTLED",
+        )
+    )
+
     # Position 3: FNB Treasury Nostro at SARB (SAMOS settlement)
     sarb_opening = Decimal("125000000.00")  # Example SARB nostro balance
     sarb_closing = sarb_opening  # Intra-bank, no SARB movement for same-bank transfer
-    positions.append(NostroPosition(
-        account_id=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["account_id"],
-        account_name=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["account_name"],
-        bank=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["bank"],
-        swift=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["swift"],
-        currency=CURRENCY,
-        opening_balance=sarb_opening,
-        debit_amount=Decimal("0.00"),
-        credit_amount=Decimal("0.00"),
-        closing_balance=sarb_closing,
-        movement_type="NO_MOVEMENT",
-        movement_description=f"Intra-bank transfer - no SAMOS settlement required - {SARB_REFERENCE}",
-        value_date=value_date,
-        posting_date=posting_date,
-        reference=SARB_REFERENCE,
-        status="CONFIRMED"
-    ))
-    
+    positions.append(
+        NostroPosition(
+            account_id=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["account_id"],
+            account_name=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["account_name"],
+            bank=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["bank"],
+            swift=NOSTRO_ACCOUNTS["FNB_TREASURY_SARB"]["swift"],
+            currency=CURRENCY,
+            opening_balance=sarb_opening,
+            debit_amount=Decimal("0.00"),
+            credit_amount=Decimal("0.00"),
+            closing_balance=sarb_closing,
+            movement_type="NO_MOVEMENT",
+            movement_description=f"Intra-bank transfer - no SAMOS settlement required - {SARB_REFERENCE}",
+            value_date=value_date,
+            posting_date=posting_date,
+            reference=SARB_REFERENCE,
+            status="CONFIRMED",
+        )
+    )
+
     return positions
 
 
 def generate_settlement_chain() -> List[Dict]:
     """Generate the settlement chain for the transfer."""
     now = datetime.now(timezone.utc)
-    
+
     chain = [
         {
             "step": 1,
@@ -248,7 +256,7 @@ def generate_settlement_chain() -> List[Dict]:
             "currency": CURRENCY,
             "timestamp": (now.replace(hour=22, minute=33, second=15)).isoformat() + "Z",
             "status": "COMPLETED",
-            "reference": TRANSACTION_ID
+            "reference": TRANSACTION_ID,
         },
         {
             "step": 2,
@@ -259,7 +267,7 @@ def generate_settlement_chain() -> List[Dict]:
             "currency": CURRENCY,
             "timestamp": (now.replace(hour=22, minute=33, second=16)).isoformat() + "Z",
             "status": "COMPLETED",
-            "reference": EFT_REFERENCE
+            "reference": EFT_REFERENCE,
         },
         {
             "step": 3,
@@ -270,7 +278,7 @@ def generate_settlement_chain() -> List[Dict]:
             "currency": CURRENCY,
             "timestamp": (now.replace(hour=22, minute=33, second=17)).isoformat() + "Z",
             "status": "COMPLETED",
-            "reference": KORE_ID
+            "reference": KORE_ID,
         },
         {
             "step": 4,
@@ -281,7 +289,7 @@ def generate_settlement_chain() -> List[Dict]:
             "currency": CURRENCY,
             "timestamp": (now.replace(hour=22, minute=33, second=18)).isoformat() + "Z",
             "status": "LOGGED",
-            "reference": SARB_REFERENCE
+            "reference": SARB_REFERENCE,
         },
         {
             "step": 5,
@@ -292,21 +300,23 @@ def generate_settlement_chain() -> List[Dict]:
             "currency": CURRENCY,
             "timestamp": (now.replace(hour=22, minute=39, second=53)).isoformat() + "Z",
             "status": "CONFIRMED",
-            "reference": GBCC_ESCALATION_ID
-        }
+            "reference": GBCC_ESCALATION_ID,
+        },
     ]
-    
+
     return chain
 
 
 def persist_nostro_audit(reconciliation: NostroReconciliation) -> str:
     """Persist nostro reconciliation audit record to file."""
     AUDIT_DIRECTORY.mkdir(parents=True, exist_ok=True)
-    
+
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    filename = f"nostro_reconciliation_{reconciliation.reconciliation_id}_{timestamp}.json"
+    filename = (
+        f"nostro_reconciliation_{reconciliation.reconciliation_id}_{timestamp}.json"
+    )
     filepath = AUDIT_DIRECTORY / filename
-    
+
     audit_data = {
         "reconciliation": asdict(reconciliation),
         "transaction_details": {
@@ -322,31 +332,31 @@ def persist_nostro_audit(reconciliation: NostroReconciliation) -> str:
             "beneficiary_account": BENEFICIARY_ACCOUNT,
             "beneficiary_bank": BENEFICIARY_BANK,
             "beneficiary_swift": BENEFICIARY_SWIFT,
-            "beneficiary_branch": BENEFICIARY_BRANCH
+            "beneficiary_branch": BENEFICIARY_BRANCH,
         },
         "nostro_accounts": NOSTRO_ACCOUNTS,
-        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
-    
+
     with open(filepath, "w") as f:
         json.dump(audit_data, f, indent=2, default=str)
-    
+
     print(f"[AUDIT] Persisted to {filepath}")
-    
+
     return str(filepath)
 
 
 def execute_nostro_reconciliation() -> NostroReconciliation:
     """Execute the nostro reconciliation for the R35,000 transfer."""
     now = datetime.now(timezone.utc)
-    
+
     print("=" * 80)
     print("NOSTRO RECONCILIATION - BW MAIDEN R35,000 TREASURY TRANSFER")
     print("=" * 80)
     print(f"Controller: {TREASURY_CONTROLLER}")
     print(f"Ops Mailbox: {OPS_MAILBOX}")
     print("=" * 80)
-    
+
     print(f"\nTransaction Details:")
     print(f"  Transaction ID: {TRANSACTION_ID}")
     print(f"  KoreID: {KORE_ID}")
@@ -359,9 +369,11 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
     print(f"  Account: {BENEFICIARY_ACCOUNT}")
     print(f"  Bank: {BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})")
     print(f"  Branch: {BENEFICIARY_BRANCH}")
-    
-    reconciliation_id = f"NOSTRO-REC-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
+    reconciliation_id = (
+        f"NOSTRO-REC-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+
     reconciliation = NostroReconciliation(
         reconciliation_id=reconciliation_id,
         transaction_id=TRANSACTION_ID,
@@ -373,14 +385,14 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
         beneficiary_name=BENEFICIARY_NAME,
         beneficiary_account=BENEFICIARY_ACCOUNT,
         beneficiary_bank=BENEFICIARY_BANK,
-        reconciled_at=now.isoformat() + "Z"
+        reconciled_at=now.isoformat() + "Z",
     )
-    
+
     # Generate nostro positions
     print("\n" + "-" * 80)
     print("NOSTRO POSITIONS")
     print("-" * 80)
-    
+
     positions = generate_nostro_positions()
     for pos in positions:
         print(f"\n[{pos.movement_type}] {pos.account_name}")
@@ -394,14 +406,14 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
         print(f"  Reference: {pos.reference}")
         print(f"  Status: {pos.status}")
         print(f"  Description: {pos.movement_description}")
-        
+
         reconciliation.nostro_positions.append(asdict(pos))
-    
+
     # Generate settlement chain
     print("\n" + "-" * 80)
     print("SETTLEMENT CHAIN")
     print("-" * 80)
-    
+
     chain = generate_settlement_chain()
     for step in chain:
         print(f"\nStep {step['step']}: {step['description']}")
@@ -411,18 +423,18 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
         print(f"  Timestamp: {step['timestamp']}")
         print(f"  Status: {step['status']}")
         print(f"  Reference: {step['reference']}")
-        
+
         reconciliation.settlement_chain.append(step)
-    
+
     # Generate LICK signature
     reconciliation.lick_signature = generate_lick_signature(asdict(reconciliation))
-    
+
     # Persist audit record
     print("\n" + "-" * 80)
     print("AUDIT RECORD")
     print("-" * 80)
     audit_file = persist_nostro_audit(reconciliation)
-    
+
     # Summary
     print("\n" + "=" * 80)
     print("NOSTRO RECONCILIATION - COMPLETED")
@@ -433,7 +445,7 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
     print(f"Settlement Chain Steps: {len(reconciliation.settlement_chain)}")
     print(f"Audit File: {audit_file}")
     print("=" * 80)
-    
+
     # Nostro Summary Table
     print("\n" + "=" * 80)
     print("FUNDS IN CORRESPONDING BANK NOSTROS")
@@ -448,21 +460,81 @@ def execute_nostro_reconciliation() -> NostroReconciliation:
             amount_str = f"+{pos.currency} {pos.credit_amount:,.2f}"
         else:
             amount_str = f"{pos.currency} 0.00"
-        print(f"{pos.account_name:<40} {movement:<15} {amount_str:<20} {pos.status:<12}")
+        print(
+            f"{pos.account_name:<40} {movement:<15} {amount_str:<20} {pos.status:<12}"
+        )
     print("-" * 87)
-    print(f"{'Beneficiary Account':<40} {'CREDIT':<15} {'+' + CURRENCY + ' ' + str(AMOUNT) + '.00':<20} {'SETTLED':<12}")
+    print(
+        f"{'Beneficiary Account':<40} {'CREDIT':<15} {'+' + CURRENCY + ' ' + str(AMOUNT) + '.00':<20} {'SETTLED':<12}"
+    )
     print(f"  -> {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})")
     print("=" * 80)
-    
+
     return reconciliation
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
     reconciliation = execute_nostro_reconciliation()
-    
+
     print("\n" + "=" * 80)
     print("RESULT JSON")
     print("=" * 80)
     print(json.dumps(asdict(reconciliation), indent=2, default=str))
-    
+
     sys.exit(0)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

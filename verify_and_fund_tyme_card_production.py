@@ -8,7 +8,7 @@ Follows production workflow: pair → sync → initialize → fund → verify
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 API_BASE_URL = "https://api.korenet.cloud/api"
 
@@ -294,7 +294,7 @@ def generate_summary(vault_id, card_id, pairing_verified, funding_success, balan
         print(f"   Balance Retrieved: ⚠️  NO")
     
     print("\n" + "="*80)
-    print(f"⏰ Execution completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Execution completed at: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80)
 
 def main():
@@ -304,7 +304,7 @@ def main():
     print("="*80)
     print(f"Card: ****{CARD_CONFIG['last4']}")
     print(f"Target Funding: {VAULT_CONFIG['cardLoadAmount']:,.2f} {VAULT_CONFIG['currency']}")
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("="*80)
     
     vault_id = create_or_verify_vault()

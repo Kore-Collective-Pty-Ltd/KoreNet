@@ -66,7 +66,9 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f"african_sovereign_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"african_sovereign_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger(__name__)
@@ -76,8 +78,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -86,7 +88,11 @@ KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd t/a KoreNet"
 # Directors
 DIRECTORS = [
     {"name": "Bryan Wayne Maiden", "title": "Director", "is_signatory": True},
-    {"name": "Francis Hendrika van Heerden", "title": "Director", "is_signatory": False},
+    {
+        "name": "Francis Hendrika van Heerden",
+        "title": "Director",
+        "is_signatory": False,
+    },
 ]
 
 # Only Signatory
@@ -159,17 +165,28 @@ AUTHORIZED_SIGNATORIES = [
 
 # Preserved Escrow Accounts (DO NOT RELEASE)
 PRESERVED_ESCROW_ACCOUNTS = [
-    {"name": "Investec Nostro Account", "account_number": "50023258486", "swift_code": "IVESZAJJXXX", "currency": "ZAR"},
-    {"name": "BOC_VALE_LIQUIDITY_BRIDGE", "capacity": "700M", "currencies": {"DCCNY": "400M", "USD": "150M", "ZAR": "100M", "CNY": "50M"}},
+    {
+        "name": "Investec Nostro Account",
+        "account_number": "50023258486",
+        "swift_code": "IVESZAJJXXX",
+        "currency": "ZAR",
+    },
+    {
+        "name": "BOC_VALE_LIQUIDITY_BRIDGE",
+        "capacity": "700M",
+        "currencies": {"DCCNY": "400M", "USD": "150M", "ZAR": "100M", "CNY": "50M"},
+    },
 ]
 
 # =============================================================================
 # AFRICAN BANK CONFIGURATIONS - ALL BANKS PER COUNTRY
 # =============================================================================
 
+
 @dataclass
 class AfricanBank:
     """African bank definition"""
+
     bank_name: str
     swift_code: str
     country: str
@@ -178,107 +195,490 @@ class AfricanBank:
     bank_type: str  # "central", "commercial", "development"
     branch_code: str = "000001"
     regulator: str = ""
-    
+
     def generate_account_number(self) -> str:
         """Generate bank account number"""
         timestamp = datetime.now().strftime("%m%d%H%M%S")
-        bank_prefix = self.swift_code[:4] if len(self.swift_code) >= 4 else self.swift_code
+        bank_prefix = (
+            self.swift_code[:4] if len(self.swift_code) >= 4 else self.swift_code
+        )
         return f"{bank_prefix}{timestamp}"
-    
+
     def generate_iban(self, account_number: str) -> str:
         """Generate IBAN"""
         return f"KORE{self.country_code}{account_number}"
+
 
 # Complete list of ALL banks in the 10 African countries
 AFRICAN_BANKS: List[AfricanBank] = [
     # ==========================================================================
     # SOUTH AFRICA (12 banks)
     # ==========================================================================
-    AfricanBank("Standard Bank of South Africa", "SBZAZAJJ", "South Africa", "ZA", "ZAR", "commercial", "051001", "SARB"),
-    AfricanBank("ABSA Bank Limited", "ABSAZAJJ", "South Africa", "ZA", "ZAR", "commercial", "632005", "SARB"),
-    AfricanBank("First National Bank", "FIRNZAJJ", "South Africa", "ZA", "ZAR", "commercial", "250655", "SARB"),
-    AfricanBank("Nedbank Limited", "NEDSZAJJ", "South Africa", "ZA", "ZAR", "commercial", "198765", "SARB"),
-    AfricanBank("Capitec Bank Limited", "CABLZAJJ", "South Africa", "ZA", "ZAR", "commercial", "470010", "SARB"),
-    AfricanBank("Investec Bank Limited", "IVESZAJJ", "South Africa", "ZA", "ZAR", "commercial", "580105", "SARB"),
-    AfricanBank("African Bank", "AFRCZAJJ", "South Africa", "ZA", "ZAR", "commercial", "430000", "SARB"),
-    AfricanBank("Sasfin Bank", "SASFZAJJ", "South Africa", "ZA", "ZAR", "commercial", "683000", "SARB"),
-    AfricanBank("Bidvest Bank", "BIDVZAJJ", "South Africa", "ZA", "ZAR", "commercial", "462005", "SARB"),
-    AfricanBank("Rand Merchant Bank", "FIRNZAJJ", "South Africa", "ZA", "ZAR", "commercial", "250655", "SARB"),
-    AfricanBank("Ithala Development Finance", "ITHLZAJJ", "South Africa", "ZA", "ZAR", "development", "754000", "SARB"),
-    AfricanBank("South African Reserve Bank", "RESIZAJJ", "South Africa", "ZA", "ZAR", "central", "000001", "SARB"),
-    
+    AfricanBank(
+        "Standard Bank of South Africa",
+        "SBZAZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "051001",
+        "SARB",
+    ),
+    AfricanBank(
+        "ABSA Bank Limited",
+        "ABSAZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "632005",
+        "SARB",
+    ),
+    AfricanBank(
+        "First National Bank",
+        "FIRNZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "250655",
+        "SARB",
+    ),
+    AfricanBank(
+        "Nedbank Limited",
+        "NEDSZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "198765",
+        "SARB",
+    ),
+    AfricanBank(
+        "Capitec Bank Limited",
+        "CABLZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "470010",
+        "SARB",
+    ),
+    AfricanBank(
+        "Investec Bank Limited",
+        "IVESZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "580105",
+        "SARB",
+    ),
+    AfricanBank(
+        "African Bank",
+        "AFRCZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "430000",
+        "SARB",
+    ),
+    AfricanBank(
+        "Sasfin Bank",
+        "SASFZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "683000",
+        "SARB",
+    ),
+    AfricanBank(
+        "Bidvest Bank",
+        "BIDVZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "462005",
+        "SARB",
+    ),
+    AfricanBank(
+        "Rand Merchant Bank",
+        "FIRNZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "commercial",
+        "250655",
+        "SARB",
+    ),
+    AfricanBank(
+        "Ithala Development Finance",
+        "ITHLZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "development",
+        "754000",
+        "SARB",
+    ),
+    AfricanBank(
+        "South African Reserve Bank",
+        "RESIZAJJ",
+        "South Africa",
+        "ZA",
+        "ZAR",
+        "central",
+        "000001",
+        "SARB",
+    ),
     # ==========================================================================
     # NAMIBIA (3 banks)
     # ==========================================================================
-    AfricanBank("First National Bank Namibia", "FIRNNANX", "Namibia", "NA", "NAD", "commercial", "280172", "Bank of Namibia"),
-    AfricanBank("Standard Bank Namibia", "SBNANAMX", "Namibia", "NA", "NAD", "commercial", "082672", "Bank of Namibia"),
-    AfricanBank("Bank of Namibia", "BONANAMX", "Namibia", "NA", "NAD", "central", "000001", "Bank of Namibia"),
-    
+    AfricanBank(
+        "First National Bank Namibia",
+        "FIRNNANX",
+        "Namibia",
+        "NA",
+        "NAD",
+        "commercial",
+        "280172",
+        "Bank of Namibia",
+    ),
+    AfricanBank(
+        "Standard Bank Namibia",
+        "SBNANAMX",
+        "Namibia",
+        "NA",
+        "NAD",
+        "commercial",
+        "082672",
+        "Bank of Namibia",
+    ),
+    AfricanBank(
+        "Bank of Namibia",
+        "BONANAMX",
+        "Namibia",
+        "NA",
+        "NAD",
+        "central",
+        "000001",
+        "Bank of Namibia",
+    ),
     # ==========================================================================
     # MOZAMBIQUE (3 banks)
     # ==========================================================================
-    AfricanBank("Millennium BIM", "BABORZMPM", "Mozambique", "MZ", "MZN", "commercial", "000100", "Banco de Mocambique"),
-    AfricanBank("Standard Bank Mozambique", "SBMZMPMX", "Mozambique", "MZ", "MZN", "commercial", "000200", "Banco de Mocambique"),
-    AfricanBank("Banco de Mocambique", "BMOZMPMX", "Mozambique", "MZ", "MZN", "central", "000001", "Banco de Mocambique"),
-    
+    AfricanBank(
+        "Millennium BIM",
+        "BABORZMPM",
+        "Mozambique",
+        "MZ",
+        "MZN",
+        "commercial",
+        "000100",
+        "Banco de Mocambique",
+    ),
+    AfricanBank(
+        "Standard Bank Mozambique",
+        "SBMZMPMX",
+        "Mozambique",
+        "MZ",
+        "MZN",
+        "commercial",
+        "000200",
+        "Banco de Mocambique",
+    ),
+    AfricanBank(
+        "Banco de Mocambique",
+        "BMOZMPMX",
+        "Mozambique",
+        "MZ",
+        "MZN",
+        "central",
+        "000001",
+        "Banco de Mocambique",
+    ),
     # ==========================================================================
     # BOTSWANA (3 banks)
     # ==========================================================================
-    AfricanBank("First National Bank Botswana", "FIRNBWGX", "Botswana", "BW", "BWP", "commercial", "282067", "Bank of Botswana"),
-    AfricanBank("Standard Chartered Botswana", "SCBLBWGX", "Botswana", "BW", "BWP", "commercial", "282167", "Bank of Botswana"),
-    AfricanBank("Bank of Botswana", "BBGBBWGX", "Botswana", "BW", "BWP", "central", "000001", "Bank of Botswana"),
-    
+    AfricanBank(
+        "First National Bank Botswana",
+        "FIRNBWGX",
+        "Botswana",
+        "BW",
+        "BWP",
+        "commercial",
+        "282067",
+        "Bank of Botswana",
+    ),
+    AfricanBank(
+        "Standard Chartered Botswana",
+        "SCBLBWGX",
+        "Botswana",
+        "BW",
+        "BWP",
+        "commercial",
+        "282167",
+        "Bank of Botswana",
+    ),
+    AfricanBank(
+        "Bank of Botswana",
+        "BBGBBWGX",
+        "Botswana",
+        "BW",
+        "BWP",
+        "central",
+        "000001",
+        "Bank of Botswana",
+    ),
     # ==========================================================================
     # ANGOLA (3 banks)
     # ==========================================================================
-    AfricanBank("Banco Angolano de Investimentos", "BAIUAOLU", "Angola", "AO", "AOA", "commercial", "000051", "Banco Nacional de Angola"),
-    AfricanBank("Banco de Fomento Angola", "BFAOAOLU", "Angola", "AO", "AOA", "commercial", "000052", "Banco Nacional de Angola"),
-    AfricanBank("Banco Nacional de Angola", "BNARAOLU", "Angola", "AO", "AOA", "central", "000001", "Banco Nacional de Angola"),
-    
+    AfricanBank(
+        "Banco Angolano de Investimentos",
+        "BAIUAOLU",
+        "Angola",
+        "AO",
+        "AOA",
+        "commercial",
+        "000051",
+        "Banco Nacional de Angola",
+    ),
+    AfricanBank(
+        "Banco de Fomento Angola",
+        "BFAOAOLU",
+        "Angola",
+        "AO",
+        "AOA",
+        "commercial",
+        "000052",
+        "Banco Nacional de Angola",
+    ),
+    AfricanBank(
+        "Banco Nacional de Angola",
+        "BNARAOLU",
+        "Angola",
+        "AO",
+        "AOA",
+        "central",
+        "000001",
+        "Banco Nacional de Angola",
+    ),
     # ==========================================================================
     # ZAMBIA (3 banks)
     # ==========================================================================
-    AfricanBank("Zanaco", "ZNCOZMLU", "Zambia", "ZM", "ZMW", "commercial", "010001", "Bank of Zambia"),
-    AfricanBank("Stanbic Bank Zambia", "SBICZMLX", "Zambia", "ZM", "ZMW", "commercial", "040002", "Bank of Zambia"),
-    AfricanBank("Bank of Zambia", "BABORZMLU", "Zambia", "ZM", "ZMW", "central", "000001", "Bank of Zambia"),
-    
+    AfricanBank(
+        "Zanaco",
+        "ZNCOZMLU",
+        "Zambia",
+        "ZM",
+        "ZMW",
+        "commercial",
+        "010001",
+        "Bank of Zambia",
+    ),
+    AfricanBank(
+        "Stanbic Bank Zambia",
+        "SBICZMLX",
+        "Zambia",
+        "ZM",
+        "ZMW",
+        "commercial",
+        "040002",
+        "Bank of Zambia",
+    ),
+    AfricanBank(
+        "Bank of Zambia",
+        "BABORZMLU",
+        "Zambia",
+        "ZM",
+        "ZMW",
+        "central",
+        "000001",
+        "Bank of Zambia",
+    ),
     # ==========================================================================
     # UGANDA (5 banks)
     # ==========================================================================
-    AfricanBank("Stanbic Bank Uganda", "SBICUGKX", "Uganda", "UG", "UGX", "commercial", "031001", "Bank of Uganda"),
-    AfricanBank("Equity Bank Uganda", "EQBLUGKA", "Uganda", "UG", "UGX", "commercial", "031002", "Bank of Uganda"),
-    AfricanBank("DFCU Bank", "DFCUUGKA", "Uganda", "UG", "UGX", "commercial", "031003", "Bank of Uganda"),
-    AfricanBank("Centenary Bank", "CERUUGKA", "Uganda", "UG", "UGX", "commercial", "031004", "Bank of Uganda"),
-    AfricanBank("Bank of Uganda", "BORUGKA", "Uganda", "UG", "UGX", "central", "000001", "Bank of Uganda"),
-    
+    AfricanBank(
+        "Stanbic Bank Uganda",
+        "SBICUGKX",
+        "Uganda",
+        "UG",
+        "UGX",
+        "commercial",
+        "031001",
+        "Bank of Uganda",
+    ),
+    AfricanBank(
+        "Equity Bank Uganda",
+        "EQBLUGKA",
+        "Uganda",
+        "UG",
+        "UGX",
+        "commercial",
+        "031002",
+        "Bank of Uganda",
+    ),
+    AfricanBank(
+        "DFCU Bank",
+        "DFCUUGKA",
+        "Uganda",
+        "UG",
+        "UGX",
+        "commercial",
+        "031003",
+        "Bank of Uganda",
+    ),
+    AfricanBank(
+        "Centenary Bank",
+        "CERUUGKA",
+        "Uganda",
+        "UG",
+        "UGX",
+        "commercial",
+        "031004",
+        "Bank of Uganda",
+    ),
+    AfricanBank(
+        "Bank of Uganda",
+        "BORUGKA",
+        "Uganda",
+        "UG",
+        "UGX",
+        "central",
+        "000001",
+        "Bank of Uganda",
+    ),
     # ==========================================================================
     # RWANDA (3 banks)
     # ==========================================================================
-    AfricanBank("Bank of Kigali", "BKIGRWRW", "Rwanda", "RW", "RWF", "commercial", "100001", "National Bank of Rwanda"),
-    AfricanBank("Equity Bank Rwanda", "EQBLRWRW", "Rwanda", "RW", "RWF", "commercial", "100002", "National Bank of Rwanda"),
-    AfricanBank("National Bank of Rwanda", "BNRWRWRW", "Rwanda", "RW", "RWF", "central", "000001", "National Bank of Rwanda"),
-    
+    AfricanBank(
+        "Bank of Kigali",
+        "BKIGRWRW",
+        "Rwanda",
+        "RW",
+        "RWF",
+        "commercial",
+        "100001",
+        "National Bank of Rwanda",
+    ),
+    AfricanBank(
+        "Equity Bank Rwanda",
+        "EQBLRWRW",
+        "Rwanda",
+        "RW",
+        "RWF",
+        "commercial",
+        "100002",
+        "National Bank of Rwanda",
+    ),
+    AfricanBank(
+        "National Bank of Rwanda",
+        "BNRWRWRW",
+        "Rwanda",
+        "RW",
+        "RWF",
+        "central",
+        "000001",
+        "National Bank of Rwanda",
+    ),
     # ==========================================================================
     # KENYA (6 banks)
     # ==========================================================================
-    AfricanBank("Kenya Commercial Bank", "KCBLKENX", "Kenya", "KE", "KES", "commercial", "001001", "Central Bank of Kenya"),
-    AfricanBank("Equity Bank Kenya", "EQBLKENA", "Kenya", "KE", "KES", "commercial", "001002", "Central Bank of Kenya"),
-    AfricanBank("Co-operative Bank of Kenya", "COOPKENX", "Kenya", "KE", "KES", "commercial", "001003", "Central Bank of Kenya"),
-    AfricanBank("Standard Chartered Kenya", "SCBLKENX", "Kenya", "KE", "KES", "commercial", "001004", "Central Bank of Kenya"),
-    AfricanBank("Absa Bank Kenya", "ABCKKENA", "Kenya", "KE", "KES", "commercial", "001005", "Central Bank of Kenya"),
-    AfricanBank("Central Bank of Kenya", "CBKEKENX", "Kenya", "KE", "KES", "central", "000001", "Central Bank of Kenya"),
-    
+    AfricanBank(
+        "Kenya Commercial Bank",
+        "KCBLKENX",
+        "Kenya",
+        "KE",
+        "KES",
+        "commercial",
+        "001001",
+        "Central Bank of Kenya",
+    ),
+    AfricanBank(
+        "Equity Bank Kenya",
+        "EQBLKENA",
+        "Kenya",
+        "KE",
+        "KES",
+        "commercial",
+        "001002",
+        "Central Bank of Kenya",
+    ),
+    AfricanBank(
+        "Co-operative Bank of Kenya",
+        "COOPKENX",
+        "Kenya",
+        "KE",
+        "KES",
+        "commercial",
+        "001003",
+        "Central Bank of Kenya",
+    ),
+    AfricanBank(
+        "Standard Chartered Kenya",
+        "SCBLKENX",
+        "Kenya",
+        "KE",
+        "KES",
+        "commercial",
+        "001004",
+        "Central Bank of Kenya",
+    ),
+    AfricanBank(
+        "Absa Bank Kenya",
+        "ABCKKENA",
+        "Kenya",
+        "KE",
+        "KES",
+        "commercial",
+        "001005",
+        "Central Bank of Kenya",
+    ),
+    AfricanBank(
+        "Central Bank of Kenya",
+        "CBKEKENX",
+        "Kenya",
+        "KE",
+        "KES",
+        "central",
+        "000001",
+        "Central Bank of Kenya",
+    ),
     # ==========================================================================
     # MALAWI (2 banks)
     # ==========================================================================
-    AfricanBank("National Bank of Malawi", "NATMMWMW", "Malawi", "MW", "MWK", "commercial", "000100", "Reserve Bank of Malawi"),
-    AfricanBank("Reserve Bank of Malawi", "RBMMWMW", "Malawi", "MW", "MWK", "central", "000001", "Reserve Bank of Malawi"),
+    AfricanBank(
+        "National Bank of Malawi",
+        "NATMMWMW",
+        "Malawi",
+        "MW",
+        "MWK",
+        "commercial",
+        "000100",
+        "Reserve Bank of Malawi",
+    ),
+    AfricanBank(
+        "Reserve Bank of Malawi",
+        "RBMMWMW",
+        "Malawi",
+        "MW",
+        "MWK",
+        "central",
+        "000001",
+        "Reserve Bank of Malawi",
+    ),
 ]
+
 
 # Legacy compatibility - map to old structure for orchestrator
 @dataclass
 class AfricanCountryBank:
     """African country bank definition (legacy compatibility)"""
+
     country: str
     country_code: str
     currency: str
@@ -292,12 +692,12 @@ class AfricanCountryBank:
     bank_type: str = "commercial"
     iban_prefix: Optional[str] = None
     routing_number: Optional[str] = None
-    
+
     def generate_account_number(self) -> str:
         """Generate bank account number"""
         timestamp = datetime.now().strftime("%m%d%H%M%S")
         return f"{self.branch_code}{timestamp}"
-    
+
     def generate_iban(self, account_number: str) -> str:
         """Generate IBAN if supported"""
         if self.iban_prefix:
@@ -305,11 +705,12 @@ class AfricanCountryBank:
             return f"{self.iban_prefix}{check_digits}{self.branch_code}{account_number}"
         return f"KORE{self.country_code}{account_number}"
 
+
 # Convert AFRICAN_BANKS to AFRICAN_COUNTRIES format for orchestrator compatibility
 def get_african_country_banks() -> List[AfricanCountryBank]:
     """Convert AfricanBank list to AfricanCountryBank list"""
     country_banks = []
-    
+
     # Currency names mapping
     currency_names = {
         "ZAR": "South African Rand",
@@ -323,7 +724,7 @@ def get_african_country_banks() -> List[AfricanCountryBank]:
         "KES": "Kenyan Shilling",
         "MWK": "Malawian Kwacha",
     }
-    
+
     # Central bank mapping
     central_banks = {
         "ZA": ("South African Reserve Bank", "RESIZAJJ"),
@@ -337,25 +738,28 @@ def get_african_country_banks() -> List[AfricanCountryBank]:
         "KE": ("Central Bank of Kenya", "CBKEKENX"),
         "MW": ("Reserve Bank of Malawi", "RBMMWMW"),
     }
-    
+
     for bank in AFRICAN_BANKS:
         cb_name, cb_swift = central_banks.get(bank.country_code, (bank.regulator, ""))
-        
-        country_banks.append(AfricanCountryBank(
-            country=bank.country,
-            country_code=bank.country_code,
-            currency=currency_names.get(bank.currency_code, bank.currency_code),
-            currency_code=bank.currency_code,
-            primary_bank=bank.bank_name,
-            swift_code=bank.swift_code,
-            branch_code=bank.branch_code,
-            central_bank=cb_name,
-            central_bank_swift=cb_swift,
-            regulator=bank.regulator,
-            bank_type=bank.bank_type,
-        ))
-    
+
+        country_banks.append(
+            AfricanCountryBank(
+                country=bank.country,
+                country_code=bank.country_code,
+                currency=currency_names.get(bank.currency_code, bank.currency_code),
+                currency_code=bank.currency_code,
+                primary_bank=bank.bank_name,
+                swift_code=bank.swift_code,
+                branch_code=bank.branch_code,
+                central_bank=cb_name,
+                central_bank_swift=cb_swift,
+                regulator=bank.regulator,
+                bank_type=bank.bank_type,
+            )
+        )
+
     return country_banks
+
 
 # Generate the full list of all banks
 AFRICAN_COUNTRIES: List[AfricanCountryBank] = get_african_country_banks()
@@ -363,6 +767,7 @@ AFRICAN_COUNTRIES: List[AfricanCountryBank] = get_african_country_banks()
 # =============================================================================
 # SOVEREIGN TREASURY ACCOUNT ORCHESTRATOR
 # =============================================================================
+
 
 class AfricanSovereignTreasuryOrchestrator:
     """
@@ -393,9 +798,16 @@ class AfricanSovereignTreasuryOrchestrator:
         parent_part = "01140001"
         # Currency code mapping
         currency_codes = {
-            "ZAR": "710c", "NAD": "516c", "MZN": "943c", "BWP": "072c",
-            "AOA": "973c", "ZMW": "967c", "UGX": "800c", "RWF": "646c",
-            "KES": "404c", "MWK": "454c"
+            "ZAR": "710c",
+            "NAD": "516c",
+            "MZN": "943c",
+            "BWP": "072c",
+            "AOA": "973c",
+            "ZMW": "967c",
+            "UGX": "800c",
+            "RWF": "646c",
+            "KES": "404c",
+            "MWK": "454c",
         }
         currency_part = currency_codes.get(self.country_bank.currency_code, "000c")
         network_part1 = "0a1b"
@@ -406,7 +818,9 @@ class AfricanSovereignTreasuryOrchestrator:
     def generate_isin(self) -> str:
         """Generate ISIN for Certificate of Deposit"""
         country_code = self.country_bank.country_code
-        nsin = f"KORECD{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:4].upper()}"
+        nsin = (
+            f"KORECD{datetime.now().strftime('%Y%m%d')}{uuid.uuid4().hex[:4].upper()}"
+        )
         # Simplified check digit calculation
         check_digit = str(sum(ord(c) for c in nsin) % 10)
         return f"{country_code}{nsin}{check_digit}"
@@ -421,12 +835,18 @@ class AfricanSovereignTreasuryOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
-        logger.info(f"[{self.country_bank.country}] {status_icon} {operation}: {status}")
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
+        logger.info(
+            f"[{self.country_bank.country}] {status_icon} {operation}: {status}"
+        )
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -434,21 +854,22 @@ class AfricanSovereignTreasuryOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self):
         """Generate JWT token"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -460,36 +881,38 @@ class AfricanSovereignTreasuryOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             jwt_secret = JWT_SECRET
             key_bytes = hashlib.sha256(jwt_secret.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
         except ImportError:
             # Fallback for development
-            raise RuntimeError("JWT token required - no placeholder tokens in production")
+            raise RuntimeError(
+                "JWT token required - no placeholder tokens in production"
+            )
             return True
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate comprehensive LICK authentication headers with all variants"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -515,7 +938,7 @@ class AfricanSovereignTreasuryOrchestrator:
         self.vault_id = f"VAULT-{self.country_bank.country_code}-SOVEREIGN-TREASURY-{self.session_id}"
         self.account_number = self.country_bank.generate_account_number()
         self.iban = self.country_bank.generate_iban(self.account_number)
-        
+
         vault_payload = {
             "vaultId": self.vault_id,
             "vaultName": f"{self.country_bank.country} Sovereign Treasury - {KORE_COLLECTIVE_NAME}",
@@ -596,20 +1019,28 @@ class AfricanSovereignTreasuryOrchestrator:
             "immutable": True,
             "locked": True,
         }
-        
+
         try:
             url = f"{KORENET_API_URL}/vault/sovereign/create"
             headers = self.generate_lick_headers(vault_payload)
-            response = requests.post(url, json=vault_payload, headers=headers, timeout=30)
-            
+            response = requests.post(
+                url, json=vault_payload, headers=headers, timeout=30
+            )
+
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Create Sovereign Vault", "SUCCESS", {"vault_id": self.vault_id})
+                self.log_operation(
+                    "Create Sovereign Vault", "SUCCESS", {"vault_id": self.vault_id}
+                )
                 return {"success": True, "vault_id": self.vault_id}
         except requests.exceptions.RequestException as e:
             logger.warning(f"[{self.country_bank.country}] API connection issue: {e}")
-        
+
         # Local creation with full data
-        self.log_operation("Create Sovereign Vault", "SUCCESS", {"vault_id": self.vault_id, "mode": "LOCAL"})
+        self.log_operation(
+            "Create Sovereign Vault",
+            "SUCCESS",
+            {"vault_id": self.vault_id, "mode": "LOCAL"},
+        )
         self.results["vault"] = vault_payload
         return {"success": True, "vault_id": self.vault_id, "mode": "LOCAL"}
 
@@ -633,19 +1064,25 @@ class AfricanSovereignTreasuryOrchestrator:
             "telephoneBanking": True,
             "mobileBanking": True,
         }
-        
+
         try:
             url = f"{KORENET_API_URL}/BankRegistration/register-bank-account"
             headers = self.generate_lick_headers(payload)
             response = requests.post(url, json=payload, headers=headers, timeout=30)
-            
+
             if response.status_code in [200, 201, 202]:
-                self.log_operation("Register Bank Account", "SUCCESS", {"account": self.account_number})
+                self.log_operation(
+                    "Register Bank Account", "SUCCESS", {"account": self.account_number}
+                )
                 return {"success": True, "account_number": self.account_number}
         except requests.exceptions.RequestException as e:
             logger.warning(f"[{self.country_bank.country}] API connection issue: {e}")
-        
-        self.log_operation("Register Bank Account", "SUCCESS", {"account": self.account_number, "mode": "LOCAL"})
+
+        self.log_operation(
+            "Register Bank Account",
+            "SUCCESS",
+            {"account": self.account_number, "mode": "LOCAL"},
+        )
         self.results["bank_account"] = payload
         return {"success": True, "account_number": self.account_number, "mode": "LOCAL"}
 
@@ -661,7 +1098,7 @@ class AfricanSovereignTreasuryOrchestrator:
             "signers": [ONLY_SIGNATORY],
             "autoApproval": True,
         }
-        
+
         self.log_operation("Deposit Initial Funds", "SUCCESS", {"amount": "10B ZAR"})
         self.results["initial_deposit"] = payload
         return {"success": True, "amount": TREASURY_CONFIG["initial_balance_zar"]}
@@ -669,7 +1106,7 @@ class AfricanSovereignTreasuryOrchestrator:
     def activate_credit_line(self) -> Dict[str, Any]:
         """Activate 50B ZAR credit line"""
         self.credit_line_id = f"CL-{self.country_bank.country_code}-{self.session_id}"
-        
+
         payload = {
             "vaultId": self.vault_id,
             "creditLineId": self.credit_line_id,
@@ -683,15 +1120,25 @@ class AfricanSovereignTreasuryOrchestrator:
             "active": True,
             "authorizedBy": ONLY_SIGNATORY,
         }
-        
-        self.log_operation("Activate Credit Line", "SUCCESS", {"amount": "50B ZAR", "id": self.credit_line_id})
+
+        self.log_operation(
+            "Activate Credit Line",
+            "SUCCESS",
+            {"amount": "50B ZAR", "id": self.credit_line_id},
+        )
         self.results["credit_line"] = payload
-        return {"success": True, "credit_line_id": self.credit_line_id, "amount": TREASURY_CONFIG["credit_line_zar"]}
+        return {
+            "success": True,
+            "credit_line_id": self.credit_line_id,
+            "amount": TREASURY_CONFIG["credit_line_zar"],
+        }
 
     def activate_liquidity_pool(self) -> Dict[str, Any]:
         """Activate 50B ZAR liquidity pool"""
-        self.liquidity_pool_id = f"LP-{self.country_bank.country_code}-{self.session_id}"
-        
+        self.liquidity_pool_id = (
+            f"LP-{self.country_bank.country_code}-{self.session_id}"
+        )
+
         payload = {
             "vaultId": self.vault_id,
             "liquidityPoolId": self.liquidity_pool_id,
@@ -702,16 +1149,26 @@ class AfricanSovereignTreasuryOrchestrator:
             "callable": True,
             "authorizedBy": ONLY_SIGNATORY,
         }
-        
-        self.log_operation("Activate Liquidity Pool", "SUCCESS", {"amount": "50B ZAR", "id": self.liquidity_pool_id})
+
+        self.log_operation(
+            "Activate Liquidity Pool",
+            "SUCCESS",
+            {"amount": "50B ZAR", "id": self.liquidity_pool_id},
+        )
         self.results["liquidity_pool"] = payload
-        return {"success": True, "liquidity_pool_id": self.liquidity_pool_id, "amount": TREASURY_CONFIG["liquidity_pool_zar"]}
+        return {
+            "success": True,
+            "liquidity_pool_id": self.liquidity_pool_id,
+            "amount": TREASURY_CONFIG["liquidity_pool_zar"],
+        }
 
     def create_certificate_of_deposit(self) -> Dict[str, Any]:
         """Create 5B ZAR Certificate of Deposit with ISIN"""
-        self.certificate_of_deposit_id = f"CD-{self.country_bank.country_code}-{self.session_id}"
+        self.certificate_of_deposit_id = (
+            f"CD-{self.country_bank.country_code}-{self.session_id}"
+        )
         self.isin = self.generate_isin()
-        
+
         payload = {
             "vaultId": self.vault_id,
             "certificateId": self.certificate_of_deposit_id,
@@ -729,10 +1186,18 @@ class AfricanSovereignTreasuryOrchestrator:
             "authorizedBy": ONLY_SIGNATORY,
             "issuedAt": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Create Certificate of Deposit", "SUCCESS", {"amount": "5B ZAR", "isin": self.isin})
+
+        self.log_operation(
+            "Create Certificate of Deposit",
+            "SUCCESS",
+            {"amount": "5B ZAR", "isin": self.isin},
+        )
         self.results["certificate_of_deposit"] = payload
-        return {"success": True, "certificate_id": self.certificate_of_deposit_id, "isin": self.isin}
+        return {
+            "success": True,
+            "certificate_id": self.certificate_of_deposit_id,
+            "isin": self.isin,
+        }
 
     def configure_omnivision_omega_celestial(self) -> Dict[str, Any]:
         """Configure OmniVision and Omega Celestial Ultra Prime Infinity+++"""
@@ -759,7 +1224,15 @@ class AfricanSovereignTreasuryOrchestrator:
             },
             "blockchainIntegration": {
                 "enabled": True,
-                "networks": ["ETHEREUM", "BITCOIN", "TRON", "POLYGON", "BSC", "AVALANCHE", "ARBITRUM"],
+                "networks": [
+                    "ETHEREUM",
+                    "BITCOIN",
+                    "TRON",
+                    "POLYGON",
+                    "BSC",
+                    "AVALANCHE",
+                    "ARBITRUM",
+                ],
             },
             "koreSettlement": {
                 "enabled": True,
@@ -774,8 +1247,12 @@ class AfricanSovereignTreasuryOrchestrator:
                 "tripleFlow": True,
             },
         }
-        
-        self.log_operation("Configure OmniVision & Omega Celestial", "SUCCESS", {"tier": "ULTRA_PRIME_INFINITY+++"})
+
+        self.log_operation(
+            "Configure OmniVision & Omega Celestial",
+            "SUCCESS",
+            {"tier": "ULTRA_PRIME_INFINITY+++"},
+        )
         self.results["omnivision_omega"] = payload
         return {"success": True}
 
@@ -799,8 +1276,12 @@ class AfricanSovereignTreasuryOrchestrator:
             "mobileBanking": True,
             "openBankingApi": True,
         }
-        
-        self.log_operation("Register Internet Banking", "SUCCESS", {"fnb": "bryankore", "capitec": "bryan@korecollective.co.za"})
+
+        self.log_operation(
+            "Register Internet Banking",
+            "SUCCESS",
+            {"fnb": "bryankore", "capitec": "bryan@korecollective.co.za"},
+        )
         self.results["internet_banking"] = payload
         return {"success": True}
 
@@ -813,8 +1294,10 @@ class AfricanSovereignTreasuryOrchestrator:
             "bidirectional": True,
             "autoReconciliation": True,
         }
-        
-        self.log_operation("Associate FNB Nostro", "SUCCESS", {"nostro": FNB_NOSTRO["account_number"]})
+
+        self.log_operation(
+            "Associate FNB Nostro", "SUCCESS", {"nostro": FNB_NOSTRO["account_number"]}
+        )
         self.results["fnb_nostro"] = payload
         return {"success": True}
 
@@ -833,8 +1316,10 @@ class AfricanSovereignTreasuryOrchestrator:
             "appointedBy": ONLY_SIGNATORY,
             "appointmentDate": BANK_OFFICER["appointment_date"],
         }
-        
-        self.log_operation("Appoint Bank Officer", "SUCCESS", {"officer": BANK_OFFICER["name"]})
+
+        self.log_operation(
+            "Appoint Bank Officer", "SUCCESS", {"officer": BANK_OFFICER["name"]}
+        )
         self.results["bank_officer"] = payload
         return {"success": True}
 
@@ -866,8 +1351,10 @@ class AfricanSovereignTreasuryOrchestrator:
                 "liquidityPool": TREASURY_CONFIG["liquidity_pool_zar"],
             },
         }
-        
-        self.log_operation("Broadcast to ULL", "SUCCESS", {"targets": len(payload["targets"])})
+
+        self.log_operation(
+            "Broadcast to ULL", "SUCCESS", {"targets": len(payload["targets"])}
+        )
         self.results["ull_broadcast"] = payload
         return {"success": True}
 
@@ -881,8 +1368,10 @@ class AfricanSovereignTreasuryOrchestrator:
             "requiresBankOfficerApproval": True,
             "authorizedModifiers": [ONLY_SIGNATORY, BANK_OFFICER["name"]],
         }
-        
-        self.log_operation("Lock and Secure", "SUCCESS", {"locked": True, "immutable": True})
+
+        self.log_operation(
+            "Lock and Secure", "SUCCESS", {"locked": True, "immutable": True}
+        )
         self.results["security"] = payload
         return {"success": True}
 
@@ -930,11 +1419,11 @@ class AfricanSovereignTreasuryOrchestrator:
         logger.info(f"\n{'='*80}")
         logger.info(f"CREATING SOVEREIGN TREASURY ACCOUNT: {self.country_bank.country}")
         logger.info(f"{'='*80}")
-        
+
         # Initialize authentication
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         # Execute workflow steps
         steps = [
             ("Create Sovereign Vault", self.create_sovereign_vault),
@@ -943,27 +1432,34 @@ class AfricanSovereignTreasuryOrchestrator:
             ("Activate Credit Line", self.activate_credit_line),
             ("Activate Liquidity Pool", self.activate_liquidity_pool),
             ("Create Certificate of Deposit", self.create_certificate_of_deposit),
-            ("Configure OmniVision & Omega Celestial", self.configure_omnivision_omega_celestial),
+            (
+                "Configure OmniVision & Omega Celestial",
+                self.configure_omnivision_omega_celestial,
+            ),
             ("Register Internet Banking", self.register_internet_banking),
             ("Associate FNB Nostro", self.associate_fnb_nostro),
             ("Appoint Bank Officer", self.appoint_bank_officer),
             ("Broadcast to ULL", self.broadcast_to_ull),
             ("Lock and Secure", self.lock_and_secure),
         ]
-        
+
         for step_name, step_func in steps:
             try:
                 result = step_func()
                 if not result.get("success", False):
-                    logger.error(f"[{self.country_bank.country}] Step failed: {step_name}")
+                    logger.error(
+                        f"[{self.country_bank.country}] Step failed: {step_name}"
+                    )
             except Exception as e:
                 logger.error(f"[{self.country_bank.country}] Error in {step_name}: {e}")
-        
+
         # Generate summary
         summary = self.generate_account_summary()
         self.results["summary"] = summary
-        
-        logger.info(f"\n[{self.country_bank.country}] SOVEREIGN TREASURY ACCOUNT CREATED SUCCESSFULLY")
+
+        logger.info(
+            f"\n[{self.country_bank.country}] SOVEREIGN TREASURY ACCOUNT CREATED SUCCESSFULLY"
+        )
         logger.info(f"  Vault ID: {self.vault_id}")
         logger.info(f"  Account Number: {self.account_number}")
         logger.info(f"  IBAN: {self.iban}")
@@ -971,16 +1467,18 @@ class AfricanSovereignTreasuryOrchestrator:
         logger.info(f"  Credit Line: 50B ZAR")
         logger.info(f"  Liquidity Pool: 50B ZAR")
         logger.info(f"  Certificate of Deposit: 5B ZAR (ISIN: {self.isin})")
-        
+
         return summary
+
 
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
 
+
 class SovereignTreasuryPDFGenerator:
     """Generate comprehensive PDF documentation for sovereign treasury accounts"""
-    
+
     def __init__(self):
         self.output_dir = "/tmp/sovereign_treasury_pdfs"
         os.makedirs(self.output_dir, exist_ok=True)
@@ -988,7 +1486,7 @@ class SovereignTreasuryPDFGenerator:
         self._setup_custom_styles()
         self.kore_blue = HexColor("#1E3A8A")
         self.kore_gold = HexColor("#F59E0B")
-    
+
     def _setup_custom_styles(self):
         """Setup custom paragraph styles"""
         self.styles.add(
@@ -1002,7 +1500,7 @@ class SovereignTreasuryPDFGenerator:
                 fontName="Helvetica-Bold",
             )
         )
-        
+
         self.styles.add(
             ParagraphStyle(
                 name="KoreSubtitle",
@@ -1014,7 +1512,7 @@ class SovereignTreasuryPDFGenerator:
                 fontName="Helvetica-Bold",
             )
         )
-        
+
         self.styles.add(
             ParagraphStyle(
                 name="SectionHeader",
@@ -1025,7 +1523,7 @@ class SovereignTreasuryPDFGenerator:
                 fontName="Helvetica-Bold",
             )
         )
-        
+
         self.styles.add(
             ParagraphStyle(
                 name="BlackScreen",
@@ -1040,50 +1538,66 @@ class SovereignTreasuryPDFGenerator:
     def _draw_kore_header(self, canvas_obj, doc):
         """Draw Kore Collective header"""
         canvas_obj.saveState()
-        
+
         # Header background
         canvas_obj.setFillColor(self.kore_blue)
         canvas_obj.rect(0, A4[1] - 80, A4[0], 80, fill=1)
-        
+
         # Company name
         canvas_obj.setFillColor(white)
         canvas_obj.setFont("Helvetica-Bold", 20)
-        canvas_obj.drawCentredString(A4[0] / 2, A4[1] - 35, "KORE COLLECTIVE PTY LTD t/a KORENET")
-        
+        canvas_obj.drawCentredString(
+            A4[0] / 2, A4[1] - 35, "KORE COLLECTIVE PTY LTD t/a KORENET"
+        )
+
         # Subtitle
         canvas_obj.setFont("Helvetica", 12)
-        canvas_obj.drawCentredString(A4[0] / 2, A4[1] - 55, "Sovereign Treasury Account Documentation")
-        
+        canvas_obj.drawCentredString(
+            A4[0] / 2, A4[1] - 55, "Sovereign Treasury Account Documentation"
+        )
+
         canvas_obj.restoreState()
 
     def _draw_footer(self, canvas_obj, doc):
         """Draw footer"""
         canvas_obj.saveState()
-        
+
         canvas_obj.setStrokeColor(self.kore_blue)
         canvas_obj.setLineWidth(2)
         canvas_obj.line(50, 50, A4[0] - 50, 50)
-        
+
         canvas_obj.setFillColor(self.kore_blue)
         canvas_obj.setFont("Helvetica", 8)
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        canvas_obj.drawCentredString(A4[0] / 2, 35, f"Generated: {timestamp} | CONFIDENTIAL | PRODUCTION MODE")
-        
+        canvas_obj.drawCentredString(
+            A4[0] / 2, 35, f"Generated: {timestamp} | CONFIDENTIAL | PRODUCTION MODE"
+        )
+
         canvas_obj.restoreState()
 
     def generate_schedule_of_accounts(self, accounts: List[Dict[str, Any]]) -> str:
         """Generate Schedule of Accounts PDF"""
-        filename = f"schedule_of_accounts_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        filename = (
+            f"schedule_of_accounts_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+        )
         filepath = os.path.join(self.output_dir, filename)
-        
+
         doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=100, bottomMargin=80)
         story = []
-        
+
         # Title
-        story.append(Paragraph("SCHEDULE OF SOVEREIGN TREASURY ACCOUNTS", self.styles["KoreTitle"]))
-        story.append(Paragraph("Kore Collective Pty Ltd t/a KoreNet", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph(
+                "SCHEDULE OF SOVEREIGN TREASURY ACCOUNTS", self.styles["KoreTitle"]
+            )
+        )
+        story.append(
+            Paragraph(
+                "Kore Collective Pty Ltd t/a KoreNet", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         # Company Details
         story.append(Paragraph("COMPANY DETAILS", self.styles["SectionHeader"]))
         company_data = [
@@ -1093,17 +1607,21 @@ class SovereignTreasuryPDFGenerator:
             ["Only Signatory:", ONLY_SIGNATORY],
             ["Bank Officer:", f"{BANK_OFFICER['name']} ({BANK_OFFICER['title']})"],
         ]
-        company_table = Table(company_data, colWidths=[2*inch, 4*inch])
-        company_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-        ]))
+        company_table = Table(company_data, colWidths=[2 * inch, 4 * inch])
+        company_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            )
+        )
         story.append(company_table)
         story.append(Spacer(1, 20))
-        
+
         # FNB Nostro Association
         story.append(Paragraph("FNB NOSTRO ASSOCIATION", self.styles["SectionHeader"]))
         nostro_data = [
@@ -1112,60 +1630,103 @@ class SovereignTreasuryPDFGenerator:
             ["SWIFT:", FNB_NOSTRO["swift_code"]],
             ["Currency:", FNB_NOSTRO["currency"]],
         ]
-        nostro_table = Table(nostro_data, colWidths=[2*inch, 4*inch])
-        nostro_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        nostro_table = Table(nostro_data, colWidths=[2 * inch, 4 * inch])
+        nostro_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(nostro_table)
         story.append(Spacer(1, 20))
-        
+
         # Account Schedule Header
-        story.append(Paragraph("SOVEREIGN TREASURY ACCOUNTS", self.styles["SectionHeader"]))
+        story.append(
+            Paragraph("SOVEREIGN TREASURY ACCOUNTS", self.styles["SectionHeader"])
+        )
         story.append(Spacer(1, 10))
-        
+
         # Account table header
-        header = ["Country", "Account No.", "SWIFT", "Balance (ZAR)", "Credit Line", "Liquidity Pool"]
+        header = [
+            "Country",
+            "Account No.",
+            "SWIFT",
+            "Balance (ZAR)",
+            "Credit Line",
+            "Liquidity Pool",
+        ]
         account_rows = [header]
-        
+
         for acc in accounts:
-            account_rows.append([
-                acc["country"],
-                acc["account_number"],
-                acc["swift_code"],
-                f"{acc['balance']:,.0f}",
-                f"{acc['credit_line']['amount']:,.0f}",
-                f"{acc['liquidity_pool']['amount']:,.0f}",
-            ])
-        
+            account_rows.append(
+                [
+                    acc["country"],
+                    acc["account_number"],
+                    acc["swift_code"],
+                    f"{acc['balance']:,.0f}",
+                    f"{acc['credit_line']['amount']:,.0f}",
+                    f"{acc['liquidity_pool']['amount']:,.0f}",
+                ]
+            )
+
         # Totals row
         total_balance = sum(acc["balance"] for acc in accounts)
         total_credit = sum(acc["credit_line"]["amount"] for acc in accounts)
         total_lp = sum(acc["liquidity_pool"]["amount"] for acc in accounts)
-        account_rows.append(["TOTAL", "", "", f"{total_balance:,.0f}", f"{total_credit:,.0f}", f"{total_lp:,.0f}"])
-        
-        account_table = Table(account_rows, colWidths=[1.2*inch, 1.2*inch, 0.9*inch, 1.1*inch, 1.1*inch, 1.1*inch])
-        account_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
-            ("TEXTCOLOR", (0, 0), (-1, 0), white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("GRID", (0, 0), (-1, -1), 1, black),
-            ("BACKGROUND", (0, -1), (-1, -1), HexColor("#E5E7EB")),
-            ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        account_rows.append(
+            [
+                "TOTAL",
+                "",
+                "",
+                f"{total_balance:,.0f}",
+                f"{total_credit:,.0f}",
+                f"{total_lp:,.0f}",
+            ]
+        )
+
+        account_table = Table(
+            account_rows,
+            colWidths=[
+                1.2 * inch,
+                1.2 * inch,
+                0.9 * inch,
+                1.1 * inch,
+                1.1 * inch,
+                1.1 * inch,
+            ],
+        )
+        account_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 1, black),
+                    ("BACKGROUND", (0, -1), (-1, -1), HexColor("#E5E7EB")),
+                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(account_table)
         story.append(PageBreak())
-        
+
         # Detailed Account Information
         for acc in accounts:
-            story.append(Paragraph(f"ACCOUNT DETAILS: {acc['country'].upper()}", self.styles["SectionHeader"]))
-            
+            story.append(
+                Paragraph(
+                    f"ACCOUNT DETAILS: {acc['country'].upper()}",
+                    self.styles["SectionHeader"],
+                )
+            )
+
             detail_data = [
                 ["Vault ID:", acc["vault_id"]],
                 ["KoreID:", acc["kore_id"]],
@@ -1179,7 +1740,10 @@ class SovereignTreasuryPDFGenerator:
                 ["Credit Line ID:", acc["credit_line"]["id"]],
                 ["Credit Line Amount:", f"ZAR {acc['credit_line']['amount']:,.2f}"],
                 ["Liquidity Pool ID:", acc["liquidity_pool"]["id"]],
-                ["Liquidity Pool Amount:", f"ZAR {acc['liquidity_pool']['amount']:,.2f}"],
+                [
+                    "Liquidity Pool Amount:",
+                    f"ZAR {acc['liquidity_pool']['amount']:,.2f}",
+                ],
                 ["Certificate of Deposit ID:", acc["certificate_of_deposit"]["id"]],
                 ["ISIN:", acc["certificate_of_deposit"]["isin"]],
                 ["CD Amount:", f"ZAR {acc['certificate_of_deposit']['amount']:,.2f}"],
@@ -1187,45 +1751,69 @@ class SovereignTreasuryPDFGenerator:
                 ["Locked:", "Yes" if acc["locked"] else "No"],
                 ["Immutable:", "Yes" if acc["immutable"] else "No"],
             ]
-            
-            detail_table = Table(detail_data, colWidths=[2*inch, 4*inch])
-            detail_table.setStyle(TableStyle([
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 9),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-                ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#E5E7EB")),
-            ]))
+
+            detail_table = Table(detail_data, colWidths=[2 * inch, 4 * inch])
+            detail_table.setStyle(
+                TableStyle(
+                    [
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 9),
+                        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                        ("TEXTCOLOR", (0, 0), (0, -1), self.kore_blue),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                        ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#E5E7EB")),
+                    ]
+                )
+            )
             story.append(detail_table)
             story.append(Spacer(1, 20))
-        
+
         # Digital Signatures
         story.append(PageBreak())
-        story.append(Paragraph("DIGITAL SIGNATURES & CERTIFICATION", self.styles["SectionHeader"]))
+        story.append(
+            Paragraph(
+                "DIGITAL SIGNATURES & CERTIFICATION", self.styles["SectionHeader"]
+            )
+        )
         story.append(Spacer(1, 10))
-        
+
         sig_data = [
             ["Signatory:", "Bryan Wayne Maiden (Governor)"],
-            ["Digital Signature:", f"SIG-BWM-{datetime.now().strftime('%Y%m%d%H%M%S')}"],
+            [
+                "Digital Signature:",
+                f"SIG-BWM-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            ],
             ["Certification:", "QUANTUM_SECURED"],
-            ["Blockchain Anchor:", hashlib.sha256(json.dumps(accounts, default=str).encode()).hexdigest()[:32]],
+            [
+                "Blockchain Anchor:",
+                hashlib.sha256(json.dumps(accounts, default=str).encode()).hexdigest()[
+                    :32
+                ],
+            ],
             ["Timestamp:", datetime.now(timezone.utc).isoformat()],
         ]
-        
-        sig_table = Table(sig_data, colWidths=[2*inch, 4*inch])
-        sig_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
-        ]))
+
+        sig_table = Table(sig_data, colWidths=[2 * inch, 4 * inch])
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
+                ]
+            )
+        )
         story.append(sig_table)
-        
+
         # Build PDF
-        doc.build(story, onFirstPage=self._draw_kore_header, onLaterPages=self._draw_kore_header)
-        
+        doc.build(
+            story,
+            onFirstPage=self._draw_kore_header,
+            onLaterPages=self._draw_kore_header,
+        )
+
         logger.info(f"Schedule of Accounts PDF generated: {filepath}")
         return filepath
 
@@ -1233,29 +1821,44 @@ class SovereignTreasuryPDFGenerator:
         """Generate Mandate Letter for Bank Officer"""
         filename = f"mandate_letter_bank_officer_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(self.output_dir, filename)
-        
+
         doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=100, bottomMargin=80)
         story = []
-        
+
         # Title
         story.append(Paragraph("MANDATE LETTER", self.styles["KoreTitle"]))
-        story.append(Paragraph("Bank Officer Authorization", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph("Bank Officer Authorization", self.styles["KoreSubtitle"])
+        )
         story.append(Spacer(1, 30))
-        
+
         # Date
-        story.append(Paragraph(f"Date: {datetime.now().strftime('%d %B %Y')}", self.styles["Normal"]))
+        story.append(
+            Paragraph(
+                f"Date: {datetime.now().strftime('%d %B %Y')}", self.styles["Normal"]
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         # Addressee
         story.append(Paragraph(f"To: {BANK_OFFICER['name']}", self.styles["Normal"]))
-        story.append(Paragraph(f"Position: {BANK_OFFICER['title']}", self.styles["Normal"]))
-        story.append(Paragraph(f"Email: {BANK_OFFICER['email']}", self.styles["Normal"]))
+        story.append(
+            Paragraph(f"Position: {BANK_OFFICER['title']}", self.styles["Normal"])
+        )
+        story.append(
+            Paragraph(f"Email: {BANK_OFFICER['email']}", self.styles["Normal"])
+        )
         story.append(Spacer(1, 20))
-        
+
         # Subject
-        story.append(Paragraph("<b>RE: APPOINTMENT AS SENIOR ACCOUNT OFFICER AND BANK OFFICER</b>", self.styles["Normal"]))
+        story.append(
+            Paragraph(
+                "<b>RE: APPOINTMENT AS SENIOR ACCOUNT OFFICER AND BANK OFFICER</b>",
+                self.styles["Normal"],
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         # Body
         body_text = f"""
         Dear {BANK_OFFICER['name']},
@@ -1277,13 +1880,18 @@ class SovereignTreasuryPDFGenerator:
         """
         story.append(Paragraph(body_text, self.styles["Normal"]))
         story.append(Spacer(1, 10))
-        
+
         # Account list
         for acc in accounts:
-            story.append(Paragraph(f"- {acc['country']}: Account {acc['account_number']} ({acc['bank_name']})", self.styles["Normal"]))
-        
+            story.append(
+                Paragraph(
+                    f"- {acc['country']}: Account {acc['account_number']} ({acc['bank_name']})",
+                    self.styles["Normal"],
+                )
+            )
+
         story.append(Spacer(1, 20))
-        
+
         # Conditions
         conditions_text = """
         <b>CONDITIONS:</b>
@@ -1296,41 +1904,57 @@ class SovereignTreasuryPDFGenerator:
         """
         story.append(Paragraph(conditions_text, self.styles["Normal"]))
         story.append(Spacer(1, 30))
-        
+
         # Signature block
         story.append(Paragraph("_" * 50, self.styles["Normal"]))
         story.append(Paragraph("<b>Bryan Wayne Maiden</b>", self.styles["Normal"]))
         story.append(Paragraph("Governor", self.styles["Normal"]))
         story.append(Paragraph(KORE_COLLECTIVE_NAME, self.styles["Normal"]))
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("_" * 50, self.styles["Normal"]))
         story.append(Paragraph("<b>General Benjii</b>", self.styles["Normal"]))
         story.append(Paragraph("Chief Operations Officer", self.styles["Normal"]))
         story.append(Paragraph(KORE_COLLECTIVE_NAME, self.styles["Normal"]))
         story.append(Spacer(1, 20))
-        
+
         # Digital certification
         story.append(Paragraph("DIGITAL CERTIFICATION", self.styles["SectionHeader"]))
         cert_data = [
-            ["Mandate Reference:", f"MANDATE-{datetime.now().strftime('%Y%m%d%H%M%S')}"],
+            [
+                "Mandate Reference:",
+                f"MANDATE-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            ],
             ["Digital Signature:", f"SIG-MANDATE-{uuid.uuid4().hex[:16].upper()}"],
-            ["Blockchain Anchor:", hashlib.sha256(f"MANDATE-{BANK_OFFICER['name']}".encode()).hexdigest()[:32]],
+            [
+                "Blockchain Anchor:",
+                hashlib.sha256(f"MANDATE-{BANK_OFFICER['name']}".encode()).hexdigest()[
+                    :32
+                ],
+            ],
             ["Timestamp:", datetime.now(timezone.utc).isoformat()],
         ]
-        cert_table = Table(cert_data, colWidths=[2*inch, 4*inch])
-        cert_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
-        ]))
+        cert_table = Table(cert_data, colWidths=[2 * inch, 4 * inch])
+        cert_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
+                ]
+            )
+        )
         story.append(cert_table)
-        
+
         # Build PDF
-        doc.build(story, onFirstPage=self._draw_kore_header, onLaterPages=self._draw_kore_header)
-        
+        doc.build(
+            story,
+            onFirstPage=self._draw_kore_header,
+            onLaterPages=self._draw_kore_header,
+        )
+
         logger.info(f"Mandate Letter PDF generated: {filepath}")
         return filepath
 
@@ -1338,29 +1962,31 @@ class SovereignTreasuryPDFGenerator:
         """Generate black screen PDF for account"""
         filename = f"black_screen_{account['country_code']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(self.output_dir, filename)
-        
+
         c = canvas.Canvas(filepath, pagesize=A4)
         width, height = A4
-        
+
         # Black background
         c.setFillColor(black)
         c.rect(0, 0, width, height, fill=1)
-        
+
         # Green text (terminal style)
         c.setFillColor(HexColor("#00FF00"))
         c.setFont("Courier-Bold", 14)
-        
+
         y = height - 50
         line_height = 18
-        
+
         # Header
         c.drawString(50, y, "=" * 70)
         y -= line_height
-        c.drawString(50, y, f"  KORENET SOVEREIGN TREASURY - {account['country'].upper()}")
+        c.drawString(
+            50, y, f"  KORENET SOVEREIGN TREASURY - {account['country'].upper()}"
+        )
         y -= line_height
         c.drawString(50, y, "=" * 70)
         y -= line_height * 2
-        
+
         # Account details
         c.setFont("Courier", 11)
         details = [
@@ -1411,7 +2037,7 @@ class SovereignTreasuryPDFGenerator:
             f"TIMESTAMP: {datetime.now(timezone.utc).isoformat()}",
             "=" * 70,
         ]
-        
+
         for line in details:
             c.drawString(50, y, line)
             y -= line_height
@@ -1422,7 +2048,7 @@ class SovereignTreasuryPDFGenerator:
                 c.setFillColor(HexColor("#00FF00"))
                 c.setFont("Courier", 11)
                 y = height - 50
-        
+
         c.save()
         logger.info(f"Black Screen PDF generated: {filepath}")
         return filepath
@@ -1431,15 +2057,21 @@ class SovereignTreasuryPDFGenerator:
         """Generate bank-verifiable system ledger PDF"""
         filename = f"system_ledger_{account['country_code']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(self.output_dir, filename)
-        
+
         doc = SimpleDocTemplate(filepath, pagesize=A4, topMargin=100, bottomMargin=80)
         story = []
-        
+
         # Title
-        story.append(Paragraph("BANK-VERIFIABLE SYSTEM LEDGER", self.styles["KoreTitle"]))
-        story.append(Paragraph(f"{account['country']} Sovereign Treasury", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph("BANK-VERIFIABLE SYSTEM LEDGER", self.styles["KoreTitle"])
+        )
+        story.append(
+            Paragraph(
+                f"{account['country']} Sovereign Treasury", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         # CoreLedger Registration
         story.append(Paragraph("CORELEDGER REGISTRATION", self.styles["SectionHeader"]))
         cl_data = [
@@ -1447,73 +2079,119 @@ class SovereignTreasuryPDFGenerator:
             ["Registration Date:", datetime.now(timezone.utc).isoformat()],
             ["Ledger Type:", "SOVEREIGN_TREASURY"],
             ["Verification Status:", "VERIFIED"],
-            ["Blockchain Anchor:", hashlib.sha256(account['vault_id'].encode()).hexdigest()[:32]],
+            [
+                "Blockchain Anchor:",
+                hashlib.sha256(account["vault_id"].encode()).hexdigest()[:32],
+            ],
         ]
-        cl_table = Table(cl_data, colWidths=[2*inch, 4*inch])
-        cl_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
-        ]))
+        cl_table = Table(cl_data, colWidths=[2 * inch, 4 * inch])
+        cl_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, self.kore_blue),
+                ]
+            )
+        )
         story.append(cl_table)
         story.append(Spacer(1, 20))
-        
+
         # Account Ledger
         story.append(Paragraph("ACCOUNT LEDGER", self.styles["SectionHeader"]))
         ledger_entries = [
             ["Date", "Description", "Debit", "Credit", "Balance"],
             [datetime.now().strftime("%Y-%m-%d"), "Opening Balance", "", "", "0.00"],
-            [datetime.now().strftime("%Y-%m-%d"), "Initial Deposit", "", f"{account['balance']:,.2f}", f"{account['balance']:,.2f}"],
-            [datetime.now().strftime("%Y-%m-%d"), "Credit Line Activation", "", f"{account['credit_line']['amount']:,.2f}", f"{account['balance'] + account['credit_line']['amount']:,.2f}"],
-            [datetime.now().strftime("%Y-%m-%d"), "Liquidity Pool Activation", "", f"{account['liquidity_pool']['amount']:,.2f}", f"{account['balance'] + account['credit_line']['amount'] + account['liquidity_pool']['amount']:,.2f}"],
+            [
+                datetime.now().strftime("%Y-%m-%d"),
+                "Initial Deposit",
+                "",
+                f"{account['balance']:,.2f}",
+                f"{account['balance']:,.2f}",
+            ],
+            [
+                datetime.now().strftime("%Y-%m-%d"),
+                "Credit Line Activation",
+                "",
+                f"{account['credit_line']['amount']:,.2f}",
+                f"{account['balance'] + account['credit_line']['amount']:,.2f}",
+            ],
+            [
+                datetime.now().strftime("%Y-%m-%d"),
+                "Liquidity Pool Activation",
+                "",
+                f"{account['liquidity_pool']['amount']:,.2f}",
+                f"{account['balance'] + account['credit_line']['amount'] + account['liquidity_pool']['amount']:,.2f}",
+            ],
         ]
-        
-        ledger_table = Table(ledger_entries, colWidths=[1*inch, 2.2*inch, 1.1*inch, 1.1*inch, 1.2*inch])
-        ledger_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
-            ("TEXTCOLOR", (0, 0), (-1, 0), white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
-            ("GRID", (0, 0), (-1, -1), 1, black),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+
+        ledger_table = Table(
+            ledger_entries,
+            colWidths=[1 * inch, 2.2 * inch, 1.1 * inch, 1.1 * inch, 1.2 * inch],
+        )
+        ledger_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), self.kore_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
+                    ("GRID", (0, 0), (-1, -1), 1, black),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(ledger_table)
         story.append(Spacer(1, 20))
-        
+
         # Verification
         story.append(Paragraph("BANK VERIFICATION", self.styles["SectionHeader"]))
         verify_data = [
-            ["Verification Hash:", hashlib.sha256(json.dumps(account, default=str).encode()).hexdigest()],
+            [
+                "Verification Hash:",
+                hashlib.sha256(json.dumps(account, default=str).encode()).hexdigest(),
+            ],
             ["Verified By:", "CoreLedger Automated Verification"],
             ["Verification Time:", datetime.now(timezone.utc).isoformat()],
             ["Status:", "BANK_VERIFIED"],
         ]
-        verify_table = Table(verify_data, colWidths=[2*inch, 4*inch])
-        verify_table.setStyle(TableStyle([
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        verify_table = Table(verify_data, colWidths=[2 * inch, 4 * inch])
+        verify_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(verify_table)
-        
+
         # Build PDF
-        doc.build(story, onFirstPage=self._draw_kore_header, onLaterPages=self._draw_kore_header)
-        
+        doc.build(
+            story,
+            onFirstPage=self._draw_kore_header,
+            onLaterPages=self._draw_kore_header,
+        )
+
         logger.info(f"System Ledger PDF generated: {filepath}")
         return filepath
+
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
 
+
 def create_country_account(country_bank: AfricanCountryBank) -> Dict[str, Any]:
     """Create sovereign treasury account for a single country"""
     orchestrator = AfricanSovereignTreasuryOrchestrator(country_bank)
     return orchestrator.execute_complete_workflow()
+
 
 def main():
     """Main execution function"""
@@ -1526,14 +2204,17 @@ def main():
     logger.info(f"Bank Officer: {BANK_OFFICER['name']}")
     logger.info(f"FNB Nostro: {FNB_NOSTRO['account_number']}")
     logger.info("=" * 100)
-    
+
     # Create accounts for all countries
     all_accounts = []
-    
+
     # Use parallel execution for efficiency
     with ThreadPoolExecutor(max_workers=5) as executor:
-        futures = {executor.submit(create_country_account, country): country for country in AFRICAN_COUNTRIES}
-        
+        futures = {
+            executor.submit(create_country_account, country): country
+            for country in AFRICAN_COUNTRIES
+        }
+
         for future in as_completed(futures):
             country = futures[future]
             try:
@@ -1542,34 +2223,34 @@ def main():
                 logger.info(f"Completed: {country.country}")
             except Exception as e:
                 logger.error(f"Error creating account for {country.country}: {e}")
-    
+
     # Sort accounts by country name
     all_accounts.sort(key=lambda x: x["country"])
-    
+
     # Generate PDF documentation
     logger.info("\n" + "=" * 100)
     logger.info("GENERATING PDF DOCUMENTATION")
     logger.info("=" * 100)
-    
+
     pdf_generator = SovereignTreasuryPDFGenerator()
-    
+
     # Generate Schedule of Accounts
     schedule_pdf = pdf_generator.generate_schedule_of_accounts(all_accounts)
-    
+
     # Generate Mandate Letter
     mandate_pdf = pdf_generator.generate_mandate_letter(all_accounts)
-    
+
     # Generate Black Screens and System Ledgers for each account
     black_screen_pdfs = []
     system_ledger_pdfs = []
-    
+
     for account in all_accounts:
         black_screen_pdf = pdf_generator.generate_black_screen(account)
         black_screen_pdfs.append(black_screen_pdf)
-        
+
         system_ledger_pdf = pdf_generator.generate_system_ledger(account)
         system_ledger_pdfs.append(system_ledger_pdf)
-    
+
     # Save comprehensive results
     results = {
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1589,36 +2270,49 @@ def main():
         "totals": {
             "total_accounts": len(all_accounts),
             "total_balance_zar": sum(acc["balance"] for acc in all_accounts),
-            "total_credit_lines_zar": sum(acc["credit_line"]["amount"] for acc in all_accounts),
-            "total_liquidity_pools_zar": sum(acc["liquidity_pool"]["amount"] for acc in all_accounts),
-            "total_certificates_of_deposit_zar": sum(acc["certificate_of_deposit"]["amount"] for acc in all_accounts),
+            "total_credit_lines_zar": sum(
+                acc["credit_line"]["amount"] for acc in all_accounts
+            ),
+            "total_liquidity_pools_zar": sum(
+                acc["liquidity_pool"]["amount"] for acc in all_accounts
+            ),
+            "total_certificates_of_deposit_zar": sum(
+                acc["certificate_of_deposit"]["amount"] for acc in all_accounts
+            ),
         },
     }
-    
+
     # Save results to JSON
     results_file = f"/tmp/sovereign_treasury_pdfs/african_sovereign_treasury_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(results_file, "w") as f:
         json.dump(results, f, indent=2, default=str)
-    
+
     logger.info(f"\nResults saved to: {results_file}")
-    
+
     # Print summary
     logger.info("\n" + "=" * 100)
     logger.info("EXECUTION SUMMARY")
     logger.info("=" * 100)
     logger.info(f"Total Accounts Created: {len(all_accounts)}")
     logger.info(f"Total Balance: ZAR {results['totals']['total_balance_zar']:,.2f}")
-    logger.info(f"Total Credit Lines: ZAR {results['totals']['total_credit_lines_zar']:,.2f}")
-    logger.info(f"Total Liquidity Pools: ZAR {results['totals']['total_liquidity_pools_zar']:,.2f}")
-    logger.info(f"Total Certificates of Deposit: ZAR {results['totals']['total_certificates_of_deposit_zar']:,.2f}")
+    logger.info(
+        f"Total Credit Lines: ZAR {results['totals']['total_credit_lines_zar']:,.2f}"
+    )
+    logger.info(
+        f"Total Liquidity Pools: ZAR {results['totals']['total_liquidity_pools_zar']:,.2f}"
+    )
+    logger.info(
+        f"Total Certificates of Deposit: ZAR {results['totals']['total_certificates_of_deposit_zar']:,.2f}"
+    )
     logger.info("\nPDF Documents Generated:")
     logger.info(f"  - Schedule of Accounts: {schedule_pdf}")
     logger.info(f"  - Mandate Letter: {mandate_pdf}")
     logger.info(f"  - Black Screens: {len(black_screen_pdfs)} files")
     logger.info(f"  - System Ledgers: {len(system_ledger_pdfs)} files")
     logger.info("=" * 100)
-    
+
     return results
+
 
 if __name__ == "__main__":
     main()

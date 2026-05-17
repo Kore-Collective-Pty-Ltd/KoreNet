@@ -11,7 +11,7 @@ namespace Fabric.Data.Migrations.EF
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Rail Sync + Matching + Reconciliation Control Plane (Version 77.7.7)
+            // Rail Sync + Matching + Reconciliation Control Plane (Version 7.7.7)
             // Per Rail Sync specification: Rail-agnostic, deterministic, survivable reconciliation
             // Design Constraints:
             // - Eventual Consistency with Exactly-Once Effects

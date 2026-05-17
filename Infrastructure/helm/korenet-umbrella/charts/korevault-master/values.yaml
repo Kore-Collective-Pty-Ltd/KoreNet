@@ -1,14 +1,16 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korevault-services
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 nameOverride: ''
 fullnameOverride: ''
+imagePullSecrets:
+- name: acr-secret
 service:
   type: ClusterIP
   port: 80
-  targetPort: 80
+  targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -25,10 +27,15 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: vault.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
-  - secretName: wildcardcloudcert
+  - secretName: korenetcloud
     hosts:
     - korevault.korenet.cloud
+    - vault.korenet.cloud
   backend:
     service:
       name: '{{ include "korevault-master.fullname" . }}'
@@ -37,7 +44,7 @@ ingress:
 resources:
   limits:
     cpu: 1000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 500m
     memory: 1Gi

@@ -190,7 +190,7 @@ def create_recommendations_report():
     3. <b>Configuration Issue:</b> Application may be missing required configuration or dependencies<br/>
     <br/>
     <b>Container Configuration:</b><br/>
-    • Image: korenetsacr.azurecr.io/escrow:77.7.7<br/>
+    • Image: korenetsacr.azurecr.io/escrow:7.7.7<br/>
     • Resources: 2-4 CPU, 4-8Gi memory<br/>
     • Environment: Production mode with smart contracts, multi-signature, time locks, AI verification enabled<br/>
     • Dependencies: PostgreSQL, Redis, RabbitMQ, KoreID, KorePay, KoreVault, KoreChain, Livinci, NVIDIA AI Foundry<br/>

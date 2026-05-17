@@ -4,7 +4,7 @@
 
 **KORE COLLECTIVE PTY LTD**
 Registration No: 2020/118214/07
-KoreNet Omega Ultra Sovereign Edition v77.7.7
+KoreNet Omega Ultra Sovereign Edition v7.7.7
 
 ---
 
@@ -72,7 +72,7 @@ Your account is subject to compliance with:
 
 For technical integration support:
 - API Documentation: https://api.korenet.cloud/swagger
-- Technical Support: ops@korenet.cloud
+- Technical Support: acbops@korenet.cloud
 - Treasury Operations: treasuryops@korenet.cloud
 
 Please refer to the enclosed **KoreNet Integration Handbook** for detailed instructions on setting up cards, configuring payment rails, and managing your vault.
@@ -89,4 +89,4 @@ Registration No: 2020/118214/07
 
 *This is a system-generated document. Digital signatures apply.*
 *Digitally signed by: BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii*
-*KoreNet Omega Ultra Sovereign Edition v77.7.7*
+*KoreNet Omega Ultra Sovereign Edition v7.7.7*

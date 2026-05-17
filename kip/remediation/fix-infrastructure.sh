@@ -84,7 +84,7 @@ EOF
 update_audit_log() {
     local key="$1"
     local value="$2"
-    
+
     if command -v jq &> /dev/null; then
         local temp_file=$(mktemp)
         jq ".$key = $value" "$RECOVERY_LOG" > "$temp_file" && mv "$temp_file" "$RECOVERY_LOG"
@@ -94,19 +94,19 @@ update_audit_log() {
 # Check prerequisites
 check_prerequisites() {
     log "Checking prerequisites..."
-    
+
     # Check kubectl
     if ! command -v kubectl &> /dev/null; then
         error "kubectl not found. Please install kubectl."
         return 1
     fi
-    
+
     # Check cluster connection
     if ! kubectl cluster-info &> /dev/null; then
         error "Cannot connect to Kubernetes cluster. Please check your kubeconfig."
         return 1
     fi
-    
+
     # Check required tools
     local missing_tools=()
     for tool in jq curl openssl; do
@@ -114,11 +114,11 @@ check_prerequisites() {
             missing_tools+=("$tool")
         fi
     done
-    
+
     if [[ ${#missing_tools[@]} -gt 0 ]]; then
         warning "Missing tools: ${missing_tools[*]} (some features may be limited)"
     fi
-    
+
     success "Prerequisites checked"
     return 0
 }
@@ -127,29 +127,29 @@ check_prerequisites() {
 create_backup() {
     log "Creating infrastructure backup..."
     mkdir -p "$BACKUP_DIR"/{manifests,configs,data}
-    
+
     # Backup namespace resources
     for resource_type in "${!INFRA_COMPONENTS[@]}"; do
         log "Backing up $resource_type..."
         kubectl get "$resource_type" -n "$NAMESPACE" -o yaml > "$BACKUP_DIR/manifests/$resource_type.yaml" 2>/dev/null || true
     done
-    
+
     # Backup cluster-wide resources related to KIP
     kubectl get clusterroles,clusterrolebindings -o yaml | grep -A 10 -B 10 "kip\|vault\|argocd" > "$BACKUP_DIR/manifests/cluster-resources.yaml" 2>/dev/null || true
-    
+
     # Backup persistent data manifests
     kubectl get pv -o yaml > "$BACKUP_DIR/data/persistent-volumes.yaml" 2>/dev/null || true
-    
+
     # Export current configurations
     kubectl config view --raw > "$BACKUP_DIR/configs/kubeconfig.yaml" 2>/dev/null || true
-    
+
     success "Infrastructure backup created: $BACKUP_DIR"
 }
 
 # Check namespace and basic infrastructure
 check_namespace_infrastructure() {
     log "Checking namespace infrastructure..."
-    
+
     # Check if namespace exists
     if ! kubectl get namespace "$NAMESPACE" &> /dev/null; then
         warning "Namespace $NAMESPACE not found. Creating..."
@@ -157,20 +157,20 @@ check_namespace_infrastructure() {
     else
         success "Namespace $NAMESPACE exists"
     fi
-    
+
     # Check namespace labels and annotations
     verify_namespace_configuration
-    
+
     # Check resource quotas
     check_resource_quotas
-    
+
     return 0
 }
 
 # Create namespace with proper configuration
 create_namespace() {
     log "Creating KIP namespace with proper configuration..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: v1
 kind: Namespace
@@ -178,14 +178,14 @@ metadata:
   name: $NAMESPACE
   labels:
     name: $NAMESPACE
-    kip.korenet.io/component: system
+    kip.korenet.cloud/component: system
     istio-injection: enabled
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/warn: restricted
   annotations:
-    kip.korenet.io/created-by: infrastructure-recovery
-    kip.korenet.io/version: "1.0.0"
+    kip.korenet.cloud/created-by: infrastructure-recovery
+    kip.korenet.cloud/version: "1.0.0"
 ---
 apiVersion: v1
 kind: ResourceQuota
@@ -196,10 +196,10 @@ spec:
   hard:
     requests.cpu: "10"
     requests.memory: 20Gi
-    requests.storage: 100Gi
+    requests.storage: 1Ti
     limits.cpu: "20"
     limits.memory: 40Gi
-    persistentvolumeclaims: "10"
+    persistentvolumeclaims: "30"
     services: "20"
     secrets: "50"
     configmaps: "30"
@@ -219,50 +219,50 @@ spec:
       memory: 128Mi
     type: Container
 EOF
-    
+
     success "Namespace $NAMESPACE created with resource controls"
 }
 
 # Verify namespace configuration
 verify_namespace_configuration() {
     log "Verifying namespace configuration..."
-    
+
     # Check required labels
-    local required_labels=("kip.korenet.io/component" "istio-injection")
+    local required_labels=("kip.korenet.cloud/component" "istio-injection")
     for label in "${required_labels[@]}"; do
         if ! kubectl get namespace "$NAMESPACE" -o jsonpath="{.metadata.labels.$label}" &> /dev/null; then
             warning "Missing label $label on namespace $NAMESPACE"
             kubectl label namespace "$NAMESPACE" "$label=system" --overwrite
         fi
     done
-    
+
     # Check resource quota
     if ! kubectl get resourcequota kip-resource-quota -n "$NAMESPACE" &> /dev/null; then
         warning "Resource quota missing. Creating..."
         create_namespace
     fi
-    
+
     success "Namespace configuration verified"
 }
 
 # Check resource quotas and limits
 check_resource_quotas() {
     log "Checking resource quotas..."
-    
+
     # Get current resource usage
     local quota_status=$(kubectl get resourcequota kip-resource-quota -n "$NAMESPACE" -o json 2>/dev/null || echo "{}")
-    
+
     if [[ "$quota_status" != "{}" ]]; then
         local cpu_used=$(echo "$quota_status" | jq -r '.status.used."requests.cpu" // "0"')
         local memory_used=$(echo "$quota_status" | jq -r '.status.used."requests.memory" // "0"')
         local storage_used=$(echo "$quota_status" | jq -r '.status.used."requests.storage" // "0"')
-        
+
         log "Resource usage: CPU=$cpu_used, Memory=$memory_used, Storage=$storage_used"
-        
+
         # Check if approaching limits
         local cpu_limit=$(echo "$quota_status" | jq -r '.spec.hard."requests.cpu" // "10"')
         local memory_limit=$(echo "$quota_status" | jq -r '.spec.hard."requests.memory" // "20Gi"')
-        
+
         success "Resource quotas within limits"
     else
         warning "Resource quota not found"
@@ -272,14 +272,14 @@ check_resource_quotas() {
 # Check and recover required infrastructure components
 check_infrastructure_components() {
     log "Checking infrastructure components..."
-    
+
     local missing_components=()
     local unhealthy_components=()
-    
+
     for component in "${!REQUIRED_INFRA[@]}"; do
         local resource_type="${REQUIRED_INFRA[$component]}"
         log "Checking $component ($resource_type)..."
-        
+
         if ! kubectl get "$resource_type" "$component" -n "$NAMESPACE" &> /dev/null; then
             missing_components+=("$component")
             warning "$component ($resource_type) not found"
@@ -290,22 +290,22 @@ check_infrastructure_components() {
             fi
         fi
     done
-    
+
     # Report findings
     if [[ ${#missing_components[@]} -gt 0 ]]; then
         error "Missing components: ${missing_components[*]}"
         recover_missing_components "${missing_components[@]}"
     fi
-    
+
     if [[ ${#unhealthy_components[@]} -gt 0 ]]; then
         warning "Unhealthy components: ${unhealthy_components[*]}"
         recover_unhealthy_components "${unhealthy_components[@]}"
     fi
-    
+
     if [[ ${#missing_components[@]} -eq 0 && ${#unhealthy_components[@]} -eq 0 ]]; then
         success "All infrastructure components are healthy"
     fi
-    
+
     return 0
 }
 
@@ -313,12 +313,12 @@ check_infrastructure_components() {
 check_component_health() {
     local component="$1"
     local resource_type="$2"
-    
+
     case "$resource_type" in
         "Deployment")
             local ready_replicas=$(kubectl get deployment "$component" -n "$NAMESPACE" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo "0")
             local desired_replicas=$(kubectl get deployment "$component" -n "$NAMESPACE" -o jsonpath='{.spec.replicas}' 2>/dev/null || echo "1")
-            
+
             if [[ "$ready_replicas" == "$desired_replicas" && "$ready_replicas" -gt 0 ]]; then
                 success "$component deployment is healthy ($ready_replicas/$desired_replicas ready)"
                 return 0
@@ -330,7 +330,7 @@ check_component_health() {
         "StatefulSet")
             local ready_replicas=$(kubectl get statefulset "$component" -n "$NAMESPACE" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo "0")
             local desired_replicas=$(kubectl get statefulset "$component" -n "$NAMESPACE" -o jsonpath='{.spec.replicas}' 2>/dev/null || echo "1")
-            
+
             if [[ "$ready_replicas" == "$desired_replicas" && "$ready_replicas" -gt 0 ]]; then
                 success "$component statefulset is healthy ($ready_replicas/$desired_replicas ready)"
                 return 0
@@ -353,12 +353,12 @@ check_component_health() {
 # Recover missing components
 recover_missing_components() {
     local missing_components=("$@")
-    
+
     log "Recovering missing infrastructure components..."
-    
+
     for component in "${missing_components[@]}"; do
         log "Recovering component: $component"
-        
+
         case "$component" in
             "vault")
                 deploy_vault
@@ -397,7 +397,7 @@ recover_missing_components() {
 # Deploy Vault
 deploy_vault() {
     log "Deploying HashiCorp Vault..."
-    
+
     # Apply Vault deployment from our KIP configuration
     if [[ -f "../vaults/vault-deployment.yaml" ]]; then
         kubectl apply -f "../vaults/vault-deployment.yaml"
@@ -406,7 +406,7 @@ deploy_vault() {
         warning "Vault deployment manifest not found, creating minimal deployment"
         create_minimal_vault_deployment
     fi
-    
+
     # Wait for Vault to be ready
     kubectl wait --for=condition=available deployment/vault -n "$NAMESPACE" --timeout=300s || warning "Vault deployment timeout"
 }
@@ -789,18 +789,18 @@ EOF
 # Recover unhealthy components
 recover_unhealthy_components() {
     local unhealthy_components=("$@")
-    
+
     log "Recovering unhealthy infrastructure components..."
-    
+
     for component in "${unhealthy_components[@]}"; do
         log "Recovering unhealthy component: $component"
-        
+
         # Try to restart the component
         restart_component "$component"
-        
+
         # Check logs for issues
         check_component_logs "$component"
-        
+
         # Verify recovery
         sleep 10
         local resource_type="${REQUIRED_INFRA[$component]}"
@@ -816,9 +816,9 @@ recover_unhealthy_components() {
 restart_component() {
     local component="$1"
     local resource_type="${REQUIRED_INFRA[$component]}"
-    
+
     log "Restarting $component ($resource_type)..."
-    
+
     case "$resource_type" in
         "Deployment")
             kubectl rollout restart deployment "$component" -n "$NAMESPACE"
@@ -837,12 +837,12 @@ restart_component() {
 # Check component logs
 check_component_logs() {
     local component="$1"
-    
+
     log "Checking logs for $component..."
-    
+
     # Get pod name
     local pod_name=$(kubectl get pods -n "$NAMESPACE" -l app="$component" -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
-    
+
     if [[ -n "$pod_name" ]]; then
         log "Recent logs for $component ($pod_name):"
         kubectl logs "$pod_name" -n "$NAMESPACE" --tail=10 || warning "Could not retrieve logs for $component"
@@ -854,14 +854,14 @@ check_component_logs() {
 # Check and fix network configuration
 check_network_configuration() {
     log "Checking network configuration..."
-    
+
     local network_issues=()
-    
+
     # Check services
     for component in "${!NETWORK_CONFIG[@]}"; do
         local port="${NETWORK_CONFIG[$component]}"
         log "Checking service: $component:$port"
-        
+
         if ! kubectl get service "$component" -n "$NAMESPACE" &> /dev/null; then
             network_issues+=("service-$component")
             warning "Service $component not found"
@@ -876,28 +876,28 @@ check_network_configuration() {
             fi
         fi
     done
-    
+
     # Check network policies
     check_network_policies
-    
+
     # Check ingress configuration
     check_ingress_configuration
-    
+
     # Fix identified issues
     if [[ ${#network_issues[@]} -gt 0 ]]; then
         fix_network_issues "${network_issues[@]}"
     fi
-    
+
     return 0
 }
 
 # Check network policies
 check_network_policies() {
     log "Checking network policies..."
-    
+
     # List current network policies
     local policies=$(kubectl get networkpolicies -n "$NAMESPACE" -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || echo "")
-    
+
     if [[ -z "$policies" ]]; then
         warning "No network policies found. Creating default policies..."
         create_default_network_policies
@@ -953,17 +953,17 @@ EOF
 # Check ingress configuration
 check_ingress_configuration() {
     log "Checking ingress configuration..."
-    
+
     # Check if ingress controller is available
     if ! kubectl get ingressclass &> /dev/null; then
         warning "No ingress class found"
     else
         success "Ingress classes available"
     fi
-    
+
     # Check KIP ingresses
     local ingresses=$(kubectl get ingress -n "$NAMESPACE" -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || echo "")
-    
+
     if [[ -n "$ingresses" ]]; then
         success "Ingresses found: $ingresses"
     else
@@ -974,9 +974,9 @@ check_ingress_configuration() {
 # Fix network issues
 fix_network_issues() {
     local issues=("$@")
-    
+
     log "Fixing network issues..."
-    
+
     for issue in "${issues[@]}"; do
         case "$issue" in
             service-*)
@@ -992,7 +992,7 @@ fix_network_issues() {
                 ;;
         esac
     done
-    
+
     # Update audit log
     if command -v jq &> /dev/null; then
         local fixes_json=$(printf '%s\n' "${issues[@]}" | jq -R . | jq -s .)
@@ -1004,9 +1004,9 @@ fix_network_issues() {
 create_service_for_component() {
     local component="$1"
     local port="${NETWORK_CONFIG[$component]}"
-    
+
     log "Creating service for $component on port $port..."
-    
+
     cat <<EOF | kubectl apply -f -
 apiVersion: v1
 kind: Service
@@ -1030,12 +1030,12 @@ EOF
 # Fix service endpoints
 fix_service_endpoints() {
     local component="$1"
-    
+
     log "Fixing service endpoints for $component..."
-    
+
     # Check if pods exist with correct labels
     local pods=$(kubectl get pods -n "$NAMESPACE" -l app="$component" -o jsonpath='{.items[*].metadata.name}' 2>/dev/null || echo "")
-    
+
     if [[ -z "$pods" ]]; then
         warning "No pods found for component $component"
         # Try to recreate the deployment
@@ -1059,9 +1059,9 @@ fix_service_endpoints() {
 # Validate recovered infrastructure
 validate_infrastructure() {
     log "Validating recovered infrastructure..."
-    
+
     local validation_results=()
-    
+
     # Test 1: All required components are running
     log "Testing component availability..."
     for component in "${!REQUIRED_INFRA[@]}"; do
@@ -1072,7 +1072,7 @@ validate_infrastructure() {
             validation_results+=("$component:FAIL")
         fi
     done
-    
+
     # Test 2: Network connectivity
     log "Testing network connectivity..."
     if test_network_connectivity; then
@@ -1080,7 +1080,7 @@ validate_infrastructure() {
     else
         validation_results+=("network:FAIL")
     fi
-    
+
     # Test 3: Storage availability
     log "Testing storage availability..."
     if test_storage_availability; then
@@ -1088,15 +1088,15 @@ validate_infrastructure() {
     else
         validation_results+=("storage:FAIL")
     fi
-    
+
     # Report results
     local passed=0
     local failed=0
-    
+
     for result in "${validation_results[@]}"; do
         local test_name=$(echo "$result" | cut -d: -f1)
         local test_status=$(echo "$result" | cut -d: -f2)
-        
+
         if [[ "$test_status" == "PASS" ]]; then
             success "Validation passed: $test_name"
             ((passed++))
@@ -1105,9 +1105,9 @@ validate_infrastructure() {
             ((failed++))
         fi
     done
-    
+
     log "Infrastructure validation results: $passed passed, $failed failed"
-    
+
     if [[ $failed -eq 0 ]]; then
         success "All infrastructure validation tests passed"
         return 0
@@ -1121,11 +1121,11 @@ validate_infrastructure() {
 test_network_connectivity() {
     # Try to connect between services
     local test_pod=$(kubectl get pods -n "$NAMESPACE" -l app=korechain-api -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
-    
+
     if [[ -z "$test_pod" ]]; then
         return 1
     fi
-    
+
     # Test connection to other services
     for service in vault ull-api lick-service; do
         if kubectl exec -n "$NAMESPACE" "$test_pod" -- nc -z "$service" 8200 2>/dev/null || \
@@ -1135,7 +1135,7 @@ test_network_connectivity() {
             return 1
         fi
     done
-    
+
     return 0
 }
 
@@ -1143,20 +1143,20 @@ test_network_connectivity() {
 test_storage_availability() {
     # Check if PVCs are bound
     local pvcs=$(kubectl get pvc -n "$NAMESPACE" -o jsonpath='{.items[*].status.phase}' 2>/dev/null || echo "")
-    
+
     for phase in $pvcs; do
         if [[ "$phase" != "Bound" ]]; then
             return 1
         fi
     done
-    
+
     return 0
 }
 
 # Log to KoreChain
 log_to_korechain() {
     log "Logging infrastructure recovery to KoreChain..."
-    
+
     local recovery_summary="{
         \"operation\": \"infrastructure_recovery\",
         \"timestamp\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",
@@ -1167,10 +1167,10 @@ log_to_korechain() {
         \"network_fixes\": $(jq -c '.network_fixes // []' "$RECOVERY_LOG" 2>/dev/null || echo '[]'),
         \"status\": \"completed\"
     }"
-    
+
     if command -v kubectl &> /dev/null; then
         local korechain_pod=$(kubectl get pods -n "$NAMESPACE" -l app=korechain-api -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
-        
+
         if [[ -n "$korechain_pod" ]]; then
             kubectl exec -n "$NAMESPACE" "$korechain_pod" -- curl -s -X POST \
                 "http://localhost:8080/api/v1/audit/events" \
@@ -1185,15 +1185,17 @@ log_to_korechain() {
 # Generate recovery report
 generate_recovery_report() {
     log "Generating infrastructure recovery report..."
-    
+
     local report_file="/tmp/infra-recovery-report-$(date +%Y%m%d-%H%M%S).md"
-    
+
     cat > "$report_file" <<EOF
 # Infrastructure Recovery Report
 
-**Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")  
-**Operator**: ${USER:-unknown}  
-**Namespace**: $NAMESPACE  
+**Date**: $(date -u +"%Y-%m-%d %H:%M:%S UTC")
+
+**Operator**: ${USER:-unknown}
+
+**Namespace**: $NAMESPACE
 
 ## Recovery Summary
 
@@ -1251,57 +1253,57 @@ EOF
 # Main execution
 main() {
     log "KIP Infrastructure Recovery starting..."
-    
+
     # Create audit log
     create_audit_log
-    
+
     # Check prerequisites
     if ! check_prerequisites; then
         error "Prerequisites check failed"
         exit 1
     fi
-    
+
     # Create backup
     create_backup
-    
+
     # Update audit log phase
     update_audit_log "phase" "\"namespace_check\""
-    
+
     # Check namespace infrastructure
     check_namespace_infrastructure
-    
+
     # Update audit log phase
     update_audit_log "phase" "\"component_check\""
-    
+
     # Check infrastructure components
     check_infrastructure_components
-    
+
     # Update audit log phase
     update_audit_log "phase" "\"network_check\""
-    
+
     # Check network configuration
     check_network_configuration
-    
+
     # Update audit log phase
     update_audit_log "phase" "\"validation\""
-    
+
     # Validate recovered infrastructure
     if validate_infrastructure; then
         success "Infrastructure validation passed"
     else
         warning "Some infrastructure validation tests failed"
     fi
-    
+
     # Update audit log phase
     update_audit_log "phase" "\"completed\""
     update_audit_log "status" "\"completed\""
-    
+
     # Log to KoreChain
     log_to_korechain
-    
+
     # Generate report
     generate_recovery_report
-    
+
     success "Infrastructure recovery completed!"
     log "Next steps:"
     log "  1. Monitor services for stability"

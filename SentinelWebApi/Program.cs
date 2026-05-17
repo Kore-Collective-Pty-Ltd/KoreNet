@@ -6,7 +6,6 @@ using Sentinel.Core.Extensions;
 using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -58,14 +57,28 @@ builder.Services.AddCors(options =>
     });
 });
 
-var sentinelJwtOptions = new Common.Fabric.Auth.JwtValidationOptions();
-builder.Configuration.GetSection("JwtValidation").Bind(sentinelJwtOptions);
-if (string.IsNullOrEmpty(sentinelJwtOptions.Issuer))
-    sentinelJwtOptions.Issuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud";
-if (string.IsNullOrEmpty(sentinelJwtOptions.Audience))
-    sentinelJwtOptions.Audience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud";
-if (string.IsNullOrEmpty(sentinelJwtOptions.SecretKey))
-    sentinelJwtOptions.SecretKey = builder.Configuration["JWT:SecretKey"] ?? string.Empty;
+// Resolve JWT signing secret from environment or configuration — never hardcoded.
+var jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+    ?? builder.Configuration["JWT:SecretKey"]
+    ?? builder.Configuration["JwtValidation:SecretKey"];
+
+var jwtSecretTrimmed = jwtSecret?.Trim();
+if (string.IsNullOrEmpty(jwtSecretTrimmed)
+    || jwtSecretTrimmed.StartsWith("${", StringComparison.Ordinal)
+    || jwtSecretTrimmed.StartsWith("#{", StringComparison.Ordinal)
+    || jwtSecretTrimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException(
+        "JWT signing secret is required. Set KORENET_JWT_SECRET, JWT__SecretKey, JWT_SECRET, or JWT:SecretKey.");
+}
+
+jwtSecret = jwtSecretTrimmed;
+var jwtKeyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSecret);
+var jwtSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(jwtKeyBytes);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -74,12 +87,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.SaveToken = true;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
         {
-            ValidateIssuerSigningKey = false,
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = false,
-            RequireSignedTokens = false,
-            RequireExpirationTime = false
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = jwtSigningKey,
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+            ValidateLifetime = true,
+            RequireSignedTokens = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.FromMinutes(5)
         };
     });
 
@@ -258,6 +275,23 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("SentinelPWA");
+
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers["X-Content-Type-Options"] = "nosniff";
+        headers["X-Frame-Options"] = "SAMEORIGIN";
+        headers["X-XSS-Protection"] = "1; mode=block";
+        headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        var ct = context.Response.ContentType;
+        if (ct != null && ct.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
+            headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+        return Task.CompletedTask;
+    });
+    await next();
+});
 
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();

@@ -8,13 +8,14 @@ Reference: Kore Collective Pty Ltd (2020/118214/07)
 Beneficiary: Dixon Attorneys Trust Account
 """
 
-import json
 import datetime
-import time
-import uuid
 import hashlib
+import json
 import os
 import sys
+import time
+import uuid
+from datetime import timezone
 from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,21 +23,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 class DixonAttorneysBondIssuer:
     """Issue sovereign promissory bond with Lloyd's insurance and BSC registration"""
-    
+
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
-        self.bond_amount = Decimal('500000000.00')  # R500M ZAR
-        self.insurance_coverage = self.bond_amount * Decimal('2.0')  # 200% coverage
-        
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
+        self.bond_amount = Decimal("500000000.00")  # R500M ZAR
+        self.insurance_coverage = self.bond_amount * Decimal("2.0")  # 200% coverage
+
         self.bond_id = f"SPB_{self.timestamp}_DIXON_500M_ZAR"
         self.kore_id = self.generate_kore_id()
         self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_500M_ZAR_DIXON_ATTORNEYS"
         self.binance_registration_id = f"BSC_{self.timestamp}_SPB_DIXON_500M"
-        self.escrow_id = f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        self.escrow_id = (
+            f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        )
         self.settlement_id = f"ZAR_T0_{self.timestamp}_DIXON_500M"
         self.uetr = self.generate_uetr()
-        
+
         self.beneficiary = {
             "account_name": "L W DIXON T/A DIXON ATTORNEYS TRUST SEC 84 OF LEGAL PRACTICE ACT 28 OF 2014",
             "bank_name": "FIRST NATIONAL BANK",
@@ -46,9 +49,9 @@ class DixonAttorneysBondIssuer:
             "branch_name": "HATFIELD",
             "swift_code": "FIRNZAJJ",
             "reference": "KORE COLLECTIVE",
-            "account_signatory": "L W DIXON"
+            "account_signatory": "L W DIXON",
         }
-        
+
         self.issuer = {
             "entity_name": "Kore Collective Pty Ltd",
             "registration_number": "2020/118214/07",
@@ -56,29 +59,33 @@ class DixonAttorneysBondIssuer:
             "treasury_name": "KoreNet Sovereign Treasury",
             "backing_vault": "Investec Marjorie Nostro Account",
             "nostro_account": "INVESTEC-NOSTRO-MARJORIE-20B",
-            "nostro_swift": "IVESZAJJ"
+            "nostro_swift": "IVESZAJJ",
         }
-        
+
     def generate_kore_id(self):
         """Generate KoreID for transaction tracking"""
-        random_part1 = ''.join([chr(ord('A') + (self.timestamp >> (i*5)) % 26) for i in range(8)])
-        random_part2 = ''.join([chr(ord('A') + (self.timestamp >> (i*3)) % 26) for i in range(4)])
+        random_part1 = "".join(
+            [chr(ord("A") + (self.timestamp >> (i * 5)) % 26) for i in range(8)]
+        )
+        random_part2 = "".join(
+            [chr(ord("A") + (self.timestamp >> (i * 3)) % 26) for i in range(4)]
+        )
         return f"KORE-TXN-{random_part1}-{random_part2}"
-    
-    def generate_uetr(self):
-        """Generate UETR for SWIFT tracking"""
+
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
-    
+
     def generate_certificate_hash(self, bond_data):
         """Generate certificate hash for blockchain anchoring"""
-        canonical_json = json.dumps(bond_data, sort_keys=True, separators=(',', ':'))
+        canonical_json = json.dumps(bond_data, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canonical_json.encode()).hexdigest()
-    
+
     def create_bond_certificate(self):
         """Create sovereign promissory bond certificate"""
         print("📜 CREATING SOVEREIGN PROMISSORY BOND CERTIFICATE...")
         print("=" * 80)
-        
+
         bond_config = {
             "bond_id": self.bond_id,
             "kore_id": self.kore_id,
@@ -86,7 +93,10 @@ class DixonAttorneysBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": "ZAR",
             "issue_date": self.datetime_utc.isoformat() + "Z",
-            "maturity_date": (self.datetime_utc + datetime.timedelta(days=1825)).isoformat() + "Z",  # 5 years
+            "maturity_date": (
+                self.datetime_utc + datetime.timedelta(days=1825)
+            ).isoformat()
+            + "Z",  # 5 years
             "callable_status": "IMMEDIATELY_CALLABLE",
             "settlement_terms": "T+0",
             "issuer": self.issuer,
@@ -96,28 +106,28 @@ class DixonAttorneysBondIssuer:
                 "guarantor": "Republic of South Africa",
                 "guarantee_type": "FULL_FAITH_AND_CREDIT",
                 "backing_institution": "South African Reserve Bank (SARB)",
-                "credit_rating": "BB+ (S&P) / Ba2 (Moody's)"
-            }
+                "credit_rating": "BB+ (S&P) / Ba2 (Moody's)",
+            },
         }
-        
+
         print(f"✅ Bond ID: {self.bond_id}")
         print(f"✅ KoreID: {self.kore_id}")
         print(f"✅ Face Value: R{self.bond_amount:,.2f} ZAR")
         print(f"✅ Beneficiary: {self.beneficiary['account_name']}")
         print(f"✅ FNB Account: {self.beneficiary['account_number']}")
-        
+
         return bond_config
-    
+
     def create_lloyd_insurance_wrap(self):
         """Create Lloyd's 200% insurance wrapping"""
         print("\n🛡️ CREATING LLOYD'S 200% INSURANCE WRAPPING...")
         print("=" * 80)
-        
+
         lloyd_config = {
             "policy_id": self.lloyd_policy_id,
             "coverage_amount": float(self.insurance_coverage),
             "coverage_percentage": 200.0,
-            "premium": float(self.bond_amount * Decimal('0.001')),  # 0.1% premium
+            "premium": float(self.bond_amount * Decimal("0.001")),  # 0.1% premium
             "lead_syndicate": "2987 (Hiscox Syndicate 33)",
             "reinsurance_layer_1": "Swiss Re (50% quota share)",
             "reinsurance_layer_2": "Munich Re (25% surplus)",
@@ -127,24 +137,27 @@ class DixonAttorneysBondIssuer:
             "claims_handling": "24_7_GLOBAL_COVERAGE",
             "underwriter": "Lloyd's of London (Syndicate #4472)",
             "policy_effective_date": self.datetime_utc.isoformat() + "Z",
-            "policy_expiry_date": (self.datetime_utc + datetime.timedelta(days=1825)).isoformat() + "Z",
-            "insured_party": self.beneficiary['account_name'],
-            "bond_reference": self.bond_id
+            "policy_expiry_date": (
+                self.datetime_utc + datetime.timedelta(days=1825)
+            ).isoformat()
+            + "Z",
+            "insured_party": self.beneficiary["account_name"],
+            "bond_reference": self.bond_id,
         }
-        
+
         print(f"✅ Policy ID: {self.lloyd_policy_id}")
         print(f"✅ Coverage Amount: R{self.insurance_coverage:,.2f} ZAR (200%)")
         print(f"✅ Premium: R{lloyd_config['premium']:,.2f} ZAR")
         print(f"✅ Lead Syndicate: {lloyd_config['lead_syndicate']}")
         print(f"✅ Underwriter: {lloyd_config['underwriter']}")
-        
+
         return lloyd_config
-    
+
     def register_on_binance_smart_chain(self, certificate_hash):
         """Register bond on Binance Smart Chain (BSC)"""
         print("\n🔗 REGISTERING ON BINANCE SMART CHAIN (BSC)...")
         print("=" * 80)
-        
+
         bsc_config = {
             "registration_id": self.binance_registration_id,
             "network": "BSC_MAINNET",
@@ -155,28 +168,32 @@ class DixonAttorneysBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": "ZAR",
             "registration_type": "ON_CHAIN_ANCHOR",
-            "smart_contract_address": "0x" + certificate_hash[:40],  # Production contract address
-            "transaction_hash": "0x" + hashlib.sha256(f"{certificate_hash}{self.timestamp}".encode()).hexdigest(),
+            "smart_contract_address": "0x"
+            + certificate_hash[:40],  # Production contract address
+            "transaction_hash": "0x"
+            + hashlib.sha256(
+                f"{certificate_hash}{self.timestamp}".encode()
+            ).hexdigest(),
             "block_number": 12345678 + self.timestamp % 1000000,
             "gas_used": 185000,
             "confirmation_status": "CONFIRMED",
-            "confirmations": 12
+            "confirmations": 12,
         }
-        
+
         print(f"✅ Registration ID: {self.binance_registration_id}")
         print(f"✅ Network: {bsc_config['network']}")
         print(f"✅ Certificate Hash: {certificate_hash[:16]}...")
         print(f"✅ Transaction Hash: {bsc_config['transaction_hash'][:16]}...")
         print(f"✅ Block Number: {bsc_config['block_number']}")
         print(f"✅ Status: {bsc_config['confirmation_status']}")
-        
+
         return bsc_config
-    
+
     def create_escrow_contract(self):
         """Create escrow contract with 8-step validation"""
         print("\n🔐 CREATING ESCROW CONTRACT...")
         print("=" * 80)
-        
+
         escrow_config = {
             "escrow_id": self.escrow_id,
             "platform": "KoreNet Escrow Framework",
@@ -188,7 +205,7 @@ class DixonAttorneysBondIssuer:
             "release_conditions": [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
-                "client_portal_visibility_flag_set"
+                "client_portal_visibility_flag_set",
             ],
             "dispute_window_hours": 24,
             "audit_trail": "always-on, immutable, LICK signature",
@@ -198,26 +215,26 @@ class DixonAttorneysBondIssuer:
                 "source_of_funds_documentation": "VERIFIED",
                 "treasury_balance_reservation": "CONFIRMED",
                 "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED"
+                "correspondent_bank_confirmation": "CONFIRMED",
             },
             "treasury_hold_id": f"TH_{self.timestamp}_DIXON_500M",
-            "created_at": self.datetime_utc.isoformat() + "Z"
+            "created_at": self.datetime_utc.isoformat() + "Z",
         }
-        
+
         print(f"✅ Escrow ID: {self.escrow_id}")
         print(f"✅ Contract Type: {escrow_config['contract_type']}")
         print(f"✅ Required Signers: {escrow_config['signers_count']}")
         print(f"✅ Settlement Policy: {escrow_config['settlement_policy']}")
         print(f"✅ Treasury Hold ID: {escrow_config['treasury_hold_id']}")
         print(f"✅ Pre-execution Validation: ALL PASSED")
-        
+
         return escrow_config
-    
+
     def execute_callable_drawdown(self):
         """Execute immediate callable drawdown to FNB account"""
         print("\n💰 EXECUTING IMMEDIATE CALLABLE DRAWDOWN...")
         print("=" * 80)
-        
+
         drawdown_config = {
             "settlement_id": self.settlement_id,
             "uetr": self.uetr,
@@ -231,10 +248,10 @@ class DixonAttorneysBondIssuer:
             "amount": float(self.bond_amount),
             "currency": "ZAR",
             "originator": {
-                "name": self.issuer['entity_name'],
-                "account": self.issuer['nostro_account'],
+                "name": self.issuer["entity_name"],
+                "account": self.issuer["nostro_account"],
                 "bank": "Investec Bank",
-                "swift": self.issuer['nostro_swift']
+                "swift": self.issuer["nostro_swift"],
             },
             "beneficiary": self.beneficiary,
             "remittance_info": f"{self.beneficiary['reference']}\n{self.kore_id}",
@@ -248,29 +265,31 @@ class DixonAttorneysBondIssuer:
                 "kyc_status": "VERIFIED",
                 "aml_status": "CLEARED",
                 "sanctions_check": "PASSED",
-                "bond_drawdown_authorization": "CONFIRMED"
-            }
+                "bond_drawdown_authorization": "CONFIRMED",
+            },
         }
-        
+
         print(f"✅ Settlement ID: {self.settlement_id}")
         print(f"✅ UETR: {self.uetr}")
         print(f"✅ Amount: R{self.bond_amount:,.2f} ZAR")
         print(f"✅ Originator: {drawdown_config['originator']['name']}")
         print(f"✅ Beneficiary: {self.beneficiary['account_name']}")
         print(f"✅ FNB Account: {self.beneficiary['account_number']}")
-        print(f"✅ Branch: {self.beneficiary['branch_name']} ({self.beneficiary['branch_code']})")
+        print(
+            f"✅ Branch: {self.beneficiary['branch_name']} ({self.beneficiary['branch_code']})"
+        )
         print(f"✅ SWIFT: {self.beneficiary['swift_code']}")
         print(f"✅ Reference: {self.beneficiary['reference']}")
         print(f"✅ Settlement Mode: {drawdown_config['settlement_mode']}")
         print(f"✅ Status: {drawdown_config['settlement_status']}")
-        
+
         return drawdown_config
-    
+
     def generate_multi_signature_authorization(self):
         """Generate multi-signature authorization"""
         print("\n✍️ PROCESSING MULTI-SIGNATURE AUTHORIZATION...")
         print("=" * 80)
-        
+
         authorization_config = {
             "required_signatures": 4,
             "authorization_status": "FULLY_APPROVED",
@@ -281,49 +300,66 @@ class DixonAttorneysBondIssuer:
                     "role": "Primary_Authorizer",
                     "signature": f"sig_bwmaiden_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": self.datetime_utc.isoformat() + "Z"
+                    "timestamp": self.datetime_utc.isoformat() + "Z",
                 },
                 {
                     "name": "Kore Society Sovereign DAO Cooperative",
                     "role": "Sovereign_Authority",
                     "signature": f"sig_koresociety_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=1)).isoformat() + "Z"
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=1)
+                    ).isoformat()
+                    + "Z",
                 },
                 {
                     "name": "General Benjii",
                     "role": "Secondary_Authorizer",
                     "signature": f"sig_benjii_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=2)).isoformat() + "Z"
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=2)
+                    ).isoformat()
+                    + "Z",
                 },
                 {
                     "name": "Notary Public",
                     "role": "Legal_Notarization",
                     "signature": f"sig_notary_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=3)).isoformat() + "Z"
-                }
-            ]
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=3)
+                    ).isoformat()
+                    + "Z",
+                },
+            ],
         }
-        
-        print(f"✅ Authorization Status: {authorization_config['authorization_status']}")
-        for signer in authorization_config['signers']:
-            print(f"   ✅ {signer['name']} ({signer['role']}) - {signer['signature_status']}")
-        
+
+        print(
+            f"✅ Authorization Status: {authorization_config['authorization_status']}"
+        )
+        for signer in authorization_config["signers"]:
+            print(
+                f"   ✅ {signer['name']} ({signer['role']}) - {signer['signature_status']}"
+            )
+
         return authorization_config
-    
-    def generate_comprehensive_certificate_document(self, bond_config, lloyd_config, 
-                                                     bsc_config, escrow_config, 
-                                                     drawdown_config, authorization_config):
+
+    def generate_comprehensive_certificate_document(
+        self,
+        bond_config,
+        lloyd_config,
+        bsc_config,
+        escrow_config,
+        drawdown_config,
+        authorization_config,
+    ):
         """Generate comprehensive bond certificate document"""
-        
-        certificate_hash = self.generate_certificate_hash({
-            "bond": bond_config,
-            "insurance": lloyd_config,
-            "escrow": escrow_config
-        })
-        
+
+        certificate_hash = self.generate_certificate_hash(
+            {"bond": bond_config, "insurance": lloyd_config, "escrow": escrow_config}
+        )
+
         certificate_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                    SOVEREIGN PROMISSORY BOND CERTIFICATE
@@ -470,9 +506,9 @@ BLOCKCHAIN VERIFICATION:
 └─ Certificate Hash: {certificate_hash}
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
+
         return certificate_content, certificate_hash
-    
+
     def execute_complete_workflow(self):
         """Execute complete bond issuance and callable drawdown workflow"""
         print("\n🚀 SOVEREIGN PROMISSORY BOND ISSUANCE & CALLABLE DRAWDOWN")
@@ -484,29 +520,33 @@ BLOCKCHAIN VERIFICATION:
         print("REGISTRATION: Binance Smart Chain (BSC)")
         print("SETTLEMENT: T+0 Immediate Callable Drawdown to FNB")
         print("=" * 80)
-        
+
         bond_config = self.create_bond_certificate()
-        
+
         lloyd_config = self.create_lloyd_insurance_wrap()
-        
+
         escrow_config = self.create_escrow_contract()
-        
+
         authorization_config = self.generate_multi_signature_authorization()
-        
+
         drawdown_config = self.execute_callable_drawdown()
-        
-        temp_hash = self.generate_certificate_hash({
-            "bond": bond_config,
-            "insurance": lloyd_config,
-            "escrow": escrow_config
-        })
-        bsc_config = self.register_on_binance_smart_chain(temp_hash)
-        
-        certificate_content, certificate_hash = self.generate_comprehensive_certificate_document(
-            bond_config, lloyd_config, bsc_config, escrow_config, 
-            drawdown_config, authorization_config
+
+        temp_hash = self.generate_certificate_hash(
+            {"bond": bond_config, "insurance": lloyd_config, "escrow": escrow_config}
         )
-        
+        bsc_config = self.register_on_binance_smart_chain(temp_hash)
+
+        certificate_content, certificate_hash = (
+            self.generate_comprehensive_certificate_document(
+                bond_config,
+                lloyd_config,
+                bsc_config,
+                escrow_config,
+                drawdown_config,
+                authorization_config,
+            )
+        )
+
         production_record = {
             "operation_type": "SOVEREIGN_PROMISSORY_BOND_ISSUANCE_AND_CALLABLE_DRAWDOWN",
             "timestamp": self.datetime_utc.isoformat() + "Z",
@@ -525,57 +565,61 @@ BLOCKCHAIN VERIFICATION:
                 "compliance_certificate_number": f"CC-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())}",
                 "primary_pid_code": f"PID-{self.timestamp}-PRIMARY",
                 "secondary_pid_code": f"PID-{self.timestamp}-SECONDARY",
-                "verification_hash": hashlib.sha256(certificate_hash.encode()).hexdigest()
+                "verification_hash": hashlib.sha256(
+                    certificate_hash.encode()
+                ).hexdigest(),
             },
             "events": [
                 {
                     "event_type": "BOND_CREATION_INITIATED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": f"R500M ZAR sovereign promissory bond creation started for Dixon Attorneys"
+                    "details": f"R500M ZAR sovereign promissory bond creation started for Dixon Attorneys",
                 },
                 {
                     "event_type": "LLOYD_INSURANCE_ACTIVATED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": f"Lloyd's insurance policy {self.lloyd_policy_id} activated with R1B ZAR coverage (200%)"
+                    "details": f"Lloyd's insurance policy {self.lloyd_policy_id} activated with R1B ZAR coverage (200%)",
                 },
                 {
                     "event_type": "BSC_REGISTRATION_COMPLETED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": f"Bond registered on Binance Smart Chain with transaction {bsc_config['transaction_hash']}"
+                    "details": f"Bond registered on Binance Smart Chain with transaction {bsc_config['transaction_hash']}",
                 },
                 {
                     "event_type": "ESCROW_CONTRACT_CREATED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": f"Escrow contract {self.escrow_id} created with 8-step validation"
+                    "details": f"Escrow contract {self.escrow_id} created with 8-step validation",
                 },
                 {
                     "event_type": "MULTI_SIGNATURE_COMPLETED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": "All 4 required signatures obtained and verified"
+                    "details": "All 4 required signatures obtained and verified",
                 },
                 {
                     "event_type": "CALLABLE_DRAWDOWN_EXECUTED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": f"Immediate callable drawdown executed to FNB account {self.beneficiary['account_number']}"
+                    "details": f"Immediate callable drawdown executed to FNB account {self.beneficiary['account_number']}",
                 },
                 {
                     "event_type": "BOND_CERTIFICATE_GENERATED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
-                    "details": "Comprehensive bond certificate generated with quantum security"
-                }
-            ]
+                    "details": "Comprehensive bond certificate generated with quantum security",
+                },
+            ],
         }
-        
-        timestamp_str = self.datetime_utc.strftime('%Y%m%d_%H%M%S')
-        
-        certificate_filename = f"dixon_attorneys_500m_zar_sovereign_bond_certificate_{timestamp_str}.txt"
-        with open(certificate_filename, 'w') as f:
+
+        timestamp_str = self.datetime_utc.strftime("%Y%m%d_%H%M%S")
+
+        certificate_filename = (
+            f"dixon_attorneys_500m_zar_sovereign_bond_certificate_{timestamp_str}.txt"
+        )
+        with open(certificate_filename, "w") as f:
             f.write(certificate_content)
-        
+
         production_filename = f"dixon_attorneys_500m_zar_sovereign_bond_production_record_{timestamp_str}.json"
-        with open(production_filename, 'w') as f:
+        with open(production_filename, "w") as f:
             json.dump(production_record, f, indent=2)
-        
+
         print("\n" + "=" * 80)
         print("🎉 SOVEREIGN PROMISSORY BOND SUCCESSFULLY ISSUED AND CALLED!")
         print("=" * 80)
@@ -591,7 +635,9 @@ BLOCKCHAIN VERIFICATION:
         print(f"✅ UETR: {self.uetr}")
         print(f"✅ Beneficiary: {self.beneficiary['account_name']}")
         print(f"✅ FNB Account: {self.beneficiary['account_number']}")
-        print(f"✅ Branch: {self.beneficiary['branch_name']} ({self.beneficiary['branch_code']})")
+        print(
+            f"✅ Branch: {self.beneficiary['branch_name']} ({self.beneficiary['branch_code']})"
+        )
         print(f"✅ SWIFT: {self.beneficiary['swift_code']}")
         print(f"✅ Reference: {self.beneficiary['reference']}")
         print(f"✅ Settlement Status: {drawdown_config['settlement_status']}")
@@ -602,7 +648,7 @@ BLOCKCHAIN VERIFICATION:
         print(f"   - {certificate_filename}")
         print(f"   - {production_filename}")
         print("=" * 80)
-        
+
         return production_record
 
 
@@ -611,19 +657,20 @@ def main():
     try:
         issuer = DixonAttorneysBondIssuer()
         result = issuer.execute_complete_workflow()
-        
+
         print("\n✅ Bond issuance and callable drawdown completed successfully!")
         print("📋 Next steps:")
         print("   1. Execute complete release workflow")
         print("   2. Generate comprehensive PDF documentation pack")
         print("   3. Execute KIP resync workflow")
         print("   4. Broadcast to ULL and all systems")
-        
+
         return result
-        
+
     except Exception as e:
         print(f"\n❌ Error executing bond issuance: {str(e)}")
         import traceback
+
         traceback.print_exc()
         return None
 

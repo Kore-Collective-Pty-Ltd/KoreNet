@@ -27,12 +27,15 @@ public static class VisibilityWatchdogServiceExtensions
         services.Configure<CrmEscalationOptions>(options =>
         {
             configuration.GetSection("Escalation:Crm").Bind(options);
-            if (string.IsNullOrWhiteSpace(options.CrmApiKey))
+            if (IsUnresolvedPlaceholder(options.CrmApiKey))
             {
-                options.CrmApiKey = configuration["CRM:ApiKey"]
-                    ?? Environment.GetEnvironmentVariable("CRM_API_KEY")
-                    ?? Environment.GetEnvironmentVariable("SENTINEL_BEARER")
-                    ?? Environment.GetEnvironmentVariable("SENTINEL-BEARER");
+                options.CrmApiKey = FirstResolvedSecret(
+                    ResolvePlaceholderEnv(options.CrmApiKey),
+                    configuration["Escalation:Crm:CrmApiKey"],
+                    configuration["CRM:ApiKey"],
+                    Environment.GetEnvironmentVariable("CRM_API_KEY"),
+                    Environment.GetEnvironmentVariable("SENTINEL_BEARER"),
+                    Environment.GetEnvironmentVariable("SENTINEL-BEARER"));
             }
         });
         services.Configure<ServiceBusEscalationOptions>(configuration.GetSection("Escalation:ServiceBus"));
@@ -90,5 +93,45 @@ public static class VisibilityWatchdogServiceExtensions
         services.AddHostedService<VisibilityWatchdogWorker>();
 
         return services;
+    }
+
+    private static bool IsUnresolvedPlaceholder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return true;
+
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal) ||
+               trimmed.StartsWith("#{", StringComparison.Ordinal) ||
+               trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Resolves ${ENV_VAR} placeholders to the named environment variable (e.g. CRM_API_KEY or SENTINEL_BEARER).
+    /// </summary>
+    private static string? ResolvePlaceholderEnv(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var trimmed = value.Trim();
+        if (!trimmed.StartsWith("${", StringComparison.Ordinal) || !trimmed.EndsWith('}'))
+            return null;
+
+        var envName = trimmed[2..^1];
+        return string.IsNullOrWhiteSpace(envName)
+            ? null
+            : Environment.GetEnvironmentVariable(envName);
+    }
+
+    private static string? FirstResolvedSecret(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (!IsUnresolvedPlaceholder(value))
+                return value!.Trim();
+        }
+
+        return null;
     }
 }

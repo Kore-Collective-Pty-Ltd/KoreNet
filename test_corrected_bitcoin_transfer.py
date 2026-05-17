@@ -14,6 +14,7 @@ import json
 import jwt
 
 import datetime
+from datetime import timezone
 
 import hashlib
 
@@ -24,7 +25,7 @@ import sys
 import uuid
 
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -67,8 +68,8 @@ def generate_working_jwt_token() -> str:
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",

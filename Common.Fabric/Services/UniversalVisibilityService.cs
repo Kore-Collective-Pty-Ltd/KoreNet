@@ -466,6 +466,7 @@ namespace Common.Fabric.Services
         public List<TransactionFlowStep> FlowSteps { get; set; } = new();
         public TimeSpan TotalDuration { get; set; }
         public string CurrentStatus { get; set; } = string.Empty;
+        public string CurrentApoState { get; set; } = string.Empty;
     }
 
     public class TransactionFlowStep

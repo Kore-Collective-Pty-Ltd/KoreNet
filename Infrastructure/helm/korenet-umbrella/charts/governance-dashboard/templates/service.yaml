@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "governance-dashboard.fullname" . }}
-  labels:
-    {{- include "governance-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "governance-dashboard.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,5 +11,4 @@ spec:
       targetPort: {{ .Values.service.http.targetPort }}
       protocol: TCP
 
-  selector:
-    {{- include "governance-dashboard.selectorLabels" . | nindent 4 }}
+  selector: {{ include "governance-dashboard.selectorLabels" . | nindent 4 }}

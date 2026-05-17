@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Escalation Service - Version 77.7.7
+    /// Escalation Service - Version 7.7.7
     /// Handles 6-tier escalation for Sentinel Live-Fire triggers.
     /// 
     /// Tiers:

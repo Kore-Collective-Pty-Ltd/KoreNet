@@ -5,13 +5,14 @@ User feedback: "Not real hash" - previous hashes were generated, not real blockc
 This script calls the actual KoreNet blockchain service methods to execute real transfers
 """
 
-import requests
 import json
 import os
-from datetime import datetime, timezone
 import time
+from datetime import datetime, timezone
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+import requests
+
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def verify_transaction_on_blockchain(txid, network):

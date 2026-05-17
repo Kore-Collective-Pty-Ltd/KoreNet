@@ -24,11 +24,10 @@
     <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.22.0" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.3" />
-  </ItemGroup>
+</ItemGroup>
 
     <ItemGroup>
-      <Protobuf Include="Protos\*.proto" GrpcServices="Server" />
+      <Protobuf Include="Protos\*.proto" GrpcServices="Both" />
     </ItemGroup>
 
         <!-- Prevent appsettings.json from being copied to referencing projects during publish -->
@@ -41,6 +40,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 

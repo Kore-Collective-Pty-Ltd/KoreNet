@@ -48,7 +48,7 @@ def pair_capitec_with_master_vault():
         "bankName": "Capitec Business",
         "swiftCode": "CABLZAJJ",
         "accountNumber": "1053597150",
-        "branchCode": "450105",
+        "branchCode": "470010",
         "accountHolder": "KORE COLLECTIVE (PTY)LTD",
         "accountType": "business",
     }
@@ -86,7 +86,7 @@ def pair_capitec_with_master_vault():
         headers_create = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_create["Authorization"] = (
-                f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+                f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"
             )
             headers_create["X-KoreNet-Client"] = "escrow-release/v1.2"
 
@@ -114,7 +114,7 @@ def pair_capitec_with_master_vault():
         print("\nðŸ”— Step 2: Pairing bank account with master vault...")
         headers = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
-            headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+            headers["Authorization"] = f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"
             headers["X-KoreNet-Client"] = "escrow-release/v1.2"
 
         bank_pairing_request = {
@@ -241,7 +241,7 @@ def pair_capitec_with_master_vault():
         headers_card = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_card["Authorization"] = (
-                f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+                f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"
             )
             headers_card["X-KoreNet-Client"] = "escrow-release/v1.2"
 
@@ -281,7 +281,7 @@ def pair_capitec_with_master_vault():
         headers_sync = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_sync["Authorization"] = (
-                f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+                f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"
             )
             headers_sync["X-KoreNet-Client"] = "escrow-release/v1.2"
 
@@ -319,7 +319,7 @@ def pair_capitec_with_master_vault():
         headers_load = {"Content-Type": "application/json"}
         if "localhost" not in api_base_url:
             headers_load["Authorization"] = (
-                f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}"
+                f"Bearer {os.getenv('KORENET_PROD_TOKEN')}"
             )
             headers_load["X-KoreNet-Client"] = "escrow-release/v1.2"
 

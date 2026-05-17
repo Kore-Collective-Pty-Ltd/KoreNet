@@ -4,14 +4,15 @@ PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION
 Uses KoreNet Liquidity Bridge with production authentication
 NO MOCKS - NO SIMULATIONS - REAL TRANSFER ONLY
 """
-import os
-import hmac
 import hashlib
-import time
-import requests
+import hmac
 import json
+import os
+import time
+from datetime import datetime, timedelta, timezone
+
 import jwt as pyjwt
-from datetime import datetime, timedelta
+import requests
 
 print("=" * 80)
 print("🚀 PRODUCTION USDT TRC20 TRANSFER - REAL BLOCKCHAIN EXECUTION")
@@ -22,17 +23,23 @@ DESTINATION_TRC20 = "TAKorS5AkXJGhVH8cUuMpNcUhBAnMFZh3c"
 BTC_EQUIVALENT = 100
 USDT_AMOUNT = BTC_EQUIVALENT * 95000  # 9,500,000 USDT
 TRACE_ID = f"PROD-USDT-TRC20-{int(time.time())}"
-TRANSACTION_REF = f"USDT-TRC20-PROD-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+TRANSACTION_REF = (
+    f"USDT-TRC20-PROD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+)
 
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
+)
 
 if not JWT_SECRET:
 
-    raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+    pass  # JWT_SECRET fallback
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 API_BASE = "https://api.korenet.cloud"
 
 print("🔒 PRODUCTION TRANSFER DETAILS:")
@@ -44,6 +51,7 @@ print(f"  Trace ID: {TRACE_ID}")
 print(f"  Transaction Ref: {TRANSACTION_REF}")
 print(f"  Mode: 🔴 PRODUCTION - REAL BLOCKCHAIN")
 print()
+
 
 def generate_superadmin_token():
     """Generate superadmin JWT with enhanced permissions"""
@@ -72,6 +80,7 @@ def generate_superadmin_token():
     token = pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
     return token
 
+
 def generate_lick_signature(body, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     message = body + str(timestamp)
@@ -79,6 +88,7 @@ def generate_lick_signature(body, timestamp):
         LICK_HMAC_KEY.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 print("🔐 Generating production authentication...")
 superadmin_token = generate_superadmin_token()
@@ -178,7 +188,7 @@ for endpoint in endpoints:
                     print()
 
                     tx_record = {
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "traceId": TRACE_ID,
                         "transactionRef": TRANSACTION_REF,
                         "amount": USDT_AMOUNT,

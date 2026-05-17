@@ -44,18 +44,23 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, PATCH, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization"
-    # Certificate management with Let's Encrypt
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Using Azure Key Vault Premium wildcard certificate
     # Health check configuration
     nginx.ingress.kubernetes.io/health-check-path: "/health/ready"
     # Rate limiting (optional - adjust as needed)
     nginx.ingress.kubernetes.io/limit-rps: "100"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
   - hosts:
     - api.korenet.cloud
-    secretName: api-korenet-cloud-tls  # New certificate will be auto-generated
+    secretName: wildcardcloudcert
   rules:
   - host: api.korenet.cloud
     http:

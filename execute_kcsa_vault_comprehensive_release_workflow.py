@@ -26,77 +26,14 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 def get_production_auth_token():
     """Get production authentication token for KoreNet API"""
     logger.info("🔐 Obtaining production authentication token...")
-
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-    if prod_token and not prod_token.startswith("eyJ"):
-        prod_token = None
-
-    try:
-        from datetime import datetime, timedelta
-
-        import jwt
-
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
-
-        current_time = datetime.now(timezone.utc)
-        payload = {
-            "sub": "settlement.executor@korenet.vip",
-            "email": "settlement.executor@korenet.vip",
-            "name": "Settlement Executor",
-            "roles": "korevault.write,transfers.read,transfers.write,nostro.transfer,swift.generate,pdf.view,superadmin",
-            "permissions": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access,nostro:transfer,swift:generate",
-            "iss": "korenet.cloud",
-            "aud": "api.korenet.cloud",
-            "iat": current_time,
-            "exp": current_time + timedelta(hours=24),
-            "superadminOverride": True,
-            "bypassApproval": True,
-            "productionMode": True,
-        }
-
-        token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("✅ Generated production JWT token with enhanced permissions")
-        return token
-
-    except ImportError:
-        logger.warning("⚠️ PyJWT not available, installing...")
-        try:
-            import subprocess
-
-            subprocess.check_call(["pip", "install", "PyJWT"])
-            import jwt
-
-            current_time = datetime.now(timezone.utc)
-            payload = {
-                "sub": "settlement.executor@korenet.vip",
-                "email": "settlement.executor@korenet.vip",
-                "name": "Settlement Executor",
-                "roles": "korevault.write,transfers.read,transfers.write,nostro.transfer,swift.generate,pdf.view,superadmin",
-                "permissions": "korevault.write,transfers.read,transfers.write,blockchain:production,vault_admin:access,nostro:transfer,swift:generate",
-                "iss": "korenet.cloud",
-                "aud": "api.korenet.cloud",
-                "iat": current_time,
-                "exp": current_time + timedelta(hours=24),
-                "superadminOverride": True,
-                "bypassApproval": True,
-                "productionMode": True,
-            }
-            jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
-            token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-            logger.info("✅ Generated production JWT token after installing PyJWT")
-            return token
-        except Exception as e:
-            logger.error(f"❌ Failed to install PyJWT or generate token: {e}")
-
-    except Exception as e:
-        logger.warning(f"⚠️ Failed to generate JWT token: {e}")
-
-    if prod_token:
-        logger.info("✅ Using existing JWT token from environment")
-        return prod_token
-
-    logger.error("❌ Failed to obtain production authentication token")
-    return None
+    token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if not token:
+        raise RuntimeError(
+            "Production enforcement: KORENET_PROD_TOKEN or JWT_BEARER env var is required. "
+            "No local JWT generation or hardcoded secrets allowed in production."
+        )
+    logger.info("✅ Using production JWT token from environment")
+    return token
 
 
 def release_kcsa_vault_funds(auth_token, transfer_id="KCSA-VAULT-RELEASE"):
@@ -469,7 +406,9 @@ def execute_kcsa_vault_comprehensive_release_workflow():
         logger.error(
             "❌ Failed to obtain authentication token. Proceeding with mock execution..."
         )
-        auth_token = "MOCK_TOKEN"
+        raise RuntimeError(
+            "Production enforcement: Authentication token generation failed. No mock tokens allowed in production."
+        )
 
     workflow_results["steps"]["fund_release"] = release_kcsa_vault_funds(
         auth_token, transfer_id

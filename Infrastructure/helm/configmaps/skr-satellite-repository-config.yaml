@@ -6,13 +6,13 @@ metadata:
   labels:
     app: korenet
     component: skr-repository
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   skr-config.json: |
     {
       "skrSystem": {
         "name": "Safe Keeping Receipt System",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "description": "Satellite-verified commodity repository and SKR issuance",
         "enabled": true
       },

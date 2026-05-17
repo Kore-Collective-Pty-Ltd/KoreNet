@@ -22,7 +22,7 @@ var app = builder.Build();
 
 var assemblyVersion = Assembly.GetExecutingAssembly()
     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-    .InformationalVersion ?? "77.7.7";
+    .InformationalVersion ?? "7.7.7";
 
 app.MapGet("/", () => Results.Ok(new
 {

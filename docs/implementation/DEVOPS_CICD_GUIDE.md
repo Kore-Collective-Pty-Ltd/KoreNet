@@ -245,7 +245,7 @@ jobs:
       - name: Run smoke tests
         run: |
           kubectl wait --for=condition=ready pod -l app=koregateway-api -n koregateway-dev --timeout=300s
-          npm run test:smoke -- --endpoint https://api-dev.koregateway.com
+          npm run test:smoke -- --endpoint https://api-dev.koregateway.korenet.cloud
 
   deploy-staging:
     name: Deploy to Staging
@@ -282,7 +282,7 @@ jobs:
         run: kubectl rollout status deployment/koregateway-api -n koregateway-staging
 
       - name: Run E2E tests
-        run: npm run test:e2e -- --endpoint https://api-staging.koregateway.com
+        run: npm run test:e2e -- --endpoint https://api-staging.koregateway.korenet.cloud
 
       - name: Run load tests
         run: |
@@ -332,15 +332,15 @@ jobs:
 
           # Wait and verify
           sleep 30
-          curl -f https://api.koregateway.com/health
+          curl -f https://api.koregateway.korenet.cloud/health
 
           # Remove blue deployment
           kubectl delete deployment koregateway-api-blue -n koregateway-prod --ignore-not-found=true
 
       - name: Post-deployment verification
         run: |
-          npm run test:smoke -- --endpoint https://api.koregateway.com
-          npm run test:monitoring -- --endpoint https://api.koregateway.com
+          npm run test:smoke -- --endpoint https://api.koregateway.korenet.cloud
+          npm run test:monitoring -- --endpoint https://api.koregateway.korenet.cloud
 
       - name: Notify deployment
         if: always()
@@ -511,7 +511,7 @@ description: KoreGateway PASSPORT financial settlement network
 type: application
 version: 1.0.0
 appVersion: "1.0.0"
-home: https://koregateway.com
+home: https://koregateway.korenet.cloud
 sources:
   - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
 maintainers:
@@ -584,14 +584,14 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
   hosts:
-    - host: api.koregateway.com
+    - host: api.koregateway.korenet.cloud
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: koregateway-tls
       hosts:
-        - api.koregateway.com
+        - api.koregateway.korenet.cloud
 
 resources:
   limits:

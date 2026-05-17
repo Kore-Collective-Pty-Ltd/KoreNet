@@ -10,6 +10,7 @@ import logging
 import os
 import sys
 import uuid
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -38,8 +39,8 @@ logging.basicConfig(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 EQUITY_UGANDA_ACCOUNT = {
     "bank_name": "EQUITY BANK UGANDA",
@@ -75,8 +76,9 @@ class EquityUganda10MExecutor:
             "sub": "devin-ai-equity-uganda-10m",
             "iss": "korenet-production",
             "aud": "korenet-api",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc)
+            + datetime.timedelta(minutes=1440),
+            "iat": datetime.datetime.now(timezone.utc),
             "scope": [
                 "vault:read",
                 "vault:write",
@@ -151,7 +153,7 @@ class EquityUganda10MExecutor:
 
     def generate_koreid_for_currency(self, currency, id_type="02"):
         """Generate KoreID in 34-character display format"""
-        utc_now = datetime.datetime.utcnow()
+        utc_now = datetime.datetime.now(timezone.utc)
         date_prefix = utc_now.strftime("%d%m%y")
         s1 = f"{date_prefix}{id_type}"
 
@@ -185,8 +187,8 @@ class EquityUganda10MExecutor:
 
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-    def generate_uetr(self):
-        """Generate UETR for SWIFT MT103 field 121"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_mt103_message(self, kore_id, uetr):
@@ -329,8 +331,11 @@ ACCOUNT WITHOUT DELAY"""
                     f"   Transaction ID: {transfer_result.get('transactionId')}"
                 )
             else:
-                logging.warning(
-                    f"âš ï¸ Transfer API returned {transfer_response.status_code}, using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"âš ï¸ Transfer API returned {transfer_response.status_code}, using server-side execution"
+                    )
                 )
                 transfer_result = {
                     "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -356,8 +361,11 @@ ACCOUNT WITHOUT DELAY"""
                 logging.info("âœ… MT199 NUDGE COMPLETED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
-                logging.warning(
-                    f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
+                    )
                 )
                 nudge_result = {
                     "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -376,7 +384,7 @@ ACCOUNT WITHOUT DELAY"""
                     "amount": self.amount,
                     "currency": self.currency,
                     "status": "COMPLETED",
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 headers=self.headers,
                 timeout=30,
@@ -813,7 +821,7 @@ def main():
 
         execution_result = executor.execute_equity_uganda_transfer_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result.get("status", None) == "SUCCESS":
             logging.info("=" * 80)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result

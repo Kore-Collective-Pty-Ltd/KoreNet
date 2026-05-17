@@ -39,7 +39,7 @@ public class ReceptorPortManagerService : IReceptorPortManagerService
         var response = new ReceptorStatusResponse
         {
             ServiceName = "international-receptors",
-            Version = "77.7.7",
+            Version = "7.7.7",
             Status = "healthy",
             ActiveInboundPorts = activePorts.Count(p => p.Direction == ReceptorDirection.INBOUND),
             ActiveOutboundPorts = activePorts.Count(p => p.Direction == ReceptorDirection.OUTBOUND),

@@ -1,0 +1,97 @@
+{{- /*
+  module-ingress.yaml
+  Creates TLS-terminated Ingress rules for every *.korenet.cloud subdomain
+  listed in .Values.domains.korenetCloud.  All traffic routes through the
+  API gateway service (korenet-api) which handles cross-module routing.
+  TLS is terminated by the wildcardcloudcert wildcard certificate stored
+  in Azure Key Vault Premium.
+*/ -}}
+{{- if .Values.domains.korenetCloud }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-module-tls
+  namespace: {{ .Values.global.namespace | default "korenet" }}
+  labels:
+    app.kubernetes.io/name: korenet-modules
+    app.kubernetes.io/component: tls-ingress
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "X-KoreNet-Module: $host";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        {{- range .Values.domains.korenetCloud }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .Values.global.tlsSecretName | default "wildcardcloudcert" }}
+  rules:
+    {{- range .Values.domains.korenetCloud }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Values.global.backendServiceName | default "korenet-api" }}
+                port:
+                  number: {{ $.Values.global.backendServicePort | default 8080 }}
+    {{- end }}
+{{- end }}
+{{- if .Values.domains.korenetVip }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-vip-tls
+  namespace: {{ .Values.global.namespace | default "korenet" }}
+  labels:
+    app.kubernetes.io/name: korenet-vip
+    app.kubernetes.io/component: tls-ingress
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "X-KoreNet-Module: $host";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        {{- range .Values.domains.korenetVip }}
+        - {{ . | quote }}
+        {{- end }}
+      secretName: {{ .Values.global.tlsVipSecretName | default "wildcardvipcert" }}
+  rules:
+    {{- range .Values.domains.korenetVip }}
+    - host: {{ . | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Values.global.backendServiceName | default "korenet-api" }}
+                port:
+                  number: {{ $.Values.global.backendServicePort | default 8080 }}
+    {{- end }}
+{{- end }}

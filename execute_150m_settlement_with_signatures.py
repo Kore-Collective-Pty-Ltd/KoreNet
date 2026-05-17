@@ -377,7 +377,7 @@ JWT_SECRET_KEY = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-L
 # SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/transfer/vault-to-bank"
 
 
-# JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET_KEY = os.getenv("KORENET_JWT_SECRET")
 
 
 # SETTLEMENT_DATA = {

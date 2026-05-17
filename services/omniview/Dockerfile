@@ -1,27 +1,25 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /src
 
-COPY src/OmniView.Core/OmniView.Core.csproj src/OmniView.Core/
-COPY src/OmniView.Krpt/OmniView.Krpt.csproj src/OmniView.Krpt/
-COPY src/OmniView.Api/OmniView.Api.csproj src/OmniView.Api/
+COPY services/omniview/src/OmniView.Core/OmniView.Core.csproj services/omniview/src/OmniView.Core/
+COPY services/omniview/src/OmniView.Krpt/OmniView.Krpt.csproj services/omniview/src/OmniView.Krpt/
+COPY services/omniview/src/OmniView.Api/OmniView.Api.csproj services/omniview/src/OmniView.Api/
 
-RUN dotnet restore src/OmniView.Api/OmniView.Api.csproj
+RUN dotnet restore services/omniview/src/OmniView.Api/OmniView.Api.csproj
 
-COPY src/ src/
+COPY services/omniview/src/ services/omniview/src/
 
-RUN dotnet publish src/OmniView.Api/OmniView.Api.csproj -c Release -o /app/publish
+RUN dotnet publish services/omniview/src/OmniView.Api/OmniView.Api.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-RUN adduser --disabled-password --gecos "" --uid 1000 appuser
-
 COPY --from=build /app/publish .
 
-RUN chown -R appuser:appuser /app
+RUN chown -R 1000:0 /app
 
-USER appuser
+USER 1000
 
 ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production

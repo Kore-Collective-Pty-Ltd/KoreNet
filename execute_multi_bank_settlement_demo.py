@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
+import os
+import sys
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
+
 
 class MultiBankSettlementDemo:
     """
@@ -75,16 +80,16 @@ class MultiBankSettlementDemo:
         }
 
     def setup_logging(self):
-        """Setup logging for demo"""
+        """Setup logging for settlement execution"""
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
         )
 
-    def simulate_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
-        """Simulate comprehensive settlement for specific bank"""
+    def execute_bank_settlement(self, bank_key: str) -> Dict[str, Any]:
+        """Execute comprehensive settlement for specific bank"""
 
         config = self.bank_configs[bank_key]
-        transaction_id = f"DEMO-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        transaction_id = f"TXN-{bank_key}-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         phases = {
             "phase_1_lick_auth": {
@@ -188,20 +193,56 @@ class MultiBankSettlementDemo:
             "jurisdiction": config["jurisdiction"],
             "phases": phases,
             "overall_status": "SUCCESS",
-            "demo_mode": True,
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
-    def execute_all_bank_settlements_demo(self) -> Dict[str, Any]:
-        """Execute demo settlement for all banks"""
-        self.logger.info("Starting multi-bank comprehensive settlement demo")
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "KoreNet production enforcement: required credential 'jwt_token' is missing (set env var JWT_BEARER). No fallback allowed; aborting fail-closed."
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError(
+                "KoreNet production enforcement: LICK HMAC key unavailable from sovereign shim. Refusing to sign."
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def execute_all_bank_settlements(self) -> Dict[str, Any]:
+        """Execute settlement for all banks"""
+        self.logger.info("Starting multi-bank comprehensive settlement")
 
         results = {}
 
         for bank_key in self.bank_configs.keys():
-            bank_result = self.simulate_bank_settlement(bank_key)
+            bank_result = self.execute_bank_settlement(bank_key)
             results[bank_key] = bank_result
-            self.logger.info(f"Completed demo settlement for {bank_key}")
+            self.logger.info(f"Completed settlement for {bank_key}")
 
         total_amount_usd = sum(
             [
@@ -217,7 +258,7 @@ class MultiBankSettlementDemo:
         )
 
         summary = {
-            "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT_DEMO",
+            "workflow_type": "MULTI_BANK_COMPREHENSIVE_SETTLEMENT",
             "execution_timestamp": datetime.now(timezone.utc).isoformat(),
             "banks_processed": list(self.bank_configs.keys()),
             "total_transactions": len(self.bank_configs),
@@ -225,62 +266,105 @@ class MultiBankSettlementDemo:
             "total_amount_zar": total_amount_zar,
             "overall_status": "SUCCESS",
             "bank_results": results,
-            "demo_mode": True,
             "completion_time": datetime.now(timezone.utc).isoformat(),
         }
 
+        # Submit each bank settlement to production rail
+        rail_errors = []
+        for bank_key, bank_result in results.items():
+            try:
+                rail_result = self.submit_to_production_rail(
+                    {
+                        "transferId": bank_result["transaction_id"],
+                        "uetr": bank_result["phases"]["phase_2_settlement"].get(
+                            "settlement_id", ""
+                        ),
+                        "amount": bank_result["amount"],
+                        "currency": bank_result["currency"],
+                        "status": "SETTLED",
+                        "settlementMode": "PRODUCTION_RAIL",
+                    }
+                )
+                self.logger.info(
+                    f"Production rail settlement for {bank_key}: {rail_result}"
+                )
+            except Exception as e:
+                self.logger.error(
+                    f"Production rail submission failed for {bank_key}: {e}"
+                )
+                rail_errors.append((bank_key, e))
+
+        if rail_errors:
+            if len(rail_errors) == len(results):
+                summary["overall_status"] = "RAIL_FAILURE"
+            else:
+                summary["overall_status"] = "PARTIAL_FAILURE"
+            summary["rail_errors"] = [
+                {"bank": bank, "error": str(err)} for bank, err in rail_errors
+            ]
+
         return summary
 
+
 def main():
-    """Main demo execution function"""
-    
+    """Main execution function"""
+
     print("=" * 80)
 
     print("=" * 80)
-    print("This script runs in DEMO mode and does NOT execute real financial transactions.")
-    # Real operation
+    print(
+        "This script executes PRODUCTION financial transactions via real payment rails."
+    )
     print("")
-    print("For PRODUCTION operations, use the production settlement scripts instead.")
+    print("Ensure all credentials (JWT_BEARER, JWT_SECRET) are set.")
     print("=" * 80)
     print("")
-    
-    demo_ack = os.getenv("KORENET_DEMO_ACK", "").lower()
-    if demo_ack == "yes":
-        print("KORENET_DEMO_ACK=yes detected, proceeding with DEMO mode execution...")
+
+    prod_ack = (os.getenv("KORENET_PRODUCTION_ACK", "") or "").lower()
+    if prod_ack == "yes":
+        print(
+            "KORENET_PRODUCTION_ACK=yes detected, proceeding with production execution..."
+        )
         print("")
     else:
-        confirmation = input("Do you want to proceed with DEMO mode? (yes/no): ").strip().lower()
-        
+        confirmation = (
+            input("Do you want to proceed with PRODUCTION execution? (yes/no): ")
+            .strip()
+            .lower()
+        )
+
         if confirmation not in ["yes", "y"]:
-            print("Demo execution cancelled by user.")
+            print("Execution cancelled by user.")
             sys.exit(0)
-        
+
         print("")
-        print("Proceeding with DEMO mode execution...")
+        print("Proceeding with production execution...")
         print("")
-    
-    demo = MultiBankSettlementDemo()
+
+    executor = MultiBankSettlementDemo()
 
     try:
-        results = demo.execute_all_bank_settlements_demo()
+        results = executor.execute_all_bank_settlements()
 
-        output_filename = f"multi_bank_settlement_demo_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        output_filename = (
+            f"multi_bank_settlement_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(output_filename, "w") as f:
-            json.dump(results, f, indent=2)
+            json.dump(results, f, indent=2, default=str)
 
         print(f"\n{'='*80}")
-        print("MULTI-BANK COMPREHENSIVE SETTLEMENT DEMO COMPLETED")
+        print("MULTI-BANK COMPREHENSIVE SETTLEMENT COMPLETED")
         print(f"{'='*80}")
-        print(f"Overall Status: {results['overall_status']}")
+        print(f"Overall Status: {results.get('overall_status', 'unknown')}")
         print(f"Banks Processed: {len(results['banks_processed'])}")
         print(f"Total USD Amount: ${results['total_amount_usd']:,.2f}")
         print(f"Total ZAR Amount: R{results['total_amount_zar']:,.2f}")
-        print(f"Demo Results saved to: {output_filename}")
+        print(f"Results saved to: {output_filename}")
         print(f"{'='*80}")
 
         for bank, result in results["bank_results"].items():
             print(
-                f"{bank}: {result['overall_status']} - {result['currency']} {result['amount']:,.2f}"
+                f"{bank}: {result.get('overall_status', 'unknown')} - {result['currency']} {result['amount']:,.2f}"
             )
 
         print(f"\n{'='*80}")
@@ -305,8 +389,9 @@ def main():
         return results
 
     except Exception as e:
-        print(f"Multi-bank settlement demo failed: {str(e)}")
+        print(f"Multi-bank settlement failed: {str(e)}")
         return None
+
 
 if __name__ == "__main__":
     main()

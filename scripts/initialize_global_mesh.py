@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import json
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def load(path):
@@ -46,7 +46,7 @@ def main():
     out_dir = root / "output"
     out_dir.mkdir(exist_ok=True)
     status = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "flags": data["flags"],
         "regions": {r["name"]: r["flags"] for r in data["regions"]},
         "partnersEnabled": [p["name"] for p in data["partners"] if p["enabled"]],

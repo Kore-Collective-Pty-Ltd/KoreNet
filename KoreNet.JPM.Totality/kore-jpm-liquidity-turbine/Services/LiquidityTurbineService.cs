@@ -53,7 +53,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
                 if (statusJson.HasValue)
                 {
-                    var status = JsonSerializer.Deserialize<LiquidityStatus>(statusJson!);
+                    var status = JsonSerializer.Deserialize<LiquidityStatus>((string)statusJson!);
                     return new LiquidityStatusResult
                     {
                         Success = true,
@@ -90,7 +90,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<LiquidityAllocationResult> AllocateLiquidityAsync(LiquidityAllocationRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var allocationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Allocating liquidity {AllocationId}: {Amount} {Currency} for {Purpose}",
                 allocationId, request.Amount, request.Currency, request.Purpose);
 
@@ -164,7 +164,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<LiquidityTransferResult> TransferLiquidityAsync(LiquidityTransferRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var transferId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Transferring liquidity {TransferId}: {Amount} {Currency} from {Source} to {Target}",
                 transferId, request.Amount, request.Currency, request.SourceAccountId, request.TargetAccountId);
 
@@ -239,7 +239,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<LiquidityForecastResult> ForecastLiquidityAsync(LiquidityForecastRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var forecastId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Forecasting liquidity {ForecastId} for {AccountId} over {Days} days",
                 forecastId, request.AccountId, request.ForecastDays);
 
@@ -303,7 +303,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
 
         public async Task<LiquidityStressTestResult> RunStressTestAsync(StressTestRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var testId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Running stress test {TestId} for {EntityId} with scenario {Scenario}",
                 testId, request.EntityId, request.Scenario);
 
@@ -455,7 +455,7 @@ namespace KoreNet.JPM.LiquidityTurbine.Services
             var statusJson = await db.StringGetAsync(statusKey);
 
             var status = statusJson.HasValue
-                ? JsonSerializer.Deserialize<LiquidityStatus>(statusJson!) ?? new LiquidityStatus { AccountId = accountId }
+                ? JsonSerializer.Deserialize<LiquidityStatus>((string)statusJson!) ?? new LiquidityStatus { AccountId = accountId }
                 : new LiquidityStatus { AccountId = accountId };
 
             status.AvailableLiquidity += availableDelta;

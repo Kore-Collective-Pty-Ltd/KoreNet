@@ -11,13 +11,13 @@ SESSION:      2026-03-25T12:00:00.000000+00:00
 STATUS:       LIVE | PRODUCTION | FINAL
 
 ================================================================================
-              TREASURY BILL SUMMARY - GOLDMAN SACHS GROUP, INC.
+              TREASURY BILL SUMMARY - EMPRESA DURESE, S.A.
 ================================================================================
 
 BATCH ID:     KORE-TBILL-GS-20260325-25B
 INSTRUMENT:   Treasury Bill (Coupon Bearing)
 ISSUER:       Kore Collective Pty Ltd (Kore Nation)
-HOLDER:       Goldman Sachs Group, Inc.
+HOLDER:       Empresa Durese, S.A.
 QUANTITY:     1 Bill
 DENOMINATION: USD 25,000,000,000.00
 TOTAL VALUE:  USD 25,000,000,000.00 (Twenty-Five Billion US Dollars)
@@ -26,8 +26,9 @@ COUPON:       7.5% per annum (Fixed)
 +----------------+--------------------------------------------------+
 | IDENTIFIER     | VALUE                                            |
 +----------------+--------------------------------------------------+
-| ISIN           | ZAKN2TBILL57                                     |
-| CUSIP          | KN2TBILL5                                        |
+| ISIN           | ZA38141GKN30                                     |
+| CUSIP          | 38141GKN3                                        |
+| CINS           | S3814GK29                                        |
 | USI            | KORECOLLNCD20260325KN2TBIL                       |
 | ETR            | kore-tbill-20260325-25busd-gs-kn2tbill           |
 | CoreLedger     | CLBK20260325KN2TBIL                              |
@@ -83,10 +84,12 @@ KORE ID:        06122501/69936189-C860-4D4C-9B19-E4A4
               HOLDER
 ================================================================================
 
-ENTITY:         Goldman Sachs Group, Inc.
-JURISDICTION:   United States of America
-LEI:            784F5XWPLTWKTBV3E584
-SWIFT BIC:      GABORUSGXXX
+ENTITY:         Empresa Durese, S.A.
+JURISDICTION:   Spain
+LEI:            959800EDSA2026041800
+SWIFT BIC:      EDURSAESXXX
+ADDRESS:        Paseo de la Castellana 259, 28046 Madrid, Spain
+REGISTRATION:   CIF A-28000001
 
 ================================================================================
               DEPOSITORY STATUS
@@ -104,6 +107,20 @@ CLEARSTREAM REF:  CLR-TBILL-001-USD-KORE-KN2TBIL
 EUROCLEAR REF:    EUR-TBILL-001-USD-KORE-KN2TBIL
 BINANCE REF:      BNC-TBILL-001-USD-KORE-KN2TBIL
 
+
+================================================================================
+              CUSTODIAL & DEPOSITORY
+================================================================================
+
+CUSTODIAN:      Banco Santander, S.A.
+SWIFT/BIC:      BSCHESMMXXX
+LEI:            5493006QMFDDMYWIAM13
+ADDRESS:        Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain
+JURISDICTION:   Spain
+REGULATOR:      Banco de Espana / CNMV
+CUSTODY STATUS: ACTIVE
+CUSTODY TYPE:   FULL_CUSTODY_AND_DEPOSITORY
+DEPOSITORY ACC: SANT-CUST-EDSA-TBILL-25B-001
 ================================================================================
               GLOBAL DATABASE VISIBILITY
 ================================================================================
@@ -176,8 +193,9 @@ CUSIP <-> ETR:      VALID
 ETR lowercase:      VALID
 ETR contains '-':   VALID
 CUSIP in ISIN:      VALID (chars 3-11)
-ISIN check digit:   7 (VALID)
-CUSIP check digit:  5 (VALID)
+ISIN check digit:   0 (VALID)
+CUSIP check digit:  3 (VALID)
+CINS check digit:   9 (VALID)
 ALL CROSS-REFS:     VALID
 
 ================================================================================

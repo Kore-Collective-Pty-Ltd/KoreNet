@@ -23,6 +23,7 @@ namespace Fabric.Data.Services
         private readonly PayLockXClient _paylockxClient;
         private readonly IKoreIdService _koreIdService;
         private readonly IKoreGuidRegistryService _koreGuidRegistryService;
+        private readonly NostroGrpcService _nostroService;
 
         public VaultGrpcService(
             IVaultRepository vaultRepository,
@@ -30,6 +31,7 @@ namespace Fabric.Data.Services
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             IKoreGuidRegistryService koreGuidRegistryService,
+            NostroGrpcService nostroService,
             ILogger<VaultGrpcService> logger = null)
         {
             _vaultRepository = vaultRepository;
@@ -37,6 +39,7 @@ namespace Fabric.Data.Services
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _koreGuidRegistryService = koreGuidRegistryService;
+            _nostroService = nostroService;
             _logger = logger;
             _paylockxClient = new PayLockXClient(null, auditTrail);
         }
@@ -66,12 +69,14 @@ namespace Fabric.Data.Services
                         decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
                     }
                 }
+                catch (RpcException) { throw; }
                 catch (Exception decryptEx)
                 {
                     _logger?.LogWarning($"Failed to decrypt OwnerId for vault {request.VaultId}: {decryptEx.Message}. Using encrypted value as fallback.");
                     decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
                         ? vault.OwnerId
                         : (vault.EncryptedOwnerId ?? "system");
+                    throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {decryptEx.Message}"));
                 }
 
                 return new GetVaultResponse
@@ -85,10 +90,12 @@ namespace Fabric.Data.Services
                     PairedWallets = { vault.PairedWallets ?? Array.Empty<string>() }
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("GetVaultError", new { error = ex.Message, vaultId = request.VaultId });
                 return new GetVaultResponse { Found = false, Error = ex.Message };
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -110,10 +117,12 @@ namespace Fabric.Data.Services
 
                 return new UpdateVaultResponse { Success = true };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -149,10 +158,12 @@ namespace Fabric.Data.Services
 
                 return new CreatePayLockXVaultResponse { Success = true, VaultId = vaultId.ToString() };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -179,6 +190,7 @@ namespace Fabric.Data.Services
                             decryptedOwnerId = await _encryption.DecryptAsync(vault.EncryptedOwnerId);
                         }
                     }
+                    catch (RpcException) { throw; }
                     catch (Exception decryptEx)
                     {
                         _logger?.LogWarning(
@@ -191,6 +203,7 @@ namespace Fabric.Data.Services
                         decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
                             ? vault.OwnerId
                             : (vault.EncryptedOwnerId ?? "system");
+                        throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {decryptEx.Message}"));
                     }
 
                     vaultSummaries.Add(new VaultSummaryProto
@@ -210,10 +223,12 @@ namespace Fabric.Data.Services
 
                 return new GetAllVaultsResponse { Success = true, Vaults = { vaultSummaries } };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -237,10 +252,12 @@ namespace Fabric.Data.Services
                     Currency = vault.Currency
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -289,10 +306,12 @@ namespace Fabric.Data.Services
                         await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXError", new { error = paylockxResponse.Error, vaultId = request.VaultId });
                     }
                 }
+                catch (RpcException) { throw; }
                 catch (Exception paylockxEx)
                 {
                     _logger?.LogError(paylockxEx, "Error calling PayLockX GetPairedWalletBalances: {Message}", paylockxEx.Message);
                     await _auditTrail.LogAsync("GetPairedWalletBalancesPayLockXException", new { error = paylockxEx.Message, vaultId = request.VaultId });
+                    throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {paylockxEx.Message}"));
                 }
 
                 await _auditTrail.LogAsync("GetPairedWalletBalances", new { vaultId = request.VaultId, walletCount = walletBalances.Count });
@@ -306,10 +325,12 @@ namespace Fabric.Data.Services
                     LastUpdateTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -352,10 +373,12 @@ namespace Fabric.Data.Services
                             totalPairedWalletBalanceUsd = pairedWalletResponse.TotalPairedBalanceUsd;
                         }
                     }
+                    catch (RpcException) { throw; }
                     catch (Exception walletEx)
                     {
                         _logger?.LogError(walletEx, "Error getting paired wallet balances: {Message}", walletEx.Message);
                         await _auditTrail.LogAsync("GetAggregatedVaultBalanceWalletError", new { error = walletEx.Message, vaultId = request.VaultId });
+                        throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {walletEx.Message}"));
                     }
                 }
 
@@ -382,10 +405,12 @@ namespace Fabric.Data.Services
                     BalanceHash = balanceHash
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -406,6 +431,7 @@ namespace Fabric.Data.Services
 
                 return baseHeight + additionalBlocks;
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("KoreChainBlockHeightError", new { error = ex.Message });
@@ -471,10 +497,12 @@ namespace Fabric.Data.Services
                     VaultId = vaultKoreId
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -534,10 +562,12 @@ namespace Fabric.Data.Services
                     CallableInsuranceBondId = callableInsuranceBondId
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -582,10 +612,12 @@ namespace Fabric.Data.Services
                     VaultGroups = { vaultGroups }
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -607,10 +639,12 @@ namespace Fabric.Data.Services
                     PairingId = _koreIdService.GenerateEntityKoreId()
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -644,10 +678,12 @@ namespace Fabric.Data.Services
                     ComplianceIssues = { issues }
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("ValidateJurisdictionComplianceError", new { error = ex.Message, request = req });
                 return new ValidateJurisdictionComplianceResponse { IsCompliant = false, Error = ex.Message };
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -675,10 +711,12 @@ namespace Fabric.Data.Services
                     BondCertificate = bondCertificate
                 };
             }
+            catch (RpcException) { throw; }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Operation failed.");
                 throw;
+                throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {ex.Message}"));
             }
         }
 
@@ -757,5 +795,20 @@ namespace Fabric.Data.Services
                 });
             }
         }
+
+        public override Task<ValidateNostroAccountResponse> ValidateNostroAccount(ValidateNostroAccountRequest request, ServerCallContext context)
+            => _nostroService.ValidateNostroAccount(request, context);
+
+        public override Task<AssignNostroAccountResponse> AssignNostroAccount(AssignNostroAccountRequest request, ServerCallContext context)
+            => _nostroService.AssignNostroAccount(request, context);
+
+        public override Task<GetNostroAccountStatusResponse> GetNostroAccountStatus(GetNostroAccountStatusRequest request, ServerCallContext context)
+            => _nostroService.GetNostroAccountStatus(request, context);
+
+        public override Task<ExecuteNostroFundingDepositResponse> ExecuteNostroFundingDeposit(ExecuteNostroFundingDepositRequest request, ServerCallContext context)
+            => _nostroService.ExecuteNostroFundingDeposit(request, context);
+
+        public override Task<ActivatePaymentAuthorizationResponse> ActivatePaymentAuthorization(ActivatePaymentAuthorizationRequest request, ServerCallContext context)
+            => _nostroService.ActivatePaymentAuthorization(request, context);
     }
 }

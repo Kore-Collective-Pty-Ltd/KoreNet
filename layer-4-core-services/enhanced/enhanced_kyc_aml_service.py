@@ -20,21 +20,23 @@ Features:
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
-import uuid
-import hashlib
 import re
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
 import aiohttp
-from azure.storage.blob import BlobServiceClient
 from azure.cognitiveservices.vision.face import FaceClient
+from azure.storage.blob import BlobServiceClient
 
 logger = logging.getLogger(__name__)
+
 
 class RiskLevel(Enum):
     """Risk assessment levels"""
@@ -43,6 +45,7 @@ class RiskLevel(Enum):
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     CRITICAL = "CRITICAL"
+
 
 class VerificationStatus(Enum):
     """KYC verification status"""
@@ -53,6 +56,7 @@ class VerificationStatus(Enum):
     UNDER_REVIEW = "UNDER_REVIEW"
     EXPIRED = "EXPIRED"
 
+
 class DocumentType(Enum):
     """Supported document types"""
 
@@ -62,6 +66,7 @@ class DocumentType(Enum):
     UTILITY_BILL = "UTILITY_BILL"
     BANK_STATEMENT = "BANK_STATEMENT"
     BUSINESS_REGISTRATION = "BUSINESS_REGISTRATION"
+
 
 @dataclass
 class CustomerProfile:
@@ -82,6 +87,7 @@ class CustomerProfile:
     business_registration_number: Optional[str] = None
     ultimate_beneficial_owners: Optional[List[Dict[str, Any]]] = None
 
+
 @dataclass
 class DocumentData:
     """KYC document information"""
@@ -95,6 +101,7 @@ class DocumentData:
     document_hash: str
     verification_status: VerificationStatus
     extracted_data: Dict[str, Any]
+
 
 @dataclass
 class RiskAssessment:
@@ -111,6 +118,7 @@ class RiskAssessment:
     recommendation: str
     assessment_timestamp: str
 
+
 @dataclass
 class TransactionMonitoring:
     """Transaction monitoring alert"""
@@ -123,6 +131,7 @@ class TransactionMonitoring:
     alert_details: Dict[str, Any]
     status: str
     created_timestamp: str
+
 
 class EnhancedKYCAMLService:
     """Enhanced KYC/AML Service for Global Secure Settlement Network"""
@@ -457,21 +466,37 @@ class EnhancedKYCAMLService:
             if pep_api_url:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.post(
                             f"{pep_api_url}/family-connections",
-                            json={"surname": customer_profile.last_name, "nationality": customer_profile.nationality},
+                            json={
+                                "surname": customer_profile.last_name,
+                                "nationality": customer_profile.nationality,
+                            },
                             timeout=aiohttp.ClientTimeout(total=30),
                         ) as resp:
                             if resp.status == 200:
                                 data = await resp.json()
-                                family_names = [entry["name"] for entry in data.get("connections", [])]
+                                family_names = [
+                                    entry["name"]
+                                    for entry in data.get("connections", [])
+                                ]
                 except Exception as e:
-                    logger.warning(f"PEP family connections API unavailable: {e}, using local screening")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(
+                            f"PEP family connections API unavailable: {e}, using local screening"
+                        )
+                    )
 
             if not family_names:
                 # Fallback known PEP family connection patterns
-                family_names = ["Smith-Political", "Johnson-Minister", "Brown-Ambassador"]
+                family_names = [
+                    "Smith-Political",
+                    "Johnson-Minister",
+                    "Brown-Ambassador",
+                ]
             customer_surname = customer_profile.last_name.lower()
 
             for family_name in family_names:
@@ -825,12 +850,16 @@ class EnhancedKYCAMLService:
 
         return decision
 
-    async def _call_face_api(self, documents: List[DocumentData]) -> Optional[Dict[str, Any]]:
+    async def _call_face_api(
+        self, documents: List[DocumentData]
+    ) -> Optional[Dict[str, Any]]:
         """Call Azure Face API for biometric verification"""
         try:
             photo_docs = [
-                doc for doc in documents
-                if doc.document_type in [
+                doc
+                for doc in documents
+                if doc.document_type
+                in [
                     DocumentType.PASSPORT,
                     DocumentType.DRIVERS_LICENSE,
                     DocumentType.NATIONAL_ID,
@@ -841,9 +870,14 @@ class EnhancedKYCAMLService:
 
             # Use Azure Face API detect + verify
             import asyncio
+
             loop = asyncio.get_running_loop()
 
-            doc_url = photo_docs[0].document_url if hasattr(photo_docs[0], 'document_url') else ""
+            doc_url = (
+                photo_docs[0].document_url
+                if hasattr(photo_docs[0], "document_url")
+                else ""
+            )
             if not doc_url:
                 return None
 
@@ -855,7 +889,7 @@ class EnhancedKYCAMLService:
                     return_face_id=True,
                     detection_model="detection_03",
                     recognition_model="recognition_04",
-                )
+                ),
             )
 
             if not detected_faces:
@@ -873,7 +907,11 @@ class EnhancedKYCAMLService:
 
             # Step 2: If we have a second photo doc, verify the two faces match
             if len(photo_docs) >= 2:
-                selfie_url = photo_docs[1].document_url if hasattr(photo_docs[1], 'document_url') else ""
+                selfie_url = (
+                    photo_docs[1].document_url
+                    if hasattr(photo_docs[1], "document_url")
+                    else ""
+                )
                 if selfie_url:
                     selfie_faces = await loop.run_in_executor(
                         None,
@@ -882,7 +920,7 @@ class EnhancedKYCAMLService:
                             return_face_id=True,
                             detection_model="detection_03",
                             recognition_model="recognition_04",
-                        )
+                        ),
                     )
                     if selfie_faces:
                         verify_result = await loop.run_in_executor(
@@ -890,7 +928,7 @@ class EnhancedKYCAMLService:
                             lambda: self.face_client.face.verify_face_to_face(
                                 face_id1=face_id,
                                 face_id2=selfie_faces[0].face_id,
-                            )
+                            ),
                         )
                         return {
                             "verified": verify_result.is_identical,
@@ -1068,7 +1106,10 @@ class EnhancedKYCAMLService:
 
         # Validate extracted data consistency with document metadata
         if document.extracted_data:
-            if document.extracted_data.get("document_number") == document.document_number:
+            if (
+                document.extracted_data.get("document_number")
+                == document.document_number
+            ):
                 base_score += 0.03  # OCR matches metadata
             if document.extracted_data.get("name"):
                 base_score += 0.02  # Name field successfully extracted
@@ -1078,6 +1119,7 @@ class EnhancedKYCAMLService:
         if api_url:
             try:
                 import aiohttp
+
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
                         f"{api_url}/verify",
@@ -1094,7 +1136,12 @@ class EnhancedKYCAMLService:
                             api_score = result.get("authenticity_score", base_score)
                             base_score = (base_score + api_score) / 2  # Blend scores
             except Exception as e:
-                logger.warning(f"Document verification API unavailable: {e}, using heuristic score")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Document verification API unavailable: {e}, using heuristic score"
+                    )
+                )
 
         return min(1.0, base_score)
 
@@ -1133,6 +1180,7 @@ class EnhancedKYCAMLService:
         if source_url:
             try:
                 import aiohttp
+
                 async with aiohttp.ClientSession() as session:
                     async with session.get(
                         source_url,
@@ -1142,24 +1190,45 @@ class EnhancedKYCAMLService:
                             content_type = resp.headers.get("Content-Type", "")
                             if "json" in content_type:
                                 data = await resp.json()
-                                sanctions_list = data if isinstance(data, list) else data.get("entries", [])
+                                sanctions_list = (
+                                    data
+                                    if isinstance(data, list)
+                                    else data.get("entries", [])
+                                )
                             elif "xml" in content_type:
                                 xml_text = await resp.text()
                                 # Parse XML sanctions entries
                                 import re
-                                names = re.findall(r"<wholeName>([^<]+)</wholeName>", xml_text)
-                                sanctions_list = [{"name": n.strip(), "type": "ENTITY"} for n in names if n.strip()]
+
+                                names = re.findall(
+                                    r"<wholeName>([^<]+)</wholeName>", xml_text
+                                )
+                                sanctions_list = [
+                                    {"name": n.strip(), "type": "ENTITY"}
+                                    for n in names
+                                    if n.strip()
+                                ]
                             else:
                                 text = await resp.text()
-                                lines = [l.strip() for l in text.split("\n") if l.strip()]
-                                sanctions_list = [{"name": l, "type": "ENTITY"} for l in lines[:10000]]
-                            logger.info(f"Fetched {len(sanctions_list)} sanctions entries from {source_name}")
+                                lines = [
+                                    l.strip() for l in text.split("\n") if l.strip()
+                                ]
+                                sanctions_list = [
+                                    {"name": l, "type": "ENTITY"} for l in lines[:10000]
+                                ]
+                            logger.info(
+                                f"Fetched {len(sanctions_list)} sanctions entries from {source_name}"
+                            )
             except Exception as e:
-                logger.warning(f"Failed to fetch sanctions list from {source_name} ({source_url}): {e}")
+                logger.warning(
+                    f"Failed to fetch sanctions list from {source_name} ({source_url}): {e}"
+                )
 
         # Fallback seed entries if API unavailable
         if not sanctions_list:
-            logger.warning(f"Using seed sanctions list for {source_name} - API fetch failed or URL not configured")
+            logger.warning(
+                f"Using seed sanctions list for {source_name} - API fetch failed or URL not configured"
+            )
             sanctions_list = [
                 {"name": "ISLAMIC REVOLUTIONARY GUARD CORPS", "type": "ENTITY"},
                 {"name": "KOREAN WORKERS PARTY", "type": "ENTITY"},
@@ -1212,12 +1281,15 @@ class EnhancedKYCAMLService:
     ) -> None:
         """Store verification record via KoreNet Fabric.Data API or Azure Storage"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:
                     import aiohttp
+
                     async with aiohttp.ClientSession() as session:
                         async with session.post(
                             f"{api_url}/compliance/verification-records",
@@ -1238,7 +1310,9 @@ class EnhancedKYCAMLService:
                                     f"API returned {resp.status} for verification record, falling back to local log"
                                 )
                 except Exception as e:
-                    logger.warning(f"Failed to store verification record via API: {e}, falling back to local log")
+                    logger.warning(
+                        f"Failed to store verification record via API: {e}, falling back to local log"
+                    )
 
             logger.info(
                 f"Verification record logged locally: {verification_record['verification_id']}"
@@ -1246,6 +1320,7 @@ class EnhancedKYCAMLService:
         except Exception as e:
             logger.error(f"Failed to store verification record: {e}")
             raise
+
 
 # Example usage and testing
 if __name__ == "__main__":

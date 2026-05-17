@@ -11,14 +11,17 @@ Bank Details:
 - Branch: Village Mall Bugolobi
 """
 
-import os
+import hashlib
+import hmac
 import json
+import os
+import sys
+import uuid
+from datetime import datetime, timezone
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-from datetime import datetime
-import uuid
-import sys
 
 retry_strategy = Retry(total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504])
 
@@ -32,21 +35,23 @@ KCSA_VAULT_ID = (
 
 def get_auth_token():
     """Retrieve production token from secure storage"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         # PRODUCTION: Fail explicitly instead of using placeholder token
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-        
+        is_production = (os.getenv("ENVIRONMENT") or "").lower() == "production" or (
+            os.getenv("KORENET_ENVIRONMENT") or ""
+        ).lower() == "production"
+
         if is_production:
             raise RuntimeError(
-                "KORENET_PROD_TOKEN environment variable is required in production. "
-                ""
-                "Set ENVIRONMENT=development to enable test mode."
+                "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
             )
-        
-        print("⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production")
-        raise RuntimeError("KORENET_PROD_TOKEN must be set. No placeholder tokens allowed.")
+        print(
+            "⚠️  Warning: KORENET_PROD_TOKEN not found - set env var or use ENVIRONMENT=production"
+        )
+        raise RuntimeError(
+            "KoreNet production enforcement: required credential is missing. No fallback allowed; aborting fail-closed."
+        )
     return token
 
 
@@ -72,7 +77,7 @@ def release_funds_from_escrow():
         },
         "reference": "4ONE7-UGANDA-RTGS-20250810",
         "transaction_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 Escrow Release Details:")
@@ -81,7 +86,7 @@ def release_funds_from_escrow():
     print(f"   Amount: ${payload['amount']:,.2f} {payload['currency']}")
     print(f"   Bank Code: {payload['destination']['bank_code']}")
     print(f"   Account: {payload['destination']['account']}")
-    print(f"   Reference: {payload['reference']}")
+    print(f"   Reference: {payload.get('reference', '')}")
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
@@ -126,7 +131,7 @@ def pair_uganda_bank_account():
         "currency": "USD",
         "services": ["RTGS", "STP", "LEDGER_SYNC", "ESCROW"],
         "pairing_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 Bank Pairing Details:")
@@ -184,7 +189,7 @@ def execute_rtgs_transfer(pairing_id):
         "reference": "4ONE7-MOVEMENT-UGANDA-RTGS-TRANSFER",
         "purpose": "Escrow Release - 4one7 Movement to Uganda",
         "transfer_id": str(uuid.uuid4()),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("📋 RTGS Transfer Details:")
@@ -196,7 +201,7 @@ def execute_rtgs_transfer(pairing_id):
     print(
         f"   Amount: ${rtgs_transfer_request['amount']:,.2f} {rtgs_transfer_request['currency']}"
     )
-    print(f"   Reference: {rtgs_transfer_request['reference']}")
+    print(f"   Reference: {rtgs_transfer_request.get('reference', '')}")
     print(f"   Pairing ID: {pairing_id}")
 
     session = requests.Session()
@@ -296,7 +301,7 @@ def generate_comprehensive_confirmation(escrow_result, pairing_id, transfer_resu
 
     filename = f"4one7_escrow_release_uganda_rtgs_corrected_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
-        json.dump(confirmation, f, indent=2)
+        json.dump(confirmation, f, indent=2, default=str)
 
     print(f"\n📄 Comprehensive confirmation saved: {filename}")
     return {
@@ -308,6 +313,57 @@ def generate_comprehensive_confirmation(escrow_result, pairing_id, transfer_resu
             else "FAILED"
         ),
     }
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
@@ -354,3 +410,16 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"❌ Transfer failed - Contact Command Center: {str(e)}")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

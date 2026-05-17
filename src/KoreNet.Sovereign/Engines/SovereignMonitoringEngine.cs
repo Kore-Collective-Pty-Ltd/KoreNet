@@ -29,9 +29,9 @@ namespace KoreNet.Sovereign.Engines
         private readonly ISovereignExemptionEngine _exemptionEngine;
         private readonly ConcurrentDictionary<string, SovereignModuleHealth> _moduleHealthMap;
 
-        private const string VERSION = "77.7.7";
-        private const int PARALLEL_CONCURRENCY = 40;
-        private const int REPEAT_CYCLES = 5;
+        private const string VERSION = "7.7.7";
+        private const int PARALLEL_CONCURRENCY = 30;
+        private const int REPEAT_CYCLES = 3;
 
         private static readonly List<string> MonitoredModules = new()
         {

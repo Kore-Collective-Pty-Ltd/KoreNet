@@ -1,4 +1,4 @@
-﻿using KoreOrchestrator.Module.Models;
+using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
@@ -9,6 +9,7 @@ namespace KoreOrchestrator.Module.Services.Implementations;
 public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegrationService
 {
     private readonly new ILogger<TreasuryIntegrationService> _logger;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     // NOTE: Preservation released and escrow dissolved on 2025-12-28 per Bryan Maiden authorization
     // Session ID: REL-DISS-20251228014119-6E9CC0FD
@@ -30,15 +31,17 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
 
     public TreasuryIntegrationService(
         IConfiguration configuration,
+        IHttpClientFactory httpClientFactory,
         ILogger<TreasuryIntegrationService> logger)
         : base(
             "Treasury",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
         _logger = logger;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<TreasuryResponse> ReserveFundsAsync(TreasuryRequest request, CancellationToken ct = default)
@@ -248,32 +251,151 @@ public class TreasuryIntegrationService : FabricIntegrationBase, ITreasuryIntegr
 
     public async Task<TreasuryResponse> RecordPaymentAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return new TreasuryResponse { Success = true, Status = "Payment recorded" };
+        var operationId = GenerateOperationId("PAYMENT");
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var payload = JsonSerializer.Serialize(new
+            {
+                operationId,
+                koreId = request.KoreId,
+                vaultId = request.VaultId,
+                amount = request.Amount,
+                currency = request.Currency,
+                operation = "record_payment"
+            });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var response = await client.PostAsync("api/v1/treasury/payments/record", content, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                return new TreasuryResponse { Success = true, Status = "Payment recorded", TransactionId = operationId };
+            }
+
+            // Fail-closed: treasury endpoint returned non-success
+            _logger.LogWarning("RecordPayment returned HTTP {StatusCode} for OperationId={OperationId}", (int)response.StatusCode, operationId);
+            return new TreasuryResponse { Success = false, Status = $"FAILED: HTTP {(int)response.StatusCode}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: RecordPayment failed for OperationId={OperationId}", operationId);
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
+        }
     }
 
     public async Task<TreasuryResponse> RegisterVirtualAccountAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return new TreasuryResponse { Success = true, Status = "Account registered" };
+        var operationId = GenerateOperationId("VACCOUNT");
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var payload = JsonSerializer.Serialize(new
+            {
+                operationId,
+                koreId = request.KoreId,
+                vaultId = request.VaultId,
+                currency = request.Currency,
+                operation = "register_virtual_account"
+            });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var response = await client.PostAsync("api/v1/treasury/accounts/virtual/register", content, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return new TreasuryResponse { Success = true, Status = "Account registered", TransactionId = operationId };
+            }
+
+            _logger.LogWarning("RegisterVirtualAccount returned HTTP {StatusCode} for OperationId={OperationId}", (int)response.StatusCode, operationId);
+            return new TreasuryResponse { Success = false, Status = $"FAILED: HTTP {(int)response.StatusCode}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: RegisterVirtualAccount failed for OperationId={OperationId}", operationId);
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
+        }
     }
 
     public async Task<TreasuryResponse> ValidateTransactionLimitsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return new TreasuryResponse { Success = true, Status = "Limits validated" };
+        var operationId = GenerateOperationId("LIMITS");
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var payload = JsonSerializer.Serialize(new
+            {
+                operationId,
+                koreId = request.KoreId,
+                amount = request.Amount,
+                currency = request.Currency,
+                operation = "validate_limits"
+            });
+            var content = new StringContent(payload, Encoding.UTF8, "application/json");
+            using var response = await client.PostAsync("api/v1/treasury/transactions/validate-limits", content, ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return new TreasuryResponse { Success = true, Status = "Limits validated", TransactionId = operationId };
+            }
+
+            _logger.LogWarning("ValidateTransactionLimits returned HTTP {StatusCode} for OperationId={OperationId}", (int)response.StatusCode, operationId);
+            return new TreasuryResponse { Success = false, Status = $"FAILED: HTTP {(int)response.StatusCode}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: ValidateTransactionLimits failed for OperationId={OperationId}", operationId);
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
+        }
     }
 
     public async Task<TreasuryResponse> GetTransactionDetailsAsync(string transactionId, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return new TreasuryResponse { Success = true, Status = "Details retrieved", TransactionId = transactionId };
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            using var response = await client.GetAsync(
+                $"api/v1/treasury/transactions/{Uri.EscapeDataString(transactionId)}", ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                return new TreasuryResponse { Success = true, Status = "Details retrieved", TransactionId = transactionId };
+            }
+
+            _logger.LogWarning("GetTransactionDetails returned HTTP {StatusCode} for TransactionId={TransactionId}", (int)response.StatusCode, transactionId);
+            return new TreasuryResponse { Success = false, Status = $"FAILED: HTTP {(int)response.StatusCode}", TransactionId = transactionId };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: GetTransactionDetails failed for TransactionId={TransactionId}", transactionId);
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = transactionId };
+        }
     }
 
     public async Task<TreasuryResponse> GetTransactionsAsync(TreasuryRequest request, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return new TreasuryResponse { Success = true, Status = "Transactions retrieved" };
+        var operationId = GenerateOperationId("LIST");
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var queryParams = $"?koreId={Uri.EscapeDataString(request.KoreId ?? "")}&currency={Uri.EscapeDataString(request.Currency ?? "")}";
+            using var response = await client.GetAsync(
+                $"api/v1/treasury/transactions{queryParams}", ct);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                return new TreasuryResponse { Success = true, Status = "Transactions retrieved", TransactionId = operationId };
+            }
+
+            _logger.LogWarning("GetTransactions returned HTTP {StatusCode} for OperationId={OperationId}", (int)response.StatusCode, operationId);
+            return new TreasuryResponse { Success = false, Status = $"FAILED: HTTP {(int)response.StatusCode}" };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "FAIL-CLOSED: GetTransactions failed for OperationId={OperationId}", operationId);
+            return new TreasuryResponse { Success = false, Status = "SERVICE_UNAVAILABLE", TransactionId = operationId };
+        }
     }
 
     private sealed record TreasuryAccountInfo(string AccountId, string SwiftCode, decimal Balance, string Currency, string AccountType, bool IsPreserved);

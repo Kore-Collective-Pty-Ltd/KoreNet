@@ -484,7 +484,7 @@ For issues or questions:
 ## Next Steps
 
 1. **Implement Missing API Endpoints**: Review `korectl.py` and implement any missing endpoints in `KoreNet.API/Controllers/`
-2. **Build Escrow Webhook Image**: Build and push `korenetsacr.azurecr.io/korenet/escrow-webhook:77.7.7`
+2. **Build Escrow Webhook Image**: Build and push `korenetsacr.azurecr.io/korenet/escrow-webhook:7.7.7`
 3. **Configure Production Secrets**: Update `korenet-secrets` with production JWT and LICK keys
 4. **Deploy to Staging**: Run `./deploy_operations.sh staging`
 5. **Validate Staging**: Test all korectl commands in staging environment
@@ -494,7 +494,7 @@ For issues or questions:
 
 ## Version History
 
-- **v77.7.7** (2025-10-21): Initial production-ready implementation
+- **v7.7.7** (2025-10-21): Initial production-ready implementation
   - korectl.py with full API integration
   - deploy_operations.sh automation
   - Monitoring integration

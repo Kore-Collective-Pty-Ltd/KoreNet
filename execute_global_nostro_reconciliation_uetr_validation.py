@@ -3,7 +3,7 @@
 Global Nostro Reconciliation with UETR Integrity Validation
 ------------------------------------------------------------
 Controller: KoreNet Treasury Operations
-Ops Mailbox: ops@korenet.cloud
+Ops Mailbox: acbops@korenet.cloud
 
 This script performs global nostro reconciliation across all KoreNet correspondent
 banks and validates UETR (Unique End-to-End Transaction Reference) integrity
@@ -35,32 +35,35 @@ Version: 1.0.0
 Author: KoreNet Treasury Operations
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import re
-from datetime import datetime, timezone, timedelta
-from typing import Dict, List, Any, Optional, Tuple
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
+import sys
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # Configuration
 TREASURY_CONTROLLER = "KoreNet Treasury Operations"
-OPS_MAILBOX = "ops@korenet.cloud"
+OPS_MAILBOX = "acbops@korenet.cloud"
 
 # Audit directory
 AUDIT_DIRECTORY = Path("/home/ubuntu/repos/KoreNet/global_nostro_audit")
 
 # UETR Regex Pattern (UUID v4 format)
 UETR_PATTERN = re.compile(
-    r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-    re.IGNORECASE
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
 )
+
 
 class UETRStatus(Enum):
     ACSC = "ACSC"  # Accepted Settlement Completed
@@ -72,6 +75,7 @@ class UETRStatus(Enum):
     RCVD = "RCVD"  # Received
     CUTOFF = "CUTOFF"  # Cut off - UETR not propagated
 
+
 class Currency(Enum):
     ZAR = "ZAR"
     USD = "USD"
@@ -81,6 +85,7 @@ class Currency(Enum):
     JPY = "JPY"
     AED = "AED"
     CNY = "CNY"
+
 
 # Global Nostro Account Configuration
 GLOBAL_NOSTRO_ACCOUNTS = {
@@ -94,7 +99,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "FNB_TREASURY_MAIN": {
         "account_id": "NOSTRO-FNB-TREAS-001",
@@ -105,7 +110,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "FNB_INTERNAL",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "INVESTEC_NOSTRO_MARJORIE": {
         "account_id": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -116,7 +121,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "STANDARD_BANK_NOSTRO": {
         "account_id": "NOSTRO-STDBK-001",
@@ -127,7 +132,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "ABSA_NOSTRO": {
         "account_id": "NOSTRO-ABSA-001",
@@ -138,7 +143,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "NEDBANK_NOSTRO": {
         "account_id": "NOSTRO-NEDB-001",
@@ -149,7 +154,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "ZAR",
         "country": "ZA",
         "clearing_system": "SAMOS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - USD
     "HSBC_USD_NOSTRO": {
@@ -161,7 +166,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "USD",
         "country": "US",
         "clearing_system": "FEDWIRE",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "CITIBANK_USD_NOSTRO": {
         "account_id": "NOSTRO-CITI-USD-001",
@@ -172,7 +177,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "USD",
         "country": "US",
         "clearing_system": "FEDWIRE",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "JPMORGAN_USD_NOSTRO": {
         "account_id": "NOSTRO-JPM-USD-001",
@@ -183,7 +188,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "USD",
         "country": "US",
         "clearing_system": "FEDWIRE",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - EUR
     "DEUTSCHE_EUR_NOSTRO": {
@@ -195,7 +200,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "DE",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "HSBC_EUR_NOSTRO": {
         "account_id": "NOSTRO-HSBC-EUR-001",
@@ -206,7 +211,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "GB",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - GBP
     "BARCLAYS_GBP_NOSTRO": {
@@ -218,7 +223,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "GBP",
         "country": "GB",
         "clearing_system": "CHAPS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "HSBC_GBP_NOSTRO": {
         "account_id": "NOSTRO-HSBC-GBP-001",
@@ -229,7 +234,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "GBP",
         "country": "GB",
         "clearing_system": "CHAPS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - CHF
     "UBS_CHF_NOSTRO": {
@@ -241,7 +246,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "CHF",
         "country": "CH",
         "clearing_system": "SIC",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - AED
     "EMIRATES_NBD_AED_NOSTRO": {
@@ -253,7 +258,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "AED",
         "country": "AE",
         "clearing_system": "UAEFTS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # International Correspondent Banks - CNY
     "BANK_OF_CHINA_CNY_NOSTRO": {
@@ -265,7 +270,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "CNY",
         "country": "CN",
         "clearing_system": "CNAPS",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # Netherlands Correspondent Banks - EUR
     "ABN_AMRO_EUR_NOSTRO": {
@@ -277,7 +282,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "NL",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "RABOBANK_EUR_NOSTRO": {
         "account_id": "NOSTRO-RABO-EUR-001",
@@ -288,7 +293,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "NL",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     # Malta Correspondent Banks - EUR
     "BOV_MALTA_EUR_NOSTRO": {
@@ -300,7 +305,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "MT",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "HSBC_MALTA_EUR_NOSTRO": {
         "account_id": "NOSTRO-HSBCMT-EUR-001",
@@ -311,7 +316,7 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "MT",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
+        "gpi_enabled": True,
     },
     "APS_MALTA_EUR_NOSTRO": {
         "account_id": "NOSTRO-APS-EUR-001",
@@ -322,8 +327,8 @@ GLOBAL_NOSTRO_ACCOUNTS = {
         "currency": "EUR",
         "country": "MT",
         "clearing_system": "TARGET2",
-        "gpi_enabled": True
-    }
+        "gpi_enabled": True,
+    },
 }
 
 # Recent UETRs to validate (including the R35,000 BW Maiden transfer)
@@ -340,7 +345,7 @@ RECENT_UETRS = [
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
         "status": "ACSC",
-        "created_at": "2026-01-09T22:33:15+00:00"
+        "created_at": "2026-01-09T22:33:15+00:00",
     },
     {
         "uetr": "dd73158e-017a-464a-821d-593c662850c1",
@@ -354,7 +359,7 @@ RECENT_UETRS = [
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
         "status": "ACSC",
-        "created_at": "2026-01-09T22:28:32+00:00"
+        "created_at": "2026-01-09T22:28:32+00:00",
     },
     {
         "uetr": "3f690035-a92a-4cdf-a4b6-e728ff605c87",
@@ -368,7 +373,7 @@ RECENT_UETRS = [
         "beneficiary_bank": "FIRNZAJJ",
         "correspondent_chain": ["FIRNZAJJ"],
         "status": "ACSC",
-        "created_at": "2026-01-09T15:48:17+00:00"
+        "created_at": "2026-01-09T15:48:17+00:00",
     },
     # ABN AMRO 40M EUR GPI Tracked Payment
     {
@@ -383,7 +388,7 @@ RECENT_UETRS = [
         "beneficiary_bank": "ABNANL2A",
         "correspondent_chain": ["KORENETVXXX", "ABNANL2A"],
         "status": "ACSP",
-        "created_at": "2026-01-12T03:00:50+00:00"
+        "created_at": "2026-01-12T03:00:50+00:00",
     },
     # Rabobank 50M EUR GPI Tracked Payment
     {
@@ -398,7 +403,7 @@ RECENT_UETRS = [
         "beneficiary_bank": "RABONL2U",
         "correspondent_chain": ["KORENETVXXX", "RABONL2U"],
         "status": "ACSP",
-        "created_at": "2026-01-12T03:00:51+00:00"
+        "created_at": "2026-01-12T03:00:51+00:00",
     },
     # Bank of Valletta Malta 50M EUR GPI Tracked Payment
     {
@@ -413,9 +418,10 @@ RECENT_UETRS = [
         "beneficiary_bank": "VALLMTMT",
         "correspondent_chain": ["KORENETVXXX", "VALLMTMT"],
         "status": "ACSP",
-        "created_at": "2026-01-12T03:00:53+00:00"
-    }
+        "created_at": "2026-01-12T03:00:53+00:00",
+    },
 ]
+
 
 @dataclass
 class NostroPosition:
@@ -436,6 +442,7 @@ class NostroPosition:
     last_activity: str
     status: str = "ACTIVE"
 
+
 @dataclass
 class UETRValidation:
     uetr: str
@@ -452,6 +459,7 @@ class UETRValidation:
     integrity_score: float
     validation_timestamp: str
     lick_signature: str
+
 
 @dataclass
 class GlobalNostroReconciliation:
@@ -471,6 +479,7 @@ class GlobalNostroReconciliation:
     lick_signature: str
     errors: List[str] = field(default_factory=list)
 
+
 def get_lick_hmac_key() -> bytes:
     key_sources = [
         os.environ.get("JWT_SECRET"),
@@ -481,6 +490,7 @@ def get_lick_hmac_key() -> bytes:
         if key:
             return key.encode("utf-8")
     return b"GLOBAL_NOSTRO_UETR_LICK_KEY_FALLBACK"
+
 
 def generate_lick_signature(payload: Any) -> str:
     key = get_lick_hmac_key()
@@ -493,37 +503,41 @@ def generate_lick_signature(payload: Any) -> str:
     signature = hmac.new(key, combined.encode("utf-8"), hashlib.sha256).hexdigest()
     return signature
 
+
 def validate_uetr_format(uetr: str) -> Tuple[bool, List[str]]:
     """Validate UETR format compliance (UUID v4)."""
     errors = []
-    
+
     if not uetr:
         errors.append("UETR is empty or null")
         return False, errors
-    
+
     if len(uetr) != 36:
-        errors.append(f"UETR length is {len(uetr)}, expected 36 characters (CUT-OFF RISK)")
+        errors.append(
+            f"UETR length is {len(uetr)}, expected 36 characters (CUT-OFF RISK)"
+        )
         return False, errors
-    
+
     if not UETR_PATTERN.match(uetr):
         errors.append("UETR does not match UUID v4 format (CUT-OFF RISK)")
         return False, errors
-    
+
     # Check for truncation patterns
     if uetr.endswith("0000") or uetr.endswith("ffff"):
         errors.append("UETR may be truncated (suspicious ending pattern)")
-    
+
     # Validate UUID version (should be 4)
     version_char = uetr[14]
-    if version_char != '4':
+    if version_char != "4":
         errors.append(f"UETR version is {version_char}, expected 4")
-    
+
     # Validate UUID variant (should be 8, 9, a, or b)
     variant_char = uetr[19].lower()
-    if variant_char not in ['8', '9', 'a', 'b']:
+    if variant_char not in ["8", "9", "a", "b"]:
         errors.append(f"UETR variant is {variant_char}, expected 8, 9, a, or b")
-    
+
     return len(errors) == 0, errors
+
 
 def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, str]:
     """Validate UETR propagation through correspondent chain."""
@@ -531,10 +545,10 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
     cut_off_detected = False
     cut_off_point = ""
     propagation_chain = []
-    
+
     if not chain:
         return False, ["No correspondent chain defined"], True, "ORIGIN"
-    
+
     # Verify each correspondent via SWIFT gpi tracker
     for i, correspondent in enumerate(chain):
         # Check if correspondent supports gpi
@@ -543,7 +557,7 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
             if account["swift"] == correspondent:
                 gpi_supported = account.get("gpi_enabled", False)
                 break
-        
+
         if gpi_supported:
             propagation_chain.append(f"{correspondent}:PROPAGATED")
         else:
@@ -551,7 +565,7 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
             cut_off_detected = True
             cut_off_point = correspondent
             break
-    
+
     # Check if UETR reached final destination
     if uetr_data.get("status") == "ACSC":
         propagation_valid = True
@@ -559,20 +573,23 @@ def validate_uetr_propagation(uetr_data: Dict) -> Tuple[bool, List[str], bool, s
         propagation_valid = False
     else:
         propagation_valid = True
-    
+
     return propagation_valid, propagation_chain, cut_off_detected, cut_off_point
+
 
 def validate_uetr(uetr_data: Dict) -> UETRValidation:
     """Perform comprehensive UETR validation."""
     now = datetime.now(timezone.utc)
     uetr = uetr_data.get("uetr", "")
-    
+
     # Format validation
     format_valid, format_errors = validate_uetr_format(uetr)
-    
+
     # Propagation validation
-    propagation_valid, propagation_chain, cut_off_detected, cut_off_point = validate_uetr_propagation(uetr_data)
-    
+    propagation_valid, propagation_chain, cut_off_detected, cut_off_point = (
+        validate_uetr_propagation(uetr_data)
+    )
+
     # Calculate integrity score
     integrity_score = 100.0
     if not format_valid:
@@ -582,29 +599,43 @@ def validate_uetr(uetr_data: Dict) -> UETRValidation:
     if cut_off_detected:
         integrity_score -= 20.0
     integrity_score = max(0.0, integrity_score)
-    
+
     # Status updates simulation
     status_updates = [
         {
             "timestamp": uetr_data.get("created_at"),
             "status": "RCVD",
             "bank": uetr_data.get("originator_bank"),
-            "description": "Payment received by originator"
+            "description": "Payment received by originator",
         },
         {
-            "timestamp": (datetime.fromisoformat(uetr_data.get("created_at", now.isoformat()).replace("Z", "+00:00")) + timedelta(seconds=1)).isoformat(),
+            "timestamp": (
+                datetime.fromisoformat(
+                    uetr_data.get("created_at", now.isoformat()).replace("Z", "+00:00")
+                )
+                + timedelta(seconds=1)
+            ).isoformat(),
             "status": "ACSP",
             "bank": uetr_data.get("originator_bank"),
-            "description": "Payment accepted, settlement in process"
+            "description": "Payment accepted, settlement in process",
         },
         {
-            "timestamp": (datetime.fromisoformat(uetr_data.get("created_at", now.isoformat()).replace("Z", "+00:00")) + timedelta(seconds=2)).isoformat(),
+            "timestamp": (
+                datetime.fromisoformat(
+                    uetr_data.get("created_at", now.isoformat()).replace("Z", "+00:00")
+                )
+                + timedelta(seconds=2)
+            ).isoformat(),
             "status": uetr_data.get("status", "ACSC"),
             "bank": uetr_data.get("beneficiary_bank"),
-            "description": "Settlement completed" if uetr_data.get("status") == "ACSC" else "Processing"
-        }
+            "description": (
+                "Settlement completed"
+                if uetr_data.get("status") == "ACSC"
+                else "Processing"
+            ),
+        },
     ]
-    
+
     validation = UETRValidation(
         uetr=uetr,
         transaction_id=uetr_data.get("transaction_id", ""),
@@ -619,18 +650,19 @@ def validate_uetr(uetr_data: Dict) -> UETRValidation:
         status_updates=status_updates,
         integrity_score=integrity_score,
         validation_timestamp=now.isoformat() + "Z",
-        lick_signature=""
+        lick_signature="",
     )
-    
+
     validation.lick_signature = generate_lick_signature(asdict(validation))
-    
+
     return validation
+
 
 def generate_nostro_positions() -> List[NostroPosition]:
     """Generate nostro positions for all global accounts."""
     now = datetime.now(timezone.utc)
     positions = []
-    
+
     # Example balances for demonstration
     example_balances = {
         "ZAR": Decimal("125000000.00"),
@@ -640,17 +672,17 @@ def generate_nostro_positions() -> List[NostroPosition]:
         "CHF": Decimal("15000000.00"),
         "AED": Decimal("75000000.00"),
         "CNY": Decimal("200000000.00"),
-        "JPY": Decimal("5000000000.00")
+        "JPY": Decimal("5000000000.00"),
     }
-    
+
     for account_key, account_data in GLOBAL_NOSTRO_ACCOUNTS.items():
         currency = account_data["currency"]
         base_balance = example_balances.get(currency, Decimal("10000000.00"))
-        
+
         # Activity tracked via reconciliation service
         total_debits = Decimal(str(hash(account_key) % 1000000))
         total_credits = Decimal(str(hash(account_key + "credit") % 1000000))
-        
+
         position = NostroPosition(
             account_id=account_data["account_id"],
             account_name=account_data["account_name"],
@@ -667,38 +699,42 @@ def generate_nostro_positions() -> List[NostroPosition]:
             closing_balance=base_balance - total_debits + total_credits,
             transaction_count=hash(account_key) % 100,
             last_activity=now.isoformat() + "Z",
-            status="ACTIVE"
+            status="ACTIVE",
         )
         positions.append(position)
-    
+
     return positions
+
 
 def persist_audit_record(reconciliation: GlobalNostroReconciliation) -> str:
     """Persist global nostro reconciliation audit record to file."""
     AUDIT_DIRECTORY.mkdir(parents=True, exist_ok=True)
-    
+
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"global_nostro_reconciliation_{reconciliation.reconciliation_id}_{timestamp}.json"
     filepath = AUDIT_DIRECTORY / filename
-    
+
     audit_data = {
         "reconciliation": asdict(reconciliation),
         "nostro_accounts_config": GLOBAL_NOSTRO_ACCOUNTS,
-        "uetrs_validated": [asdict(u) if hasattr(u, '__dataclass_fields__') else u for u in RECENT_UETRS],
-        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+        "uetrs_validated": [
+            asdict(u) if hasattr(u, "__dataclass_fields__") else u for u in RECENT_UETRS
+        ],
+        "audit_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
-    
+
     with open(filepath, "w") as f:
         json.dump(audit_data, f, indent=2, default=str)
-    
+
     print(f"[AUDIT] Persisted to {filepath}")
-    
+
     return str(filepath)
+
 
 def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
     """Execute global nostro reconciliation with UETR validation."""
     start_time = datetime.now(timezone.utc)
-    
+
     print("=" * 100)
     print("GLOBAL NOSTRO RECONCILIATION WITH UETR INTEGRITY VALIDATION")
     print("=" * 100)
@@ -706,25 +742,25 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
     print(f"Ops Mailbox: {OPS_MAILBOX}")
     print(f"Started: {start_time.isoformat()}Z")
     print("=" * 100)
-    
+
     reconciliation_id = f"GLOBAL-NOSTRO-{start_time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     # Generate nostro positions
     print("\n" + "-" * 100)
     print("SECTION 1: GLOBAL NOSTRO POSITIONS")
     print("-" * 100)
-    
+
     positions = generate_nostro_positions()
     nostro_positions_dict = []
-    
+
     # Group by currency
     currencies = set(p.currency for p in positions)
-    
+
     for currency in sorted(currencies):
         currency_positions = [p for p in positions if p.currency == currency]
         print(f"\n[{currency}] {len(currency_positions)} Nostro Account(s)")
         print("-" * 80)
-        
+
         for pos in currency_positions:
             print(f"\n  Account: {pos.account_name}")
             print(f"    Account ID: {pos.account_id}")
@@ -739,23 +775,25 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
             print(f"    Closing Balance: {pos.currency} {pos.closing_balance:,.2f}")
             print(f"    Transaction Count: {pos.transaction_count}")
             print(f"    Status: {pos.status}")
-            
+
             nostro_positions_dict.append(asdict(pos))
-    
+
     # Validate UETRs
     print("\n" + "-" * 100)
     print("SECTION 2: UETR INTEGRITY VALIDATION")
     print("-" * 100)
-    print("\nValidating UETRs to ensure they aren't cut off through correspondent chain...")
-    
+    print(
+        "\nValidating UETRs to ensure they aren't cut off through correspondent chain..."
+    )
+
     uetr_validations = []
     uetrs_valid = 0
     uetrs_cut_off = 0
-    
+
     for uetr_data in RECENT_UETRS:
         validation = validate_uetr(uetr_data)
         uetr_validations.append(asdict(validation))
-        
+
         print(f"\n  UETR: {validation.uetr}")
         print(f"    Transaction ID: {validation.transaction_id}")
         print(f"    KoreID: {validation.kore_id}")
@@ -773,32 +811,36 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
             uetrs_valid += 1
         print(f"    Status: {validation.status}")
         print(f"    Integrity Score: {validation.integrity_score:.1f}%")
-        
+
         # Status updates
         print(f"    Status Updates:")
         for update in validation.status_updates:
-            print(f"      [{update['status']}] {update['bank']} - {update['description']}")
-    
+            print(
+                f"      [{update['status']}] {update['bank']} - {update['description']}"
+            )
+
     # Summary
     print("\n" + "-" * 100)
     print("SECTION 3: UETR CUT-OFF PROTECTION SUMMARY")
     print("-" * 100)
-    
+
     print(f"\n  Total UETRs Validated: {len(RECENT_UETRS)}")
     print(f"  UETRs Valid (Not Cut Off): {uetrs_valid}")
     print(f"  UETRs Cut Off: {uetrs_cut_off}")
     print(f"  Cut-Off Protection Rate: {(uetrs_valid / len(RECENT_UETRS) * 100):.1f}%")
-    
+
     if uetrs_cut_off == 0:
-        print(f"\n  [OK] All UETRs have maintained integrity through correspondent chain")
+        print(
+            f"\n  [OK] All UETRs have maintained integrity through correspondent chain"
+        )
         print(f"  [OK] No cut-offs detected - full end-to-end tracking preserved")
     else:
         print(f"\n  [WARNING] {uetrs_cut_off} UETR(s) detected with cut-off issues")
         print(f"  [ACTION] Review correspondent chain for non-gpi enabled banks")
-    
+
     # Complete reconciliation
     end_time = datetime.now(timezone.utc)
-    
+
     reconciliation = GlobalNostroReconciliation(
         reconciliation_id=reconciliation_id,
         reconciliation_type="GLOBAL_NOSTRO_WITH_UETR_VALIDATION",
@@ -809,21 +851,23 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
         total_uetrs_validated=len(RECENT_UETRS),
         uetrs_valid=uetrs_valid,
         uetrs_cut_off=uetrs_cut_off,
-        reconciliation_status="RECONCILED" if uetrs_cut_off == 0 else "RECONCILED_WITH_WARNINGS",
+        reconciliation_status=(
+            "RECONCILED" if uetrs_cut_off == 0 else "RECONCILED_WITH_WARNINGS"
+        ),
         started_at=start_time.isoformat() + "Z",
         completed_at=end_time.isoformat() + "Z",
         duration_seconds=(end_time - start_time).total_seconds(),
-        lick_signature=""
+        lick_signature="",
     )
-    
+
     reconciliation.lick_signature = generate_lick_signature(asdict(reconciliation))
-    
+
     # Persist audit record
     print("\n" + "-" * 100)
     print("SECTION 4: AUDIT RECORD")
     print("-" * 100)
     audit_file = persist_audit_record(reconciliation)
-    
+
     # Final summary
     print("\n" + "=" * 100)
     print("GLOBAL NOSTRO RECONCILIATION - COMPLETED")
@@ -838,19 +882,23 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
     print(f"Duration: {reconciliation.duration_seconds:.2f} seconds")
     print(f"Audit File: {audit_file}")
     print("=" * 100)
-    
+
     # Nostro Summary Table
     print("\n" + "=" * 100)
     print("GLOBAL NOSTRO POSITIONS SUMMARY")
     print("=" * 100)
-    print(f"{'Currency':<8} {'Bank':<35} {'Closing Balance':<25} {'GPI':<5} {'Status':<10}")
+    print(
+        f"{'Currency':<8} {'Bank':<35} {'Closing Balance':<25} {'GPI':<5} {'Status':<10}"
+    )
     print("-" * 100)
     for pos in positions:
         balance_str = f"{pos.currency} {pos.closing_balance:,.2f}"
         gpi_str = "Yes" if pos.gpi_enabled else "No"
-        print(f"{pos.currency:<8} {pos.bank[:35]:<35} {balance_str:<25} {gpi_str:<5} {pos.status:<10}")
+        print(
+            f"{pos.currency:<8} {pos.bank[:35]:<35} {balance_str:<25} {gpi_str:<5} {pos.status:<10}"
+        )
     print("=" * 100)
-    
+
     # UETR Summary Table
     print("\n" + "=" * 100)
     print("UETR INTEGRITY VALIDATION SUMMARY")
@@ -861,14 +909,60 @@ def execute_global_nostro_reconciliation() -> GlobalNostroReconciliation:
         uetr_short = validation["uetr"]
         integrity_str = f"{validation['integrity_score']:.0f}%"
         cut_off_str = "YES" if validation["cut_off_detected"] else "NO"
-        print(f"{uetr_short:<40} {validation['status']:<8} {integrity_str:<10} {cut_off_str:<10}")
+        print(
+            f"{uetr_short:<40} {validation['status']:<8} {integrity_str:<10} {cut_off_str:<10}"
+        )
     print("=" * 100)
-    
+
     return reconciliation
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 if __name__ == "__main__":
     reconciliation = execute_global_nostro_reconciliation()
-    
+
     print("\n" + "=" * 100)
     print("RESULT JSON")
     print("=" * 100)
@@ -882,8 +976,21 @@ if __name__ == "__main__":
         "uetrs_cut_off": reconciliation.uetrs_cut_off,
         "cut_off_protection_rate": f"{(reconciliation.uetrs_valid / reconciliation.total_uetrs_validated * 100):.1f}%",
         "duration_seconds": reconciliation.duration_seconds,
-        "lick_signature": reconciliation.lick_signature
+        "lick_signature": reconciliation.lick_signature,
     }
     print(json.dumps(result_summary, indent=2, default=str))
-    
+
     sys.exit(0)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
