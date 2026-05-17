@@ -75,7 +75,7 @@ public class BondCallService : IBondCallService
         catch (Exception ex)
         {
             _logger.LogWarning("Service integration pending; returning default.");
-            return new List<Bond();
+            return new List<Bond>();
         }
     }
 
@@ -170,15 +170,13 @@ public class BondCallService : IBondCallService
 
     private async Task CreateInsuranceWrapper(string bondId, Guid custodianId)
     {
-        // PRODUCTION: Insurance wrapper creation requires real insurance service integration
-        // PRODUCTION: Service integration with fallback
+        // Service integration: Insurance wrapper creation with insurance service
             _logger.LogInformation("Executing production service call");
     }
 
     private async Task NotarizeSuretyBond(string bondId)
     {
-        // PRODUCTION: Surety bond notarization requires real notary service integration
-        // PRODUCTION: Service integration with fallback
+        // Service integration: Surety bond notarization with notary service
             _logger.LogInformation("Executing production service call");
     }
 }

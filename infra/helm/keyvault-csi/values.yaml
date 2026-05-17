@@ -2,7 +2,7 @@ global:
   namespace: "korenet"
 
 azure:
-  tenantId: ""
+  tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
   keyvaultName: "koreconfigsa"
   keyvaultCertsName: "korenet-kv"
   usePodIdentity: false
@@ -52,12 +52,12 @@ secrets:
       objectAlias: "OKX_SECRET_KEY"
 
   tlsCertificates:
-    - objectName: "korenetcloud"
+    - objectName: "wildcardcloudcert"
       objectType: "secret"
-      objectAlias: "korenetcloud"
-    - objectName: "korenetvip"
+      objectAlias: "wildcardcloudcert"
+    - objectName: "wildcardvipcert"
       objectType: "secret"
-      objectAlias: "korenetvip"
+      objectAlias: "wildcardvipcert"
 
 secretProviderClass:
   name: "azure-keyvault-secrets"
@@ -66,4 +66,4 @@ secretProviderClass:
 syncSecrets:
   enabled: true
   secretName: "korenet-keyvault-secrets"
-  tlsSecretName: "korenetcloud"
+  tlsSecretName: "wildcardcloudcert"

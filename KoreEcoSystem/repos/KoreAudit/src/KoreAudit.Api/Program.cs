@@ -1,4 +1,5 @@
 using KoreAudit.Core.Interfaces;
+using KoreAudit.Core.Models;
 using KoreAudit.Core.Services;
 using KoreAudit.Infrastructure;
 
@@ -17,18 +18,32 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<HashChainService>();
-builder.Services.AddSingleton<IAuditStore, InMemoryAuditStore>();
+builder.Services.AddSingleton<InMemoryWindowRegistry>(sp =>
+    new InMemoryWindowRegistry(sp.GetRequiredService<HashChainService>()));
+
+// PRODUCTION ENFORCEMENT: IAuditStore requires PostgreSQL — no in-memory fallback.
+var auditDbCs = builder.Configuration.GetConnectionString("PostgresConnection")
+    ?? builder.Configuration.GetConnectionString("AuditDb")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? throw new InvalidOperationException(
+        "[PRODUCTION ENFORCEMENT] PostgresConnection connection string is required for KoreAudit. No in-memory fallback allowed.");
+
+builder.Services.AddSingleton<IAuditStore>(sp =>
+    new PostgresAuditStore(auditDbCs,
+        sp.GetRequiredService<HashChainService>(),
+        sp.GetRequiredService<ILogger<PostgresAuditStore>>()));
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
 app.MapHealthChecks("/health");
 
-app.MapPost("/append", async (AppendRequest req, IAuditStore store, CancellationToken ct) =>
+app.MapPost("/append", async (AppendRequest req, IAuditStore store, InMemoryWindowRegistry windows, CancellationToken ct) =>
 {
     if (string.IsNullOrEmpty(req.LickSignature))
         return Results.BadRequest(new { Error = "LICK signature required" });
     var entry = await store.AppendAsync(req.StreamId, req.EventType, req.Payload,
         req.PayloadHash, req.LickSignature, req.LickKeyId, req.CorrelationId, ct);
+    windows.Track(entry);
     return Results.Ok(new { entry.EventId, entry.SequenceNumber, entry.EntryHash });
 });
 
@@ -38,11 +53,35 @@ app.MapGet("/proof/{eventId}", async (string eventId, IAuditStore store, Cancell
     return entry is null ? Results.NotFound() : Results.Ok(entry);
 });
 
-app.MapGet("/merkle/{windowId}", (string windowId) =>
-    Results.Ok(new { WindowId = windowId, Status = "MerkleAggregationPending" }));
+app.MapGet("/merkle/{windowId}", (string windowId, InMemoryWindowRegistry windows) =>
+{
+    MerkleNode? node;
+    try { node = windows.GetWindow(windowId); }
+    catch (FormatException ex) { return Results.BadRequest(new { Error = ex.Message }); }
+    return node is null
+        ? Results.NotFound(new { Error = $"No entries tracked in window '{windowId}'." })
+        : Results.Ok(node);
+});
 
-app.MapGet("/anchor/status", () =>
-    Results.Ok(new { Status = "NoAnchorConfigured", LastAnchoredAt = (DateTimeOffset?)null }));
+app.MapPost("/merkle/{windowId}/anchor", (string windowId, InMemoryWindowRegistry windows) =>
+{
+    AnchorStatus status;
+    try { status = windows.AnchorWindow(windowId); }
+    catch (FormatException ex) { return Results.BadRequest(new { Error = ex.Message }); }
+    catch (InvalidOperationException ex) { return Results.UnprocessableEntity(new { Error = ex.Message }); }
+    return Results.Ok(status);
+});
+
+app.MapGet("/anchor/status", (InMemoryWindowRegistry windows) =>
+{
+    AnchorStatus status;
+    try { status = windows.GetAnchorStatus(); }
+    catch (InvalidOperationException ex) { return Results.NotFound(new { Error = ex.Message }); }
+    return Results.Ok(status);
+});
+
+app.MapGet("/merkle/windows", (InMemoryWindowRegistry windows) =>
+    Results.Ok(new { windows = windows.ListWindowIds() }));
 
 app.MapGet("/", () => new { Service = "KoreAudit", Version = "1.0.0" });
 app.Run();

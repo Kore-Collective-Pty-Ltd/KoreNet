@@ -2,8 +2,8 @@ apiVersion: v2
 name: jpm-primeval-source
 description: JPM PRIMEVAL SOURCE Codex - 144-Volume Primeval Source Binder with 3,003-Step Primeval Flow Engine
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - primeval

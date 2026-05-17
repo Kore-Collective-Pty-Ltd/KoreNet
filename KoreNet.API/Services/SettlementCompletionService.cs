@@ -62,18 +62,56 @@ namespace KoreNet.API.Services
                 try
                 {
                     var anchor = await _ull.AnchorTamperLockAsync(req.Uetr, req.Pid, koreId, Array.Empty<(string, string, string)>(), ct);
-                    artifacts.Add(new ArtifactRecord(Guid.Empty.ToString("N"), ArtifactType.TamperLockCertJson.ToString(), $"urn:korechain:tx:{anchor.TxId}", anchor.AnchorHash, koreId, anchor.Timestamp));
+
+                    // Derive a deterministic 32-char hex artifact ID from the anchor transaction hash.
+                    // Strip "0x" prefix if present, then take the first 32 hex characters.
+                    var rawTxId = !string.IsNullOrWhiteSpace(anchor.TxId)
+                        ? (anchor.TxId.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? anchor.TxId[2..] : anchor.TxId)
+                        : string.Empty;
+                    var artifactId = rawTxId.Length >= 32 ? rawTxId[..32] : rawTxId.PadRight(32, '0');
+
+                    // Hard fail: an all-zero artifactId means the artifact-writer gRPC service is
+                    // disconnected or the anchor returned no real transaction ID.
+                    // Do NOT silently continue — block the entire postpaymentreport flow.
+                    if (string.IsNullOrWhiteSpace(artifactId) || artifactId == "00000000000000000000000000000000")
+                    {
+                        _logger.LogError(
+                            "ARTIFACT_ID_ZERO UETR={Uetr} PID={Pid} KoreId={KoreId}: " +
+                            "Artifact writer returned an all-zero artifactId (TxId={TxId}). " +
+                            "This indicates the artifact-writer service is disconnected or unavailable. " +
+                            "Refusing to proceed — RAIL_DISPATCH must remain blocked until a valid artifact exists.",
+                            req.Uetr, req.Pid, koreId, anchor.TxId ?? "(null)");
+                        throw new InvalidOperationException(
+                            $"Artifact writer returned an all-zero artifactId for UETR={req.Uetr} PID={req.Pid}. " +
+                            "Ensure the artifact-writer deployment is healthy and gRPC port 50051 is reachable before retrying postpaymentreport.");
+                    }
+
+                    artifacts.Add(new ArtifactRecord(artifactId, ArtifactType.TamperLockCertJson.ToString(), $"urn:korechain:tx:{anchor.TxId}", anchor.AnchorHash, koreId, anchor.Timestamp));
                     await _events.PublishAsync("settlement.completion", new { type = SettlementEventNames.AntiTamperLocked, uetr = req.Uetr, pid = req.Pid, koreId, anchor.AnchorHash, anchor.TxId, anchor.Network }, ct);
                     events.Add(SettlementEventNames.AntiTamperLocked);
                     await _ull.BroadcastAsync(koreId, req.Uetr, req.Pid, anchor.TxId, ct);
                 }
-                catch (InvalidOperationException ex)
+                catch (InvalidOperationException ex) when (!ex.Message.StartsWith("Artifact writer returned", StringComparison.Ordinal))
                 {
-                    _logger.LogWarning(ex, "KoreChain anchoring failed for UETR={Uetr}, PID={Pid}, KoreID={KoreId}; continuing without tamper-lock anchor", req.Uetr, req.Pid, koreId);
+                    // Hard fail: do not silently continue without a real artifact.
+                    // A missing artifact means RAIL_DISPATCH must stay blocked.
+                    _logger.LogError(ex,
+                        "ARTIFACT_WRITER_ERROR UETR={Uetr} PID={Pid} KoreId={KoreId}: " +
+                        "KoreChain anchoring failed — postpaymentreport cannot complete without a valid artifact. " +
+                        "RAIL_DISPATCH must remain blocked.",
+                        req.Uetr, req.Pid, koreId);
+                    throw;
                 }
                 catch (HttpRequestException ex)
                 {
-                    _logger.LogWarning(ex, "KoreChain anchoring failed for UETR={Uetr}, PID={Pid}, KoreID={KoreId}; continuing without tamper-lock anchor", req.Uetr, req.Pid, koreId);
+                    // Hard fail: gRPC service unreachable — ensure artifact-writer pod is healthy.
+                    _logger.LogError(ex,
+                        "ARTIFACT_WRITER_UNREACHABLE UETR={Uetr} PID={Pid} KoreId={KoreId}: " +
+                        "KoreChain gRPC service is unreachable — ensure the artifact-writer pod is healthy and port 50051 is reachable. " +
+                        "RAIL_DISPATCH must remain blocked.",
+                        req.Uetr, req.Pid, koreId);
+                    throw new InvalidOperationException(
+                        $"Artifact writer is unreachable for UETR={req.Uetr}: {ex.Message}", ex);
                 }
             }
 

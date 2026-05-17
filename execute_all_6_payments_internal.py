@@ -4,15 +4,16 @@ Execute all 6 payments from within the AKS cluster using internal gRPC endpoint.
 This script runs in the toolbox pod and uses:
 - gRPC for all payments via fabric-data.korenet-prod.svc.cluster.local:5001
 """
-import os
-import sys
-import json
-import hmac
 import hashlib
-import time
+import hmac
+import json
+import os
 import subprocess
+import sys
+import time
 from datetime import datetime, timezone
 
+import requests
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -104,7 +105,7 @@ payments = [
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
         "account": "1051447178",
-        "branch": "450105",
+        "branch": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading Pty Ltd",
@@ -176,7 +177,7 @@ for payment in payments:
             "iban": payment["iban"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "beneficiaryName": payment["beneficiary"],
         }
         service_method = "fabricdata.FabricData/ExecuteWiseGbpTransfer"
@@ -190,11 +191,11 @@ for payment in payments:
             "branchCode": payment["branch"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
         }
         service_method = "fabricdata.FabricData/ExecuteSaBankTransfer"
 
-    payload_json = json.dumps(payload, sort_keys=True)
+    payload_json = json.dumps(payload, sort_keys=True, default=str)
     signature = generate_lick_signature(payload_json, timestamp_ms, lick_key)
 
     print(f"🔐 Generated LICK signature: {signature[:32]}...")
@@ -234,7 +235,7 @@ for payment in payments:
         print(f"✅ Payment #{payment['id']} SUCCESSFUL")
         try:
             response_data = json.loads(result.stdout)
-            print(f"📄 Response: {json.dumps(response_data, indent=2)}")
+            print(f"📄 Response: {json.dumps(response_data, indent=2, default=str)}")
             results.append(
                 {
                     "payment_id": payment["id"],
@@ -303,7 +304,7 @@ print("=" * 80)
 
 results_file = "/tmp/payment_results.json"
 with open(results_file, "w") as f:
-    json.dump(results, f, indent=2)
+    json.dump(results, f, indent=2, default=str)
 print(f"\n📄 Detailed results saved to: {results_file}")
 
 if failed > 0:
@@ -312,3 +313,58 @@ if failed > 0:
 else:
     print(f"\n🎉 All {successful} payments executed successfully!")
     sys.exit(0)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

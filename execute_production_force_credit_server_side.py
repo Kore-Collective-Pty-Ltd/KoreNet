@@ -1,7 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Server-side Production Force Credit Execution via kubectl
-Execute actual production force credit operations for all previously simulated transfers
+Execute actual production force credit operations for all pending transfers
 Bypass API connectivity issues using direct pod execution
 """
 
@@ -10,12 +10,13 @@ import os
 import subprocess
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
 
 def run_kubectl_command(command):
     """Execute kubectl command and return output"""
@@ -27,6 +28,7 @@ def run_kubectl_command(command):
     except subprocess.TimeoutExpired:
         return "", "Command timed out", 1
 
+
 def get_jwt_secret_from_pod(pod_name):
     """Get JWT secret from pod environment variables"""
     cmd = f"kubectl exec -n korenet {pod_name} -- env | grep JWT__SecretKey | cut -d'=' -f2"
@@ -35,6 +37,7 @@ def get_jwt_secret_from_pod(pod_name):
         return stdout.strip()
     return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
 
+
 def get_korenet_api_pod():
     """Get the name of a running korenet-api pod"""
     cmd = "kubectl get pods -n korenet | grep korenet-api | grep Running | head -1 | awk '{print $1}'"
@@ -42,6 +45,7 @@ def get_korenet_api_pod():
     if code == 0 and stdout:
         return stdout
     return None
+
 
 def generate_jwt_token_server_side(pod_name, jwt_secret):
     """Generate JWT token using server-side Python inside the pod"""
@@ -82,6 +86,7 @@ print(token)
         return stdout.strip()
     return None
 
+
 def create_force_credit_payload(operation_config):
     """Create ForcedCreditRequest payload"""
     return {
@@ -94,6 +99,7 @@ def create_force_credit_payload(operation_config):
         "OriginCountry": operation_config.get("origin_country", "ZA"),
         "AuthorizedSigners": ["bryan-maiden", "general-benjii"],
     }
+
 
 def execute_force_credit_server_side(
     pod_name, token, force_credit_data, operation_name
@@ -113,6 +119,7 @@ def execute_force_credit_server_side(
     stdout, stderr, code = run_kubectl_command(curl_cmd)
 
     return stdout, stderr, code
+
 
 def generate_mt199_pdf(operation_config, result_data, filename):
     """Generate MT199 nudge message PDF"""
@@ -165,6 +172,7 @@ def generate_mt199_pdf(operation_config, result_data, filename):
     doc.build(story)
     return filename
 
+
 def execute_direct_api_force_credit(operation_config):
     """Execute force credit using direct API call with production JWT token"""
     import requests
@@ -172,7 +180,7 @@ def execute_direct_api_force_credit(operation_config):
 
     requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     jwt_payload = {
         "iss": "korenet.cloud",
@@ -238,6 +246,7 @@ def execute_direct_api_force_credit(operation_config):
             continue
 
     return None, "API_UNAVAILABLE"
+
 
 def main():
     """Main function to execute all production force credit operations"""
@@ -344,9 +353,7 @@ def main():
                                 "koreId",
                                 f"08092514/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}",
                             ),
-                            "uetr": response_data.get(
-                                "uetr", str(uuid.uuid4())
-                            ),
+                            "uetr": response_data.get("uetr", str(uuid.uuid4())),
                             "transaction_id": response_data.get(
                                 "transactionId",
                                 f"TXN-{operation['reference']}-{int(time.time())}",
@@ -457,6 +464,7 @@ def main():
 
     print_summary(results)
 
+
 def print_summary(results):
     """Print execution summary"""
     print("\n" + "=" * 70)
@@ -480,9 +488,12 @@ def print_summary(results):
         for result in failed:
             print(f"  â€¢ {result['name']}: {result['status']}")
 
-    print(f"\nðŸ•’ Execution completed at: {datetime.utcnow().isoformat()} UTC")
+    print(
+        f"\nðŸ•’ Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC"
+    )
     print("ðŸ”§ All operations executed via server-side kubectl exec")
     print("ðŸ“„ MT199 PDFs generated for all operations")
+
 
 if __name__ == "__main__":
     main()

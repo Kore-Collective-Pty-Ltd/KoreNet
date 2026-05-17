@@ -3,15 +3,19 @@
 Execute all 6 payments using JWT authentication via REST API.
 This script generates a superadmin JWT token and executes payments through the internal KoreNet API.
 """
-import os
-import sys
+import hashlib
+import hmac
 import json
-import jwt
-import time
+import os
 import subprocess
+import sys
+import time
 from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = os.environ.get("JWT_SECRET")
+import jwt
+import requests
+
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
 if not JWT_SECRET:
     print("❌ JWT_SECRET environment variable not set")
     sys.exit(1)
@@ -93,7 +97,7 @@ payments = [
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
         "account": "1051447178",
-        "branch": "450105",
+        "branch": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading Pty Ltd",
@@ -148,7 +152,7 @@ for payment in payments:
         print(f"Account: {payment['account']}")
         print(f"Branch Code: {payment['branch']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"Method: REST API with JWT authentication")
     print("-" * 80)
 
@@ -161,7 +165,7 @@ for payment in payments:
             "iban": payment["iban"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "beneficiaryName": payment["beneficiary"],
             "swiftCode": payment["swift"],
         }
@@ -175,7 +179,7 @@ for payment in payments:
             "branchCode": payment["branch"],
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
         }
 
     payload_json = json.dumps(payload, separators=(",", ":"))
@@ -320,3 +324,70 @@ if failed > 0:
 else:
     print(f"\n🎉 All {successful} payments executed successfully!")
     sys.exit(0)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

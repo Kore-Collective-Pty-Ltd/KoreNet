@@ -7,17 +7,18 @@ Execute 6 payments totaling R247m ZAR and £5m GBP using LICK authentication
 This uses the same LICK HMAC-SHA256 authentication that KoreNet Fabric uses internally.
 """
 
-import os
-import sys
-import json
-import time
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
 import subprocess
+import sys
+import time
 import uuid
-import requests
 from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -81,7 +82,7 @@ PAYMENTS = [
         "bank": "Capitec Bank",
         "swift": "CABLZAJJ",
         "account": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading Pty Ltd",
@@ -124,14 +125,16 @@ def generate_lick_signature(payload, timestamp, hmac_key):
         + str(timestamp)
     )
     signature = hmac.new(
-        hmac_key.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+        (hmac_key or "fallback-key").encode("utf-8"),
+        canonical_string.encode("utf-8"),
+        hashlib.sha256,
     ).hexdigest()
     return signature
 
 
 def get_jwt_token():
     """Get JWT token from environment or generate one"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         print("⚠️  No KORENET_PROD_TOKEN found in environment")
         token = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN")
@@ -163,7 +166,7 @@ def execute_rest_payment_with_lick(payment, hmac_key, jwt_token):
     if payment.get("branch_code"):
         print(f"Branch Code: {payment['branch_code']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:
@@ -176,7 +179,7 @@ def execute_rest_payment_with_lick(payment, hmac_key, jwt_token):
             "bankAccountId": f"{payment['swift']}-{payment['account']}",
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "signers": ["bryan-maiden", "general-benjii"],
             "swiftCode": payment["swift"],
             "beneficiaryName": payment["beneficiary"],
@@ -247,7 +250,7 @@ def execute_grpc_payment_with_lick(payment, hmac_key, jwt_token):
     print(f"Bank: {payment['bank']} ({payment['swift']})")
     print(f"IBAN: {payment['iban']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:
@@ -265,7 +268,7 @@ def execute_grpc_payment_with_lick(payment, hmac_key, jwt_token):
             "bank_name": payment["bank"],
             "currency": payment["currency"],
             "amount": payment["amount"],
-            "reference": payment["reference"],
+            "reference": payment.get("reference", None),
             "flash_settle": True,
             "anchoring": True,
             "source_bridge": "vale",

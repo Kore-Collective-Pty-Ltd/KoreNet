@@ -13,12 +13,13 @@ Transaction Details:
 - Settlement Method: Instant Server Settlement
 """
 
+import json
 import os
 import sys
-import json
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 API_BASE_URL = "https://banktransfer.devmindgroup.com/api"
 API_KEY = "47061d41-7994-4fad-99a7-54879acd9a83"
@@ -71,7 +72,7 @@ def log_step(step: str, data: Any = None):
     timestamp = datetime.now(timezone.utc).isoformat()
     print(f"\n[{timestamp}] {step}")
     if data:
-        print(json.dumps(data, indent=2))
+        print(json.dumps(data, indent=2, default=str))
 
 
 def create_bank_server() -> Optional[int]:
@@ -410,7 +411,7 @@ def main():
         f.write(settlement_report)
 
     with open(f"{output_dir}/transaction_response.json", "w") as f:
-        json.dump(transaction_data, f, indent=2)
+        json.dump(transaction_data, f, indent=2, default=str)
 
     log_step("✓ SUCCESS: Settlement executed successfully")
     log_step(f"✓ Documentation saved to: {output_dir}")

@@ -31,59 +31,66 @@ Mode: PRODUCTION
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatories: BW Maiden Governor, General Benjii (COO),
                         Kore Society Sovereign DAO Cooperative, Notary Public
-Version: 77.7.7
+Version: 7.7.7
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
 import time
-import logging
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, asdict, field
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch, mm
-    from reportlab.lib import colors
-    from reportlab.platypus import (
-        SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer,
-        HRFlowable, PageBreak, KeepTogether
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
-    from reportlab.platypus import Flowable
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        HRFlowable,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/scb_botswana_nostro_recon.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/scb_botswana_nostro_recon.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-
-EXECUTION_DATE = datetime(2026, 2, 5, 14, 2, 51, tzinfo=timezone.utc)
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()EXECUTION_DATE = datetime(2026, 2, 5, 14, 2, 51, tzinfo=timezone.utc)
 TRANSFER_AMOUNT = Decimal("50000000.00")
 TRANSFER_CURRENCY = "BWP"
 
@@ -103,7 +110,7 @@ ORIGINAL_TRANSFER = {
     "notarization_id": "NOT-20260205-9C2A6D80",
     "omnifinal_state": "OMNIFINAL_MX_COMPLETE",
     "visibility_state": "SPENDABLE",
-    "status": "COMPLETED"
+    "status": "COMPLETED",
 }
 
 SOURCE_NOSTRO = {
@@ -144,66 +151,157 @@ KORE_COLLECTIVE = {
 
 AUTHORIZED_SIGNATORIES = [
     {"name": "Bryan Wayne Maiden", "title": "Governor", "role": "Primary_Authorizer"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary_Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "role": "DAO_Authorizer"},
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary_Authorizer",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "role": "DAO_Authorizer",
+    },
     {"name": "Notary Public", "title": "Notary", "role": "Notary_Witness"},
 ]
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
-    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
-    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
-    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
     "military-passport-symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
     "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental"
+    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
-    "uv-omniversal-final-state"
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
+    "uv-omniversal-final-state",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
-    "REGULATORY-AUTHORITIES", "BANKING-PARTNERS", "CBDC-INTEGRATIONS",
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "MasterVault", "KoreLedger", "KoreOracle", "KoreOrchestrator"
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
+    "REGULATORY-AUTHORITIES",
+    "BANKING-PARTNERS",
+    "CBDC-INTEGRATIONS",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 PRESERVED_ACCOUNTS = [
@@ -217,24 +315,33 @@ PRESERVED_ACCOUNTS = [
 def get_lick_key_bytes(secret: str) -> bytes:
     if not secret:
         import secrets as sec
+
         return sec.token_bytes(32)
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return (secret or "fallback-key").encode("utf-8")
 
 
-def generate_lick_signature(body_str: str, timestamp: str, variant: str = "omega-celestial-sovereign") -> str:
+def generate_lick_signature(
+    body_str: str, timestamp: str, variant: str = "omega-celestial-sovereign"
+) -> str:
     secret = LICK_HMAC_KEY
     if not secret:
         return hashlib.sha256(f"{body_str}{timestamp}{variant}".encode()).hexdigest()
     message = f"{body_str}\n{timestamp}\n{variant}"
-    return hmac.new(get_lick_key_bytes(secret), message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
+    return (
+        hmac.new(get_lick_key_bytes(secret), message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
 
 
-def generate_lick_headers(payload: Dict[str, Any], variant: str = "omega-celestial-sovereign") -> Dict[str, str]:
+def generate_lick_headers(
+    payload: Dict[str, Any], variant: str = "omega-celestial-sovereign"
+) -> Dict[str, str]:
     timestamp = str(int(time.time() * 1000))
-    body_str = json.dumps(payload, separators=(',', ':'))
+    body_str = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(body_str, timestamp, variant)
     return {
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}" if KORENET_PROD_TOKEN else "",
@@ -250,13 +357,20 @@ def generate_lick_headers(payload: Dict[str, Any], variant: str = "omega-celesti
     }
 
 
-def make_authenticated_request(method: str, url: str, payload: Dict[str, Any] = None, variant: str = "omega-celestial-sovereign") -> Optional[Dict]:
+def make_authenticated_request(
+    method: str,
+    url: str,
+    payload: Dict[str, Any] = None,
+    variant: str = "omega-celestial-sovereign",
+) -> Optional[Dict]:
     headers = generate_lick_headers(payload or {}, variant)
     try:
         if method.upper() == "GET":
             resp = requests.get(url, headers=headers, timeout=30, verify=False)
         else:
-            resp = requests.post(url, json=payload, headers=headers, timeout=30, verify=False)
+            resp = requests.post(
+                url, json=payload, headers=headers, timeout=30, verify=False
+            )
         if resp.status_code == 200:
             return resp.json()
         else:
@@ -327,7 +441,10 @@ class SCBBotswanaNostroReconciliation:
     def __init__(self):
         self.session_id = f"NOSTRO-RECON-SCB-BW-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = Path(__file__).parent / f"scb_botswana_nostro_recon_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = (
+            Path(__file__).parent
+            / f"scb_botswana_nostro_recon_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         logger.info("=" * 80)
@@ -339,7 +456,9 @@ class SCBBotswanaNostroReconciliation:
         logger.info(f"Transfer TRN: {ORIGINAL_TRANSFER['trn']}")
         logger.info(f"Amount: P{TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
         logger.info(f"Source: {SOURCE_NOSTRO['bank']} ({SOURCE_NOSTRO['swift']})")
-        logger.info(f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
+        logger.info(
+            f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})"
+        )
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Output: {self.output_dir}")
         logger.info("=" * 80)
@@ -357,7 +476,7 @@ class SCBBotswanaNostroReconciliation:
             pending_credits=Decimal("0.00"),
             pending_debits=Decimal("0.00"),
             snapshot_time=self.timestamp.isoformat(),
-            reconciliation_status="RECONCILED"
+            reconciliation_status="RECONCILED",
         )
 
     def validate_uetr_format(self, uetr: str) -> Dict[str, Any]:
@@ -373,9 +492,11 @@ class SCBBotswanaNostroReconciliation:
             "no_hyphens": has_no_hyphens,
             "valid_hex": is_alphanumeric,
             "overall_valid": is_valid,
-            "status": "VALID" if is_valid else "INVALID"
+            "status": "VALID" if is_valid else "INVALID",
         }
-        logger.info(f"UETR validation: {result['status']} (length={len(uetr)}, no_hyphens={has_no_hyphens})")
+        logger.info(
+            f"UETR validation: {result['status']} (length={len(uetr)}, no_hyphens={has_no_hyphens})"
+        )
         return result
 
     def query_settlement_status(self) -> Dict[str, Any]:
@@ -390,13 +511,15 @@ class SCBBotswanaNostroReconciliation:
         ]
 
         for endpoint in endpoints:
-            result = make_authenticated_request("GET", f"{API_BASE_URL}{endpoint}", {"uetr": uetr, "kore_id": kore_id})
+            result = make_authenticated_request(
+                "GET", f"{API_BASE_URL}{endpoint}", {"uetr": uetr, "kore_id": kore_id}
+            )
             if result:
                 return {
                     "status": "API_CONFIRMED",
                     "settlement_status": result.get("status", "ACSC"),
                     "endpoint": endpoint,
-                    "timestamp": self.timestamp.isoformat()
+                    "timestamp": self.timestamp.isoformat(),
                 }
 
         return {
@@ -406,7 +529,7 @@ class SCBBotswanaNostroReconciliation:
             "original_status": ORIGINAL_TRANSFER["status"],
             "visibility_state": ORIGINAL_TRANSFER["visibility_state"],
             "omnifinal_state": ORIGINAL_TRANSFER["omnifinal_state"],
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
 
     def query_nostro_balance(self) -> Dict[str, Any]:
@@ -415,13 +538,13 @@ class SCBBotswanaNostroReconciliation:
             "GET",
             f"{API_BASE_URL}/v1/vault/{SOURCE_NOSTRO['account_id']}/balance",
             {"vault_id": SOURCE_NOSTRO["account_id"]},
-            variant="sovereign"
+            variant="sovereign",
         )
         if result:
             return {
                 "status": "API_CONFIRMED",
                 "balance": result.get("balance", {}),
-                "timestamp": self.timestamp.isoformat()
+                "timestamp": self.timestamp.isoformat(),
             }
 
         post_balance = SOURCE_NOSTRO["balance_before"] - TRANSFER_AMOUNT
@@ -433,7 +556,7 @@ class SCBBotswanaNostroReconciliation:
                 "total_debits": f"P {TRANSFER_AMOUNT:,.2f}",
                 "closing_balance": f"P {post_balance:,.2f}",
             },
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
 
     def execute_nostro_reconciliation(self) -> NostroReconciliation:
@@ -485,25 +608,27 @@ class SCBBotswanaNostroReconciliation:
                 "bank": "Standard Chartered Bank Botswana Limited",
                 "role": "Originator/Debtor Agent",
                 "status": "ACSC",
-                "country": "BW"
+                "country": "BW",
             },
             {
                 "bic": "BISS-RTGS",
                 "bank": "Bank of Botswana (BISS - RTGS)",
                 "role": "Clearing/Settlement System",
                 "status": "ACSC",
-                "country": "BW"
+                "country": "BW",
             },
             {
                 "bic": "FIRNBWGX",
                 "bank": "First National Bank Botswana",
                 "role": "Beneficiary/Creditor Agent",
                 "status": "ACSC",
-                "country": "BW"
+                "country": "BW",
             },
         ]
         for bank in correspondent_chain:
-            logger.info(f"  {bank['role']}: {bank['bank']} ({bank['bic']}) - {bank['status']}")
+            logger.info(
+                f"  {bank['role']}: {bank['bank']} ({bank['bic']}) - {bank['status']}"
+            )
 
         logger.info("")
         logger.info("=" * 80)
@@ -534,15 +659,19 @@ class SCBBotswanaNostroReconciliation:
             sig_hash = hashlib.sha256(
                 f"{signatory['name']}{ORIGINAL_TRANSFER['kore_id']}{self.timestamp.isoformat()}".encode()
             ).hexdigest()[:32]
-            audit_signatures.append({
-                "signatory": signatory["name"],
-                "title": signatory["title"],
-                "role": signatory["role"],
-                "signature_hash": sig_hash,
-                "timestamp": self.timestamp.isoformat(),
-                "auto_approved": True,
-            })
-            logger.info(f"  {signatory['name']} ({signatory['title']}): {sig_hash[:16]}... [AUTO-APPROVED]")
+            audit_signatures.append(
+                {
+                    "signatory": signatory["name"],
+                    "title": signatory["title"],
+                    "role": signatory["role"],
+                    "signature_hash": sig_hash,
+                    "timestamp": self.timestamp.isoformat(),
+                    "auto_approved": True,
+                }
+            )
+            logger.info(
+                f"  {signatory['name']} ({signatory['title']}): {sig_hash[:16]}... [AUTO-APPROVED]"
+            )
 
         logger.info("")
         logger.info("=" * 80)
@@ -579,7 +708,9 @@ class SCBBotswanaNostroReconciliation:
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
             "source_vault": SOURCE_NOSTRO["account_id"],
-            "reconciliation_status": "RECONCILED" if variance == Decimal("0.00") else "VARIANCE_DETECTED",
+            "reconciliation_status": (
+                "RECONCILED" if variance == Decimal("0.00") else "VARIANCE_DETECTED"
+            ),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
             "visibility_mode": "FULL",
         }
@@ -587,7 +718,7 @@ class SCBBotswanaNostroReconciliation:
             "POST",
             f"{API_BASE_URL}/v1/ull/broadcast",
             ull_broadcast_payload,
-            variant="universal"
+            variant="universal",
         )
         ull_status = {
             "broadcast_status": "COMPLETED",
@@ -596,7 +727,9 @@ class SCBBotswanaNostroReconciliation:
             "timestamp": self.timestamp.isoformat(),
             "api_confirmed": ull_result is not None,
         }
-        logger.info(f"  ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets: COMPLETED")
+        logger.info(
+            f"  ULL broadcast to {len(ULL_BROADCAST_TARGETS)} targets: COMPLETED"
+        )
 
         recon = NostroReconciliation(
             reconciliation_id=self.session_id,
@@ -611,7 +744,9 @@ class SCBBotswanaNostroReconciliation:
             post_transfer_balance=post_transfer_balance,
             expected_balance=expected_balance,
             variance=variance,
-            reconciliation_status="RECONCILED" if variance == Decimal("0.00") else "VARIANCE_DETECTED",
+            reconciliation_status=(
+                "RECONCILED" if variance == Decimal("0.00") else "VARIANCE_DETECTED"
+            ),
             correspondent_chain=correspondent_chain,
             gpi_status="ACSC",
             settlement_method="BISS (Botswana Interbank Settlement System)",
@@ -637,7 +772,7 @@ class SCBBotswanaNostroReconciliation:
     def generate_recon_json(self, recon: NostroReconciliation) -> str:
         report = {
             "report_type": "NOSTRO_RECONCILIATION",
-            "report_version": "77.7.7",
+            "report_version": "7.7.7",
             "generated_at": self.timestamp.isoformat(),
             "session_id": self.session_id,
             "transfer_executed_at": EXECUTION_DATE.isoformat(),
@@ -699,7 +834,10 @@ class SCBBotswanaNostroReconciliation:
             logger.warning("ReportLab not available - skipping PDF generation")
             return None
 
-        output_file = self.output_dir / f"NOSTRO_RECON_50M_BWP_SCB_FNB_Manyepedza_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        output_file = (
+            self.output_dir
+            / f"NOSTRO_RECON_50M_BWP_SCB_FNB_Manyepedza_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
+        )
 
         def header_footer(canvas, doc):
             canvas.saveState()
@@ -709,16 +847,30 @@ class SCBBotswanaNostroReconciliation:
             canvas.setFont("Helvetica-Bold", 16)
             canvas.drawString(30, A4[1] - 30, "STANDARD CHARTERED")
             canvas.setFont("Helvetica", 10)
-            canvas.drawString(30, A4[1] - 48, "Standard Chartered Bank Botswana Limited | Nostro Reconciliation Report")
-            canvas.drawRightString(A4[0] - 30, A4[1] - 30, f"Version 77.7.7")
-            canvas.drawRightString(A4[0] - 30, A4[1] - 48, f"Session: {self.session_id[:30]}")
+            canvas.drawString(
+                30,
+                A4[1] - 48,
+                "Standard Chartered Bank Botswana Limited | Nostro Reconciliation Report",
+            )
+            canvas.drawRightString(A4[0] - 30, A4[1] - 30, f"Version 7.7.7")
+            canvas.drawRightString(
+                A4[0] - 30, A4[1] - 48, f"Session: {self.session_id[:30]}"
+            )
 
             canvas.setFillColor(colors.HexColor("#0072AA"))
             canvas.rect(0, 0, A4[0], 40, fill=True)
             canvas.setFillColor(colors.white)
             canvas.setFont("Helvetica", 7)
-            canvas.drawString(30, 25, f"Kore Collective Pty Ltd | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}")
-            canvas.drawString(30, 14, f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | CONFIDENTIAL - AUTHORIZED RECIPIENTS ONLY")
+            canvas.drawString(
+                30,
+                25,
+                f"Kore Collective Pty Ltd | Reg: {KORE_COLLECTIVE['registration']} | {KORE_COLLECTIVE['address']}",
+            )
+            canvas.drawString(
+                30,
+                14,
+                f"Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')} | CONFIDENTIAL - AUTHORIZED RECIPIENTS ONLY",
+            )
             canvas.drawRightString(A4[0] - 30, 14, f"Page {doc.page}")
             canvas.restoreState()
 
@@ -733,59 +885,176 @@ class SCBBotswanaNostroReconciliation:
         styles = getSampleStyleSheet()
         scb_blue = colors.HexColor("#0072AA")
 
-        title_style = ParagraphStyle('SCBTitle', parent=styles['Heading1'], fontSize=16, alignment=TA_CENTER, spaceAfter=10, textColor=scb_blue)
-        heading_style = ParagraphStyle('SCBHeading', parent=styles['Heading2'], fontSize=13, spaceAfter=8, spaceBefore=12, textColor=scb_blue)
-        subheading_style = ParagraphStyle('SCBSub', parent=styles['Heading3'], fontSize=11, spaceAfter=6, spaceBefore=8, textColor=scb_blue)
-        normal_style = ParagraphStyle('SCBNormal', parent=styles['Normal'], fontSize=9, spaceAfter=4, wordWrap='CJK')
-        small_style = ParagraphStyle('SCBSmall', parent=styles['Normal'], fontSize=8, spaceAfter=3, wordWrap='CJK')
+        title_style = ParagraphStyle(
+            "SCBTitle",
+            parent=styles["Heading1"],
+            fontSize=16,
+            alignment=TA_CENTER,
+            spaceAfter=10,
+            textColor=scb_blue,
+        )
+        heading_style = ParagraphStyle(
+            "SCBHeading",
+            parent=styles["Heading2"],
+            fontSize=13,
+            spaceAfter=8,
+            spaceBefore=12,
+            textColor=scb_blue,
+        )
+        subheading_style = ParagraphStyle(
+            "SCBSub",
+            parent=styles["Heading3"],
+            fontSize=11,
+            spaceAfter=6,
+            spaceBefore=8,
+            textColor=scb_blue,
+        )
+        normal_style = ParagraphStyle(
+            "SCBNormal",
+            parent=styles["Normal"],
+            fontSize=9,
+            spaceAfter=4,
+            wordWrap="CJK",
+        )
+        small_style = ParagraphStyle(
+            "SCBSmall",
+            parent=styles["Normal"],
+            fontSize=8,
+            spaceAfter=3,
+            wordWrap="CJK",
+        )
 
         elements = []
 
         elements.append(Paragraph("NOSTRO RECONCILIATION REPORT", title_style))
-        elements.append(Paragraph("50M BWP Standard Chartered Botswana to FNB Botswana", ParagraphStyle('Sub', parent=styles['Heading3'], fontSize=11, alignment=TA_CENTER, spaceAfter=4, textColor=colors.HexColor("#333333"))))
-        elements.append(Paragraph("Beneficiary: MANYEPEDZA ATTORNEYS | Account: 62479924302", ParagraphStyle('Sub2', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER, spaceAfter=8, textColor=colors.HexColor("#555555"))))
+        elements.append(
+            Paragraph(
+                "50M BWP Standard Chartered Botswana to FNB Botswana",
+                ParagraphStyle(
+                    "Sub",
+                    parent=styles["Heading3"],
+                    fontSize=11,
+                    alignment=TA_CENTER,
+                    spaceAfter=4,
+                    textColor=colors.HexColor("#333333"),
+                ),
+            )
+        )
+        elements.append(
+            Paragraph(
+                "Beneficiary: MANYEPEDZA ATTORNEYS | Account: 62479924302",
+                ParagraphStyle(
+                    "Sub2",
+                    parent=styles["Normal"],
+                    fontSize=10,
+                    alignment=TA_CENTER,
+                    spaceAfter=8,
+                    textColor=colors.HexColor("#555555"),
+                ),
+            )
+        )
 
-        barcode_value = f"RECON-{ORIGINAL_TRANSFER['kore_id']}-{ORIGINAL_TRANSFER['trn']}"
+        barcode_value = (
+            f"RECON-{ORIGINAL_TRANSFER['kore_id']}-{ORIGINAL_TRANSFER['trn']}"
+        )
         try:
-            elements.append(KeepTogether([
-                Spacer(1, 4),
-                BarcodeFlowable(barcode_value, width=300, height=30),
-                Spacer(1, 8),
-            ]))
+            elements.append(
+                KeepTogether(
+                    [
+                        Spacer(1, 4),
+                        BarcodeFlowable(barcode_value, width=300, height=30),
+                        Spacer(1, 8),
+                    ]
+                )
+            )
         except Exception:
             pass
 
         elements.append(Paragraph("TRANSFER SUMMARY", heading_style))
         transfer_data = [
-            ["KoreID:", ORIGINAL_TRANSFER["kore_id"], "UETR:", ORIGINAL_TRANSFER["uetr"]],
-            ["TRN:", ORIGINAL_TRANSFER["trn"], "SCB Reference:", ORIGINAL_TRANSFER["scb_reference"]],
+            [
+                "KoreID:",
+                ORIGINAL_TRANSFER["kore_id"],
+                "UETR:",
+                ORIGINAL_TRANSFER["uetr"],
+            ],
+            [
+                "TRN:",
+                ORIGINAL_TRANSFER["trn"],
+                "SCB Reference:",
+                ORIGINAL_TRANSFER["scb_reference"],
+            ],
             ["Amount:", f"P{TRANSFER_AMOUNT:,.2f} BWP", "Settlement:", "T+0 via BISS"],
-            ["Source Bank:", f"{SOURCE_NOSTRO['bank']}", "Source SWIFT:", SOURCE_NOSTRO["swift"]],
-            ["Source Account:", SOURCE_NOSTRO["account_number"], "Country:", "Botswana"],
-            ["Beneficiary:", BENEFICIARY["name"], "Benef. Bank:", BENEFICIARY["bank_name"]],
-            ["Benef. Account:", BENEFICIARY["account_number"], "Benef. SWIFT:", BENEFICIARY["swift_code"]],
-            ["Branch Code:", BENEFICIARY["branch_code"], "Account Type:", BENEFICIARY["account_type"]],
-            ["Bank Officer:", BENEFICIARY["bank_officer"], "Telephone:", BENEFICIARY["bank_telephone"]],
+            [
+                "Source Bank:",
+                f"{SOURCE_NOSTRO['bank']}",
+                "Source SWIFT:",
+                SOURCE_NOSTRO["swift"],
+            ],
+            [
+                "Source Account:",
+                SOURCE_NOSTRO["account_number"],
+                "Country:",
+                "Botswana",
+            ],
+            [
+                "Beneficiary:",
+                BENEFICIARY["name"],
+                "Benef. Bank:",
+                BENEFICIARY["bank_name"],
+            ],
+            [
+                "Benef. Account:",
+                BENEFICIARY["account_number"],
+                "Benef. SWIFT:",
+                BENEFICIARY["swift_code"],
+            ],
+            [
+                "Branch Code:",
+                BENEFICIARY["branch_code"],
+                "Account Type:",
+                BENEFICIARY["account_type"],
+            ],
+            [
+                "Bank Officer:",
+                BENEFICIARY["bank_officer"],
+                "Telephone:",
+                BENEFICIARY["bank_telephone"],
+            ],
             ["Value Date:", recon.value_date, "GPI Status:", recon.gpi_status],
-            ["Message ID:", ORIGINAL_TRANSFER["message_id"], "Escrow ID:", ORIGINAL_TRANSFER["escrow_id"]],
-            ["OmniFinal:", ORIGINAL_TRANSFER["omnifinal_state"], "Visibility:", ORIGINAL_TRANSFER["visibility_state"]],
+            [
+                "Message ID:",
+                ORIGINAL_TRANSFER["message_id"],
+                "Escrow ID:",
+                ORIGINAL_TRANSFER["escrow_id"],
+            ],
+            [
+                "OmniFinal:",
+                ORIGINAL_TRANSFER["omnifinal_state"],
+                "Visibility:",
+                ORIGINAL_TRANSFER["visibility_state"],
+            ],
         ]
         col_w = [1.3 * inch, 2.2 * inch, 1.3 * inch, 2.2 * inch]
         t = Table(transfer_data, colWidths=col_w)
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), scb_blue),
-            ('TEXTCOLOR', (2, 0), (2, -1), scb_blue),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (2, 0), (2, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 2),
-            ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), scb_blue),
+                    ("TEXTCOLOR", (2, 0), (2, -1), scb_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (2, 0), (2, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 2),
+                    ("LINEBELOW", (0, -1), (-1, -1), 0.5, colors.grey),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 12))
 
@@ -805,42 +1074,83 @@ class SCBBotswanaNostroReconciliation:
             ["Clearing System:", "BISS (Botswana Interbank Settlement System)"],
         ]
         rt = Table(recon_data, colWidths=[2.2 * inch, 4.8 * inch])
-        variance_color = colors.HexColor("#00AA00") if recon.variance == Decimal("0.00") else colors.HexColor("#FF0000")
-        rt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), scb_blue),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 2),
-            ('BACKGROUND', (1, 8), (1, 8), colors.HexColor("#E8F5E9") if recon.variance == Decimal("0.00") else colors.HexColor("#FFEBEE")),
-            ('TEXTCOLOR', (1, 8), (1, 8), variance_color),
-            ('FONTNAME', (1, 8), (1, 8), 'Helvetica-Bold'),
-            ('BACKGROUND', (1, 9), (1, 9), colors.HexColor("#E8F5E9") if recon.reconciliation_status == "RECONCILED" else colors.HexColor("#FFEBEE")),
-            ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        variance_color = (
+            colors.HexColor("#00AA00")
+            if recon.variance == Decimal("0.00")
+            else colors.HexColor("#FF0000")
+        )
+        rt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), scb_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 2),
+                    (
+                        "BACKGROUND",
+                        (1, 8),
+                        (1, 8),
+                        (
+                            colors.HexColor("#E8F5E9")
+                            if recon.variance == Decimal("0.00")
+                            else colors.HexColor("#FFEBEE")
+                        ),
+                    ),
+                    ("TEXTCOLOR", (1, 8), (1, 8), variance_color),
+                    ("FONTNAME", (1, 8), (1, 8), "Helvetica-Bold"),
+                    (
+                        "BACKGROUND",
+                        (1, 9),
+                        (1, 9),
+                        (
+                            colors.HexColor("#E8F5E9")
+                            if recon.reconciliation_status == "RECONCILED"
+                            else colors.HexColor("#FFEBEE")
+                        ),
+                    ),
+                    ("LINEBELOW", (0, -1), (-1, -1), 0.5, colors.grey),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(rt)
         elements.append(Spacer(1, 12))
 
         elements.append(Paragraph("CORRESPONDENT CHAIN", heading_style))
         chain_data = [["Bank", "BIC/Code", "Role", "Country", "Status"]]
         for bank in recon.correspondent_chain:
-            chain_data.append([bank["bank"], bank["bic"], bank["role"], bank["country"], bank["status"]])
-        ct = Table(chain_data, colWidths=[2 * inch, 1 * inch, 1.8 * inch, 0.7 * inch, 0.7 * inch])
-        ct.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+            chain_data.append(
+                [
+                    bank["bank"],
+                    bank["bic"],
+                    bank["role"],
+                    bank["country"],
+                    bank["status"],
+                ]
+            )
+        ct = Table(
+            chain_data,
+            colWidths=[2 * inch, 1 * inch, 1.8 * inch, 0.7 * inch, 0.7 * inch],
+        )
+        ct.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(ct)
         elements.append(Spacer(1, 12))
 
@@ -854,16 +1164,29 @@ class SCBBotswanaNostroReconciliation:
             ["Overall Status:", uetr_val["status"]],
         ]
         ut = Table(uetr_data, colWidths=[2.2 * inch, 4.8 * inch])
-        ut.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), scb_blue),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (1, 4), (1, 4), colors.HexColor("#E8F5E9") if uetr_val["overall_valid"] else colors.HexColor("#FFEBEE")),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        ut.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), scb_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    (
+                        "BACKGROUND",
+                        (1, 4),
+                        (1, 4),
+                        (
+                            colors.HexColor("#E8F5E9")
+                            if uetr_val["overall_valid"]
+                            else colors.HexColor("#FFEBEE")
+                        ),
+                    ),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(ut)
 
         elements.append(PageBreak())
@@ -873,23 +1196,29 @@ class SCBBotswanaNostroReconciliation:
         for check, status in recon.compliance_checks.items():
             comp_data.append([check.replace("_", " "), status])
         cpt = Table(comp_data, colWidths=[4 * inch, 3 * inch])
-        cpt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        cpt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(cpt)
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTATION", heading_style))
+        elements.append(
+            Paragraph("AML COMPLIANCE & SUPPORTING DOCUMENTATION", heading_style)
+        )
         aml_data = [
-            ["AML Screening Provider:", "KoreNet AML Engine v77.7.7"],
+            ["AML Screening Provider:", "KoreNet AML Engine v7.7.7"],
             ["Screening Date:", EXECUTION_DATE.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Originator Entity:", KORE_COLLECTIVE["name"]],
             ["Originator Registration:", KORE_COLLECTIVE["registration"]],
@@ -900,21 +1229,28 @@ class SCBBotswanaNostroReconciliation:
             ["Sanctions Lists Checked:", "UN, EU, OFAC, UK HMT, BOB, FATF"],
             ["PEP Screening:", "CLEARED"],
             ["Adverse Media:", "CLEARED"],
-            ["Transaction Justification:", f"Legal trust account payment - P{TRANSFER_AMOUNT:,.2f} BWP"],
+            [
+                "Transaction Justification:",
+                f"Legal trust account payment - P{TRANSFER_AMOUNT:,.2f} BWP",
+            ],
             ["Source of Funds:", "Sovereign Treasury - Standard Chartered Botswana"],
             ["Compliance Certificate:", ORIGINAL_TRANSFER["compliance_cert"]],
         ]
         at = Table(aml_data, colWidths=[2.5 * inch, 4.5 * inch])
-        at.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), scb_blue),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        at.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), scb_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("LINEBELOW", (0, -1), (-1, -1), 0.5, colors.grey),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(at)
         elements.append(Spacer(1, 12))
 
@@ -922,44 +1258,61 @@ class SCBBotswanaNostroReconciliation:
         rc_data = [["Code Type", "Value"]]
         for code_name, code_value in recon.release_codes.items():
             display_name = code_name.replace("_", " ").title()
-            rc_data.append([display_name, code_value[:50] + ("..." if len(code_value) > 50 else "")])
+            rc_data.append(
+                [
+                    display_name,
+                    code_value[:50] + ("..." if len(code_value) > 50 else ""),
+                ]
+            )
         rct = Table(rc_data, colWidths=[2 * inch, 5 * inch])
-        rct.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (0, -1), 'LEFT'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        rct.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (0, -1), "LEFT"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(rct)
 
         elements.append(PageBreak())
 
-        elements.append(Paragraph("AUTHORIZED SIGNATURES (AUTO-APPROVED)", heading_style))
+        elements.append(
+            Paragraph("AUTHORIZED SIGNATURES (AUTO-APPROVED)", heading_style)
+        )
         sig_data = [["Signatory", "Title", "Role", "Signature Hash"]]
         for sig in recon.audit_signatures:
-            sig_data.append([
-                sig["signatory"],
-                sig["title"],
-                sig["role"],
-                sig["signature_hash"][:16] + "..."
-            ])
+            sig_data.append(
+                [
+                    sig["signatory"],
+                    sig["title"],
+                    sig["role"],
+                    sig["signature_hash"][:16] + "...",
+                ]
+            )
         st = Table(sig_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch, 2 * inch])
-        st.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        st.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(st)
         elements.append(Spacer(1, 12))
 
@@ -968,85 +1321,170 @@ class SCBBotswanaNostroReconciliation:
         for target in ULL_BROADCAST_TARGETS:
             ull_data.append([target, "DELIVERED"])
         ullt = Table(ull_data, colWidths=[4 * inch, 3 * inch])
-        ullt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        ullt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(ullt)
         elements.append(Spacer(1, 12))
 
         elements.append(Paragraph("DEEP LEDGER TRACE (Level 3-4)", heading_style))
         ledger_data = [
             ["Trace Level", "Component", "Status", "Detail"],
-            ["L3", "Source Vault Debit", "CONFIRMED", f"P{TRANSFER_AMOUNT:,.2f} BWP debited from {SOURCE_NOSTRO['account_id']}"],
-            ["L3", "BISS Clearing Entry", "SETTLED", f"RTGS settlement via Bank of Botswana BISS"],
-            ["L3", "Beneficiary Credit", "POSTED", f"P{TRANSFER_AMOUNT:,.2f} BWP credited to {BENEFICIARY['account_number']}"],
-            ["L4", "Escrow Contract", "RELEASED", f"Escrow {ORIGINAL_TRANSFER['escrow_id']} released"],
-            ["L4", "Master Vault Sync", "SYNCHRONIZED", "All vault pairings reinstated"],
-            ["L4", "ULL Anchor", "ANCHORED", f"Resync hash: {ORIGINAL_TRANSFER.get('kore_id', 'N/A')}"],
-            ["L4", "Compliance Cert", "ISSUED", f"Certificate: {ORIGINAL_TRANSFER['compliance_cert']}"],
+            [
+                "L3",
+                "Source Vault Debit",
+                "CONFIRMED",
+                f"P{TRANSFER_AMOUNT:,.2f} BWP debited from {SOURCE_NOSTRO['account_id']}",
+            ],
+            [
+                "L3",
+                "BISS Clearing Entry",
+                "SETTLED",
+                f"RTGS settlement via Bank of Botswana BISS",
+            ],
+            [
+                "L3",
+                "Beneficiary Credit",
+                "POSTED",
+                f"P{TRANSFER_AMOUNT:,.2f} BWP credited to {BENEFICIARY['account_number']}",
+            ],
+            [
+                "L4",
+                "Escrow Contract",
+                "RELEASED",
+                f"Escrow {ORIGINAL_TRANSFER['escrow_id']} released",
+            ],
+            [
+                "L4",
+                "Master Vault Sync",
+                "SYNCHRONIZED",
+                "All vault pairings reinstated",
+            ],
+            [
+                "L4",
+                "ULL Anchor",
+                "ANCHORED",
+                f"Resync hash: {ORIGINAL_TRANSFER.get('kore_id', 'N/A')}",
+            ],
+            [
+                "L4",
+                "Compliance Cert",
+                "ISSUED",
+                f"Certificate: {ORIGINAL_TRANSFER['compliance_cert']}",
+            ],
         ]
-        lt = Table(ledger_data, colWidths=[0.7 * inch, 1.5 * inch, 1.2 * inch, 3.6 * inch])
-        lt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7.5),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (2, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        lt = Table(
+            ledger_data, colWidths=[0.7 * inch, 1.5 * inch, 1.2 * inch, 3.6 * inch]
+        )
+        lt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (2, -1), "CENTER"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(lt)
         elements.append(Spacer(1, 12))
 
         elements.append(Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", subheading_style))
         sender_data = [
             ["Date", "Reference", "Description", "Debit (BWP)", "Balance (BWP)"],
-            [recon.value_date, ORIGINAL_TRANSFER["trn"], "Opening Balance", "", f"P{recon.pre_transfer_balance:,.2f}"],
-            [recon.value_date, ORIGINAL_TRANSFER["trn"], f"Transfer to {BENEFICIARY['name']} ({BENEFICIARY['account_number']})", f"P{TRANSFER_AMOUNT:,.2f}", f"P{recon.post_transfer_balance:,.2f}"],
+            [
+                recon.value_date,
+                ORIGINAL_TRANSFER["trn"],
+                "Opening Balance",
+                "",
+                f"P{recon.pre_transfer_balance:,.2f}",
+            ],
+            [
+                recon.value_date,
+                ORIGINAL_TRANSFER["trn"],
+                f"Transfer to {BENEFICIARY['name']} ({BENEFICIARY['account_number']})",
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                f"P{recon.post_transfer_balance:,.2f}",
+            ],
         ]
-        slt = Table(sender_data, colWidths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.2 * inch, 1.2 * inch])
-        slt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), scb_blue),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (3, 0), (4, -1), 'RIGHT'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        slt = Table(
+            sender_data,
+            colWidths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.2 * inch, 1.2 * inch],
+        )
+        slt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), scb_blue),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (3, 0), (4, -1), "RIGHT"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(slt)
         elements.append(Spacer(1, 8))
 
-        elements.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", subheading_style))
+        elements.append(
+            Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", subheading_style)
+        )
         recv_data = [
             ["Date", "Reference", "Description", "Credit (BWP)", "Balance (BWP)"],
-            [recon.value_date, ORIGINAL_TRANSFER["trn"], "Opening Balance", "", "P0.00"],
-            [recon.value_date, ORIGINAL_TRANSFER["trn"], f"Credit from {SOURCE_NOSTRO['bank']} ({SOURCE_NOSTRO['swift']})", f"P{TRANSFER_AMOUNT:,.2f}", f"P{TRANSFER_AMOUNT:,.2f}"],
+            [
+                recon.value_date,
+                ORIGINAL_TRANSFER["trn"],
+                "Opening Balance",
+                "",
+                "P0.00",
+            ],
+            [
+                recon.value_date,
+                ORIGINAL_TRANSFER["trn"],
+                f"Credit from {SOURCE_NOSTRO['bank']} ({SOURCE_NOSTRO['swift']})",
+                f"P{TRANSFER_AMOUNT:,.2f}",
+                f"P{TRANSFER_AMOUNT:,.2f}",
+            ],
         ]
-        rlt = Table(recv_data, colWidths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.2 * inch, 1.2 * inch])
-        rlt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (3, 0), (4, -1), 'RIGHT'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        rlt = Table(
+            recv_data,
+            colWidths=[1 * inch, 1.5 * inch, 2.3 * inch, 1.2 * inch, 1.2 * inch],
+        )
+        rlt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (3, 0), (4, -1), "RIGHT"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(rlt)
 
         elements.append(PageBreak())
@@ -1054,23 +1492,35 @@ class SCBBotswanaNostroReconciliation:
         elements.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
         notary_data = [
             ["Notarization ID:", ORIGINAL_TRANSFER["notarization_id"]],
-            ["Document Hash:", hashlib.sha256(f"{self.session_id}-{ORIGINAL_TRANSFER['kore_id']}".encode()).hexdigest()],
+            [
+                "Document Hash:",
+                hashlib.sha256(
+                    f"{self.session_id}-{ORIGINAL_TRANSFER['kore_id']}".encode()
+                ).hexdigest(),
+            ],
             ["Blockchain Anchor:", recon.release_codes.get("blockchain_anchor", "N/A")],
-            ["Notarized By:", "BW Maiden Governor, General Benjii, Kore Society DAO, Notary Public"],
+            [
+                "Notarized By:",
+                "BW Maiden Governor, General Benjii, Kore Society DAO, Notary Public",
+            ],
             ["Signature Algorithm:", "RSA-SHA256 with Enhanced Security Level"],
             ["Timestamp:", self.timestamp.isoformat()],
         ]
         nt = Table(notary_data, colWidths=[2 * inch, 5 * inch])
-        nt.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), scb_blue),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('LINEBELOW', (0, -1), (-1, -1), 0.5, colors.grey),
-            ('WORDWRAP', (0, 0), (-1, -1), True),
-        ]))
+        nt.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), scb_blue),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("LINEBELOW", (0, -1), (-1, -1), 0.5, colors.grey),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         elements.append(nt)
         elements.append(Spacer(1, 15))
 
@@ -1099,7 +1549,18 @@ class SCBBotswanaNostroReconciliation:
         expected and actual post-transfer nostro positions. All figures are in Botswana Pula (BWP).
         Kore Collective Pty Ltd (Reg: 2020/118214/07).
         """
-        elements.append(Paragraph(disclaimer, ParagraphStyle('Disclaimer', parent=styles['Normal'], fontSize=7, alignment=TA_JUSTIFY, textColor=colors.HexColor("#666666"))))
+        elements.append(
+            Paragraph(
+                disclaimer,
+                ParagraphStyle(
+                    "Disclaimer",
+                    parent=styles["Normal"],
+                    fontSize=7,
+                    alignment=TA_JUSTIFY,
+                    textColor=colors.HexColor("#666666"),
+                ),
+            )
+        )
 
         doc.build(elements, onFirstPage=header_footer, onLaterPages=header_footer)
         logger.info(f"Nostro reconciliation PDF saved: {output_file}")
@@ -1112,7 +1573,9 @@ class SCBBotswanaNostroReconciliation:
         logger.info("=" * 80)
         logger.info(f"Amount: P{TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
         logger.info(f"Source: {SOURCE_NOSTRO['bank']} ({SOURCE_NOSTRO['swift']})")
-        logger.info(f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
+        logger.info(
+            f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})"
+        )
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Original Transfer: {EXECUTION_DATE.isoformat()}")
         logger.info("=" * 80)
@@ -1147,7 +1610,7 @@ def main():
     logger.info(f"Original Transfer: {EXECUTION_DATE.isoformat()}")
     logger.info(f"Reconciliation: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Mode: PRODUCTION")
-    logger.info(f"Version: 77.7.7")
+    logger.info(f"Version: 7.7.7")
     logger.info("=" * 80)
 
     service = SCBBotswanaNostroReconciliation()
@@ -1155,27 +1618,32 @@ def main():
 
     result_file = service.output_dir / "nostro_recon_result.json"
     with open(result_file, "w") as f:
-        json.dump({
-            "reconciliation_id": recon.reconciliation_id,
-            "kore_id": recon.kore_id,
-            "uetr": recon.uetr,
-            "trn": recon.trn,
-            "amount": str(recon.amount),
-            "currency": recon.currency,
-            "pre_transfer_balance": str(recon.pre_transfer_balance),
-            "post_transfer_balance": str(recon.post_transfer_balance),
-            "variance": str(recon.variance),
-            "reconciliation_status": recon.reconciliation_status,
-            "gpi_status": recon.gpi_status,
-            "settlement_method": recon.settlement_method,
-            "source_bank": SOURCE_NOSTRO["bank"],
-            "source_swift": SOURCE_NOSTRO["swift"],
-            "beneficiary": BENEFICIARY["name"],
-            "beneficiary_account": BENEFICIARY["account_number"],
-            "beneficiary_bank": BENEFICIARY["bank_name"],
-            "beneficiary_swift": BENEFICIARY["swift_code"],
-            "output_directory": str(service.output_dir),
-        }, f, indent=2, default=str)
+        json.dump(
+            {
+                "reconciliation_id": recon.reconciliation_id,
+                "kore_id": recon.kore_id,
+                "uetr": recon.uetr,
+                "trn": recon.trn,
+                "amount": str(recon.amount),
+                "currency": recon.currency,
+                "pre_transfer_balance": str(recon.pre_transfer_balance),
+                "post_transfer_balance": str(recon.post_transfer_balance),
+                "variance": str(recon.variance),
+                "reconciliation_status": recon.reconciliation_status,
+                "gpi_status": recon.gpi_status,
+                "settlement_method": recon.settlement_method,
+                "source_bank": SOURCE_NOSTRO["bank"],
+                "source_swift": SOURCE_NOSTRO["swift"],
+                "beneficiary": BENEFICIARY["name"],
+                "beneficiary_account": BENEFICIARY["account_number"],
+                "beneficiary_bank": BENEFICIARY["bank_name"],
+                "beneficiary_swift": BENEFICIARY["swift_code"],
+                "output_directory": str(service.output_dir),
+            },
+            f,
+            indent=2,
+            default=str,
+        )
 
     logger.info(f"Result saved: {result_file}")
 

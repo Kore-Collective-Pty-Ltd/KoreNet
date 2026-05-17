@@ -29,7 +29,7 @@ public class KoreVaultDAOModuleService : IKoreVaultDAOService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0m));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0m));
 
     // DAO Management - PRODUCTION: Requires real blockchain DAO contract
     public async Task<DAO> CreateDAOAsync(CreateDAORequest request)

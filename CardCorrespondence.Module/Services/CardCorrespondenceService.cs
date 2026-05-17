@@ -57,7 +57,7 @@ public class CardCorrespondenceService : ICardCorrespondenceService
 
     private async Task SendEmailViaMicrosoftGraphAsync(string toEmail, string subject, string htmlContent)
     {
-        var senderMailbox = Environment.GetEnvironmentVariable("MS_GRAPH_SENDER_MAILBOX") ?? "ops@korenet.cloud";
+        var senderMailbox = Environment.GetEnvironmentVariable("MS_GRAPH_SENDER_MAILBOX") ?? "acbops@korenet.cloud";
         var accessToken = await GetMicrosoftGraphTokenAsync();
 
         var client = _httpClientFactory.CreateClient();

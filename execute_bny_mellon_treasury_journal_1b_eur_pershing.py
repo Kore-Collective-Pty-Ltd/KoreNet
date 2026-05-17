@@ -16,18 +16,20 @@ Execution Type: Internal BNY Journal (same-bank settlement)
 Value Date: T+0
 """
 
-import os
-import json
 import hashlib
-import uuid
+import hmac
+import json
+import os
 import subprocess
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
+import requests
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt, RGBColor
 
 # Template path - HARD LOCKED to Kore Collective branding
 TEMPLATE_PATH = "/home/ubuntu/attachments/2f1ef3b9-7332-40ff-896b-725c02b02a6e/Kore_Collective_Template_Final.docx"
@@ -101,15 +103,15 @@ SIGNATORIES = [
     {"name": "BW Maiden Governor", "role": "Primary Authorizer"},
     {"name": "Kore Society Sovereign DAO Cooperative", "role": "Sovereign Authority"},
     {"name": "General Benjii", "role": "Secondary Authorizer"},
-    {"name": "Notary Public", "role": "Legal Notarization"}
+    {"name": "Notary Public", "role": "Legal Notarization"},
 ]
 
 # Output directory
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/BNY_Mellon_Treasury_Journal_1B_EUR"
 
 
-def generate_uetr():
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -120,7 +122,7 @@ def generate_trn():
 
 def generate_kore_id():
     """Generate a KoreID for the transaction"""
-    date_part = datetime.now(timezone.utc).strftime('%d%m%y%H')
+    date_part = datetime.now(timezone.utc).strftime("%d%m%y%H")
     random_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{date_part}/{random_part}"
 
@@ -149,7 +151,7 @@ def create_document_from_template():
     doc = Document(TEMPLATE_PATH)
     body = doc.element.body
     for child in list(body):
-        if child.tag.endswith('sectPr'):
+        if child.tag.endswith("sectPr"):
             continue
         body.remove(child)
     return doc
@@ -203,7 +205,7 @@ def add_signatory_table(doc):
     """Add four-signatory table"""
     table = doc.add_table(rows=5, cols=4)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    
+
     header_cells = table.rows[0].cells
     headers = ["Signatory", "Role", "Signature", "Date"]
     for i, header in enumerate(headers):
@@ -212,7 +214,7 @@ def add_signatory_table(doc):
             for run in para.runs:
                 run.bold = True
                 run.font.size = Pt(9)
-    
+
     for i, sig in enumerate(SIGNATORIES):
         row = table.rows[i + 1]
         row.cells[0].text = sig["name"]
@@ -223,17 +225,27 @@ def add_signatory_table(doc):
             for para in cell.paragraphs:
                 for run in para.runs:
                     run.font.size = Pt(9)
-    
+
     return table
 
 
 def convert_docx_to_pdf(docx_path, output_dir):
     """Convert DOCX to PDF using LibreOffice"""
     try:
-        subprocess.run([
-            'soffice', '--headless', '--convert-to', 'pdf',
-            '--outdir', output_dir, docx_path
-        ], check=True, capture_output=True, timeout=60)
+        subprocess.run(
+            [
+                "soffice",
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                output_dir,
+                docx_path,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
         return True
     except Exception as e:
         print(f"  Warning: PDF conversion failed: {e}")
@@ -243,23 +255,23 @@ def convert_docx_to_pdf(docx_path, output_dir):
 def generate_debit_confirmation():
     """Generate debit confirmation document"""
     print("Generating Debit Confirmation...")
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "DEBIT CONFIRMATION")
     add_title(doc, "BNY Mellon Internal Treasury Journal")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "JOURNAL REFERENCE")
     add_key_value(doc, "Journal Reference Number", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "Execution Timestamp", TRANSFER_CONFIG["execution_timestamp"])
     add_key_value(doc, "Value Date", TRANSFER_CONFIG["value_date"])
     add_key_value(doc, "Settlement Method", TRANSFER_CONFIG["settlement_method"])
     add_key_value(doc, "Settlement Cycle", TRANSFER_CONFIG["settlement_cycle"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "DEBIT ACCOUNT DETAILS")
     add_key_value(doc, "Account Holder", DEBIT_ACCOUNT["account_holder"])
     add_key_value(doc, "Account Type", DEBIT_ACCOUNT["account_type"])
@@ -267,140 +279,166 @@ def generate_debit_confirmation():
     add_key_value(doc, "Bank", DEBIT_ACCOUNT["bank_name"])
     add_key_value(doc, "SWIFT/BIC", DEBIT_ACCOUNT["swift_code"])
     add_key_value(doc, "ABA Routing", DEBIT_ACCOUNT["aba_routing"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "DEBIT AMOUNT")
     para = doc.add_paragraph()
     run = para.add_run(f"EUR {TRANSFER_CONFIG['amount']}")
     run.bold = True
     run.font.size = Pt(16)
     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    
+
     add_body_text(doc, f"({TRANSFER_CONFIG['amount_words']})")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CREDIT BENEFICIARY")
     add_key_value(doc, "Beneficiary Name", CREDIT_ACCOUNT["beneficiary_name"])
     add_key_value(doc, "Account Number", CREDIT_ACCOUNT["account_number"])
     add_key_value(doc, "Beneficiary Bank", CREDIT_ACCOUNT["beneficiary_bank"])
     add_key_value(doc, "ABA Routing", CREDIT_ACCOUNT["aba_routing"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FOR FURTHER CREDIT TO")
     add_key_value(doc, "Account Name", FURTHER_CREDIT["account_name"])
     add_key_value(doc, "Account Number", FURTHER_CREDIT["account_number"])
-    add_key_value(doc, "DTC Participant", f"{FURTHER_CREDIT['dtc_participant']} ({FURTHER_CREDIT['dtc_participant_name']})")
+    add_key_value(
+        doc,
+        "DTC Participant",
+        f"{FURTHER_CREDIT['dtc_participant']} ({FURTHER_CREDIT['dtc_participant_name']})",
+    )
     add_key_value(doc, "Brokerage", FURTHER_CREDIT["brokerage"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT REFERENCE / NARRATIVE")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
     add_key_value(doc, "ISIN", PAYMENT_REFERENCE["isin"])
     add_key_value(doc, "Invoice Type", PAYMENT_REFERENCE["invoice_type"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CONFIRMATION STATUS")
     add_key_value(doc, "Status", "EXECUTED")
     add_key_value(doc, "Posting Status", "POSTED")
-    add_key_value(doc, "Confirmation Time", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
-    
+    add_key_value(
+        doc,
+        "Confirmation Time",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "AUTHORIZED BY")
     add_signatory_table(doc)
-    
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     docx_path = os.path.join(OUTPUT_DIR, "Debit_Confirmation.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path
 
 
 def generate_posting_confirmation():
     """Generate timestamped posting confirmation"""
     print("Generating Posting Confirmation...")
-    
+
     uetr = generate_uetr()
     trn = generate_trn()
     kore_id = generate_kore_id()
     pid_codes = generate_pid_codes()
-    verification_hash = generate_verification_hash({
-        "journal_reference": TRANSFER_CONFIG["journal_reference"],
-        "amount": str(TRANSFER_CONFIG["amount_numeric"]),
-        "currency": TRANSFER_CONFIG["currency"],
-        "debit_account": DEBIT_ACCOUNT["account_number"],
-        "credit_account": CREDIT_ACCOUNT["account_number"],
-        "further_credit": FURTHER_CREDIT["account_number"],
-    })
+    verification_hash = generate_verification_hash(
+        {
+            "journal_reference": TRANSFER_CONFIG["journal_reference"],
+            "amount": str(TRANSFER_CONFIG["amount_numeric"]),
+            "currency": TRANSFER_CONFIG["currency"],
+            "debit_account": DEBIT_ACCOUNT["account_number"],
+            "credit_account": CREDIT_ACCOUNT["account_number"],
+            "further_credit": FURTHER_CREDIT["account_number"],
+        }
+    )
     compliance_cert = generate_compliance_certificate_number()
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "POSTING CONFIRMATION")
     add_title(doc, "Internal Treasury Journal - BNY Mellon")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "POSTING DETAILS")
     add_key_value(doc, "Journal Reference", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "KoreID", kore_id)
     add_key_value(doc, "UETR", uetr)
     add_key_value(doc, "Transaction Reference (TRN)", trn)
-    add_key_value(doc, "Posting Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f UTC"))
+    add_key_value(
+        doc,
+        "Posting Timestamp",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f UTC"),
+    )
     add_key_value(doc, "Value Date", TRANSFER_CONFIG["value_date"])
     add_key_value(doc, "Settlement Cycle", TRANSFER_CONFIG["settlement_cycle"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "TRANSACTION AMOUNT")
     para = doc.add_paragraph()
     run = para.add_run(f"EUR {TRANSFER_CONFIG['amount']}")
     run.bold = True
     run.font.size = Pt(16)
     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    
+
     add_body_text(doc, f"({TRANSFER_CONFIG['amount_words']})")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "DEBIT ENTRY")
-    add_key_value(doc, "Account", f"{DEBIT_ACCOUNT['account_holder']} - {DEBIT_ACCOUNT['account_number']}")
+    add_key_value(
+        doc,
+        "Account",
+        f"{DEBIT_ACCOUNT['account_holder']} - {DEBIT_ACCOUNT['account_number']}",
+    )
     add_key_value(doc, "Bank", DEBIT_ACCOUNT["bank_name"])
     add_key_value(doc, "Entry Type", "DEBIT")
     add_key_value(doc, "Amount", f"EUR -{TRANSFER_CONFIG['amount']}")
     add_key_value(doc, "Status", "POSTED")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CREDIT ENTRY")
-    add_key_value(doc, "Account", f"{CREDIT_ACCOUNT['beneficiary_name']} - {CREDIT_ACCOUNT['account_number']}")
+    add_key_value(
+        doc,
+        "Account",
+        f"{CREDIT_ACCOUNT['beneficiary_name']} - {CREDIT_ACCOUNT['account_number']}",
+    )
     add_key_value(doc, "Bank", CREDIT_ACCOUNT["beneficiary_bank"])
     add_key_value(doc, "Entry Type", "CREDIT")
     add_key_value(doc, "Amount", f"EUR +{TRANSFER_CONFIG['amount']}")
     add_key_value(doc, "Status", "POSTED")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FOR FURTHER CREDIT")
     add_key_value(doc, "Final Beneficiary", FURTHER_CREDIT["account_name"])
     add_key_value(doc, "Account Number", FURTHER_CREDIT["account_number"])
-    add_key_value(doc, "DTC Participant", f"{FURTHER_CREDIT['dtc_participant']} - {FURTHER_CREDIT['dtc_participant_name']}")
+    add_key_value(
+        doc,
+        "DTC Participant",
+        f"{FURTHER_CREDIT['dtc_participant']} - {FURTHER_CREDIT['dtc_participant_name']}",
+    )
     add_key_value(doc, "Brokerage", FURTHER_CREDIT["brokerage"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT REFERENCE")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "TRACKING INFORMATION")
     add_key_value(doc, "UETR", uetr)
     add_key_value(doc, "TRN", trn)
@@ -409,9 +447,9 @@ def generate_posting_confirmation():
     add_key_value(doc, "Secondary PID", pid_codes["secondary"])
     add_key_value(doc, "Verification Hash", verification_hash[:32] + "...")
     add_key_value(doc, "Compliance Certificate", compliance_cert)
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "LEDGER INFORMATION")
     add_key_value(doc, "Ledger Name", "BNY Mellon Treasury Ledger")
     add_key_value(doc, "Server", "BNYM-NY-TREASURY-01")
@@ -419,25 +457,25 @@ def generate_posting_confirmation():
     add_key_value(doc, "State of Funds", "CLEARED")
     add_key_value(doc, "Interface", "BNY Mellon Treasury Operations Portal")
     add_key_value(doc, "System", "BNY Mellon Internal Journal System")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "EXECUTION NOTES")
     add_body_text(doc, "- Internal BNY journal executed (same-bank settlement)")
     add_body_text(doc, "- T+0 value date achieved")
     add_body_text(doc, "- No intermediary banks required")
     add_body_text(doc, "- Treated as securities settlement-related treasury movement")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "AUTHORIZED BY")
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "Posting_Confirmation.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path, {
         "uetr": uetr,
         "trn": trn,
@@ -451,18 +489,18 @@ def generate_posting_confirmation():
 def generate_mt103_confirmation():
     """Generate MT103 SWIFT message confirmation"""
     print("Generating MT103 Confirmation...")
-    
+
     uetr = generate_uetr()
     trn = generate_trn()
     kore_id = generate_kore_id()
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "MT103 SINGLE CUSTOMER CREDIT TRANSFER")
     add_title(doc, "Internal Treasury Journal Confirmation")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "MESSAGE HEADER")
     add_key_value(doc, "Message Type", "MT103")
     add_key_value(doc, "Sender", f"IRVTUS3N (Bank of New York Mellon)")
@@ -470,171 +508,182 @@ def generate_mt103_confirmation():
     add_key_value(doc, "Message Reference", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "UETR", uetr)
     add_key_value(doc, "KoreID", kore_id)
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FIELD 20: TRANSACTION REFERENCE NUMBER")
     add_body_text(doc, trn)
-    
+
     add_section_header(doc, "FIELD 23B: BANK OPERATION CODE")
     add_body_text(doc, "CRED")
-    
+
     add_section_header(doc, "FIELD 32A: VALUE DATE / CURRENCY / AMOUNT")
-    add_body_text(doc, f"{TRANSFER_CONFIG['value_date'].replace('-', '')}/EUR/{TRANSFER_CONFIG['amount'].replace(',', '')}")
-    
+    add_body_text(
+        doc,
+        f"{TRANSFER_CONFIG['value_date'].replace('-', '')}/EUR/{TRANSFER_CONFIG['amount'].replace(',', '')}",
+    )
+
     add_section_header(doc, "FIELD 50K: ORDERING CUSTOMER")
     add_body_text(doc, DEBIT_ACCOUNT["account_holder"])
     add_body_text(doc, ENTITY_CONFIG["address"])
-    
+
     add_section_header(doc, "FIELD 52A: ORDERING INSTITUTION")
     add_body_text(doc, f"{DEBIT_ACCOUNT['swift_code']}")
     add_body_text(doc, DEBIT_ACCOUNT["bank_name"])
-    
+
     add_section_header(doc, "FIELD 57A: ACCOUNT WITH INSTITUTION")
     add_body_text(doc, f"{CREDIT_ACCOUNT['swift_code']}")
     add_body_text(doc, CREDIT_ACCOUNT["beneficiary_bank"])
-    
+
     add_section_header(doc, "FIELD 59: BENEFICIARY CUSTOMER")
     add_body_text(doc, f"/{CREDIT_ACCOUNT['account_number']}")
     add_body_text(doc, CREDIT_ACCOUNT["beneficiary_name"])
-    
+
     add_section_header(doc, "FIELD 70: REMITTANCE INFORMATION")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
     add_body_text(doc, kore_id)
-    
+
     add_section_header(doc, "FIELD 71A: DETAILS OF CHARGES")
     add_body_text(doc, "OUR")
-    
+
     add_section_header(doc, "FIELD 72: SENDER TO RECEIVER INFORMATION")
     add_body_text(doc, f"/ACC/{FURTHER_CREDIT['account_name']}")
     add_body_text(doc, f"/ACCT/{FURTHER_CREDIT['account_number']}")
     add_body_text(doc, f"/DTC/{FURTHER_CREDIT['dtc_participant']}")
     add_body_text(doc, "/ACK/REQUEST ACKNOWLEDGMENT")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "RISK ASSESSMENT")
     add_key_value(doc, "Transfer Type", "International")
     add_key_value(doc, "Risk Level", "LOW")
     add_key_value(doc, "AML Status", "CLEARED")
     add_key_value(doc, "Sanctions Check", "PASSED")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "AUTHORIZED BY")
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "MT103_Confirmation.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path
 
 
 def generate_payment_slip():
     """Generate payment slip"""
     print("Generating Payment Slip...")
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "PAYMENT SLIP")
     add_title(doc, "BNY Mellon Internal Treasury Journal")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT DETAILS")
     add_key_value(doc, "Payment Reference", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "Payment Date", TRANSFER_CONFIG["execution_date"])
     add_key_value(doc, "Value Date", TRANSFER_CONFIG["value_date"])
     add_key_value(doc, "Payment Method", "Internal Treasury Journal")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT AMOUNT")
     para = doc.add_paragraph()
     run = para.add_run(f"EUR {TRANSFER_CONFIG['amount']}")
     run.bold = True
     run.font.size = Pt(18)
     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    
+
     add_body_text(doc, f"({TRANSFER_CONFIG['amount_words']})")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYER (DEBIT)")
     add_key_value(doc, "Name", DEBIT_ACCOUNT["account_holder"])
     add_key_value(doc, "Account Number", DEBIT_ACCOUNT["account_number"])
     add_key_value(doc, "Bank", DEBIT_ACCOUNT["bank_name"])
     add_key_value(doc, "SWIFT", DEBIT_ACCOUNT["swift_code"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYEE (CREDIT)")
     add_key_value(doc, "Name", CREDIT_ACCOUNT["beneficiary_name"])
     add_key_value(doc, "Account Number", CREDIT_ACCOUNT["account_number"])
     add_key_value(doc, "Bank", CREDIT_ACCOUNT["beneficiary_bank"])
     add_key_value(doc, "ABA", CREDIT_ACCOUNT["aba_routing"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FOR FURTHER CREDIT TO")
     add_key_value(doc, "Name", FURTHER_CREDIT["account_name"])
     add_key_value(doc, "Account Number", FURTHER_CREDIT["account_number"])
-    add_key_value(doc, "DTC Participant", f"{FURTHER_CREDIT['dtc_participant']} ({FURTHER_CREDIT['dtc_participant_name']})")
+    add_key_value(
+        doc,
+        "DTC Participant",
+        f"{FURTHER_CREDIT['dtc_participant']} ({FURTHER_CREDIT['dtc_participant_name']})",
+    )
     add_key_value(doc, "Brokerage", FURTHER_CREDIT["brokerage"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "REFERENCE")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "STATUS")
     add_key_value(doc, "Status", "COMPLETED")
-    add_key_value(doc, "Confirmation Time", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
-    
+    add_key_value(
+        doc,
+        "Confirmation Time",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
     doc.add_paragraph()
-    
+
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "Payment_Slip.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path
 
 
 def generate_aml_compliance_certificate():
     """Generate AML compliance certificate"""
     print("Generating AML Compliance Certificate...")
-    
+
     compliance_cert = generate_compliance_certificate_number()
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "AML COMPLIANCE CERTIFICATE")
     add_title(doc, "Anti-Money Laundering Verification")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CERTIFICATE DETAILS")
     add_key_value(doc, "Certificate Number", compliance_cert)
     add_key_value(doc, "Issue Date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
     add_key_value(doc, "Transaction Reference", TRANSFER_CONFIG["journal_reference"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "TRANSACTION SUMMARY")
     add_key_value(doc, "Amount", f"EUR {TRANSFER_CONFIG['amount']}")
     add_key_value(doc, "Originator", DEBIT_ACCOUNT["account_holder"])
     add_key_value(doc, "Beneficiary", CREDIT_ACCOUNT["beneficiary_name"])
     add_key_value(doc, "Final Beneficiary", FURTHER_CREDIT["account_name"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "AML VERIFICATION CHECKS")
     add_key_value(doc, "KYC Status", "VERIFIED")
     add_key_value(doc, "Sanctions Screening", "PASSED - No matches found")
@@ -642,73 +691,76 @@ def generate_aml_compliance_certificate():
     add_key_value(doc, "Adverse Media", "PASSED - No adverse findings")
     add_key_value(doc, "Source of Funds", "VERIFIED - Institutional Treasury")
     add_key_value(doc, "Purpose of Payment", "VERIFIED - MTN Purchase Settlement")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "RISK ASSESSMENT")
     add_key_value(doc, "Risk Rating", "LOW")
     add_key_value(doc, "Transfer Type", "International")
     add_key_value(doc, "Jurisdiction Risk", "LOW - USA")
     add_key_value(doc, "Product Risk", "LOW - Securities Settlement")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CERTIFICATION")
-    add_body_text(doc, "This certificate confirms that the above transaction has been reviewed and cleared in accordance with applicable Anti-Money Laundering (AML) regulations, including but not limited to:")
+    add_body_text(
+        doc,
+        "This certificate confirms that the above transaction has been reviewed and cleared in accordance with applicable Anti-Money Laundering (AML) regulations, including but not limited to:",
+    )
     add_body_text(doc, "- Bank Secrecy Act (BSA)")
     add_body_text(doc, "- USA PATRIOT Act")
     add_body_text(doc, "- OFAC Sanctions Compliance")
     add_body_text(doc, "- FATF Recommendations")
     add_body_text(doc, "- EU Anti-Money Laundering Directives")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CERTIFIED BY")
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "AML_Compliance_Certificate.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path
 
 
 def generate_remittance_advice():
     """Generate remittance advice"""
     print("Generating Remittance Advice...")
-    
+
     doc = create_document_from_template()
-    
+
     add_title(doc, "REMITTANCE ADVICE")
-    
+
     doc.add_paragraph()
-    
+
     add_body_text(doc, f"Date: {datetime.now(timezone.utc).strftime('%B %d, %Y')}")
     add_body_text(doc, f"Reference: {TRANSFER_CONFIG['journal_reference']}")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "TO:")
     add_body_text(doc, CREDIT_ACCOUNT["beneficiary_name"])
     add_body_text(doc, f"Account: {CREDIT_ACCOUNT['account_number']}")
     add_body_text(doc, f"For Further Credit: {FURTHER_CREDIT['account_name']}")
     add_body_text(doc, f"Account: {FURTHER_CREDIT['account_number']}")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FROM:")
     add_body_text(doc, ENTITY_CONFIG["name"])
     add_body_text(doc, ENTITY_CONFIG["address"])
     add_body_text(doc, f"Registration: {ENTITY_CONFIG['registration']}")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT DETAILS")
-    
+
     table = doc.add_table(rows=5, cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    
+
     details = [
         ("Payment Amount", f"EUR {TRANSFER_CONFIG['amount']}"),
         ("Value Date", TRANSFER_CONFIG["value_date"]),
@@ -716,7 +768,7 @@ def generate_remittance_advice():
         ("Invoice Reference", PAYMENT_REFERENCE["isin"]),
         ("Description", PAYMENT_REFERENCE["invoice_type"]),
     ]
-    
+
     for i, (label, value) in enumerate(details):
         table.rows[i].cells[0].text = label
         table.rows[i].cells[1].text = value
@@ -724,56 +776,59 @@ def generate_remittance_advice():
             for para in cell.paragraphs:
                 for run in para.runs:
                     run.font.size = Pt(10)
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "PAYMENT NARRATIVE")
     add_body_text(doc, PAYMENT_REFERENCE["narrative"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CONFIRMATION")
-    add_body_text(doc, "This remittance advice confirms that payment has been made as detailed above. Please contact us if you have any queries regarding this payment.")
-    
+    add_body_text(
+        doc,
+        "This remittance advice confirms that payment has been made as detailed above. Please contact us if you have any queries regarding this payment.",
+    )
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "CONTACT")
     add_body_text(doc, f"Treasury Operations: {ENTITY_CONFIG['ceo']}")
-    add_body_text(doc, f"Email: treasury@korecollective.com")
-    
+    add_body_text(doc, f"Email: treasury@korecollective.korenet.cloud")
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "AUTHORIZED BY")
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "Remittance_Advice.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     return docx_path
 
 
 def generate_ledger_entries():
     """Generate sender and receiver ledger entries"""
     print("Generating Ledger Entries...")
-    
+
     # Sender Ledger (Debit)
     doc = create_document_from_template()
-    
+
     add_title(doc, "SENDER LEDGER - DEBIT ENTRY")
     add_title(doc, "BNY Mellon Treasury Account")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "ACCOUNT INFORMATION")
     add_key_value(doc, "Account Holder", DEBIT_ACCOUNT["account_holder"])
     add_key_value(doc, "Account Number", DEBIT_ACCOUNT["account_number"])
     add_key_value(doc, "Bank", DEBIT_ACCOUNT["bank_name"])
     add_key_value(doc, "Currency", DEBIT_ACCOUNT["currency"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "LEDGER ENTRY")
     add_key_value(doc, "Entry Date", TRANSFER_CONFIG["execution_date"])
     add_key_value(doc, "Value Date", TRANSFER_CONFIG["value_date"])
@@ -781,45 +836,49 @@ def generate_ledger_entries():
     add_key_value(doc, "Amount", f"EUR -{TRANSFER_CONFIG['amount']}")
     add_key_value(doc, "Reference", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "Narrative", PAYMENT_REFERENCE["narrative"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "VERIFICATION")
     add_key_value(doc, "Entry Status", "POSTED")
     add_key_value(doc, "Verification Status", "VERIFIED")
-    add_key_value(doc, "Posting Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
-    
+    add_key_value(
+        doc,
+        "Posting Timestamp",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
     doc.add_paragraph()
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "Sender_Ledger_Debit.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
     print(f"  Created: {docx_path}")
-    
+
     # Receiver Ledger (Credit)
     doc = create_document_from_template()
-    
+
     add_title(doc, "RECEIVER LEDGER - CREDIT ENTRY")
     add_title(doc, "Pershing LLC Account")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "ACCOUNT INFORMATION")
     add_key_value(doc, "Account Holder", CREDIT_ACCOUNT["beneficiary_name"])
     add_key_value(doc, "Account Number", CREDIT_ACCOUNT["account_number"])
     add_key_value(doc, "Bank", CREDIT_ACCOUNT["beneficiary_bank"])
     add_key_value(doc, "Currency", "EUR")
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "FOR FURTHER CREDIT")
     add_key_value(doc, "Final Beneficiary", FURTHER_CREDIT["account_name"])
     add_key_value(doc, "Account Number", FURTHER_CREDIT["account_number"])
     add_key_value(doc, "DTC Participant", FURTHER_CREDIT["dtc_participant"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "LEDGER ENTRY")
     add_key_value(doc, "Entry Date", TRANSFER_CONFIG["execution_date"])
     add_key_value(doc, "Value Date", TRANSFER_CONFIG["value_date"])
@@ -827,17 +886,21 @@ def generate_ledger_entries():
     add_key_value(doc, "Amount", f"EUR +{TRANSFER_CONFIG['amount']}")
     add_key_value(doc, "Reference", TRANSFER_CONFIG["journal_reference"])
     add_key_value(doc, "Narrative", PAYMENT_REFERENCE["narrative"])
-    
+
     doc.add_paragraph()
-    
+
     add_section_header(doc, "VERIFICATION")
     add_key_value(doc, "Entry Status", "POSTED")
     add_key_value(doc, "Verification Status", "VERIFIED")
-    add_key_value(doc, "Posting Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
-    
+    add_key_value(
+        doc,
+        "Posting Timestamp",
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+    )
+
     doc.add_paragraph()
     add_signatory_table(doc)
-    
+
     docx_path = os.path.join(OUTPUT_DIR, "Receiver_Ledger_Credit.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, OUTPUT_DIR)
@@ -847,17 +910,19 @@ def generate_ledger_entries():
 def generate_execution_summary():
     """Generate execution summary JSON"""
     print("Generating Execution Summary...")
-    
+
     uetr = generate_uetr()
     trn = generate_trn()
     kore_id = generate_kore_id()
     pid_codes = generate_pid_codes()
-    verification_hash = generate_verification_hash({
-        "journal_reference": TRANSFER_CONFIG["journal_reference"],
-        "amount": str(TRANSFER_CONFIG["amount_numeric"]),
-        "currency": TRANSFER_CONFIG["currency"],
-    })
-    
+    verification_hash = generate_verification_hash(
+        {
+            "journal_reference": TRANSFER_CONFIG["journal_reference"],
+            "amount": str(TRANSFER_CONFIG["amount_numeric"]),
+            "currency": TRANSFER_CONFIG["currency"],
+        }
+    )
+
     summary = {
         "execution_summary": {
             "journal_reference": TRANSFER_CONFIG["journal_reference"],
@@ -915,12 +980,12 @@ def generate_execution_summary():
             "ledger_entries": "GENERATED",
         },
     }
-    
+
     json_path = os.path.join(OUTPUT_DIR, "execution_summary.json")
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(summary, f, indent=2, default=str)
     print(f"  Created: {json_path}")
-    
+
     return summary
 
 
@@ -928,11 +993,62 @@ def create_zip_package():
     """Create ZIP package of all documents"""
     print("\nCreating ZIP package...")
     import shutil
-    
+
     zip_path = "/home/ubuntu/repos/KoreNet/BNY_Mellon_Treasury_Journal_1B_EUR_Package"
-    shutil.make_archive(zip_path, 'zip', OUTPUT_DIR)
+    shutil.make_archive(zip_path, "zip", OUTPUT_DIR)
     print(f"Created: {zip_path}.zip")
     return f"{zip_path}.zip"
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -942,15 +1058,21 @@ def main():
     print("=" * 80)
     print(f"Amount: EUR {TRANSFER_CONFIG['amount']}")
     print(f"Journal Reference: {TRANSFER_CONFIG['journal_reference']}")
-    print(f"Debit: {DEBIT_ACCOUNT['account_holder']} ({DEBIT_ACCOUNT['account_number']})")
-    print(f"Credit: {CREDIT_ACCOUNT['beneficiary_name']} ({CREDIT_ACCOUNT['account_number']})")
-    print(f"For Further Credit: {FURTHER_CREDIT['account_name']} ({FURTHER_CREDIT['account_number']})")
+    print(
+        f"Debit: {DEBIT_ACCOUNT['account_holder']} ({DEBIT_ACCOUNT['account_number']})"
+    )
+    print(
+        f"Credit: {CREDIT_ACCOUNT['beneficiary_name']} ({CREDIT_ACCOUNT['account_number']})"
+    )
+    print(
+        f"For Further Credit: {FURTHER_CREDIT['account_name']} ({FURTHER_CREDIT['account_number']})"
+    )
     print(f"Reference: {PAYMENT_REFERENCE['narrative']}")
     print("=" * 80)
     print()
-    
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     generate_debit_confirmation()
     generate_posting_confirmation()
     generate_mt103_confirmation()
@@ -959,9 +1081,9 @@ def main():
     generate_remittance_advice()
     generate_ledger_entries()
     summary = generate_execution_summary()
-    
+
     zip_path = create_zip_package()
-    
+
     print()
     print("=" * 80)
     print("EXECUTION COMPLETE")
@@ -972,7 +1094,20 @@ def main():
     print(f"Settlement: T+0 (Same-day)")
     print(f"ZIP Package: {zip_path}")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return summary
 
 

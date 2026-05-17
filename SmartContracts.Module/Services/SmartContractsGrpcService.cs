@@ -25,7 +25,7 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -65,10 +65,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
             response.ConditionHashes.AddRange(result.ConditionHashes);
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating escrow");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -93,10 +94,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error funding escrow");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -121,10 +123,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error releasing escrow");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -155,10 +158,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting escrow details");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -187,10 +191,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating multi-sig wallet");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -217,10 +222,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error submitting multi-sig transaction");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -246,10 +252,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error approving multi-sig transaction");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -273,10 +280,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error executing multi-sig transaction");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -310,10 +318,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating time-lock");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -336,10 +345,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error releasing time-lock");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -363,10 +373,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting time-lock status");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -404,10 +415,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating vesting schedule");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -431,10 +443,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error claiming vested tokens");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -461,10 +474,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting vesting status");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -501,10 +515,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initiating atomic swap");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -528,10 +543,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error completing atomic swap");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -554,10 +570,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error refunding atomic swap");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -585,10 +602,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting atomic swap status");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -620,10 +638,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deploying contract");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -647,10 +666,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting contract info");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -680,10 +700,11 @@ public class SmartContractsGrpcService : SmartContractsService.SmartContractsSer
                 ErrorMessage = result.ErrorMessage
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting system statistics");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 

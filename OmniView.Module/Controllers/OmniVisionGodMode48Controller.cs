@@ -13,7 +13,7 @@ namespace OmniView.Module.Controllers
     /// OmniVision GodMode 48 Controller - Omega Celestial Sovereign Quantum Edition
     /// Comprehensive 48-hour visibility endpoints with mega ultra prime infinity+++ capabilities.
     /// All endpoints use LICK authentication and auto-approval for internal operations.
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// </summary>
     [ApiController]
     [Route("api/omnivision/godmode48")]

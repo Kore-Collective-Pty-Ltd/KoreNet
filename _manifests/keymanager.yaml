@@ -5,10 +5,10 @@ kind: ServiceAccount
 metadata:
   name: keymanager
   labels:
-    helm.sh/chart: keymanager-77.7.7
+    helm.sh/chart: keymanager-7.7.7
     app.kubernetes.io/name: keymanager
     app.kubernetes.io/instance: keymanager
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: keymanager/templates/service.yaml
@@ -17,10 +17,10 @@ kind: Service
 metadata:
   name: keymanager
   labels:
-    helm.sh/chart: keymanager-77.7.7
+    helm.sh/chart: keymanager-7.7.7
     app.kubernetes.io/name: keymanager
     app.kubernetes.io/instance: keymanager
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -39,10 +39,10 @@ kind: Deployment
 metadata:
   name: keymanager
   labels:
-    helm.sh/chart: keymanager-77.7.7
+    helm.sh/chart: keymanager-7.7.7
     app.kubernetes.io/name: keymanager
     app.kubernetes.io/instance: keymanager
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
@@ -71,7 +71,7 @@ spec:
             runAsUser: 1000
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/keymanager:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/keymanager:7.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

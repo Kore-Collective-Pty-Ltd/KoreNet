@@ -56,7 +56,7 @@ $allowedUPNs = @(
     "bryan@korenet.cloud",
 
     # Operations and infrastructure accounts
-    "ops@korenet.cloud",
+    "acbops@korenet.cloud",
     "infrastructure@korenet.cloud",
     "devops@korenet.cloud",
 

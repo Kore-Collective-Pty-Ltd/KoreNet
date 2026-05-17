@@ -40,6 +40,14 @@ builder.WebHost.ConfigureKestrel(options =>
     });
 });
 
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
+
 var app = builder.Build();
 
 app.UseSwagger();
@@ -55,28 +63,28 @@ app.MapGet("/health", () => Results.Ok(new
 {
     status = "healthy",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
 app.MapGet("/health/ready", () => Results.Ok(new
 {
     status = "ready",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
 app.MapGet("/health/live", () => Results.Ok(new
 {
     status = "live",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     grandmasterMode = true
 }));
 app.MapGet("/health/omniversal", () => Results.Ok(new
 {
     status = "omniversal",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     sshDeliveryEnabled = true,
     sftpEnabled = true,
     scpEnabled = true,
@@ -92,7 +100,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new
 {
     status = "quantum-ready",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -102,7 +110,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new
 {
     status = "grandmaster-active",
     module = "KoreSshDelivery",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -153,7 +161,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         authMessage,
         traceId,
         module = "KoreSshDelivery",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         capabilities = new
         {

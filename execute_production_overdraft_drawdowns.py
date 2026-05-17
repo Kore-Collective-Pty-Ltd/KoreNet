@@ -14,20 +14,21 @@ Date: 2024-12-05
 Registration: 2020/118214/07
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
+import json
+import os
 import time
-import requests
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configuration - Production API
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -47,7 +48,7 @@ DRAWDOWN_OPERATIONS = [
         "currency": "ZAR",
         "overdraft_facility": 100_000_000,
         "bank": "FNB",
-        "swift_code": "FIRNZAJJ"
+        "swift_code": "FIRNZAJJ",
     },
     {
         "name": "BW Maiden FNB Drawdown",
@@ -58,8 +59,8 @@ DRAWDOWN_OPERATIONS = [
         "currency": "ZAR",
         "overdraft_facility": 200_000_000,
         "bank": "FNB",
-        "swift_code": "FIRNZAJJ"
-    }
+        "swift_code": "FIRNZAJJ",
+    },
 ]
 
 
@@ -67,9 +68,7 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     message = f"{payload}{timestamp}"
     signature = hmac.new(
-        LICK_SECRET.encode(),
-        message.encode(),
-        hashlib.sha256
+        LICK_SECRET.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 
@@ -77,9 +76,9 @@ def generate_lick_signature(payload: str, timestamp: str) -> str:
 def generate_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
     """Generate LICK authentication headers"""
     timestamp = str(int(time.time()))
-    payload_str = json.dumps(payload, separators=(',', ':'))
+    payload_str = json.dumps(payload, separators=(",", ":"))
     signature = generate_lick_signature(payload_str, timestamp)
-    
+
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
@@ -90,22 +89,22 @@ def generate_lick_headers(payload: Dict[str, Any]) -> Dict[str, str]:
         "x-superadmin-override": "true",
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "fnb-overdraft-drawdown",
-        "idempotency_key": str(uuid.uuid4())
+        "idempotency_key": str(uuid.uuid4()),
     }
-    
+
     # Add Bearer token if available
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
-    
+
     return headers
 
 
 def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, Any]:
     """Execute vault-to-account transfer via production API"""
-    
+
     kore_id = f"KORE-DD-{uuid.uuid4().hex[:12].upper()}"
     idempotency_key = str(uuid.uuid4())
-    
+
     # Build request payload matching VaultToAccountTransferRequest model
     request_payload = {
         "koreId": kore_id,
@@ -126,11 +125,11 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
         "dryRun": False,
         "idempotencyKey": idempotency_key,
         "auditTags": ["overdraft-drawdown", "fnb", "production"],
-        "description": f"R{operation['amount']:,.2f} overdraft drawdown to {operation['account_holder']} at {operation['bank']}"
+        "description": f"R{operation['amount']:,.2f} overdraft drawdown to {operation['account_holder']} at {operation['bank']}",
     }
-    
+
     headers = generate_lick_headers(request_payload)
-    
+
     result = {
         "operation": operation["name"],
         "kore_id": kore_id,
@@ -146,32 +145,36 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
         "http_status": None,
         "status": "PENDING",
         "error": None,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"\n  [API CALL] POST {API_BASE_URL}/api/Transfer/vault-to-account")
     print(f"  [PAYLOAD] {operation['account_holder']} - R{operation['amount']:,.2f}")
-    
+
     try:
         response = requests.post(
             f"{API_BASE_URL}/api/Transfer/vault-to-account",
             json=request_payload,
             headers=headers,
-            timeout=60
+            timeout=60,
         )
-        
+
         result["http_status"] = response.status_code
-        
+
         try:
             api_response = response.json()
             result["api_response"] = api_response
         except:
             result["api_response"] = {"raw_text": response.text[:500]}
-        
+
         if response.status_code == 200 or response.status_code == 201:
             result["status"] = "SUCCESS"
-            result["transfer_id"] = api_response.get("transferId") or api_response.get("koreId") or kore_id
-            print(f"  [SUCCESS] HTTP {response.status_code} - Transfer ID: {result['transfer_id']}")
+            result["transfer_id"] = (
+                api_response.get("transferId") or api_response.get("koreId") or kore_id
+            )
+            print(
+                f"  [SUCCESS] HTTP {response.status_code} - Transfer ID: {result['transfer_id']}"
+            )
         elif response.status_code == 401:
             result["status"] = "AUTH_FAILED"
             result["error"] = "Authentication failed - 401 Unauthorized"
@@ -192,7 +195,7 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
             result["status"] = "FAILED"
             result["error"] = f"HTTP {response.status_code}: {response.text[:200]}"
             print(f"  [FAILED] HTTP {response.status_code}")
-            
+
     except requests.exceptions.ConnectionError as e:
         result["status"] = "CONNECTION_ERROR"
         result["error"] = f"Cannot connect to API: {str(e)[:100]}"
@@ -205,26 +208,24 @@ def execute_vault_to_account_transfer(operation: Dict[str, Any]) -> Dict[str, An
         result["status"] = "ERROR"
         result["error"] = str(e)[:200]
         print(f"  [ERROR] {str(e)[:100]}")
-    
+
     return result
 
 
 def check_transfer_status(transfer_id: str) -> Dict[str, Any]:
     """Check transfer status via API"""
-    
-    headers = {
-        "Content-Type": "application/json"
-    }
+
+    headers = {"Content-Type": "application/json"}
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
-    
+
     try:
         response = requests.get(
             f"{API_BASE_URL}/api/Transfer/status/{transfer_id}",
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code == 200:
             return response.json()
         else:
@@ -235,47 +236,57 @@ def check_transfer_status(transfer_id: str) -> Dict[str, Any]:
 
 def generate_pdf_report(results: Dict[str, Any], output_path: str):
     """Generate PDF report of API call results"""
-    
+
     try:
-        from reportlab.lib.pagesizes import A4
         from reportlab.lib import colors
-        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import inch
+        from reportlab.platypus import (
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
+        )
     except ImportError:
         print("  [PDF] ReportLab not available - skipping PDF generation")
         return
-    
-    doc = SimpleDocTemplate(output_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+
+    doc = SimpleDocTemplate(
+        output_path, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=20,
-        alignment=1
+        alignment=1,
     )
-    
+
     header_style = ParagraphStyle(
-        'CustomHeader',
-        parent=styles['Heading2'],
+        "CustomHeader",
+        parent=styles["Heading2"],
         fontSize=12,
         spaceAfter=10,
-        textColor=colors.darkblue
+        textColor=colors.darkblue,
     )
-    
+
     elements = []
-    
+
     # Title
     elements.append(Paragraph("KORENET PRODUCTION OVERDRAFT DRAWDOWNS", title_style))
-    elements.append(Paragraph("Real API Execution Results", styles['Normal']))
-    elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", styles['Normal']))
+    elements.append(Paragraph("Real API Execution Results", styles["Normal"]))
+    elements.append(
+        Paragraph(f"Registration: {KORE_COLLECTIVE_REGISTRATION}", styles["Normal"])
+    )
     elements.append(Spacer(1, 20))
-    
+
     # Summary
     elements.append(Paragraph("EXECUTION SUMMARY", header_style))
-    
+
     summary_data = [
         ["Operation ID", results["operation_id"]],
         ["Execution Time", results["execution_timestamp"]],
@@ -283,29 +294,35 @@ def generate_pdf_report(results: Dict[str, Any], output_path: str):
         ["Total Operations", str(results["total_operations"])],
         ["Successful", str(results["successful"])],
         ["Failed", str(results["failed"])],
-        ["Overall Status", results["overall_status"]]
+        ["Overall Status", results["overall_status"]],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black)
-    ]))
+
+    summary_table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     elements.append(summary_table)
     elements.append(Spacer(1, 20))
-    
+
     # Individual Results
     for i, dd in enumerate(results.get("drawdown_results", []), 1):
-        elements.append(Paragraph(f"DRAWDOWN {i}: {dd['account_holder']}", header_style))
-        
+        elements.append(
+            Paragraph(f"DRAWDOWN {i}: {dd['account_holder']}", header_style)
+        )
+
         status_color = colors.green if dd["status"] == "SUCCESS" else colors.red
-        
+
         dd_data = [
             ["Account Holder", dd.get("account_holder", "N/A")],
             ["Account Number", dd.get("account_number", "N/A")],
@@ -315,46 +332,50 @@ def generate_pdf_report(results: Dict[str, Any], output_path: str):
             ["KoreID", dd.get("kore_id", "N/A")],
             ["HTTP Status", str(dd.get("http_status", "N/A"))],
             ["API Status", dd.get("status", "N/A")],
-            ["Error", dd.get("error", "None") or "None"]
+            ["Error", dd.get("error", "None") or "None"],
         ]
-        
-        dd_table = Table(dd_data, colWidths=[2.5*inch, 4*inch])
-        dd_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black)
-        ]))
+
+        dd_table = Table(dd_data, colWidths=[2.5 * inch, 4 * inch])
+        dd_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         elements.append(dd_table)
         elements.append(Spacer(1, 15))
-    
+
     # Important Notice
     elements.append(Spacer(1, 20))
     elements.append(Paragraph("IMPORTANT NOTICE", header_style))
-    
+
     if results["overall_status"] == "ALL_SUCCESS":
         notice_text = "All API calls completed successfully. Funds should be available in the accounts. If funds are still not visible, please check with the bank directly or verify the transfer status in KoreNet dashboard."
     elif results["overall_status"] == "PARTIAL_SUCCESS":
         notice_text = "Some API calls failed. Please review the individual results above. Failed transfers may need to be retried or investigated further."
     else:
         notice_text = "API calls did not complete successfully. This may be due to authentication issues, network connectivity, or API availability. Please verify the API is accessible and try again."
-    
-    elements.append(Paragraph(notice_text, styles['Normal']))
-    
+
+    elements.append(Paragraph(notice_text, styles["Normal"]))
+
     doc.build(elements)
     print(f"  [PDF] Generated: {output_path}")
 
 
 def main():
     """Main execution function"""
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     operation_id = f"PROD-DD-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     print("=" * 70)
     print("KORENET PRODUCTION OVERDRAFT DRAWDOWNS")
     print("=" * 70)
@@ -364,7 +385,7 @@ def main():
     print(f"Registration: {KORE_COLLECTIVE_REGISTRATION}")
     print(f"Auth Token Present: {'YES' if KORENET_PROD_TOKEN else 'NO'}")
     print("=" * 70)
-    
+
     results = {
         "operation_id": operation_id,
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -375,23 +396,23 @@ def main():
         "total_operations": len(DRAWDOWN_OPERATIONS),
         "successful": 0,
         "failed": 0,
-        "overall_status": "IN_PROGRESS"
+        "overall_status": "IN_PROGRESS",
     }
-    
+
     # Execute each drawdown
     for operation in DRAWDOWN_OPERATIONS:
         print(f"\n{'=' * 70}")
         print(f"EXECUTING: {operation['name']}")
         print(f"{'=' * 70}")
-        
+
         dd_result = execute_vault_to_account_transfer(operation)
         results["drawdown_results"].append(dd_result)
-        
+
         if dd_result["status"] == "SUCCESS":
             results["successful"] += 1
         else:
             results["failed"] += 1
-    
+
     # Determine overall status
     if results["successful"] == results["total_operations"]:
         results["overall_status"] = "ALL_SUCCESS"
@@ -399,27 +420,27 @@ def main():
         results["overall_status"] = "PARTIAL_SUCCESS"
     else:
         results["overall_status"] = "ALL_FAILED"
-    
+
     # Generate outputs
     print(f"\n{'=' * 70}")
     print("GENERATING DOCUMENTATION")
     print("=" * 70)
-    
+
     output_dir = "output"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Generate PDF
     pdf_filename = f"Production_Overdraft_Drawdowns_Report_{timestamp}.pdf"
     pdf_path = os.path.join(output_dir, pdf_filename)
     generate_pdf_report(results, pdf_path)
-    
+
     # Save JSON results
     json_filename = f"production_overdraft_drawdowns_results_{timestamp}.json"
     json_path = os.path.join(output_dir, json_filename)
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(results, f, indent=2, default=str)
     print(f"  [JSON] Saved: {json_path}")
-    
+
     # Final Summary
     print(f"\n{'=' * 70}")
     print("EXECUTION COMPLETE")
@@ -432,15 +453,17 @@ def main():
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")
     print("=" * 70)
-    
+
     # Print detailed status for each operation
     print("\nDETAILED RESULTS:")
     for dd in results["drawdown_results"]:
         status_icon = "[OK]" if dd["status"] == "SUCCESS" else "[FAIL]"
-        print(f"  {status_icon} {dd['account_holder']}: {dd['status']} (HTTP {dd.get('http_status', 'N/A')})")
+        print(
+            f"  {status_icon} {dd['account_holder']}: {dd['status']} (HTTP {dd.get('http_status', 'N/A')})"
+        )
         if dd.get("error"):
             print(f"       Error: {dd['error']}")
-    
+
     return results
 
 

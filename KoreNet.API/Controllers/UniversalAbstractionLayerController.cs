@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// <summary>
     /// Universal Abstraction Layer (UAL) Controller
     /// Provides unified access to all KoreNet Universal services through a single API
-    /// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+    /// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -22,16 +22,34 @@ namespace KoreNet.API.Controllers
     {
         private readonly IUniversalAbstractionLayer _ual;
         private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<UniversalAbstractionLayerController> _logger;
 
         public UniversalAbstractionLayerController(
             IUniversalAbstractionLayer ual,
             IAuditTrail auditTrail,
-            ILogger<UniversalAbstractionLayerController> logger)
+            ILogger<UniversalAbstractionLayerController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _ual = ual;
             _auditTrail = auditTrail;
             _logger = logger;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Operation {Operation} is not backed by a live production implementation; refusing synthetic success", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         #region Core Operations
@@ -595,25 +613,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "Universal Abstraction Layer (UAL)",
-                version = "77.7.7",
-                timestamp = DateTime.UtcNow,
-                capabilities = new[]
-                {
-                    "payments",
-                    "settlements",
-                    "escrow",
-                    "authentication",
-                    "visibility",
-                    "compliance",
-                    "reconciliation",
-                    "ull-broadcast",
-                    "orchestration"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         #endregion
@@ -629,10 +629,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "UniversalAbstractionLayer-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("UniversalAbstractionLayer", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "UniversalAbstractionLayer",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -645,10 +657,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "UniversalAbstractionLayer",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -661,10 +684,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+            return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -679,7 +701,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("cross-integration/sync");
         }
 
         /// <summary>
@@ -694,7 +716,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UniversalAbstractionLayer", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("orchestrator/execute");
         }
 
     
@@ -711,20 +733,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "UniversalAbstractionLayer",
-                version = "77.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 
@@ -743,7 +752,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "UniversalAbstractionLayer",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,

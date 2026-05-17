@@ -5,7 +5,7 @@ namespace IFICH.Module.Charter
 {
     /// <summary>
     /// IFICH INSTITUTIONAL CONTRACTS
-    /// Version 77.7.7
+    /// Version 7.7.7
     /// 
     /// Defines the interaction contracts between IFICH and all participating institutions.
     /// These contracts establish the rights, obligations, and protocols for each institution
@@ -15,7 +15,7 @@ namespace IFICH.Module.Charter
     /// </summary>
     public static class InstitutionalContracts
     {
-        public const string Version = "77.7.7";
+        public const string Version = "7.7.7";
         public const string EffectiveDate = "2026-01-24";
 
         /// <summary>
@@ -61,7 +61,7 @@ IFICH INTERACTION CONTRACT - CENTRAL BANK
 =========================================
 
 Contract ID: IFICH-CTR-CENTRAL-BANK-001
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:
@@ -150,7 +150,7 @@ IFICH INTERACTION CONTRACT - TREASURY
 =====================================
 
 Contract ID: IFICH-CTR-TREASURY-001
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:
@@ -236,7 +236,7 @@ IFICH INTERACTION CONTRACT - SOVEREIGN BANK
 ===========================================
 
 Contract ID: IFICH-CTR-SOVEREIGN-BANK-001
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:
@@ -329,7 +329,7 @@ IFICH INTERACTION CONTRACT - AUDIT AUTHORITY
 ============================================
 
 Contract ID: IFICH-CTR-AUDIT-AUTHORITY-001
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:
@@ -415,7 +415,7 @@ IFICH INTERACTION CONTRACT - COMMERCIAL BANK
 ============================================
 
 Contract ID: IFICH-CTR-COMMERCIAL-BANK-[BANK_ID]
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:
@@ -496,7 +496,7 @@ IFICH INTERACTION CONTRACT - ARBITRATION COURT
 ==============================================
 
 Contract ID: IFICH-CTR-ARBITRATION-COURT-001
-Version: 77.7.7
+Version: 7.7.7
 Effective Date: 2026-01-24
 
 PARTIES:

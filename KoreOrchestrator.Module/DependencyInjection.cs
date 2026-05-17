@@ -1,13 +1,32 @@
 using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Services.Implementations;
+using Common.Fabric.SettlementTruth;
+using ControlPlaneEvents;
+using FleetToolsClient;
+using SovereignEnvelope;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreOrchestrator.Module;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
+    public static IServiceCollection AddKoreOrchestratorServices(
+        this IServiceCollection services,
+        IConfiguration config)
     {
+        // Preflight typed HTTP clients
+        services.AddHttpClient<PraetorHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Praetor:BaseUrl"] ?? "http://kore-praetor"));
+        services.AddHttpClient<AegisHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Aegis:BaseUrl"] ?? "http://kore-aegis"));
+        services.AddHttpClient<VeritasHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Veritas:BaseUrl"] ?? "http://kore-veritas"));
+        services.AddScoped<IOrchestratorPreflightService, OrchestratorPreflightService>();
+
+        services.AddHttpClient("MetricsClient");
+        services.AddHttpClient("KoreNetService");
+        services.AddSingleton<IMonitoringService, MonitoringService>();
         services.AddSingleton<IOmniversalOrchestrationService, EnhancedOmniversalOrchestrationService>();
         
         services.AddSingleton<IOmegaOmegaPrimeInfinityOrchestrationService, OmegaOmegaPrimeInfinityOrchestrationService>();
@@ -53,6 +72,29 @@ public static class DependencyInjection
         services.AddSingleton<IOmegaCelestialPortalService, OmegaCelestialPortalService>();
 
         services.AddSingleton<IULLIntegrationService, ULLIntegrationService>();
+
+        services.AddHttpClient("EscrowSmartContract", client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<IEscrowSmartContractService, EscrowSmartContractService>();
+
+        services.AddHttpClient("KoreIntegration", client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<ISniffSniffService, SniffSniffService>();
+        services.AddSingleton<IHummingbirdService, HummingbirdService>();
+        services.AddSingleton<IKoreAIService, KoreAIService>();
+        services.AddSingleton<IDevinAIService, DevinAIService>();
+        services.AddSingleton<INvidiaAIFoundryService, NvidiaAIFoundryService>();
+        services.AddSingleton<ISentinelPersonaService, SentinelPersonaService>();
+        services.AddSingleton<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestratorService>();
+
+        services.AddHttpClient("NostroReconSettlementOrchestrator");
+        services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
+
+        // Register services needed by KIPWorkflowService → FinalPackPdfService dependency chain
+        services.AddScoped<IFinalPackPdfService, FinalPackPdfService>();
+        services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
+        services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
+
+        // UETR Search — consumed as optional cross-module dependency by many modules
+        services.AddScoped<IKoreOrchestratorUetrSearchService, KoreOrchestratorUetrSearchService>();
 
         return services;
     }

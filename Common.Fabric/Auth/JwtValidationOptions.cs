@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
@@ -21,20 +22,42 @@ namespace Common.Fabric.Auth
         public const string DefaultSecretKey = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
 
         /// <summary>
+        /// Resolves the JWT secret from environment variables, configuration, or default.
+        /// Resolution order: KORENET_JWT_SECRET → JWT__SecretKey → JwtValidation__SecretKey
+        /// → JWT_SECRET → JWT_SECRET_KEY → options.SecretKey → DefaultSecretKey.
+        /// Centralised here so callers (CreateTokenValidationParameters,
+        /// JwtAuthenticationExtensions, ServiceJwtTokenHandler) share one chain.
+        /// </summary>
+        public static string ResolveSecret(JwtValidationOptions? options = null)
+        {
+            return Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+                   ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+                   ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
+                   ?? DefaultSecretKey;
+        }
+
+        /// <summary>
         /// Creates TokenValidationParameters with proper HMAC-SHA256 validation.
-        /// Supports multiple secret key formats (base64, double-base64, plain text).
+        /// Secret resolution: env vars → IConfiguration → DefaultSecretKey.
+        /// Key bytes derived via GetKeyBytes (UTF-8 default, opt-in base64: prefix).
         /// </summary>
         public static TokenValidationParameters CreateTokenValidationParameters(JwtValidationOptions? options = null)
         {
-            var secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                         ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
-                         ?? (string.IsNullOrEmpty(options?.SecretKey) ? null : options!.SecretKey)
-                         ?? DefaultSecretKey;
+            var secret = ResolveSecret(options);
 
             byte[] keyBytes = GetKeyBytes(secret);
+            var signingKey = new SymmetricSecurityKey(keyBytes)
+            {
+                // Deterministic KeyId derived from the key material. IdentityModel's
+                // JsonWebTokenHandler rejects tokens whose kid header doesn't match
+                // any IssuerSigningKey.KeyId (IDX10517). By assigning a stable KeyId
+                // here and including the same kid in outgoing tokens
+                // (ServiceJwtTokenHandler), the kid-match succeeds on all .NET versions.
+                KeyId = DeriveKeyId(keyBytes)
+            };
 
             return new TokenValidationParameters
             {
@@ -43,7 +66,15 @@ namespace Common.Fabric.Auth
                 ValidateAudience = true,
                 ValidAudience = options?.Audience ?? "api.korenet.cloud",
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+                IssuerSigningKey = signingKey,
+                // IssuerSigningKeyResolver bypasses kid-matching entirely — returns
+                // our HMAC key regardless of the token's kid header value (or absence).
+                // ASP.NET Core 10's framework-bundled IdentityModel may override the
+                // KeyId we set above, so the resolver is the reliable fallback for
+                // kid-less tokens from external callers.
+                IssuerSigningKeyResolver = (token, securityToken, kid, parameters) =>
+                    new List<SecurityKey> { signingKey },
+                TryAllIssuerSigningKeys = true,
                 RequireExpirationTime = true,
                 ValidateLifetime = true,
                 RequireSignedTokens = true,
@@ -52,15 +83,38 @@ namespace Common.Fabric.Auth
         }
 
         /// <summary>
+        /// Derives a deterministic, collision-resistant KeyId from the raw key bytes.
+        /// This is a truncated Base64url-encoded SHA-256 hash of the key material.
+        /// </summary>
+        public static string DeriveKeyId(byte[] keyBytes)
+        {
+            byte[] hash = SHA256.HashData(keyBytes);
+            return Convert.ToBase64String(hash, 0, 8)
+                .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+        }
+
+        /// <summary>
         /// Converts a secret string to proper key bytes for HMAC-SHA256 signing.
-        /// Uses raw UTF8 bytes for plain text secrets to ensure compatibility
-        /// between token generation and validation across all KoreNet services.
+        /// Uses raw UTF-8 bytes by default. If the secret is prefixed with "base64:",
+        /// the remainder is base64-decoded to raw bytes. This opt-in convention avoids
+        /// silent backward-incompatible changes to key material — Python scripts and
+        /// other services that use secret.encode('utf-8') continue to work unchanged.
         /// </summary>
         public static byte[] GetKeyBytes(string secret)
         {
-            // Use raw UTF8 bytes for the secret - this ensures compatibility
-            // between token generation (AuthController) and validation (CardManagementPortal)
-            // HMAC-SHA256 can use keys of any length, so no need to hash to 32 bytes
+            // Opt-in base64 decoding: if the secret starts with "base64:" prefix,
+            // strip the prefix and decode the remainder. This is explicit and deterministic,
+            // avoiding heuristic detection that could silently change key material for
+            // existing callers (AuthController, Python scripts, ServiceJwtTokenHandler, etc.).
+            const string base64Prefix = "base64:";
+            if (secret.StartsWith(base64Prefix, StringComparison.Ordinal))
+            {
+                string encoded = secret[base64Prefix.Length..];
+                return Convert.FromBase64String(encoded);
+            }
+
+            // Default: raw UTF-8 bytes — matches AuthController.GenerateSessionToken,
+            // Python scripts using jwt_secret.encode('utf-8'), and all existing callers.
             return Encoding.UTF8.GetBytes(secret);
         }
     }

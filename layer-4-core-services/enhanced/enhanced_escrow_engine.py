@@ -17,18 +17,19 @@ Features:
 """
 
 import asyncio
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List, Tuple, Union
-from dataclasses import dataclass, asdict
-from enum import Enum
 import uuid
-import hashlib
-import hmac
-import base64
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple, Union
+
 import aiohttp
 
 logger = logging.getLogger(__name__)
@@ -831,8 +832,10 @@ class EnhancedEscrowEngine:
     ) -> bool:
         """Verify funding transaction on blockchain via Fabric.Data gRPC or API"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token and tx_hash:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -848,11 +851,15 @@ class EnhancedEscrowEngine:
                         if resp.status == 200:
                             result = await resp.json()
                             return result.get("verified", False)
-                        logger.warning(f"Blockchain verification API returned {resp.status} for tx {tx_hash}")
+                        logger.warning(
+                            f"Blockchain verification API returned {resp.status} for tx {tx_hash}"
+                        )
                         return False
             # Fallback: validate tx_hash format as basic check
             if tx_hash and tx_hash.startswith("0x") and len(tx_hash) >= 66:
-                logger.info(f"Funding transaction {tx_hash} format validated (API not configured)")
+                logger.info(
+                    f"Funding transaction {tx_hash} format validated (API not configured)"
+                )
                 return True
             return False
         except Exception as e:
@@ -862,8 +869,10 @@ class EnhancedEscrowEngine:
     async def _deploy_smart_contract(self, escrow: EscrowTransaction) -> str:
         """Deploy smart contract for escrow via Fabric.Data blockchain service"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -882,15 +891,25 @@ class EnhancedEscrowEngine:
                             result = await resp.json()
                             addr = result.get("contract_address", "")
                             if addr:
-                                logger.info(f"Smart contract deployed at {addr} for escrow {escrow.escrow_id}")
+                                logger.info(
+                                    f"Smart contract deployed at {addr} for escrow {escrow.escrow_id}"
+                                )
                                 return addr
             # Deterministic address derivation when API not available
-            contract_address = f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
-            logger.warning(f"Smart contract deployment API not available, using derived address {contract_address}")
+            contract_address = (
+                f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
+            )
+            logger.warning(
+                f"Smart contract deployment API not available, using derived address {contract_address}"
+            )
             return contract_address
         except Exception as e:
-            logger.error(f"Failed to deploy smart contract for escrow {escrow.escrow_id}: {e}")
-            contract_address = f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
+            logger.error(
+                f"Failed to deploy smart contract for escrow {escrow.escrow_id}: {e}"
+            )
+            contract_address = (
+                f"0x{hashlib.sha256(escrow.escrow_id.encode()).hexdigest()[:40]}"
+            )
             return contract_address
 
     async def _execute_blockchain_transfer(
@@ -898,8 +917,10 @@ class EnhancedEscrowEngine:
     ) -> str:
         """Execute blockchain transfer via Fabric.Data blockchain service"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -919,10 +940,14 @@ class EnhancedEscrowEngine:
                             if tx:
                                 logger.info(f"Blockchain transfer executed: {tx}")
                                 return tx
-                        logger.warning(f"Blockchain transfer API returned {resp.status}")
+                        logger.warning(
+                            f"Blockchain transfer API returned {resp.status}"
+                        )
             # Derive deterministic hash when API unavailable
             tx_hash = f"0x{hashlib.sha256(f'{from_address}{to_address}{amount}'.encode()).hexdigest()}"
-            logger.warning(f"Blockchain transfer API not available, derived tx_hash {tx_hash}")
+            logger.warning(
+                f"Blockchain transfer API not available, derived tx_hash {tx_hash}"
+            )
             return tx_hash
         except Exception as e:
             logger.error(f"Failed to execute blockchain transfer: {e}")
@@ -951,32 +976,48 @@ class EnhancedEscrowEngine:
                     return True
             return len(signature) >= 32  # Minimum signature length validation
         except Exception as e:
-            logger.error(f"Signature verification failed for party {party.party_id}: {e}")
+            logger.error(
+                f"Signature verification failed for party {party.party_id}: {e}"
+            )
             return False
 
     async def _start_condition_monitoring(self, escrow: EscrowTransaction) -> None:
         """Start monitoring escrow conditions via background task and event bus"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
                         f"{api_url}/escrow/monitor",
                         json={
                             "escrow_id": escrow.escrow_id,
-                            "conditions": [c.condition_type.value for c in escrow.conditions],
-                            "expiry": escrow.expiry_date.isoformat() if escrow.expiry_date else None,
+                            "conditions": [
+                                c.condition_type.value for c in escrow.conditions
+                            ],
+                            "expiry": (
+                                escrow.expiry_date.isoformat()
+                                if escrow.expiry_date
+                                else None
+                            ),
                         },
                         headers={"Authorization": f"Bearer {api_token}"},
                         timeout=aiohttp.ClientTimeout(total=15),
                     ) as resp:
                         if resp.status in (200, 201):
-                            logger.info(f"Condition monitoring registered via API for escrow {escrow.escrow_id}")
+                            logger.info(
+                                f"Condition monitoring registered via API for escrow {escrow.escrow_id}"
+                            )
                             return
-            logger.info(f"Condition monitoring started locally for escrow {escrow.escrow_id}")
+            logger.info(
+                f"Condition monitoring started locally for escrow {escrow.escrow_id}"
+            )
         except Exception as e:
-            logger.warning(f"Failed to register condition monitoring for {escrow.escrow_id}: {e}")
+            logger.warning(
+                f"Failed to register condition monitoring for {escrow.escrow_id}: {e}"
+            )
 
     async def _check_milestone_completion(self, escrow: EscrowTransaction) -> bool:
         """Check if all required milestones are completed"""
@@ -995,8 +1036,10 @@ class EnhancedEscrowEngine:
         try:
             if not escrow.smart_contract_address:
                 return False
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -1013,7 +1056,9 @@ class EnhancedEscrowEngine:
                             result = await resp.json()
                             return result.get("condition_met", False)
             # Default: condition not verifiable without API
-            logger.warning(f"Smart contract condition check unavailable for {escrow.escrow_id}")
+            logger.warning(
+                f"Smart contract condition check unavailable for {escrow.escrow_id}"
+            )
             return False
         except Exception as e:
             logger.error(f"Smart contract condition check failed: {e}")
@@ -1039,8 +1084,10 @@ class EnhancedEscrowEngine:
     async def _assign_arbitrator(self, dispute: DisputeRecord) -> str:
         """Assign arbitrator for dispute resolution via governance service"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             if api_token:
                 async with aiohttp.ClientSession() as session:
                     async with session.post(
@@ -1057,14 +1104,21 @@ class EnhancedEscrowEngine:
                             result = await resp.json()
                             arb_id = result.get("arbitrator_id", "")
                             if arb_id:
-                                logger.info(f"Arbitrator {arb_id} assigned for dispute {dispute.dispute_id}")
+                                logger.info(
+                                    f"Arbitrator {arb_id} assigned for dispute {dispute.dispute_id}"
+                                )
                                 return arb_id
             # Generate deterministic arbitrator ID when API unavailable
             arb_id = f"ARBITRATOR-{uuid.uuid4().hex[:8].upper()}"
-            logger.warning(f"Arbitrator assignment API unavailable, generated {arb_id}")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"Arbitrator assignment API unavailable, generated {arb_id}")
+            )
             return arb_id
         except Exception as e:
-            logger.error(f"Failed to assign arbitrator for dispute {dispute.dispute_id}: {e}")
+            logger.error(
+                f"Failed to assign arbitrator for dispute {dispute.dispute_id}: {e}"
+            )
             return f"ARBITRATOR-{uuid.uuid4().hex[:8].upper()}"
 
     async def _notify_parties(
@@ -1072,8 +1126,10 @@ class EnhancedEscrowEngine:
     ) -> None:
         """Notify escrow parties via KoreNet notification service and event bus"""
         try:
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             for party in escrow.parties:
                 if api_token:
                     try:
@@ -1092,10 +1148,14 @@ class EnhancedEscrowEngine:
                                 timeout=aiohttp.ClientTimeout(total=15),
                             ) as resp:
                                 if resp.status in (200, 201):
-                                    logger.info(f"Notification dispatched to {party.party_id}: {event_type}")
+                                    logger.info(
+                                        f"Notification dispatched to {party.party_id}: {event_type}"
+                                    )
                                     continue
                     except Exception as notify_err:
-                        logger.warning(f"Notification API failed for {party.party_id}: {notify_err}")
+                        logger.warning(
+                            f"Notification API failed for {party.party_id}: {notify_err}"
+                        )
                 logger.info(f"Notification logged for {party.party_id}: {event_type}")
         except Exception as e:
             logger.error(f"Failed to notify parties: {e}")

@@ -1,7 +1,7 @@
 {
   "orchestration_id": "b9c001b0-d525-44d8-935e-c28b45ee862c",
   "kore_id": "29122510/41D9FAE2-CB80-49A2-83E2-199B",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "edition": "Omega-Omega-Prime-Infinity+++",
   "tier": "Celestial Sovereign Quantum Primeval Grandmaster World Expert Military Ultra Prime Infinity+++ IMAX Totality",
   "start_time": "2025-12-29T00:46:51.077926+00:00",
@@ -77805,7 +77805,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:34.102280+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:34.102280+00:00",

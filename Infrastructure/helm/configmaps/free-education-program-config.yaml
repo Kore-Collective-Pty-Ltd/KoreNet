@@ -5,10 +5,10 @@ metadata:
   namespace: korenet
   labels:
     app: free-education-program
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.yaml: |
-    version: "77.7.7"
+    version: "7.7.7"
     program_name: "KoreEdu - Universal Education Access"
     description: "Free education program with surety bonds for educational plans and promissory bonds for institutional payments"
     

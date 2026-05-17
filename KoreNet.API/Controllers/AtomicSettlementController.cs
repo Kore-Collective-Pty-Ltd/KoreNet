@@ -1,9 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using System.Threading;
 using System.Threading.Tasks;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -15,14 +16,21 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     public class AtomicSettlementController : ControllerBase
-    {
+        {
+            private readonly ILogger<AtomicSettlementController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IAtomicSettlementService _atomicSettlementService;
         private readonly IBankDocumentRetrievalService _bankDocumentRetrievalService;
 
         public AtomicSettlementController(
             IAtomicSettlementService atomicSettlementService,
-            IBankDocumentRetrievalService bankDocumentRetrievalService)
+            IBankDocumentRetrievalService bankDocumentRetrievalService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _atomicSettlementService = atomicSettlementService;
             _bankDocumentRetrievalService = bankDocumentRetrievalService;
         }
@@ -78,18 +86,23 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Execute Atomic Settlement.
+        /// Execute Atomic Settlement using the canonical body-based atomic request contract.
         /// </summary>
-        /// <param name="settlementId">The unique identifier.</param>
-        /// <param name="obligeeAmount">The monetary amount.</param>
-        /// <param name="lenderAmount">The monetary amount.</param>
+        /// <param name="request">The atomic settlement request payload.</param>
         /// <returns>An IActionResult with the operation result.</returns>
         /// <response code="200">Success</response>
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("atomic")]
-        public async Task<IActionResult> ExecuteAtomicSettlement(
+        public async Task<IActionResult> ExecuteAtomicSettlement([FromBody] AtomicSettlementExecutionRequest request, CancellationToken ct)
+        {
+            var result = await _atomicSettlementService.ExecuteAtomicSettlementAsync(request, ct);
+            return result.Success ? Ok(result) : StatusCode(502, result);
+        }
+
+        [HttpPost("atomic/legacy")]
+        public async Task<IActionResult> ExecuteAtomicSettlementLegacy(
             [FromQuery] string settlementId,
             [FromQuery] decimal obligeeAmount,
             [FromQuery] decimal lenderAmount)
@@ -248,20 +261,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                service = "AtomicSettlement",
-                status = "HEALTHY",
-                version = "7.7.7",
-                mode = "PRODUCTION",
-                infinityFundIntegration = true,
-                prePaymentTestEnabled = true,
-                remediationEnabled = true,
-                bankDocumentRetrieval = true,
-                authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE",
-                crossIntegration = new { sentinel = true, lick = true, uv = true, orchestrator = true, treasury = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -276,22 +276,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                service = "AtomicSettlement",
-                ready = true,
-                mode = "PRODUCTION",
-                dependencies = new
-                {
-                    database = true,
-                    messageBus = true,
-                    cache = true,
-                    infinityFundTreasury = true,
-                    settlementRail = true,
-                    complianceApi = true
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -372,10 +357,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "AtomicSettlement", authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "AtomicSettlement-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("AtomicSettlement", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "AtomicSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -388,10 +385,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "AtomicSettlement", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "AtomicSettlement",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -404,10 +412,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            _logger.LogInformation("[{Service}] GFO Execute", "AtomicSettlement");
             var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            return Ok(new { executed = true, operations = ops.Length, service = "AtomicSettlement", authority = "SUPERADMIN_APEX_SOVEREIGN_GODMODE", timestamp = DateTime.UtcNow });
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "AtomicSettlement", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "AtomicSettlement", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

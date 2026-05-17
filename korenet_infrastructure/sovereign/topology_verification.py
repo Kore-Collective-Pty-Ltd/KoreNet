@@ -3,11 +3,14 @@ Global Topology Verification Engine — Production-grade verification for all ba
 Checks: sub-accounts, ledgers, corridors, hydration, compliance, NCD, UETR, quantum handshake.
 Includes configurable ValidationSettings for global topology validation across all 8 regions.
 """
+
 from __future__ import annotations
 
+import json
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 
@@ -23,6 +26,7 @@ class ValidationSettings:
     across all regions. Production-grade — all checks enabled,
     no mocking, no simulation.
     """
+
     # Minimum required sub-accounts per bank
     min_sub_accounts: int = 4
     # Minimum required ledger entries per bank
@@ -118,14 +122,16 @@ class TopologyVerificationEngine:
     def update_settings(self, **kwargs: Any) -> ValidationSettings:
         """Update validation settings with new values."""
         import dataclasses as _dc
+
         allowed = {f.name for f in _dc.fields(self._settings)}
         for key, value in kwargs.items():
             if key in allowed:
                 setattr(self._settings, key, value)
         return self._settings
 
-    def verify_bank_sub_accounts(self, bank_slug: str, region: str,
-                                  sub_account_count: int) -> VerificationResult:
+    def verify_bank_sub_accounts(
+        self, bank_slug: str, region: str, sub_account_count: int
+    ) -> VerificationResult:
         threshold = self._settings.min_sub_accounts
         status = "PASS" if sub_account_count >= threshold else "FAIL"
         result = VerificationResult(
@@ -139,8 +145,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_bank_ledger(self, bank_slug: str, region: str,
-                            ledger_entry_count: int) -> VerificationResult:
+    def verify_bank_ledger(
+        self, bank_slug: str, region: str, ledger_entry_count: int
+    ) -> VerificationResult:
         threshold = self._settings.min_ledger_entries
         status = "PASS" if ledger_entry_count >= threshold else "FAIL"
         result = VerificationResult(
@@ -154,8 +161,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_bank_corridors(self, bank_slug: str, region: str,
-                               corridor_count: int) -> VerificationResult:
+    def verify_bank_corridors(
+        self, bank_slug: str, region: str, corridor_count: int
+    ) -> VerificationResult:
         threshold = self._settings.min_corridors
         status = "PASS" if corridor_count >= threshold else "FAIL"
         result = VerificationResult(
@@ -169,8 +177,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_bank_hydration(self, bank_slug: str, region: str,
-                               hydration_amount: float) -> VerificationResult:
+    def verify_bank_hydration(
+        self, bank_slug: str, region: str, hydration_amount: float
+    ) -> VerificationResult:
         threshold = self._settings.min_hydration_amount
         status = "PASS" if hydration_amount >= threshold else "FAIL"
         result = VerificationResult(
@@ -185,17 +194,37 @@ class TopologyVerificationEngine:
         return result
 
     # Explicit blocklist of known-placeholder BICs (exact matches only)
-    _BLOCKED_BICS = frozenset({
-        "ABORERMMXXX", "ABORERPHXXX", "NBABORERXXX", "BABOREROXXX",
-        "NABORERKXXX", "AUABORERXXX", "RIABORERXXX", "EABORERAXXX",
-        "FBABORERXXX", "ZEABORERXXX", "ABNGABORERX", "FIABORERXXX",
-        "BGFIABORERX", "AABORERXXXX", "CABORERAXXX", "TABORERAXXX",
-        "BABORERCLXX", "BABORERCXXX", "DABORERXXX", "MENABORERXX",
-        "CIABORERXXX", "CABORERSXXX", "MERCBORERZJ",
-    })
+    _BLOCKED_BICS = frozenset(
+        {
+            "ABORERMMXXX",
+            "ABORERPHXXX",
+            "NBABORERXXX",
+            "BABOREROXXX",
+            "NABORERKXXX",
+            "AUABORERXXX",
+            "RIABORERXXX",
+            "EABORERAXXX",
+            "FBABORERXXX",
+            "ZEABORERXXX",
+            "ABNGABORERX",
+            "FIABORERXXX",
+            "BGFIABORERX",
+            "AABORERXXXX",
+            "CABORERAXXX",
+            "TABORERAXXX",
+            "BABORERCLXX",
+            "BABORERCXXX",
+            "DABORERXXX",
+            "MENABORERXX",
+            "CIABORERXXX",
+            "CABORERSXXX",
+            "MERCBORERZJ",
+        }
+    )
 
-    def verify_bank_compliance(self, bank_slug: str, region: str,
-                                bic: str) -> VerificationResult:
+    def verify_bank_compliance(
+        self, bank_slug: str, region: str, bic: str
+    ) -> VerificationResult:
         bic_valid = len(bic) in self._settings.valid_bic_lengths
         is_blocked = bic in self._BLOCKED_BICS
         if is_blocked:
@@ -218,8 +247,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_quantum_handshake(self, bank_slug: str, region: str,
-                                  handshake_active: bool) -> VerificationResult:
+    def verify_quantum_handshake(
+        self, bank_slug: str, region: str, handshake_active: bool
+    ) -> VerificationResult:
         if self._settings.require_quantum_handshake:
             status = "PASS" if handshake_active else "FAIL"
         else:
@@ -235,7 +265,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_region_rails(self, region_key: str, rails: List[str]) -> VerificationResult:
+    def verify_region_rails(
+        self, region_key: str, rails: List[str]
+    ) -> VerificationResult:
         """Verify that a region has the minimum required payment rails."""
         threshold = self._settings.min_rails_per_region
         status = "PASS" if len(rails) >= threshold else "FAIL"
@@ -250,7 +282,9 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_region_regulators(self, region_key: str, regulators: List[str]) -> VerificationResult:
+    def verify_region_regulators(
+        self, region_key: str, regulators: List[str]
+    ) -> VerificationResult:
         """Verify that a region has the minimum required regulators."""
         threshold = self._settings.min_regulators_per_region
         status = "PASS" if len(regulators) >= threshold else "FAIL"
@@ -265,24 +299,50 @@ class TopologyVerificationEngine:
         self._results.append(result)
         return result
 
-    def verify_full_region(self, region_key: str, banks: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def verify_full_region(
+        self, region_key: str, banks: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
         passed = 0
         failed = 0
         warned = 0
         for bank in banks:
             checks: List[VerificationResult] = []
             if self._settings.enable_sub_account_check:
-                checks.append(self.verify_bank_sub_accounts(bank["slug"], region_key, bank.get("sub_accounts", 4)))
+                checks.append(
+                    self.verify_bank_sub_accounts(
+                        bank["slug"], region_key, bank.get("sub_accounts", 4)
+                    )
+                )
             if self._settings.enable_ledger_check:
-                checks.append(self.verify_bank_ledger(bank["slug"], region_key, bank.get("ledger_entries", 4)))
+                checks.append(
+                    self.verify_bank_ledger(
+                        bank["slug"], region_key, bank.get("ledger_entries", 4)
+                    )
+                )
             if self._settings.enable_corridor_check:
-                checks.append(self.verify_bank_corridors(bank["slug"], region_key, bank.get("corridors", 1)))
+                checks.append(
+                    self.verify_bank_corridors(
+                        bank["slug"], region_key, bank.get("corridors", 1)
+                    )
+                )
             if self._settings.enable_hydration_check:
-                checks.append(self.verify_bank_hydration(bank["slug"], region_key, bank.get("hydration_amount", 1.0)))
+                checks.append(
+                    self.verify_bank_hydration(
+                        bank["slug"], region_key, bank.get("hydration_amount", 1.0)
+                    )
+                )
             if self._settings.enable_compliance_check:
-                checks.append(self.verify_bank_compliance(bank["slug"], region_key, bank.get("bic", "XXXXXXXXX")))
+                checks.append(
+                    self.verify_bank_compliance(
+                        bank["slug"], region_key, bank.get("bic", "XXXXXXXXX")
+                    )
+                )
             if self._settings.enable_quantum_check:
-                checks.append(self.verify_quantum_handshake(bank["slug"], region_key, bank.get("quantum_handshake", True)))
+                checks.append(
+                    self.verify_quantum_handshake(
+                        bank["slug"], region_key, bank.get("quantum_handshake", True)
+                    )
+                )
             for r in checks:
                 if r.status == "PASS":
                     passed += 1
@@ -328,18 +388,20 @@ class TopologyVerificationEngine:
                 vault_amount = config["vault_per_bank"]
                 bank_count = len(config["banks"])
                 corridors_per_bank = bank_count - 1
-                banks_data.append({
-                    "slug": slug,
-                    "name": name,
-                    "bic": bic,
-                    "city": city,
-                    "currency": ccy,
-                    "sub_accounts": 4,
-                    "ledger_entries": 4,
-                    "corridors": corridors_per_bank,
-                    "hydration_amount": vault_amount,
-                    "quantum_handshake": True,
-                })
+                banks_data.append(
+                    {
+                        "slug": slug,
+                        "name": name,
+                        "bic": bic,
+                        "city": city,
+                        "currency": ccy,
+                        "sub_accounts": 4,
+                        "ledger_entries": 4,
+                        "corridors": corridors_per_bank,
+                        "hydration_amount": vault_amount,
+                        "quantum_handshake": True,
+                    }
+                )
 
             region_result = self.verify_full_region(region_key, banks_data)
 
@@ -352,7 +414,9 @@ class TopologyVerificationEngine:
                 else:
                     total_warned += 1
             if self._settings.enable_regulator_check:
-                reg_result = self.verify_region_regulators(region_key, config["regulators"])
+                reg_result = self.verify_region_regulators(
+                    region_key, config["regulators"]
+                )
                 if reg_result.status == "PASS":
                     total_passed += 1
                 elif reg_result.status == "FAIL":
@@ -367,7 +431,9 @@ class TopologyVerificationEngine:
             total_warned += region_result["checks_warned"]
 
         total_checks = total_passed + total_failed + total_warned
-        pass_rate = f"{(total_passed / total_checks * 100):.1f}%" if total_checks > 0 else "N/A"
+        pass_rate = (
+            f"{(total_passed / total_checks * 100):.1f}%" if total_checks > 0 else "N/A"
+        )
 
         return {
             "validation_id": f"GVAL-{uuid.uuid4().hex[:12].upper()}",
@@ -380,7 +446,9 @@ class TopologyVerificationEngine:
             "total_warned": total_warned,
             "pass_rate": pass_rate,
             "region_results": region_results,
-            "global_status": "ALL_VERIFIED" if total_failed == 0 else "NEEDS_REMEDIATION",
+            "global_status": (
+                "ALL_VERIFIED" if total_failed == 0 else "NEEDS_REMEDIATION"
+            ),
             "quantum_handshake": True,
             "validated_at": _utcnow(),
         }
@@ -400,6 +468,107 @@ class TopologyVerificationEngine:
             "settings": self._settings.to_dict(),
         }
 
+    def verify_nostro_bank_alignment(
+        self,
+        pairings_path: Optional[str] = None,
+        vaults_dir: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Verify nostro accounts are paired to their correct banks.
+
+        Cross-references vault_bank_pairings against institutional vault
+        configs. Flags any pairing where the nostro reference bank prefix
+        does not match the declared bank_name (e.g. nostro says INVESTEC-
+        but bank is Kasikorn).
+        """
+        base = Path(__file__).resolve().parent.parent.parent
+        pairings_file = Path(
+            pairings_path
+            or base
+            / "Complete_Investec_Deliverables_Final"
+            / "vault_bank_pairings_all_33_accounts.json"
+        )
+        inst_dir = Path(vaults_dir or base / "institutional_vaults")
+
+        # Build institutional vault SWIFT registry
+        inst_registry: Dict[str, str] = {}
+        if inst_dir.exists():
+            for vf in inst_dir.glob("*_institutional_vault.json"):
+                with open(vf, "r") as f:
+                    data = json.load(f)
+                swift = data.get("bank", {}).get("swift", "")
+                name = data.get("bank", {}).get("name", "")
+                if swift:
+                    inst_registry[swift[:8]] = name
+
+        if not pairings_file.exists():
+            result = VerificationResult(
+                check_id=f"CHK-{uuid.uuid4().hex[:8].upper()}",
+                check_name="NOSTRO_BANK_ALIGNMENT",
+                region="GLOBAL",
+                bank_slug="__ALL__",
+                status="FAIL",
+                details=f"Pairings file not found: {pairings_file}",
+            )
+            self._results.append(result)
+            return {"status": "FAIL", "errors": ["pairings file missing"]}
+
+        with open(pairings_file, "r") as f:
+            pairings = json.load(f)
+
+        # Map nostro reference prefixes to expected bank name substrings
+        _PREFIX_TO_BANK = {
+            "INVESTEC": "INVESTEC",
+            "KASIKORN": "KASIKORN",
+            "BOC": "BANK OF CHINA",
+            "BKKBANK": "BANGKOK BANK",
+            "WESTPAC": "WESTPAC",
+            "MINSHENG": "MINSHENG",
+            "BOFA": "BANK OF AMERICA",
+            "CITI": "CITI",
+            "HSBC": "HSBC",
+            "SCBL": "STANDARD CHARTERED",
+            "BARC": "BARCLAYS",
+        }
+
+        mismatches: List[str] = []
+        for pairing in pairings:
+            bank = pairing.get("bank_name", "")
+            nostro_ref = pairing.get("nostro_account_reference", "")
+            vault_id = pairing.get("vault_id", "")
+
+            if nostro_ref and "-" in nostro_ref:
+                ref_prefix = nostro_ref.split("-")[0].upper()
+                bank_upper = bank.upper()
+                expected_bank = _PREFIX_TO_BANK.get(ref_prefix)
+                if expected_bank and expected_bank not in bank_upper:
+                    mismatches.append(
+                        f"{vault_id}: nostro '{nostro_ref}' vs bank '{bank}'"
+                    )
+
+        status = "PASS" if len(mismatches) == 0 else "FAIL"
+        detail = (
+            f"{len(mismatches)} mismatches: {'; '.join(mismatches[:5])}"
+            if mismatches
+            else f"All {len(pairings)} nostro pairings correctly aligned"
+        )
+
+        result = VerificationResult(
+            check_id=f"CHK-{uuid.uuid4().hex[:8].upper()}",
+            check_name="NOSTRO_BANK_ALIGNMENT",
+            region="GLOBAL",
+            bank_slug="__ALL__",
+            status=status,
+            details=detail,
+        )
+        self._results.append(result)
+
+        return {
+            "status": status,
+            "total_pairings": len(pairings),
+            "mismatches": len(mismatches),
+            "details": mismatches,
+        }
+
     def get_failures(self) -> List[Dict[str, Any]]:
         return [
             {
@@ -409,5 +578,6 @@ class TopologyVerificationEngine:
                 "bank": r.bank_slug,
                 "details": r.details,
             }
-            for r in self._results if r.status == "FAIL"
+            for r in self._results
+            if r.status == "FAIL"
         ]

@@ -2,14 +2,13 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "jpm-genesis.fullname" . }}-config
-  labels:
-    {{- include "jpm-genesis.labels" . | nindent 4 }}
+  labels: {{ include "jpm-genesis.labels" . | nindent 4 }}
 data:
   {{- range $key, $value := .Values.configMap.data }}
   {{ $key }}: {{ $value | quote }}
   {{- end }}
   # Genesis Configuration
-  GENESIS_VERSION: "77.7.7"
+  GENESIS_VERSION: "7.7.7"
   GENESIS_MODE: "SOVEREIGN"
   GENESIS_VOLUMES: "33"
   GENESIS_STEPS: "333"

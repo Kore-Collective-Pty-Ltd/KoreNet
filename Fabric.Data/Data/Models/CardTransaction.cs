@@ -4,72 +4,72 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fabric.Data.Data.Models
 {
-    [Table("card_transactions")]
+    [Table("CardTransactions")]
     public class CardTransaction
     {
         [Key]
-        [Column("id")]
-        public string Id { get; set; } // Transaction ID (generated)
+        [Column("Id")]
+        public string Id { get; set; }
 
         [Required]
-        [Column("card_id")]
+        [Column("CardId")]
         public string CardId { get; set; }
 
-        [Column("vault_id")]
+        [Column("VaultId")]
         public string VaultId { get; set; }
 
         [Required]
-        [Column("transaction_type")]
-        public string TransactionType { get; set; } // LOAD, PURCHASE, WITHDRAWAL, REFUND, TOPUP
+        [Column("TransactionType")]
+        public string TransactionType { get; set; }
 
         [Required]
-        [Column("amount")]
+        [Column("Amount")]
         public double Amount { get; set; }
 
         [Required]
-        [Column("currency")]
+        [Column("Currency")]
         public string Currency { get; set; }
 
-        [Column("settlement_type")]
-        public string SettlementType { get; set; } // T0, T1, T2
+        [Column("SettlementType")]
+        public string SettlementType { get; set; }
 
-        [Column("settlement_id")]
+        [Column("SettlementId")]
         public string SettlementId { get; set; }
 
-        [Column("settlement_status")]
-        public string SettlementStatus { get; set; } // PENDING, SETTLED, FAILED
+        [Column("SettlementStatus")]
+        public string SettlementStatus { get; set; }
 
-        [Column("blockchain_anchor_hash")]
+        [Column("BlockchainAnchorHash")]
         public string BlockchainAnchorHash { get; set; }
 
-        [Column("reference")]
+        [Column("Reference")]
         public string Reference { get; set; }
 
-        [Column("merchant_name")]
-        public string MerchantName { get; set; }
+        [Column("TransactionStatus")]
+        public string TransactionStatus { get; set; }
 
-        [Column("merchant_category")]
-        public string MerchantCategory { get; set; }
-
-        [Column("transaction_status")]
-        public string TransactionStatus { get; set; } // PENDING, APPROVED, DECLINED, REVERSED
-
-        [Column("aml_check_passed")]
+        [Column("AmlCheckPassed")]
         public bool? AmlCheckPassed { get; set; }
 
-        [Column("sanctions_check_passed")]
+        [Column("SanctionsCheckPassed")]
         public bool? SanctionsCheckPassed { get; set; }
 
-        [Column("kyc_verification_passed")]
+        [Column("KycVerificationPassed")]
         public bool? KycVerificationPassed { get; set; }
 
-        [Column("created_at")]
+        [Column("CreatedAt")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column("settled_at")]
+        [Column("SettledAt")]
         public DateTime? SettledAt { get; set; }
 
-        [Column("audit_trail")]
+        [Column("AuditTrail")]
         public string AuditTrail { get; set; }
+
+        [Column("MerchantName")]
+        public string MerchantName { get; set; }
+
+        [Column("MerchantCategory")]
+        public string MerchantCategory { get; set; }
     }
 }

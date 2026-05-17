@@ -66,7 +66,7 @@ public sealed class PaymentsServiceBusPublisher : IOutboxMessagePublisher, IAsyn
         serviceBusMessage.ApplicationProperties["EventType"] = message.EventType;
         serviceBusMessage.ApplicationProperties["TenantId"] = message.TenantId.ToString();
         serviceBusMessage.ApplicationProperties["Source"] = "KoreNet.Payments.SA";
-        serviceBusMessage.ApplicationProperties["Version"] = "77.7.7";
+        serviceBusMessage.ApplicationProperties["Version"] = "7.7.7";
         serviceBusMessage.ApplicationProperties["Timestamp"] = message.CreatedAt.ToString("O");
 
         if (message.KoreId is not null)

@@ -4,16 +4,17 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using the new JWT token with
 Using the exact token provided by the user with korevault.write, transfers.read, transfers.write roles
 """
 
-import requests
-import json
 import datetime
+import json
 import os
+
+import requests
 
 
 def execute_spectrocoin_transfers():
     """Execute both 5M USDT and 5M USD transfers using the new JWT token"""
 
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         print("❌ KORENET_PROD_TOKEN environment variable not set")
         return False
@@ -73,7 +74,7 @@ def execute_spectrocoin_transfers():
             "priority": "High",
             "instruction_type": "crypto_transfer",
             "signers": ["bryan-maiden", "general-benjii"],
-            "reference": transfer["reference"],
+            "reference": transfer.get("reference", None),
             "blockchain_mode": "PRODUCTION",
             "bridge_mode": True,
             "spectrocoin_api_key": "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77",

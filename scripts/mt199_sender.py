@@ -18,6 +18,7 @@ import argparse
 import json
 import base64
 import datetime
+from datetime import timezone
 import os
 import requests
 from OpenSSL import crypto
@@ -166,7 +167,7 @@ def sign_payload(tx: dict, private_key: object, cert: object) -> dict:
         "certType": "PKCS12",
         "certRef": getattr(cert.get_subject(), "CN", None) or str(cert.get_subject()),
         "signedHash": base64.b64encode(signature).decode(),
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
     return tx
 
@@ -258,7 +259,7 @@ def log_transaction(tx_id: str, status: str, msg: str) -> None:
     log_file = os.path.join(LOG_FOLDER, f"{tx_id}.log")
     with open(log_file, "a", encoding="utf-8") as f:
         f.write(
-            f"{datetime.datetime.utcnow().isoformat()} - Status: {status}\n{msg}\n\n"
+            f"{datetime.datetime.now(timezone.utc).isoformat()} - Status: {status}\n{msg}\n\n"
         )
     print(f"Logged {tx_id} -> {log_file}")
 

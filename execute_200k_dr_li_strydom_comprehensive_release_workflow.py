@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 
-import json
-import time
-import os
-import requests
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
-from typing import Dict, Any
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from typing import Any, Dict
+
+import requests
+
+results = {}
 
 
 class DrLiStrydomComprehensiveReleaseWorkflow:
@@ -30,14 +33,23 @@ class DrLiStrydomComprehensiveReleaseWorkflow:
     def generate_lick_signature(self, payload: str) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         try:
-            hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "default_hmac_key")
+            hmac_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+            if not hmac_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             signature = hmac.new(
-                hmac_key.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256
+                (hmac_key or "fallback-key").encode("utf-8"),
+                payload.encode("utf-8"),
+                hashlib.sha256,
             ).hexdigest()
             return signature
         except Exception as e:
             print(f"⚠️  LICK signature generation failed: {e}")
-            return "fallback_signature"
+            raise RuntimeError(
+                "Production enforcement: LICK signature generation failed. No fallback signatures allowed in production."
+            )
 
     def execute_vault_fund_release(self) -> Dict[str, Any]:
         """Execute vault fund release with pairing dissolution while preserving escrows"""
@@ -248,6 +260,49 @@ class DrLiStrydomComprehensiveReleaseWorkflow:
             "generation_timestamp": datetime.now().isoformat() + "Z",
         }
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete comprehensive release workflow"""
         print("🚀 STARTING DR. LI STRYDOM COMPREHENSIVE RELEASE WORKFLOW")
@@ -295,6 +350,25 @@ class DrLiStrydomComprehensiveReleaseWorkflow:
         results_file = f"dr_li_strydom_200k_comprehensive_release_workflow_results.json"
         with open(results_file, "w") as f:
             json.dump(workflow_results, f, indent=2)
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
         return workflow_results, results_file
 

@@ -1,0 +1,81 @@
+{
+  "pacs004": {
+    "message_type": "pacs.004.001.09",
+    "return_id": "PACS004-RETN-F95866FD-20260418011622",
+    "return_uetr": "eae10bff-5ab0-40ab-9a8e-a2dd98a29305",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-F95866FD-20260418011622</MsgId>\n      <CreDtTm>2026-04-18T01:16:22.840971+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"USD\">99009999.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-F95866FD-20260418011622</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0004</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-F95866FD</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-F95866FD</OrgnlEndToEndId>\n      <OrgnlUETR>642f8608-88e9-4400-9d7d-2b6979ec4271</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"USD\">99009999.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-04-18</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"USD\">99009999.00</RtrdInstdAmt>\n      <ChrgBr>SHAR</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+    "reason_code": "AC06",
+    "returned_amount": 99009999.0,
+    "currency": "USD",
+    "original_uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+    "original_kore_id": "KORE-TXN-20251120-F95866FD"
+  },
+  "mt103_retn": {
+    "message_type": "MT103",
+    "variant": "RETN",
+    "ref": "RETN-F95866FD-20260418011622",
+    "return_uetr": "406fec3c-d23b-432f-a517-9d3aea60e9ce",
+    "block3": {
+      "tag121": "406fec3c-d23b-432f-a517-9d3aea60e9ce",
+      "tag108": "RETN-F95866FD-20260418011622"
+    },
+    "sender_swift": "HSBCHKHHHKH",
+    "receiver_swift": "IVESZAJJXXX",
+    "body": {
+      "field20": "RETN-F95866FD-20260418011622",
+      "field21": "REDIRECT-20251120_194351-0004",
+      "field23B": "CRED",
+      "field32A": "260418USD99009999,00",
+      "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+      "field52A": "HSBCHKHHHKH",
+      "field57A": "IVESZAJJXXX",
+      "field59": "/1100603830181\nMARJORIE BINGHAM\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+      "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-F95866FD\nORIGUETR 642f8608-88e9-4400-9d7d-2b6979ec4271\nCONTRACT HK.HSBC-TT-260413",
+      "field71A": "SHA",
+      "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271\n/ORIGKORE/KORE-TXN-20251120-F95866FD"
+    }
+  },
+  "mt202_retn": {
+    "message_type": "MT202",
+    "variant": "COV_RETN",
+    "ref": "RETN202-F95866FD-20260418011622",
+    "mt202_uetr": "7cd1d1f0-2f18-41c7-a662-dca7c615bc84",
+    "sender_swift": "HSBCHKHHHKH",
+    "receiver_swift": "IVESZAJJXXX",
+    "body": {
+      "field20": "RETN202-F95866FD-20260418011622",
+      "field21": "REDIRECT-20251120_194351-0004",
+      "field32A": "260418USD99009999,00",
+      "field52A": "HSBCHKHHHKH",
+      "field57A": "IVESZAJJXXX",
+      "field58A": "IVESZAJJXXX",
+      "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271"
+    }
+  },
+  "mt910": {
+    "message_type": "MT910",
+    "ref": "CR-F95866FD-20260418011622",
+    "sender_swift": "IVESZAJJXXX",
+    "receiver_swift": "IVESZAJJXXX",
+    "body": {
+      "field20": "CR-F95866FD-20260418011622",
+      "field21": "REDIRECT-20251120_194351-0004",
+      "field25": "1100603830181",
+      "field32A": "260418USD99009999,00",
+      "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+      "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271/ORIGKORE/KORE-TXN-20251120-F95866FD"
+    }
+  },
+  "mt199": {
+    "message_type": "MT199",
+    "ref": "MT199-BOUNCE-F95866FD-20260418011622",
+    "mt199_uetr": "752ad5f9-fdb9-43e2-8c60-5294e216c783",
+    "sender_swift": "HSBCHKHHHKH",
+    "receiver_swift": "IVESZAJJXXX",
+    "body": {
+      "field20": "MT199-BOUNCE-F95866FD-20260418011622",
+      "field21": "REDIRECT-20251120_194351-0004",
+      "field79": "ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 4 OF 4\nAMOUNT: USD 99,009,999.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0004\nORIGINAL UETR: 642f8608-88e9-4400-9d7d-2b6979ec4271\nORIGINAL KOREID: KORE-TXN-20251120-F95866FD\nESCROW: ESC-E2E-20251120_194351-8a50d4c7\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHKHH\n\nRETURN TARGET:\nNAME: MARJORIE BINGHAM\nACCOUNT: 1100603830181\nVAULT: INVESTEC-NOSTRO-MARJORIE-20B\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418011622-55CDEEAE\nQUANTUM HANDSHAKE: QHS-20260418011622-F9F0356E\nBATCH: BOUNCE-BATCH-20260418-EB9905A3\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+    }
+  }
+}

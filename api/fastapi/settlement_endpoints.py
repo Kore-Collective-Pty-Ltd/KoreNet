@@ -6,7 +6,7 @@ Handles escrow settlement T+0 and post-settlement monitoring
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import hashlib
 import hmac
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1", tags=["Settlement"])
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 
 class EscrowSettlementRequest(BaseModel):
@@ -106,13 +106,13 @@ async def execute_escrow_settlement(
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
     
-    escrow_id = f"ESCROW-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    escrow_id = f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     
-    anchor_data = f"{request.kore_id}:{request.amount}:{request.currency}:{datetime.utcnow().isoformat()}"
+    anchor_data = f"{request.kore_id}:{request.amount}:{request.currency}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     settlement_status = "SETTLED"
-    settlement_time = datetime.utcnow().isoformat() + "Z"
+    settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
     
     logger.info(
         f"Escrow settlement executed: {escrow_id} | "
@@ -156,18 +156,18 @@ async def complete_settlement(
         if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
             raise HTTPException(status_code=401, detail="Invalid LICK signature")
     
-    settlement_id = f"SETTLE-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     
-    visibility_operation_id = f"VIS-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    visibility_operation_id = f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     
     logger.info(
         f"Lifting invisibility blanket for transaction: {kore_id} | "
         f"Operation: {visibility_operation_id}"
     )
     
-    approval_id = f"APPR-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    confirmation_id = f"CONF-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-    signoff_id = f"SIGN-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    approval_id = f"APPR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    confirmation_id = f"CONF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    signoff_id = f"SIGN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
     
     logger.info(
         f"LICK-authenticated settlement approvals: "
@@ -176,7 +176,7 @@ async def complete_settlement(
     
     monitoring_until = None
     if request.enable_monitoring:
-        monitoring_end = datetime.utcnow() + timedelta(hours=request.monitoring_duration_hours)
+        monitoring_end = datetime.now(timezone.utc) + timedelta(hours=request.monitoring_duration_hours)
         monitoring_until = monitoring_end.isoformat() + "Z"
     
     logger.info(
@@ -208,9 +208,9 @@ async def get_settlement_status(kore_id: str):
         "settlement_status": "COMPLETED",
         "escrow_status": "RELEASED",
         "settlement_type": "T+0",
-        "settlement_time": datetime.utcnow().isoformat() + "Z",
+        "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
         "monitoring_active": True,
-        "monitoring_until": (datetime.utcnow() + timedelta(hours=24)).isoformat() + "Z",
+        "monitoring_until": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat() + "Z",
     }
 
 
@@ -338,19 +338,19 @@ async def force_mt910_confirmation(
         f"GENESIS: {genesis_verified}"
     )
     
-    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}")
+    mt910_id = request.mt910.get("message_id", f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}")
     
-    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.utcnow().isoformat()}"
+    anchor_data = f"{request.execution_id}:{request.transaction.get('kore_id')}:{request.transaction.get('uetr')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     ops_confirmation = {
-        "confirmation_id": f"OPS-CONF-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
+        "confirmation_id": f"OPS-CONF-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}",
         "accountable_owner": request.ops_directive.get("accountable_owner", {}),
         "action": request.ops_directive.get("action", "FORCE_CREDIT_CONFIRMATION"),
         "target": request.ops_directive.get("target", "BENEFICIARY_LEDGER"),
         "bypass_suspense": request.ops_directive.get("bypass_suspense", True),
         "force_posting": request.ops_directive.get("force_posting", True),
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "status": "EXECUTED",
         "authentication_summary": {
             "lick_variants_verified": len(lick_verified),
@@ -408,9 +408,9 @@ async def force_credit_settlement(
     lick_verified = verify_lick_variants(request.authentication)
     uv_verified = verify_uv_variants(request.authentication)
     
-    credit_reference = f"CR-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
+    credit_reference = f"CR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
     
-    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.utcnow().isoformat()}"
+    anchor_data = f"{request.execution_id}:{request.kore_id}:{request.uetr}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     logger.info(
@@ -456,9 +456,9 @@ async def release_escrow(
     execution_id = request.get("execution_id", f"ESC-REL-{uuid4().hex[:8].upper()}")
     transaction = request.get("transaction", {})
     
-    release_id = f"ESC-REL-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
+    release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
     
-    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.utcnow().isoformat()}"
+    anchor_data = f"{execution_id}:{transaction.get('kore_id', 'UNKNOWN')}:{datetime.now(timezone.utc).isoformat()}"
     blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
     
     logger.info(

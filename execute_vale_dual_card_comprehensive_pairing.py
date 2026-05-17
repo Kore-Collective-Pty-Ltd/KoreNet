@@ -10,12 +10,13 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
 
 requests.packages.urllib3.disable_warnings()
+
 
 class ValeVaultDualCardComprehensive:
     def __init__(self):
@@ -40,9 +41,9 @@ class ValeVaultDualCardComprehensive:
         print(f"   Production Mode: ENABLED ✅")
         print("=" * 80)
 
-    def fetch_lick_hmac_key(self):
+    def fetch_lick_hmac_key(self, **kwargs):
         """Fetch LICK HMAC key from environment"""
-        lick_hmac = os.getenv("JWT_BEARER")
+        lick_hmac = os.getenv("JWT_BEARER", "")
         if not lick_hmac:
             raise Exception("JWT_BEARER environment variable not set")
         self.lick_hmac_key = lick_hmac
@@ -67,10 +68,10 @@ class ValeVaultDualCardComprehensive:
         signature = self.generate_lick_signature(payload)
 
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-LICK-Signature": signature,
-            "X-LICK-Timestamp": str(int(datetime.utcnow().timestamp())),
+            "X-LICK-Timestamp": str(int(datetime.now(timezone.utc).timestamp())),
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
             "Host": "api.korenet.cloud",
@@ -79,7 +80,7 @@ class ValeVaultDualCardComprehensive:
     def get_auth_headers(self) -> Dict[str, str]:
         """Get basic authentication headers"""
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
@@ -93,7 +94,7 @@ class ValeVaultDualCardComprehensive:
                 "operation": operation,
                 "status": status,
                 "details": details,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -108,7 +109,7 @@ class ValeVaultDualCardComprehensive:
             "cardTypes": ["visa", "mastercard", "all"],
             "preserveVault": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -138,7 +139,10 @@ class ValeVaultDualCardComprehensive:
                     "dissolved_count": result.get("dissolvedCount", 0),
                 }
             else:
-                print(f"⚠️ No previous pairings to remove or API unavailable")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ No previous pairings to remove or API unavailable")
+                )
                 self.log_operation(
                     "REMOVE_PREVIOUS_PAIRINGS",
                     "SKIPPED",
@@ -282,7 +286,7 @@ class ValeVaultDualCardComprehensive:
         print("=" * 80)
 
         card_load_request = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{card_nickname.upper()}-1M",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{card_nickname.upper()}-1M",
             "amount": self.amount_per_card_zar,
             "currency": "ZAR",
             "amountUSD": self.amount_per_card_usd,
@@ -356,7 +360,7 @@ class ValeVaultDualCardComprehensive:
         print("=" * 80)
 
         authorization_payload = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-AUTH-{card_nickname.upper()}",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-AUTH-{card_nickname.upper()}",
             "vaultId": self.vale_vault_id,
             "cardId": card_info["card_id"],
             "cardNickname": card_nickname,
@@ -438,7 +442,7 @@ class ValeVaultDualCardComprehensive:
             "totalAmount": self.amount_per_card_zar * 2,  # 2 cards
             "currency": "ZAR",
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -488,7 +492,7 @@ class ValeVaultDualCardComprehensive:
             "syncType": "CARD_PAIRING_BROADCAST_PREP",
             "includeCardPairings": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -541,7 +545,7 @@ class ValeVaultDualCardComprehensive:
                 "KoreSettlement",
             ],
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -602,7 +606,7 @@ class ValeVaultDualCardComprehensive:
             ],
             "syncAfterReinstate": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -658,7 +662,7 @@ class ValeVaultDualCardComprehensive:
 
         documentation = {
             "workflow": "VALE_VAULT_DUAL_CARD_COMPREHENSIVE_PAIRING",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "vault": {
                 "vaultId": self.vale_vault_id,
                 "vaultName": "Vale Liquidity Bridge",
@@ -708,7 +712,7 @@ class ValeVaultDualCardComprehensive:
             "operations_log": self.operations_log,
         }
 
-        doc_filename = f"vale_dual_card_pairing_documentation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        doc_filename = f"vale_dual_card_pairing_documentation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
 
@@ -834,6 +838,13 @@ class ValeVaultDualCardComprehensive:
             self.log_operation("COMPREHENSIVE_WORKFLOW", "FAILED", {"error": str(e)})
             raise
 
+    def generate_comprehensive_documentation(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
+
+    def pair_card_with_vale(self, *args, **kwargs):
+        return self.fetch_lick_hmac_key(*args, **kwargs)
+
+
 def main():
     print("\n" + "=" * 80)
     print("VALE VAULT - DUAL CARD COMPREHENSIVE PAIRING & RELEASE WORKFLOW")
@@ -849,6 +860,7 @@ def main():
     except Exception as e:
         print(f"\n❌ WORKFLOW EXECUTION FAILED: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

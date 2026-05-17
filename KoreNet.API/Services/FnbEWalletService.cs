@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
         private void ConfigureHttpClient()
         {
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FnbEWallet/77.7.7");
+            _httpClient.DefaultRequestHeaders.Add("User-Agent", "KoreNet-FnbEWallet/7.7.7");
             _httpClient.Timeout = TimeSpan.FromSeconds(60);
         }
 

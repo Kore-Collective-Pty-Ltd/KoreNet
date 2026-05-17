@@ -342,7 +342,9 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/ull/broadcast/settlement
         /// Note: api/v1/ull/broadcast is already registered in ULLBroadcastController.
         /// </summary>
-        [HttpPost("api/v1/ull/broadcast/settlement")]
+        // NOTE: api/v1/ull/broadcast/settlement is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public async Task<IActionResult> UllBroadcast([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -401,7 +403,9 @@ namespace KoreNet.API.Controllers
         /// Perpetual ULL broadcast — continuous ledger synchronization.
         /// Called by orchestrator at: POST api/v1/ull/broadcast/perpetual
         /// </summary>
-        [HttpPost("api/v1/ull/broadcast/perpetual")]
+        // NOTE: api/v1/ull/broadcast/perpetual is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public async Task<IActionResult> UllBroadcastPerpetual([FromBody] SettlementUllBroadcastRequest request, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(request.KoreId))
@@ -613,7 +617,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/settlement/health")]
         [AllowAnonymous]
-        public IActionResult SettlementHealth() => Ok(new { service = "SettlementExecution", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult SettlementHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Mx Health.
@@ -625,7 +629,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mx/health")]
         [AllowAnonymous]
-        public IActionResult MxHealth() => Ok(new { service = "MX-ISO20022", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult MxHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Omni Final Health.
@@ -637,7 +641,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/omnifinal/health")]
         [AllowAnonymous]
-        public IActionResult OmniFinalHealth() => Ok(new { service = "OmniFinal", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult OmniFinalHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     public class SettlementExecuteRequest

@@ -100,7 +100,7 @@ spec:
     spec:
       containers:
         - name: fabric-data
-          image: korenetsacr.azurecr.io/fabric-data:77.7.7
+          image: korenetsacr.azurecr.io/fabric-data:7.7.7
           envFrom:
             - configMapRef:
                 name: azure-postgresql-config

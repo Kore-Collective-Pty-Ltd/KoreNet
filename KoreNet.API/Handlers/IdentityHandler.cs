@@ -1,9 +1,12 @@
+extern alias FabricDataRef;
+
 using System;
 using System.Threading.Tasks;
 using Fabric.Data.Protos;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
-using static Fabric.Data.Protos.FabricData;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Handlers
 {
@@ -19,10 +22,10 @@ namespace KoreNet.API.Handlers
 
     public class IdentityHandler : IIdentityHandler
     {
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDataClient _client;
         private readonly IAuditTrail _auditTrail;
 
-        public IdentityHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IAuditTrail auditTrail)
+        public IdentityHandler(FabricDataClient client, IAuditTrail auditTrail)
         {
             _client = client;
             _auditTrail = auditTrail;
@@ -32,7 +35,7 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("CreateUser", new { username, email });
 
-            var rsp = await _client.CreateUserAsync(new CreateUserRequest { Username = username, Email = email });
+            var rsp = await _client.CreateUserAsync(new FabricDataProtos.CreateUserRequest { Username = username, Email = email });
             if (!rsp.Success) throw new InvalidOperationException("User creation failed"); // Production: configuration required
 
             await _auditTrail.LogAsync("UserCreated", new { userId = rsp.UserId, username });
@@ -43,7 +46,7 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("GetUser", new { userId });
 
-            var rsp = await _client.GetUserAsync(new GetUserRequest { UserId = userId });
+            var rsp = await _client.GetUserAsync(new FabricDataProtos.GetUserRequest { UserId = userId });
             if (!rsp.Found) throw new KeyNotFoundException($"User {userId} not found");
 
             return new UserRecord(rsp.UserId, rsp.Username, rsp.Email, 0);
@@ -59,7 +62,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var request = new GetUserByUsernameRequest { Username = username };
+                var request = new FabricDataProtos.GetUserByUsernameRequest { Username = username };
                 var response = await _client.GetUserByUsernameAsync(request);
                 return response.Found;
             }

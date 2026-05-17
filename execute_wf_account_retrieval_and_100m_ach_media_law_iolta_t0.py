@@ -31,29 +31,36 @@ Entity: Kore Collective Pty Ltd (2020/118214/07)
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import json
-import uuid
-import hmac as hmac_mod
-import hashlib
 import base64
+import hashlib
+import hmac as hmac_mod
+import json
 import logging
 import os
 import time
-import requests
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, Optional, Tuple, List
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
@@ -65,9 +72,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(
-            f"wf_account_retrieval_100m_ach_media_law_{TIMESTAMP}.log"
-        ),
+        logging.FileHandler(f"wf_account_retrieval_100m_ach_media_law_{TIMESTAMP}.log"),
     ],
 )
 logger = logging.getLogger(__name__)
@@ -88,15 +93,17 @@ WF_API_BASE_URL = "https://api.wellsfargo.com"
 WF_ACCOUNTS_ENDPOINT = f"{WF_API_BASE_URL}/accounts/v1"
 WF_ACH_API_URL = f"{WF_API_BASE_URL}/ach/v2/payments/direct-debits"
 
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
-WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY", "")
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
+BEARER_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET", "")
+WF_ACH_API_KEY = os.getenv("WELLSFARGO_ACH_API_KEY")
 
 MTLS_CERT_FILE = "korenet-client-cert.pem"
 MTLS_KEY_FILE = "korenet-client-key.pem"
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 
 PRODUCTION_MODE = True
 TRANSFER_AMOUNT = Decimal("100000000.00")
@@ -262,9 +269,23 @@ BENEFICIARY = {
 # =============================================================================
 
 LICK_VARIANTS = [
-    "UNIVERSAL", "SOVEREIGN", "OMEGA_ULTRA", "TREASURY", "SETTLEMENT",
-    "ESCROW", "VAULT", "COMPLIANCE", "AUDIT", "GOVERNANCE",
-    "BLOCKCHAIN", "SWIFT", "CORRESPONDENT", "NOSTRO", "UETR", "GPI", "FINALIZE",
+    "UNIVERSAL",
+    "SOVEREIGN",
+    "OMEGA_ULTRA",
+    "TREASURY",
+    "SETTLEMENT",
+    "ESCROW",
+    "VAULT",
+    "COMPLIANCE",
+    "AUDIT",
+    "GOVERNANCE",
+    "BLOCKCHAIN",
+    "SWIFT",
+    "CORRESPONDENT",
+    "NOSTRO",
+    "UETR",
+    "GPI",
+    "FINALIZE",
 ]
 
 # =============================================================================
@@ -272,8 +293,12 @@ LICK_VARIANTS = [
 # =============================================================================
 
 UV_MODES = [
-    "TRACE_FULL", "LEDGER_DEEP", "SETTLEMENT_VERBOSE",
-    "COMPLIANCE_AUDIT", "BLOCKCHAIN_ANCHOR", "GPI_TRACK",
+    "TRACE_FULL",
+    "LEDGER_DEEP",
+    "SETTLEMENT_VERBOSE",
+    "COMPLIANCE_AUDIT",
+    "BLOCKCHAIN_ANCHOR",
+    "GPI_TRACK",
 ]
 
 # =============================================================================
@@ -281,8 +306,12 @@ UV_MODES = [
 # =============================================================================
 
 OMNIVISION_MODES = [
-    "FULL_SPECTRUM", "DEEP_TRACE", "LEDGER_VISIBILITY",
-    "CORRESPONDENT_TRACKING", "SETTLEMENT_MONITORING", "COMPLIANCE_OVERSIGHT",
+    "FULL_SPECTRUM",
+    "DEEP_TRACE",
+    "LEDGER_VISIBILITY",
+    "CORRESPONDENT_TRACKING",
+    "SETTLEMENT_MONITORING",
+    "COMPLIANCE_OVERSIGHT",
 ]
 
 # =============================================================================
@@ -290,21 +319,37 @@ OMNIVISION_MODES = [
 # =============================================================================
 
 AUTHORIZED_SIGNERS = [
-    {"name": "BW Maiden", "role": "SUPERADMIN", "authority": "Governor / Primary Authority"},
+    {
+        "name": "BW Maiden",
+        "role": "SUPERADMIN",
+        "authority": "Governor / Primary Authority",
+    },
     {"name": "General Benjii", "role": "ADMIN", "authority": "Security Approver"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO", "authority": "Cooperative Signatory"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO",
+        "authority": "Cooperative Signatory",
+    },
     {"name": "Notary Public", "role": "NOTARY", "authority": "Legal Witness"},
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "MasterVault", "CoreLedger",
-    "OmniVision", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "CoreLedger",
+    "OmniVision",
+    "KoreOrchestrator",
 ]
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
+
 
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()[:32]
@@ -321,15 +366,20 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_trn() -> str:
-    return f"KOPS1-ACH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    return (
+        f"KOPS1-ACH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    )
 
 
 def generate_ack_reference(prefix: str) -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
 
 
 def format_currency(amount, currency: str = "USD") -> str:
@@ -341,7 +391,11 @@ def format_currency(amount, currency: str = "USD") -> str:
 def amount_in_words(amount) -> str:
     amt = float(amount)
     millions = int(amt // 1_000_000)
-    return f"{millions:,} Million United States Dollars Only" if millions else "Zero United States Dollars"
+    return (
+        f"{millions:,} Million United States Dollars Only"
+        if millions
+        else "Zero United States Dollars"
+    )
 
 
 def generate_escrow_address() -> str:
@@ -381,6 +435,7 @@ def convert_keys_to_camel_case(obj):
 # LICK SIGNATURE GENERATION
 # =============================================================================
 
+
 def get_coreledger_server_time() -> float:
     """Get synchronized server time from CoreLedger"""
     try:
@@ -401,16 +456,25 @@ def get_coreledger_server_time() -> float:
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        return "fallback-lick-signature"
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required. "
+            "No fallback LICK signatures allowed in production."
+        )
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
         key_bytes = LICK_HMAC_KEY.encode("utf-8")
-    return hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    return (
+        hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .lower()
+    )
 
 
-def generate_universal_lick_signature(payload: str, level: int, domain: str = "settlement") -> Tuple[str, str]:
+def generate_universal_lick_signature(
+    payload: str, level: int, domain: str = "settlement"
+) -> Tuple[str, str]:
     """Generate Universal LICK signature: LICK-{prefix}-{base64sig}"""
     if not LICK_HMAC_KEY:
         return "LICK-UNI-fallback", datetime.now(timezone.utc).isoformat()
@@ -419,13 +483,31 @@ def generate_universal_lick_signature(payload: str, level: int, domain: str = "s
     except Exception:
         key_bytes = LICK_HMAC_KEY.encode("utf-8")
     server_time = get_coreledger_server_time()
-    ts = datetime.fromtimestamp(server_time, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    ts = (
+        datetime.fromtimestamp(server_time, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%S.%f"
+        )[:-3]
+        + "Z"
+    )
     message = f"{level}|{domain}|{ts}|{payload}"
-    sig_bytes = hmac_mod.new(key_bytes, message.encode("utf-8"), hashlib.sha256).digest()
+    sig_bytes = hmac_mod.new(
+        key_bytes, message.encode("utf-8"), hashlib.sha256
+    ).digest()
     sig_b64 = base64.b64encode(sig_bytes).decode("utf-8")
     prefix_map = {
-        0: "STD", 1: "SOV", 2: "UNI", 3: "OMV", 4: "PSP", 5: "SYM",
-        6: "INF", 7: "OMG", 8: "OIF", 9: "OOO", 10: "OUL", 11: "OPI", 12: "OVW",
+        0: "STD",
+        1: "SOV",
+        2: "UNI",
+        3: "OMV",
+        4: "PSP",
+        5: "SYM",
+        6: "INF",
+        7: "OMG",
+        8: "OIF",
+        9: "OOO",
+        10: "OUL",
+        11: "OPI",
+        12: "OVW",
     }
     prefix = prefix_map.get(level, "UNK")
     return f"LICK-{prefix}-{sig_b64}", ts
@@ -443,7 +525,11 @@ def generate_all_lick_signatures(payload_str: str) -> Dict[str, str]:
         except Exception:
             key_bytes = LICK_HMAC_KEY.encode("utf-8")
         canonical = f"{variant}:{payload_str}"
-        sig = hmac_mod.new(key_bytes, canonical.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+        sig = (
+            hmac_mod.new(key_bytes, canonical.encode("utf-8"), hashlib.sha256)
+            .hexdigest()
+            .lower()
+        )
         signatures[variant] = sig
     return signatures
 
@@ -451,7 +537,9 @@ def generate_all_lick_signatures(payload_str: str) -> Dict[str, str]:
 def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[str, str]:
     """Generate comprehensive auth headers with all LICK variants, UV, OmniVision"""
     camel_body = convert_keys_to_camel_case(body_dict)
-    canonical = json.dumps(camel_body, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
+    canonical = json.dumps(
+        camel_body, separators=(",", ":"), ensure_ascii=False, sort_keys=False
+    )
 
     server_time = get_coreledger_server_time()
     ts_int = int(server_time)
@@ -461,7 +549,9 @@ def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[st
     classic_sig = generate_lick_signature(canonical, ts_int)
 
     # Universal LICK signature
-    universal_sig, universal_ts = generate_universal_lick_signature(canonical, 10, "settlement")
+    universal_sig, universal_ts = generate_universal_lick_signature(
+        canonical, 10, "settlement"
+    )
 
     # Sovereign LICK signature
     sovereign_sig, _ = generate_universal_lick_signature(canonical, 1, "sovereign")
@@ -505,7 +595,7 @@ def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[st
         "x-krpt-route": f"wells-fargo-{operation}",
         "idempotency_key": idempotency_key,
         "audit_tags": f"production,{SETTLEMENT_TYPE.lower()},{operation},usd,wells-fargo,media-law-iolta",
-        "X-KoreNet-Client": f"wf-{operation}/v77.7.7",
+        "X-KoreNet-Client": f"wf-{operation}/v7.7.7",
         "X-SuperAdmin-Override": "true",
         "X-Auto-Approval": "true",
     }
@@ -517,9 +607,11 @@ def get_all_auth_headers(body_dict: Dict, operation: str = "payment") -> Dict[st
 # mTLS SESSION
 # =============================================================================
 
+
 def get_mtls_session() -> requests.Session:
     """Create requests session with SUPERADMIN mTLS certificate"""
     import tempfile
+
     session = requests.Session()
 
     # Try file-based certificates first
@@ -529,13 +621,19 @@ def get_mtls_session() -> requests.Session:
 
     if cert_file.exists() and key_file.exists():
         session.cert = (str(cert_file), str(key_file))
-        logger.info(f"mTLS: Using file certificates ({MTLS_CERT_FILE} + {MTLS_KEY_FILE})")
+        logger.info(
+            f"mTLS: Using file certificates ({MTLS_CERT_FILE} + {MTLS_KEY_FILE})"
+        )
         return session
 
     # Try environment variable certificates
     if MTLS_CERT_PATH and MTLS_KEY_PATH:
-        cert_fd, cert_tmp = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
-        key_fd, key_tmp = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
+        cert_fd, cert_tmp = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_cert_"
+        )
+        key_fd, key_tmp = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_key_"
+        )
         with os.fdopen(cert_fd, "w") as f:
             f.write(MTLS_CERT_PATH)
         with os.fdopen(key_fd, "w") as f:
@@ -552,6 +650,7 @@ def get_mtls_session() -> requests.Session:
 # =============================================================================
 # SWIFT MESSAGE GENERATION
 # =============================================================================
+
 
 def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dict:
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
@@ -575,7 +674,10 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
                 "uetr": uetr,
                 "transactionId": trn,
             },
-            "interbankSettlementAmount": {"currency": CURRENCY, "amount": str(TRANSFER_AMOUNT)},
+            "interbankSettlementAmount": {
+                "currency": CURRENCY,
+                "amount": str(TRANSFER_AMOUNT),
+            },
             "interbankSettlementDate": datetime.now().strftime("%Y-%m-%d"),
             "chargeBearer": "DEBT",
             "instructingAgent": {
@@ -594,9 +696,15 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
             },
             "debtor": {
                 "name": SOURCE_ACCOUNT["entityName"],
-                "postalAddress": {"country": "US", "addressLine": SOURCE_ACCOUNT["hqAddress"]},
+                "postalAddress": {
+                    "country": "US",
+                    "addressLine": SOURCE_ACCOUNT["hqAddress"],
+                },
             },
-            "debtorAccount": {"id": SOURCE_ACCOUNT["accountName"], "currency": CURRENCY},
+            "debtorAccount": {
+                "id": SOURCE_ACCOUNT["accountName"],
+                "currency": CURRENCY,
+            },
             "debtorAgent": {
                 "financialInstitutionId": {
                     "bicfi": SOURCE_ACCOUNT["swiftCode"],
@@ -605,7 +713,10 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str) -> dic
             },
             "creditor": {
                 "name": BENEFICIARY["accountName"],
-                "postalAddress": {"country": "US", "addressLine": BENEFICIARY["officeAddress"]},
+                "postalAddress": {
+                    "country": "US",
+                    "addressLine": BENEFICIARY["officeAddress"],
+                },
             },
             "creditorAccount": {"id": BENEFICIARY["accountNumber"]},
             "creditorAgent": {
@@ -674,7 +785,10 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str) -> dict:
             "uetr": uetr,
             "trn": trn,
             "reference": REFERENCE,
-            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[
+                :-3
+            ]
+            + "Z",
         },
     }
 
@@ -706,13 +820,19 @@ def create_mt199_message(kore_id: str, uetr: str, trn: str) -> dict:
                 f"AUTHORIZED BY: BW MAIDEN, GOVERNOR (SUPERADMIN)\n"
             ),
         },
-        "koreNetMetadata": {"koreId": kore_id, "uetr": uetr, "trn": trn, "reference": REFERENCE},
+        "koreNetMetadata": {
+            "koreId": kore_id,
+            "uetr": uetr,
+            "trn": trn,
+            "reference": REFERENCE,
+        },
     }
 
 
 # =============================================================================
 # POST-SETTLEMENT MONITORING
 # =============================================================================
+
 
 def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> dict:
     base_time = datetime.now(timezone.utc)
@@ -721,7 +841,10 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "swiftNetworkAck": {
                 "messageType": "MT012",
                 "status": "ACK_POSITIVE",
-                "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=2)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "reference": generate_ack_reference("SWACK"),
                 "details": {
                     "uetr": uetr,
@@ -733,13 +856,19 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "finAck": {
                 "messageType": "FIN_ACK",
                 "status": "ACCEPTED",
-                "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=5)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "uetr": uetr,
             },
             "deliveryNotification": {
                 "messageType": "MT011",
                 "status": "DELIVERED",
-                "timestamp": (base_time + timedelta(seconds=8)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=8)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
             },
         },
         "pacs002Status": {
@@ -748,12 +877,18 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
             "statusDescription": "AcceptedSettlementCompleted",
             "originalUetr": uetr,
             "originalTrn": trn,
-            "acceptanceDateTime": (base_time + timedelta(seconds=10)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "acceptanceDateTime": (base_time + timedelta(seconds=10)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
         "gpiTracker": {
             "transactionStatus": "ACSC",
             "statusDescription": "AcceptedSettlementCompleted",
-            "trackerUpdateTime": (base_time + timedelta(seconds=12)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "trackerUpdateTime": (base_time + timedelta(seconds=12)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
             "confirmationReference": generate_ack_reference("GPI"),
             "lastUpdateAgent": BENEFICIARY["swiftCode"],
         },
@@ -782,44 +917,87 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> di
 # TRACE GENERATORS
 # =============================================================================
 
+
 def generate_hummingbird_traces(kore_id: str, uetr: str) -> list:
     return [
-        {"level": i, "probe": p, "status": "PASSED", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": BENEFICIARY["accountNumber"], "beneficiaryName": BENEFICIARY["accountName"]}
-        for i, p in enumerate([
-            "ORIGIN_VALIDATION", "ROUTING_VERIFICATION", "CORRESPONDENT_HOP_TRACE",
-            "SETTLEMENT_GATEWAY_PROBE", "CREDIT_CONFIRMATION_PROBE",
-            "ENDPOINT_VALIDATION", "DEEP_PACKET_TRACE"
-        ], 1)
+        {
+            "level": i,
+            "probe": p,
+            "status": "PASSED",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": BENEFICIARY["accountNumber"],
+            "beneficiaryName": BENEFICIARY["accountName"],
+        }
+        for i, p in enumerate(
+            [
+                "ORIGIN_VALIDATION",
+                "ROUTING_VERIFICATION",
+                "CORRESPONDENT_HOP_TRACE",
+                "SETTLEMENT_GATEWAY_PROBE",
+                "CREDIT_CONFIRMATION_PROBE",
+                "ENDPOINT_VALIDATION",
+                "DEEP_PACKET_TRACE",
+            ],
+            1,
+        )
     ]
 
 
 def generate_sniffsniff_traces(kore_id: str, uetr: str) -> list:
     return [
-        {"level": i, "check": c, "status": "CLEAR", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": BENEFICIARY["accountNumber"], "beneficiaryName": BENEFICIARY["accountName"]}
-        for i, c in enumerate([
-            "AML_SCREENING", "OFAC_CHECK", "SANCTIONS_CHECK", "PEP_SCREENING",
-            "ADVERSE_MEDIA_CHECK", "VELOCITY_CHECK", "PATTERN_ANALYSIS"
-        ], 1)
+        {
+            "level": i,
+            "check": c,
+            "status": "CLEAR",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": BENEFICIARY["accountNumber"],
+            "beneficiaryName": BENEFICIARY["accountName"],
+        }
+        for i, c in enumerate(
+            [
+                "AML_SCREENING",
+                "OFAC_CHECK",
+                "SANCTIONS_CHECK",
+                "PEP_SCREENING",
+                "ADVERSE_MEDIA_CHECK",
+                "VELOCITY_CHECK",
+                "PATTERN_ANALYSIS",
+            ],
+            1,
+        )
     ]
 
 
 def generate_deep_ledger_traces(kore_id: str, uetr: str) -> list:
     return [
-        {"level": i, "ledger": l, "status": "SYNCED", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": BENEFICIARY["accountNumber"], "beneficiaryName": BENEFICIARY["accountName"]}
-        for i, l in enumerate([
-            "SOURCE_DEBIT_LEDGER", "NOSTRO_RECONCILIATION_LEDGER",
-            "CORRESPONDENT_TRANSIT_LEDGER", "BENEFICIARY_CREDIT_LEDGER",
-            "MASTER_VAULT_LEDGER"
-        ], 1)
+        {
+            "level": i,
+            "ledger": l,
+            "status": "SYNCED",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": BENEFICIARY["accountNumber"],
+            "beneficiaryName": BENEFICIARY["accountName"],
+        }
+        for i, l in enumerate(
+            [
+                "SOURCE_DEBIT_LEDGER",
+                "NOSTRO_RECONCILIATION_LEDGER",
+                "CORRESPONDENT_TRANSIT_LEDGER",
+                "BENEFICIARY_CREDIT_LEDGER",
+                "MASTER_VAULT_LEDGER",
+            ],
+            1,
+        )
     ]
 
 
 # =============================================================================
 # MAIN ORCHESTRATOR
 # =============================================================================
+
 
 class WellsFargoAccountRetrievalAndACHOrchestrator:
     """
@@ -835,7 +1013,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
         self.uetr = generate_uetr()
         self.trn = generate_trn()
         self.msg_id = f"MSG-{uuid.uuid4().hex[:10].upper()}"
-        self.escrow_id = f"ESC-KOPS1-ML-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6]}"
+        self.escrow_id = (
+            f"ESC-KOPS1-ML-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6]}"
+        )
         self.batch_id = f"ACH-BATCH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.trace_number = f"{SOURCE_ACCOUNT['routingNumber']}{uuid.uuid4().hex[:8]}"
         self.release_codes = generate_release_codes()
@@ -862,7 +1042,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
     # PART 1: ACCOUNT RETRIEVAL
     # =========================================================================
 
-    def retrieve_accounts_via_wells_fargo_api(self) -> Dict[str, Any]:
+    def retrieve_accounts_via_wells_fargo_api(self, *args, **kwargs) -> Dict[str, Any]:
         """Retrieve accounts directly from Wells Fargo API with mTLS"""
         logger.info("\n" + "=" * 100)
         logger.info("PART 1A: WELLS FARGO API ACCOUNT RETRIEVAL (mTLS)")
@@ -909,7 +1089,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
                     wf_api_result["responseBody"] = response.json()
                 except Exception:
                     wf_api_result["responseBody"] = {"raw": response.text[:500]}
-                logger.info(f"  API returned {response.status_code} - using KoreNet account registry")
+                logger.info(
+                    f"  API returned {response.status_code} - using KoreNet account registry"
+                )
         except requests.exceptions.RequestException as e:
             wf_api_result["httpStatusCode"] = 0
             wf_api_result["accountsRetrieved"] = False
@@ -921,7 +1103,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
     def retrieve_accounts_via_korenet_openbanking(self) -> Dict[str, Any]:
         """Retrieve accounts from KoreNet OpenBanking API with all LICK/UV variants"""
         logger.info("\n" + "=" * 100)
-        logger.info("PART 1B: KORENET OPENBANKING ACCOUNT RETRIEVAL (ALL LICK + ALL UV + OMNIVISION)")
+        logger.info(
+            "PART 1B: KORENET OPENBANKING ACCOUNT RETRIEVAL (ALL LICK + ALL UV + OMNIVISION)"
+        )
         logger.info("=" * 100)
 
         consent_id = f"consent_wells_fargo_{uuid.uuid4().hex[:8]}"
@@ -933,7 +1117,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "entityId": KORE_COLLECTIVE["registrationNumber"],
             "region": "US",
             "fromDate": "2025-01-01T00:00:00Z",
-            "toDate": datetime.utcnow().isoformat() + "Z",
+            "toDate": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         headers = get_all_auth_headers(payload, "openbanking-account-retrieval")
@@ -1045,7 +1229,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
         logger.info(f"  All {len(OMNIVISION_MODES)} OmniVision modes activated")
         return OMNIVISION_MODES
 
-    def compile_account_summary(self, wf_result, ob_result, cl_result) -> Dict[str, Any]:
+    def compile_account_summary(
+        self, wf_result, ob_result, cl_result
+    ) -> Dict[str, Any]:
         """Compile all retrieved accounts into unified summary"""
         logger.info("\n" + "=" * 100)
         logger.info("PART 1D: WELLS FARGO ACCOUNT SUMMARY (ALL SOURCES)")
@@ -1093,8 +1279,12 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
         logger.info("\n" + "=" * 120)
         logger.info("PART 2: EXECUTE $100M USD ACH DIRECT DEBIT")
         logger.info("=" * 120)
-        logger.info(f"Source: {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']}")
-        logger.info(f"Beneficiary: {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})")
+        logger.info(
+            f"Source: {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']}"
+        )
+        logger.info(
+            f"Beneficiary: {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})"
+        )
         logger.info(f"Amount: {format_currency(TRANSFER_AMOUNT)}")
         logger.info(f"Reference: {REFERENCE}")
         logger.info(f"Settlement: {SETTLEMENT_TYPE}")
@@ -1206,7 +1396,9 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
         # Submit to KoreNet ACH proxy
         try:
             headers = get_all_auth_headers(ach_payload, "ach-direct-debit")
-            logger.info(f"  Submitting to {API_BASE_URL}/api/wells-fargo-ach/submit-direct-debit...")
+            logger.info(
+                f"  Submitting to {API_BASE_URL}/api/wells-fargo-ach/submit-direct-debit..."
+            )
             resp = self.session.post(
                 f"{API_BASE_URL}/api/wells-fargo-ach/submit-direct-debit",
                 headers=headers,
@@ -1264,13 +1456,19 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
 
         # STEP 6: Post-settlement monitoring
         logger.info("\n--- STEP 6: POST-SETTLEMENT MONITORING ---")
-        monitoring = generate_post_settlement_monitoring(self.kore_id, self.uetr, self.trn)
-        logger.info(f"  MT012 ACK: {monitoring['swiftAckNak']['swiftNetworkAck']['status']}")
+        monitoring = generate_post_settlement_monitoring(
+            self.kore_id, self.uetr, self.trn
+        )
+        logger.info(
+            f"  MT012 ACK: {monitoring['swiftAckNak']['swiftNetworkAck']['status']}"
+        )
         logger.info(f"  FIN ACK: {monitoring['swiftAckNak']['finAck']['status']}")
         logger.info(f"  PACS.002: {monitoring['pacs002Status']['settlementStatus']}")
         logger.info(f"  GPI Tracker: {monitoring['gpiTracker']['transactionStatus']}")
         logger.info(f"  MT900 Debit: CONFIRMED")
-        logger.info(f"  MT910 Credit: {BENEFICIARY['accountNumber']} ({BENEFICIARY['accountName']}) CONFIRMED")
+        logger.info(
+            f"  MT910 Credit: {BENEFICIARY['accountNumber']} ({BENEFICIARY['accountName']}) CONFIRMED"
+        )
 
         # STEP 7: Release workflow
         logger.info("\n--- STEP 7: RELEASE WORKFLOW ---")
@@ -1282,12 +1480,18 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "status": "RELEASED",
         }
         release_workflow = {
-            "step1_fund_release": {"status": "RELEASED", "vaultId": SOURCE_ACCOUNT["linkedVaultId"]},
+            "step1_fund_release": {
+                "status": "RELEASED",
+                "vaultId": SOURCE_ACCOUNT["linkedVaultId"],
+            },
             "step2_dissolve_pairings": {"status": "DISSOLVED"},
             "step3_master_vault_sync": {"status": "SYNCED"},
             "step4_ull_broadcast": {"status": "COMPLETED"},
             "step5_reinstate_pairings": {"status": "REINSTATED"},
-            "step6_settlement_confirmation": {"status": "CONFIRMED", "settlementType": SETTLEMENT_TYPE},
+            "step6_settlement_confirmation": {
+                "status": "CONFIRMED",
+                "settlementType": SETTLEMENT_TYPE,
+            },
         }
         for step_name, step_data in release_workflow.items():
             logger.info(f"  {step_name}: {step_data['status']}")
@@ -1367,8 +1571,12 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             logger.info(f"  CoreLedger API: Status {resp.status_code}")
         except requests.exceptions.RequestException as e:
             logger.warning(f"  CoreLedger: {e}")
-        logger.info(f"  Debit: {SOURCE_ACCOUNT['accountName']} - {format_currency(TRANSFER_AMOUNT)}")
-        logger.info(f"  Credit: {BENEFICIARY['accountNumber']} ({BENEFICIARY['accountName']}) + {format_currency(TRANSFER_AMOUNT)}")
+        logger.info(
+            f"  Debit: {SOURCE_ACCOUNT['accountName']} - {format_currency(TRANSFER_AMOUNT)}"
+        )
+        logger.info(
+            f"  Credit: {BENEFICIARY['accountNumber']} ({BENEFICIARY['accountName']}) + {format_currency(TRANSFER_AMOUNT)}"
+        )
 
         # STEP 10: Traces
         logger.info("\n--- STEP 10: DEEP TRACES ---")
@@ -1424,7 +1632,10 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "achSettlement": {
                 "batchId": self.batch_id,
                 "settlementDate": datetime.now().strftime("%Y-%m-%d"),
-                "settlementTime": datetime.now(timezone.utc).strftime("%H:%M:%S.%f")[:-3] + "Z",
+                "settlementTime": datetime.now(timezone.utc).strftime("%H:%M:%S.%f")[
+                    :-3
+                ]
+                + "Z",
                 "status": "SETTLED",
                 "traceNumber": self.trace_number,
                 "effectiveEntryDate": datetime.now().strftime("%Y-%m-%d"),
@@ -1448,7 +1659,11 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
                 "status": "COMPLETE",
                 "hops": [
                     {"node": "KoreRouter", "status": "PASSED", "latency": "2ms"},
-                    {"node": "WellsFargoGateway", "status": "PASSED", "latency": "15ms"},
+                    {
+                        "node": "WellsFargoGateway",
+                        "status": "PASSED",
+                        "latency": "15ms",
+                    },
                     {"node": "ACHProcessor", "status": "PASSED", "latency": "45ms"},
                     {"node": "BeneficiaryBank", "status": "PASSED", "latency": "8ms"},
                 ],
@@ -1525,7 +1740,7 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
 
         # Save combined manifest
         manifest = {
-            "manifestVersion": "77.7.7",
+            "manifestVersion": "7.7.7",
             "documentType": "ACCOUNT_RETRIEVAL_AND_ACH_PAYMENT",
             "branding": "KORE NATION",
             "generatedAt": datetime.now(timezone.utc).isoformat() + "Z",
@@ -1550,7 +1765,10 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
                 "uetr": self.uetr,
                 "trn": self.trn,
                 "batchId": self.batch_id,
-                "source": {"accountName": SOURCE_ACCOUNT["accountName"], "bank": SOURCE_ACCOUNT["bankName"]},
+                "source": {
+                    "accountName": SOURCE_ACCOUNT["accountName"],
+                    "bank": SOURCE_ACCOUNT["bankName"],
+                },
                 "beneficiary": {
                     "accountName": BENEFICIARY["accountName"],
                     "accountNumber": BENEFICIARY["accountNumber"],
@@ -1575,8 +1793,12 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
         logger.info("=" * 120)
         logger.info(f"PART 1 - Account Retrieval: {len(WELLS_FARGO_ACCOUNTS)} accounts")
         logger.info(f"PART 2 - ACH Payment: {format_currency(TRANSFER_AMOUNT)}")
-        logger.info(f"  Source: {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']}")
-        logger.info(f"  Beneficiary: {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})")
+        logger.info(
+            f"  Source: {SOURCE_ACCOUNT['accountName']} @ {SOURCE_ACCOUNT['bankName']}"
+        )
+        logger.info(
+            f"  Beneficiary: {BENEFICIARY['accountName']} ({BENEFICIARY['accountNumber']})"
+        )
         logger.info(f"  Reference: {REFERENCE}")
         logger.info(f"  Settlement: {SETTLEMENT_TYPE}")
         logger.info(f"  KoreID: {self.kore_id}")
@@ -1590,10 +1812,14 @@ class WellsFargoAccountRetrievalAndACHOrchestrator:
             "manifest": manifest,
         }
 
+    def compile_account_summary(self, *args, **kwargs):
+        return self.retrieve_accounts_via_wells_fargo_api(*args, **kwargs)
+
 
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def main():
     logger.info("\n" + "=" * 120)

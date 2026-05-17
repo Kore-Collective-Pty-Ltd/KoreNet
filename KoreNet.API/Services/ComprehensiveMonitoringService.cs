@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -19,12 +21,25 @@ namespace KoreNet.API.Services
     public class ComprehensiveMonitoringService : IComprehensiveMonitoringService
     {
         private readonly ILogger<ComprehensiveMonitoringService> _logger;
-        private readonly List<ComprehensiveAlert> _activeAlerts = new();
+        private readonly IDistributedCache _cache;
+        private const string AlertsKey = "compmon:alerts";
+        private static readonly DistributedCacheEntryOptions AlertsTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+
+        private async Task<List<ComprehensiveAlert>> GetAlertsAsync()
+        {
+            var raw = await _cache.GetStringAsync(AlertsKey);
+            return raw != null ? JsonSerializer.Deserialize<List<ComprehensiveAlert>>(raw) ?? new() : new();
+        }
+        private async Task SaveAlertsAsync(List<ComprehensiveAlert> alerts)
+            => await _cache.SetStringAsync(AlertsKey, JsonSerializer.Serialize(alerts), AlertsTtl);
 
         public ComprehensiveMonitoringService(
-            ILogger<ComprehensiveMonitoringService> logger)
+            ILogger<ComprehensiveMonitoringService> logger,
+            IDistributedCache cache)
         {
             _logger = logger;
+            _cache = cache;
         }
 
         public async Task<TelemetryData> CollectTelemetryAsync()
@@ -67,7 +82,7 @@ namespace KoreNet.API.Services
                 new EndpointMetrics { Endpoint = "/api/v1/settlements", Requests = 250000, AvgLatency = 55 }
             };
 
-            report.Alerts = _activeAlerts.Count;
+            report.Alerts = (await GetAlertsAsync()).Count;
             report.HealthScore = 98.5;
 
             return await Task.FromResult(report);
@@ -76,14 +91,14 @@ namespace KoreNet.API.Services
         public async Task<AlertStatus> GetActiveAlertsAsync()
         {
             _logger.LogDebug("Retrieving active alerts");
-
+            var alerts = await GetAlertsAsync();
             var status = new AlertStatus
             {
-                TotalAlerts = _activeAlerts.Count,
-                CriticalAlerts = _activeAlerts.Count(a => a.Severity == "Critical"),
-                WarningAlerts = _activeAlerts.Count(a => a.Severity == "Warning"),
-                InfoAlerts = _activeAlerts.Count(a => a.Severity == "Info"),
-                Alerts = _activeAlerts.ToList()
+                TotalAlerts = alerts.Count,
+                CriticalAlerts = alerts.Count(a => a.Severity == "Critical"),
+                WarningAlerts = alerts.Count(a => a.Severity == "Warning"),
+                InfoAlerts = alerts.Count(a => a.Severity == "Info"),
+                Alerts = alerts
             };
 
             return await Task.FromResult(status);
@@ -104,7 +119,9 @@ namespace KoreNet.API.Services
                 Status = "Active"
             };
 
-            _activeAlerts.Add(alert);
+            var alerts = await GetAlertsAsync();
+            alerts.Add(alert);
+            await SaveAlertsAsync(alerts);
         }
 
         public async Task<DistributedTraceData> GetDistributedTraceAsync(string traceId)

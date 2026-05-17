@@ -354,7 +354,7 @@ Copyright © 2025 Kore Collective Pty Ltd. All rights reserved.
 
 ## Version
 
-- **Version**: 77.7.7
+- **Version**: 7.7.7
 - **Last Updated**: 2025-10-13
 - **Author**: Bryan Maiden (bryan@korechain.cloud)
 - **Status**: Production Ready

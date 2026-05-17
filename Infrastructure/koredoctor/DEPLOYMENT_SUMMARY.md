@@ -13,13 +13,13 @@ All KoreDoctor components have been successfully deployed and verified on the pr
 
 ### Container Images (ACR: korenetsacr.azurecr.io)
 
-1. **korenet/koredoctor:77.7.7**
+1. **korenet/koredoctor:7.7.7**
    - Main orchestrator with automated healing logic
    - Includes kubectl and Azure CLI for cluster operations
    - Size: 816MB
    - Built with updated Kubernetes package repository
 
-2. **korenet/kore-health-adapter:77.7.7**
+2. **korenet/kore-health-adapter:7.7.7**
    - HTTP health adapter sidecar for gRPC services
    - Lightweight Python-based adapter
    - Exposes /healthz and /readyz endpoints
@@ -46,7 +46,7 @@ All KoreDoctor components have been successfully deployed and verified on the pr
 5. **CronJob**: `koredoctor`
    - Created: ✅
    - Schedule: Every 15 minutes (`*/15 * * * *`)
-   - Image: korenetsacr.azurecr.io/korenet/koredoctor:77.7.7
+   - Image: korenetsacr.azurecr.io/korenet/koredoctor:7.7.7
 
 ## Initial Execution Results
 
@@ -88,7 +88,7 @@ AKS_RESOURCE_GROUP: "korenetprod"
 AKS_CLUSTER_NAME: "akskoreneet"
 KOREDOCTOR_NODE_VM_SIZE: "Standard_D4s_v3"
 KOREDOCTOR_NODEPOOL_COUNT: "2"
-KOREDOCTOR_HEALTH_ADAPTER_IMAGE: "korenetsacr.azurecr.io/korenet/kore-health-adapter:77.7.7"
+KOREDOCTOR_HEALTH_ADAPTER_IMAGE: "korenetsacr.azurecr.io/korenet/kore-health-adapter:7.7.7"
 KOREDOCTOR_LOG_DIR: "/var/log/koredoctor"
 ```
 
@@ -226,7 +226,7 @@ kubectl delete jobs -n default -l app=koredoctor
 - **Full Documentation**: `/home/ubuntu/repos/KoreNet/Infrastructure/koredoctor/README.md`
 - **Source Code**: `/home/ubuntu/repos/KoreNet/Infrastructure/koredoctor/docker/`
 - **Manifests**: `/home/ubuntu/repos/KoreNet/Infrastructure/koredoctor/manifests/`
-- **Container Registry**: https://korenetsacr.azurecr.io (korenet/koredoctor:77.7.7)
+- **Container Registry**: https://korenetsacr.azurecr.io (korenet/koredoctor:7.7.7)
 
 ## Approval Prompts
 

@@ -13,7 +13,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Compliance Service - Version 77.7.7
+    /// Compliance Service - Version 7.7.7
     /// Handles compliance checks and legal hold management.
     /// Part of the Omega Prompt Foundational Invariants Layer.
     /// </summary>

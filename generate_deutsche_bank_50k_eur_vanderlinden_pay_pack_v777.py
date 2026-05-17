@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)
+PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)
 EUR 50,000 SEPA Transfer to Nicolaas Dirk van der Linden
 Deutsche Bank AG Treasury -> AION S.A. (Brussels)
 
@@ -33,7 +33,7 @@ Pages:
 21: Deep Root Trace
 22: Compliance & Digital Signatures
 
-Version: 77.7.7 LOCKED
+Version: 7.7.7 LOCKED
 """
 
 import hashlib
@@ -1130,7 +1130,7 @@ if __name__ == "__main__":
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 80)
-    print("PAY PACK PDF v77.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
+    print("PAY PACK PDF v7.7.7 - SENDER BRANDED (DEUTSCHE BANK AG)")
     print("EUR 50,000.00 -> Nicolaas Dirk van der Linden (AION S.A., Brussels)")
     print("=" * 80)
 

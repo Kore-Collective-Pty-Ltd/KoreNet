@@ -211,7 +211,7 @@ Metrics:
 
 --
 KoreNet S2S-IBAN Dispatch Automation
-Version 77.7.7
+Version 7.7.7
 "
             };
 

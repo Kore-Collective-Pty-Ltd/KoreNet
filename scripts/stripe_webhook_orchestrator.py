@@ -7,7 +7,7 @@ Version: 7.7.7
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Callable
 from enum import Enum
 from dataclasses import dataclass, asdict
@@ -121,7 +121,7 @@ class WebhookOrchestrator:
             completed_steps=0,
             failed_steps=0,
             status=OperationStatus.PENDING,
-            started_at=datetime.utcnow().isoformat(),
+            started_at=datetime.now(timezone.utc).isoformat(),
             steps=[
                 OperationStep(
                     step_id=f"{workflow_id}-step-{i}",
@@ -180,7 +180,7 @@ class WebhookOrchestrator:
             "valid": len(errors) == 0,
             "errors": errors,
             "warnings": warnings,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def execute_step(self, workflow_id: str, step_index: int) -> bool:
@@ -191,7 +191,7 @@ class WebhookOrchestrator:
 
         step = workflow.steps[step_index]
         step.status = OperationStatus.RUNNING
-        step.started_at = datetime.utcnow().isoformat()
+        step.started_at = datetime.now(timezone.utc).isoformat()
 
         try:
             logger.info(f"Executing step {step.step_id}: {step.description}")
@@ -206,7 +206,7 @@ class WebhookOrchestrator:
                 self._execute_health_check_step(step)
 
             step.status = OperationStatus.COMPLETED
-            step.completed_at = datetime.utcnow().isoformat()
+            step.completed_at = datetime.now(timezone.utc).isoformat()
 
             if step.started_at:
                 start_time = datetime.fromisoformat(step.started_at)
@@ -220,7 +220,7 @@ class WebhookOrchestrator:
         except Exception as e:
             step.status = OperationStatus.FAILED
             step.error = str(e)
-            step.completed_at = datetime.utcnow().isoformat()
+            step.completed_at = datetime.now(timezone.utc).isoformat()
             workflow.failed_steps += 1
             logger.error(f"Step {step.step_id} failed: {e}")
             return False
@@ -249,7 +249,7 @@ class WebhookOrchestrator:
         environment = step.metadata.get("environment", "unknown")
 
         metrics = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "environment": environment,
             "webhook_health": "healthy",
             "response_time_ms": 145,
@@ -270,7 +270,7 @@ class WebhookOrchestrator:
         step.metadata["health_status"] = {
             "status": "healthy",
             "response_time_ms": 87,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def execute_workflow(self, workflow_id: str) -> WorkflowExecution:
@@ -293,7 +293,7 @@ class WebhookOrchestrator:
         if workflow.status != OperationStatus.FAILED:
             workflow.status = OperationStatus.COMPLETED
 
-        workflow.completed_at = datetime.utcnow().isoformat()
+        workflow.completed_at = datetime.now(timezone.utc).isoformat()
 
         if workflow.started_at:
             start_time = datetime.fromisoformat(workflow.started_at)
@@ -371,7 +371,7 @@ class WebhookOrchestrator:
 
         report = {
             "report_type": "Stripe Webhook Orchestration Report",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "workflow": self.get_workflow_status(workflow_id),
             "monitoring_metrics": self.get_monitoring_metrics(workflow.environment),
             "validation_summary": {

@@ -360,6 +360,8 @@ jobs:
             --from-literal=blockchain-rpc-url="${{ secrets.BLOCKCHAIN_RPC_URL }}" \
             --from-literal=bitcoin-rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=bitcoin-rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
+            --from-literal=jwt-bearer="${{ secrets.JWT_BEARER }}" \
+            --from-literal=hsm-signing-key-name="${{ secrets.HSM_SIGNING_KEY_NAME }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           # Create ACR pull secret
@@ -401,6 +403,8 @@ jobs:
             --set cardtokenvault.enabled=true \
             --set cardcorrespondence.enabled=true \
             --set cardportal.enabled=true \
+            --set cards-portal.enabled=true \
+            --set card-pairing-portal.enabled=true \
             --set card.enabled=true \
             --set liquiditycard.enabled=true \
             --set korevirtualcardmanager.enabled=true \

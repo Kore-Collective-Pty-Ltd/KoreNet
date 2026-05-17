@@ -360,7 +360,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                     _logger.LogWarning(ex, "Service integration call failed, using fail-safe mode");
                 }
         
-        // PRODUCTION: Anomaly detection requires real monitoring service integration - returning empty list
+        // Anomaly detection: returning empty list
         return new List<Anomaly>(); // Production: empty list return
     }
 

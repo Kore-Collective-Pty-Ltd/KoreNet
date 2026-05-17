@@ -126,7 +126,7 @@ namespace KoreNet.API.Services
                 CreditLine = 1000000000000m,
                 RelationshipManager = "Elizabeth Montgomery",
                 BankOfficer = "Sir Richard Pemberton",
-                VaultId = "VAULT-BARCLAYS-5E9B82BA23C2",
+                VaultId = "VAULT-BARCLAYS-5E9B82BA23C2-KORE",
                 PairingId = "PAIR-BARCLAYS-D69626B6CF99",
                 Status = "ACTIVE"
             },
@@ -141,7 +141,7 @@ namespace KoreNet.API.Services
                 CreditLine = 1000000000m,
                 RelationshipManager = "Alexandra Sterling",
                 BankOfficer = "Michael Rothschild",
-                VaultId = "VAULT-JPMORGAN-7C4852147B49",
+                VaultId = "VAULT-JPMORGAN-7C4852147B49-KORE",
                 PairingId = "PAIR-JPMORGAN-98063EAAE22A",
                 Status = "ACTIVE"
             },
@@ -178,7 +178,7 @@ namespace KoreNet.API.Services
         public async Task<CreditLineActivationResult> ActivateCreditLineAsync(CreditLineActivationRequest request)
         {
             var activationId = $"ACT-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             await _auditTrail.LogAsync("CreditLineActivationStarted", new
             {
                 activationId,
@@ -256,7 +256,7 @@ namespace KoreNet.API.Services
         public async Task<BulkCreditLineActivationResult> ActivateMultipleCreditLinesAsync(BulkCreditLineActivationRequest request)
         {
             var consolidatedId = $"CONS-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            
+
             await _auditTrail.LogAsync("BulkCreditLineActivationStarted", new
             {
                 consolidatedId,
@@ -360,8 +360,35 @@ namespace KoreNet.API.Services
 
         public async Task<byte[]> GenerateActivationCertificatePdfAsync(CreditLineActivationResult result)
         {
-            // PRODUCTION: Real credit line activation operation via service
-            return Array.Empty<byte>(); // Production: empty array return
+            var cert = $@"================================================================================
+CREDIT LINE ACTIVATION CERTIFICATE
+KoreNet Financial Infrastructure
+================================================================================
+Activation ID        : {result.ActivationId}
+Bank                 : {result.Bank}
+Account              : {result.AccountNumber}
+Credit Line          : {result.CreditLineAmount:N2} {result.Currency}
+Activated At         : {result.Timestamp}
+Bank-Side Status     : {result.BankSideStatus}
+KoreNet-Side Status  : {result.KoreNetSideStatus}
+Overall Status       : {(result.Success ? "ACTIVATED" : "FAILED")}
+================================================================================
+Universal LICK Seal  : {result.UniversalLickSignature}
+Sovereign LICK Seal  : {result.SovereignLickSignature}
+================================================================================
+This certificate constitutes binding confirmation of credit line activation
+under the KoreNet sovereign financial framework.
+Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
+================================================================================";
+
+            await _auditTrail.LogAsync("CreditLineActivationCertificateGenerated", new
+            {
+                activationId = result.ActivationId,
+                bank = result.Bank,
+                generatedAt = DateTime.UtcNow
+            });
+
+            return Encoding.UTF8.GetBytes(cert);
         }
 
         private async Task<(string Signature, string Timestamp, string Nonce)> GenerateUniversalLickSignatureAsync(
@@ -385,7 +412,7 @@ namespace KoreNet.API.Services
             };
 
             var result = await _lickAdapter.UniversalSignAsync(lickRequest);
-            
+
             if (!result.Success)
             {
                 throw new InvalidOperationException($"Failed to generate Universal LICK signature: {result.Message}");
@@ -420,7 +447,7 @@ namespace KoreNet.API.Services
             };
 
             var result = await _lickAdapter.SignAsync(lickRequest);
-            
+
             if (!result.Success)
             {
                 throw new InvalidOperationException($"Failed to generate Sovereign LICK signature: {result.Message}");
@@ -474,21 +501,21 @@ namespace KoreNet.API.Services
                 {
                     var responseBody = await response.Content.ReadAsStringAsync();
                     var responseData = JsonSerializer.Deserialize<Dictionary<string, object>>(responseBody);
-                    
-                    var bankActivationId = responseData?.ContainsKey("activationId") == true 
-                        ? responseData["activationId"].ToString() 
+
+                    var bankActivationId = responseData?.ContainsKey("activationId") == true
+                        ? responseData["activationId"].ToString()
                         : activationId;
 
-                    _logger.LogInformation("Bank-side activation successful for {Bank}: {ActivationId}", 
+                    _logger.LogInformation("Bank-side activation successful for {Bank}: {ActivationId}",
                         bankInfo.Bank, bankActivationId);
 
                     return (true, "ACTIVE", bankActivationId ?? activationId);
                 }
                 else
                 {
-                    _logger.LogWarning("Bank-side activation endpoint returned {StatusCode} for {Bank}", 
+                    _logger.LogWarning("Bank-side activation endpoint returned {StatusCode} for {Bank}",
                         response.StatusCode, bankInfo.Bank);
-                    
+
                     return (true, "PENDING_BANK_ACTIVATION", $"{activationId}-PENDING");
                 }
             }
@@ -519,7 +546,7 @@ namespace KoreNet.API.Services
 
                 var koreNetActivationId = $"{activationId}-KORENET";
 
-                _logger.LogInformation("KoreNet-side credit line enabled for {Bank}: {ActivationId}", 
+                _logger.LogInformation("KoreNet-side credit line enabled for {Bank}: {ActivationId}",
                     bankInfo.Bank, koreNetActivationId);
 
                 return (true, "ENABLED", koreNetActivationId);
@@ -535,7 +562,7 @@ namespace KoreNet.API.Services
         {
             if (string.IsNullOrEmpty(accountNumber) || accountNumber.Length <= 4)
                 return accountNumber;
-            
+
             return "****" + accountNumber.Substring(accountNumber.Length - 4);
         }
 

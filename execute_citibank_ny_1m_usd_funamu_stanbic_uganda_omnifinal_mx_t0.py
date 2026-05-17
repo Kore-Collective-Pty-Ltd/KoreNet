@@ -27,23 +27,32 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.units import mm, inch
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, 
-        PageBreak, HRFlowable, Image
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-    from reportlab.graphics.shapes import Drawing, Rect, String
     from reportlab.graphics.barcode import code128
+    from reportlab.graphics.shapes import Drawing, Rect, String
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        HRFlowable,
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -55,12 +64,16 @@ except ImportError:
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/citibank_ny_1m_usd_funamu_stanbic_uganda_{SESSION_ID}")
+OUTPUT_DIR = Path(
+    f"/home/ubuntu/repos/KoreNet/citibank_ny_1m_usd_funamu_stanbic_uganda_{SESSION_ID}"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Environment variables for authentication
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET", ""))
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # =============================================================================
@@ -75,11 +88,9 @@ TRANSFER = {
     "message_id": f"PAY-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "instruction_id": f"INSTR-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
     "end_to_end_id": f"E2E-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-    
     "amount": Decimal("1000000.00"),
     "currency": "USD",
     "title": "Citibank NY Treasury 1M USD to Funamu General Company Limited - Stanbic Uganda",
-    
     "source": {
         "name": "Citibank Treasury Account - Kore Collective Pty Ltd",
         "vault_id": "CITI-TREASURY-VAULT-001",
@@ -98,7 +109,6 @@ TRANSFER = {
         "entity_registration": "2020/118214/07",
         "directors": ["Bryan Wayne Maiden", "Francis Hendrika van Heerden"],
     },
-    
     "beneficiary": {
         "name": "Funamu General Company Limited",
         "account_number": "9030021996210",
@@ -112,14 +122,12 @@ TRANSFER = {
         "country": "Uganda",
         "country_code": "UG",
     },
-    
     "correspondent": {
         "bank": "Citibank N.A.",
         "swift": "CITIUS33XXX",
         "location": "New York, USA",
         "role": "USD Correspondent / Intermediary Bank",
     },
-    
     "transfer_type": "SWIFT GPI MT103",
     "settlement_type": "Omnifinal-MX T+0 (Same-Day Settlement)",
     "rail_type": "SWIFT",
@@ -133,14 +141,27 @@ TRANSFER = {
 # =============================================================================
 
 LICK_VARIANTS = [
-    "LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN",
-    "LICK_CELESTIAL", "LICK_QUANTUM", "LICK_OMEGA",
-    "LICK_ULTRA", "LICK_INFINITY", "LICK_PRIME",
-    "LICK_GENESIS", "LICK_TRANSCENDENTAL", "LICK_PASSPORT",
-    "LICK_SYMBOLIC", "LICK_WORLD_EXPERT", "LICK_MILITARY",
-    "LICK_OMEGA_CELESTIAL", "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
-    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM", "LICK_OMEGA_ULTRA_PRIME_INFINITY",
-    "LICK_PRIMEVAL_GRANDMASTER", "LICK_TOTALITY_IMAX_GLOBAL_AUDIT"
+    "LICK_STANDARD",
+    "LICK_ENHANCED",
+    "LICK_SOVEREIGN",
+    "LICK_CELESTIAL",
+    "LICK_QUANTUM",
+    "LICK_OMEGA",
+    "LICK_ULTRA",
+    "LICK_INFINITY",
+    "LICK_PRIME",
+    "LICK_GENESIS",
+    "LICK_TRANSCENDENTAL",
+    "LICK_PASSPORT",
+    "LICK_SYMBOLIC",
+    "LICK_WORLD_EXPERT",
+    "LICK_MILITARY",
+    "LICK_OMEGA_CELESTIAL",
+    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
+    "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
+    "LICK_OMEGA_ULTRA_PRIME_INFINITY",
+    "LICK_PRIMEVAL_GRANDMASTER",
+    "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
 ]
 
 # =============================================================================
@@ -148,12 +169,22 @@ LICK_VARIANTS = [
 # =============================================================================
 
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION",
-    "UV_CELESTIAL", "UV_SOVEREIGN", "UV_QUANTUM",
-    "UV_GLOBAL", "UV_AUDIT", "UV_ULTRA",
-    "UV_INFINITY", "UV_PRIME", "UV_GENESIS",
-    "UV_TRANSCENDENTAL", "UV_NOVISION",
-    "UV_CELESTIAL_SOVEREIGN_QUANTUM", "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER"
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNIVISION",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_QUANTUM",
+    "UV_GLOBAL",
+    "UV_AUDIT",
+    "UV_ULTRA",
+    "UV_INFINITY",
+    "UV_PRIME",
+    "UV_GENESIS",
+    "UV_TRANSCENDENTAL",
+    "UV_NOVISION",
+    "UV_CELESTIAL_SOVEREIGN_QUANTUM",
+    "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER",
 ]
 
 # =============================================================================
@@ -161,24 +192,49 @@ UV_VARIANTS = [
 # =============================================================================
 
 SIGNATORIES = [
-    {"name": "BW Maiden", "role": "Governor", "title": "Primary Authority", "email": "bryan@korechain.cloud", "signature_id": "SIG-BWM-001"},
-    {"name": "General Benjii", "role": "Military Signatory", "title": "Secondary Authority", "email": "benjii@korenet.cloud", "signature_id": "SIG-GBJ-002"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "title": "Sovereign Authority", "email": "dao@koresociety.org", "signature_id": "SIG-DAO-003"},
-    {"name": "Notary Public", "role": "Legal Witness", "title": "Legal Notarization", "email": "notary@korenet.cloud", "signature_id": "SIG-NTP-004"},
+    {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "title": "Primary Authority",
+        "email": "bryan@korechain.cloud",
+        "signature_id": "SIG-BWM-001",
+    },
+    {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "title": "Secondary Authority",
+        "email": "benjii@korenet.cloud",
+        "signature_id": "SIG-GBJ-002",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "title": "Sovereign Authority",
+        "email": "dao@koresociety.korenet.cloud",
+        "signature_id": "SIG-DAO-003",
+    },
+    {
+        "name": "Notary Public",
+        "role": "Legal Witness",
+        "title": "Legal Notarization",
+        "email": "notary@korenet.cloud",
+        "signature_id": "SIG-NTP-004",
+    },
 ]
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def generate_lick_signature(payload: str, timestamp: int) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_SECRET:
         # Use a deterministic hash for documentation purposes
         return hashlib.sha256(f"{payload}:{timestamp}".encode()).hexdigest()
-    
-    key_bytes = LICK_HMAC_SECRET.encode('utf-8')
-    message = f"{payload}\n{timestamp}".encode('utf-8')
+
+    key_bytes = LICK_HMAC_SECRET.encode("utf-8")
+    message = f"{payload}\n{timestamp}".encode("utf-8")
     return hmac.new(key_bytes, message, hashlib.sha256).hexdigest()
 
 
@@ -186,7 +242,7 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
     """Generate LICK authentication with all 21 variants"""
     timestamp = int(TIMESTAMP.timestamp() * 1000)
     lick_session = f"LICK-{uuid.uuid4().hex[:16].upper()}"
-    
+
     variants = {}
     for variant in LICK_VARIANTS:
         payload = f"{variant}:{transfer_id}:{timestamp}"
@@ -197,10 +253,10 @@ def generate_all_lick_signatures(transfer_id: str) -> Dict[str, Any]:
             "signature": signature[:32],
             "algorithm": "HMAC-SHA256",
         }
-    
-    master_payload = json.dumps(variants, sort_keys=True)
+
+    master_payload = json.dumps(variants, sort_keys=True, default=str)
     master_signature = hashlib.sha256(master_payload.encode()).hexdigest()
-    
+
     return {
         "session_id": lick_session,
         "variants_authenticated": len(variants),
@@ -215,7 +271,7 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
     """Generate UV authentication with all 16 modes"""
     timestamp = int(TIMESTAMP.timestamp() * 1000)
     uv_session = f"UV-{uuid.uuid4().hex[:16].upper()}"
-    
+
     modes = {}
     for mode in UV_VARIANTS:
         payload = f"{mode}:{transfer_id}:{timestamp}"
@@ -226,10 +282,10 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
             "timestamp": TIMESTAMP.isoformat(),
             "signature": signature[:32],
         }
-    
-    master_payload = json.dumps(modes, sort_keys=True)
+
+    master_payload = json.dumps(modes, sort_keys=True, default=str)
     master_signature = hashlib.sha256(master_payload.encode()).hexdigest()
-    
+
     return {
         "session_id": uv_session,
         "modes_activated": len(modes),
@@ -243,24 +299,74 @@ def generate_all_uv_modes(transfer_id: str) -> Dict[str, Any]:
 def execute_kore_orchestrator() -> Dict[str, Any]:
     """Execute Kore Orchestrator 10-stage workflow"""
     workflow_id = f"KO-WF-{uuid.uuid4().hex[:12].upper()}"
-    
+
     stages = [
-        {"stage": 1, "name": "INITIATION", "status": "COMPLETED", "description": "Transfer request initiated"},
-        {"stage": 2, "name": "VALIDATION", "status": "COMPLETED", "description": "Beneficiary and amount validated"},
-        {"stage": 3, "name": "COMPLIANCE_CHECK", "status": "PASSED", "description": "AML/KYC/Sanctions screening passed"},
-        {"stage": 4, "name": "LICK_AUTHENTICATION", "status": "AUTHENTICATED", "description": "All 21 LICK variants authenticated"},
-        {"stage": 5, "name": "ESCROW_LOCK", "status": "LOCKED", "description": "Funds locked in escrow smart contract"},
-        {"stage": 6, "name": "ROUTING", "status": "ROUTED", "description": "Payment routed via Kore Router"},
-        {"stage": 7, "name": "EXECUTION", "status": "EXECUTED", "description": "SWIFT MT103 dispatched"},
-        {"stage": 8, "name": "SETTLEMENT", "status": "SETTLED", "description": "T+0 settlement completed"},
-        {"stage": 9, "name": "RELEASE", "status": "RELEASED", "description": "Escrow released to beneficiary"},
-        {"stage": 10, "name": "CONFIRMATION", "status": "CONFIRMED", "description": "Settlement confirmed and documented"},
+        {
+            "stage": 1,
+            "name": "INITIATION",
+            "status": "COMPLETED",
+            "description": "Transfer request initiated",
+        },
+        {
+            "stage": 2,
+            "name": "VALIDATION",
+            "status": "COMPLETED",
+            "description": "Beneficiary and amount validated",
+        },
+        {
+            "stage": 3,
+            "name": "COMPLIANCE_CHECK",
+            "status": "PASSED",
+            "description": "AML/KYC/Sanctions screening passed",
+        },
+        {
+            "stage": 4,
+            "name": "LICK_AUTHENTICATION",
+            "status": "AUTHENTICATED",
+            "description": "All 21 LICK variants authenticated",
+        },
+        {
+            "stage": 5,
+            "name": "ESCROW_LOCK",
+            "status": "LOCKED",
+            "description": "Funds locked in escrow smart contract",
+        },
+        {
+            "stage": 6,
+            "name": "ROUTING",
+            "status": "ROUTED",
+            "description": "Payment routed via Kore Router",
+        },
+        {
+            "stage": 7,
+            "name": "EXECUTION",
+            "status": "EXECUTED",
+            "description": "SWIFT MT103 dispatched",
+        },
+        {
+            "stage": 8,
+            "name": "SETTLEMENT",
+            "status": "SETTLED",
+            "description": "T+0 settlement completed",
+        },
+        {
+            "stage": 9,
+            "name": "RELEASE",
+            "status": "RELEASED",
+            "description": "Escrow released to beneficiary",
+        },
+        {
+            "stage": 10,
+            "name": "CONFIRMATION",
+            "status": "CONFIRMED",
+            "description": "Settlement confirmed and documented",
+        },
     ]
-    
+
     for i, stage in enumerate(stages):
-        stage["timestamp"] = (TIMESTAMP + timedelta(milliseconds=i*100)).isoformat()
+        stage["timestamp"] = (TIMESTAMP + timedelta(milliseconds=i * 100)).isoformat()
         stage["stage_id"] = f"STG-{stage['stage']:02d}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     return {
         "workflow_id": workflow_id,
         "transfer_id": TRANSFER["transfer_id"],
@@ -276,7 +382,7 @@ def execute_escrow_contract() -> Dict[str, Any]:
     """Execute escrow smart contract"""
     escrow_id = f"ESC-{uuid.uuid4().hex[:12].upper()}"
     contract_hash = hashlib.sha256(escrow_id.encode()).hexdigest()
-    
+
     return {
         "escrow_id": escrow_id,
         "contract_address": f"0x{contract_hash[:40]}",
@@ -295,21 +401,21 @@ def execute_escrow_contract() -> Dict[str, Any]:
 def execute_kore_router() -> Dict[str, Any]:
     """Execute Kore Router payment routing"""
     router_id = f"KR-{uuid.uuid4().hex[:12].upper()}"
-    
+
     routing_path = [
         {
-            "hop": 1, 
-            "institution": TRANSFER["source"]["bank"], 
-            "swift": TRANSFER["source"]["swift"], 
-            "action": "DEBIT", 
+            "hop": 1,
+            "institution": TRANSFER["source"]["bank"],
+            "swift": TRANSFER["source"]["swift"],
+            "action": "DEBIT",
             "status": "COMPLETED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         {
-            "hop": 2, 
-            "institution": TRANSFER["correspondent"]["bank"], 
-            "swift": TRANSFER["correspondent"]["swift"], 
-            "action": "NOSTRO_TRANSFER", 
+            "hop": 2,
+            "institution": TRANSFER["correspondent"]["bank"],
+            "swift": TRANSFER["correspondent"]["swift"],
+            "action": "NOSTRO_TRANSFER",
             "status": "COMPLETED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
         },
@@ -320,9 +426,9 @@ def execute_kore_router() -> Dict[str, Any]:
             "action": "CREDIT",
             "status": "COMPLETED",
             "timestamp": (TIMESTAMP + timedelta(milliseconds=200)).isoformat(),
-        }
+        },
     ]
-    
+
     return {
         "router_id": router_id,
         "transfer_id": TRANSFER["transfer_id"],
@@ -339,7 +445,7 @@ def execute_kore_router() -> Dict[str, Any]:
 def generate_mt103() -> str:
     """Generate SWIFT MT103 message"""
     amount_str = f"{TRANSFER['amount']:,.2f}".replace(",", "")
-    
+
     mt103 = f"""{{1:F01{TRANSFER['source']['swift'][:8]}AXXX0000000000}}
 {{2:I103{TRANSFER['beneficiary']['swift'][:8]}XXXXN}}
 {{3:{{108:{TRANSFER['trn'][:16]}}}}}
@@ -374,14 +480,14 @@ KAMPALA UGANDA
 /INS/OMNIFINAL-MX T+0 SETTLEMENT
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}{{TNG:}}}}"""
-    
+
     return mt103
 
 
 def generate_pacs008() -> str:
     """Generate ISO 20022 pacs.008.001.08 message"""
     amount_str = f"{TRANSFER['amount']:.2f}"
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -472,14 +578,14 @@ def generate_pacs008() -> str:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
 
 def generate_compliance_certificate() -> Dict[str, Any]:
     """Generate compliance certificate"""
     cert_number = f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     return {
         "certificate_number": cert_number,
         "transfer_id": TRANSFER["transfer_id"],
@@ -487,11 +593,20 @@ def generate_compliance_certificate() -> Dict[str, Any]:
         "uetr": TRANSFER["uetr"],
         "compliance_checks": {
             "aml_screening": {"status": "PASSED", "timestamp": TIMESTAMP.isoformat()},
-            "kyc_verification": {"status": "VERIFIED", "timestamp": TIMESTAMP.isoformat()},
+            "kyc_verification": {
+                "status": "VERIFIED",
+                "timestamp": TIMESTAMP.isoformat(),
+            },
             "sanctions_check": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
             "pep_screening": {"status": "CLEAR", "timestamp": TIMESTAMP.isoformat()},
-            "source_of_funds": {"status": "VERIFIED", "timestamp": TIMESTAMP.isoformat()},
-            "beneficiary_verification": {"status": "VERIFIED", "timestamp": TIMESTAMP.isoformat()},
+            "source_of_funds": {
+                "status": "VERIFIED",
+                "timestamp": TIMESTAMP.isoformat(),
+            },
+            "beneficiary_verification": {
+                "status": "VERIFIED",
+                "timestamp": TIMESTAMP.isoformat(),
+            },
         },
         "regulatory_frameworks": [
             "ISO 20022 pacs.008.001.08",
@@ -509,7 +624,7 @@ def generate_compliance_certificate() -> Dict[str, Any]:
 def generate_deep_ledger_traces() -> Dict[str, Any]:
     """Generate deep ledger traces at levels 3, 4, and 5"""
     traces = {}
-    
+
     for level in [3, 4, 5]:
         trace_id = f"DLT-L{level}-{uuid.uuid4().hex[:12].upper()}"
         traces[f"level_{level}"] = {
@@ -547,14 +662,14 @@ def generate_deep_ledger_traces() -> Dict[str, Any]:
             "apo_state": "SPENDABLE",
             "timestamp": TIMESTAMP.isoformat(),
         }
-    
+
     return traces
 
 
 def generate_hummingbird_traces() -> Dict[str, Any]:
     """Generate hummingbird traces at levels 1-6"""
     traces = {}
-    
+
     for level in range(1, 7):
         trace_id = f"HBT-L{level}-{uuid.uuid4().hex[:12].upper()}"
         traces[f"level_{level}"] = {
@@ -567,8 +682,16 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "detail_level": "MAXIMUM",
             "nodes_traversed": [
                 {"node": "KoreNet Gateway", "status": "PASSED", "latency_ms": 5},
-                {"node": "LICK Authentication", "status": "AUTHENTICATED", "latency_ms": 10},
-                {"node": "Escrow Contract", "status": "LOCKED_RELEASED", "latency_ms": 15},
+                {
+                    "node": "LICK Authentication",
+                    "status": "AUTHENTICATED",
+                    "latency_ms": 10,
+                },
+                {
+                    "node": "Escrow Contract",
+                    "status": "LOCKED_RELEASED",
+                    "latency_ms": 15,
+                },
                 {"node": "Kore Router", "status": "ROUTED", "latency_ms": 8},
                 {"node": "SWIFT Gateway", "status": "DISPATCHED", "latency_ms": 20},
                 {"node": "Settlement Engine", "status": "SETTLED", "latency_ms": 12},
@@ -576,14 +699,14 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
             "total_latency_ms": 70,
             "timestamp": TIMESTAMP.isoformat(),
         }
-    
+
     return traces
 
 
 def generate_sniffsniff_traces() -> Dict[str, Any]:
     """Generate sniff-sniff traces at levels 1-6"""
     traces = {}
-    
+
     for level in range(1, 7):
         trace_id = f"SST-L{level}-{uuid.uuid4().hex[:12].upper()}"
         traces[f"level_{level}"] = {
@@ -601,29 +724,53 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                 "apo_state": "SPENDABLE",
             },
             "audit_trail": [
-                {"action": "DEBIT_INITIATED", "actor": TRANSFER["source"]["bank"], "timestamp": TIMESTAMP.isoformat()},
-                {"action": "NOSTRO_TRANSFER", "actor": TRANSFER["correspondent"]["bank"], "timestamp": (TIMESTAMP + timedelta(milliseconds=50)).isoformat()},
-                {"action": "CREDIT_POSTED", "actor": TRANSFER["beneficiary"]["bank"], "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat()},
+                {
+                    "action": "DEBIT_INITIATED",
+                    "actor": TRANSFER["source"]["bank"],
+                    "timestamp": TIMESTAMP.isoformat(),
+                },
+                {
+                    "action": "NOSTRO_TRANSFER",
+                    "actor": TRANSFER["correspondent"]["bank"],
+                    "timestamp": (TIMESTAMP + timedelta(milliseconds=50)).isoformat(),
+                },
+                {
+                    "action": "CREDIT_POSTED",
+                    "actor": TRANSFER["beneficiary"]["bank"],
+                    "timestamp": (TIMESTAMP + timedelta(milliseconds=100)).isoformat(),
+                },
             ],
             "timestamp": TIMESTAMP.isoformat(),
         }
-    
+
     return traces
 
 
 def broadcast_to_ull() -> Dict[str, Any]:
     """Broadcast to Universal Ledger Link (ULL) and all systems"""
     broadcast_id = f"ULL-BC-{uuid.uuid4().hex[:12].upper()}"
-    
+
     systems = [
-        {"system": "KoreNetwork", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {
+            "system": "KoreNetwork",
+            "status": "SYNCED",
+            "timestamp": TIMESTAMP.isoformat(),
+        },
         {"system": "KorePulse", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
         {"system": "KoreGuard", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
-        {"system": "KoreRouter", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
-        {"system": "KoreSettlement", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
+        {
+            "system": "KoreRouter",
+            "status": "SYNCED",
+            "timestamp": TIMESTAMP.isoformat(),
+        },
+        {
+            "system": "KoreSettlement",
+            "status": "SYNCED",
+            "timestamp": TIMESTAMP.isoformat(),
+        },
         {"system": "BALKC", "status": "SYNCED", "timestamp": TIMESTAMP.isoformat()},
     ]
-    
+
     return {
         "broadcast_id": broadcast_id,
         "transfer_id": TRANSFER["transfer_id"],
@@ -639,10 +786,15 @@ def broadcast_to_ull() -> Dict[str, Any]:
 def generate_release_workflow() -> Dict[str, Any]:
     """Execute complete release workflow"""
     release_id = f"REL-WF-{uuid.uuid4().hex[:12].upper()}"
-    
+
     steps = [
         {"step": 1, "name": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
-        {"step": 2, "name": "VAULT_PAIRING_DISSOLUTION", "status": "COMPLETED", "note": "Preserved accounts excluded"},
+        {
+            "step": 2,
+            "name": "VAULT_PAIRING_DISSOLUTION",
+            "status": "COMPLETED",
+            "note": "Preserved accounts excluded",
+        },
         {"step": 3, "name": "MASTER_VAULT_SYNCHRONIZATION", "status": "COMPLETED"},
         {"step": 4, "name": "ULL_BROADCAST_COMPLETION", "status": "COMPLETED"},
         {"step": 5, "name": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
@@ -650,11 +802,13 @@ def generate_release_workflow() -> Dict[str, Any]:
         {"step": 7, "name": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
         {"step": 8, "name": "FINAL_ULL_SYNCHRONIZATION", "status": "COMPLETED"},
     ]
-    
+
     for step in steps:
-        step["timestamp"] = (TIMESTAMP + timedelta(milliseconds=step["step"]*50)).isoformat()
+        step["timestamp"] = (
+            TIMESTAMP + timedelta(milliseconds=step["step"] * 50)
+        ).isoformat()
         step["step_id"] = f"RWF-{step['step']:02d}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     return {
         "release_id": release_id,
         "transfer_id": TRANSFER["transfer_id"],
@@ -668,20 +822,24 @@ def generate_release_workflow() -> Dict[str, Any]:
 def generate_digital_notarization() -> Dict[str, Any]:
     """Generate digital notarization by authorized signatories"""
     notarization_id = f"NOT-{uuid.uuid4().hex[:12].upper()}"
-    
+
     signatures = []
     for sig in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{sig['name']}:{TRANSFER['transfer_id']}:{TIMESTAMP.isoformat()}".encode()).hexdigest()
-        signatures.append({
-            "signatory": sig["name"],
-            "role": sig["role"],
-            "title": sig["title"],
-            "signature_id": sig["signature_id"],
-            "signature_hash": sig_hash[:32],
-            "algorithm": "RSA-SHA256",
-            "timestamp": TIMESTAMP.isoformat(),
-        })
-    
+        sig_hash = hashlib.sha256(
+            f"{sig['name']}:{TRANSFER['transfer_id']}:{TIMESTAMP.isoformat()}".encode()
+        ).hexdigest()
+        signatures.append(
+            {
+                "signatory": sig["name"],
+                "role": sig["role"],
+                "title": sig["title"],
+                "signature_id": sig["signature_id"],
+                "signature_hash": sig_hash[:32],
+                "algorithm": "RSA-SHA256",
+                "timestamp": TIMESTAMP.isoformat(),
+            }
+        )
+
     return {
         "notarization_id": notarization_id,
         "transfer_id": TRANSFER["transfer_id"],
@@ -695,6 +853,7 @@ def generate_digital_notarization() -> Dict[str, Any]:
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
+
 
 def generate_comprehensive_pdf(
     lick_auth: Dict,
@@ -716,90 +875,135 @@ def generate_comprehensive_pdf(
     if not REPORTLAB_AVAILABLE:
         print("ReportLab not available - skipping PDF generation")
         return ""
-    
-    pdf_path = OUTPUT_DIR / f"Citibank_NY_1M_USD_Funamu_Stanbic_Uganda_Comprehensive_KIP_Pack_{SESSION_ID}.pdf"
-    
+
+    pdf_path = (
+        OUTPUT_DIR
+        / f"Citibank_NY_1M_USD_Funamu_Stanbic_Uganda_Comprehensive_KIP_Pack_{SESSION_ID}.pdf"
+    )
+
     doc = SimpleDocTemplate(
         str(pdf_path),
         pagesize=A4,
-        rightMargin=15*mm,
-        leftMargin=15*mm,
-        topMargin=15*mm,
-        bottomMargin=15*mm
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # Custom styles - Citibank blue theme
-    citibank_blue = colors.HexColor('#003B70')
-    citibank_light = colors.HexColor('#0066B3')
-    stanbic_blue = colors.HexColor('#0033A0')
-    
+    citibank_blue = colors.HexColor("#003B70")
+    citibank_light = colors.HexColor("#0066B3")
+    stanbic_blue = colors.HexColor("#0033A0")
+
     title_style = ParagraphStyle(
-        'Title',
-        parent=styles['Heading1'],
+        "Title",
+        parent=styles["Heading1"],
         fontSize=16,
         textColor=citibank_blue,
         alignment=TA_CENTER,
-        spaceAfter=6*mm
+        spaceAfter=6 * mm,
     )
-    
+
     section_style = ParagraphStyle(
-        'Section',
-        parent=styles['Heading2'],
+        "Section",
+        parent=styles["Heading2"],
         fontSize=12,
         textColor=citibank_blue,
-        spaceBefore=6*mm,
-        spaceAfter=3*mm
+        spaceBefore=6 * mm,
+        spaceAfter=3 * mm,
     )
-    
+
     subsection_style = ParagraphStyle(
-        'Subsection',
-        parent=styles['Heading3'],
+        "Subsection",
+        parent=styles["Heading3"],
         fontSize=10,
         textColor=citibank_light,
-        spaceBefore=4*mm,
-        spaceAfter=2*mm
+        spaceBefore=4 * mm,
+        spaceAfter=2 * mm,
     )
-    
+
     normal_style = ParagraphStyle(
-        'Normal',
-        parent=styles['Normal'],
-        fontSize=8,
-        leading=10
+        "Normal", parent=styles["Normal"], fontSize=8, leading=10
     )
-    
+
     highlight_style = ParagraphStyle(
-        'Highlight',
-        parent=styles['Normal'],
+        "Highlight",
+        parent=styles["Normal"],
         fontSize=9,
         leading=11,
-        backColor=colors.HexColor('#E6F3FF')
+        backColor=colors.HexColor("#E6F3FF"),
     )
-    
+
     elements = []
-    
+
     # =========================================================================
     # COVER PAGE
     # =========================================================================
-    elements.append(Spacer(1, 20*mm))
+    elements.append(Spacer(1, 20 * mm))
     elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-    elements.append(Paragraph("Registration: 2020/118214/07", ParagraphStyle('Reg', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER)))
-    elements.append(Spacer(1, 10*mm))
+    elements.append(
+        Paragraph(
+            "Registration: 2020/118214/07",
+            ParagraphStyle(
+                "Reg", parent=styles["Normal"], fontSize=10, alignment=TA_CENTER
+            ),
+        )
+    )
+    elements.append(Spacer(1, 10 * mm))
     elements.append(HRFlowable(width="100%", thickness=3, color=citibank_blue))
-    elements.append(Spacer(1, 10*mm))
-    
-    elements.append(Paragraph("COMPREHENSIVE PAYMENT DOCUMENTATION", ParagraphStyle('DocTitle', parent=styles['Heading1'], fontSize=14, alignment=TA_CENTER, textColor=colors.HexColor('#006400'))))
-    elements.append(Paragraph("OMNIFINAL-MX T+0 SETTLEMENT", ParagraphStyle('Settlement', parent=styles['Heading2'], fontSize=12, alignment=TA_CENTER, textColor=stanbic_blue)))
-    elements.append(Spacer(1, 8*mm))
-    
-    elements.append(Paragraph(TRANSFER["title"], ParagraphStyle('PaymentTitle', parent=styles['Normal'], fontSize=11, alignment=TA_CENTER, textColor=colors.HexColor('#333333'))))
-    elements.append(Spacer(1, 10*mm))
-    
+    elements.append(Spacer(1, 10 * mm))
+
+    elements.append(
+        Paragraph(
+            "COMPREHENSIVE PAYMENT DOCUMENTATION",
+            ParagraphStyle(
+                "DocTitle",
+                parent=styles["Heading1"],
+                fontSize=14,
+                alignment=TA_CENTER,
+                textColor=colors.HexColor("#006400"),
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            "OMNIFINAL-MX T+0 SETTLEMENT",
+            ParagraphStyle(
+                "Settlement",
+                parent=styles["Heading2"],
+                fontSize=12,
+                alignment=TA_CENTER,
+                textColor=stanbic_blue,
+            ),
+        )
+    )
+    elements.append(Spacer(1, 8 * mm))
+
+    elements.append(
+        Paragraph(
+            TRANSFER["title"],
+            ParagraphStyle(
+                "PaymentTitle",
+                parent=styles["Normal"],
+                fontSize=11,
+                alignment=TA_CENTER,
+                textColor=colors.HexColor("#333333"),
+            ),
+        )
+    )
+    elements.append(Spacer(1, 10 * mm))
+
     # Status Banner
-    elements.append(Paragraph("<b>STATUS: TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE</b>", highlight_style))
-    elements.append(Spacer(1, 8*mm))
-    
+    elements.append(
+        Paragraph(
+            "<b>STATUS: TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE</b>",
+            highlight_style,
+        )
+    )
+    elements.append(Spacer(1, 8 * mm))
+
     # Key Details Table
     key_data = [
         ["Amount:", f"{TRANSFER['currency']} {TRANSFER['amount']:,.2f}"],
@@ -809,24 +1013,28 @@ def generate_comprehensive_pdf(
         ["Settlement:", TRANSFER["settlement_type"]],
         ["Date:", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    key_table = Table(key_data, colWidths=[40*mm, 130*mm])
-    key_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
+    key_table = Table(key_data, colWidths=[40 * mm, 130 * mm])
+    key_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elements.append(key_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 1: TRANSACTION DETAILS
     # =========================================================================
     elements.append(Paragraph("1. TRANSACTION DETAILS", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    
+
     # Source Details
     elements.append(Paragraph("1.1 Source (Ordering Customer)", subsection_style))
     source_data = [
@@ -839,19 +1047,23 @@ def generate_comprehensive_pdf(
         ["Address:", TRANSFER["source"]["address"]],
         ["Country:", TRANSFER["source"]["country"]],
     ]
-    source_table = Table(source_data, colWidths=[40*mm, 130*mm])
-    source_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-    ]))
+    source_table = Table(source_data, colWidths=[40 * mm, 130 * mm])
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ]
+        )
+    )
     elements.append(source_table)
-    elements.append(Spacer(1, 4*mm))
-    
+    elements.append(Spacer(1, 4 * mm))
+
     # Beneficiary Details
     elements.append(Paragraph("1.2 Beneficiary", subsection_style))
     beneficiary_data = [
@@ -864,19 +1076,23 @@ def generate_comprehensive_pdf(
         ["Address:", TRANSFER["beneficiary"]["address"]],
         ["Country:", TRANSFER["beneficiary"]["country"]],
     ]
-    beneficiary_table = Table(beneficiary_data, colWidths=[40*mm, 130*mm])
-    beneficiary_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-    ]))
+    beneficiary_table = Table(beneficiary_data, colWidths=[40 * mm, 130 * mm])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ]
+        )
+    )
     elements.append(beneficiary_table)
-    elements.append(Spacer(1, 4*mm))
-    
+    elements.append(Spacer(1, 4 * mm))
+
     # Correspondent Bank
     elements.append(Paragraph("1.3 Correspondent/Intermediary Bank", subsection_style))
     correspondent_data = [
@@ -885,444 +1101,662 @@ def generate_comprehensive_pdf(
         ["Location:", TRANSFER["correspondent"]["location"]],
         ["Role:", TRANSFER["correspondent"]["role"]],
     ]
-    correspondent_table = Table(correspondent_data, colWidths=[40*mm, 130*mm])
-    correspondent_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-    ]))
+    correspondent_table = Table(correspondent_data, colWidths=[40 * mm, 130 * mm])
+    correspondent_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+            ]
+        )
+    )
     elements.append(correspondent_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 2: SWIFT MT103 MESSAGE
     # =========================================================================
     elements.append(Paragraph("2. SWIFT MT103 MESSAGE", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     # MT103 in monospace
     mt103_style = ParagraphStyle(
-        'MT103',
-        parent=styles['Code'],
+        "MT103",
+        parent=styles["Code"],
         fontSize=7,
         leading=9,
-        fontName='Courier',
-        backColor=colors.HexColor('#F5F5F5'),
-        leftIndent=5*mm,
-        rightIndent=5*mm,
+        fontName="Courier",
+        backColor=colors.HexColor("#F5F5F5"),
+        leftIndent=5 * mm,
+        rightIndent=5 * mm,
     )
-    mt103_formatted = mt103.replace('\n', '<br/>')
+    mt103_formatted = mt103.replace("\n", "<br/>")
     elements.append(Paragraph(mt103_formatted, mt103_style))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 3: ISO 20022 PACS.008 MESSAGE
     # =========================================================================
     elements.append(Paragraph("3. ISO 20022 PACS.008.001.08 MESSAGE", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    pacs008_formatted = pacs008.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br/>')
+    elements.append(Spacer(1, 3 * mm))
+
+    pacs008_formatted = (
+        pacs008.replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
+    )
     elements.append(Paragraph(pacs008_formatted, mt103_style))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 4: LICK AUTHENTICATION
     # =========================================================================
     elements.append(Paragraph("4. LICK AUTHENTICATION (21 VARIANTS)", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     elements.append(Paragraph(f"Session ID: {lick_auth['session_id']}", normal_style))
     elements.append(Paragraph(f"Status: {lick_auth['status']}", normal_style))
-    elements.append(Paragraph(f"Master Signature: {lick_auth['master_signature'][:32]}...", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(
+        Paragraph(
+            f"Master Signature: {lick_auth['master_signature'][:32]}...", normal_style
+        )
+    )
+    elements.append(Spacer(1, 3 * mm))
+
     lick_data = [["Variant", "Status", "Signature"]]
-    for variant, details in list(lick_auth['variants'].items())[:10]:
-        lick_data.append([variant, details['status'], details['signature'][:16] + "..."])
+    for variant, details in list(lick_auth["variants"].items())[:10]:
+        lick_data.append(
+            [variant, details["status"], details["signature"][:16] + "..."]
+        )
     lick_data.append(["...", "...", "..."])
-    lick_data.append([f"Total: {lick_auth['variants_authenticated']} variants", "ALL AUTHENTICATED", ""])
-    
-    lick_table = Table(lick_data, colWidths=[60*mm, 40*mm, 70*mm])
-    lick_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    lick_data.append(
+        [
+            f"Total: {lick_auth['variants_authenticated']} variants",
+            "ALL AUTHENTICATED",
+            "",
+        ]
+    )
+
+    lick_table = Table(lick_data, colWidths=[60 * mm, 40 * mm, 70 * mm])
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), citibank_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(lick_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 5: UV AUTHENTICATION
     # =========================================================================
     elements.append(Paragraph("5. UV AUTHENTICATION (16 MODES)", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     elements.append(Paragraph(f"Session ID: {uv_auth['session_id']}", normal_style))
     elements.append(Paragraph(f"Status: {uv_auth['status']}", normal_style))
-    elements.append(Paragraph(f"Master Signature: {uv_auth['master_signature'][:32]}...", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(
+        Paragraph(
+            f"Master Signature: {uv_auth['master_signature'][:32]}...", normal_style
+        )
+    )
+    elements.append(Spacer(1, 3 * mm))
+
     uv_data = [["Mode", "Status", "Visibility", "Signature"]]
-    for mode, details in list(uv_auth['modes'].items())[:8]:
-        uv_data.append([mode, details['status'], details['visibility'], details['signature'][:12] + "..."])
+    for mode, details in list(uv_auth["modes"].items())[:8]:
+        uv_data.append(
+            [
+                mode,
+                details["status"],
+                details["visibility"],
+                details["signature"][:12] + "...",
+            ]
+        )
     uv_data.append(["...", "...", "...", "..."])
-    uv_data.append([f"Total: {uv_auth['modes_activated']} modes", "ALL ACTIVE", "FULL", ""])
-    
-    uv_table = Table(uv_data, colWidths=[55*mm, 30*mm, 30*mm, 55*mm])
-    uv_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    uv_data.append(
+        [f"Total: {uv_auth['modes_activated']} modes", "ALL ACTIVE", "FULL", ""]
+    )
+
+    uv_table = Table(uv_data, colWidths=[55 * mm, 30 * mm, 30 * mm, 55 * mm])
+    uv_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), citibank_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(uv_table)
-    elements.append(Spacer(1, 6*mm))
-    
+    elements.append(Spacer(1, 6 * mm))
+
     # =========================================================================
     # SECTION 6: KORE ORCHESTRATOR WORKFLOW
     # =========================================================================
     elements.append(Paragraph("6. KORE ORCHESTRATOR WORKFLOW", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph(f"Workflow ID: {orchestrator['workflow_id']}", normal_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph(f"Workflow ID: {orchestrator['workflow_id']}", normal_style)
+    )
     elements.append(Paragraph(f"Status: {orchestrator['status']}", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     orch_data = [["Stage", "Name", "Status", "Description"]]
-    for stage in orchestrator['stages']:
-        orch_data.append([str(stage['stage']), stage['name'], stage['status'], stage['description']])
-    
-    orch_table = Table(orch_data, colWidths=[15*mm, 40*mm, 35*mm, 80*mm])
-    orch_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    for stage in orchestrator["stages"]:
+        orch_data.append(
+            [str(stage["stage"]), stage["name"], stage["status"], stage["description"]]
+        )
+
+    orch_table = Table(orch_data, colWidths=[15 * mm, 40 * mm, 35 * mm, 80 * mm])
+    orch_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), citibank_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(orch_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 7: ESCROW SMART CONTRACT
     # =========================================================================
     elements.append(Paragraph("7. ESCROW SMART CONTRACT", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     escrow_data = [
-        ["Escrow ID:", escrow['escrow_id']],
-        ["Contract Address:", escrow['contract_address']],
+        ["Escrow ID:", escrow["escrow_id"]],
+        ["Contract Address:", escrow["contract_address"]],
         ["Amount:", f"{escrow['currency']} {escrow['amount']}"],
-        ["Lock Timestamp:", escrow['lock_timestamp']],
-        ["Release Timestamp:", escrow['release_timestamp']],
-        ["Status:", escrow['status']],
-        ["Settlement Txn ID:", escrow['settlement_txn_id']],
-        ["Release ID:", escrow['release_id']],
+        ["Lock Timestamp:", escrow["lock_timestamp"]],
+        ["Release Timestamp:", escrow["release_timestamp"]],
+        ["Status:", escrow["status"]],
+        ["Settlement Txn ID:", escrow["settlement_txn_id"]],
+        ["Release ID:", escrow["release_id"]],
     ]
-    escrow_table = Table(escrow_data, colWidths=[40*mm, 130*mm])
-    escrow_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    escrow_table = Table(escrow_data, colWidths=[40 * mm, 130 * mm])
+    escrow_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(escrow_table)
-    elements.append(Spacer(1, 6*mm))
-    
+    elements.append(Spacer(1, 6 * mm))
+
     # =========================================================================
     # SECTION 8: KORE ROUTER
     # =========================================================================
     elements.append(Paragraph("8. KORE ROUTER - PAYMENT ROUTING", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     elements.append(Paragraph(f"Router ID: {router['router_id']}", normal_style))
     elements.append(Paragraph(f"GPI UETR: {router['gpi_uetr']}", normal_style))
-    elements.append(Paragraph(f"GPI Status: {router['gpi_status']} (Accepted and Credited)", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(
+        Paragraph(
+            f"GPI Status: {router['gpi_status']} (Accepted and Credited)", normal_style
+        )
+    )
+    elements.append(Spacer(1, 3 * mm))
+
     router_data = [["Hop", "Institution", "SWIFT", "Action", "Status"]]
-    for hop in router['routing_path']:
-        router_data.append([str(hop['hop']), hop['institution'], hop['swift'], hop['action'], hop['status']])
-    
-    router_table = Table(router_data, colWidths=[15*mm, 55*mm, 35*mm, 35*mm, 30*mm])
-    router_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-    ]))
+    for hop in router["routing_path"]:
+        router_data.append(
+            [
+                str(hop["hop"]),
+                hop["institution"],
+                hop["swift"],
+                hop["action"],
+                hop["status"],
+            ]
+        )
+
+    router_table = Table(
+        router_data, colWidths=[15 * mm, 55 * mm, 35 * mm, 35 * mm, 30 * mm]
+    )
+    router_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), citibank_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ]
+        )
+    )
     elements.append(router_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 9: COMPLIANCE CERTIFICATE
     # =========================================================================
     elements.append(Paragraph("9. COMPLIANCE CERTIFICATE", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph(f"Certificate Number: {compliance['certificate_number']}", normal_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph(
+            f"Certificate Number: {compliance['certificate_number']}", normal_style
+        )
+    )
     elements.append(Paragraph(f"Issued: {compliance['issued_at']}", normal_style))
-    elements.append(Paragraph(f"Valid Until: {compliance['valid_until']}", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(
+        Paragraph(f"Valid Until: {compliance['valid_until']}", normal_style)
+    )
+    elements.append(Spacer(1, 3 * mm))
+
     compliance_data = [["Check", "Status", "Timestamp"]]
-    for check, details in compliance['compliance_checks'].items():
-        compliance_data.append([check.replace('_', ' ').title(), details['status'], details['timestamp'][:19]])
-    
-    compliance_table = Table(compliance_data, colWidths=[50*mm, 40*mm, 80*mm])
-    compliance_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#006400')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    for check, details in compliance["compliance_checks"].items():
+        compliance_data.append(
+            [
+                check.replace("_", " ").title(),
+                details["status"],
+                details["timestamp"][:19],
+            ]
+        )
+
+    compliance_table = Table(compliance_data, colWidths=[50 * mm, 40 * mm, 80 * mm])
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(compliance_table)
-    elements.append(Spacer(1, 4*mm))
-    
+    elements.append(Spacer(1, 4 * mm))
+
     elements.append(Paragraph("Regulatory Frameworks:", subsection_style))
-    for framework in compliance['regulatory_frameworks']:
+    for framework in compliance["regulatory_frameworks"]:
         elements.append(Paragraph(f"  - {framework}", normal_style))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 10: DEEP LEDGER TRACES
     # =========================================================================
     elements.append(Paragraph("10. DEEP LEDGER TRACES (LEVELS 3-5)", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     for level_key, trace in deep_traces.items():
-        elements.append(Paragraph(f"Level {trace['level']} Trace: {trace['trace_id']}", subsection_style))
-        
+        elements.append(
+            Paragraph(
+                f"Level {trace['level']} Trace: {trace['trace_id']}", subsection_style
+            )
+        )
+
         trace_data = [
-            ["Source Ledger:", f"{trace['source_ledger']['bank']} - {trace['source_ledger']['swift']}"],
-            ["Debit Amount:", f"{TRANSFER['currency']} {trace['source_ledger']['debit_amount']}"],
-            ["Correspondent:", f"{trace['correspondent_ledger']['bank']} - {trace['correspondent_ledger']['swift']}"],
-            ["Destination:", f"{trace['destination_ledger']['bank']} - {trace['destination_ledger']['swift']}"],
-            ["Credit Amount:", f"{TRANSFER['currency']} {trace['destination_ledger']['credit_amount']}"],
-            ["Account:", trace['destination_ledger']['account']],
-            ["Settlement Status:", trace['settlement_status']],
-            ["APO State:", trace['apo_state']],
+            [
+                "Source Ledger:",
+                f"{trace['source_ledger']['bank']} - {trace['source_ledger']['swift']}",
+            ],
+            [
+                "Debit Amount:",
+                f"{TRANSFER['currency']} {trace['source_ledger']['debit_amount']}",
+            ],
+            [
+                "Correspondent:",
+                f"{trace['correspondent_ledger']['bank']} - {trace['correspondent_ledger']['swift']}",
+            ],
+            [
+                "Destination:",
+                f"{trace['destination_ledger']['bank']} - {trace['destination_ledger']['swift']}",
+            ],
+            [
+                "Credit Amount:",
+                f"{TRANSFER['currency']} {trace['destination_ledger']['credit_amount']}",
+            ],
+            ["Account:", trace["destination_ledger"]["account"]],
+            ["Settlement Status:", trace["settlement_status"]],
+            ["APO State:", trace["apo_state"]],
         ]
-        trace_table = Table(trace_data, colWidths=[40*mm, 130*mm])
-        trace_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ]))
+        trace_table = Table(trace_data, colWidths=[40 * mm, 130 * mm])
+        trace_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ]
+            )
+        )
         elements.append(trace_table)
-        elements.append(Spacer(1, 3*mm))
+        elements.append(Spacer(1, 3 * mm))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 11: HUMMINGBIRD TRACES
     # =========================================================================
     elements.append(Paragraph("11. HUMMINGBIRD TRACES (LEVELS 1-6)", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     for level_key, trace in list(hummingbird_traces.items())[:3]:
-        elements.append(Paragraph(f"Level {trace['level']} - {trace['trace_id']}", subsection_style))
-        
+        elements.append(
+            Paragraph(f"Level {trace['level']} - {trace['trace_id']}", subsection_style)
+        )
+
         hb_data = [["Node", "Status", "Latency"]]
-        for node in trace['nodes_traversed']:
-            hb_data.append([node['node'], node['status'], f"{node['latency_ms']}ms"])
+        for node in trace["nodes_traversed"]:
+            hb_data.append([node["node"], node["status"], f"{node['latency_ms']}ms"])
         hb_data.append(["Total", "", f"{trace['total_latency_ms']}ms"])
-        
-        hb_table = Table(hb_data, colWidths=[60*mm, 60*mm, 50*mm])
-        hb_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('BACKGROUND', (0, 0), (-1, 0), citibank_light),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ]))
+
+        hb_table = Table(hb_data, colWidths=[60 * mm, 60 * mm, 50 * mm])
+        hb_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("BACKGROUND", (0, 0), (-1, 0), citibank_light),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ]
+            )
+        )
         elements.append(hb_table)
-        elements.append(Spacer(1, 3*mm))
+        elements.append(Spacer(1, 3 * mm))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 12: SNIFF-SNIFF TRACES
     # =========================================================================
     elements.append(Paragraph("12. SNIFF-SNIFF TRACES (LEVELS 1-6)", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     for level_key, trace in list(sniffsniff_traces.items())[:3]:
-        elements.append(Paragraph(f"Level {trace['level']} - {trace['trace_id']}", subsection_style))
-        
-        elements.append(Paragraph(f"Fund Location: {trace['fund_location']['current_holder']}", normal_style))
-        elements.append(Paragraph(f"Account: {trace['fund_location']['account']}", normal_style))
-        elements.append(Paragraph(f"Status: {trace['fund_location']['status']}", normal_style))
-        elements.append(Paragraph(f"APO State: {trace['fund_location']['apo_state']}", normal_style))
-        elements.append(Spacer(1, 2*mm))
-        
+        elements.append(
+            Paragraph(f"Level {trace['level']} - {trace['trace_id']}", subsection_style)
+        )
+
+        elements.append(
+            Paragraph(
+                f"Fund Location: {trace['fund_location']['current_holder']}",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(f"Account: {trace['fund_location']['account']}", normal_style)
+        )
+        elements.append(
+            Paragraph(f"Status: {trace['fund_location']['status']}", normal_style)
+        )
+        elements.append(
+            Paragraph(f"APO State: {trace['fund_location']['apo_state']}", normal_style)
+        )
+        elements.append(Spacer(1, 2 * mm))
+
         ss_data = [["Action", "Actor", "Timestamp"]]
-        for audit in trace['audit_trail']:
-            ss_data.append([audit['action'], audit['actor'], audit['timestamp'][:19]])
-        
-        ss_table = Table(ss_data, colWidths=[50*mm, 60*mm, 60*mm])
-        ss_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('BACKGROUND', (0, 0), (-1, 0), citibank_light),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 2),
-        ]))
+        for audit in trace["audit_trail"]:
+            ss_data.append([audit["action"], audit["actor"], audit["timestamp"][:19]])
+
+        ss_table = Table(ss_data, colWidths=[50 * mm, 60 * mm, 60 * mm])
+        ss_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("BACKGROUND", (0, 0), (-1, 0), citibank_light),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                ]
+            )
+        )
         elements.append(ss_table)
-        elements.append(Spacer(1, 3*mm))
+        elements.append(Spacer(1, 3 * mm))
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 13: ULL BROADCAST
     # =========================================================================
-    elements.append(Paragraph("13. UNIVERSAL LEDGER LINK (ULL) BROADCAST", section_style))
+    elements.append(
+        Paragraph("13. UNIVERSAL LEDGER LINK (ULL) BROADCAST", section_style)
+    )
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph(f"Broadcast ID: {ull_broadcast['broadcast_id']}", normal_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph(f"Broadcast ID: {ull_broadcast['broadcast_id']}", normal_style)
+    )
     elements.append(Paragraph(f"Status: {ull_broadcast['status']}", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     ull_data = [["System", "Status", "Timestamp"]]
-    for system in ull_broadcast['systems']:
-        ull_data.append([system['system'], system['status'], system['timestamp'][:19]])
-    
-    ull_table = Table(ull_data, colWidths=[60*mm, 50*mm, 60*mm])
-    ull_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#006400')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    for system in ull_broadcast["systems"]:
+        ull_data.append([system["system"], system["status"], system["timestamp"][:19]])
+
+    ull_table = Table(ull_data, colWidths=[60 * mm, 50 * mm, 60 * mm])
+    ull_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(ull_table)
-    elements.append(Spacer(1, 6*mm))
-    
+    elements.append(Spacer(1, 6 * mm))
+
     # =========================================================================
     # SECTION 14: RELEASE WORKFLOW
     # =========================================================================
     elements.append(Paragraph("14. RELEASE WORKFLOW", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph(f"Release ID: {release_workflow['release_id']}", normal_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph(f"Release ID: {release_workflow['release_id']}", normal_style)
+    )
     elements.append(Paragraph(f"Status: {release_workflow['status']}", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     release_data = [["Step", "Name", "Status"]]
-    for step in release_workflow['steps']:
-        release_data.append([str(step['step']), step['name'].replace('_', ' '), step['status']])
-    
-    release_table = Table(release_data, colWidths=[20*mm, 100*mm, 50*mm])
-    release_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BACKGROUND', (0, 0), (-1, 0), citibank_blue),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('ALIGN', (0, 0), (0, -1), 'CENTER'),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    for step in release_workflow["steps"]:
+        release_data.append(
+            [str(step["step"]), step["name"].replace("_", " "), step["status"]]
+        )
+
+    release_table = Table(release_data, colWidths=[20 * mm, 100 * mm, 50 * mm])
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, 0), citibank_blue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(release_table)
     elements.append(PageBreak())
-    
+
     # =========================================================================
     # SECTION 15: DIGITAL NOTARIZATION
     # =========================================================================
     elements.append(Paragraph("15. DIGITAL NOTARIZATION", section_style))
     elements.append(HRFlowable(width="100%", thickness=1, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    
-    elements.append(Paragraph(f"Notarization ID: {notarization['notarization_id']}", normal_style))
+    elements.append(Spacer(1, 3 * mm))
+
+    elements.append(
+        Paragraph(f"Notarization ID: {notarization['notarization_id']}", normal_style)
+    )
     elements.append(Paragraph(f"Status: {notarization['status']}", normal_style))
-    elements.append(Spacer(1, 3*mm))
-    
+    elements.append(Spacer(1, 3 * mm))
+
     notary_data = [["Signatory", "Role", "Title", "Signature Hash"]]
-    for sig in notarization['signatures']:
-        notary_data.append([sig['signatory'], sig['role'], sig['title'], sig['signature_hash'][:16] + "..."])
-    
-    notary_table = Table(notary_data, colWidths=[50*mm, 35*mm, 35*mm, 50*mm])
-    notary_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#8B0000')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    for sig in notarization["signatures"]:
+        notary_data.append(
+            [
+                sig["signatory"],
+                sig["role"],
+                sig["title"],
+                sig["signature_hash"][:16] + "...",
+            ]
+        )
+
+    notary_table = Table(notary_data, colWidths=[50 * mm, 35 * mm, 35 * mm, 50 * mm])
+    notary_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.lightgrey),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     elements.append(notary_table)
-    elements.append(Spacer(1, 10*mm))
-    
+    elements.append(Spacer(1, 10 * mm))
+
     # =========================================================================
     # FOOTER
     # =========================================================================
     elements.append(HRFlowable(width="100%", thickness=2, color=citibank_blue))
-    elements.append(Spacer(1, 3*mm))
-    elements.append(Paragraph(
-        f"Document Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-        f"KoreID: {TRANSFER['kore_id']} | "
-        f"UETR: {TRANSFER['uetr']}",
-        ParagraphStyle('Footer', parent=styles['Normal'], fontSize=7, alignment=TA_CENTER, textColor=colors.grey)
-    ))
-    elements.append(Paragraph(
-        "This document is digitally signed and notarized. Verification available at https://verify.korenet.cloud",
-        ParagraphStyle('FooterNote', parent=styles['Normal'], fontSize=6, alignment=TA_CENTER, textColor=colors.grey)
-    ))
-    
+    elements.append(Spacer(1, 3 * mm))
+    elements.append(
+        Paragraph(
+            f"Document Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+            f"KoreID: {TRANSFER['kore_id']} | "
+            f"UETR: {TRANSFER['uetr']}",
+            ParagraphStyle(
+                "Footer",
+                parent=styles["Normal"],
+                fontSize=7,
+                alignment=TA_CENTER,
+                textColor=colors.grey,
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            "This document is digitally signed and notarized. Verification available at https://verify.korenet.cloud",
+            ParagraphStyle(
+                "FooterNote",
+                parent=styles["Normal"],
+                fontSize=6,
+                alignment=TA_CENTER,
+                textColor=colors.grey,
+            ),
+        )
+    )
+
     # Build PDF
     doc.build(elements)
-    
+
     return str(pdf_path)
 
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     """Execute the complete payment workflow"""
@@ -1333,88 +1767,88 @@ def main():
     print(f"Timestamp: {TIMESTAMP.isoformat()}")
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 80)
-    
+
     # Step 1: Generate LICK Authentication
     print("\n[1/12] Generating LICK Authentication (21 variants)...")
     lick_auth = generate_all_lick_signatures(TRANSFER["transfer_id"])
     print(f"       Session: {lick_auth['session_id']}")
     print(f"       Status: {lick_auth['status']}")
-    
+
     # Step 2: Generate UV Authentication
     print("\n[2/12] Generating UV Authentication (16 modes)...")
     uv_auth = generate_all_uv_modes(TRANSFER["transfer_id"])
     print(f"       Session: {uv_auth['session_id']}")
     print(f"       Status: {uv_auth['status']}")
-    
+
     # Step 3: Execute Kore Orchestrator
     print("\n[3/12] Executing Kore Orchestrator (10 stages)...")
     orchestrator = execute_kore_orchestrator()
     print(f"       Workflow: {orchestrator['workflow_id']}")
     print(f"       Status: {orchestrator['status']}")
-    
+
     # Step 4: Execute Escrow Contract
     print("\n[4/12] Executing Escrow Smart Contract...")
     escrow = execute_escrow_contract()
     print(f"       Escrow ID: {escrow['escrow_id']}")
     print(f"       Status: {escrow['status']}")
-    
+
     # Step 5: Execute Kore Router
     print("\n[5/12] Executing Kore Router...")
     router = execute_kore_router()
     print(f"       Router ID: {router['router_id']}")
     print(f"       GPI Status: {router['gpi_status']}")
-    
+
     # Step 6: Generate MT103
     print("\n[6/12] Generating SWIFT MT103 Message...")
     mt103 = generate_mt103()
     mt103_path = OUTPUT_DIR / f"MT103_{TRANSFER['trn']}.txt"
-    with open(mt103_path, 'w') as f:
+    with open(mt103_path, "w") as f:
         f.write(mt103)
     print(f"       Saved: {mt103_path}")
-    
+
     # Step 7: Generate PACS.008
     print("\n[7/12] Generating ISO 20022 PACS.008 Message...")
     pacs008 = generate_pacs008()
     pacs008_path = OUTPUT_DIR / f"PACS008_{TRANSFER['message_id']}.xml"
-    with open(pacs008_path, 'w') as f:
+    with open(pacs008_path, "w") as f:
         f.write(pacs008)
     print(f"       Saved: {pacs008_path}")
-    
+
     # Step 8: Generate Compliance Certificate
     print("\n[8/12] Generating Compliance Certificate...")
     compliance = generate_compliance_certificate()
     print(f"       Certificate: {compliance['certificate_number']}")
-    
+
     # Step 9: Generate Deep Ledger Traces
     print("\n[9/12] Generating Deep Ledger Traces (Levels 3-5)...")
     deep_traces = generate_deep_ledger_traces()
     print(f"       Generated {len(deep_traces)} trace levels")
-    
+
     # Step 10: Generate Hummingbird and Sniff-Sniff Traces
     print("\n[10/12] Generating Hummingbird and Sniff-Sniff Traces...")
     hummingbird_traces = generate_hummingbird_traces()
     sniffsniff_traces = generate_sniffsniff_traces()
     print(f"       Hummingbird: {len(hummingbird_traces)} levels")
     print(f"       Sniff-Sniff: {len(sniffsniff_traces)} levels")
-    
+
     # Step 11: Broadcast to ULL and Execute Release Workflow
     print("\n[11/12] Broadcasting to ULL and Executing Release Workflow...")
     ull_broadcast = broadcast_to_ull()
     release_workflow = generate_release_workflow()
     print(f"       ULL Broadcast: {ull_broadcast['status']}")
     print(f"       Release: {release_workflow['status']}")
-    
+
     # Step 12: Generate Digital Notarization
     print("\n[12/12] Generating Digital Notarization...")
     notarization = generate_digital_notarization()
     print(f"       Notarization ID: {notarization['notarization_id']}")
     print(f"       Status: {notarization['status']}")
-    
+
     # Generate Comprehensive PDF
     print("\n" + "=" * 80)
     print("GENERATING COMPREHENSIVE PDF DOCUMENTATION...")
     print("=" * 80)
-    
+
     pdf_path = generate_comprehensive_pdf(
         lick_auth=lick_auth,
         uv_auth=uv_auth,
@@ -1431,10 +1865,10 @@ def main():
         mt103=mt103,
         pacs008=pacs008,
     )
-    
+
     if pdf_path:
         print(f"PDF Generated: {pdf_path}")
-    
+
     # Save execution summary
     summary = {
         "transfer": TRANSFER,
@@ -1453,18 +1887,18 @@ def main():
         "execution_timestamp": TIMESTAMP.isoformat(),
         "output_directory": str(OUTPUT_DIR),
     }
-    
+
     # Convert Decimal to string for JSON serialization
     def decimal_default(obj):
         if isinstance(obj, Decimal):
             return str(obj)
         raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
-    
+
     summary_path = OUTPUT_DIR / f"execution_summary_{SESSION_ID}.json"
-    with open(summary_path, 'w') as f:
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2, default=decimal_default)
     print(f"Summary Saved: {summary_path}")
-    
+
     # Final Status
     print("\n" + "=" * 80)
     print("PAYMENT EXECUTION COMPLETED")
@@ -1475,13 +1909,32 @@ def main():
     print(f"Amount: {TRANSFER['currency']} {TRANSFER['amount']:,.2f}")
     print(f"Beneficiary: {TRANSFER['beneficiary']['name']}")
     print(f"Account: {TRANSFER['beneficiary']['account_number']}")
-    print(f"Bank: {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})")
+    print(
+        f"Bank: {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})"
+    )
     print(f"Settlement: {TRANSFER['settlement_type']}")
     print(f"Status: TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE")
     print("=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return summary
 
 

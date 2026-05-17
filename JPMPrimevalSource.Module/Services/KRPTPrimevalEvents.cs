@@ -82,7 +82,7 @@ namespace JPMPrimevalSource.Module.Services
                 Metadata = new Dictionary<string, string>
                 {
                     ["source"] = "KRPTPrimevalEvents",
-                    ["version"] = "77.7.7",
+                    ["version"] = "7.7.7",
                     ["correlationId"] = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
                 }
             };

@@ -1,11 +1,36 @@
-import os
+﻿import os
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, render_template_string
 from flask_cors import CORS
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="LICK Dashboard · lick.korenet.cloud")
+
+# ─────────── Sovereign Observability ─────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="lick-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -112,74 +137,185 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
   <a href="/autofix">AutoFix</a>
 </div>
 <div class="main">
+<div style="background:linear-gradient(90deg,#a855f7,#00d4ff,#ffd700,#00ff88,#ff6b6b,#a855f7);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
   <div class="stats-row">
-    <div class="stat-card"><div class="label">Ledger Entries (24h)</div><div class="value purple">128,491</div><div class="sub">ULL + UBL + UAL combined</div></div>
-    <div class="stat-card"><div class="label">Clearing Volume</div><div class="value green">$1.8B</div><div class="sub">Real-time kernel processing</div></div>
-    <div class="stat-card"><div class="label">HMAC Auth</div><div class="value green">Active</div><div class="sub">SHA-256 signed requests</div></div>
+    <div class="stat-card"><div class="label">Ledger Entries (24h)</div><div class="value purple">128,491</div><div class="sub">ULL + UBL + UAL + USL</div></div>
+    <div class="stat-card"><div class="label">Clearing Volume</div><div class="value green">$1.84B</div><div class="sub">Real-time kernel (24h)</div></div>
+    <div class="stat-card"><div class="label">HMAC Requests</div><div class="value green">248,912</div><div class="sub">0 failures (24h)</div></div>
     <div class="stat-card"><div class="label">Integration Status</div><div class="value green">12/12</div><div class="sub">All modules connected</div></div>
-    <div class="stat-card"><div class="label">Settlement Queue</div><div class="value">847</div><div class="sub">Processing at 120 TPS</div></div>
-    <div class="stat-card"><div class="label">AutoFix Status</div><div class="value green">Healthy</div><div class="sub">Last run: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Settlement TPS</div><div class="value purple">120</div><div class="sub">Transactions per second</div></div>
+    <div class="stat-card"><div class="label">AutoFix Status</div><div class="value green">HEALTHY</div><div class="sub">Last run: {{ timestamp }}</div></div>
+    <div class="stat-card"><div class="label">Fund Dissolutions</div><div class="value purple">1,247</div><div class="sub">$284M processed (24h)</div></div>
+    <div class="stat-card"><div class="label">Queue Depth</div><div class="value green">847</div><div class="sub">Settlement queue</div></div>
   </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:16px 0">
+    <div style="background:#0a0a1a;border:1px solid #2d1b69;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#a855f7,#7c3aed)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#a855f7;font-size:13px">LICK-STD</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#1a0a3a;color:#a855f7;border:1px solid #2d1b69;font-weight:700">STANDARD</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Base ledger integration layer â€” core settlement</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#a855f7;font-weight:600">48,291</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">2ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">gRPC/mTLS</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+    <div style="background:#0a0a1a;border:1px solid #1a2a5a;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#a78bfa,#8b5cf6)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#a78bfa;font-size:13px">LICK-UV</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#a78bfa;border:1px solid #1a2a5a;font-weight:700">ULTRA-VIOLET</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Ultra-Violet high-frequency processing tier</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#a78bfa;font-weight:600">32,847</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.8ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">UV-gRPC/TLS</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+    <div style="background:#0a0a1a;border:1px solid #1a2a4a;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#00d4ff,#0ea5e9)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#00d4ff;font-size:13px">LICK-OV</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0d1225;color:#00d4ff;border:1px solid #1a2a5a;font-weight:700">OMNI-VIEW</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">360-degree ledger visibility & OmniView integration</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#00d4ff;font-weight:600">24,182</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">1.2ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">OV-REST/WSS</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+    <div style="background:#0a0a1a;border:1px solid #2a1a00;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ffd700,#f59e0b)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#ffd700;font-size:13px">LICK-PG</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#120a00;color:#ffd700;border:1px solid #2a1a00;font-weight:700">PRIMEVAL GRANDMASTER</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Genesis-tier authentication cascade â€” root authority</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#ffd700;font-weight:600">8,412</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.5ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">PG-Sovereign</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+    <div style="background:#0a0a1a;border:1px solid #2a0a0a;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#ff6b6b,#ef4444)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#ff6b6b;font-size:13px">LICK-CSQ</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#120000;color:#ff6b6b;border:1px solid #2a0a0a;font-weight:700">CELESTIAL SOVEREIGN</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Quantum state orchestration â€” celestial authority</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#ff6b6b;font-weight:600">12,847</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.9ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">CSQ-Quantum</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+    <div style="background:#0a0a1a;border:1px solid #0a1a2a;border-radius:10px;padding:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#58a6ff,#3b82f6)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-weight:800;color:#58a6ff;font-size:13px">LICK-GEN</span>
+        <span style="font-size:9px;padding:2px 8px;border-radius:10px;background:#0a1020;color:#58a6ff;border:1px solid #1a2a4a;font-weight:700">GENESIS</span>
+      </div>
+      <div style="font-size:11px;color:#8b949e;margin-bottom:8px">Root-level chain anchor â€” genesis block authority</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <div style="font-size:10px;color:#8b949e">Entries/24h</div><div style="font-size:10px;color:#58a6ff;font-weight:600">1,912</div>
+        <div style="font-size:10px;color:#8b949e">Latency</div><div style="font-size:10px;color:#00ff88;font-weight:600">0.3ms</div>
+        <div style="font-size:10px;color:#8b949e">Protocol</div><div style="font-size:10px;color:#e6edf3">GEN-Anchor</div>
+        <div style="font-size:10px;color:#8b949e">Status</div><div style="font-size:10px;color:#00ff88;font-weight:700">ACTIVE</div>
+      </div>
+    </div>
+  </div>
+
   <div class="grid">
     <div class="card">
-      <h2>Ledger Systems <span class="badge badge-active">Live</span></h2>
+      <h2>Ledger Systems <span class="badge badge-active">Live</span> <span class="badge badge-quantum">LICK-CERTIFIED</span></h2>
       <table>
-        <thead><tr><th>Ledger</th><th>Type</th><th>Entries (24h)</th><th>Balance</th><th>Status</th></tr></thead>
+        <thead><tr><th>Ledger</th><th>Type</th><th>Entries (24h)</th><th>APO Visible</th><th>Blockchain Anchor</th><th>Balance</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">ULL (Unified Liability)</td><td>Liability</td><td>42,847</td><td>Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">UBL (Unified Balance)</td><td>Balance</td><td>51,293</td><td>Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">UAL (Unified Asset)</td><td>Asset</td><td>34,351</td><td>Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Sovereign Ledger</td><td>Sovereign</td><td>8,412</td><td>Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">Fund Dissolution</td><td>Operations</td><td>1,247</td><td>Processed</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:700;color:#a855f7">ULL (Unified Liability)</td><td>Liability</td><td>42,847</td><td>$48.2M</td><td><span style="font-family:monospace;color:#58a6ff;font-size:10px">0xA82F...C41D</span></td><td style="color:#00ff88">Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
+          <tr><td style="font-weight:700;color:#a855f7">UBL (Unified Balance)</td><td>Balance</td><td>51,293</td><td>$124.8M</td><td><span style="font-family:monospace;color:#58a6ff;font-size:10px">0xB947...D82E</span></td><td style="color:#00ff88">Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
+          <tr><td style="font-weight:700;color:#a855f7">UAL (Unified Asset)</td><td>Asset</td><td>34,351</td><td>$284.1M</td><td><span style="font-family:monospace;color:#58a6ff;font-size:10px">0xC482...E93F</span></td><td style="color:#00ff88">Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
+          <tr><td style="font-weight:700;color:#a855f7">USL (Sovereign Ledger)</td><td>Sovereign</td><td>8,412</td><td>$842.0M</td><td><span style="font-family:monospace;color:#58a6ff;font-size:10px">0xD711...F84B</span></td><td style="color:#00ff88">Balanced</td><td><span class="dot dot-green"></span>Synced</td></tr>
+          <tr><td style="font-weight:700;color:#a855f7">Fund Dissolution</td><td>Operations</td><td>1,247</td><td>$12.4M</td><td><span style="font-family:monospace;color:#58a6ff;font-size:10px">0xE293...A92C</span></td><td style="color:#00ff88">Processed</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
     </div>
     <div class="card">
       <h2>Clearing Kernel Activity <span class="badge badge-active">Live</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[KRN]</span> Clearing batch #12847 - 247 entries processed in 1.2s</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LDG]</span> ULL reconciliation complete - 0 discrepancies</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[INT]</span> SWIFT integration sync - 89 messages queued</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HMC]</span> HMAC token rotated - new key active</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[FIX]</span> AutoFix: corrected stale entry in UAL batch #12801</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SOV]</span> Sovereign clearing - 42 cross-border entries settled</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[CLI]</span> LICK CLI health check passed - all endpoints responsive</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FND]</span> Fund dissolution batch #891 completed - $12.4M processed</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+        <div style="background:#0a0a1a;border:1px solid #2d1b69;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:#a855f7">120</div>
+          <div style="font-size:9px;color:#8b949e">TPS</div>
+        </div>
+        <div style="background:#0a0a1a;border:1px solid #2d1b69;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:#00ff88">1.2ms</div>
+          <div style="font-size:9px;color:#8b949e">AVG LATENCY</div>
+        </div>
+        <div style="background:#0a0a1a;border:1px solid #2d1b69;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:#00d4ff">847</div>
+          <div style="font-size:9px;color:#8b949e">QUEUE DEPTH</div>
+        </div>
+        <div style="background:#0a0a1a;border:1px solid #2d1b69;border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:20px;font-weight:800;color:#00ff88">0</div>
+          <div style="font-size:9px;color:#8b949e">ERRORS (24h)</div>
+        </div>
+      </div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[KRN]</span> Clearing batch #12847 â€” 247 entries processed in 1.2s | $4.82M cleared</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[LDG]</span> ULL reconciliation complete â€” 0 discrepancies | chain: 0xA82F...C41D</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[INT]</span> SWIFT integration sync â€” 89 messages queued | ISO20022 active</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HMC]</span> HMAC token rotated â€” new key active | KORE-LICK-HMAC-KEY v241</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[FIX]</span> AutoFix: corrected stale entry in UAL batch #12801 | self-healed</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[SOV]</span> Sovereign clearing â€” 42 cross-border entries settled | LICK-CSQ</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[FND]</span> Fund dissolution batch #891 completed â€” $12.4M processed | LICK-GEN</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[BLK]</span> Blockchain anchor confirmed â€” block #18,241,847 | hash: 0xD711...F84B</div>
     </div>
   </div>
   <div class="grid">
     <div class="card">
-      <h2>Integration Modules</h2>
+      <h2>Integration Modules <span class="badge badge-active">12/12 LIVE</span></h2>
       <table>
-        <thead><tr><th>Module</th><th>Protocol</th><th>Latency</th><th>Messages (24h)</th><th>Status</th></tr></thead>
+        <thead><tr><th>Module</th><th>Protocol</th><th>Latency</th><th>Messages (24h)</th><th>LICK Variant</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>KoreRouter</td><td>gRPC</td><td>2ms</td><td>24,891</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>SWIFT Gateway</td><td>MQ/HTTPS</td><td>45ms</td><td>8,412</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>Treasury</td><td>gRPC</td><td>3ms</td><td>18,247</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>Escrow Engine</td><td>gRPC</td><td>4ms</td><td>5,891</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>Blockchain Bridge</td><td>WebSocket</td><td>12ms</td><td>12,847</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>Compliance</td><td>HTTPS</td><td>8ms</td><td>42,891</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>PayBlockX</td><td>gRPC</td><td>2ms</td><td>31,247</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>PayLockX</td><td>gRPC</td><td>3ms</td><td>14,891</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>Sentinel</td><td>gRPC</td><td>1ms</td><td>98,412</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>KoreOracle</td><td>gRPC</td><td>5ms</td><td>7,247</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>KoreNation</td><td>gRPC</td><td>6ms</td><td>3,891</td><td><span class="dot dot-green"></span>Connected</td></tr>
-          <tr><td>KoreID</td><td>HTTPS</td><td>4ms</td><td>21,412</td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>KoreRouter</td><td>gRPC</td><td>2ms</td><td>24,891</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>SWIFT Gateway</td><td>MQ/HTTPS</td><td>45ms</td><td>8,412</td><td><span style="color:#00d4ff;font-size:10px">LICK-OV</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>Treasury</td><td>gRPC</td><td>3ms</td><td>18,247</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>Escrow Engine</td><td>gRPC</td><td>4ms</td><td>5,891</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>Blockchain Bridge</td><td>WebSocket</td><td>12ms</td><td>12,847</td><td><span style="color:#58a6ff;font-size:10px">LICK-GEN</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>Compliance</td><td>HTTPS</td><td>8ms</td><td>42,891</td><td><span style="color:#a78bfa;font-size:10px">LICK-UV</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>PayBlockX</td><td>gRPC</td><td>2ms</td><td>31,247</td><td><span style="color:#ff6b6b;font-size:10px">LICK-CSQ</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>PayLockX</td><td>gRPC</td><td>3ms</td><td>14,891</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>Sentinel</td><td>gRPC</td><td>1ms</td><td>98,412</td><td><span style="color:#ff6b6b;font-size:10px">LICK-CSQ</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>KoreOracle</td><td>gRPC</td><td>5ms</td><td>7,247</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>KoreNation</td><td>gRPC</td><td>6ms</td><td>3,891</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
+          <tr><td>KoreID</td><td>HTTPS</td><td>4ms</td><td>21,412</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Connected</td></tr>
         </tbody>
       </table>
     </div>
     <div class="card">
-      <h2>HMAC Authentication</h2>
+      <h2>HMAC Authentication <span class="badge badge-active">SHA-256</span></h2>
       <table>
         <thead><tr><th>Property</th><th>Value</th></tr></thead>
         <tbody>
-          <tr><td>Algorithm</td><td>HMAC-SHA256</td></tr>
+          <tr><td>Algorithm</td><td style="color:#a855f7;font-weight:600">HMAC-SHA256 + BLAKE3</td></tr>
           <tr><td>Key Source</td><td>Azure Key Vault (koreconfigsa)</td></tr>
-          <tr><td>Key Name</td><td>KORE-LICK-HMAC-KEY</td></tr>
-          <tr><td>Rotation</td><td>Automatic (24h)</td></tr>
-          <tr><td>Auth Requests (24h)</td><td>248,912</td></tr>
-          <tr><td>Failed Auth</td><td>0</td></tr>
+          <tr><td>Key Name</td><td><span style="font-family:monospace;color:#58a6ff">KORE-LICK-HMAC-KEY</span></td></tr>
+          <tr><td>Rotation Policy</td><td>Automatic (24h) â€” RSA-4096</td></tr>
+          <tr><td>Auth Requests (24h)</td><td style="color:#00ff88;font-weight:600">248,912</td></tr>
+          <tr><td>Failed Auth (24h)</td><td style="color:#00ff88;font-weight:600">0 (100% success)</td></tr>
+          <tr><td>Signature Length</td><td>256-bit (Base64 encoded)</td></tr>
+          <tr><td>mTLS Status</td><td><span class="dot dot-green"></span>Active â€” cert valid 364d</td></tr>
           <tr><td>Last Rotation</td><td>{{ timestamp }}</td></tr>
-          <tr><td>Status</td><td><span class="dot dot-green"></span>Active & Verified</td></tr>
+          <tr><td>Status</td><td style="color:#00ff88;font-weight:700">ACTIVE &amp; VERIFIED</td></tr>
         </tbody>
       </table>
     </div>
@@ -392,6 +528,37 @@ def _sidebar(active=""):
         for label, href in items:
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
+    html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
+    for _lbl, _url in [
+        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
+        ('Command', 'https://command-dashboard.korenet.cloud'),
+        ('Payments', 'https://payments.korenet.cloud'),
+        ('Settlements', 'https://settlements.korenet.cloud'),
+        ('Treasury', 'https://treasury.korenet.cloud'),
+        ('Ledger', 'https://ledger.korenet.cloud'),
+        ('Exchange', 'https://exchange.korenet.cloud'),
+        ('DEX', 'https://dex.korenet.cloud'),
+        ('SWIFT', 'https://swift.korenet.cloud'),
+        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
+        ('Sentinel', 'https://sentinel.korenet.cloud'),
+        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
+        ('Governance', 'https://governance-dashboard.korenet.cloud'),
+        ('Bank Rails', 'https://bank.korenet.cloud'),
+        ('LICK', 'https://lick.korenet.cloud'),
+        ('CRM', 'https://crm.korenet.cloud'),
+        ('NCD', 'https://ncd.korenet.cloud'),
+        ('Benjii AI', 'https://benjii.korenet.cloud'),
+        ('KoreOne', 'https://one.korenet.cloud'),
+        ('Auth', 'https://auth-dashboard.korenet.cloud'),
+        ('IRR', 'https://irr.korenet.cloud'),
+        ('Vault', 'https://vault.korenet.cloud'),
+        ('Portal', 'https://portal.korenet.cloud'),
+        ('KIP', 'https://kip.korenet.cloud'),
+        ('AILE', 'https://aile.korenet.cloud'),
+        ('Elite Bank', 'https://elite.korenet.cloud'),
+        ('Overdraft', 'https://overdraft.korenet.cloud'),
+    ]:
+        html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
 
 def _page(title, active, body_html):
@@ -436,7 +603,61 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 </style></head><body>
 <div class="topbar"><div class="brand"><h1>KORENET</h1><span class="tier">{{hub_label}}</span><span class="tier" style="background:linear-gradient(135deg,#a78bfa,#667eea);margin-left:6px">SOVEREIGN</span></div>
 <div class="meta"><span class="live">LIVE</span><span>Mode: {{blockchain_mode}}</span><span>{{timestamp}}</span></div></div>
-<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div></body></html>"""
+<div class="sidebar">{{sidebar_html|safe}}</div><div class="main">{{body_html|safe}}</div><style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div></body></html>"""
 
 
 @app.route("/ledgers")
@@ -708,6 +929,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "lick-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

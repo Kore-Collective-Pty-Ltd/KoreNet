@@ -17,15 +17,15 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// FORENSIC_REGULATOR_PACK_GENERATOR Service
-    /// Version: 77.7.7
-    /// 
+    /// Version: 7.7.7
+    ///
     /// Auto-generates per incident:
     /// - Executive summary
     /// - Transaction timeline
     /// - Ledger suppression evidence
     /// - Bank obligation mapping
     /// - Legal & regulatory annex
-    /// 
+    ///
     /// One-click PDF per bank.
     /// Digital notarization by BW Maiden and General Benjii.
     /// </summary>

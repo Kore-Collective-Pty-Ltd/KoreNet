@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v77.7.7 - ABSA Treasury R259M ZAR to ZOLA TAXI SALES (PTY) LTD
+Pay Pack PDF v7.7.7 - ABSA Treasury R259M ZAR to ZOLA TAXI SALES (PTY) LTD
 Comprehensive consolidated documentation package for Transfer TX-202602092042570766
 
 Includes:
@@ -337,7 +337,7 @@ def sec_hummingbird_traces(story, styles):
         content = f"""HUMMINGBIRD-TRACE-L{lvl}-START
 Transaction: {KORE_ID} | UETR: {UETR}
 Trace Level: {lvl} ({labels[lvl]})
-Initiation Point: KoreNet-Settlement-Engine v77.7.7
+Initiation Point: KoreNet-Settlement-Engine v7.7.7
 Amount: {CURRENCY} {AMOUNT:,.2f}
 Sender: {DEBTOR_NAME} ({DEBTOR_BIC})
 Beneficiary: {BENEFICIARY_NAME} (Acc: {BENEFICIARY_ACC})
@@ -413,7 +413,7 @@ TRANSACTION LIFECYCLE TRACE
 ======================================================================
 Phase 1 - INITIATION
   Timestamp:   {NOW_ISO}
-  Initiator:   KoreNet Settlement Engine v77.7.7
+  Initiator:   KoreNet Settlement Engine v7.7.7
   Vault:       {SOURCE_VAULT}
   Debtor:      {DEBTOR_NAME} ({DEBTOR_BIC})
   KoreID:      {KORE_ID}
@@ -739,7 +739,7 @@ def sec_apo_fund_status(story, styles):
 
 def generate_pay_pack_pdf():
     output_dir = os.path.dirname(os.path.abspath(__file__))
-    filename = f"ABSA_259M_ZAR_ZOLA_TAXI_Pay_Pack_v77.7.7_{NOW.strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = f"ABSA_259M_ZAR_ZOLA_TAXI_Pay_Pack_v7.7.7_{NOW.strftime('%Y%m%d_%H%M%S')}.pdf"
     filepath = os.path.join(output_dir, filename)
 
     doc = SimpleDocTemplate(filepath, pagesize=A4, rightMargin=50, leftMargin=50, topMargin=50, bottomMargin=50)
@@ -748,7 +748,7 @@ def generate_pay_pack_pdf():
 
     add_letterhead(story, styles, brand="kore")
     story.append(Paragraph(
-        f"PAY PACK PDF v77.7.7<br/>"
+        f"PAY PACK PDF v7.7.7<br/>"
         f"<font size=11>ABSA Treasury T+0 OmniFinal MX - R{AMOUNT:,.2f} {CURRENCY}</font><br/>"
         f"<font size=10>{BENEFICIARY_NAME}</font>",
         ParagraphStyle("DocTitle", parent=styles["Heading1"], fontSize=18, textColor=colors.HexColor("#0563C1"), alignment=TA_CENTER, spaceAfter=6),
@@ -816,7 +816,7 @@ def generate_pay_pack_pdf():
 
     doc.build(story)
     size_kb = os.path.getsize(filepath) / 1024
-    print(f"Pay Pack PDF v77.7.7 generated: {filepath}")
+    print(f"Pay Pack PDF v7.7.7 generated: {filepath}")
     print(f"Size: {size_kb:.1f} KB")
     print(f"Transfer ID: {TRANSFER_ID}")
     print(f"KoreID: {KORE_ID}")

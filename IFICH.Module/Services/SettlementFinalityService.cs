@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Settlement Finality Service - Version 77.7.7
+    /// IFICH Settlement Finality Service - Version 7.7.7
     /// 
     /// THE SETTLEMENT FINALITY REGISTRY.
     /// 

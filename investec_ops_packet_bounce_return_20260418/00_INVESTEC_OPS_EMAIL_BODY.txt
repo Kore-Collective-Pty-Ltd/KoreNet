@@ -1,0 +1,59 @@
+To: david.sobel@investec.co.za, michelle.fourie@investec.co.za, jonathan.gillespie@investec.co.za
+Cc: bryan@korenet.cloud, acbops@korenet.cloud
+From: bryan@korenet.cloud
+Subject: [URGENT — OPS] HSBC HK → Investec EUR Nostro Bounce Return — EUR 29,668,390,660.55 / 4 UETRs
+
+Dear David, Michelle, Jonathan,
+
+This is a formal ops notification that four (4) high-value USD payments previously
+dispatched from Kore Collective's corridor to LINGLAN GROUP LIMITED at HSBC Hong Kong
+(HSBCHKHHHKH) have been system-bounced and are being returned under ISO 20022 PACS.004
+reason code AC06 (Blocked Account) to our EUR nostro held with Investec:
+
+  Account name    : KORE COLLECTIVE PTY LTD
+  Account id      : INVESTEC-NOSTRO-EUR-39.5T
+  Account number  : 50023258486
+  SWIFT / BIC     : IVESZAJJXXX
+  Currency        : EUR
+
+Aggregate values:
+
+  Total bounced   : USD 34,999,929,997.00
+  FX (ECB ref)    : USD/EUR 0.84767 — ECB_REFERENCE_FRANKFURTER
+                    (published 2026-04-17)
+  Total to credit : EUR 29,668,390,660.55
+  Master ref      : BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418
+
+Per-leg detail (UETR | KoreID | USD → EUR):
+  1. 9b600e87-8673-400f-9564-bbbd1fe7a20d | KORE-TXN-20251120-E52C6823 | USD 15,000,000,000.00 -> EUR 12,715,050,000.00
+  2. 1d1e652c-de19-40ff-b836-4d81eb4de649 | KORE-TXN-20251120-816A056C | USD 16,900,909,999.00 -> EUR 14,326,394,378.85
+  3. a6a4467d-044e-4cde-82b8-93f2e16f1bac | KORE-TXN-20251120-5ED8071D | USD 3,000,009,999.00 -> EUR 2,543,018,475.85
+  4. 642f8608-88e9-4400-9d7d-2b6979ec4271 | KORE-TXN-20251120-F95866FD | USD 99,009,999.00 -> EUR 83,927,805.85
+
+Attached you will find:
+  • KoreNet ops cover letter (PDF)
+  • Consolidated master MT199 narrative
+  • 4 × PACS.004 payment-return XMLs (ISO 20022)
+  • 4 × per-leg MT199 narratives, MT103 RETN, MT202 COV RETN, MT910 credit advices
+  • 4 × HSBC Hong Kong sender-branded bounce notices (PDF)
+  • 4 × Investec receiver-branded Proof-of-Credit slips (PDF)
+  • Master audit-anchored JSON + human-readable summary TXT
+
+Action requested:
+  1. Match inbound PACS.004 / MT103 RETN / MT202 COV RETN traffic against the 4 UETRs above.
+  2. Post the EUR 29,668,390,660.55 split per-leg to INVESTEC-NOSTRO-EUR-39.5T.
+  3. Return an MT910 (or camt.054) per UETR to HSBCHKHHHKH and copy api.korenet.cloud.
+  4. Acknowledge receipt by reply citing master ref BOUNCE-LINGLAN-HSBCHK-INVESTEC-EUR-20260418.
+  5. Flag any reconciliation mismatch before posting — do not auto-post if any field fails.
+
+Per Kore Collective's credit-visibility contract, this balance will NOT be marked as
+CREDITED / POSTED / AVAILABLE in KoreNet's APO ledger layers until Investec confirms
+node-desk posting and the inbound MT910 / camt.054 is received and reconciled.
+
+Evidence-anchored, LICK-signed, UV-tracked, GFO-777 attested.
+
+Regards,
+Bryan Maiden
+Principal — Kore Collective Pty Ltd
+bryan@korenet.cloud | acbops@korenet.cloud
+https://api.korenet.cloud

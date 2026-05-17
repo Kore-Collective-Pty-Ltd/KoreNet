@@ -17,7 +17,7 @@ namespace Common.Fabric.GAPA
     /// GAPA Patch Core Module - Global Available Pending Attribution
     /// Provides core functions for governance, attribution, posting, correspondent acknowledgment,
     /// utilisation management, and final state enforcement for fund release operations.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IGapaPatchCore
     {

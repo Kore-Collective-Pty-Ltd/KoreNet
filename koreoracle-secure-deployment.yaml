@@ -19,7 +19,7 @@ spec:
         fsGroup: 2000
       containers:
       - name: oracle
-        image: korenetsacr.azurecr.io/korenet/koreoracle:77.7.7
+        image: korenetsacr.azurecr.io/korenet/koreoracle:7.7.7
         ports:
         - containerPort: 5009
         securityContext:

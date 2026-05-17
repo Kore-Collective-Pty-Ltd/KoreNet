@@ -5,16 +5,18 @@ Production Bitcoin blockchain transfer using liquidity bridge system with T+0 se
 Includes sync, pair, bridge, and initialize operations as requested
 """
 
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
-import time
 import sys
-from requests.exceptions import RequestException, Timeout, ConnectionError
+import time
+from datetime import timezone
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+import jwt
+import requests
+from requests.exceptions import ConnectionError, RequestException, Timeout
+
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -35,8 +37,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "liquidity-bridge-bitcoin-transfer-t0",
         "role": "superadmin",
         "permissions": [
@@ -223,7 +225,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
         "priority": "High",
         "instruction_type": "crypto_transfer",
         "signers": ["bryan-maiden", "general-benjii"],
-        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
         "blockchain_mode": "PRODUCTION",
         "bridge_mode": True,
         "settlement_mode": "T+0",
@@ -241,7 +243,7 @@ def execute_liquidity_bridge_bitcoin_transfer():
     print(f"  Priority: {transfer_payload['priority']}")
     print(f"  Settlement: {transfer_payload['settlement_mode']}")
     print(f"  Signers: {', '.join(transfer_payload['signers'])}")
-    print(f"  Reference: {transfer_payload['reference']}")
+    print(f"  Reference: {transfer_payload.get('reference', '')}")
     print(f"  Operations: {', '.join(transfer_payload['sync_operations'])}")
 
     try:

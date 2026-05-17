@@ -19,6 +19,8 @@ from typing import Any, Dict, Optional
 import requests
 import urllib3
 
+results = {}
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
@@ -41,7 +43,7 @@ class VaultToOvex1000USDTPurchase:
 
         self.korenet_token = self.generate_jwt_token()
 
-        # self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN') or os.getenv("OVEX_JWT_TOKEN", "")
+        # self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN') or os.getenv("OVEX_JWT_TOKEN")
 
         print(f"ðŸš€ Initializing Vault-to-OVEX USDT Purchase: {self.operation_id}")
 
@@ -63,7 +65,7 @@ class VaultToOvex1000USDTPurchase:
 
         import jwt
 
-        JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        JWT_SECRET = os.environ["JWT_SECRET"]
 
         JWT_ISSUER = "korenet.cloud"
 
@@ -679,7 +681,7 @@ class VaultToOvex1000USDTPurchase:
 
 # self.korenet_token = self.generate_jwt_token()
 
-# self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN', "")
+# self.ovex_jwt_token = os.getenv('OVEX_JWT_TOKEN')
 
 
 # print(f"ðŸš€ Initializing Vault-to-OVEX USDT Purchase: {self.operation_id}")
@@ -706,7 +708,7 @@ class VaultToOvex1000USDTPurchase:
 # from datetime import datetime, timedelta, timezone
 
 
-# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 # JWT_ISSUER = "korenet.cloud"
 

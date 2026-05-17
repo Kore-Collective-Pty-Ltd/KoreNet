@@ -39,8 +39,8 @@ namespace Common.Fabric.RetroOps.Observability
             _alertSinks = alertSinks?.ToList() ?? new List<IAlertSink>();
             _alertConfig = alertConfig ?? new AlertConfig();
 
-            _activitySource = new ActivitySource("KoreNet.RetroOps", "77.7.7");
-            _meter = new Meter("KoreNet.RetroOps", "77.7.7");
+            _activitySource = new ActivitySource("KoreNet.RetroOps", "7.7.7");
+            _meter = new Meter("KoreNet.RetroOps", "7.7.7");
 
             _scannedCounter = _meter.CreateCounter<long>(
                 "retro_ops_scanned_total",

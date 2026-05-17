@@ -1,0 +1,63 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/atomic-settlement-service
+  pullPolicy: Always
+  tag: 20260429-live1
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+service:
+  type: ClusterIP
+  http:
+    port: 80
+    targetPort: 8080
+  grpc:
+    port: 50051
+    targetPort: 50051
+ingress:
+  enabled: true
+  className: nginx
+  host: atomic-settlement-service.korenet.cloud
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: atomic-settlement-service.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert
+    hosts:
+    - atomic-settlement-service.korenet.cloud
+resources:
+  limits:
+    cpu: 500m
+    memory: 4Gi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ATOMIC_SETTLEMENT_SERVICE_ENABLED
+    value: "true"
+  - name: FABRIC_DATA_API_ENDPOINT
+    value: "https://fabric.korenet.cloud/api/v1"
+  - name: KORECHAIN_API_ENDPOINT
+    value: "https://api.korenet.cloud/api/v1/korechain"

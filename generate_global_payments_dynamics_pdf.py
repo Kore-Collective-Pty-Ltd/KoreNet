@@ -76,7 +76,7 @@ def create_global_payments_dynamics_pdf(results: dict, output_path: str):
     letterhead_data = [
         [Paragraph("<b>KORE COLLECTIVE PTY LTD</b>", ParagraphStyle('LH', fontSize=14, alignment=TA_CENTER, textColor=colors.HexColor('#1a365d')))],
         [Paragraph("Registration No: 2020/118214/07", ParagraphStyle('LH1b', fontSize=8, alignment=TA_CENTER, textColor=colors.HexColor('#4a5568')))],
-        [Paragraph("KoreNet Omega Ultra v77.7.7 - Global Payments Dynamics Case Orchestration", ParagraphStyle('LH2', fontSize=9, alignment=TA_CENTER, textColor=colors.HexColor('#4a5568')))],
+        [Paragraph("KoreNet Omega Ultra v7.7.7 - Global Payments Dynamics Case Orchestration", ParagraphStyle('LH2', fontSize=9, alignment=TA_CENTER, textColor=colors.HexColor('#4a5568')))],
         [Paragraph("Treasury Release Operations | Military-Grade Security | All Banks", ParagraphStyle('LH3', fontSize=8, alignment=TA_CENTER, textColor=colors.HexColor('#718096')))]
     ]
     letterhead_table = Table(letterhead_data, colWidths=[7*inch])

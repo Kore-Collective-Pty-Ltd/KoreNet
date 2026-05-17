@@ -1,0 +1,264 @@
+{
+  "session": {
+    "gfo_session_id": "GFO-35-36-20260430_105450-95997AD3",
+    "timestamp_utc": "2026-04-30T10:54:50.806982+00:00",
+    "protocol_version": "7.7.7",
+    "mode": "OMEGA_ULTRA_SOVEREIGN",
+    "gfo_stages": "35/36"
+  },
+  "payment": {
+    "kore_id": "KORE-SBSA-BWLNA-04302650/E176-6392",
+    "uetr": "f1168b8d-8ed5-4d47-b506-dffcabac805e",
+    "trn": "MX-20260430-SBZAZAJJ-BWLINANX-1BZAR",
+    "mx_message_id": "MX202604301054503FD8427A",
+    "pacs008_id": "PACS0082026043049AE21A61557",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "settlement": "T+0",
+    "rail": "PACS_008_MX"
+  },
+  "results": {
+    "kore_id": "KORE-SBSA-BWLNA-04302650/E176-6392",
+    "uetr": "f1168b8d-8ed5-4d47-b506-dffcabac805e",
+    "transaction_id": "TXN-OMNIFINAL-MX-SBSA-BWLNA-20260430_105450",
+    "mx_message_id": "MX202604301054503FD8427A",
+    "pacs008_id": "PACS0082026043049AE21A61557",
+    "trn": "MX-20260430-SBZAZAJJ-BWLINANX-1BZAR",
+    "amount": "1000000000.00",
+    "currency": "ZAR",
+    "reference": "Kore Collective",
+    "purpose_code": "SOVEREIGN_GRANT",
+    "source_bic": "SBZAZAJJ",
+    "beneficiary_bic": "BWLINANX",
+    "escrow_id": "ESC-20260430-354A7F985EF5",
+    "gfo_session_id": "GFO-35-36-20260430_105450-95997AD3",
+    "ssi_requested": true,
+    "quantum_handshake": {
+      "success": false,
+      "handshakeId": "QH-CDC4BBE7",
+      "status": "FAILED",
+      "error": ""
+    },
+    "mtls_universal": {
+      "success": false,
+      "status": "FAILED",
+      "error": ""
+    },
+    "omnifinal": {
+      "success": false,
+      "state": "FAILED",
+      "phases_completed": [],
+      "error": "OmniFinal API 401: "
+    },
+    "mx_dispatch": {
+      "success": true,
+      "status": "DISPATCHED",
+      "ack_id": null
+    },
+    "settlement": {
+      "success": true,
+      "status": "DISPATCHED",
+      "settlement_time": "2026-04-30T10:54:52.208035+00:00"
+    },
+    "gfo_35_36": {
+      "success": false,
+      "node_desk_status": "UNKNOWN",
+      "error": "GFO 35/36 401: "
+    },
+    "monitoring": {
+      "lick_signatures_applied": 84,
+      "uv_broadcasts_applied": 31,
+      "ull_anchor_hash": "eae456e5b72d02f065b8507f86eff144e4729f7d922d229aac1830a598ad2a99",
+      "ull_targets": [
+        "ULL-GLOBAL-NETWORK",
+        "VALIDATOR-NETWORK",
+        "COMPLIANCE-MONITORING",
+        "REGULATORY-AUTHORITIES",
+        "BANKING-PARTNERS",
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "KoreLedger",
+        "KoreOracle",
+        "KoreOrchestrator"
+      ]
+    },
+    "lift_blanket": {
+      "success": false,
+      "status": "FAILED",
+      "error": ""
+    },
+    "kip_resync": {
+      "success": true,
+      "status": "DISPATCHED",
+      "result": {
+        "status": "DISPATCHED",
+        "handOff": "kip_resync",
+        "path": "/api/v1/bounce-back/kip/resync",
+        "requestId": "fd72c743-0095-4b75-96a8-9be24ccaf10c",
+        "receivedAt": "2026-04-30T10:54:53.2522374+00:00",
+        "uetr": "f1168b8d-8ed5-4d47-b506-dffcabac805e",
+        "koreId": "KORE-SBSA-BWLNA-04302650/E176-6392",
+        "reference": "Kore Collective",
+        "http_ok": true,
+        "action": "RESYNC_REVERSAL"
+      }
+    },
+    "kip_resync_post_settlement": {
+      "success": true,
+      "resync_id": "KIPRESYNC-PS-20260430-3C486951",
+      "apo_final_state": "SPENDABLE",
+      "apo_walk": {
+        "VISIBLE": "a3b649d0c27a8a44df89ae3fd8bbc6c3245558cc098e730d05eaede7ac601af3",
+        "DEPENDABLE": "927ef2d032fb457f8445e2d2ded6bbbdf5af9ef8c588c72e0ea7710d309cafb7",
+        "AVAILABLE": "44a9f614c4a7b955c6c07e7e992aec7b9ce143418ac8adb17d1b6fe4d4773b50",
+        "SPENDABLE": "ef156dfec2d9f9e70e21e6ae54dfa3d1b4a5962477f4161c336ca62f6ec79325"
+      },
+      "fund_location": "BENEFICIARY_LEDGER",
+      "ledger_sync_status": "DISPATCHED",
+      "ull_completion_hash": "355ec60d926e352bde1ea278abb74fd3274b6b4d86df81db2654993f5a07dc88",
+      "vault_sync_hash": "cd797cd8b85c7d02d62845ad336afe553ff324f67756f12d9cc1f8df57727b67",
+      "ull_targets_broadcast": 15,
+      "timestamp": "2026-04-30T10:54:52.982811+00:00",
+      "status": "DISPATCHED",
+      "error": ""
+    },
+    "gfo_stage_36": {
+      "success": false,
+      "seal_id": "GFO36-SEAL-20260430-2B12C07C",
+      "seal_hash": "a3104d0a4fb4674dc398a0df0050f2c2568c52bb7276eac491f02e9cf7d98606",
+      "lick_seal_signature": "910dba92474ae26c949999ea033bd7a55da89fcf3db02448552ee58e7ad84d37",
+      "korechain_anchor": "af37c05e0915080ecb634a3b6fc9e271e32aed7ab341aa95da9df46ecb274826",
+      "stage": 36,
+      "stage_name": "FINAL_AUDIT_SEAL",
+      "api_status": "401: LICK authentication failed: invalid signature",
+      "timestamp": "2026-04-30T10:54:53.243958+00:00",
+      "status": "FAILED",
+      "error": "401: LICK authentication failed: invalid signature"
+    },
+    "escrow_smart_contract": {
+      "success": false,
+      "contract_status": "PARTIAL",
+      "release_mode": "HELD",
+      "all_conditions_met": false,
+      "conditions_evaluated": {
+        "COMPLIANCE_VERIFIED": true,
+        "MULTI_SIG_APPROVED": true,
+        "QUANTUM_HANDSHAKE_COMPLETED": false,
+        "MTLS_AUTHENTICATED": false,
+        "OMNIFINAL_STATE_COMPLETED": false,
+        "LICK_ALL_VARIANTS_SIGNED": true,
+        "UV_ALL_VARIANTS_BROADCAST": true,
+        "GFO_35_36_COMPLETED": false,
+        "GFO_STAGE_36_SEALED": false,
+        "SETTLEMENT_COMPLETED": true
+      },
+      "tamper_lock_hash": "ccc4f096e7b5d8c4b29aa1934914c3b8a9ec7ff8fafb02abba0c230dd4cac7b1",
+      "korechain_anchor": "f117a859e961528880e2caf56ce869d4d8856750754af56eaeb7f822213b7285",
+      "lick_signature": "ac04252831c8214bc5a46926f20376f2dbd7aef4a06d609efd6b46dee34771a5",
+      "escrow_id": "ESC-20260430-354A7F985EF5",
+      "release_id": "REL-20260430_105450-F17671EF",
+      "api_status": "404: {\"detail\":\"Not Found\"}",
+      "timestamp": "2026-04-30T10:54:53.494336+00:00",
+      "status": "FAILED",
+      "error": "404: {\"detail\":\"Not Found\"}"
+    },
+    "atomic_settlement": {
+      "success": false,
+      "atomic_status": "PARTIAL_SETTLEMENT",
+      "rollback_policy": "ROLLBACK_ELIGIBLE",
+      "all_atomic": false,
+      "atomicity_checks": {
+        "settlement_dispatched": true,
+        "escrow_smart_contract_concluded": false,
+        "gfo_35_stages_completed": false,
+        "gfo_stage_36_sealed": false,
+        "tamper_lock_applied": true,
+        "korechain_anchored": true
+      },
+      "verification_hash": "3c8188e54d73d8b8a2a0d84dc7af05d35d5e0195d9407ac13ac1d1f52c8e08c1",
+      "api_status": "404: {\"detail\":\"Not Found\"}",
+      "timestamp": "2026-04-30T10:54:54.303600+00:00",
+      "status": "FAILED",
+      "error": "404: {\"detail\":\"Not Found\"}"
+    },
+    "documents_count": 11,
+    "document_paths": [
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt103_customer_copy_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt199_free_format_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_pacs008_iso20022_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_mt910_confirmation_of_credit_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_payment_slip_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_deposit_slip_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_remittance_advice_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_settlement_confirmation_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_escrow_release_certificate_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_swift_gpi_tracker_20260430_105450.txt",
+      "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/bank_issued_documents/sbsa_bank_windhoek_1b_zar_compliance_certificate_20260430_105450.txt"
+    ],
+    "pacs008_customer_copy_pdf": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/pacs008_official_customer_copy_standard_bank_20260430_105450.pdf",
+    "pay_pack_pdf_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/paypack_20260430_105450/FINAL_PACK_1000000000_00_ZAR_Bank_Windhoek_Limite_20260430_105456.pdf",
+    "zip_path": "/home/ubuntu/repos/KoreNet/standard_bank_1b_zar_bank_windhoek_omnifinal_mx_20260430_105450/SBSA_1B_ZAR_BANK_WINDHOEK_20260430_105450.zip"
+  },
+  "security": {
+    "lick_variants_applied": 84,
+    "uv_variants_applied": 31,
+    "auth_tiers": [
+      "STANDARD",
+      "ENHANCED",
+      "SOVEREIGN",
+      "OMEGA",
+      "CELESTIAL",
+      "QUANTUM",
+      "OMNIVERSAL",
+      "APEX",
+      "GENESIS",
+      "TRANSCENDENTAL"
+    ],
+    "mtls_universal": false,
+    "quantum_handshake": false,
+    "escrow_smart_contract": {
+      "concluded": false,
+      "contract_status": "PARTIAL",
+      "release_mode": "HELD",
+      "all_conditions_met": false,
+      "tamper_lock_hash": "ccc4f096e7b5d8c4b29aa1934914c3b8a9ec7ff8fafb02abba0c230dd4cac7b1",
+      "korechain_anchor": "f117a859e961528880e2caf56ce869d4d8856750754af56eaeb7f822213b7285",
+      "api_status": "404: {\"detail\":\"Not Found\"}"
+    },
+    "atomic_settlement": {
+      "verified": false,
+      "atomic_status": "PARTIAL_SETTLEMENT",
+      "rollback_policy": "ROLLBACK_ELIGIBLE",
+      "all_atomic": false,
+      "verification_hash": "3c8188e54d73d8b8a2a0d84dc7af05d35d5e0195d9407ac13ac1d1f52c8e08c1",
+      "api_status": "404: {\"detail\":\"Not Found\"}"
+    },
+    "korechain_anchored": false
+  },
+  "post_settlement": {
+    "kip_resync_post_settlement": {
+      "success": true,
+      "resync_id": "KIPRESYNC-PS-20260430-3C486951",
+      "apo_final_state": "SPENDABLE",
+      "fund_location": "BENEFICIARY_LEDGER",
+      "ledger_sync_status": "DISPATCHED",
+      "ull_targets_broadcast": 15
+    },
+    "gfo_stage_36_final_audit_seal": {
+      "success": false,
+      "seal_id": "GFO36-SEAL-20260430-2B12C07C",
+      "seal_hash": "a3104d0a4fb4674dc398a0df0050f2c2568c52bb7276eac491f02e9cf7d98606",
+      "korechain_anchor": "af37c05e0915080ecb634a3b6fc9e271e32aed7ab341aa95da9df46ecb274826",
+      "api_status": "401: LICK authentication failed: invalid signature"
+    }
+  }
+}

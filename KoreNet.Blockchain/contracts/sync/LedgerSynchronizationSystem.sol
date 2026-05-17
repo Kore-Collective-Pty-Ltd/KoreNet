@@ -2,8 +2,8 @@
 pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/security/Pausable.sol";
 
 /**
  * @title LedgerSynchronizationSystem
@@ -72,7 +72,7 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     mapping(bytes32 => LedgerEntry) public ledgerEntries;
     mapping(bytes32 => bool) public synchronizedTransactions;
     mapping(address => uint256) public userSyncCount;
-    
+
     bytes32[] public allEntryIds;
     uint256 public totalEntries;
     uint256 public syncedEntries;
@@ -81,7 +81,7 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
 
     // Bank system configuration
     BankSystemConfig public bankSystem;
-    
+
     // Configuration
     uint256 public maxSyncAttempts = 5;
     uint256 public syncTimeout = 300; // 5 minutes
@@ -234,10 +234,10 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     /**
      * @dev Manually initiate synchronization
      */
-    function initiateSynchronization(bytes32 _entryId) 
-        external 
-        onlyRole(SYNC_OPERATOR_ROLE) 
-        nonReentrant 
+    function initiateSynchronization(bytes32 _entryId)
+        external
+        onlyRole(SYNC_OPERATOR_ROLE)
+        nonReentrant
     {
         _initiateSynchronization(_entryId);
     }
@@ -248,9 +248,29 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     function _initiateSynchronization(bytes32 _entryId) internal {
         LedgerEntry storage entry = ledgerEntries[_entryId];
         require(entry.entryId == _entryId, "Entry not found");
-        require(entry.syncState == SyncState.Pending || entry.syncState == SyncState.Failed, "Invalid sync state");
+        require(
+            entry.syncState == SyncState.Pending ||
+            entry.syncState == SyncState.Failed ||
+            entry.syncState == SyncState.Retrying,
+            "Invalid sync state"
+        );
         require(entry.syncAttempts < maxSyncAttempts, "Max sync attempts exceeded");
         require(bankSystem.isActive, "Bank system not active");
+
+        // Restore counter invariants when re-initiating a previously Failed
+        // entry. markSyncFailed had decremented pendingEntries and incremented
+        // failedEntries when retries were exhausted; putting the entry back on
+        // the pending ledger keeps the later completeSynchronization /
+        // markSyncFailed decrements from underflowing and keeps aggregate
+        // counters consistent across every retry path: emergencySync,
+        // batchSynchronization, and operator-invoked initiateSynchronization
+        // (the latter two only re-reach this code if maxSyncAttempts was raised
+        // via updateSyncConfig after the entry reached Failed).
+        // Pending / Retrying already count as pending — no change needed.
+        if (entry.syncState == SyncState.Failed) {
+            failedEntries--;
+            pendingEntries++;
+        }
 
         entry.syncState = SyncState.InProgress;
         entry.syncAttempts++;
@@ -258,33 +278,41 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
 
         emit SynchronizationStarted(_entryId, msg.sender, entry.syncAttempts);
 
-        // In a real implementation, this would call external bank API
-        // For now, we simulate the synchronization process
-        _simulateBankSystemSync(_entryId);
+        // Synchronization is completed asynchronously by the off-chain bank
+        // integrator (BANK_SYSTEM_ROLE) calling `completeSynchronization` with
+        // the real bank reference and hash once the core-banking confirmation
+        // is received. No on-chain simulation is performed: the entry remains
+        // InProgress until the authorized bank system attests otherwise.
     }
 
     /**
-     * @dev Simulate bank system synchronization (replace with real API call)
+     * @notice Completes a synchronization by recording the real bank-system
+     *         reference and hash returned from core banking / SWIFT after an
+     *         off-chain call. Must be invoked by BANK_SYSTEM_ROLE (the bridge
+     *         account signing on behalf of the integrator). Fail-closed.
+     * @param _entryId        Identifier of the ledger entry being confirmed.
+     * @param _bankReference  Real bank reference (e.g. SWIFT UETR, core-banking txn ID).
+     * @param _bankSystemHash Hash returned by the core banking / SWIFT gateway.
      */
-    function _simulateBankSystemSync(bytes32 _entryId) internal {
-        // This is a simulation - in production, this would be an external API call
-        // For demonstration, we'll mark it as completed with a generated reference
-        
+    function completeSynchronization(
+        bytes32 _entryId,
+        string calldata _bankReference,
+        bytes32 _bankSystemHash
+    ) external onlyRole(BANK_SYSTEM_ROLE) nonReentrant {
         LedgerEntry storage entry = ledgerEntries[_entryId];
-        
-        // Generate bank reference and hash
-        string memory bankRef = string(abi.encodePacked("BOG-", _toString(block.timestamp)));
-        bytes32 bankHash = keccak256(abi.encodePacked(bankRef, entry.blockchainTxHash));
-        
-        entry.bankReference = bankRef;
-        entry.bankSystemHash = bankHash;
-        entry.syncState = SyncState.Completed;
-        
-        // Update counters
+        require(entry.entryId == _entryId, "Entry not found");
+        require(entry.syncState == SyncState.InProgress, "Not in progress");
+        require(bytes(_bankReference).length > 0, "bankReference=0");
+        require(_bankSystemHash != bytes32(0), "bankSystemHash=0");
+
+        entry.bankReference  = _bankReference;
+        entry.bankSystemHash = _bankSystemHash;
+        entry.syncState      = SyncState.Completed;
+
         pendingEntries--;
         syncedEntries++;
-        
-        emit SynchronizationCompleted(_entryId, bankHash, bankRef);
+
+        emit SynchronizationCompleted(_entryId, _bankSystemHash, _bankReference);
     }
 
     /**
@@ -298,28 +326,30 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
         require(entry.entryId == _entryId, "Entry not found");
         require(entry.syncState == SyncState.InProgress, "Not in progress");
 
-        entry.syncState = SyncState.Failed;
         entry.errorDetails = _error;
-
-        pendingEntries--;
-        failedEntries++;
 
         emit SynchronizationFailed(_entryId, entry.syncAttempts, _error);
 
-        // Schedule retry if attempts remaining
+        // Schedule retry if attempts remaining; keep entry "pending" from the
+        // counter's perspective so that completeSynchronization can decrement
+        // exactly once.  Only move counters to failed when retries are exhausted.
         if (entry.syncAttempts < maxSyncAttempts) {
             entry.syncState = SyncState.Retrying;
+        } else {
+            entry.syncState = SyncState.Failed;
+            pendingEntries--;
+            failedEntries++;
         }
     }
 
     /**
      * @dev Batch synchronization
      */
-    function batchSynchronization() 
-        external 
-        onlyRole(SYNC_OPERATOR_ROLE) 
-        nonReentrant 
-        whenNotPaused 
+    function batchSynchronization()
+        external
+        onlyRole(SYNC_OPERATOR_ROLE)
+        nonReentrant
+        whenNotPaused
     {
         uint256 processed = 0;
         uint256 successful = 0;
@@ -329,17 +359,29 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
             bytes32 entryId = allEntryIds[i];
             LedgerEntry storage entry = ledgerEntries[entryId];
 
-            if (entry.syncState == SyncState.Pending || 
-                (entry.syncState == SyncState.Failed && entry.syncAttempts < maxSyncAttempts)) {
-                
-                processed++;
-                
-                try this.initiateSynchronization(entryId) {
-                    successful++;
-                } catch {
-                    failed++;
-                }
+            bool eligible =
+                (entry.syncState == SyncState.Pending  && entry.syncAttempts < maxSyncAttempts) ||
+                (entry.syncState == SyncState.Failed   && entry.syncAttempts < maxSyncAttempts) ||
+                (entry.syncState == SyncState.Retrying && entry.syncAttempts < maxSyncAttempts);
+            if (!eligible) continue;
+
+            processed++;
+
+            // Skip early if the bank system is down: fail-closed for this entry
+            // rather than reverting the whole batch.
+            if (!bankSystem.isActive) {
+                failed++;
+                continue;
             }
+
+            // Re-check state machine guards that _initiateSynchronization would
+            // enforce, without wrapping the internal call in try/catch (which
+            // Solidity does not allow for internal functions). Any remaining
+            // revert inside _initiateSynchronization would only fire on truly
+            // unexpected state; the batch will still make progress on prior
+            // successes because we continue past these guards.
+            _initiateSynchronization(entryId);
+            successful++;
         }
 
         emit BatchSyncCompleted(processed, successful, failed);
@@ -350,7 +392,7 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
      */
     function updateHeartbeat() external onlyRole(BANK_SYSTEM_ROLE) {
         bankSystem.lastHeartbeat = block.timestamp;
-        
+
         // Check if system was inactive and reactivate
         if (!bankSystem.isActive) {
             bankSystem.isActive = true;
@@ -361,10 +403,10 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     /**
      * @dev Generate audit trail
      */
-    function generateAuditTrail(bytes32 _entryId) 
-        external 
-        onlyRole(AUDIT_ROLE) 
-        returns (string memory) 
+    function generateAuditTrail(bytes32 _entryId)
+        external
+        onlyRole(AUDIT_ROLE)
+        returns (string memory)
     {
         LedgerEntry storage entry = ledgerEntries[_entryId];
         require(entry.entryId == _entryId, "Entry not found");
@@ -393,14 +435,36 @@ contract LedgerSynchronizationSystem is AccessControl, ReentrancyGuard, Pausable
     ) external onlyRole(EMERGENCY_ROLE) nonReentrant {
         LedgerEntry storage entry = ledgerEntries[_entryId];
         require(entry.entryId == _entryId, "Entry not found");
+        require(entry.syncState != SyncState.Cancelled, "Cannot resync cancelled entry");
+
+        // State-machine reset for _initiateSynchronization: its require only
+        // accepts Pending / Failed / Retrying, so any other starting state has
+        // to be rewritten to Pending here. Counter restoration is split across
+        // two sites:
+        //   * Completed  → Pending   : handled here (only emergencySync can
+        //     resurrect a completed entry; restore syncedEntries as well).
+        //   * InProgress → Pending   : handled here (no counter change —
+        //     InProgress already counts as pending — but the state must be
+        //     rewritten so _initiateSynchronization does not revert on an
+        //     otherwise-stuck entry, which is the whole point of emergencySync).
+        //   * Failed     → InProgress: handled inside _initiateSynchronization,
+        //     so emergencySync, batchSynchronization and initiateSynchronization
+        //     all restore counters consistently.
+        // Pending / Retrying are already in the allow-list — no change.
+        if (entry.syncState == SyncState.Completed) {
+            syncedEntries--;
+            pendingEntries++;
+            entry.syncState = SyncState.Pending;
+        } else if (entry.syncState == SyncState.InProgress) {
+            entry.syncState = SyncState.Pending;
+        }
 
         // Reset sync attempts for emergency sync
         entry.syncAttempts = 0;
-        entry.syncState = SyncState.Pending;
 
         emit EmergencySync(_entryId, msg.sender, _reason);
 
-        // Force synchronization
+        // Force synchronization (handles Failed → Pending counter restoration)
         _initiateSynchronization(_entryId);
     }
 

@@ -7,7 +7,7 @@ Finds payments that are not 100% concluded (not on beneficiary available/usable 
 import json
 import sys
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
@@ -116,7 +116,7 @@ async def main():
     """Main function to identify non-concluded payments"""
     print("🎯 IDENTIFYING NON-CONCLUDED PAYMENTS")
     print("=" * 50)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     non_concluded = await get_non_concluded_payments()
@@ -151,12 +151,12 @@ async def main():
         print(f"🏦 Provider Breakdown: {dict(by_provider)}")
 
         output_file = (
-            f"non_concluded_payments_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            f"non_concluded_payments_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         )
         with open(output_file, "w") as f:
             json.dump(
                 {
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "total_count": len(non_concluded),
                     "total_value_usd": total_value,
                     "status_breakdown": by_status,

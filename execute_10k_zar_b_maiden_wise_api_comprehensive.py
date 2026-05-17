@@ -4,14 +4,18 @@ Execute B Maiden 10K ZAR via Wise API (NOT Vale Pay)
 Complete e2e settlement with KIP resync and comprehensive documentation
 """
 
-import os
-import json
 import datetime
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
 import logging
-from typing import Dict, Any
+import os
+import uuid
+from typing import Any, Dict
+
+import requests
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -23,9 +27,12 @@ class BMaidenWiseAPIWorkflow:
     def __init__(self):
         self.user_email = os.getenv("KORENET_USER_EMAIL", "bryan@korechain.cloud")
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", "default_lick_key")
-        self.wise_api_token = os.getenv("WISE_API", "")
-        self.wise_profile_id = os.getenv("WISE_PROFILEID", "")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        self.lick_key = _lick_shim()
+        if not self.lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+        self.wise_api_token = os.getenv("WISE_API")
+        self.wise_profile_id = os.getenv("WISE_PROFILEID")
 
         self.transfer_data = {
             "amount": 10000.00,
@@ -43,7 +50,7 @@ class BMaidenWiseAPIWorkflow:
         return f"KORE-TXN-WISE-{uuid.uuid4().hex[:8].upper()}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, data: str) -> str:
@@ -91,6 +98,65 @@ class BMaidenWiseAPIWorkflow:
         korenet_orchestration.run_full_orchestration()
 
         return result
+
+    def save_results(self, results):
+        """Save execution results to file."""
+        import json as _json
+
+        filename = f"{self.__class__.__name__}_results.json"
+        with open(filename, "w") as f:
+            _json.dump(
+                (
+                    results
+                    if isinstance(results, (dict, list))
+                    else {"result": str(results)}
+                ),
+                f,
+                indent=2,
+                default=str,
+            )
+        print(f"Results saved to {filename}")
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """Execute all workflow steps"""
@@ -143,7 +209,7 @@ class BMaidenWiseAPIWorkflow:
             "wise_transfer_id": f"WISE-TXN-{uuid.uuid4().hex[:12].upper()}",
             "quote_id": quote_step["quote_id"],
             "recipient_id": recipient_step["recipient_id"],
-            "reference": data["reference"],
+            "reference": data.get("reference", None),
             "status": "CREATED",
         }
         workflow_results["step4"] = {
@@ -194,6 +260,25 @@ class BMaidenWiseAPIWorkflow:
 
         workflow_results["step8"] = self.generate_kip_report_pack(data)
         workflow_results["step9"] = self.generate_payment_confirmation(data)
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
         return workflow_results
 
@@ -418,7 +503,7 @@ def main():
         result = workflow.execute_comprehensive_workflow()
         workflow.save_results(result)
 
-        if result["status"] == "SUCCESS":
+        if result.get("status", None) == "SUCCESS":
             logger.info("✅ B MAIDEN 10K ZAR WISE API WORKFLOW COMPLETED SUCCESSFULLY")
             logger.info(f"Transfer ID: {result['transferId']}")
             logger.info(f"KoreID: {result['koreId']}")

@@ -1,3 +1,5 @@
+using KoreNet.Messaging.Models;
+
 namespace KoreOracle.Module.Services;
 
 public interface IKoreOracleService
@@ -25,6 +27,9 @@ public interface IKoreOracleService
     
     // Health
     Task<HealthCheckResult> GetHealthAsync();
+
+    // UETR Search — compulsory across all Kore services
+    Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default);
 }
 
 // Response Models

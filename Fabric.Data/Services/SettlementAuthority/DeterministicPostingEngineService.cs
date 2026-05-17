@@ -52,7 +52,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<PostingResult> ProcessBankAckAsync(BankAckInput input, CancellationToken ct = default)
         {
             var operationId = $"DPE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("DPE_V77.7.7: Processing bank ACK - EventId={EventId}, AckType={AckType}", input.EventId, input.AckType);
+            _logger.LogInformation("DPE_V7.7.7: Processing bank ACK - EventId={EventId}, AckType={AckType}", input.EventId, input.AckType);
 
             try
             {
@@ -78,7 +78,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                         BankAckReceived = true,
                         BankAckReceivedAt = DateTime.UtcNow,
                         CreatedAt = DateTime.UtcNow,
-                        CreatedBy = "DPE_V77.7.7"
+                        CreatedBy = "DPE_V7.7.7"
                     };
                     _dbContext.SettlementAuthorityEvents.Add(settlementEvent);
                 }
@@ -111,7 +111,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     TriggersDeterministicPosting = true,
                     RawAckPayload = input.RawPayload,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "DPE_V77.7.7"
+                    CreatedBy = "DPE_V7.7.7"
                 };
                 bankAck.AckHash = ComputeHash($"{bankAck.AckId}|{bankAck.EventId}|{bankAck.Amount}|{DateTime.UtcNow:O}");
                 _dbContext.SettlementAuthorityBankAcks.Add(bankAck);
@@ -130,7 +130,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "DPE_V77.7.7: Failed to process bank ACK");
+                _logger.LogError(ex, "DPE_V7.7.7: Failed to process bank ACK");
                 throw;
             }
         }

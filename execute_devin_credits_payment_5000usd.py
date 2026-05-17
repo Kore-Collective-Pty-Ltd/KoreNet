@@ -6,6 +6,7 @@ Uses the treasury payment API with LICK HMAC-SHA256 authentication and webhook-b
 
 import base64
 import datetime
+from datetime import timezone
 import hashlib
 import hmac
 import json
@@ -165,7 +166,7 @@ def step3_create_transfer(reservation_id: str, recipient_code: str) -> Dict[str,
                 "recipient_email": RECIPIENT_EMAIL,
                 "payment_description": "Devin AI DevOps Credits Purchase",
                 "requested_by": "bryan@korechain.cloud",
-                "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+                "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             },
             separators=(",", ":"),
         ),
@@ -216,7 +217,7 @@ def step4_commit_reservation(reservation_id: str) -> Dict[str, Any]:
 
 
 def save_execution_record(execution_data: Dict[str, Any]):
-    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"devin_credits_payment_{timestamp}.json"
 
     with open(filename, "w") as f:
@@ -253,7 +254,7 @@ def main():
 
         execution_data = {
             "payment_execution_summary": {
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 "amount": PAYMENT_AMOUNT,
                 "currency": PAYMENT_CURRENCY,
                 "recipient_email": RECIPIENT_EMAIL,

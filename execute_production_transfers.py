@@ -3,19 +3,20 @@
 Execute actual production cryptocurrency transfers using correct endpoints and authentication
 """
 
-import requests
-import jwt
 import datetime
-import json
 import hashlib
+import json
 import os
+
+import jwt
+import requests
 
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with correct processing"""
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 

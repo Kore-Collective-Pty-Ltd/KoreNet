@@ -108,7 +108,7 @@ The service uses GitHub Actions workflow at `.github/workflows/omniview-api-ci.y
 
 **Triggers:** Push to `main` or `devin/**` branches with changes in `services/omniview/**`
 
-**Pipeline:** Build, test, push to ACR (`korenetsacr.azurecr.io/omniview:77.7.7`), deploy to AKS
+**Pipeline:** Build, test, push to ACR (`korenetsacr.azurecr.io/omniview:7.7.7`), deploy to AKS
 
 ## Configuration
 
@@ -225,7 +225,7 @@ The KoreChain anchor is best-effort and will not fail the API call if anchoring 
 Deployed via KoreNet umbrella Helm chart at `https://omniview.korenet.cloud`
 
 ```bash
-helm upgrade --install omniview Infrastructure/helm/korenet-umbrella/charts/omniview --namespace default --set image.tag=77.7.7
+helm upgrade --install omniview Infrastructure/helm/korenet-umbrella/charts/omniview --namespace default --set image.tag=7.7.7
 ```
 
 ## Universal Transaction Visibility Pipeline

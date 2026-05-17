@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using RailSync.Module.Controls;
 using RailSync.Module.Evidence;
@@ -7,6 +8,7 @@ using RailSync.Module.Observability;
 using RailSync.Module.Reconciliation;
 using RailSync.Module.Services;
 using RailSync.Module.StateMachine;
+using StackExchange.Redis;
 
 namespace RailSync.Module
 {
@@ -59,7 +61,27 @@ namespace RailSync.Module
             services.AddScoped<ILickService, LickService>();
 
             // Universal Visibility (UV) service - APO pipeline
-            services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
+            //
+            // Previously AddScoped → each request got a new service instance, but the
+            // underlying caches (_visibilityRecords / _uetrToTransactionId / _auditTrail)
+            // were static and therefore process-global. Registering as a Singleton is
+            // semantically correct (state IS process-global) and means rehydration from
+            // the persistent store runs exactly once per pod boot rather than being
+            // gated by the static-Interlocked-flag on every request.
+            //
+            // UV persistent store: Redis-backed if IConnectionMultiplexer is already
+            // registered by the host (e.g. via Common.Fabric.DependencyInjection or
+            // PaymentFinality.Module); otherwise falls back to the NoOp store so
+            // UV continues to work with in-memory-only state. TryAddSingleton means
+            // we don't clobber a downstream override.
+            services.TryAddSingleton<IUvPersistentStore>(sp =>
+            {
+                var redis = sp.GetService<IConnectionMultiplexer>();
+                if (redis == null) return new NoOpUvPersistentStore();
+                var logger = sp.GetRequiredService<ILogger<RedisUvPersistentStore>>();
+                return new RedisUvPersistentStore(redis, logger);
+            });
+            services.AddSingleton<IUniversalVisibilityService, UniversalVisibilityService>();
 
             return services;
         }
@@ -98,8 +120,9 @@ namespace RailSync.Module
         public AzureServiceBusEscalationService(ILogger<AzureServiceBusEscalationService> logger)
         {
             _logger = logger;
-            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("AZURE_SERVICE_BUS_CONNECTION_STRING environment variable is required for escalation service");
+            _connectionString = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SERVICE_BUS_CONNECTION_STRING")
+                ?? throw new InvalidOperationException("AZURE_SERVICEBUS_CONNECTION_STRING environment variable is required for escalation service");
             _topicName = Environment.GetEnvironmentVariable("RAILSYNC_ESCALATION_TOPIC") ?? "railsync-escalations";
         }
 

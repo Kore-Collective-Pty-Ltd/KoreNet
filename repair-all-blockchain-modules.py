@@ -6,7 +6,7 @@ Fixes validators, nodes, Bitcoin Core, bridges, explorer, oracles, routers
 
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -20,7 +20,7 @@ def get_auth_token():
     """Get production authentication token"""
     login_data = {
         "username": os.getenv("KORENET_USERNAME", "bryan@korenet.cloud"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     try:
@@ -233,7 +233,7 @@ def repair_explorer_service(auth_token):
 def main():
     print("ðŸ”§ Repairing All Blockchain Service Modules")
     print("=" * 80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Services to repair:")
     print("  - Validator Service")
     print("  - Bitcoin Core Service")

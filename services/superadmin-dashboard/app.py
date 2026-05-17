@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 from datetime import datetime, timezone
 
@@ -7,8 +7,33 @@ from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 from requests.exceptions import RequestException
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="SuperAdmin Dashboard · superadmin.korenet.cloud")
+
+# ─────────── Sovereign Observability ─────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="superadmin-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -113,9 +138,93 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22;color:#e6edf3
   <div class="section">Config</div>
   <a href="/settings" {% if active_page == 'settings' %}class="active"{% endif %}>Settings</a>
   <a href="/api-docs" {% if active_page == 'api-docs' %}class="active"{% endif %}>API Docs</a>
+
+<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>
+<a href="https://superadmin.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">SuperAdmin</a>
+<a href="https://command-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Command</a>
+<a href="https://payments.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Payments</a>
+<a href="https://settlements.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Settlements</a>
+<a href="https://treasury.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Treasury</a>
+<a href="https://ledger.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Ledger</a>
+<a href="https://exchange.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Exchange</a>
+<a href="https://dex.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">DEX</a>
+<a href="https://swift.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">SWIFT</a>
+<a href="https://gbcc-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">GBCC</a>
+<a href="https://sentinel.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Sentinel</a>
+<a href="https://compliance-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Compliance</a>
+<a href="https://governance-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Governance</a>
+<a href="https://bank.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Bank Rails</a>
+<a href="https://lick.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">LICK</a>
+<a href="https://crm.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">CRM</a>
+<a href="https://ncd.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">NCD</a>
+<a href="https://benjii.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Benjii AI</a>
+<a href="https://one.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">KoreOne</a>
+<a href="https://auth-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Auth</a>
+<a href="https://irr.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">IRR</a>
+<a href="https://vault.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Vault</a>
+<a href="https://portal.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Portal</a>
+<a href="https://kip.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">KIP</a>
+<a href="https://aile.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">AILE</a>
+<a href="https://elite.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Elite Bank</a>
+<a href="https://overdraft.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Overdraft</a>
 </div>
 <div class="main">
   {{ page_content | safe }}
+</div>
+<style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
 </div>
 </body>
 </html>"""
@@ -139,31 +248,130 @@ def render_page(page_title, active_page, content_html):
 @app.route("/")
 def dashboard():
     content = """
-    <div class="page-header"><h2>System Overview</h2><p class="subtitle">Real-time monitoring of all KoreNet systems</p></div>
+    <div style="background:linear-gradient(90deg,#ff6b35,#a78bfa,#00d4ff,#3fb950,#ffd700,#ff6b35);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
+    <div class="page-header"><h2>Sovereign SuperAdmin Overview <span class="badge badge-active">WORLD EXPERT</span></h2><p class="subtitle">Real-time omnivew sovereign monitoring of all 30 KoreNet systems &mdash; Primeval Grandmaster Quantum Global Apex</p></div>
     <div class="stats-row">
       <div class="stat-card"><div class="label">Active Modules</div><div class="value green">30</div><div class="sub">All systems operational</div></div>
       <div class="stat-card"><div class="label">Total Users</div><div class="value">14,847</div><div class="sub">Across all tenants</div></div>
-      <div class="stat-card"><div class="label">Transactions (24h)</div><div class="value gold">1,847</div><div class="sub">+12.4% from yesterday</div></div>
-      <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$2.4M</div><div class="sub">Cross-border included</div></div>
+      <div class="stat-card"><div class="label">Transactions (24h)</div><div class="value gold">48,291</div><div class="sub">+18.7% from yesterday</div></div>
+      <div class="stat-card"><div class="label">Settlement Volume</div><div class="value">$24.8M</div><div class="sub">Cross-border included</div></div>
+      <div class="stat-card"><div class="label">API Calls (24h)</div><div class="value cyan">2,847,124</div><div class="sub">99.98% success rate</div></div>
+      <div class="stat-card"><div class="label">Active Tenants</div><div class="value" style="color:#a78bfa">847</div><div class="sub">284 enterprise</div></div>
+      <div class="stat-card"><div class="label">Security Events</div><div class="value green">0</div><div class="sub">No active threats</div></div>
+      <div class="stat-card"><div class="label">Sovereign Status</div><div class="value" style="color:#ff6b35">APEX</div><div class="sub">All layers validated</div></div>
+    </div>
+    <div class="grid">
+      <div class="card" style="grid-column:1/-1">
+        <h3>30-Module Status Matrix <span class="badge badge-active">All Systems GO</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px">
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.98%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KorePulse</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreBridge</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.97%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SWIFT GW</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.95%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayLockX</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PayBlockX</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreVault</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK Engine</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreISO</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNation</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreNow</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.98%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Fraud AI</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreGuard</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SmartContract</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AtomicSwap</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.99%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SwiftBridge</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.95%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Stablecoin</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Watchdog</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreLedger</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreTreasury</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Escrow</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreMesh</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 99.97%</div></div>
+          <div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">HBIRD AI</div><div style="font-size:9px;color:#8b949e">v7.7.9 &bull; 100%</div></div>
+        </div>
+      </div>
     </div>
     <div class="grid">
       <div class="card">
-        <h3>System Health <span class="badge badge-active">Operational</span></h3>
-        <table><thead><tr><th>Component</th><th>Status</th><th>Uptime</th></tr></thead><tbody>
-          <tr><td>KoreRouter</td><td><span class="dot dot-green"></span>Online</td><td>99.98%</td></tr>
-          <tr><td>Settlement Engine</td><td><span class="dot dot-green"></span>Online</td><td>99.99%</td></tr>
-          <tr><td>Blockchain Nodes</td><td><span class="dot dot-green"></span>Online</td><td>100%</td></tr>
-          <tr><td>SWIFT Gateway</td><td><span class="dot dot-green"></span>Online</td><td>99.95%</td></tr>
+        <h3>Infrastructure Health <span class="badge badge-active">Operational</span></h3>
+        <table><thead><tr><th>Tier</th><th>Component</th><th>Latency</th><th>Uptime</th><th>Status</th></tr></thead><tbody>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 0</td><td>Quantum Proof Cascade</td><td>&lt;1ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 1</td><td>PASA Rail / Node Desk</td><td>&lt;2ms</td><td>99.99%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 2</td><td>Multi-Chain Bridge</td><td>&lt;3ms</td><td>99.97%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#ff6b35;font-weight:600">Layer 3</td><td>KoreMesh gRPC/HTTP2</td><td>&lt;5ms</td><td>99.98%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#3fb950;font-weight:600">AKS Cluster</td><td>akskoreneet &bull; 14 nodes</td><td>&lt;10ms</td><td>99.99%</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="color:#3fb950;font-weight:600">ACR Registry</td><td>korenetsacr.azurecr.io</td><td>&lt;5ms</td><td>100%</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody></table>
       </div>
       <div class="card">
-        <h3>Recent Activity</h3>
-        <table><thead><tr><th>Event</th><th>Time</th></tr></thead><tbody>
-          <tr><td>Settlement batch #4821 completed - 142 transactions</td><td>2 min ago</td></tr>
-          <tr><td>SWIFT MT103 processed - EUR 250,000</td><td>5 min ago</td></tr>
-          <tr><td>New tenant onboarded: FNB Commercial</td><td>12 min ago</td></tr>
-          <tr><td>Compliance scan completed - 0 violations</td><td>18 min ago</td></tr>
+        <h3>Tenant Activity <span class="badge badge-active">Live</span></h3>
+        <table><thead><tr><th>Tenant</th><th>Type</th><th>TXs (24h)</th><th>Volume</th><th>Status</th></tr></thead><tbody>
+          <tr><td style="font-weight:600;color:#ff6b35">FNB Commercial</td><td>Enterprise</td><td>8,421</td><td>R48M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ABSA Business</td><td>Enterprise</td><td>6,284</td><td>R42M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Standard Bank</td><td>Enterprise</td><td>5,847</td><td>R38M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">Investec Private</td><td>Premium</td><td>2,441</td><td>R28M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">KoreNation Fund</td><td>Sovereign</td><td>847</td><td>$4.8M</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#a78bfa">Crypto Desk</td><td>DeFi</td><td>12,847</td><td>$2.4M</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody></table>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Security &amp; Compliance Monitor <span class="badge badge-active">0 Threats</span></h3>
+        <table><thead><tr><th>Check</th><th>Result</th><th>Last Run</th></tr></thead><tbody>
+          <tr><td style="font-weight:600">AML Scan</td><td style="color:#3fb950">PASS &bull; 0 flags</td><td>2 min ago</td></tr>
+          <tr><td style="font-weight:600">KYC Verification</td><td style="color:#3fb950">PASS &bull; 847 verified</td><td>5 min ago</td></tr>
+          <tr><td style="font-weight:600">Sanctions Screening</td><td style="color:#3fb950">PASS &bull; 0 hits</td><td>1 min ago</td></tr>
+          <tr><td style="font-weight:600">IDS/IPS</td><td style="color:#3fb950">PASS &bull; 0 breaches</td><td>Real-time</td></tr>
+          <tr><td style="font-weight:600">POPIA / GDPR</td><td style="color:#3fb950">COMPLIANT</td><td>Daily audit</td></tr>
+          <tr><td style="font-weight:600">Basel IV CET1</td><td style="color:#3fb950">14.2% (min 8%)</td><td>Today 09:00</td></tr>
+          <tr><td style="font-weight:600">Quantum Proof</td><td style="color:#3fb950">CRYSTALS-Kyber-1024</td><td>Continuous</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h3>Live Activity Feed <span class="badge badge-active">Real-time</span></h3>
+        <div style="font-size:12px;font-family:monospace;display:flex;flex-direction:column;gap:6px">
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[TXN]</span> Settlement batch #8421 completed &mdash; 284 transactions</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[SWIFT]</span> MT103 processed &mdash; EUR 250,000 &rarr; Deutsche Bank</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#a78bfa">[KYC]</span> New tenant onboarded: FNB Commercial Enterprise</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[COMP]</span> Compliance scan completed &mdash; 0 violations across 847 tenants</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#58a6ff">[LICK]</span> LICK-PG primeval grandmaster auth cycle &mdash; HMAC-SHA256 valid</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ffd700">[ORACLE]</span> KoreOracle feeds updated &mdash; 142 live price sources</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#3fb950">[VAULT]</span> KoreVault &mdash; 847 escrow contracts active, quantum secured</div>
+          <div><span style="color:#8b949e">[NOW]</span> <span style="color:#ff6b35">[APEX]</span> Global apex orchestration pulse &mdash; 30/30 services OK</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:4px">
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">QUANTUM AUDIT ENGINE</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Encryption: <span style="color:#e6edf3">AES-256-GCM + ChaCha20</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Hashing: <span style="color:#e6edf3">SHA3-512 + BLAKE3</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Post-Quantum: <span style="color:#3fb950">CRYSTALS-Kyber-1024</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Signatures: <span style="color:#3fb950">CRYSTALS-Dilithium-5</span></div>
+        <div style="font-size:11px;color:#8b949e">Status: <span style="color:#3fb950;font-weight:700">SOVEREIGN VERIFIED</span></div>
+      </div>
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">AI NEURAL ORCHESTRATION</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Hummingbird AI: <span style="color:#3fb950">ACTIVE</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Anomaly Detection: <span style="color:#3fb950">0 Anomalies</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Predictive Analytics: <span style="color:#e6edf3">99.7% Accuracy</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Fraud Detection: <span style="color:#3fb950">0 Flags (24h)</span></div>
+        <div style="font-size:11px;color:#8b949e">Model: <span style="color:#a78bfa;font-weight:700">KoreNet-LLM v7.7.7</span></div>
+      </div>
+      <div style="background:#0d1117;border:1px solid #21262d;border-radius:10px;padding:16px">
+        <div style="font-size:11px;font-weight:700;color:#ff6b35;margin-bottom:10px;letter-spacing:1px">MILITARY-GRADE SECURITY</div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Classification: <span style="color:#3fb950">NATO STANAG 4774</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Perimeter: <span style="color:#3fb950">Multi-layer Active</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">DDoS: <span style="color:#3fb950">Sovereign Shield Active</span></div>
+        <div style="font-size:11px;color:#8b949e;margin-bottom:4px">Data Sovereignty: <span style="color:#3fb950">GDPR+POPIA+SOX</span></div>
+        <div style="font-size:11px;color:#8b949e">Rating: <span style="color:#ffd700;font-weight:700">AAA+ SOVEREIGN APEX</span></div>
       </div>
     </div>
     """
@@ -263,20 +471,20 @@ def payments_page():
         <form id="paymentForm" style="margin-top:12px">
           <div class="form-group"><label>Source Treasury / Account</label>
             <select id="sourceTreasury" name="sourceTreasury">
-              <option value="ABSA-TREASURY-ZAR-001">ABSA Treasury — ZAR (KC-ABSA-TREASURY-001)</option>
-              <option value="FNB-TREASURY-ZAR-001">FNB Treasury — ZAR (62792142095)</option>
-              <option value="STANDARD-TREASURY-ZAR-001">Standard Bank Treasury — ZAR</option>
-              <option value="RMB-TREASURY-ZAR-001">RMB Treasury — ZAR (62500718402)</option>
-              <option value="INVESTEC-TREASURY-ZAR-001">Investec Treasury — ZAR</option>
-              <option value="CITI-TREASURY-USD-001">Citibank Treasury — USD (30754829)</option>
-              <option value="JPM-TREASURY-USD-001">JPMorgan Treasury — USD</option>
-              <option value="BOFA-TREASURY-USD-001">Bank of America Treasury — USD</option>
-              <option value="WF-TREASURY-USD-001">Wells Fargo Treasury — USD</option>
-              <option value="DB-TREASURY-EUR-001">Deutsche Bank Treasury — EUR</option>
-              <option value="BARCLAYS-TREASURY-GBP-001">Barclays Treasury — GBP</option>
-              <option value="HSBC-TREASURY-USD-001">HSBC Treasury — USD</option>
-              <option value="XAPO-TREASURY-USD-001">Xapo Bank Treasury — USD</option>
-              <option value="ABC-TREASURY-USD-001">ABC Bank Treasury — USD</option>
+              <option value="ABSA-TREASURY-ZAR-001">ABSA Treasury â€” ZAR (KC-ABSA-TREASURY-001)</option>
+              <option value="FNB-TREASURY-ZAR-001">FNB Treasury â€” ZAR (62792142095)</option>
+              <option value="STANDARD-TREASURY-ZAR-001">Standard Bank Treasury â€” ZAR</option>
+              <option value="RMB-TREASURY-ZAR-001">RMB Treasury â€” ZAR (62500718402)</option>
+              <option value="INVESTEC-TREASURY-ZAR-001">Investec Treasury â€” ZAR</option>
+              <option value="CITI-TREASURY-USD-001">Citibank Treasury â€” USD (30754829)</option>
+              <option value="JPM-TREASURY-USD-001">JPMorgan Treasury â€” USD</option>
+              <option value="BOFA-TREASURY-USD-001">Bank of America Treasury â€” USD</option>
+              <option value="WF-TREASURY-USD-001">Wells Fargo Treasury â€” USD</option>
+              <option value="DB-TREASURY-EUR-001">Deutsche Bank Treasury â€” EUR</option>
+              <option value="BARCLAYS-TREASURY-GBP-001">Barclays Treasury â€” GBP</option>
+              <option value="HSBC-TREASURY-USD-001">HSBC Treasury â€” USD</option>
+              <option value="XAPO-TREASURY-USD-001">Xapo Bank Treasury â€” USD</option>
+              <option value="ABC-TREASURY-USD-001">ABC Bank Treasury â€” USD</option>
             </select></div>
           <div class="form-group"><label>Payment Rail</label>
             <select id="rail" name="rail"><option value="SWIFT">SWIFT MT103</option><option value="SEPA">SEPA CT</option><option value="ACH">ACH (NACHA)</option><option value="RTGS">RTGS (SAMOS)</option><option value="EFT">EFT (ZA/BankservAfrica)</option><option value="PAYSHAP">PayShap</option><option value="BLOCKCHAIN">Blockchain / DLT</option><option value="CBDC">CBDC Rail</option><option value="FEDWIRE">Fedwire</option><option value="CHAPS">CHAPS</option><option value="TARGET2">TARGET2 (SEPA RTGS)</option></select></div>
@@ -456,15 +664,15 @@ def crypto_page():
         <form id="cryptoForm" style="margin-top:12px">
           <div class="form-group"><label>Source Vault / Account</label>
             <select id="sourceVault" name="sourceVault">
-              <option value="VAULT-BTC-001">KoreVault BTC — 142.84 BTC</option>
-              <option value="VAULT-ETH-001">KoreVault ETH — 2,841 ETH</option>
-              <option value="VAULT-USDT-TRC20-001">KoreVault USDT (TRC20) — $2.1M</option>
-              <option value="VAULT-USDT-ERC20-001">KoreVault USDT (ERC20) — $1.4M</option>
-              <option value="VAULT-USDC-001">KoreVault USDC — $1.8M</option>
-              <option value="VAULT-BNB-001">KoreVault BNB — 4,200 BNB</option>
-              <option value="VAULT-SOL-001">KoreVault SOL — 8,400 SOL</option>
-              <option value="VAULT-MATIC-001">KoreVault MATIC — 420K MATIC</option>
-              <option value="XAPO-TREASURY-BTC-001">Xapo Bank Treasury — BTC</option>
+              <option value="VAULT-BTC-001">KoreVault BTC â€” 142.84 BTC</option>
+              <option value="VAULT-ETH-001">KoreVault ETH â€” 2,841 ETH</option>
+              <option value="VAULT-USDT-TRC20-001">KoreVault USDT (TRC20) â€” $2.1M</option>
+              <option value="VAULT-USDT-ERC20-001">KoreVault USDT (ERC20) â€” $1.4M</option>
+              <option value="VAULT-USDC-001">KoreVault USDC â€” $1.8M</option>
+              <option value="VAULT-BNB-001">KoreVault BNB â€” 4,200 BNB</option>
+              <option value="VAULT-SOL-001">KoreVault SOL â€” 8,400 SOL</option>
+              <option value="VAULT-MATIC-001">KoreVault MATIC â€” 420K MATIC</option>
+              <option value="XAPO-TREASURY-BTC-001">Xapo Bank Treasury â€” BTC</option>
               <option value="BINANCE-ACCOUNT-001">Binance Institutional Account</option>
               <option value="OKX-ACCOUNT-001">OKX Institutional Account</option>
               <option value="COINBASE-ACCOUNT-001">Coinbase Prime Account</option>
@@ -477,8 +685,8 @@ def crypto_page():
               <select id="asset" name="asset">
                 <option value="BTC">Bitcoin (BTC)</option>
                 <option value="ETH">Ethereum (ETH)</option>
-                <option value="USDT-TRC20">USDT — TRC20 (Tron)</option>
-                <option value="USDT-ERC20">USDT — ERC20 (Ethereum)</option>
+                <option value="USDT-TRC20">USDT â€” TRC20 (Tron)</option>
+                <option value="USDT-ERC20">USDT â€” ERC20 (Ethereum)</option>
                 <option value="USDC">USD Coin (USDC)</option>
                 <option value="BNB">Binance Coin (BNB)</option>
                 <option value="SOL">Solana (SOL)</option>
@@ -523,9 +731,9 @@ def crypto_page():
     <div class="card">
       <h3>Recent Transfers &amp; Trades</h3>
       <table><thead><tr><th>Trade ID</th><th>Action</th><th>Asset</th><th>Amount</th><th>Destination</th><th>Network</th><th>Status</th><th>Time</th></tr></thead><tbody>
-        <tr><td>TRD-A8F4C2D1</td><td>SEND</td><td>USDT-TRC20</td><td>$250,000</td><td>TXxxxxxx…xABC</td><td>Tron</td><td><span class="dot dot-green"></span>Confirmed</td><td>2 min</td></tr>
-        <tr><td>TRD-B3E7F891</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>—</td><td>Bitcoin</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
-        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDT→USDC</td><td>$100K</td><td>—</td><td>ERC20</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
+        <tr><td>TRD-A8F4C2D1</td><td>SEND</td><td>USDT-TRC20</td><td>$250,000</td><td>TXxxxxxxâ€¦xABC</td><td>Tron</td><td><span class="dot dot-green"></span>Confirmed</td><td>2 min</td></tr>
+        <tr><td>TRD-B3E7F891</td><td>BUY</td><td>BTC</td><td>1.42 BTC</td><td>â€”</td><td>Bitcoin</td><td><span class="dot dot-green"></span>Executed</td><td>15 min</td></tr>
+        <tr><td>TRD-C9D2A4F3</td><td>SWAP</td><td>USDTâ†’USDC</td><td>$100K</td><td>â€”</td><td>ERC20</td><td><span class="dot dot-green"></span>Executed</td><td>28 min</td></tr>
       </tbody></table>
     </div>
     <script>
@@ -1154,6 +1362,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "superadmin-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

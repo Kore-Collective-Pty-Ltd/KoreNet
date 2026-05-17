@@ -32,9 +32,9 @@ namespace KoreNet.API.Controllers.NationOnboarding
             var playbooks = new List<object>
             {
                 new { id = "country-onboarding", title = "KoreNation Country Onboarding Playbook", entityType = "country",
-                    version = "77.7.7", path = "/docs/playbooks/korenation-country-onboarding.md" },
+                    version = "7.7.7", path = "/docs/playbooks/korenation-country-onboarding.md" },
                 new { id = "kingdom-onboarding", title = "KoreNation Kingdom Onboarding Playbook", entityType = "kingdom",
-                    version = "77.7.7", path = "/docs/playbooks/korenation-kingdom-onboarding.md" }
+                    version = "7.7.7", path = "/docs/playbooks/korenation-kingdom-onboarding.md" }
             };
             return Ok(new { playbooks });
         }
@@ -73,14 +73,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
                 return Ok(new
                 {
                     playbookId,
-                    version = "77.7.7",
+                    version = "7.7.7",
                     message = "Playbook content available in docs directory",
                     path = $"/docs/playbooks/{filename}"
                 });
             }
 
             var content = System.IO.File.ReadAllText(filePath);
-            return Ok(new { playbookId, version = "77.7.7", content });
+            return Ok(new { playbookId, version = "7.7.7", content });
         }
 
         /// <summary>
@@ -135,9 +135,9 @@ namespace KoreNet.API.Controllers.NationOnboarding
             var forms = new List<object>
             {
                 new { id = "country-onboarding-form", title = "Country Onboarding Application Form",
-                    entityType = "country", version = "77.7.7", path = "/docs/forms/country-onboarding-form.md" },
+                    entityType = "country", version = "7.7.7", path = "/docs/forms/country-onboarding-form.md" },
                 new { id = "kingdom-onboarding-form", title = "Kingdom Onboarding Application Form",
-                    entityType = "kingdom", version = "77.7.7", path = "/docs/forms/kingdom-onboarding-form.md" }
+                    entityType = "kingdom", version = "7.7.7", path = "/docs/forms/kingdom-onboarding-form.md" }
             };
             return Ok(new { forms });
         }
@@ -176,14 +176,14 @@ namespace KoreNet.API.Controllers.NationOnboarding
                 return Ok(new
                 {
                     formId,
-                    version = "77.7.7",
+                    version = "7.7.7",
                     message = "Form content available in docs directory",
                     path = $"/docs/forms/{filename}"
                 });
             }
 
             var content = System.IO.File.ReadAllText(filePath);
-            return Ok(new { formId, version = "77.7.7", content });
+            return Ok(new { formId, version = "7.7.7", content });
         }
     }
 }

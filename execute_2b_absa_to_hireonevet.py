@@ -3,18 +3,19 @@
 Execute $2B USD Transfer from Absa Vault (1761052751) to Hire One Vet at Chase Bank
 Production execution with comprehensive documentation
 """
-import os
-import json
-import requests
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # Generate unique identifiers
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"

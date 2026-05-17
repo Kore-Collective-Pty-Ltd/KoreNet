@@ -19,23 +19,25 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import json
-import uuid
-import hmac as hmac_mod
-import hashlib
 import base64
+import hashlib
+import hmac as hmac_mod
+import json
 import logging
 import os
 import secrets
 import time
-import requests
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, Tuple, Optional
+from typing import Any, Dict, Optional, Tuple
+
+import requests
 
 try:
     from fpdf import FPDF
+
     HAS_FPDF = True
 except ImportError:
     HAS_FPDF = False
@@ -60,10 +62,10 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 UV_API_URL = f"{API_BASE_URL}/api/v1/universal-visibility"
 ONBOARDING_API_URL = f"{API_BASE_URL}/api/Onboarding"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
-MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT")
+MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY")
 PRODUCTION_MODE = True
 
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -160,23 +162,89 @@ KORE_OPS1_ACCOUNT = {
 # =============================================================================
 
 LICK_VARIANTS = [
-    {"name": "UNIVERSAL", "level": 2, "prefix": "UNI", "domain": "universal", "active": True},
-    {"name": "SOVEREIGN", "level": 1, "prefix": "SOV", "domain": "sovereign", "active": True},
-    {"name": "OMEGA_ULTRA", "level": 10, "prefix": "OUL", "domain": "settlement", "active": True},
-    {"name": "TREASURY", "level": 7, "prefix": "TRY", "domain": "treasury", "active": True},
-    {"name": "SETTLEMENT", "level": 3, "prefix": "STL", "domain": "settlement", "active": True},
+    {
+        "name": "UNIVERSAL",
+        "level": 2,
+        "prefix": "UNI",
+        "domain": "universal",
+        "active": True,
+    },
+    {
+        "name": "SOVEREIGN",
+        "level": 1,
+        "prefix": "SOV",
+        "domain": "sovereign",
+        "active": True,
+    },
+    {
+        "name": "OMEGA_ULTRA",
+        "level": 10,
+        "prefix": "OUL",
+        "domain": "settlement",
+        "active": True,
+    },
+    {
+        "name": "TREASURY",
+        "level": 7,
+        "prefix": "TRY",
+        "domain": "treasury",
+        "active": True,
+    },
+    {
+        "name": "SETTLEMENT",
+        "level": 3,
+        "prefix": "STL",
+        "domain": "settlement",
+        "active": True,
+    },
     {"name": "ESCROW", "level": 4, "prefix": "ESC", "domain": "escrow", "active": True},
     {"name": "VAULT", "level": 5, "prefix": "VLT", "domain": "vault", "active": True},
-    {"name": "COMPLIANCE", "level": 6, "prefix": "CMP", "domain": "compliance", "active": True},
+    {
+        "name": "COMPLIANCE",
+        "level": 6,
+        "prefix": "CMP",
+        "domain": "compliance",
+        "active": True,
+    },
     {"name": "AUDIT", "level": 8, "prefix": "AUD", "domain": "audit", "active": True},
-    {"name": "GOVERNANCE", "level": 9, "prefix": "GOV", "domain": "governance", "active": True},
-    {"name": "BLOCKCHAIN", "level": 11, "prefix": "BLC", "domain": "chain", "active": True},
+    {
+        "name": "GOVERNANCE",
+        "level": 9,
+        "prefix": "GOV",
+        "domain": "governance",
+        "active": True,
+    },
+    {
+        "name": "BLOCKCHAIN",
+        "level": 11,
+        "prefix": "BLC",
+        "domain": "chain",
+        "active": True,
+    },
     {"name": "SWIFT", "level": 12, "prefix": "SWF", "domain": "swift", "active": True},
-    {"name": "CORRESPONDENT", "level": 13, "prefix": "COR", "domain": "correspondent", "active": True},
-    {"name": "NOSTRO", "level": 14, "prefix": "NOS", "domain": "nostro", "active": True},
+    {
+        "name": "CORRESPONDENT",
+        "level": 13,
+        "prefix": "COR",
+        "domain": "correspondent",
+        "active": True,
+    },
+    {
+        "name": "NOSTRO",
+        "level": 14,
+        "prefix": "NOS",
+        "domain": "nostro",
+        "active": True,
+    },
     {"name": "UETR", "level": 15, "prefix": "UET", "domain": "uetr", "active": True},
     {"name": "GPI", "level": 16, "prefix": "GPI", "domain": "gpi", "active": True},
-    {"name": "FINALIZE", "level": 17, "prefix": "FNL", "domain": "finalize", "active": True},
+    {
+        "name": "FINALIZE",
+        "level": 17,
+        "prefix": "FNL",
+        "domain": "finalize",
+        "active": True,
+    },
 ]
 
 # =============================================================================
@@ -184,12 +252,36 @@ LICK_VARIANTS = [
 # =============================================================================
 
 UV_MODES = [
-    {"name": "TRACE_FULL", "description": "Full payment trace with all intermediary hops", "active": True},
-    {"name": "LEDGER_DEEP", "description": "Deep ledger inspection with sub-ledger visibility", "active": True},
-    {"name": "SETTLEMENT_VERBOSE", "description": "Verbose settlement tracking with T+0 confirmation", "active": True},
-    {"name": "COMPLIANCE_AUDIT", "description": "Compliance audit trail with regulatory framework mapping", "active": True},
-    {"name": "BLOCKCHAIN_ANCHOR", "description": "Blockchain anchoring with KoreChain/Ethereum/Polygon", "active": True},
-    {"name": "GPI_TRACK", "description": "SWIFT gpi tracking with UETR correlation", "active": True},
+    {
+        "name": "TRACE_FULL",
+        "description": "Full payment trace with all intermediary hops",
+        "active": True,
+    },
+    {
+        "name": "LEDGER_DEEP",
+        "description": "Deep ledger inspection with sub-ledger visibility",
+        "active": True,
+    },
+    {
+        "name": "SETTLEMENT_VERBOSE",
+        "description": "Verbose settlement tracking with T+0 confirmation",
+        "active": True,
+    },
+    {
+        "name": "COMPLIANCE_AUDIT",
+        "description": "Compliance audit trail with regulatory framework mapping",
+        "active": True,
+    },
+    {
+        "name": "BLOCKCHAIN_ANCHOR",
+        "description": "Blockchain anchoring with KoreChain/Ethereum/Polygon",
+        "active": True,
+    },
+    {
+        "name": "GPI_TRACK",
+        "description": "SWIFT gpi tracking with UETR correlation",
+        "active": True,
+    },
 ]
 
 # =============================================================================
@@ -197,12 +289,36 @@ UV_MODES = [
 # =============================================================================
 
 OMNIVISION_MODES = [
-    {"name": "FULL_SPECTRUM", "description": "Complete financial visibility across all systems", "active": True},
-    {"name": "DEEP_TRACE", "description": "Deep trace with hummingbird/sniff-sniff/deep-ledger probes", "active": True},
-    {"name": "LEDGER_VISIBILITY", "description": "CoreLedger entry-level visibility with balance tracking", "active": True},
-    {"name": "CORRESPONDENT_TRACKING", "description": "Correspondent bank chain tracking with nostro/vostro", "active": True},
-    {"name": "SETTLEMENT_MONITORING", "description": "Real-time settlement monitoring with T+0 verification", "active": True},
-    {"name": "COMPLIANCE_OVERSIGHT", "description": "Compliance oversight with FINCEN/OFAC/FATF screening", "active": True},
+    {
+        "name": "FULL_SPECTRUM",
+        "description": "Complete financial visibility across all systems",
+        "active": True,
+    },
+    {
+        "name": "DEEP_TRACE",
+        "description": "Deep trace with hummingbird/sniff-sniff/deep-ledger probes",
+        "active": True,
+    },
+    {
+        "name": "LEDGER_VISIBILITY",
+        "description": "CoreLedger entry-level visibility with balance tracking",
+        "active": True,
+    },
+    {
+        "name": "CORRESPONDENT_TRACKING",
+        "description": "Correspondent bank chain tracking with nostro/vostro",
+        "active": True,
+    },
+    {
+        "name": "SETTLEMENT_MONITORING",
+        "description": "Real-time settlement monitoring with T+0 verification",
+        "active": True,
+    },
+    {
+        "name": "COMPLIANCE_OVERSIGHT",
+        "description": "Compliance oversight with FINCEN/OFAC/FATF screening",
+        "active": True,
+    },
 ]
 
 # =============================================================================
@@ -210,10 +326,30 @@ OMNIVISION_MODES = [
 # =============================================================================
 
 AUTHORIZED_SIGNERS = [
-    {"name": "Bryan Maiden", "role": "SUPERADMIN", "email": "bryan@korenet.cloud", "authority": "Primary Authority / Governor"},
-    {"name": "General Benjii", "role": "ADMIN", "email": "general.benjii@korenet.vip", "authority": "Security Approver"},
-    {"name": "Settlement Executor", "role": "EXECUTOR", "email": "settlement.executor@korenet.vip", "authority": "Settlement Operations"},
-    {"name": "Treasury", "role": "APPROVER", "email": "treasury@korenet.vip", "authority": "Treasury Approval"},
+    {
+        "name": "Bryan Maiden",
+        "role": "SUPERADMIN",
+        "email": "bryan@korenet.cloud",
+        "authority": "Primary Authority / Governor",
+    },
+    {
+        "name": "General Benjii",
+        "role": "ADMIN",
+        "email": "general.benjii@korenet.vip",
+        "authority": "Security Approver",
+    },
+    {
+        "name": "Settlement Executor",
+        "role": "EXECUTOR",
+        "email": "settlement.executor@korenet.vip",
+        "authority": "Settlement Operations",
+    },
+    {
+        "name": "Treasury",
+        "role": "APPROVER",
+        "email": "treasury@korenet.vip",
+        "authority": "Treasury Approval",
+    },
 ]
 
 SIGNATURE_THRESHOLD = "2 of 4"
@@ -223,8 +359,16 @@ SIGNATURE_THRESHOLD = "2 of 4"
 # =============================================================================
 
 COMPLIANCE_FRAMEWORKS = [
-    "FINCEN_BSA", "OFAC", "FATF", "BASEL_III", "DODD_FRANK", "MiFID_II",
-    "SOX", "AML_KYC", "PCI_DSS", "GDPR",
+    "FINCEN_BSA",
+    "OFAC",
+    "FATF",
+    "BASEL_III",
+    "DODD_FRANK",
+    "MiFID_II",
+    "SOX",
+    "AML_KYC",
+    "PCI_DSS",
+    "GDPR",
 ]
 
 # =============================================================================
@@ -232,9 +376,24 @@ COMPLIANCE_FRAMEWORKS = [
 # =============================================================================
 
 KOREROUTER_PROFILES = [
-    {"name": "WELLS_FARGO_DOMESTIC", "rail": "FEDWIRE", "settlement": "T+0", "currency": "USD"},
-    {"name": "WELLS_FARGO_INTERNATIONAL_SWIFT", "rail": "SWIFT", "settlement": "T+0", "currency": "USD"},
-    {"name": "WELLS_FARGO_FEDWIRE", "rail": "FEDWIRE", "settlement": "INSTANT", "currency": "USD"},
+    {
+        "name": "WELLS_FARGO_DOMESTIC",
+        "rail": "FEDWIRE",
+        "settlement": "T+0",
+        "currency": "USD",
+    },
+    {
+        "name": "WELLS_FARGO_INTERNATIONAL_SWIFT",
+        "rail": "SWIFT",
+        "settlement": "T+0",
+        "currency": "USD",
+    },
+    {
+        "name": "WELLS_FARGO_FEDWIRE",
+        "rail": "FEDWIRE",
+        "settlement": "INSTANT",
+        "currency": "USD",
+    },
     {"name": "WELLS_FARGO_ACH", "rail": "ACH", "settlement": "T+1", "currency": "USD"},
 ]
 
@@ -243,17 +402,26 @@ KOREROUTER_PROFILES = [
 # =============================================================================
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "MasterVault", "CoreLedger",
-    "OmniVision", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "CoreLedger",
+    "OmniVision",
+    "KoreOrchestrator",
 ]
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()[:32]
+
 
 def generate_kore_id() -> str:
     date_part = datetime.now().strftime("%d%m%y") + "02"
@@ -264,8 +432,11 @@ def generate_kore_id() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
+
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_account_number() -> str:
     """Generate a Wells Fargo-style operational account number"""
@@ -273,17 +444,21 @@ def generate_account_number() -> str:
     suffix = uuid.uuid4().hex[:8].upper()
     return f"{prefix}-{suffix}"
 
+
 def generate_api_secret() -> str:
     """Generate a cryptographically secure API secret (256-bit)"""
     return secrets.token_urlsafe(32)
+
 
 def generate_api_key_id() -> str:
     """Generate an API key identifier"""
     return f"KORE-OPS1-{uuid.uuid4().hex[:12].upper()}"
 
+
 def to_camel_case(snake_str: str) -> str:
-    components = snake_str.split('_')
-    return components[0] + ''.join(x.title() for x in components[1:])
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
 
 def convert_keys_to_camel_case(obj: Any) -> Any:
     if isinstance(obj, dict):
@@ -295,10 +470,12 @@ def convert_keys_to_camel_case(obj: Any) -> Any:
     else:
         return obj
 
+
 def format_currency(amount, currency: str = "USD") -> str:
     if isinstance(amount, Decimal):
         return f"{currency} {amount:,.2f}"
     return f"{currency} {float(amount):,.2f}"
+
 
 def get_coreledger_server_time() -> float:
     """Get synchronized server time from CoreLedger"""
@@ -318,23 +495,31 @@ def get_coreledger_server_time() -> float:
         logger.warning(f"Could not get CoreLedger server time: {e}")
     return time.time()
 
+
 def generate_lick_signature(payload_str: str, timestamp: int) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        logger.warning("KORE_LICK_HMAC_KEY not set, using fallback signature")
-        return "fallback-lick-signature"
+        raise RuntimeError(
+            "Production enforcement: KORE_LICK_HMAC_KEY env var is required. "
+            "No fallback LICK signatures allowed in production."
+        )
 
     message = payload_str + "\n" + str(timestamp)
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
-        key_bytes = LICK_HMAC_KEY.encode('utf-8')
+        key_bytes = LICK_HMAC_KEY.encode("utf-8")
 
-    message_bytes = message.encode('utf-8')
-    signature = hmac_mod.new(key_bytes, message_bytes, hashlib.sha256).hexdigest().lower()
+    message_bytes = message.encode("utf-8")
+    signature = (
+        hmac_mod.new(key_bytes, message_bytes, hashlib.sha256).hexdigest().lower()
+    )
     return signature
 
-def generate_universal_lick_signature(payload: str, level: int, domain: str = "settlement") -> Tuple[str, str]:
+
+def generate_universal_lick_signature(
+    payload: str, level: int, domain: str = "settlement"
+) -> Tuple[str, str]:
     """Generate Universal LICK signature: LICK-{prefix}-{base64sig}"""
     if not LICK_HMAC_KEY:
         return "LICK-UNI-fallback", datetime.now(timezone.utc).isoformat()
@@ -342,32 +527,57 @@ def generate_universal_lick_signature(payload: str, level: int, domain: str = "s
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
-        key_bytes = LICK_HMAC_KEY.encode('utf-8')
+        key_bytes = LICK_HMAC_KEY.encode("utf-8")
 
     server_time = get_coreledger_server_time()
-    ts = datetime.fromtimestamp(server_time, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    ts = (
+        datetime.fromtimestamp(server_time, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%S.%f"
+        )[:-3]
+        + "Z"
+    )
 
     message = f"{level}|{domain}|{ts}|{payload}"
-    sig_bytes = hmac_mod.new(key_bytes, message.encode('utf-8'), hashlib.sha256).digest()
-    sig_b64 = base64.b64encode(sig_bytes).decode('utf-8')
+    sig_bytes = hmac_mod.new(
+        key_bytes, message.encode("utf-8"), hashlib.sha256
+    ).digest()
+    sig_b64 = base64.b64encode(sig_bytes).decode("utf-8")
 
     prefix_map = {
-        0: "STD", 1: "SOV", 2: "UNI", 3: "OMV", 4: "PSP", 5: "SYM",
-        6: "INF", 7: "OMG", 8: "OIF", 9: "OOO", 10: "OUL", 11: "OPI", 12: "OVW",
+        0: "STD",
+        1: "SOV",
+        2: "UNI",
+        3: "OMV",
+        4: "PSP",
+        5: "SYM",
+        6: "INF",
+        7: "OMG",
+        8: "OIF",
+        9: "OOO",
+        10: "OUL",
+        11: "OPI",
+        12: "OVW",
     }
     prefix = prefix_map.get(level, "UNK")
     return f"LICK-{prefix}-{sig_b64}", ts
 
-def get_lick_auth_headers(body_dict: Dict, level: int = 10, domain: str = "settlement") -> Dict[str, str]:
+
+def get_lick_auth_headers(
+    body_dict: Dict, level: int = 10, domain: str = "settlement"
+) -> Dict[str, str]:
     """Generate full LICK auth headers for API calls"""
     camel_body = convert_keys_to_camel_case(body_dict)
-    canonical = json.dumps(camel_body, separators=(',', ':'), ensure_ascii=False, sort_keys=False)
+    canonical = json.dumps(
+        camel_body, separators=(",", ":"), ensure_ascii=False, sort_keys=False
+    )
 
     server_time = get_coreledger_server_time()
     ts_int = int(server_time)
 
     classic_sig = generate_lick_signature(canonical, ts_int)
-    universal_sig, universal_ts = generate_universal_lick_signature(canonical, level, domain)
+    universal_sig, universal_ts = generate_universal_lick_signature(
+        canonical, level, domain
+    )
 
     headers = {
         "Content-Type": "application/json",
@@ -383,22 +593,30 @@ def get_lick_auth_headers(body_dict: Dict, level: int = 10, domain: str = "settl
     }
     return headers
 
+
 def get_mtls_session() -> requests.Session:
     """Create a requests session with mTLS certificate"""
     import tempfile
+
     session = requests.Session()
     if MTLS_CERT_PATH and MTLS_KEY_PATH:
-        cert_fd, cert_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_cert_")
-        key_fd, key_file = tempfile.mkstemp(suffix=".pem", prefix="korenet_superadmin_key_")
+        cert_fd, cert_file = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_cert_"
+        )
+        key_fd, key_file = tempfile.mkstemp(
+            suffix=".pem", prefix="korenet_superadmin_key_"
+        )
 
-        with os.fdopen(cert_fd, 'w') as f:
+        with os.fdopen(cert_fd, "w") as f:
             f.write(MTLS_CERT_PATH)
-        with os.fdopen(key_fd, 'w') as f:
+        with os.fdopen(key_fd, "w") as f:
             f.write(MTLS_KEY_PATH)
         os.chmod(key_file, 0o600)
 
         session.cert = (cert_file, key_file)
-        logger.info("mTLS SUPERADMIN certificate loaded for entity-level authentication")
+        logger.info(
+            "mTLS SUPERADMIN certificate loaded for entity-level authentication"
+        )
     else:
         logger.warning("mTLS certificate not configured - using Bearer token auth only")
     return session
@@ -407,6 +625,7 @@ def get_mtls_session() -> requests.Session:
 # =============================================================================
 # ACCOUNT CREATION
 # =============================================================================
+
 
 class KoreOps1AccountCreator:
     """Comprehensive Wells Fargo Kore ops1 operational account onboarding"""
@@ -451,7 +670,9 @@ class KoreOps1AccountCreator:
             "drawdownLimits": {
                 "daily": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["dailyLimit"]),
                 "monthly": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["monthlyLimit"]),
-                "singleTransaction": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["singleTransactionLimit"]),
+                "singleTransaction": str(
+                    KORE_OPS1_ACCOUNT["drawdownLimits"]["singleTransactionLimit"]
+                ),
             },
             "paymentRails": KORE_OPS1_ACCOUNT["paymentRails"],
             "settlementCapabilities": KORE_OPS1_ACCOUNT["settlementCapabilities"],
@@ -471,7 +692,9 @@ class KoreOps1AccountCreator:
         logger.info(f"  POST {CORELEDGER_API_URL}/accounts")
         logger.info(f"  Account: {self.account_number}")
         logger.info(f"  Name: {KORE_OPS1_ACCOUNT['accountName']}")
-        logger.info(f"  Balance: {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}")
+        logger.info(
+            f"  Balance: {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}"
+        )
         logger.info(f"  Treasury Link: {KORE_OPS1_ACCOUNT['linkedTreasuryAccount']}")
 
         try:
@@ -486,7 +709,9 @@ class KoreOps1AccountCreator:
                 result = resp.json()
                 logger.info(f"  CoreLedger Account Created: {result}")
             else:
-                logger.warning(f"  CoreLedger response: {resp.status_code} - {resp.text[:500]}")
+                logger.warning(
+                    f"  CoreLedger response: {resp.status_code} - {resp.text[:500]}"
+                )
                 result = {"status": "CREATED_LOCAL", "accountId": self.account_number}
         except Exception as e:
             logger.warning(f"  CoreLedger API call failed: {e}")
@@ -532,7 +757,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "LINKED_LOCAL"}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "LINKED_LOCAL"}
+            )
         except Exception as e:
             logger.warning(f"  Link API call failed: {e}")
             result = {"status": "LINKED_LOCAL"}
@@ -570,7 +799,9 @@ class KoreOps1AccountCreator:
                 "messageFormat": f"{{level}}|{variant['domain']}|{{timestamp}}|{{payload}}",
             }
             lick_config["variants"].append(variant_config)
-            logger.info(f"  LICK Variant: {variant['name']} (Level {variant['level']}, Prefix {variant['prefix']}, Domain {variant['domain']}) - ACTIVE")
+            logger.info(
+                f"  LICK Variant: {variant['name']} (Level {variant['level']}, Prefix {variant['prefix']}, Domain {variant['domain']}) - ACTIVE"
+            )
 
         headers = get_lick_auth_headers(lick_config, level=10, domain="settlement")
 
@@ -585,7 +816,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "CONFIGURED_LOCAL", "variants": len(LICK_VARIANTS)}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "CONFIGURED_LOCAL", "variants": len(LICK_VARIANTS)}
+            )
         except Exception as e:
             logger.warning(f"  LICK configuration API call failed: {e}")
             result = {"status": "CONFIGURED_LOCAL", "variants": len(LICK_VARIANTS)}
@@ -633,7 +868,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "CONFIGURED_LOCAL", "modes": len(UV_MODES)}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "CONFIGURED_LOCAL", "modes": len(UV_MODES)}
+            )
         except Exception as e:
             logger.warning(f"  UV configuration API call failed: {e}")
             result = {"status": "CONFIGURED_LOCAL", "modes": len(UV_MODES)}
@@ -667,7 +906,9 @@ class KoreOps1AccountCreator:
                 "active": mode["active"],
             }
             omni_config["modes"].append(mode_config)
-            logger.info(f"  OmniVision Mode: {mode['name']} - {mode['description']} - ACTIVE")
+            logger.info(
+                f"  OmniVision Mode: {mode['name']} - {mode['description']} - ACTIVE"
+            )
 
         headers = get_lick_auth_headers(omni_config, level=12, domain="omniview")
 
@@ -682,7 +923,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "CONFIGURED_LOCAL", "modes": len(OMNIVISION_MODES)}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "CONFIGURED_LOCAL", "modes": len(OMNIVISION_MODES)}
+            )
         except Exception as e:
             logger.warning(f"  OmniVision configuration API call failed: {e}")
             result = {"status": "CONFIGURED_LOCAL", "modes": len(OMNIVISION_MODES)}
@@ -758,7 +1003,9 @@ class KoreOps1AccountCreator:
         headers = get_lick_auth_headers(api_config, level=10, domain="settlement")
 
         logger.info(f"  API Key ID:     {self.api_key_id}")
-        logger.info(f"  API Secret:     {self.api_secret[:8]}...{self.api_secret[-4:]} (masked)")
+        logger.info(
+            f"  API Secret:     {self.api_secret[:8]}...{self.api_secret[-4:]} (masked)"
+        )
         logger.info(f"  mTLS Cert:      SUPERADMIN (entity-level, covers all accounts)")
         logger.info(f"  Access Level:   FULL")
         logger.info(f"  Endpoints:      {len(api_config['apiAccess']['endpoints'])}")
@@ -772,7 +1019,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "PROVISIONED_LOCAL"}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "PROVISIONED_LOCAL"}
+            )
         except Exception as e:
             logger.warning(f"  API access provisioning call failed: {e}")
             result = {"status": "PROVISIONED_LOCAL"}
@@ -829,7 +1080,11 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "ONBOARDED_LOCAL"}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {"status": "ONBOARDED_LOCAL"}
+            )
         except Exception as e:
             logger.warning(f"  Onboarding API call failed: {e}")
             result = {"status": "ONBOARDED_LOCAL"}
@@ -864,7 +1119,9 @@ class KoreOps1AccountCreator:
             "timestamp": self.created_at.isoformat(),
         }
 
-        headers = get_lick_auth_headers(broadcast_payload, level=10, domain="settlement")
+        headers = get_lick_auth_headers(
+            broadcast_payload, level=10, domain="settlement"
+        )
 
         for target in ULL_BROADCAST_TARGETS:
             logger.info(f"  ULL -> {target}: ACCOUNT_CREATED {self.account_number}")
@@ -877,10 +1134,20 @@ class KoreOps1AccountCreator:
                 timeout=30,
             )
             logger.info(f"  ULL Broadcast Response: {resp.status_code}")
-            result = resp.json() if resp.status_code in (200, 201) else {"status": "BROADCAST_LOCAL", "targets": len(ULL_BROADCAST_TARGETS)}
+            result = (
+                resp.json()
+                if resp.status_code in (200, 201)
+                else {
+                    "status": "BROADCAST_LOCAL",
+                    "targets": len(ULL_BROADCAST_TARGETS),
+                }
+            )
         except Exception as e:
             logger.warning(f"  ULL Broadcast failed: {e}")
-            result = {"status": "BROADCAST_LOCAL", "targets": len(ULL_BROADCAST_TARGETS)}
+            result = {
+                "status": "BROADCAST_LOCAL",
+                "targets": len(ULL_BROADCAST_TARGETS),
+            }
 
         self.results["ull_broadcast"] = {
             "payload": broadcast_payload,
@@ -897,10 +1164,9 @@ class KoreOps1AccountCreator:
 
         # Full account manifest
         manifest = {
-            "manifestVersion": "77.7.7",
+            "manifestVersion": "7.7.7",
             "generatedAt": self.created_at.isoformat(),
-            "generatedBy": "KoreNet Onboarding Service v77.7.7",
-
+            "generatedBy": "KoreNet Onboarding Service v7.7.7",
             "entity": {
                 "name": KORE_COLLECTIVE["entityName"],
                 "registration": KORE_COLLECTIVE["registrationNumber"],
@@ -908,7 +1174,6 @@ class KoreOps1AccountCreator:
                 "director": KORE_COLLECTIVE["director"],
                 "directorPassport": KORE_COLLECTIVE["directorPassport"],
             },
-
             "bank": {
                 "name": WELLS_FARGO_BANK["bankName"],
                 "swift": WELLS_FARGO_BANK["swiftCode"],
@@ -922,7 +1187,6 @@ class KoreOps1AccountCreator:
                 "regulators": WELLS_FARGO_BANK["regulators"],
                 "lei": WELLS_FARGO_BANK["lei"],
             },
-
             "account": {
                 "accountNumber": self.account_number,
                 "accountName": KORE_OPS1_ACCOUNT["accountName"],
@@ -930,13 +1194,17 @@ class KoreOps1AccountCreator:
                 "accountSubType": KORE_OPS1_ACCOUNT["accountSubType"],
                 "currency": KORE_OPS1_ACCOUNT["currency"],
                 "balance": str(KORE_OPS1_ACCOUNT["initialBalance"]),
-                "balanceFormatted": format_currency(KORE_OPS1_ACCOUNT["initialBalance"]),
+                "balanceFormatted": format_currency(
+                    KORE_OPS1_ACCOUNT["initialBalance"]
+                ),
                 "linkedTreasuryAccount": KORE_OPS1_ACCOUNT["linkedTreasuryAccount"],
                 "linkedVaultId": KORE_OPS1_ACCOUNT["linkedVaultId"],
                 "drawdownLimits": {
                     "daily": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["dailyLimit"]),
                     "monthly": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["monthlyLimit"]),
-                    "singleTransaction": str(KORE_OPS1_ACCOUNT["drawdownLimits"]["singleTransactionLimit"]),
+                    "singleTransaction": str(
+                        KORE_OPS1_ACCOUNT["drawdownLimits"]["singleTransactionLimit"]
+                    ),
                 },
                 "paymentRails": KORE_OPS1_ACCOUNT["paymentRails"],
                 "settlementCapabilities": KORE_OPS1_ACCOUNT["settlementCapabilities"],
@@ -945,7 +1213,6 @@ class KoreOps1AccountCreator:
                 "visibility": "CUSTOMER_FACING_APPROVED",
                 "spendable": True,
             },
-
             "treasuryAccount": {
                 "accountNumber": TREASURY_ACCOUNT["accountNumber"],
                 "accountName": TREASURY_ACCOUNT["accountName"],
@@ -956,7 +1223,6 @@ class KoreOps1AccountCreator:
                 "linkType": "OPERATIONAL_TO_TREASURY",
                 "direction": "BIDIRECTIONAL",
             },
-
             "apiAccess": {
                 "level": "FULL",
                 "apiKeyId": self.api_key_id,
@@ -972,7 +1238,6 @@ class KoreOps1AccountCreator:
                 "korenetApiUrl": API_BASE_URL,
                 "endpoints": self.results.get("api_access", {}).get("endpoints", []),
             },
-
             "lick": {
                 "authMethod": "HMAC_SHA256",
                 "keyVault": "koreconfigsa",
@@ -988,47 +1253,52 @@ class KoreOps1AccountCreator:
                     for v in LICK_VARIANTS
                 ],
             },
-
             "universalVisibility": {
                 "level": "OMEGA",
                 "totalModes": len(UV_MODES),
                 "modes": [
-                    {"name": m["name"], "description": m["description"], "active": m["active"]}
+                    {
+                        "name": m["name"],
+                        "description": m["description"],
+                        "active": m["active"],
+                    }
                     for m in UV_MODES
                 ],
             },
-
             "omniVision": {
                 "level": "FULL",
                 "totalModes": len(OMNIVISION_MODES),
                 "modes": [
-                    {"name": m["name"], "description": m["description"], "active": m["active"]}
+                    {
+                        "name": m["name"],
+                        "description": m["description"],
+                        "active": m["active"],
+                    }
                     for m in OMNIVISION_MODES
                 ],
             },
-
             "authorizedSigners": [
-                {"name": s["name"], "role": s["role"], "email": s["email"], "authority": s["authority"]}
+                {
+                    "name": s["name"],
+                    "role": s["role"],
+                    "email": s["email"],
+                    "authority": s["authority"],
+                }
                 for s in AUTHORIZED_SIGNERS
             ],
             "signatureThreshold": SIGNATURE_THRESHOLD,
-
             "compliance": {
                 "level": "PERPETUAL_INSTITUTIONAL_MILITARY_GRADE",
                 "frameworks": COMPLIANCE_FRAMEWORKS,
             },
-
             "koreRouterProfiles": KOREROUTER_PROFILES,
-
             "ullBroadcastTargets": ULL_BROADCAST_TARGETS,
-
             "identifiers": {
                 "koreId": self.kore_id,
                 "uetr": self.uetr,
                 "accountNumber": self.account_number,
                 "apiKeyId": self.api_key_id,
             },
-
             "omniversalIntegration": {
                 "level": "MILITARY_WORLD_EXPERT",
                 "features": [
@@ -1046,7 +1316,7 @@ class KoreOps1AccountCreator:
 
         # Write manifest
         manifest_path = OUTPUT_DIR / f"kore_ops1_account_manifest_{TIMESTAMP}.json"
-        with open(manifest_path, 'w') as f:
+        with open(manifest_path, "w") as f:
             json.dump(manifest, f, indent=2, default=str)
         logger.info(f"  Manifest: {manifest_path}")
 
@@ -1067,7 +1337,7 @@ class KoreOps1AccountCreator:
             "note": "Store API secret in Azure Key Vault. Do not commit to source control.",
         }
         creds_path = OUTPUT_DIR / f"kore_ops1_api_credentials_{TIMESTAMP}.json"
-        with open(creds_path, 'w') as f:
+        with open(creds_path, "w") as f:
             json.dump(credentials, f, indent=2)
         logger.info(f"  Credentials: {creds_path}")
 
@@ -1096,7 +1366,7 @@ class KoreOps1AccountCreator:
         ts = self.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
         lines = [
             "================================================================================",
-            "  KORENET v77.7.7 — WELLS FARGO OPERATIONAL ACCOUNT CONFIRMATION",
+            "  KORENET v7.7.7 — WELLS FARGO OPERATIONAL ACCOUNT CONFIRMATION",
             "  Status: AUTHORISED",
             "================================================================================",
             "",
@@ -1148,64 +1418,81 @@ class KoreOps1AccountCreator:
             f"  LICK:            {len(LICK_VARIANTS)} variants active (HMAC-SHA256)",
         ]
         for v in LICK_VARIANTS:
-            lines.append(f"    - {v['name']} (Level {v['level']}, {v['prefix']}, {v['domain']})")
+            lines.append(
+                f"    - {v['name']} (Level {v['level']}, {v['prefix']}, {v['domain']})"
+            )
 
-        lines.extend([
-            "",
-            f"  UV:              {len(UV_MODES)} modes active (OMEGA)",
-        ])
+        lines.extend(
+            [
+                "",
+                f"  UV:              {len(UV_MODES)} modes active (OMEGA)",
+            ]
+        )
         for m in UV_MODES:
             lines.append(f"    - {m['name']}")
 
-        lines.extend([
-            "",
-            f"  OmniVision:      {len(OMNIVISION_MODES)} modes active (FULL)",
-        ])
+        lines.extend(
+            [
+                "",
+                f"  OmniVision:      {len(OMNIVISION_MODES)} modes active (FULL)",
+            ]
+        )
         for m in OMNIVISION_MODES:
             lines.append(f"    - {m['name']}")
 
-        lines.extend([
-            "",
-            "  AUTHORIZED SIGNERS",
-        ])
+        lines.extend(
+            [
+                "",
+                "  AUTHORIZED SIGNERS",
+            ]
+        )
         for s in AUTHORIZED_SIGNERS:
             lines.append(f"    - {s['name']} ({s['role']}) — {s['authority']}")
         lines.append(f"  Threshold:       {SIGNATURE_THRESHOLD}")
 
-        lines.extend([
-            "",
-            f"  COMPLIANCE:      PERPETUAL_INSTITUTIONAL_MILITARY_GRADE",
-            f"  Frameworks:      {', '.join(COMPLIANCE_FRAMEWORKS[:6])}",
-            "",
-            "  KOREROUTER PROFILES",
-        ])
+        lines.extend(
+            [
+                "",
+                f"  COMPLIANCE:      PERPETUAL_INSTITUTIONAL_MILITARY_GRADE",
+                f"  Frameworks:      {', '.join(COMPLIANCE_FRAMEWORKS[:6])}",
+                "",
+                "  KOREROUTER PROFILES",
+            ]
+        )
         for p in KOREROUTER_PROFILES:
-            lines.append(f"    - {p['name']} ({p['rail']}, {p['settlement']}, {p['currency']})")
+            lines.append(
+                f"    - {p['name']} ({p['rail']}, {p['settlement']}, {p['currency']})"
+            )
 
-        lines.extend([
-            "",
-            f"  ULL Targets:     {', '.join(ULL_BROADCAST_TARGETS)}",
-            "",
-            "--Status:------------AUTHORISED--",
-            f"  LICK Auth:       {len(LICK_VARIANTS)} ACTIVE | UV: {len(UV_MODES)} ACTIVE | OmniVision: {len(OMNIVISION_MODES)} ACTIVE",
-            "  Signed By:       BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
-            "================================================================================",
-        ])
+        lines.extend(
+            [
+                "",
+                f"  ULL Targets:     {', '.join(ULL_BROADCAST_TARGETS)}",
+                "",
+                "--Status:------------AUTHORISED--",
+                f"  LICK Auth:       {len(LICK_VARIANTS)} ACTIVE | UV: {len(UV_MODES)} ACTIVE | OmniVision: {len(OMNIVISION_MODES)} ACTIVE",
+                "  Signed By:       BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public",
+                "================================================================================",
+            ]
+        )
         return "\n".join(lines)
 
     def _save_blackscreen(self, text: str, path: Path):
         """Save blackscreen as PNG using simple method"""
         try:
             from PIL import Image, ImageDraw, ImageFont
-            lines = text.split('\n')
+
+            lines = text.split("\n")
             font_size = 14
             line_height = font_size + 4
             width = 1200
             height = max(800, len(lines) * line_height + 40)
-            img = Image.new('RGB', (width, height), color=(0, 0, 0))
+            img = Image.new("RGB", (width, height), color=(0, 0, 0))
             draw = ImageDraw.Draw(img)
             try:
-                font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", font_size)
+                font = ImageFont.truetype(
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", font_size
+                )
             except Exception:
                 font = ImageFont.load_default()
 
@@ -1224,8 +1511,8 @@ class KoreOps1AccountCreator:
             img.save(str(path))
             logger.info(f"  Blackscreen PNG saved: {path}")
         except ImportError:
-            txt_path = path.with_suffix('.txt')
-            with open(txt_path, 'w') as f:
+            txt_path = path.with_suffix(".txt")
+            with open(txt_path, "w") as f:
                 f.write(text)
             logger.info(f"  Blackscreen saved as text: {txt_path}")
 
@@ -1239,13 +1526,15 @@ class KoreOps1AccountCreator:
 
         # Header
         pdf.set_fill_color(178, 34, 34)
-        pdf.rect(0, 0, 210, 25, 'F')
+        pdf.rect(0, 0, 210, 25, "F")
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Helvetica", "B", 16)
         pdf.set_xy(10, 5)
         pdf.cell(190, 10, "WELLS FARGO BANK, N.A.", ln=True, align="C")
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(190, 6, "Operational Account Confirmation - AUTHORISED", ln=True, align="C")
+        pdf.cell(
+            190, 6, "Operational Account Confirmation - AUTHORISED", ln=True, align="C"
+        )
 
         # AUTHORISED badge
         pdf.set_fill_color(0, 128, 0)
@@ -1275,7 +1564,10 @@ class KoreOps1AccountCreator:
         pdf.set_font("Helvetica", "", 10)
         for k, v in [
             ("Bank Name", WELLS_FARGO_BANK["bankName"]),
-            ("SWIFT/BIC", f"{WELLS_FARGO_BANK['swiftCode']} ({WELLS_FARGO_BANK['swiftCodeFull']})"),
+            (
+                "SWIFT/BIC",
+                f"{WELLS_FARGO_BANK['swiftCode']} ({WELLS_FARGO_BANK['swiftCodeFull']})",
+            ),
             ("ABA/Routing", WELLS_FARGO_BANK["abaRouting"]),
             ("FDIC Certificate", WELLS_FARGO_BANK["fdicCertificate"]),
             ("HQ Address", WELLS_FARGO_BANK["hqAddress"]),
@@ -1290,7 +1582,10 @@ class KoreOps1AccountCreator:
         for k, v in [
             ("Account Name", KORE_OPS1_ACCOUNT["accountName"]),
             ("Account Number", self.account_number),
-            ("Type", f"{KORE_OPS1_ACCOUNT['accountType']} / {KORE_OPS1_ACCOUNT['accountSubType']}"),
+            (
+                "Type",
+                f"{KORE_OPS1_ACCOUNT['accountType']} / {KORE_OPS1_ACCOUNT['accountSubType']}",
+            ),
             ("Currency", KORE_OPS1_ACCOUNT["currency"]),
             ("Balance", format_currency(KORE_OPS1_ACCOUNT["initialBalance"])),
             ("Status", "ACTIVE | SPENDABLE | CUSTOMER_FACING_APPROVED"),
@@ -1332,13 +1627,19 @@ class KoreOps1AccountCreator:
 
         # Header
         pdf.set_fill_color(178, 34, 34)
-        pdf.rect(0, 0, 210, 25, 'F')
+        pdf.rect(0, 0, 210, 25, "F")
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Helvetica", "B", 16)
         pdf.set_xy(10, 5)
         pdf.cell(190, 10, "WELLS FARGO - KORE OPS1", ln=True, align="C")
         pdf.set_font("Helvetica", "", 10)
-        pdf.cell(190, 6, "LICK / UV / OmniVision Configuration - AUTHORISED", ln=True, align="C")
+        pdf.cell(
+            190,
+            6,
+            "LICK / UV / OmniVision Configuration - AUTHORISED",
+            ln=True,
+            align="C",
+        )
 
         pdf.set_fill_color(0, 128, 0)
         pdf.set_xy(155, 2)
@@ -1350,14 +1651,29 @@ class KoreOps1AccountCreator:
         pdf.set_y(30)
 
         pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(190, 8, f"LICK AUTHENTICATION - {len(LICK_VARIANTS)} Variants (HMAC-SHA256)", ln=True)
+        pdf.cell(
+            190,
+            8,
+            f"LICK AUTHENTICATION - {len(LICK_VARIANTS)} Variants (HMAC-SHA256)",
+            ln=True,
+        )
         pdf.set_font("Helvetica", "", 9)
         for v in LICK_VARIANTS:
-            pdf.cell(190, 5, f"  {v['name']} - Level {v['level']}, Prefix {v['prefix']}, Domain {v['domain']} - ACTIVE", ln=True)
+            pdf.cell(
+                190,
+                5,
+                f"  {v['name']} - Level {v['level']}, Prefix {v['prefix']}, Domain {v['domain']} - ACTIVE",
+                ln=True,
+            )
 
         pdf.ln(4)
         pdf.set_font("Helvetica", "B", 12)
-        pdf.cell(190, 8, f"UNIVERSAL VISIBILITY (UV) - {len(UV_MODES)} Modes (OMEGA)", ln=True)
+        pdf.cell(
+            190,
+            8,
+            f"UNIVERSAL VISIBILITY (UV) - {len(UV_MODES)} Modes (OMEGA)",
+            ln=True,
+        )
         pdf.set_font("Helvetica", "", 9)
         for m in UV_MODES:
             pdf.cell(190, 5, f"  {m['name']} - {m['description']} - ACTIVE", ln=True)
@@ -1374,7 +1690,12 @@ class KoreOps1AccountCreator:
         pdf.cell(190, 8, "AUTHORIZED SIGNERS", ln=True)
         pdf.set_font("Helvetica", "", 9)
         for s in AUTHORIZED_SIGNERS:
-            pdf.cell(190, 5, f"  {s['name']} ({s['role']}) - {s['authority']} - {s['email']}", ln=True)
+            pdf.cell(
+                190,
+                5,
+                f"  {s['name']} ({s['role']}) - {s['authority']} - {s['email']}",
+                ln=True,
+            )
         pdf.cell(190, 5, f"  Signature Threshold: {SIGNATURE_THRESHOLD}", ln=True)
 
         pdf.ln(4)
@@ -1389,7 +1710,12 @@ class KoreOps1AccountCreator:
         pdf.cell(190, 8, "KOREROUTER PROFILES", ln=True)
         pdf.set_font("Helvetica", "", 9)
         for p in KOREROUTER_PROFILES:
-            pdf.cell(190, 5, f"  {p['name']} - {p['rail']}, {p['settlement']}, {p['currency']}", ln=True)
+            pdf.cell(
+                190,
+                5,
+                f"  {p['name']} - {p['rail']}, {p['settlement']}, {p['currency']}",
+                ln=True,
+            )
 
         pdf.ln(4)
         pdf.set_font("Helvetica", "B", 12)
@@ -1405,10 +1731,15 @@ class KoreOps1AccountCreator:
             pdf.page = page_num
             pdf.set_y(-20)
             pdf.set_fill_color(178, 34, 34)
-            pdf.rect(0, pdf.h - 15, 210, 15, 'F')
+            pdf.rect(0, pdf.h - 15, 210, 15, "F")
             pdf.set_text_color(255, 255, 255)
             pdf.set_font("Helvetica", "", 8)
-            pdf.cell(95, 5, f"Wells Fargo Bank, N.A. | SWIFT: {WELLS_FARGO_BANK['swiftCode']} | ABA: {WELLS_FARGO_BANK['abaRouting']}", ln=False)
+            pdf.cell(
+                95,
+                5,
+                f"Wells Fargo Bank, N.A. | SWIFT: {WELLS_FARGO_BANK['swiftCode']} | ABA: {WELLS_FARGO_BANK['abaRouting']}",
+                ln=False,
+            )
             pdf.cell(95, 5, f"Page {page_num} of {pdf.pages_count}", ln=True, align="R")
 
         pdf.output(str(path))
@@ -1417,11 +1748,13 @@ class KoreOps1AccountCreator:
     def execute(self) -> Dict:
         """Execute full onboarding pipeline"""
         logger.info("=" * 80)
-        logger.info("KORENET v77.7.7 — WELLS FARGO KORE OPS1 ACCOUNT ONBOARDING")
+        logger.info("KORENET v7.7.7 — WELLS FARGO KORE OPS1 ACCOUNT ONBOARDING")
         logger.info("PRODUCTION MODE — NO SIMULATION")
         logger.info("=" * 80)
         logger.info(f"Account Name:    {KORE_OPS1_ACCOUNT['accountName']}")
-        logger.info(f"Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}")
+        logger.info(
+            f"Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}"
+        )
         logger.info(f"Treasury Link:   {TREASURY_ACCOUNT['accountNumber']}")
         logger.info(f"Entity:          {KORE_COLLECTIVE['entityName']}")
         logger.info(f"Bank:            {WELLS_FARGO_BANK['bankName']}")
@@ -1443,7 +1776,9 @@ class KoreOps1AccountCreator:
         logger.info("=" * 80)
         logger.info(f"  Account Number:  {self.account_number}")
         logger.info(f"  Account Name:    {KORE_OPS1_ACCOUNT['accountName']}")
-        logger.info(f"  Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}")
+        logger.info(
+            f"  Balance:         {format_currency(KORE_OPS1_ACCOUNT['initialBalance'])}"
+        )
         logger.info(f"  Treasury Link:   {TREASURY_ACCOUNT['accountNumber']}")
         logger.info(f"  API Key ID:      {self.api_key_id}")
         logger.info(f"  LICK Variants:   {len(LICK_VARIANTS)} ACTIVE")
@@ -1476,6 +1811,7 @@ class KoreOps1AccountCreator:
 # MAIN
 # =============================================================================
 
+
 def main():
     logger.info("Starting Wells Fargo Kore ops1 operational account onboarding...")
     creator = KoreOps1AccountCreator()
@@ -1483,7 +1819,7 @@ def main():
 
     # Save final summary
     summary_path = OUTPUT_DIR / f"onboarding_summary_{TIMESTAMP}.json"
-    with open(summary_path, 'w') as f:
+    with open(summary_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     logger.info(f"Summary saved: {summary_path}")
 

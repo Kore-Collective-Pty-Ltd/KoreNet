@@ -1,0 +1,17 @@
+apiVersion: v2
+name: genesisblock07
+description: KoreNet Genesis Block 07 - Sovereign Foundation Day Zero Anchor
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - genesis-block
+  - sovereign-foundation
+  - day-zero
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

@@ -5,12 +5,13 @@ Vault 1560706447 → Capitec Business Account 1053597150
 Uses JWT_BEARER token from environment + NOMFC transfer pattern
 """
 
-import os
-import sys
 import json
-import requests
+import os
 import subprocess
-from datetime import datetime
+import sys
+from datetime import datetime, timezone
+
+import requests
 
 API_BASE = "https://api.korenet.cloud/api"
 
@@ -28,7 +29,7 @@ def execute_nomfc_capitec_transfer():
     print(f"Transfer Pattern: NOMFC crypto-transfer-legacy with auto-approval")
     print("=" * 80)
 
-    jwt_token = os.getenv("JWT_BEARER")
+    jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         print("\n❌ ERROR: JWT_BEARER not found in environment")
         return False
@@ -267,7 +268,7 @@ def verify_transfer_in_database():
 
 def main():
     print("\n🚀 STARTING 3000 ZAR NOMFC TRANSFER EXECUTION")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z\n")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z\n")
 
     api_success = execute_nomfc_capitec_transfer()
 

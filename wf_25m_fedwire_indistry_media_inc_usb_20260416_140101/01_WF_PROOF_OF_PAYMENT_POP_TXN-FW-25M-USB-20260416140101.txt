@@ -1,0 +1,48 @@
+================================================================================
+WELLS FARGO BANK, N.A. — PROOF OF PAYMENT (POP)
+MX FEDWIRE CONFIRMATION
+================================================================================
+
+Date Issued:           April 16, 2026 14:01:04 UTC
+Transaction ID:        TXN-FW-25M-USB-20260416140101
+KoreID:                KORE-FW-04162601/1F35-397B
+UETR:                  d304f656-91fe-4f32-8b84-990d23eddd2a
+Fedwire IMAD Number:      121000248061977
+FED Reference:         FED20260416061977
+Payment Rail:          MX Fedwire (PACS.008)
+Settlement:            T+0 (Same Day Fedwire)
+
+SENDER DETAILS
+--------------------------------------------------------------------------------
+Account Holder:        Bryan Maiden
+Bank:                  Wells Fargo Bank, N.A.
+SWIFT/BIC:             WFBIUS6S
+Routing Number:        121000248
+Country:               US
+
+RECIPIENT DETAILS
+--------------------------------------------------------------------------------
+Recipient Name:        Indistry Media, Inc.
+Recipient Address:     1000 Skokie Blvd., Suite 200, Wilmette, IL 60091
+Bank:                  US Bank
+Bank Address:          800 Nicollet Mall, Minneapolis, MN 55402
+Account Number:        199379771132
+Routing Number:        071904779
+SWIFT/BIC:             USBKUS44IMT
+Country:               US
+
+PAYMENT DETAILS
+--------------------------------------------------------------------------------
+Amount:                $25,000,000.00 USD
+Reference:             Indistry Media, Inc.
+Value Date:            2026-04-16
+Settlement Date:       2026-04-16
+Status:                EXECUTED / SETTLED
+
+BANK VERIFICATION
+--------------------------------------------------------------------------------
+Bank Issued:           YES
+Verifiable:            YES
+FDIC Certificate:      3511
+Issued By:             Wells Fargo Bank, N.A.
+================================================================================

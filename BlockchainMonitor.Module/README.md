@@ -174,9 +174,9 @@ CREATE INDEX idx_monitored_addresses_currency ON monitored_blockchain_addresses(
 
 ```bash
 cd /home/ubuntu/repos/KoreNet
-docker build -t korenetsacr.azurecr.io/blockchain-monitor:77.7.7 \
+docker build -t korenetsacr.azurecr.io/blockchain-monitor:7.7.7 \
   -f BlockchainMonitor.Module/Dockerfile .
-docker push korenetsacr.azurecr.io/blockchain-monitor:77.7.7
+docker push korenetsacr.azurecr.io/blockchain-monitor:7.7.7
 ```
 
 ### Kubernetes Deployment
@@ -384,4 +384,4 @@ Copyright © 2025 Kore Collective (Pty) Ltd. All rights reserved.
 
 ## Version History
 
-- **77.7.7** (2025-10-14): Initial production release with multi-chain support
+- **7.7.7** (2025-10-14): Initial production release with multi-chain support

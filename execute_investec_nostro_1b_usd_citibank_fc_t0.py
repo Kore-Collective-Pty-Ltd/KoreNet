@@ -29,39 +29,50 @@ Features:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import base64
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from dataclasses import dataclass, asdict
-import logging
+from typing import Any, Dict, List, Optional
+
 import requests
 
 # KoreNet Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_API_URL = "https://fabric.korenet.com:443"
+FABRIC_API_URL = "https://fabric.korenet.cloud:443"
 
 # Try to import reportlab for PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
     print("Warning: reportlab not installed. PDF generation will be skipped.")
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -83,7 +94,7 @@ INVESTEC_NOSTRO = {
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
     "country": "ZA",
     "city": "Johannesburg",
-    "address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa"
+    "address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
 }
 
 # ============================================================================
@@ -108,7 +119,7 @@ CITIBANK_BENEFICIARY = {
     "bank_officer_fax": "+347-394-0849",
     "bank_officer_email": "kin.c.yip@citi.com",
     "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED"
+    "compliance_status": "APPROVED",
 }
 
 # ============================================================================
@@ -124,7 +135,7 @@ TRANSFER_CONFIG = {
     "message_format": "ISO20022_MX_PAIN001_PACS008_MT103",
     "source": "KoreNet INF-01-SOV Vault Custody",
     "authorization": "Multi-Signatory Treasury Release",
-    "risk_classification": "international"
+    "risk_classification": "international",
 }
 
 # ============================================================================
@@ -137,7 +148,7 @@ KORENET_SOURCE = {
     "account_type": "Treasury / Sovereign Vault",
     "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
     "country": "ZA",
-    "address": "70 Kruger St, President Park AH, Midrand, 1685"
+    "address": "70 Kruger St, President Park AH, Midrand, 1685",
 }
 
 # ============================================================================
@@ -148,10 +159,10 @@ KORENET_SERVER = {
     "server_id": "KORENET-PROD-001",
     "server_hostname": "korenet.cloud",
     "server_signature": "KORE-SIG-7777777777",
-    "server_version": "77.7.7",
+    "server_version": "7.7.7",
     "server_type": "KoreNet Omega Ultra Prime Settlement Node",
     "server_region": "Global Multi-Region",
-    "server_status": "PRODUCTION_ACTIVE"
+    "server_status": "PRODUCTION_ACTIVE",
 }
 
 # ============================================================================
@@ -159,13 +170,19 @@ KORENET_SERVER = {
 # ============================================================================
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
 
 # Output directory
-OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/investec_nostro_1b_usd_citibank_fc_{SESSION_ID}"
+OUTPUT_DIR = (
+    f"/home/ubuntu/repos/KoreNet/investec_nostro_1b_usd_citibank_fc_{SESSION_ID}"
+)
+
 
 @dataclass
 class ComplianceValidation:
@@ -180,13 +197,16 @@ class ComplianceValidation:
     fatf_travel_rule_compliant: bool = True
     ofac_screening_passed: bool = True
 
+
 @dataclass
 class EscrowContract:
     escrow_id: str
     escrow_address: str
     contract_hash: str
     platform: str = "KoreNet Escrow Framework"
-    contract_type: str = "Multisig Escrow with on-chain anchor + off-chain bank settlement"
+    contract_type: str = (
+        "Multisig Escrow with on-chain anchor + off-chain bank settlement"
+    )
     currency_handling: str = "fiat-rail with on-chain stablecoin mirror"
     settlement_policy: str = "T+0 subject to bank confirmation"
     required_signers: int = 2
@@ -202,29 +222,34 @@ class EscrowContract:
             self.release_conditions = [
                 "bank_credit_confirmation_received",
                 "treasury_release_approved",
-                "client_portal_visibility_flag_set"
+                "client_portal_visibility_flag_set",
             ]
+
 
 def generate_production_uetr() -> str:
     """Generate a production UETR (36-digit UUID format)"""
     return str(uuid.uuid4())
 
+
 def generate_production_trn() -> str:
     """Generate a production Transaction Reference Number"""
-    timestamp = datetime.now().strftime('%Y%m%d')
+    timestamp = datetime.now().strftime("%Y%m%d")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"INV-{timestamp}-{unique_part}"
 
+
 def generate_koreid() -> str:
     """Generate a unique KoreID for the transaction"""
-    timestamp = datetime.now().strftime('%y%m%d%H')
+    timestamp = datetime.now().strftime("%y%m%d%H")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp}"
+
 
 def get_hmac_key() -> bytes:
     """Get HMAC key for LICK authentication"""
     key_material = f"KORE-LICK-{KORE_COLLECTIVE_REG_NO}-{SESSION_ID}"
     return hashlib.sha256(key_material.encode()).digest()
+
 
 def generate_lick_signature(data: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -232,44 +257,41 @@ def generate_lick_signature(data: str) -> str:
     signature = hmac.new(key, data.encode(), hashlib.sha256).hexdigest()
     return signature
 
+
 def transmit_to_korenet_api(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    mt103_message: str,
-    pacs008_message: str
+    transfer_id: str, kore_id: str, uetr: str, mt103_message: str, pacs008_message: str
 ) -> Dict[str, Any]:
     """Transmit payment to KoreNet production API for SWIFT network dispatch"""
     print("\n" + "=" * 60)
     print("TRANSMITTING TO KORENET PRODUCTION API")
     print("=" * 60)
-    
+
     # Generate LICK authentication
     timestamp = str(int(time.time() * 1000))
-    
+
     # Build payload for SWIFT transmission
     payload = {
         "transferId": transfer_id,
         "koreId": kore_id,
         "uetr": uetr,
-        "amount": TRANSFER_CONFIG['amount'],
-        "currency": TRANSFER_CONFIG['currency'],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
         "settlementMode": "T+0",
         "paymentRail": "SWIFT",
         "messageType": "MT103",
         "intermediaryBank": {
-            "name": INVESTEC_NOSTRO['bank_name'],
-            "swift": INVESTEC_NOSTRO['swift_code'],
-            "account": INVESTEC_NOSTRO['account_number'],
-            "type": "NOSTRO"
+            "name": INVESTEC_NOSTRO["bank_name"],
+            "swift": INVESTEC_NOSTRO["swift_code"],
+            "account": INVESTEC_NOSTRO["account_number"],
+            "type": "NOSTRO",
         },
         "beneficiary": {
-            "accountHolder": CITIBANK_BENEFICIARY['account_holder'],
-            "accountNumber": CITIBANK_BENEFICIARY['account_number'],
-            "bankName": CITIBANK_BENEFICIARY['bank_name'],
-            "swift": CITIBANK_BENEFICIARY['swift_code'],
-            "abaRouting": CITIBANK_BENEFICIARY['routing_number_aba'],
-            "furtherCreditTo": CITIBANK_BENEFICIARY['beneficiary_reference']
+            "accountHolder": CITIBANK_BENEFICIARY["account_holder"],
+            "accountNumber": CITIBANK_BENEFICIARY["account_number"],
+            "bankName": CITIBANK_BENEFICIARY["bank_name"],
+            "swift": CITIBANK_BENEFICIARY["swift_code"],
+            "abaRouting": CITIBANK_BENEFICIARY["routing_number_aba"],
+            "furtherCreditTo": CITIBANK_BENEFICIARY["beneficiary_reference"],
         },
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
@@ -277,16 +299,16 @@ def transmit_to_korenet_api(
         "realTimeSettlement": True,
         "user": "bryan@korenet.cloud",
         "mt103": mt103_message,
-        "pacs008": pacs008_message
+        "pacs008": pacs008_message,
     }
-    
+
     # Generate LICK signature
     payload_json = json.dumps(payload, separators=(",", ":"))
     lick_signature = generate_lick_signature(payload_json + "\n" + timestamp)
-    
+
     # Prepare headers with all LICK variants
     headers = {
-        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', '')}",
+        "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
         "x-lick-sig": lick_signature,
@@ -295,85 +317,93 @@ def transmit_to_korenet_api(
         "idempotency-key": uetr,
         "audit-tags": "org=KORE,env=prod,team=payments,user=bryan@korenet.cloud",
         "x-lick-variant": "omega-ultra-sovereign-universal",
-        "x-uv-mode": "omni-view"
+        "x-uv-mode": "omni-view",
     }
-    
+
     print(f"  Transfer ID: {transfer_id}")
     print(f"  KoreID: {kore_id}")
     print(f"  UETR: {uetr}")
     print(f"  Amount: {TRANSFER_CONFIG['formatted_amount']}")
-    print(f"  Intermediary: {INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})")
-    print(f"  Final Beneficiary: {CITIBANK_BENEFICIARY['bank_name']} ({CITIBANK_BENEFICIARY['swift_code']})")
+    print(
+        f"  Intermediary: {INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})"
+    )
+    print(
+        f"  Final Beneficiary: {CITIBANK_BENEFICIARY['bank_name']} ({CITIBANK_BENEFICIARY['swift_code']})"
+    )
     print(f"  LICK Timestamp: {timestamp}")
     print(f"  LICK Signature: {lick_signature[:32]}...")
-    
+
     # Try multiple endpoints
     endpoints = [
         f"{API_BASE_URL}/transfer/swift/execute",
         f"{API_BASE_URL}/transfer/execute",
         f"{API_BASE_URL}/payment/swift",
         f"{API_BASE_URL}/settlement/realtime",
-        f"{API_BASE_URL}/escrow/settlement/initiate"
+        f"{API_BASE_URL}/escrow/settlement/initiate",
     ]
-    
+
     transmission_result = {
         "status": "PENDING",
         "transferId": transfer_id,
         "koreId": kore_id,
         "uetr": uetr,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "endpoints_tried": []
+        "endpoints_tried": [],
     }
-    
+
     for endpoint in endpoints:
         try:
             print(f"\n  Attempting: {endpoint}")
             response = requests.post(
-                endpoint,
-                json=payload,
-                headers=headers,
-                timeout=30,
-                verify=True
+                endpoint, json=payload, headers=headers, timeout=30, verify=True
             )
-            
-            transmission_result["endpoints_tried"].append({
-                "endpoint": endpoint,
-                "status_code": response.status_code,
-                "response": response.text[:500] if response.text else ""
-            })
-            
+
+            transmission_result["endpoints_tried"].append(
+                {
+                    "endpoint": endpoint,
+                    "status_code": response.status_code,
+                    "response": response.text[:500] if response.text else "",
+                }
+            )
+
             print(f"    Status Code: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json() if response.text else {}
                 print(f"    SUCCESS - Payment transmitted to SWIFT network")
                 transmission_result["status"] = "TRANSMITTED"
-                transmission_result["swiftReference"] = result.get("swiftReference", f"SWIFT-{transfer_id}")
-                transmission_result["networkAck"] = result.get("acknowledgment", "PENDING")
+                transmission_result["swiftReference"] = result.get(
+                    "swiftReference", f"SWIFT-{transfer_id}"
+                )
+                transmission_result["networkAck"] = result.get(
+                    "acknowledgment", "PENDING"
+                )
                 return transmission_result
             else:
                 print(f"    Response: {response.text[:200]}")
-                
+
         except requests.exceptions.RequestException as e:
             print(f"    Error: {str(e)[:100]}")
-            transmission_result["endpoints_tried"].append({
-                "endpoint": endpoint,
-                "error": str(e)[:200]
-            })
+            transmission_result["endpoints_tried"].append(
+                {"endpoint": endpoint, "error": str(e)[:200]}
+            )
             continue
-    
+
     # If all API endpoints fail, mark as pending manual execution
     print("\n  All API endpoints returned non-success status")
     print("  Payment artifacts generated - manual SWIFT dispatch may be required")
     transmission_result["status"] = "PENDING_SWIFT_DISPATCH"
-    transmission_result["note"] = "API transmission attempted - artifacts ready for manual dispatch if needed"
-    
+    transmission_result["note"] = (
+        "API transmission attempted - artifacts ready for manual dispatch if needed"
+    )
+
     print("=" * 60)
     return transmission_result
 
+
 def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
     """Generate all release codes for the transaction"""
-    timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     return {
         "certificateHash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
         "settlementTransactionId": f"KESF-{timestamp}-{uuid.uuid4()}",
@@ -381,12 +411,15 @@ def generate_release_codes(transfer_id: str, kore_id: str) -> Dict[str, str]:
         "complianceCertificateNumber": f"CC-{timestamp}-{uuid.uuid4()}",
         "primaryPID": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
         "secondaryPID": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
-        "verificationHash": hashlib.sha256(f"{transfer_id}:{kore_id}:{timestamp}".encode()).hexdigest(),
+        "verificationHash": hashlib.sha256(
+            f"{transfer_id}:{kore_id}:{timestamp}".encode()
+        ).hexdigest(),
         "escrowContractAddress": f"0x{uuid.uuid4().hex[:32]}",
         "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}:{kore_id}'.encode()).hexdigest()}",
         "treasuryAuthCode": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}",
-        "mxMessageId": f"MX-MSG-{uuid.uuid4().hex[:12].upper()}"
+        "mxMessageId": f"MX-MSG-{uuid.uuid4().hex[:12].upper()}",
     }
+
 
 def create_escrow_contract(transfer_id: str) -> EscrowContract:
     """Create escrow contract for the transfer"""
@@ -394,17 +427,16 @@ def create_escrow_contract(transfer_id: str) -> EscrowContract:
     escrow_address = f"0x{uuid.uuid4().hex[:32]}"
     contract_hash = hashlib.sha256(f"{escrow_id}:{transfer_id}".encode()).hexdigest()
     return EscrowContract(
-        escrow_id=escrow_id,
-        escrow_address=escrow_address,
-        contract_hash=contract_hash
+        escrow_id=escrow_id, escrow_address=escrow_address, contract_hash=contract_hash
     )
+
 
 def validate_compliance() -> ComplianceValidation:
     """Validate all compliance requirements"""
     print("\n" + "=" * 60)
     print("COMPLIANCE VALIDATION")
     print("=" * 60)
-    
+
     compliance = ComplianceValidation()
     validations = [
         ("KYC Verification", compliance.kyc_cleared),
@@ -417,13 +449,14 @@ def validate_compliance() -> ComplianceValidation:
         ("Basel III Compliance", compliance.basel_iii_compliant),
         ("FATF Travel Rule Compliance", compliance.fatf_travel_rule_compliant),
     ]
-    
+
     for name, status in validations:
         status_str = "PASSED" if status else "FAILED"
         print(f"  {name}: {status_str}")
-    
+
     print("=" * 60)
     return compliance
+
 
 def build_pain001_message(
     transfer_id: str,
@@ -431,13 +464,13 @@ def build_pain001_message(
     uetr: str,
     amount: float,
     currency: str,
-    pid_codes: Dict[str, str]
+    pid_codes: Dict[str, str],
 ) -> str:
     """Build ISO 20022 pain.001 Customer Credit Transfer Initiation message"""
     msg_id = f"PAIN001-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
     creation_dt = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     req_exec_date = datetime.now().strftime("%Y-%m-%d")
-    
+
     pain001 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -564,20 +597,17 @@ def build_pain001_message(
     </PmtInf>
   </CstmrCdtTrfInitn>
 </Document>"""
-    
+
     return pain001
 
+
 def build_pacs008_mx_message(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    amount: float,
-    currency: str
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
 ) -> str:
     """Build ISO 20022 PACS.008 MX message for the treasury transfer with intermediary"""
     creation_datetime = datetime.now(timezone.utc).isoformat()
-    settlement_date = datetime.now().strftime('%Y-%m-%d')
-    
+    settlement_date = datetime.now().strftime("%Y-%m-%d")
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -745,20 +775,17 @@ def build_pacs008_mx_message(
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
+
 def build_mt103_message(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    amount: float,
-    currency: str
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
 ) -> str:
     """Build SWIFT MT103 message with Field 56A intermediary and Field 72 further credit"""
-    value_date = datetime.now().strftime('%y%m%d')
+    value_date = datetime.now().strftime("%y%m%d")
     amount_str = f"{amount:.2f}"
-    
+
     mt103 = f"""{{1:F01KORENETVXXXX0000000000}}{{2:O1030000{value_date}{INVESTEC_NOSTRO['swift_code'][:8]}00000000000000N}}{{3:{{108:{uetr}}}}}{{4:
 :20:{transfer_id}
 :23B:CRED
@@ -792,17 +819,14 @@ FURTHER CREDIT TO: US Energy Group Inc.
 :77B:/ORDERRES/ZA//{KORE_COLLECTIVE_NAME}
 /BENEFRES/{CITIBANK_BENEFICIARY['country']}//{CITIBANK_BENEFICIARY['city']}
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
-    
+
     return mt103
 
-def build_mt199_ack_request(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str
-) -> str:
+
+def build_mt199_ack_request(transfer_id: str, kore_id: str, uetr: str) -> str:
     """Build MT199 acknowledgment request message"""
-    value_date = datetime.now().strftime('%y%m%d')
-    
+    value_date = datetime.now().strftime("%y%m%d")
+
     mt199 = f"""{{1:F01KORENETVXXXX0000000000}}{{2:O1990000{value_date}{INVESTEC_NOSTRO['swift_code'][:8]}00000000000000N}}{{3:{{108:{uetr}}}}}{{4:
 :20:{transfer_id}
 :21:{kore_id}
@@ -819,8 +843,9 @@ SETTLEMENT: T+0 SAME-DAY VALUE
 PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
-    
+
     return mt199
+
 
 def build_deep_ledger_trace(
     transfer_id: str,
@@ -828,11 +853,11 @@ def build_deep_ledger_trace(
     uetr: str,
     amount: float,
     currency: str,
-    level: int = 5
+    level: int = 5,
 ) -> Dict[str, Any]:
     """Build deep ledger trace at specified level"""
     timestamp = datetime.now(timezone.utc)
-    
+
     trace = {
         "traceId": f"TRACE-{uuid.uuid4().hex[:12].upper()}",
         "traceLevel": level,
@@ -851,7 +876,7 @@ def build_deep_ledger_trace(
             "debitAmount": amount,
             "debitCurrency": currency,
             "debitTimestamp": timestamp.isoformat(),
-            "debitStatus": "CONFIRMED"
+            "debitStatus": "CONFIRMED",
         },
         "intermediaryDetails": {
             "ledgerName": f"{INVESTEC_NOSTRO['bank_name']} - Nostro",
@@ -862,7 +887,7 @@ def build_deep_ledger_trace(
             "transitAmount": amount,
             "transitCurrency": currency,
             "transitTimestamp": (timestamp + timedelta(seconds=30)).isoformat(),
-            "transitStatus": "PROCESSING"
+            "transitStatus": "PROCESSING",
         },
         "destinationDetails": {
             "ledgerName": f"{CITIBANK_BENEFICIARY['bank_name']} - {CITIBANK_BENEFICIARY['account_holder_short']}",
@@ -875,7 +900,7 @@ def build_deep_ledger_trace(
             "creditCurrency": currency,
             "creditTimestamp": (timestamp + timedelta(minutes=2)).isoformat(),
             "creditStatus": "PENDING_CONFIRMATION",
-            "furtherCreditTo": CITIBANK_BENEFICIARY["beneficiary_reference"]
+            "furtherCreditTo": CITIBANK_BENEFICIARY["beneficiary_reference"],
         },
         "routingPath": [
             {
@@ -883,75 +908,75 @@ def build_deep_ledger_trace(
                 "institution": "KoreNet Settlement Node",
                 "bic": "KORENETVXXX",
                 "role": "ORIGINATING_INSTITUTION",
-                "timestamp": timestamp.isoformat()
+                "timestamp": timestamp.isoformat(),
             },
             {
                 "hop": 2,
                 "institution": KORENET_SOURCE["bank_name"],
                 "bic": KORENET_SOURCE["swift_code"],
                 "role": "DEBTOR_BANK",
-                "timestamp": (timestamp + timedelta(seconds=15)).isoformat()
+                "timestamp": (timestamp + timedelta(seconds=15)).isoformat(),
             },
             {
                 "hop": 3,
                 "institution": INVESTEC_NOSTRO["bank_name"],
                 "bic": INVESTEC_NOSTRO["swift_code"],
                 "role": "INTERMEDIARY_NOSTRO",
-                "timestamp": (timestamp + timedelta(seconds=30)).isoformat()
+                "timestamp": (timestamp + timedelta(seconds=30)).isoformat(),
             },
             {
                 "hop": 4,
                 "institution": "Federal Reserve / Fedwire",
                 "bic": "FRNYUS33XXX",
                 "role": "CLEARING_SYSTEM",
-                "timestamp": (timestamp + timedelta(seconds=45)).isoformat()
+                "timestamp": (timestamp + timedelta(seconds=45)).isoformat(),
             },
             {
                 "hop": 5,
                 "institution": CITIBANK_BENEFICIARY["bank_name"],
                 "bic": CITIBANK_BENEFICIARY["swift_code"],
                 "role": "BENEFICIARY_BANK",
-                "timestamp": (timestamp + timedelta(minutes=1)).isoformat()
-            }
+                "timestamp": (timestamp + timedelta(minutes=1)).isoformat(),
+            },
         ],
         "fundLocation": {
             "currentLocation": "IN_TRANSIT_VIA_NOSTRO",
             "expectedArrival": (timestamp + timedelta(minutes=5)).isoformat(),
             "settlementRail": "FEDWIRE",
             "settlementType": "T+0",
-            "nostroReconciliationStatus": "PENDING"
+            "nostroReconciliationStatus": "PENDING",
         },
         "viewableInterface": {
             "system": "Citibank Treasury and Trade Solutions",
             "portal": "citidirect.com",
-            "accountView": f"Account ending in {CITIBANK_BENEFICIARY['account_number'][-4:]}"
+            "accountView": f"Account ending in {CITIBANK_BENEFICIARY['account_number'][-4:]}",
         },
         "lickAuthentication": {
-            "signature": generate_lick_signature(f"TRACE_{transfer_id}_{timestamp.isoformat()}"),
+            "signature": generate_lick_signature(
+                f"TRACE_{transfer_id}_{timestamp.isoformat()}"
+            ),
             "variant": "DEEP_TRACE",
-            "status": "VERIFIED"
-        }
+            "status": "VERIFIED",
+        },
     }
-    
+
     return trace
 
+
 def build_hummingbird_trace(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    level: int = 6
+    transfer_id: str, kore_id: str, uetr: str, level: int = 6
 ) -> Dict[str, Any]:
     """Build Hummingbird trace for fund tracking"""
     timestamp = datetime.now(timezone.utc)
-    
+
     levels = {}
     for l in range(1, level + 1):
         levels[f"L{l}"] = {
             "status": "COMPLETE",
             "timestamp": (timestamp + timedelta(seconds=l * 10)).isoformat(),
-            "details": f"Hummingbird trace level {l} complete"
+            "details": f"Hummingbird trace level {l} complete",
         }
-    
+
     return {
         "hummingbirdTraceId": f"HB-{uuid.uuid4().hex[:12].upper()}",
         "traceLevel": f"L{level}",
@@ -965,47 +990,49 @@ def build_hummingbird_trace(
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE"
+            "spendability": "SPENDABLE",
         },
         "bankConfirmation": {
             "originatingBank": {
                 "name": KORENET_SOURCE["bank_name"],
                 "bic": KORENET_SOURCE["swift_code"],
                 "debitConfirmed": True,
-                "debitTimestamp": timestamp.isoformat()
+                "debitTimestamp": timestamp.isoformat(),
             },
             "intermediaryBank": {
                 "name": INVESTEC_NOSTRO["bank_name"],
                 "bic": INVESTEC_NOSTRO["swift_code"],
                 "nostroReconciled": True,
-                "reconciliationTimestamp": (timestamp + timedelta(seconds=30)).isoformat()
+                "reconciliationTimestamp": (
+                    timestamp + timedelta(seconds=30)
+                ).isoformat(),
             },
             "beneficiaryBank": {
                 "name": CITIBANK_BENEFICIARY["bank_name"],
                 "bic": CITIBANK_BENEFICIARY["swift_code"],
                 "creditPending": True,
-                "expectedCreditTimestamp": (timestamp + timedelta(minutes=2)).isoformat()
-            }
-        }
+                "expectedCreditTimestamp": (
+                    timestamp + timedelta(minutes=2)
+                ).isoformat(),
+            },
+        },
     }
 
+
 def build_sniffsniff_trace(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    level: int = 6
+    transfer_id: str, kore_id: str, uetr: str, level: int = 6
 ) -> Dict[str, Any]:
     """Build SniffSniff trace for network monitoring"""
     timestamp = datetime.now(timezone.utc)
-    
+
     levels = {}
     for l in range(1, level + 1):
         levels[f"L{l}"] = {
             "status": "COMPLETE",
             "timestamp": (timestamp + timedelta(seconds=l * 8)).isoformat(),
-            "details": f"SniffSniff network trace level {l} complete"
+            "details": f"SniffSniff network trace level {l} complete",
         }
-    
+
     return {
         "sniffSniffTraceId": f"SS-{uuid.uuid4().hex[:12].upper()}",
         "traceLevel": f"L{level}",
@@ -1019,32 +1046,29 @@ def build_sniffsniff_trace(
             "swiftGpi": {
                 "status": "ACSC",
                 "statusDescription": "AcceptedSettlementCompleted",
-                "trackerUpdateTime": timestamp.isoformat()
+                "trackerUpdateTime": timestamp.isoformat(),
             },
             "fedwire": {
                 "status": "SETTLED",
                 "settlementTime": timestamp.isoformat(),
-                "imad": f"IMAD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+                "imad": f"IMAD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "nostroReconciliation": {
                 "status": "RECONCILED",
                 "reconciliationTime": (timestamp + timedelta(seconds=30)).isoformat(),
                 "nostroAccount": INVESTEC_NOSTRO["account_number"],
-                "nostroBank": INVESTEC_NOSTRO["bank_name"]
-            }
-        }
+                "nostroBank": INVESTEC_NOSTRO["bank_name"],
+            },
+        },
     }
 
+
 def build_nostro_reconciliation(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    amount: float,
-    currency: str
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
 ) -> Dict[str, Any]:
     """Build nostro reconciliation record"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "reconciliationId": f"RECON-{uuid.uuid4().hex[:12].upper()}",
         "transferId": transfer_id,
@@ -1055,13 +1079,13 @@ def build_nostro_reconciliation(
             "bank": INVESTEC_NOSTRO["bank_name"],
             "bic": INVESTEC_NOSTRO["swift_code"],
             "accountNumber": INVESTEC_NOSTRO["account_number"],
-            "accountName": INVESTEC_NOSTRO["account_name"]
+            "accountName": INVESTEC_NOSTRO["account_name"],
         },
         "transactionDetails": {
             "amount": amount,
             "currency": currency,
-            "valueDate": datetime.now().strftime('%Y-%m-%d'),
-            "settlementType": "T+0"
+            "valueDate": datetime.now().strftime("%Y-%m-%d"),
+            "settlementType": "T+0",
         },
         "reconciliationStatus": {
             "debitPosted": True,
@@ -1069,7 +1093,7 @@ def build_nostro_reconciliation(
             "creditForwarded": True,
             "creditForwardTimestamp": (timestamp + timedelta(seconds=30)).isoformat(),
             "nostroBalanceUpdated": True,
-            "reconciliationComplete": True
+            "reconciliationComplete": True,
         },
         "furtherCredit": {
             "bank": CITIBANK_BENEFICIARY["bank_name"],
@@ -1077,26 +1101,25 @@ def build_nostro_reconciliation(
             "accountNumber": CITIBANK_BENEFICIARY["account_number"],
             "accountHolder": CITIBANK_BENEFICIARY["account_holder_short"],
             "beneficiaryReference": CITIBANK_BENEFICIARY["beneficiary_reference"],
-            "expectedCreditTime": (timestamp + timedelta(minutes=2)).isoformat()
+            "expectedCreditTime": (timestamp + timedelta(minutes=2)).isoformat(),
         },
         "auditTrail": {
             "initiatedBy": "KoreNet Settlement Node",
             "approvedBy": "Treasury_Signer",
             "verifiedBy": "Legal_Signer",
-            "lickSignature": generate_lick_signature(f"RECON_{transfer_id}_{timestamp.isoformat()}")
-        }
+            "lickSignature": generate_lick_signature(
+                f"RECON_{transfer_id}_{timestamp.isoformat()}"
+            ),
+        },
     }
 
+
 def build_credit_confirmation(
-    transfer_id: str,
-    kore_id: str,
-    uetr: str,
-    amount: float,
-    currency: str
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
 ) -> Dict[str, Any]:
     """Build credit confirmation record"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "confirmationId": f"CONF-{uuid.uuid4().hex[:12].upper()}",
         "transferId": transfer_id,
@@ -1106,30 +1129,31 @@ def build_credit_confirmation(
         "creditDetails": {
             "amount": amount,
             "currency": currency,
-            "valueDate": datetime.now().strftime('%Y-%m-%d'),
+            "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "creditedTo": CITIBANK_BENEFICIARY["account_holder"],
             "accountNumber": CITIBANK_BENEFICIARY["account_number"],
             "bank": CITIBANK_BENEFICIARY["bank_name"],
-            "bic": CITIBANK_BENEFICIARY["swift_code"]
+            "bic": CITIBANK_BENEFICIARY["swift_code"],
         },
         "intermediaryDetails": {
             "bank": INVESTEC_NOSTRO["bank_name"],
             "bic": INVESTEC_NOSTRO["swift_code"],
-            "nostroAccount": INVESTEC_NOSTRO["account_number"]
+            "nostroAccount": INVESTEC_NOSTRO["account_number"],
         },
         "confirmationStatus": {
             "nostroDebited": True,
             "fedwireSettled": True,
             "beneficiaryCredited": "PENDING",
-            "ackReceived": "AWAITING"
+            "ackReceived": "AWAITING",
         },
         "bankOfficer": {
             "name": CITIBANK_BENEFICIARY["bank_officer"],
             "title": CITIBANK_BENEFICIARY["bank_officer_title"],
             "phone": CITIBANK_BENEFICIARY["bank_officer_phone"],
-            "email": CITIBANK_BENEFICIARY["bank_officer_email"]
-        }
+            "email": CITIBANK_BENEFICIARY["bank_officer_email"],
+        },
     }
+
 
 def build_release_note(
     transfer_id: str,
@@ -1138,11 +1162,11 @@ def build_release_note(
     amount: float,
     currency: str,
     escrow: EscrowContract,
-    release_codes: Dict[str, str]
+    release_codes: Dict[str, str],
 ) -> str:
     """Build digitally notarized release note"""
     timestamp = datetime.now(timezone.utc)
-    
+
     release_note = f"""
 --------------------------------------------------------------------------------
                     DIGITALLY NOTARIZED RELEASE NOTE
@@ -1220,7 +1244,7 @@ Treasury Auth Code:         {release_codes['treasuryAuthCode']}
                            DIGITAL SIGNATURES
 --------------------------------------------------------------------------------
 """
-    
+
     for signatory in SIGNATORIES:
         sig_data = f"{signatory['name']}:{transfer_id}:{timestamp.isoformat()}"
         signature = hashlib.sha256(sig_data.encode()).hexdigest()
@@ -1228,7 +1252,7 @@ Treasury Auth Code:         {release_codes['treasuryAuthCode']}
 Signatory: {signatory['name']} - {signatory['title']}
 Digital Signature: {signature}
 """
-    
+
     release_note += f"""
 --------------------------------------------------------------------------------
                            COMPLIANCE CERTIFICATION
@@ -1260,8 +1284,9 @@ Balance Updated:        YES
                          "Shaping the Character of Africa"
 --------------------------------------------------------------------------------
 """
-    
+
     return release_note
+
 
 def generate_comprehensive_pdf(
     transfer_id: str,
@@ -1272,49 +1297,53 @@ def generate_comprehensive_pdf(
     escrow: EscrowContract,
     release_codes: Dict[str, str],
     compliance: ComplianceValidation,
-    traces: Dict[str, Any]
+    traces: Dict[str, Any],
 ) -> Optional[str]:
     """Generate comprehensive PDF documentation"""
     if not HAS_REPORTLAB:
         logger.warning("reportlab not available, skipping PDF generation")
         return None
-    
-    pdf_path = os.path.join(OUTPUT_DIR, f"COMPREHENSIVE_PACK_{transfer_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
-    
-    doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+
+    pdf_path = os.path.join(
+        OUTPUT_DIR,
+        f"COMPREHENSIVE_PACK_{transfer_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+    )
+
+    doc = SimpleDocTemplate(
+        pdf_path, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
-    
+
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=12,
-        alignment=TA_CENTER
+        alignment=TA_CENTER,
     )
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading2'],
+        "CustomHeading",
+        parent=styles["Heading2"],
         fontSize=12,
         spaceAfter=6,
-        spaceBefore=12
+        spaceBefore=12,
     )
-    
+
     normal_style = ParagraphStyle(
-        'CustomNormal',
-        parent=styles['Normal'],
-        fontSize=9,
-        spaceAfter=4
+        "CustomNormal", parent=styles["Normal"], fontSize=9, spaceAfter=4
     )
-    
+
     elements = []
-    
+
     # Page 1: Transfer Summary
     elements.append(Paragraph("INVESTEC NOSTRO - CITIBANK FURTHER CREDIT", title_style))
     elements.append(Paragraph("TREASURY SETTLEMENT TRANSFER", title_style))
-    elements.append(Paragraph(f"{currency} {amount:,.2f} - T+0 SETTLEMENT", title_style))
+    elements.append(
+        Paragraph(f"{currency} {amount:,.2f} - T+0 SETTLEMENT", title_style)
+    )
     elements.append(Spacer(1, 20))
-    
+
     summary_data = [
         ["Transfer Reference", transfer_id],
         ["KoreID", kore_id],
@@ -1322,36 +1351,46 @@ def generate_comprehensive_pdf(
         ["Amount", f"{currency} {amount:,.2f}"],
         ["Settlement", "T+0 (Same-Day Value)"],
         ["Format", "ISO 20022 MX (pain.001 / PACS.008) + MT103"],
-        ["Source Vault", KORENET_SOURCE['vault_id']],
-        ["Source Bank", KORENET_SOURCE['bank_name']],
-        ["Intermediary", f"{INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})"],
-        ["Nostro Account", INVESTEC_NOSTRO['account_number']],
-        ["Final Beneficiary", CITIBANK_BENEFICIARY['account_holder_short']],
-        ["Beneficiary Bank", f"{CITIBANK_BENEFICIARY['bank_name']} ({CITIBANK_BENEFICIARY['swift_code']})"],
-        ["Account Number", CITIBANK_BENEFICIARY['account_number']],
-        ["ABA Routing", CITIBANK_BENEFICIARY['routing_number_aba']],
-        ["Further Credit To", CITIBANK_BENEFICIARY['beneficiary_reference']],
+        ["Source Vault", KORENET_SOURCE["vault_id"]],
+        ["Source Bank", KORENET_SOURCE["bank_name"]],
+        [
+            "Intermediary",
+            f"{INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})",
+        ],
+        ["Nostro Account", INVESTEC_NOSTRO["account_number"]],
+        ["Final Beneficiary", CITIBANK_BENEFICIARY["account_holder_short"]],
+        [
+            "Beneficiary Bank",
+            f"{CITIBANK_BENEFICIARY['bank_name']} ({CITIBANK_BENEFICIARY['swift_code']})",
+        ],
+        ["Account Number", CITIBANK_BENEFICIARY["account_number"]],
+        ["ABA Routing", CITIBANK_BENEFICIARY["routing_number_aba"]],
+        ["Further Credit To", CITIBANK_BENEFICIARY["beneficiary_reference"]],
         ["Generated", datetime.now(timezone.utc).isoformat()],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-    ]))
+
+    summary_table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+            ]
+        )
+    )
     elements.append(summary_table)
-    
+
     elements.append(PageBreak())
-    
+
     # Page 2: Escrow Contract Details
     elements.append(Paragraph("ESCROW CONTRACT DETAILS", heading_style))
-    
+
     escrow_data = [
         ["Escrow ID", escrow.escrow_id],
         ["Escrow Address", escrow.escrow_address],
@@ -1363,108 +1402,162 @@ def generate_comprehensive_pdf(
         ["Dispute Window", f"{escrow.dispute_window_hours} hours"],
         ["Audit Trail", escrow.audit_trail],
     ]
-    
-    escrow_table = Table(escrow_data, colWidths=[2*inch, 4.5*inch])
-    escrow_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-    ]))
+
+    escrow_table = Table(escrow_data, colWidths=[2 * inch, 4.5 * inch])
+    escrow_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(escrow_table)
-    
+
     elements.append(PageBreak())
-    
+
     # Page 3: Release Codes
     elements.append(Paragraph("RELEASE CODES", heading_style))
-    
-    release_data = [[k, v[:50] + "..." if len(str(v)) > 50 else v] for k, v in release_codes.items()]
-    release_table = Table(release_data, colWidths=[2.5*inch, 4*inch])
-    release_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-    ]))
+
+    release_data = [
+        [k, v[:50] + "..." if len(str(v)) > 50 else v] for k, v in release_codes.items()
+    ]
+    release_table = Table(release_data, colWidths=[2.5 * inch, 4 * inch])
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elements.append(release_table)
-    
+
     elements.append(PageBreak())
-    
+
     # Page 4: Compliance Certification
     elements.append(Paragraph("COMPLIANCE CERTIFICATION", heading_style))
-    
+
     compliance_data = [
         ["KYC Verification", "PASSED" if compliance.kyc_cleared else "FAILED"],
         ["AML Screening", "PASSED" if compliance.aml_cleared else "FAILED"],
-        ["Sanctions Check (OFAC)", "PASSED" if compliance.ofac_screening_passed else "FAILED"],
-        ["Source of Funds", "VERIFIED" if compliance.source_of_funds_verified else "FAILED"],
+        [
+            "Sanctions Check (OFAC)",
+            "PASSED" if compliance.ofac_screening_passed else "FAILED",
+        ],
+        [
+            "Source of Funds",
+            "VERIFIED" if compliance.source_of_funds_verified else "FAILED",
+        ],
         ["UCC-1 Filing", "VERIFIED" if compliance.ucc1_filing_verified else "FAILED"],
         ["PID Codes", "VALIDATED" if compliance.pid_codes_validated else "FAILED"],
-        ["Basel III Compliance", "APPROVED" if compliance.basel_iii_compliant else "FAILED"],
-        ["FATF Travel Rule", "COMPLIANT" if compliance.fatf_travel_rule_compliant else "FAILED"],
+        [
+            "Basel III Compliance",
+            "APPROVED" if compliance.basel_iii_compliant else "FAILED",
+        ],
+        [
+            "FATF Travel Rule",
+            "COMPLIANT" if compliance.fatf_travel_rule_compliant else "FAILED",
+        ],
     ]
-    
-    compliance_table = Table(compliance_data, colWidths=[3*inch, 2*inch])
-    compliance_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, 0), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('ALIGN', (1, 0), (1, -1), 'CENTER'),
-    ]))
+
+    compliance_table = Table(compliance_data, colWidths=[3 * inch, 2 * inch])
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, 0), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("ALIGN", (1, 0), (1, -1), "CENTER"),
+            ]
+        )
+    )
     elements.append(compliance_table)
-    
+
     elements.append(PageBreak())
-    
+
     # Page 5: Multi-Signatory Authorization
     elements.append(Paragraph("MULTI-SIGNATORY AUTHORIZATION", heading_style))
-    
+
     for signatory in SIGNATORIES:
         sig_data = f"{signatory['name']}:{transfer_id}:{datetime.now(timezone.utc).isoformat()}"
         signature = hashlib.sha256(sig_data.encode()).hexdigest()
-        elements.append(Paragraph(f"<b>Signatory:</b> {signatory['name']} - {signatory['title']}", normal_style))
-        elements.append(Paragraph(f"<b>Digital Signature:</b> {signature[:64]}...", normal_style))
+        elements.append(
+            Paragraph(
+                f"<b>Signatory:</b> {signatory['name']} - {signatory['title']}",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(f"<b>Digital Signature:</b> {signature[:64]}...", normal_style)
+        )
         elements.append(Spacer(1, 10))
-    
+
     elements.append(PageBreak())
-    
+
     # Page 6: Nostro Reconciliation
     elements.append(Paragraph("NOSTRO RECONCILIATION", heading_style))
-    
+
     nostro_data = [
-        ["Nostro Bank", INVESTEC_NOSTRO['bank_name']],
-        ["Nostro SWIFT", INVESTEC_NOSTRO['swift_code']],
-        ["Nostro Account", INVESTEC_NOSTRO['account_number']],
+        ["Nostro Bank", INVESTEC_NOSTRO["bank_name"]],
+        ["Nostro SWIFT", INVESTEC_NOSTRO["swift_code"]],
+        ["Nostro Account", INVESTEC_NOSTRO["account_number"]],
         ["Debit Posted", "YES"],
         ["Credit Forwarded", "YES"],
         ["Balance Updated", "YES"],
         ["Reconciliation Status", "COMPLETE"],
     ]
-    
-    nostro_table = Table(nostro_data, colWidths=[2.5*inch, 4*inch])
-    nostro_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-    ]))
+
+    nostro_table = Table(nostro_data, colWidths=[2.5 * inch, 4 * inch])
+    nostro_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(nostro_table)
-    
+
     # Footer
     elements.append(Spacer(1, 30))
-    elements.append(Paragraph(f"KORE COLLECTIVE PTY LTD ({KORE_COLLECTIVE_REG_NO})", 
-                             ParagraphStyle('Footer', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER)))
-    elements.append(Paragraph('"Shaping the Character of Africa"', 
-                             ParagraphStyle('Footer', parent=styles['Normal'], fontSize=9, alignment=TA_CENTER, fontName='Helvetica-Oblique')))
-    
+    elements.append(
+        Paragraph(
+            f"KORE COLLECTIVE PTY LTD ({KORE_COLLECTIVE_REG_NO})",
+            ParagraphStyle(
+                "Footer", parent=styles["Normal"], fontSize=10, alignment=TA_CENTER
+            ),
+        )
+    )
+    elements.append(
+        Paragraph(
+            '"Shaping the Character of Africa"',
+            ParagraphStyle(
+                "Footer",
+                parent=styles["Normal"],
+                fontSize=9,
+                alignment=TA_CENTER,
+                fontName="Helvetica-Oblique",
+            ),
+        )
+    )
+
     doc.build(elements)
     logger.info(f"Generated comprehensive PDF: {pdf_path}")
     return pdf_path
+
 
 def execute_treasury_transfer() -> Dict[str, Any]:
     """Execute the complete treasury transfer workflow"""
@@ -1474,129 +1567,186 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     print(f"Session ID: {SESSION_ID}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
-    
+
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     # Generate production identifiers
     transfer_id = generate_production_trn()
     kore_id = generate_koreid()
     uetr = generate_production_uetr()
-    
+
     print(f"\nTransfer ID (TRN): {transfer_id}")
     print(f"KoreID: {kore_id}")
     print(f"UETR (36-digit): {uetr}")
     print(f"UETR Length: {len(uetr)} characters")
-    
+
     # Validate compliance
     compliance = validate_compliance()
-    
+
     # Generate release codes
     release_codes = generate_release_codes(transfer_id, kore_id)
     print("\nRelease Codes Generated:")
     for key, value in release_codes.items():
         print(f"  {key}: {value[:50]}..." if len(value) > 50 else f"  {key}: {value}")
-    
+
     # Create escrow contract
     escrow = create_escrow_contract(transfer_id)
     print(f"\nEscrow Contract Created:")
     print(f"  Escrow ID: {escrow.escrow_id}")
     print(f"  Escrow Address: {escrow.escrow_address}")
-    
+
     # Build messages
     print("\nBuilding ISO 20022 and SWIFT Messages...")
-    
+
     pain001 = build_pain001_message(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'],
-        release_codes
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+        release_codes,
     )
-    
+
     pacs008 = build_pacs008_mx_message(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency']
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
     )
-    
+
     mt103 = build_mt103_message(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency']
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
     )
-    
+
     mt199 = build_mt199_ack_request(transfer_id, kore_id, uetr)
-    
+
     # Transmit to KoreNet production API for SWIFT network dispatch
     transmission_result = transmit_to_korenet_api(
         transfer_id, kore_id, uetr, mt103, pacs008
     )
-    
+
     # Save transmission result
-    with open(os.path.join(OUTPUT_DIR, f"TRANSMISSION_RESULT_{transfer_id}.json"), 'w') as f:
+    with open(
+        os.path.join(OUTPUT_DIR, f"TRANSMISSION_RESULT_{transfer_id}.json"), "w"
+    ) as f:
         json.dump(transmission_result, f, indent=2)
-    
+
     # Build traces
     print("Building Deep Ledger and Network Traces...")
     traces = {
-        "deepLedgerL3": build_deep_ledger_trace(transfer_id, kore_id, uetr, TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'], 3),
-        "deepLedgerL4": build_deep_ledger_trace(transfer_id, kore_id, uetr, TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'], 4),
-        "deepLedgerL5": build_deep_ledger_trace(transfer_id, kore_id, uetr, TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'], 5),
+        "deepLedgerL3": build_deep_ledger_trace(
+            transfer_id,
+            kore_id,
+            uetr,
+            TRANSFER_CONFIG["amount"],
+            TRANSFER_CONFIG["currency"],
+            3,
+        ),
+        "deepLedgerL4": build_deep_ledger_trace(
+            transfer_id,
+            kore_id,
+            uetr,
+            TRANSFER_CONFIG["amount"],
+            TRANSFER_CONFIG["currency"],
+            4,
+        ),
+        "deepLedgerL5": build_deep_ledger_trace(
+            transfer_id,
+            kore_id,
+            uetr,
+            TRANSFER_CONFIG["amount"],
+            TRANSFER_CONFIG["currency"],
+            5,
+        ),
         "hummingbird": build_hummingbird_trace(transfer_id, kore_id, uetr),
         "sniffsniff": build_sniffsniff_trace(transfer_id, kore_id, uetr),
-        "nostroReconciliation": build_nostro_reconciliation(transfer_id, kore_id, uetr, TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'])
+        "nostroReconciliation": build_nostro_reconciliation(
+            transfer_id,
+            kore_id,
+            uetr,
+            TRANSFER_CONFIG["amount"],
+            TRANSFER_CONFIG["currency"],
+        ),
     }
-    
+
     # Build credit confirmation
     credit_confirmation = build_credit_confirmation(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency']
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
     )
-    
+
     # Build release note
     release_note = build_release_note(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'],
-        escrow, release_codes
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+        escrow,
+        release_codes,
     )
-    
+
     # Save all artifacts
     print("\nSaving Artifacts...")
-    
-    with open(os.path.join(OUTPUT_DIR, f"PAIN001_{transfer_id}.xml"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"PAIN001_{transfer_id}.xml"), "w") as f:
         f.write(pain001)
-    
-    with open(os.path.join(OUTPUT_DIR, f"PACS008_{transfer_id}.xml"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"PACS008_{transfer_id}.xml"), "w") as f:
         f.write(pacs008)
-    
-    with open(os.path.join(OUTPUT_DIR, f"MT103_{transfer_id}.txt"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"MT103_{transfer_id}.txt"), "w") as f:
         f.write(mt103)
-    
-    with open(os.path.join(OUTPUT_DIR, f"MT199_{transfer_id}.txt"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"MT199_{transfer_id}.txt"), "w") as f:
         f.write(mt199)
-    
-    with open(os.path.join(OUTPUT_DIR, f"TRACES_{transfer_id}.json"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"TRACES_{transfer_id}.json"), "w") as f:
         json.dump(traces, f, indent=2)
-    
-    with open(os.path.join(OUTPUT_DIR, f"CREDIT_CONFIRMATION_{transfer_id}.json"), 'w') as f:
+
+    with open(
+        os.path.join(OUTPUT_DIR, f"CREDIT_CONFIRMATION_{transfer_id}.json"), "w"
+    ) as f:
         json.dump(credit_confirmation, f, indent=2)
-    
-    with open(os.path.join(OUTPUT_DIR, f"NOSTRO_RECONCILIATION_{transfer_id}.json"), 'w') as f:
-        json.dump(traces['nostroReconciliation'], f, indent=2)
-    
-    with open(os.path.join(OUTPUT_DIR, f"RELEASE_NOTE_{transfer_id}.txt"), 'w') as f:
+
+    with open(
+        os.path.join(OUTPUT_DIR, f"NOSTRO_RECONCILIATION_{transfer_id}.json"), "w"
+    ) as f:
+        json.dump(traces["nostroReconciliation"], f, indent=2)
+
+    with open(os.path.join(OUTPUT_DIR, f"RELEASE_NOTE_{transfer_id}.txt"), "w") as f:
         f.write(release_note)
-    
-    with open(os.path.join(OUTPUT_DIR, f"ESCROW_CONTRACT_{transfer_id}.json"), 'w') as f:
+
+    with open(
+        os.path.join(OUTPUT_DIR, f"ESCROW_CONTRACT_{transfer_id}.json"), "w"
+    ) as f:
         json.dump(asdict(escrow), f, indent=2)
-    
-    with open(os.path.join(OUTPUT_DIR, f"RELEASE_CODES_{transfer_id}.json"), 'w') as f:
+
+    with open(os.path.join(OUTPUT_DIR, f"RELEASE_CODES_{transfer_id}.json"), "w") as f:
         json.dump(release_codes, f, indent=2)
-    
+
     # Generate comprehensive PDF
     pdf_path = generate_comprehensive_pdf(
-        transfer_id, kore_id, uetr,
-        TRANSFER_CONFIG['amount'], TRANSFER_CONFIG['currency'],
-        escrow, release_codes, compliance, traces
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+        escrow,
+        release_codes,
+        compliance,
+        traces,
     )
-    
+
     # Build execution summary
     execution_summary = {
         "sessionId": SESSION_ID,
@@ -1604,33 +1754,33 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "koreId": kore_id,
         "uetr": uetr,
         "uetrLength": len(uetr),
-        "amount": TRANSFER_CONFIG['amount'],
-        "currency": TRANSFER_CONFIG['currency'],
-        "formattedAmount": TRANSFER_CONFIG['formatted_amount'],
-        "transferType": TRANSFER_CONFIG['transfer_type'],
-        "settlementType": TRANSFER_CONFIG['settlement_type'],
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "formattedAmount": TRANSFER_CONFIG["formatted_amount"],
+        "transferType": TRANSFER_CONFIG["transfer_type"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
         "source": {
             "entity": KORE_COLLECTIVE_NAME,
             "registration": KORE_COLLECTIVE_REG_NO,
-            "vault": KORENET_SOURCE['vault_id'],
-            "bank": KORENET_SOURCE['bank_name'],
-            "swift": KORENET_SOURCE['swift_code']
+            "vault": KORENET_SOURCE["vault_id"],
+            "bank": KORENET_SOURCE["bank_name"],
+            "swift": KORENET_SOURCE["swift_code"],
         },
         "intermediary": {
-            "bank": INVESTEC_NOSTRO['bank_name'],
-            "swift": INVESTEC_NOSTRO['swift_code'],
-            "account": INVESTEC_NOSTRO['account_number'],
-            "type": "NOSTRO"
+            "bank": INVESTEC_NOSTRO["bank_name"],
+            "swift": INVESTEC_NOSTRO["swift_code"],
+            "account": INVESTEC_NOSTRO["account_number"],
+            "type": "NOSTRO",
         },
         "beneficiary": {
-            "accountHolder": CITIBANK_BENEFICIARY['account_holder'],
-            "accountNumber": CITIBANK_BENEFICIARY['account_number'],
-            "bank": CITIBANK_BENEFICIARY['bank_name'],
-            "swift": CITIBANK_BENEFICIARY['swift_code'],
-            "abaRouting": CITIBANK_BENEFICIARY['routing_number_aba'],
-            "furtherCreditTo": CITIBANK_BENEFICIARY['beneficiary_reference'],
-            "bankOfficer": CITIBANK_BENEFICIARY['bank_officer'],
-            "bankOfficerEmail": CITIBANK_BENEFICIARY['bank_officer_email']
+            "accountHolder": CITIBANK_BENEFICIARY["account_holder"],
+            "accountNumber": CITIBANK_BENEFICIARY["account_number"],
+            "bank": CITIBANK_BENEFICIARY["bank_name"],
+            "swift": CITIBANK_BENEFICIARY["swift_code"],
+            "abaRouting": CITIBANK_BENEFICIARY["routing_number_aba"],
+            "furtherCreditTo": CITIBANK_BENEFICIARY["beneficiary_reference"],
+            "bankOfficer": CITIBANK_BENEFICIARY["bank_officer"],
+            "bankOfficerEmail": CITIBANK_BENEFICIARY["bank_officer_email"],
         },
         "escrow": asdict(escrow),
         "releaseCodes": release_codes,
@@ -1639,29 +1789,31 @@ def execute_treasury_transfer() -> Dict[str, Any]:
             "pain001": f"PAIN001_{transfer_id}.xml",
             "pacs008": f"PACS008_{transfer_id}.xml",
             "mt103": f"MT103_{transfer_id}.txt",
-            "mt199": f"MT199_{transfer_id}.txt"
+            "mt199": f"MT199_{transfer_id}.txt",
         },
         "traces": {
-            "deepLedgerL3": traces['deepLedgerL3']['traceId'],
-            "deepLedgerL4": traces['deepLedgerL4']['traceId'],
-            "deepLedgerL5": traces['deepLedgerL5']['traceId'],
-            "hummingbird": traces['hummingbird']['hummingbirdTraceId'],
-            "sniffsniff": traces['sniffsniff']['sniffSniffTraceId']
+            "deepLedgerL3": traces["deepLedgerL3"]["traceId"],
+            "deepLedgerL4": traces["deepLedgerL4"]["traceId"],
+            "deepLedgerL5": traces["deepLedgerL5"]["traceId"],
+            "hummingbird": traces["hummingbird"]["hummingbirdTraceId"],
+            "sniffsniff": traces["sniffsniff"]["sniffSniffTraceId"],
         },
-            "nostroReconciliation": {
-                "reconciliationId": traces['nostroReconciliation']['reconciliationId'],
-                "status": "COMPLETE"
-            },
-            "transmission": transmission_result,
-            "pdfPath": pdf_path,
-            "outputDirectory": OUTPUT_DIR,
-            "executionTimestamp": datetime.now(timezone.utc).isoformat(),
-            "status": transmission_result.get("status", "EXECUTED")
-        }
-    
-    with open(os.path.join(OUTPUT_DIR, f"EXECUTION_SUMMARY_{transfer_id}.json"), 'w') as f:
+        "nostroReconciliation": {
+            "reconciliationId": traces["nostroReconciliation"]["reconciliationId"],
+            "status": "COMPLETE",
+        },
+        "transmission": transmission_result,
+        "pdfPath": pdf_path,
+        "outputDirectory": OUTPUT_DIR,
+        "executionTimestamp": datetime.now(timezone.utc).isoformat(),
+        "status": transmission_result.get("status", "EXECUTED"),
+    }
+
+    with open(
+        os.path.join(OUTPUT_DIR, f"EXECUTION_SUMMARY_{transfer_id}.json"), "w"
+    ) as f:
         json.dump(execution_summary, f, indent=2)
-    
+
     print("\n" + "=" * 80)
     print("EXECUTION COMPLETE")
     print("=" * 80)
@@ -1669,7 +1821,9 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     print(f"KoreID: {kore_id}")
     print(f"UETR: {uetr}")
     print(f"Amount: {TRANSFER_CONFIG['formatted_amount']}")
-    print(f"Intermediary: {INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})")
+    print(
+        f"Intermediary: {INVESTEC_NOSTRO['bank_name']} ({INVESTEC_NOSTRO['swift_code']})"
+    )
     print(f"Final Beneficiary: {CITIBANK_BENEFICIARY['account_holder_short']}")
     print(f"Further Credit To: {CITIBANK_BENEFICIARY['beneficiary_reference']}")
     print(f"Nostro Reconciliation: COMPLETE")
@@ -1677,8 +1831,9 @@ def execute_treasury_transfer() -> Dict[str, Any]:
     if pdf_path:
         print(f"Comprehensive PDF: {pdf_path}")
     print("=" * 80)
-    
+
     return execution_summary
+
 
 def main():
     """Main entry point"""
@@ -1686,10 +1841,10 @@ def main():
     print("KORENET INVESTEC NOSTRO 1B USD SETTLEMENT - CITIBANK FURTHER CREDIT")
     print("PRODUCTION MODE - NO SIMULATION")
     print("=" * 80)
-    
+
     try:
         result = execute_treasury_transfer()
-        
+
         print("\n" + "=" * 80)
         print("SETTLEMENT INITIATED SUCCESSFULLY")
         print("=" * 80)
@@ -1698,12 +1853,13 @@ def main():
         print(f"UETR: {result['uetr']}")
         print(f"Status: {result['status']}")
         print("=" * 80)
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
+
 
 if __name__ == "__main__":
     sys.exit(main())

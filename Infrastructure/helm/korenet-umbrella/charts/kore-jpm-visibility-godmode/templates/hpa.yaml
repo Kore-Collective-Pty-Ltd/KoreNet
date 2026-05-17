@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "kore-jpm-visibility-godmode.fullname" . }}
-  labels:
-    {{- include "kore-jpm-visibility-godmode.labels" . | nindent 4 }}
+  labels: {{ include "kore-jpm-visibility-godmode.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

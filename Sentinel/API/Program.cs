@@ -91,58 +91,68 @@ builder.Services.AddHttpClient();
 builder.Services.AddSentinelCore(builder.Configuration);
 
 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-SecretClient secretClient;
+SecretClient? secretClient = null;
 
-try
+var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration);
+var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration);
+var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration);
+
+if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(tenantId))
 {
-    // Azure credentials must be provided via environment variables or configuration - never hardcode
-    var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration)
-        ?? throw new InvalidOperationException("Entra client id required (MicrosoftGraph-ClientId / GRAPH_CLIENT_ID / AZURE_AD_CLIENT_ID).");
-    var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration)
-        ?? throw new InvalidOperationException("Entra client secret required (MicrosoftGraph-ClientSecret / GRAPH_CLIENT_SECRET / AZURE_AD_CLIENT_SECRET).");
-    var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration)
-        ?? throw new InvalidOperationException("Entra tenant id required (MicrosoftGraph-TenantId / GRAPH_TENANT_ID / AZURE_AD_TENANT_ID).");
-    
-    var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
-    secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
-    
-    Console.WriteLine("✅ Key Vault client initialized with service principal credentials");
+    try
+    {
+        var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
+        secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
+        Console.WriteLine("✅ Key Vault client initialized with service principal credentials");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"⚠️ Failed to initialize Key Vault client: {ex.Message}. Falling back to configuration.");
+    }
 }
-catch (Exception ex)
+else
 {
-    Console.WriteLine($"❌ Failed to initialize Key Vault client: {ex.Message}");
-    throw new InvalidOperationException("Key Vault client initialization failed", ex);
+    Console.WriteLine("⚠️ Azure AD credentials not configured. Key Vault disabled; using configuration connection string.");
 }
 
 string connectionString;
-try
+if (secretClient != null)
 {
-    Console.WriteLine("Attempting to retrieve KoreData-ConnString from Azure Key Vault...");
-    
-    var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
-    connectionString = testResponse.Value.Value;
-    
-    Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
-    Console.WriteLine($"Connection string length: {connectionString.Length} characters");
+    try
+    {
+        Console.WriteLine("Attempting to retrieve KoreData-ConnString from Azure Key Vault...");
+        
+        var testResponse = await secretClient.GetSecretAsync("KoreData-ConnString");
+        connectionString = testResponse.Value.Value;
+        
+        Console.WriteLine("✅ Successfully retrieved connection string from Azure Key Vault");
+        Console.WriteLine($"Connection string length: {connectionString.Length} characters");
+    }
+    catch (Azure.RequestFailedException ex) when (ex.Status == 404)
+    {
+        Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
+    }
+    catch (Azure.Identity.AuthenticationFailedException ex)
+    {
+        Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
+        Console.WriteLine("Falling back to configuration connection string...");
+        connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
+            throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
+    }
 }
-catch (Azure.RequestFailedException ex) when (ex.Status == 404)
+else
 {
-    Console.WriteLine($"❌ Secret 'KoreData-ConnString' not found in Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-        throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
-}
-catch (Azure.Identity.AuthenticationFailedException ex)
-{
-    Console.WriteLine($"❌ Authentication failed for Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
-    connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
-        throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"❌ Unexpected error retrieving connection string from Key Vault: {ex.Message}");
-    Console.WriteLine("Falling back to configuration connection string...");
+    Console.WriteLine("Key Vault not available. Using configuration connection string...");
     connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? 
         throw new InvalidOperationException("No connection string available from Key Vault or configuration"); // Production: operation guard
 }
@@ -229,6 +239,23 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("SentinelPWA");
+
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+        headers["X-Content-Type-Options"] = "nosniff";
+        headers["X-Frame-Options"] = "SAMEORIGIN";
+        headers["X-XSS-Protection"] = "1; mode=block";
+        headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        var ct = context.Response.ContentType;
+        if (ct != null && ct.StartsWith("text/html", StringComparison.OrdinalIgnoreCase))
+            headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+        return Task.CompletedTask;
+    });
+    await next();
+});
 
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();

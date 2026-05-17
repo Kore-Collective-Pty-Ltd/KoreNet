@@ -290,7 +290,7 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: devops@korenet.io
+    email: devops@korenet.cloud
     privateKeySecretRef:
       name: korenet-issuer
     solvers:

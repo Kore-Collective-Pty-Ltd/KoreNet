@@ -1,5 +1,5 @@
 // OperationalSurvivabilityService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Operational Survivability - Event sourcing, deterministic replay, cold-start recovery
 // System must survive: Payment rail failures, Core banking outages, Treasury system failures,
 // Regional infrastructure loss, Key vendor collapse
@@ -25,7 +25,7 @@ public class OperationalSurvivabilityService : IOperationalSurvivabilityService
     private readonly ILogger<OperationalSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     private static readonly List<InfrastructureComponent> CoreComponents = new()
     {

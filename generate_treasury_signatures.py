@@ -12,7 +12,7 @@ import json
 import hmac
 import hashlib
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from azure.identity import ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
@@ -74,7 +74,7 @@ def main():
     print(f"Escrow ID: {ESCROW_ID}")
     print(f"UETR: {UETR}")
     print(f"Treasury Hold ID: {TREASURY_HOLD_ID}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
 
     # Initialize Key Vault
@@ -162,7 +162,7 @@ def main():
         "obtainedSigners": 2,
         "status": "APPROVED",
         "approvalType": "SWIFT_DISPATCH_AUTHORIZATION",
-        "generatedAt": datetime.utcnow().isoformat(),
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
     }
 
     # Save to file

@@ -27,7 +27,7 @@ class FNBDixonPostPaymentReporter:
         self.postpayment_endpoint = (
             f"{self.api_base_url}/api/payments/postpaymentreport"
         )
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         self.lick_hmac_key = os.getenv(
             "KORE_LICK_HMAC_KEY",
             "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
@@ -296,7 +296,7 @@ def main():
     results = reporter.execute_postpayment_report()
     filename = reporter.save_results(results)
 
-    if results["status"] == "success":
+    if results.get("status", None) == "success":
         logger.info("🎯 FNB DIXON POST-PAYMENT REPORT COMPLETED SUCCESSFULLY")
         logger.info(f"📄 Report generated and saved to: {filename}")
         logger.info("✅ LICK and JWT authentication verified")

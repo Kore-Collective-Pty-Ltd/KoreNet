@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Shield, Lock, Key, Users, AlertTriangle, CheckCircle, Brain, RefreshCw, Eye, Activity } from 'lucide-react';
+import { Shield, Lock, Key, Users, AlertTriangle, CheckCircle, Brain, Eye, Activity } from 'lucide-react';
 import { InsightsPanel } from './InsightsPanel';
 import { aiClient } from '../services/aiClient';
 
@@ -141,7 +141,15 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
       const result = await aiClient.sendMessage({
         model: 'gpt-4',
         messages: [{ role: 'user', content: `Analyze security risk for KoreNet permissions. Critical permissions: ${criticalPerms}. Recent failures: ${AUDIT_EVENTS.filter(e => e.outcome === 'failure').length}. Provide a concise risk assessment.` }],
-        context: 'security-rights-audit'
+        context: {
+          pageContext: 'security-rights-audit',
+          user: {
+            username: 'admin',
+            role: 'administrator'
+          },
+          dashboards: ['security-rights'],
+          services: ['Sentinel API', 'Authentication Service', 'Audit Logging']
+        }
       });
       setAiRiskInsights(result.response);
     } catch (err: any) {
@@ -188,9 +196,9 @@ export const SecurityRights: React.FC<SecurityRightsProps> = ({
 
       {showInsights && (
         <InsightsPanel
-          context="Security rights management — permissions, roles, and access control analysis"
-          isExpanded={showInsights}
-          onToggle={() => setShowInsights(!showInsights)}
+          dashboardId="security-rights"
+          dashboardLabel="Security Rights"
+          pageContext="permissions, roles, and access control analysis"
         />
       )}
 

@@ -20,9 +20,9 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new() { 
-        Title = "KoreNet S2S-IBAN Dispatch Automation API", 
-        Version = "77.7.7",
+    c.SwaggerDoc("v1", new() {
+        Title = "KoreNet S2S-IBAN Dispatch Automation API",
+        Version = "7.7.7",
         Description = "Sovereign-to-Sovereign IBAN Transfer Dispatch with comprehensive compliance, MT103 generation, and SWIFT network integration"
     });
 
@@ -74,7 +74,7 @@ builder.Services.AddAuthentication(options =>
 {
     options.AllowedCertificateTypes = CertificateTypes.All;
     options.RevocationMode = X509RevocationMode.NoCheck;
-    
+
     options.Events = new CertificateAuthenticationEvents
     {
         OnCertificateValidated = context =>
@@ -115,7 +115,7 @@ builder.Services.AddOpenTelemetry()
         tracerProviderBuilder
             .AddSource("KoreS2SIBAN.Module")
             .SetResourceBuilder(ResourceBuilder.CreateDefault()
-                .AddService("KoreS2SIBAN.Module", serviceVersion: "77.7.7"))
+                .AddService("KoreS2SIBAN.Module", serviceVersion: "7.7.7"))
             .AddAspNetCoreInstrumentation()
             .AddOtlpExporter();
     });
@@ -143,12 +143,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -161,7 +169,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet S2S-IBAN Dispatch API v77.7.7");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet S2S-IBAN Dispatch API v7.7.7");
     });
 }
 
@@ -178,7 +186,7 @@ app.MapHealthChecks("/health");
 app.MapGet("/", () => new
 {
     service = "KoreS2SIBAN.Module",
-    version = "77.7.7",
+    version = "7.7.7",
     status = "operational",
     mode = "PRODUCTION",
     capabilities = new[]
@@ -215,28 +223,28 @@ app.MapGet("/", () => new
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "KoreS2SIBAN", 
-    version = "77.7.7",
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "KoreS2SIBAN",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "KoreS2SIBAN", 
-    version = "77.7.7",
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "KoreS2SIBAN",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "KoreS2SIBAN", 
-    version = "77.7.7",
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "KoreS2SIBAN",
+    version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "KoreS2SIBAN", 
-    version = "77.7.7",
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "KoreS2SIBAN",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -275,7 +283,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "KoreS2SIBAN",
-    version = "77.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -284,7 +292,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "KoreS2SIBAN",
-    version = "77.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -294,7 +302,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "KoreS2SIBAN",
-    version = "77.7.7",
+    version = "7.7.7",
     universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
@@ -303,7 +311,7 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "KoreS2SIBAN",
-    version = "77.7.7",
+    version = "7.7.7",
     stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
@@ -324,12 +332,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -337,7 +345,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -354,14 +362,14 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
         authMessage,
         traceId,
         module = "KoreS2SIBAN",
-        version = "77.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

@@ -498,7 +498,7 @@ def generate_comprehensive_pdf_pack():
         "document_authentication": {
             "document_hash": f"DOC-{uuid.uuid4().hex}",
             "generation_timestamp": datetime.datetime.now().isoformat(),
-            "generated_by": "KoreNet Documentation Engine v77.7.7",
+            "generated_by": "KoreNet Documentation Engine v7.7.7",
             "authentication_method": "RSA-4096 + SHA-384",
             "digital_seal": f"SEAL-{uuid.uuid4().hex[:24].upper()}",
             "qr_code_data": f"https://verify.korenet.cloud/doc/{uuid.uuid4()}",

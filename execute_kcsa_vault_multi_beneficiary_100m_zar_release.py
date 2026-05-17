@@ -13,7 +13,7 @@ from typing import Any, Dict, List
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def setup_authentication():

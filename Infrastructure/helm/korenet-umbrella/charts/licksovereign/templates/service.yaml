@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "licksovereign.fullname" . }}
-  labels:
-    {{- include "licksovereign.labels" . | nindent 4 }}
+  labels: {{ include "licksovereign.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -15,5 +14,4 @@ spec:
       targetPort: {{ .Values.service.grpcPort }}
       protocol: TCP
       name: grpc
-  selector:
-    {{- include "licksovereign.selectorLabels" . | nindent 4 }}
+  selector: {{ include "licksovereign.selectorLabels" . | nindent 4 }}

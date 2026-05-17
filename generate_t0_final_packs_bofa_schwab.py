@@ -406,7 +406,7 @@ def generate_deposit_slip_korenet(payment_data):
     story.append(Paragraph("A Division of Kore Collective (Pty) Ltd", styles['KoreFooter']))
     story.append(Paragraph("Registration: 2020/118214/07", styles['KoreFooter']))
     story.append(Spacer(1, 0.1*inch))
-    story.append(Paragraph("Omega Ultra v77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("Omega Ultra v7.7.7", styles['KoreFooter']))
     story.append(Spacer(1, 0.3*inch))
     story.append(Paragraph("=" * 70, styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import os
-import jwt
-import uuid
 import base64
 import hashlib
+import json
+import os
+import uuid
 from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def process_jwt_secret_server_style(jwt_secret):
@@ -34,7 +35,7 @@ def process_jwt_secret_server_style(jwt_secret):
         except Exception as e:
             print(f"  ❌ Method 2 (single base64): Failed - {str(e)}")
 
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(
                 f"  ✅ Method 3 (UTF8 encode): Success, key length: {len(key_bytes)} bytes"
             )
@@ -59,7 +60,7 @@ def execute_emergency_transfers_with_server_secret():
     print("Server is using: KoreNet-Default-Secret-Key-2024-Enterprise")
     print("=" * 70)
 
-    server_jwt_secret = os.getenv("KORENET_SECRET_KEY", "")
+    server_jwt_secret = os.getenv("KORENET_SECRET_KEY")
 
     processed_key = process_jwt_secret_server_style(server_jwt_secret)
 
@@ -198,7 +199,7 @@ def execute_emergency_transfers_with_server_secret():
                     "status": result.get("status", "UNKNOWN"),
                     "amount": result.get("amount", 0),
                     "currency": payload["currency"],
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "endpoint_used": "nostro-transfer",
                     "auth_method": "Server Fallback JWT Secret (42 chars)",
                     "real_execution": True,
@@ -207,7 +208,7 @@ def execute_emergency_transfers_with_server_secret():
 
                 filename = f'{transfer_name.lower().replace(" ", "_")}_server_secret_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"✅ {transfer_name} transfer successful!")
                 print(

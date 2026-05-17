@@ -1,0 +1,200 @@
+﻿         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+         at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReaderAsync(RelationalCommandParameterObject parameterObject, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.InitializeReaderAsync(AsyncEnumerator enumerator, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.<>c__DisplayClass30_0`2.<<ExecuteAsync>b__0>d.MoveNext()
+      --- End of stack trace from previous location ---
+         at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteImplementationAsync[TState,TResult](Func`4 operation, Func`4 verifySucceeded, TState state, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Storage.ExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.Query.Internal.SingleQueryingEnumerable`1.AsyncEnumerator.MoveNextAsync()
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ToListAsync[TSource](IQueryable`1 source, CancellationToken cancellationToken)
+         at Sentinel.LedgerFinality.Services.SentinelAutoExecutionService.ProcessAllPendingViolationsAsync() in /src/Sentinel.LedgerFinality/Services/SentinelAutoExecutionService.cs:line 101
+         at Sentinel.LedgerFinality.Workers.ViolationProcessorWorker.ProcessViolationsAsync(CancellationToken stoppingToken) in /src/Sentinel.LedgerFinality/Workers/ViolationProcessorWorker.cs:line 57
+         at Sentinel.LedgerFinality.Workers.ViolationProcessorWorker.ExecuteAsync(CancellationToken stoppingToken) in /src/Sentinel.LedgerFinality/Workers/ViolationProcessorWorker.cs:line 36
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+warn: KoreNet.Governance.Providers.PostgresTreasuryRulesProvider[0]
+      TreasuryRulesProvider: Query failed, returning safe default
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresTreasuryRulesProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 387
+         at KoreNet.Governance.Providers.PostgresTreasuryRulesProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 391
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+warn: KoreNet.Governance.Providers.PostgresTreasuryRulesProvider[0]
+      TreasuryRulesProvider: Query failed, returning safe default
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresTreasuryRulesProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 387
+         at KoreNet.Governance.Providers.PostgresTreasuryRulesProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 391
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+EncryptionService: Found key in config, length: 18
+EncryptionService: Key is not valid Base64, generating new key
+EncryptionService: Final key size: 32 bytes
+info: Program[0]
+      === UNIVERSAL LICK DEBUG START ===
+info: Program[0]
+      Raw body length: 71 bytes
+info: Program[0]
+      Raw body (first 200 chars): {"sync_scope":"GLOBAL","force_sync":false,"requested_by":"ULL_SERVICE"}
+info: Program[0]
+      Timestamp: 1777448752874
+info: Program[0]
+      Nonce: N/A
+info: Program[0]
+      Signer: default
+info: Program[0]
+      Client signature: 1f7ea52f001b3ec537d5cb8a76d85d6a247617fc5afe1916160ec939ad418a47
+info: Program[0]
+      Standard LICK validation (no nonce): False
+info: Program[0]
+      === UNIVERSAL LICK DEBUG END ===
+warn: Program[0]
+      LICK DEBUG PATH CHECK: path='/api/v1/fabric/ull/sync-all-accounts', isValid=False
+warn: Program[0]
+      LICK auth failed: signature validation failed for signer bryan-maiden
+warn: KoreNet.Governance.Providers.PostgresLiquidityProvider[0]
+      LiquidityProvider: Query failed, returning safe default. SQL: SELECT COALESCE(balance, 0) FROM liquidity_pools WHERE pool_id = @poolId AND currency = @currency
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresLiquidityProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 266
+         at KoreNet.Governance.Providers.PostgresLiquidityProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 270
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+warn: KoreNet.Governance.Providers.PostgresReserveProvider[0]
+      Governance compatibility: vault balance query failed for vault default USD
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresGovernanceCompatibility.QueryVaultBalanceAsync(String connectionString, ILogger logger, String vaultId, String currency, CancellationToken ct) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 39
+         at KoreNet.Governance.Providers.PostgresGovernanceCompatibility.QueryVaultBalanceAsync(String connectionString, ILogger logger, String vaultId, String currency, CancellationToken ct) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 55
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+warn: KoreNet.Governance.Providers.PostgresReserveProvider[0]
+      ReserveProvider: Query failed, returning safe default
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresReserveProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 333
+         at KoreNet.Governance.Providers.PostgresReserveProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 337
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+warn: KoreNet.Governance.Providers.PostgresReserveProvider[0]
+      ReserveProvider: Query failed, returning safe default
+      Npgsql.PostgresException (0x80004005): 28P01: password authentication failed for user "bryanadmin"
+         at Npgsql.Internal.NpgsqlConnector.ReadMessageLong(Boolean async, DataRowLoadingMode dataRowLoadingMode, Boolean readingNotifications, Boolean isReadingPrependedMessage)
+         at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+         at Npgsql.Internal.NpgsqlConnector.AuthenticateSASL(List`1 mechanisms, String username, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Authenticate(String username, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.<Open>g__OpenCore|209_0(NpgsqlConnector conn, String username, SslMode sslMode, GssEncryptionMode gssEncMode, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.Internal.NpgsqlConnector.Open(NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.OpenNewConnector(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.PoolingDataSource.<Get>g__RentAsync|33_0(NpgsqlConnection conn, NpgsqlTimeout timeout, Boolean async, CancellationToken cancellationToken)
+         at Npgsql.NpgsqlConnection.<Open>g__OpenAsync|42_0(Boolean async, CancellationToken cancellationToken)
+         at KoreNet.Governance.Providers.PostgresReserveProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 333
+         at KoreNet.Governance.Providers.PostgresReserveProvider.QueryDecimalAsync(String sql, NpgsqlParameter[] parameters) in /src/KoreNet.Governance/Providers/PostgresGovernanceProviders.cs:line 337
+        Exception data:
+          Severity: FATAL
+          SqlState: 28P01
+          MessageText: password authentication failed for user "bryanadmin"
+          File: auth.c
+          Line: 401
+          Routine: auth_failed
+EncryptionService: Found key in config, length: 18
+EncryptionService: Key is not valid Base64, generating new key
+EncryptionService: Final key size: 32 bytes
+MessageBus: Connected to Azure Service Bus successfully
+info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]
+      PCEL: Running SLA monitoring cycle
+info: Common.Fabric.GAPA.LocalPostingExecutionTracker[0]
+      PCEL: SLA monitoring cycle complete, processed 0 overdue executions
+info: Common.Fabric.GAPA.PostCertificateExecutionService[0]
+      PCEL: Checking for overdue executions to escalate

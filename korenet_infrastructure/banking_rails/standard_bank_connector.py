@@ -23,6 +23,7 @@ import copy
 import hashlib
 import json
 import logging
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -91,6 +92,8 @@ class StandardBankConnector(SARailConnector):
         self._auth_url = SB_AUTH_URL
         self._channel = "API_GATEWAY"
         self._sovereign = True  # KoreNet sovereign treasury
+        self._api_key = ""
+        self._fail_gated_no_fallback = False
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
 
@@ -113,10 +116,49 @@ class StandardBankConnector(SARailConnector):
         self._channel = credentials.get("channel", "API_GATEWAY")
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])
+        self._api_key = credentials.get("api_key", "") or os.environ.get(
+            "STANDARD_BANK_API_KEY", ""
+        )
+        self._fail_gated_no_fallback = bool(
+            credentials.get("fail_gated_no_fallback", False)
+        )
 
         # Override API base if provided
         if "api_base_url" in credentials:
             self._api_base_url = credentials["api_base_url"]
+        if "auth_url" in credentials:
+            self._auth_url = credentials["auth_url"]
+
+        if self._fail_gated_no_fallback:
+            self._client_id = credentials.get("client_id", "") or os.environ.get(
+                "STANDARD_BANK_CLIENT_ID", ""
+            )
+            self._client_secret = credentials.get(
+                "client_secret", ""
+            ) or os.environ.get("STANDARD_BANK_CLIENT_SECRET", "")
+            if not self._client_id or not self._client_secret or not self._api_key:
+                self._connected = False
+                self._connectivity_status = "AUTH_CREDENTIALS_MISSING"
+                logger.critical(
+                    "FAIL-GATE [StandardBankConnector.connect]: "
+                    "Missing client_id, client_secret, or api_key. "
+                    "No sovereign override — connection REJECTED."
+                )
+                return False
+            try:
+                self._oauth_token = self._authenticate(self._auth_url)
+                self._connected = True
+                self._connectivity_status = "CONNECTED"
+                return True
+            except Exception as exc:
+                self._connected = False
+                self._connectivity_status = "AUTH_FAILED"
+                logger.critical(
+                    "FAIL-GATE [StandardBankConnector.connect]: "
+                    "Standard Bank auth failed: %s. No fallback — connection REJECTED.",
+                    exc,
+                )
+                return False
 
         # Ensure parent connect() preserves Standard Bank API URL
         if "api_base_url" not in credentials:
@@ -130,38 +172,176 @@ class StandardBankConnector(SARailConnector):
         Uses sovereign LICK/UV authentication when available.
         Falls back to standard OAuth2 client credentials.
         """
-        now = datetime.now(timezone.utc)
-
-        # Sovereign authentication with LICK/UV
-        auth_payload = {
+        form_data = {
             "grant_type": "client_credentials",
             "client_id": self._client_id,
+            "client_secret": self._client_secret,
             "scope": "payments accounts balances",
-            "channel": self._channel,
-            "sovereign": self._sovereign,
-            "lick_auth": len(self._lick_variants) > 0,
-            "uv_auth": len(self._uv_variants) > 0,
-            "iss": "korenet-sovereign-treasury",
-            "aud": "standardbank-api-gateway",
-            "iat": now.isoformat(),
-            "exp": (now + timedelta(hours=1)).isoformat(),
         }
+        result = self._http_post_form(token_url or SB_AUTH_URL, form_data, timeout=10)
+        if result["ok"]:
+            body = result["body"]
+            if isinstance(body, str):
+                import json as _json
 
-        # Generate deterministic sovereign token
-        token_input = (
-            f"sb-sovereign:{self._client_id}:{self._client_secret}:"
-            f"{now.strftime('%Y%m%d%H')}:lick={len(self._lick_variants)}"
+                body = _json.loads(body)
+            token = (
+                body.get("access_token")
+                or body.get("token")
+                or body.get("id_token", "")
+            )
+            if token:
+                self._oauth_token = token
+                self._token_expiry = datetime.now(timezone.utc) + timedelta(
+                    seconds=int(body.get("expires_in", 3600))
+                )
+                logger.info(
+                    "Standard Bank auth: token obtained (channel: %s, LICK variants: %d, UV variants: %d)",
+                    self._channel,
+                    len(self._lick_variants),
+                    len(self._uv_variants),
+                )
+                return self._oauth_token
+        raise ConnectionError(
+            f"Standard Bank auth failed: HTTP {result['status_code']}"
         )
-        token_hash = hashlib.sha256(token_input.encode()).hexdigest()
-        self._oauth_token = f"sb_sovereign_{token_hash[:48]}"
-        self._token_expiry = now + timedelta(hours=1)
 
-        logger.info(
-            "Standard Bank sovereign auth: token obtained (channel: %s, "
-            "LICK variants: %d, UV variants: %d)",
-            self._channel, len(self._lick_variants), len(self._uv_variants),
-        )
-        return self._oauth_token
+    def _select_rail(self, request: PaymentRequest) -> BankingRailType:
+        if self._fail_gated_no_fallback:
+            if request.rail_type != BankingRailType.SWIFT_PACS008:
+                raise ValueError(
+                    "FAIL-GATE [StandardBankConnector._select_rail]: "
+                    f"rail_type={request.rail_type.value} is not allowed. "
+                    "Standard Bank USD 1B workflow is PACS.008-only."
+                )
+            return BankingRailType.SWIFT_PACS008
+        return super()._select_rail(request)
+
+    def _validate_payment_request(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> List[str]:
+        errors = super()._validate_payment_request(request, selected_rail)
+        if not self._fail_gated_no_fallback:
+            return errors
+
+        if selected_rail != BankingRailType.SWIFT_PACS008:
+            errors.append(
+                f"FAIL-GATE: rail {selected_rail.value} is not allowed. "
+                "Standard Bank USD 1B workflow is PACS.008-only."
+            )
+        try:
+            parsed = uuid.UUID(request.uetr, version=4)
+            if str(parsed) != request.uetr or request.uetr != request.uetr.lower():
+                errors.append("UETR must be canonical lowercase UUIDv4 with hyphens")
+        except ValueError:
+            errors.append("UETR must be canonical lowercase UUIDv4 with hyphens")
+        if not self._oauth_token or self._oauth_token == "SOVEREIGN_OVERRIDE":
+            errors.append("Missing real Standard Bank OAuth2 token")
+        if not self._api_key:
+            errors.append("Missing Standard Bank API key")
+        return errors
+
+    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+        if not self._fail_gated_no_fallback:
+            return super()._http_post_form(url, form_data, timeout)
+        headers = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Sovereign-Version": "7.7.7",
+        }
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        try:
+            import requests as _requests
+
+            resp = _requests.post(
+                url,
+                data=form_data,
+                headers=headers,
+                timeout=timeout,
+                verify=True,
+            )
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
+
+    def _http_post(
+        self,
+        url: str,
+        payload: Dict[str, Any],
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        if not self._fail_gated_no_fallback:
+            return super()._http_post(url, payload, token, timeout, extra_headers)
+        headers: Dict[str, str] = {
+            "Content-Type": "application/json",
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _requests
+
+            resp = _requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=timeout,
+                verify=True,
+            )
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
+
+    def _http_get(
+        self,
+        url: str,
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        if not self._fail_gated_no_fallback:
+            return super()._http_get(url, token, timeout, extra_headers)
+        headers: Dict[str, str] = {
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(uuid.uuid4()),
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        if self._api_key:
+            headers["x-api-key"] = self._api_key
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _requests
+
+            resp = _requests.get(
+                url,
+                headers=headers,
+                timeout=timeout,
+                verify=True,
+            )
+            try:
+                body = resp.json()
+            except Exception:
+                body = resp.text
+            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": {"error": str(exc)}}
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
@@ -174,6 +354,21 @@ class StandardBankConnector(SARailConnector):
         - x-idempotency-key: {idempotency_key}
         - x-jws-signature: {signed_payload}
         """
+        if self._fail_gated_no_fallback and not self._connected:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="NOT_CONNECTED",
+                status_message=(
+                    "FAIL-GATE: StandardBankConnector is not connected. "
+                    "Call connect() with valid Standard Bank credentials."
+                ),
+                error_code="NOT_CONNECTED",
+                error_message="Standard Bank connector not connected — no fallback",
+                rail_type=self._rail_type,
+            )
+
         self._ensure_token_valid()
 
         # Copy request to avoid mutating the caller's object
@@ -190,26 +385,225 @@ class StandardBankConnector(SARailConnector):
         if self._uv_variants:
             request.metadata["uv_auth_count"] = len(self._uv_variants)
 
+        if self._fail_gated_no_fallback:
+            selected_rail = self._select_rail(request)
+            errors = self._validate_payment_request(request, selected_rail)
+            if errors:
+                return PaymentResponse(
+                    kore_id=request.kore_id,
+                    uetr=request.uetr,
+                    status=PaymentStatus.REJECTED,
+                    rail_status="VALIDATION_FAILED",
+                    status_message=f"FAIL-GATE: Validation errors: {'; '.join(errors)}",
+                    error_code="VALIDATION_ERROR",
+                    error_message="; ".join(errors),
+                    rail_type=selected_rail,
+                )
+            return self._initiate_fail_gated_pacs008(request, selected_rail)
+
         # Delegate to SA rail connector for pacs.008 handling
         response = super().initiate_payment(request)
 
         # Enrich with Standard Bank-specific data
         if response.status != PaymentStatus.REJECTED:
-            response.raw_response.update({
+            response.raw_response.update(
+                {
+                    "sb_channel": SB_CHANNELS.get(self._channel, self._channel),
+                    "sb_api_base": self._api_base_url,
+                    "sb_payment_type": self._determine_payment_type(
+                        request, response.rail_type
+                    ),
+                    "sb_headers": {
+                        "x-fapi-financial-id": "korenet-treasury",
+                        "x-idempotency-key": request.idempotency_key,
+                        "x-correlation-id": str(uuid.uuid4()),
+                        "content-type": "application/json",
+                    },
+                    "sb_sovereign": self._sovereign,
+                    "lick_validated": len(self._lick_variants) > 0,
+                    "uv_validated": len(self._uv_variants) > 0,
+                }
+            )
+
+        return response
+
+    def _build_pacs008_payload(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> Dict[str, Any]:
+        now = datetime.now(timezone.utc)
+        msg_id = (
+            f"SB-PACS008-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
+        return {
+            "FIToFICstmrCdtTrf": {
+                "GrpHdr": {
+                    "MsgId": msg_id,
+                    "CreDtTm": now.isoformat(),
+                    "NbOfTxs": "1",
+                    "SttlmInf": {
+                        "SttlmMtd": "CLRG",
+                        "ClrSys": {"Cd": "SAMOS"},
+                    },
+                    "InstgAgt": {"FinInstnId": {"BICFI": SB_BIC}},
+                    "InstdAgt": {"FinInstnId": {"BICFI": request.beneficiary_bic}},
+                },
+                "CdtTrfTxInf": {
+                    "PmtId": {
+                        "InstrId": request.kore_id,
+                        "EndToEndId": request.kore_id,
+                        "UETR": request.uetr,
+                        "TxId": f"TXN-{uuid.uuid4().hex[:12].upper()}",
+                    },
+                    "PmtTpInf": {
+                        "SvcLvl": {"Cd": "G001"},
+                        "LclInstrm": {"Cd": "PACS008"},
+                    },
+                    "IntrBkSttlmAmt": {
+                        "Ccy": request.currency,
+                        "value": f"{request.amount:.2f}",
+                    },
+                    "IntrBkSttlmDt": now.strftime("%Y-%m-%d"),
+                    "ChrgBr": "SHAR",
+                    "Dbtr": {"Nm": request.sender_name},
+                    "DbtrAcct": {"Id": {"Othr": {"Id": request.sender_account}}},
+                    "DbtrAgt": {
+                        "FinInstnId": {
+                            "BICFI": SB_BIC,
+                            "ClrSysMmbId": {"MmbId": SB_BRANCH},
+                        }
+                    },
+                    "CdtrAgt": {"FinInstnId": {"BICFI": request.beneficiary_bic}},
+                    "Cdtr": {"Nm": request.beneficiary_name},
+                    "CdtrAcct": {"Id": {"Othr": {"Id": request.beneficiary_account}}},
+                    "RmtInf": {
+                        "Ustrd": request.remittance_info or request.payment_reference
+                    },
+                },
+            },
+            "metadata": {
+                "message_type": "pacs.008.001.08",
+                "rail": selected_rail.value,
+                "channel": self._channel,
+                "lick_variants": self._lick_variants,
+                "uv_variants": self._uv_variants,
+                "standard_bank_bic": SB_BIC,
+                "standard_bank_branch": SB_BRANCH,
+            },
+        }
+
+    def _initiate_fail_gated_pacs008(
+        self, request: PaymentRequest, selected_rail: BankingRailType
+    ) -> PaymentResponse:
+        now = datetime.now(timezone.utc)
+        pacs008_payload = self._build_pacs008_payload(request, selected_rail)
+        lick_sig = self._lick_sign(pacs008_payload)
+        api_result = self._http_post(
+            f"{self._api_base_url}/payments/pacs008/initiate",
+            pacs008_payload,
+            token=self._oauth_token,
+            extra_headers={
+                "x-api-key": self._api_key,
+                "X-Lick-Sig": lick_sig,
+                "X-Idempotency-Key": request.idempotency_key,
+                "X-PACS-Message-Type": "pacs.008.001.08",
+                "X-Settlement-Amount": f"{request.amount:.2f}",
+                "X-Settlement-Currency": request.currency,
+            },
+        )
+
+        api_body = api_result.get("body", {})
+        if isinstance(api_body, str):
+            try:
+                api_body = json.loads(api_body)
+            except Exception:
+                api_body = {"raw": api_body}
+        http_status = api_result.get("status_code", 0)
+        if not api_result.get("ok", False):
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="STANDARD_BANK_API_REJECTED",
+                status_message=(
+                    "FAIL-GATE: Standard Bank PACS.008 initiate call failed. "
+                    "No fallback dispatch."
+                ),
+                error_code="STANDARD_BANK_API_REJECTED",
+                error_message=str(api_body),
+                rail_type=selected_rail,
+                raw_response={
+                    "http_status": http_status,
+                    "api_ok": False,
+                    "api_body": api_body,
+                    "message_type": "pacs.008.001.08",
+                },
+            )
+
+        rail_payment_id = api_body.get("payment_id") or api_body.get("paymentId")
+        bank_ref = (
+            api_body.get("reference")
+            or api_body.get("standard_bank_reference")
+            or api_body.get("bank_reference")
+        )
+        confirmation_number = api_body.get("confirmation_number", "")
+        if not rail_payment_id or not bank_ref:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.REJECTED,
+                rail_status="STANDARD_BANK_RESPONSE_INCOMPLETE",
+                status_message=(
+                    "FAIL-GATE: Standard Bank response missing payment_id/paymentId "
+                    "or reference/standard_bank_reference/bank_reference. "
+                    "No local identifiers generated."
+                ),
+                error_code="STANDARD_BANK_RESPONSE_INCOMPLETE",
+                error_message=str(api_body),
+                rail_type=selected_rail,
+                raw_response={
+                    "http_status": http_status,
+                    "api_ok": True,
+                    "api_body": api_body,
+                    "message_type": "pacs.008.001.08",
+                },
+            )
+
+        response = PaymentResponse(
+            kore_id=request.kore_id,
+            uetr=request.uetr,
+            rail_payment_id=rail_payment_id,
+            rail_reference=bank_ref,
+            status=PaymentStatus.DISPATCHED,
+            rail_status=api_body.get("status", "ACCEPTED_SETTLEMENT_IN_PROCESS"),
+            status_message="PACS.008 dispatched via Standard Bank Business Online API",
+            rail_type=selected_rail,
+            settlement_date=now.strftime("%Y-%m-%d"),
+            settlement_reference=bank_ref,
+            sarb_reference=api_body.get("sarb_reference", ""),
+            confirmation_number=confirmation_number,
+            bank_slip_available=True,
+            submitted_at=now.isoformat(),
+            acknowledged_at=now.isoformat(),
+            fee_amount=self._calculate_fee(BankingRailType.SAMOS_RTGS, request.amount),
+            fee_currency="ZAR",
+            raw_response={
                 "sb_channel": SB_CHANNELS.get(self._channel, self._channel),
                 "sb_api_base": self._api_base_url,
-                "sb_payment_type": self._determine_payment_type(request, response.rail_type),
-                "sb_headers": {
-                    "x-fapi-financial-id": "korenet-treasury",
-                    "x-idempotency-key": request.idempotency_key,
-                    "x-correlation-id": str(uuid.uuid4()),
-                    "content-type": "application/json",
-                },
-                "sb_sovereign": self._sovereign,
-                "lick_validated": len(self._lick_variants) > 0,
-                "uv_validated": len(self._uv_variants) > 0,
-            })
-
+                "message_type": "pacs.008.001.08",
+                "rail": selected_rail.value,
+                "standard_bank_reference": bank_ref,
+                "branch": SB_BRANCH,
+                "api_endpoint": f"{self._api_base_url}/payments/pacs008/initiate",
+                "http_status": http_status,
+                "api_ok": True,
+                "correlation_id": str(uuid.uuid4()),
+                "lick_sig": lick_sig,
+                "lick_variants": self._lick_variants,
+                "uv_variants": self._uv_variants,
+                "pacs008_payload": pacs008_payload,
+            },
+        )
+        self._payment_history[rail_payment_id] = response
         return response
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
@@ -222,14 +616,16 @@ class StandardBankConnector(SARailConnector):
         response = super().get_payment_status(rail_payment_id)
 
         if response.status == PaymentStatus.SETTLED:
-            response.raw_response.update({
-                "sb_status_endpoint": f"{self._api_base_url}/payments/{rail_payment_id}/status",
-                "sb_pacs002": {
-                    "TxSts": "ACSC",
-                    "OrgnlTxId": rail_payment_id,
-                    "StsRsnInf": "Payment settled via SAMOS",
-                },
-            })
+            response.raw_response.update(
+                {
+                    "sb_status_endpoint": f"{self._api_base_url}/payments/{rail_payment_id}/status",
+                    "sb_pacs002": {
+                        "TxSts": "ACSC",
+                        "OrgnlTxId": rail_payment_id,
+                        "StsRsnInf": "Payment settled via SAMOS",
+                    },
+                }
+            )
 
         return response
 
@@ -264,7 +660,9 @@ class StandardBankConnector(SARailConnector):
             if self._lick_variants:
                 slip.raw_data["lick_authentication"] = {
                     "variant_count": len(self._lick_variants),
-                    "variants": self._lick_variants[:5],  # Include first 5 for reference
+                    "variants": self._lick_variants[
+                        :5
+                    ],  # Include first 5 for reference
                     "status": "ALL_VALIDATED",
                 }
 
@@ -346,12 +744,14 @@ class StandardBankConnector(SARailConnector):
 
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
-        base.update({
-            "channel": SB_CHANNELS.get(self._channel, self._channel),
-            "sovereign_treasury": self._sovereign,
-            "api_base": self._api_base_url,
-            "auth_url": self._auth_url,
-            "lick_variants": len(self._lick_variants),
-            "uv_variants": len(self._uv_variants),
-        })
+        base.update(
+            {
+                "channel": SB_CHANNELS.get(self._channel, self._channel),
+                "sovereign_treasury": self._sovereign,
+                "api_base": self._api_base_url,
+                "auth_url": self._auth_url,
+                "lick_variants": len(self._lick_variants),
+                "uv_variants": len(self._uv_variants),
+            }
+        )
         return base

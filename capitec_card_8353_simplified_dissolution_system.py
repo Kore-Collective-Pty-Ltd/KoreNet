@@ -35,7 +35,7 @@ class SimplifiedCapitecCardSystem:
         self.tracking_id = f"CAPITEC_8353_DISSOLUTION_{int(time.time())}"
 
         # JWT token from the generator
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+        self.jwt_token = os.getenv("KORENET_PROD_TOKEN")
 
     def generate_lick_signature(self, body: bytes, timestamp: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""

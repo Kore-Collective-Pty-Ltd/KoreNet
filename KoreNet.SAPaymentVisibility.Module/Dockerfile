@@ -7,6 +7,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj", "KoreNet.SAPaymentVisibility.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 RUN dotnet restore "KoreNet.SAPaymentVisibility.Module/KoreNet.SAPaymentVisibility.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreNet.SAPaymentVisibility.Module"

@@ -9,7 +9,7 @@ namespace KoreNet.Activation.Controllers;
 
 /// <summary>
 /// Phase 2: Activation API Controller
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Endpoints:
 /// - POST /activation/start - Start activation (GENESIS_LOCKED -> ACTIVATION_PENDING)

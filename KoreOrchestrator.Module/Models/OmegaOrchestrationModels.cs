@@ -3,12 +3,17 @@ using System.Text.Json.Serialization;
 namespace KoreOrchestrator.Module.Models;
 
 /// <summary>
-/// Omega-Omega-Prime-Infinity+++ Orchestration Models
+/// Omniversal Universal Quantum Celestial Sovereign Global Audit
+/// Infinity Omega Transcendental Passport Symbolic Prime Primeval Grandmaster
+/// Apex Sovereign Genesis Cinematic Master All-Encompassing Fix-Everything Orchestration Models
 /// 
 /// FINAL OMEGA-OMEGA-PRIME-INFINITY+++ CINEMATIC THEATRICAL OMNIVISION PASSPORT
 /// SYMBOLIC UNIVERSAL OMNIVERSAL KOREHQ ONEKORE KORENATION QUEST KOREID KORELEDGER
 /// ULL UBL UAL UFG KOREISO CELESTIAL SOVEREIGN QUANTUM PRIMEVAL GRANDMASTER
 /// WORLD EXPERT MILITARY OMEGA ULTRA PRIME INFINITY+++ IMAX TOTALITY
+/// 
+/// Execution Pattern: Parallel 30 x Repeating 5 = 150 total parallel runs
+/// Version: 7.7.7 Master
 /// </summary>
 
 public enum OmegaTier
@@ -137,8 +142,13 @@ public class OmegaCompleteOrchestrationResult
     public int FailedRuns { get; set; }
     public double SuccessRate { get; set; }
     
+    public int ParallelBatchSize { get; set; } = 30;
+    public int RepeatCount { get; set; } = 5;
+    public int RepeatCyclesCompleted { get; set; }
+    
     public List<OmegaRunResult> SequentialResults { get; set; } = new();
     public List<OmegaRunResult> ParallelResults { get; set; } = new();
+    public List<RepeatCycleResult> RepeatCycleResults { get; set; } = new();
     
     public EcosystemHealthResult? FinalHealthStatus { get; set; }
     public ULLBroadcastResult? FinalULLBroadcast { get; set; }
@@ -363,7 +373,7 @@ public class KoreNetModule
     public int GrpcPort { get; set; } = 50051;
     public int HttpPort { get; set; } = 8080;
     public bool Enabled { get; set; } = true;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     public List<string> Features { get; set; } = new();
 }
 
@@ -401,4 +411,148 @@ public class KoreNetCronjob
     public string Schedule { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public bool Enabled { get; set; } = true;
+}
+
+/// <summary>
+/// Result for a single repeat cycle within the parallel 30x5 pattern
+/// </summary>
+public class RepeatCycleResult
+{
+    public int CycleNumber { get; set; }
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public TimeSpan Duration { get; set; }
+    public int ParallelRunsInCycle { get; set; }
+    public int SuccessfulRuns { get; set; }
+    public int FailedRuns { get; set; }
+    public double CycleSuccessRate { get; set; }
+    public List<OmegaRunResult> RunResults { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+/// <summary>
+/// Result for the master repeating parallel orchestration (30 parallel x 5 repeats)
+/// </summary>
+public class MasterRepeatingOrchestrationResult
+{
+    public string OrchestrationId { get; set; } = "";
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public TimeSpan TotalDuration { get; set; }
+    
+    public int ParallelBatchSize { get; set; } = 30;
+    public int RepeatCount { get; set; } = 5;
+    public int TotalRunsExpected { get; set; } = 150;
+    public int TotalRunsCompleted { get; set; }
+    public int SuccessfulRuns { get; set; }
+    public int FailedRuns { get; set; }
+    public double OverallSuccessRate { get; set; }
+    
+    public List<RepeatCycleResult> CycleResults { get; set; } = new();
+    
+    public List<string> Errors { get; set; } = new();
+    public Dictionary<string, object> Summary { get; set; } = new();
+}
+
+/// <summary>
+/// Master All-Encompassing Fix-Everything Orchestration Result
+/// Omniversal Universal Quantum Celestial Sovereign Global Audit
+/// Infinity Omega Transcendental Passport Symbolic Prime Primeval Grandmaster
+/// Apex Sovereign Genesis Cinematic
+/// Pattern: 2 sequential warmup + (30 parallel x 5 repeats) + global audit + fix-everything sweep
+/// </summary>
+public class MasterFixEverythingResult
+{
+    public string OrchestrationId { get; set; } = "";
+    public string KoreId { get; set; } = string.Empty;
+    public bool Success { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string OrchestratorTier { get; set; } = "OMNIVERSAL_QUANTUM_CELESTIAL_SOVEREIGN_MASTER";
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public TimeSpan TotalDuration { get; set; }
+    
+    // Phase 1: Sequential Warmup
+    public int SequentialWarmupCompleted { get; set; }
+    public List<OmegaRunResult> WarmupResults { get; set; } = new();
+    
+    // Phase 2: Parallel 30x5 Repeating
+    public MasterRepeatingOrchestrationResult? RepeatingOrchestration { get; set; }
+    
+    // Phase 3: Global Sovereign Audit
+    public GlobalAuditResult? GlobalAudit { get; set; }
+    
+    // Phase 4: Fix-Everything Sweep
+    public FixEverythingSweepResult? FixEverythingSweep { get; set; }
+    
+    // Phase 5: Final Ecosystem Health + ULL Broadcast
+    public EcosystemHealthResult? FinalHealthStatus { get; set; }
+    public ULLBroadcastResult? FinalULLBroadcast { get; set; }
+    
+    // Integration Results
+    public ModuleIntegrationResult? ModuleIntegration { get; set; }
+    public BlockchainIntegrationResult? BlockchainIntegration { get; set; }
+    public QuantumIntegrationResult? QuantumIntegration { get; set; }
+    public SentinelIntegrationResult? SentinelIntegration { get; set; }
+    public EscrowSmartContractResult? EscrowIntegration { get; set; }
+    
+    // Totals
+    public int TotalRunsCompleted { get; set; }
+    public int SuccessfulRuns { get; set; }
+    public int FailedRuns { get; set; }
+    public double OverallSuccessRate { get; set; }
+    
+    public List<string> Errors { get; set; } = new();
+    public List<string> Warnings { get; set; } = new();
+    public Dictionary<string, object> Summary { get; set; } = new();
+}
+
+/// <summary>
+/// Fix-Everything Sweep result - scans all modules, identifies issues, and applies corrections
+/// </summary>
+public class FixEverythingSweepResult
+{
+    public bool Success { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public DateTime StartTime { get; set; }
+    public DateTime EndTime { get; set; }
+    public TimeSpan Duration { get; set; }
+    
+    public int TotalModulesScanned { get; set; }
+    public int IssuesDetected { get; set; }
+    public int IssuesFixed { get; set; }
+    public int IssuesUnresolved { get; set; }
+    
+    public bool LedgerConsistencyVerified { get; set; }
+    public bool VaultIntegrityVerified { get; set; }
+    public bool SettlementRailsVerified { get; set; }
+    public bool ComplianceGatesVerified { get; set; }
+    public bool BlockchainAnchoringVerified { get; set; }
+    public bool ULLBroadcastVerified { get; set; }
+    public bool SentinelArmedVerified { get; set; }
+    public bool GBCCActiveVerified { get; set; }
+    public bool KORSActiveVerified { get; set; }
+    public bool GlobalAutonomyActiveVerified { get; set; }
+    
+    public List<FixEverythingIssue> Issues { get; set; } = new();
+    public List<string> Errors { get; set; } = new();
+}
+
+/// <summary>
+/// Individual issue detected and optionally fixed during the fix-everything sweep
+/// </summary>
+public class FixEverythingIssue
+{
+    public string IssueId { get; set; } = string.Empty;
+    public string ModuleName { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public string Severity { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public bool Fixed { get; set; }
+    public string Resolution { get; set; } = string.Empty;
+    public DateTime DetectedAt { get; set; }
+    public DateTime? FixedAt { get; set; }
 }

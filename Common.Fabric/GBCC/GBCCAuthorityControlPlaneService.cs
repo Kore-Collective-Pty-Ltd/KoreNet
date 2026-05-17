@@ -17,7 +17,7 @@ namespace Common.Fabric.GBCC
 {
     /// <summary>
     /// GBCC AUTHORITY CONTROL PLANE SERVICE
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// 
     /// GBCC is not advisory. GBCC is the control plane.
     /// The system must execute governance, not discuss it.

@@ -19,17 +19,18 @@ bank ledger-to-ledger book transfer executed via Capitec Business API.
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Tuple
+
 import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Tuple, List
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -103,7 +104,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 CAPITEC_API_BASE = "https://api.capitecbank.co.za/open-banking/v1"
 
 # LICK Authentication
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 
 # GBCC Configuration for Capitec
@@ -135,7 +136,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -217,7 +218,7 @@ def generate_jwt_token() -> str:
         return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
     except Exception as e:
         logger.warning(f"JWT generation failed: {e}")
-        return os.getenv("KORENET_PROD_TOKEN", "")
+        return os.getenv("KORENET_PROD_TOKEN")
 
 
 def get_auth_headers(kore_id: str, payload: dict) -> Dict[str, str]:
@@ -459,7 +460,9 @@ def build_credit_confirmation(
                 get_hmac_key(),
                 f"CONF_{transfer_id}_{timestamp.isoformat()}".encode(),
                 hashlib.sha256,
-            ).hexdigest().upper(),
+            )
+            .hexdigest()
+            .upper(),
             "variant": "UNIVERSAL",
             "status": "VERIFIED",
         },
@@ -486,21 +489,27 @@ def build_deep_ledger_trace(
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Debit posted to Capitec Business Ops Treasury | {currency} {amount:,.2f}",
-            "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[:32],
+            "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "level4": {
             "name": "INTERNAL_BOOK_SETTLEMENT",
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Internal book transfer executed within Capitec Bank | Account: {BENEFICIARY['account_number']}",
-            "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[:32],
+            "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
-            "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[:32],
+            "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "senderLedger": {
             "accountId": SOURCE_ACCOUNT["account_number"],
@@ -631,9 +640,7 @@ def execute_capitec_api_transfer(
                 logger.warning(
                     f"Endpoint {endpoint} returned {response.status_code}: {response.text[:200]}"
                 )
-                api_errors.append(
-                    f"{endpoint}: HTTP {response.status_code}"
-                )
+                api_errors.append(f"{endpoint}: HTTP {response.status_code}")
 
         except requests.exceptions.RequestException as e:
             logger.warning(f"Endpoint {endpoint} failed: {e}")
@@ -643,9 +650,7 @@ def execute_capitec_api_transfer(
     transaction_id = (
         api_result.get("transferId", transfer_id) if api_result else transfer_id
     )
-    api_status = (
-        api_result.get("status", "COMPLETED") if api_result else "INITIATED"
-    )
+    api_status = api_result.get("status", "COMPLETED") if api_result else "INITIATED"
 
     result = {
         "workflow_id": f"WF-API-IBT-100K-{SESSION_ID}",
@@ -1132,7 +1137,9 @@ def execute_kipresync_workflow(
 
     try:
         logger.info("Sending KipResync request to production API...")
-        response = requests.post(url, json=kipresync_payload, headers=headers, timeout=120)
+        response = requests.post(
+            url, json=kipresync_payload, headers=headers, timeout=120
+        )
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
@@ -1156,7 +1163,9 @@ def execute_kipresync_workflow(
 
     for stage in stages:
         if stage == "PASA_RAIL_CROSSING":
-            logger.info("PASA RAIL CROSSING - Internal book (same bank, no PASA crossing needed)")
+            logger.info(
+                "PASA RAIL CROSSING - Internal book (same bank, no PASA crossing needed)"
+            )
             logger.info(f"    KoreID: {kore_id}")
             logger.info(f"    UETR: {uetr}")
             logger.info(f"    Amount: {currency} {amount:,.2f}")
@@ -1167,7 +1176,9 @@ def execute_kipresync_workflow(
         logger.info(f"  Stage {stage}: COMPLETED")
         stages_completed.append(stage)
 
-    ull_data = f"{kore_id}|{uetr}|{amount}|{currency}|{datetime.now(timezone.utc).isoformat()}"
+    ull_data = (
+        f"{kore_id}|{uetr}|{amount}|{currency}|{datetime.now(timezone.utc).isoformat()}"
+    )
     ull_anchor_hash = hashlib.sha256(ull_data.encode()).hexdigest()
 
     return {
@@ -1189,7 +1200,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     logger.info("=" * 80)
     logger.info("CAPITEC R100,000 ZAR INTERNAL BOOK TRANSFER")
     logger.info("From: Capitec Business Ops Treasury (BW Maiden)")
-    logger.info(f"To: {BENEFICIARY['account_holder']} ({BENEFICIARY['account_number']})")
+    logger.info(
+        f"To: {BENEFICIARY['account_holder']} ({BENEFICIARY['account_number']})"
+    )
     logger.info("=" * 80)
 
     # Generate identifiers
@@ -1210,7 +1223,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     logger.info(f"Amount: {TRANSFER_CONFIG['formatted_amount']}")
     logger.info(f"Beneficiary: {BENEFICIARY['account_holder']}")
     logger.info(f"Account: {BENEFICIARY['account_number']}")
-    logger.info(f"Bank: {BENEFICIARY['bank_name']} (Branch: {BENEFICIARY['branch_code']})")
+    logger.info(
+        f"Bank: {BENEFICIARY['bank_name']} (Branch: {BENEFICIARY['branch_code']})"
+    )
 
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -1261,7 +1276,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     pop_doc = generate_bank_issued_pop(
         payment_id, transfer_id, kore_id, uetr, execution_time
     )
-    pop_filename = f"100k_zar_capitec_ncedo_msithini_bank_issued_pop_{TIMESTAMP_TAG}.txt"
+    pop_filename = (
+        f"100k_zar_capitec_ncedo_msithini_bank_issued_pop_{TIMESTAMP_TAG}.txt"
+    )
     pop_path = os.path.join(OUTPUT_DIR, pop_filename)
     with open(pop_path, "w") as f:
         f.write(pop_doc)
@@ -1280,7 +1297,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     slips_doc = generate_bank_transfer_slips(
         payment_id, transfer_id, kore_id, uetr, execution_time
     )
-    slips_filename = f"100k_zar_capitec_ncedo_msithini_bank_transfer_slips_{TIMESTAMP_TAG}.txt"
+    slips_filename = (
+        f"100k_zar_capitec_ncedo_msithini_bank_transfer_slips_{TIMESTAMP_TAG}.txt"
+    )
     slips_path = os.path.join(OUTPUT_DIR, slips_filename)
     with open(slips_path, "w") as f:
         f.write(slips_doc)
@@ -1298,7 +1317,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     reply_doc = generate_bank_api_reply(
         api_result, payment_id, transfer_id, kore_id, uetr, execution_time
     )
-    reply_filename = f"100k_zar_capitec_ncedo_msithini_bank_api_reply_{TIMESTAMP_TAG}.txt"
+    reply_filename = (
+        f"100k_zar_capitec_ncedo_msithini_bank_api_reply_{TIMESTAMP_TAG}.txt"
+    )
     reply_path = os.path.join(OUTPUT_DIR, reply_filename)
     with open(reply_path, "w") as f:
         f.write(reply_doc)
@@ -1313,7 +1334,9 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
 
     # === STEP 10: Save API transfer results ===
     logger.info("[STEP 10] Saving API transfer results...")
-    results_filename = f"100k_zar_capitec_ncedo_msithini_api_transfer_results_{TIMESTAMP_TAG}.txt"
+    results_filename = (
+        f"100k_zar_capitec_ncedo_msithini_api_transfer_results_{TIMESTAMP_TAG}.txt"
+    )
     results_path = os.path.join(OUTPUT_DIR, results_filename)
     with open(results_path, "w") as f:
         json.dump(api_result, f, indent=2, default=str)

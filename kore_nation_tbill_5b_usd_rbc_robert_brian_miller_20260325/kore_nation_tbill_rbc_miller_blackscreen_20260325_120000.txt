@@ -28,6 +28,7 @@ COUPON:       7.5% per annum (Fixed)
 +----------------+--------------------------------------------------+
 | ISIN           | ZAKN3TBILL64                                     |
 | CUSIP          | KN3TBILL6                                        |
+| CINS           | SKN3TBIL5                                        |
 | USI            | KORECOLLNCD20260325KN3TBIL                       |
 | ETR            | kore-tbill-20260325-5busd-rbc-kn3tbill           |
 | CoreLedger     | CLBK20260325KN3TBIL                              |
@@ -138,6 +139,7 @@ BINANCE REF:      BNC-TBILL-001-USD-KORE-KN3TBIL
   [REGISTERED] Bank of England Securities Database
   [REGISTERED] FCA Register
   [REGISTERED] OpenFIGI
+  [REGISTERED] S&P CINS Master File
 
 ALL DATABASES: SYNCED | SEARCHABLE | VISIBLE | CLAIMABLE | TRANSFERABLE
 
@@ -182,11 +184,15 @@ ISIN <-> CUSIP:     VALID
 ISIN <-> USI:       VALID
 ISIN <-> ETR:       VALID
 CUSIP <-> ETR:      VALID
+CINS <-> CUSIP:     VALID
+CINS <-> ISIN:      VALID
 ETR lowercase:      VALID
 ETR contains '-':   VALID
 CUSIP in ISIN:      VALID (chars 3-11)
 ISIN check digit:   4 (VALID)
 CUSIP check digit:  6 (VALID)
+CINS check digit:   5 (VALID)
+CINS country code:  S (South Africa)
 ALL CROSS-REFS:     VALID
 
 ================================================================================

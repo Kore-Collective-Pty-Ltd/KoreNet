@@ -161,7 +161,7 @@ public class BicDirectoryEntity
 
     // === OMEGA LAYER 2: MANDATE ===
     public bool OmegaMandateActive { get; set; } = true;
-    [MaxLength(100)] public string MandateVersion { get; set; } = "77.7.7";
+    [MaxLength(100)] public string MandateVersion { get; set; } = "7.7.7";
     [MaxLength(256)] public string MandateAuthority { get; set; } = "Sole Signatory, Mandate Holder, Beneficiary";
 
     // === OMEGA LAYER 3: TRUST ===

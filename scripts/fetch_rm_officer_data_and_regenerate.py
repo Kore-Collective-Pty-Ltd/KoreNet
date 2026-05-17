@@ -8,7 +8,7 @@ import requests
 import hmac
 import hashlib
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -16,7 +16,7 @@ API_BASE_URL = "https://api.korenet.cloud"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-JWT_BEARER = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_BEARER = os.getenv("KORENET_PROD_TOKEN")
 if not JWT_BEARER:
     raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
 
@@ -194,7 +194,7 @@ def generate_welcome_pack_with_real_data(account_data):
                 "currency": "ZAR",
                 "interestRate": 8.5,
                 "status": "ACTIVE",
-                "approvedAt": datetime.utcnow().isoformat() + "Z",
+                "approvedAt": datetime.now(timezone.utc).isoformat() + "Z",
                 "expiresAt": "2026-12-31T23:59:59Z"
             },
             "issuedCards": []
@@ -206,7 +206,7 @@ def generate_welcome_pack_with_real_data(account_data):
     }
     
     body_json = json.dumps(welcome_pack_request, separators=(',', ':'))
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     signature = generate_lick_signature(body_json, timestamp)
     
     headers = {

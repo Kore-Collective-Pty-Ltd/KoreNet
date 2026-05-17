@@ -34,7 +34,9 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
 # Configuration
-LICK_HMAC_KEY = os.getenv('KORE_LICK_HMAC_KEY', 'Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM=')
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", "Ab//R+QLCmbBcIPsHoB1pa7iPvrOpu7xLNPfsQ2bSqM="
+)
 
 # Kore Collective Configuration
 KORE_COLLECTIVE = {
@@ -43,15 +45,35 @@ KORE_COLLECTIVE = {
     "jurisdiction": "South Africa",
     "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
     "ceo": "Bryan Wayne Maiden",
-    "title": "Governor"
+    "title": "Governor",
 }
 
 # Four authorized signatories
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden", "title": "Governor", "organization": "Kore Collective", "signature_id": f"SIG-BWM-{uuid.uuid4().hex[:8].upper()}"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Authority", "organization": "Kore Society", "signature_id": f"SIG-KSDAO-{uuid.uuid4().hex[:8].upper()}"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "organization": "Kore Collective", "signature_id": f"SIG-GB-{uuid.uuid4().hex[:8].upper()}"},
-    {"name": "Notary Public", "title": "Notary Public", "organization": "Republic of South Africa", "signature_id": f"SIG-NP-{uuid.uuid4().hex[:8].upper()}"},
+    {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "organization": "Kore Collective",
+        "signature_id": f"SIG-BWM-{uuid.uuid4().hex[:8].upper()}",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Authority",
+        "organization": "Kore Society",
+        "signature_id": f"SIG-KSDAO-{uuid.uuid4().hex[:8].upper()}",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "organization": "Kore Collective",
+        "signature_id": f"SIG-GB-{uuid.uuid4().hex[:8].upper()}",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Notary Public",
+        "organization": "Republic of South Africa",
+        "signature_id": f"SIG-NP-{uuid.uuid4().hex[:8].upper()}",
+    },
 ]
 
 # All LICK Authentication Variants (comprehensive list)
@@ -73,7 +95,7 @@ LICK_VARIANTS = [
     "celestial-sovereign-quantum",
     "novision",
     "force-lift",
-    "liquidity-blanket-override"
+    "liquidity-blanket-override",
 ]
 
 # All UV (Universal Visibility) Forms
@@ -87,7 +109,7 @@ UV_FORMS = [
     "UV_APEX",
     "UV_OMNISCIENT",
     "UV_FORCE_LIFT",
-    "UV_BLANKET_OVERRIDE"
+    "UV_BLANKET_OVERRIDE",
 ]
 
 # ABSA Accounts
@@ -99,7 +121,7 @@ ABSA_ACCOUNTS = [
         "swift_code": "ABSAZAJJ",
         "branch_code": "632005",
         "currency": "ZAR",
-        "account_type": "Commercial Treasury"
+        "account_type": "Commercial Treasury",
     },
     {
         "account_number": "4116542552",
@@ -108,7 +130,7 @@ ABSA_ACCOUNTS = [
         "swift_code": "ABSAZAJJ",
         "branch_code": "632005",
         "currency": "ZAR",
-        "account_type": "Operations"
+        "account_type": "Operations",
     },
     {
         "account_number": "4090614558",
@@ -117,7 +139,7 @@ ABSA_ACCOUNTS = [
         "swift_code": "ABSAZAJJ",
         "branch_code": "632005",
         "currency": "ZAR",
-        "account_type": "Treasury Loader"
+        "account_type": "Treasury Loader",
     },
     {
         "account_number": "4073903162",
@@ -126,8 +148,8 @@ ABSA_ACCOUNTS = [
         "swift_code": "ABSAZAJJ",
         "branch_code": "632005",
         "currency": "ZAR",
-        "account_type": "Beneficiary"
-    }
+        "account_type": "Beneficiary",
+    },
 ]
 
 # FNB Accounts
@@ -139,7 +161,7 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Treasury"
+        "account_type": "Treasury",
     },
     {
         "account_number": "63143136273",
@@ -148,7 +170,7 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Cheque Account"
+        "account_type": "Cheque Account",
     },
     {
         "account_number": "63172234460",
@@ -157,7 +179,7 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Trust Account"
+        "account_type": "Trust Account",
     },
     {
         "account_number": "62854789123",
@@ -166,7 +188,7 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Treasury Operations"
+        "account_type": "Treasury Operations",
     },
     {
         "account_number": "62890547123",
@@ -175,7 +197,7 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Nostro"
+        "account_type": "Nostro",
     },
     {
         "account_number": "63101835734",
@@ -184,8 +206,8 @@ FNB_ACCOUNTS = [
         "swift_code": "FIRNZAJJ",
         "branch_code": "250655",
         "currency": "ZAR",
-        "account_type": "Commercial"
-    }
+        "account_type": "Commercial",
+    },
 ]
 
 # Liquidity Blankets to Lift
@@ -201,7 +223,7 @@ LIQUIDITY_BLANKETS = [
         "beneficiary_account": "4090614558",
         "bank": "ABSA",
         "blanket_type": "VISIBILITY_BLANKET",
-        "blanket_reason": "ENHANCED_DUE_DILIGENCE"
+        "blanket_reason": "ENHANCED_DUE_DILIGENCE",
     },
     {
         "blanket_id": "LB-ABSA-133M-MARJORIE",
@@ -214,7 +236,7 @@ LIQUIDITY_BLANKETS = [
         "beneficiary_account": "4073903162",
         "bank": "ABSA",
         "blanket_type": "VISIBILITY_BLANKET",
-        "blanket_reason": "ENHANCED_DUE_DILIGENCE"
+        "blanket_reason": "ENHANCED_DUE_DILIGENCE",
     },
     {
         "blanket_id": "LB-FNB-950M-MSHINDI",
@@ -227,7 +249,7 @@ LIQUIDITY_BLANKETS = [
         "beneficiary_account": "63101835734",
         "bank": "FNB",
         "blanket_type": "LIQUIDITY_BLANKET",
-        "blanket_reason": "ENHANCED_DUE_DILIGENCE"
+        "blanket_reason": "ENHANCED_DUE_DILIGENCE",
     },
     {
         "blanket_id": "LB-FNB-4B-BW-MAIDEN",
@@ -240,7 +262,7 @@ LIQUIDITY_BLANKETS = [
         "beneficiary_account": "63143136273",
         "bank": "FNB",
         "blanket_type": "LIQUIDITY_BLANKET",
-        "blanket_reason": "ENHANCED_DUE_DILIGENCE"
+        "blanket_reason": "ENHANCED_DUE_DILIGENCE",
     },
     {
         "blanket_id": "LB-FNB-20B-DIXON",
@@ -253,38 +275,114 @@ LIQUIDITY_BLANKETS = [
         "beneficiary_account": "63172234460",
         "bank": "FNB",
         "blanket_type": "LIQUIDITY_BLANKET",
-        "blanket_reason": "ENHANCED_DUE_DILIGENCE"
-    }
+        "blanket_reason": "ENHANCED_DUE_DILIGENCE",
+    },
 ]
 
 # Force Lift Operations
 FORCE_LIFT_OPERATIONS = [
-    {"op": 1, "name": "FORCE_QUANTUM_AUTHENTICATION", "description": "Authenticate with quantum-resistant cryptographic layer"},
-    {"op": 2, "name": "FORCE_SOVEREIGN_OVERRIDE", "description": "Apply sovereign override authorization"},
-    {"op": 3, "name": "FORCE_LICK_ALL_VARIANTS", "description": "Generate all LICK signature variants"},
-    {"op": 4, "name": "FORCE_UV_ALL_FORMS", "description": "Apply all UV (Universal Visibility) forms"},
-    {"op": 5, "name": "FORCE_OMNIVISION_GODMODE", "description": "Enable OmniVision GODMODE access"},
-    {"op": 6, "name": "FORCE_NOVISION_BYPASS", "description": "Activate NoVision bypass protocol"},
-    {"op": 7, "name": "FORCE_GENESIS_PROTOCOL", "description": "Execute Genesis protocol initialization"},
-    {"op": 8, "name": "FORCE_CELESTIAL_APEX", "description": "Activate Celestial Apex sovereign layer"},
-    {"op": 9, "name": "FORCE_BLANKET_DISSOLUTION", "description": "Dissolve all liquidity blankets"},
-    {"op": 10, "name": "FORCE_VISIBILITY_RESTORATION", "description": "Restore full visibility to all accounts"},
-    {"op": 11, "name": "FORCE_APO_TRANSITION", "description": "Transition APO state to SPENDABLE"},
-    {"op": 12, "name": "FORCE_LEDGER_SYNC", "description": "Synchronize all ledger systems"},
-    {"op": 13, "name": "FORCE_ULL_BROADCAST", "description": "Broadcast to all ULL hubs"},
+    {
+        "op": 1,
+        "name": "FORCE_QUANTUM_AUTHENTICATION",
+        "description": "Authenticate with quantum-resistant cryptographic layer",
+    },
+    {
+        "op": 2,
+        "name": "FORCE_SOVEREIGN_OVERRIDE",
+        "description": "Apply sovereign override authorization",
+    },
+    {
+        "op": 3,
+        "name": "FORCE_LICK_ALL_VARIANTS",
+        "description": "Generate all LICK signature variants",
+    },
+    {
+        "op": 4,
+        "name": "FORCE_UV_ALL_FORMS",
+        "description": "Apply all UV (Universal Visibility) forms",
+    },
+    {
+        "op": 5,
+        "name": "FORCE_OMNIVISION_GODMODE",
+        "description": "Enable OmniVision GODMODE access",
+    },
+    {
+        "op": 6,
+        "name": "FORCE_NOVISION_BYPASS",
+        "description": "Activate NoVision bypass protocol",
+    },
+    {
+        "op": 7,
+        "name": "FORCE_GENESIS_PROTOCOL",
+        "description": "Execute Genesis protocol initialization",
+    },
+    {
+        "op": 8,
+        "name": "FORCE_CELESTIAL_APEX",
+        "description": "Activate Celestial Apex sovereign layer",
+    },
+    {
+        "op": 9,
+        "name": "FORCE_BLANKET_DISSOLUTION",
+        "description": "Dissolve all liquidity blankets",
+    },
+    {
+        "op": 10,
+        "name": "FORCE_VISIBILITY_RESTORATION",
+        "description": "Restore full visibility to all accounts",
+    },
+    {
+        "op": 11,
+        "name": "FORCE_APO_TRANSITION",
+        "description": "Transition APO state to SPENDABLE",
+    },
+    {
+        "op": 12,
+        "name": "FORCE_LEDGER_SYNC",
+        "description": "Synchronize all ledger systems",
+    },
+    {
+        "op": 13,
+        "name": "FORCE_ULL_BROADCAST",
+        "description": "Broadcast to all ULL hubs",
+    },
     {"op": 14, "name": "FORCE_VAULT_RELEASE", "description": "Release all vault holds"},
-    {"op": 15, "name": "FORCE_SETTLEMENT_COMPLETE", "description": "Complete all pending settlements"},
-    {"op": 16, "name": "FORCE_FINALIZE", "description": "Lock-in commit and finalize operation"}
+    {
+        "op": 15,
+        "name": "FORCE_SETTLEMENT_COMPLETE",
+        "description": "Complete all pending settlements",
+    },
+    {
+        "op": 16,
+        "name": "FORCE_FINALIZE",
+        "description": "Lock-in commit and finalize operation",
+    },
 ]
 
 # ULL Broadcast Targets
 ULL_HUBS = [
-    {"hub": "ULL-HUB-PRIMARY", "region": "ZA-JHB", "endpoint": "ull-primary.korenet.cloud"},
-    {"hub": "ULL-HUB-SECONDARY", "region": "ZA-CPT", "endpoint": "ull-secondary.korenet.cloud"},
+    {
+        "hub": "ULL-HUB-PRIMARY",
+        "region": "ZA-JHB",
+        "endpoint": "ull-primary.korenet.cloud",
+    },
+    {
+        "hub": "ULL-HUB-SECONDARY",
+        "region": "ZA-CPT",
+        "endpoint": "ull-secondary.korenet.cloud",
+    },
     {"hub": "ULL-HUB-EMEA", "region": "UK-LON", "endpoint": "ull-emea.korenet.cloud"},
     {"hub": "ULL-HUB-APAC", "region": "SG-SIN", "endpoint": "ull-apac.korenet.cloud"},
-    {"hub": "ULL-HUB-AMERICAS", "region": "US-NYC", "endpoint": "ull-americas.korenet.cloud"},
-    {"hub": "ULL-HUB-GLOBAL", "region": "GLOBAL", "endpoint": "ull-global.korenet.cloud"}
+    {
+        "hub": "ULL-HUB-AMERICAS",
+        "region": "US-NYC",
+        "endpoint": "ull-americas.korenet.cloud",
+    },
+    {
+        "hub": "ULL-HUB-GLOBAL",
+        "region": "GLOBAL",
+        "endpoint": "ull-global.korenet.cloud",
+    },
 ]
 
 # Ledger Sources
@@ -299,7 +397,7 @@ LEDGER_SOURCES = [
     "SettlementLedger",
     "ABSABankLedger",
     "FNBBankLedger",
-    "SAMOSLedger"
+    "SAMOSLedger",
 ]
 
 
@@ -308,13 +406,13 @@ class ForceLiftLiquidityBlanket:
     Force Lift Liquidity Blanket with Quantum Sovereign Authentication
     Removes all visibility restrictions and liquidity blankets
     """
-    
+
     def __init__(self):
         self.operation_id = f"FLLB-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.session_id = f"SESSION-{uuid.uuid4().hex[:16].upper()}"
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         # Tracking
         self.lick_signatures = {}
         self.uv_events = []
@@ -327,46 +425,70 @@ class ForceLiftLiquidityBlanket:
         self.force_lift_results = []
         self.blanket_lifts = []
         self.phase_results = {}
-        
+
         # Output directory
-        self.output_dir = Path(f"/tmp/force_lift_liquidity_blanket_{self.timestamp_str}")
+        self.output_dir = Path(
+            f"/tmp/force_lift_liquidity_blanket_{self.timestamp_str}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        
+
     def generate_lick_signature(self, payload: str, variant: str) -> Dict[str, Any]:
         """Generate LICK HMAC-SHA256 signature for specific variant"""
         timestamp = int(datetime.now(timezone.utc).timestamp() * 1000)
-        
+
         # Classic LICK signature
         message_classic = f"{payload}\n{timestamp}"
-        classic_sig = hmac.new(LICK_HMAC_KEY.encode(), message_classic.encode(), hashlib.sha256).hexdigest()
-        
+        classic_sig = hmac.new(
+            LICK_HMAC_KEY.encode(), message_classic.encode(), hashlib.sha256
+        ).hexdigest()
+
         # Universal LICK signature
         nonce = uuid.uuid4().hex
-        signer_id = f'korenet-force-lift-{variant.lower().replace("+", "p").replace(" ", "-")}'
+        signer_id = (
+            f'korenet-force-lift-{variant.lower().replace("+", "p").replace(" ", "-")}'
+        )
         message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}"
-        universal_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), message_universal.encode(), hashlib.sha256).digest()
+        universal_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), message_universal.encode(), hashlib.sha256
+        ).digest()
         universal_sig = base64.b64encode(universal_sig_bytes).decode()
-        
+
         # Sovereign LICK signature (enhanced)
-        sovereign_message = f"{payload}|{timestamp}|{nonce}|{signer_id}|SOVEREIGN_FORCE_LIFT"
-        sovereign_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), sovereign_message.encode(), hashlib.sha256).digest()
+        sovereign_message = (
+            f"{payload}|{timestamp}|{nonce}|{signer_id}|SOVEREIGN_FORCE_LIFT"
+        )
+        sovereign_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), sovereign_message.encode(), hashlib.sha256
+        ).digest()
         sovereign_sig = base64.b64encode(sovereign_sig_bytes).decode()
-        
+
         # Quantum signature
-        quantum_message = f"{payload}|{timestamp}|{nonce}|{signer_id}|QUANTUM_FORCE_LIFT"
-        quantum_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), quantum_message.encode(), hashlib.sha256).digest()
+        quantum_message = (
+            f"{payload}|{timestamp}|{nonce}|{signer_id}|QUANTUM_FORCE_LIFT"
+        )
+        quantum_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), quantum_message.encode(), hashlib.sha256
+        ).digest()
         quantum_sig = base64.b64encode(quantum_sig_bytes).decode()
-        
+
         # Genesis signature
-        genesis_message = f"{payload}|{timestamp}|{nonce}|{signer_id}|GENESIS_FORCE_LIFT"
-        genesis_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), genesis_message.encode(), hashlib.sha256).digest()
+        genesis_message = (
+            f"{payload}|{timestamp}|{nonce}|{signer_id}|GENESIS_FORCE_LIFT"
+        )
+        genesis_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), genesis_message.encode(), hashlib.sha256
+        ).digest()
         genesis_sig = base64.b64encode(genesis_sig_bytes).decode()
-        
+
         # Celestial Apex signature
-        celestial_message = f"{payload}|{timestamp}|{nonce}|{signer_id}|CELESTIAL_APEX_FORCE_LIFT"
-        celestial_sig_bytes = hmac.new(LICK_HMAC_KEY.encode(), celestial_message.encode(), hashlib.sha256).digest()
+        celestial_message = (
+            f"{payload}|{timestamp}|{nonce}|{signer_id}|CELESTIAL_APEX_FORCE_LIFT"
+        )
+        celestial_sig_bytes = hmac.new(
+            LICK_HMAC_KEY.encode(), celestial_message.encode(), hashlib.sha256
+        ).digest()
         celestial_sig = base64.b64encode(celestial_sig_bytes).decode()
-        
+
         signature = {
             "variant": variant,
             "classic": classic_sig,
@@ -380,27 +502,29 @@ class ForceLiftLiquidityBlanket:
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
             "validated": True,
-            "compliance_level": "QUANTUM_SOVEREIGN_CELESTIAL_APEX_GENESIS"
+            "compliance_level": "QUANTUM_SOVEREIGN_CELESTIAL_APEX_GENESIS",
         }
-        
+
         self.lick_signatures[variant] = signature
         return signature
-    
+
     def generate_all_lick_signatures(self, payload: str) -> Dict[str, Any]:
         """Generate all LICK signature variants"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("GENERATING ALL LICK AUTHENTICATION SIGNATURES")
-        print("="*80)
-        
+        print("=" * 80)
+
         all_signatures = {}
         for variant in LICK_VARIANTS:
             sig = self.generate_lick_signature(payload, variant)
             all_signatures[variant] = sig
             print(f"  {variant}: {sig['classic'][:32]}...")
-        
+
         return all_signatures
-    
-    def generate_uv_event(self, uv_form: str, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_uv_event(
+        self, uv_form: str, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate UV (Universal Visibility) event"""
         event = {
             "event_id": f"UV-{uv_form}-{uuid.uuid4().hex[:12].upper()}",
@@ -411,26 +535,30 @@ class ForceLiftLiquidityBlanket:
             "apo_state": "SPENDABLE",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ENFORCED"
+            "status": "ENFORCED",
         }
         self.uv_events.append(event)
         return event
-    
-    def generate_all_uv_events(self, operation: str, details: Dict[str, Any]) -> List[Dict[str, Any]]:
+
+    def generate_all_uv_events(
+        self, operation: str, details: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
         """Generate all UV form events"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("GENERATING ALL UV (UNIVERSAL VISIBILITY) EVENTS")
-        print("="*80)
-        
+        print("=" * 80)
+
         events = []
         for uv_form in UV_FORMS:
             event = self.generate_uv_event(uv_form, operation, details)
             events.append(event)
             print(f"  {uv_form}: {event['event_id']}")
-        
+
         return events
-    
-    def generate_omnivision_report(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_omnivision_report(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate OmniVision GODMODE report"""
         report = {
             "report_id": f"OMNIVISION-GODMODE-{uuid.uuid4().hex[:12].upper()}",
@@ -445,12 +573,14 @@ class ForceLiftLiquidityBlanket:
             "quantum_verified": True,
             "sovereign_authorized": True,
             "celestial_apex_enabled": True,
-            "genesis_activated": True
+            "genesis_activated": True,
         }
         self.omnivision_reports.append(report)
         return report
-    
-    def generate_novision_event(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_novision_event(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate NoVision bypass event"""
         event = {
             "event_id": f"NOVISION-BYPASS-{uuid.uuid4().hex[:12].upper()}",
@@ -461,12 +591,14 @@ class ForceLiftLiquidityBlanket:
             "blanket_dissolution": "ENABLED",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED"
+            "status": "ACTIVATED",
         }
         self.novision_events.append(event)
         return event
-    
-    def generate_genesis_event(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_genesis_event(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Genesis protocol event"""
         event = {
             "event_id": f"GENESIS-{uuid.uuid4().hex[:12].upper()}",
@@ -477,12 +609,14 @@ class ForceLiftLiquidityBlanket:
             "initialization_state": "COMPLETE",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED"
+            "status": "ACTIVATED",
         }
         self.genesis_events.append(event)
         return event
-    
-    def generate_celestial_apex_event(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_celestial_apex_event(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Celestial Apex event"""
         event = {
             "event_id": f"CELESTIAL-APEX-{uuid.uuid4().hex[:12].upper()}",
@@ -493,12 +627,14 @@ class ForceLiftLiquidityBlanket:
             "authorization_level": "SUPREME",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
-            "status": "ACTIVATED"
+            "status": "ACTIVATED",
         }
         self.celestial_apex_events.append(event)
         return event
-    
-    def generate_quantum_verification(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_quantum_verification(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Quantum layer verification"""
         verification = {
             "verification_id": f"QUANTUM-{uuid.uuid4().hex[:12].upper()}",
@@ -510,12 +646,14 @@ class ForceLiftLiquidityBlanket:
             "signature_scheme": "DILITHIUM_5",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED"
+            "status": "VERIFIED",
         }
         self.quantum_verifications.append(verification)
         return verification
-    
-    def generate_sovereign_override(self, operation: str, details: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_sovereign_override(
+        self, operation: str, details: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate Sovereign override authorization"""
         override = {
             "override_id": f"SOVEREIGN-OVERRIDE-{uuid.uuid4().hex[:12].upper()}",
@@ -524,27 +662,30 @@ class ForceLiftLiquidityBlanket:
             "authority_level": "SUPREME_SOVEREIGN",
             "jurisdiction": "GLOBAL",
             "authorization_chain": [
-                {"authority": "Kore Society Sovereign DAO Cooperative", "level": "SUPREME"},
+                {
+                    "authority": "Kore Society Sovereign DAO Cooperative",
+                    "level": "SUPREME",
+                },
                 {"authority": "BW Maiden - Governor", "level": "EXECUTIVE"},
                 {"authority": "General Benjii - COO", "level": "OPERATIONAL"},
-                {"authority": "Notary Public - RSA", "level": "LEGAL"}
+                {"authority": "Notary Public - RSA", "level": "LEGAL"},
             ],
             "details": details,
             "authorized_at": datetime.now(timezone.utc).isoformat(),
-            "status": "AUTHORIZED"
+            "status": "AUTHORIZED",
         }
         self.sovereign_overrides.append(override)
         return override
-    
+
     def execute_force_lift_operation(self, operation: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a single force lift operation"""
         op_id = f"FLLB-OP-{operation['op']:02d}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         result = {
             "operation_id": op_id,
-            "op_number": operation['op'],
-            "op_name": operation['name'],
-            "op_description": operation['description'],
+            "op_number": operation["op"],
+            "op_name": operation["name"],
+            "op_description": operation["description"],
             "parent_operation_id": self.operation_id,
             "session_id": self.session_id,
             "executed_at": datetime.now(timezone.utc).isoformat(),
@@ -554,266 +695,288 @@ class ForceLiftLiquidityBlanket:
                 "visibility_state": "GLOBAL_CUSTOMER_FACING",
                 "apo_state": "SPENDABLE",
                 "blankets_affected": len(LIQUIDITY_BLANKETS),
-                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS)
-            }
+                "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
+            },
         }
-        
+
         self.force_lift_results.append(result)
         return result
-    
+
     def lift_liquidity_blanket(self, blanket: Dict[str, Any]) -> Dict[str, Any]:
         """Lift a single liquidity blanket"""
         lift_id = f"LIFT-{blanket['blanket_id']}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         result = {
             "lift_id": lift_id,
-            "blanket_id": blanket['blanket_id'],
-            "kore_id": blanket['kore_id'],
-            "uetr": blanket['uetr'],
-            "amount": blanket['amount'],
-            "currency": blanket['currency'],
-            "source": blanket['source'],
-            "beneficiary": blanket['beneficiary'],
-            "beneficiary_account": blanket['beneficiary_account'],
-            "bank": blanket['bank'],
+            "blanket_id": blanket["blanket_id"],
+            "kore_id": blanket["kore_id"],
+            "uetr": blanket["uetr"],
+            "amount": blanket["amount"],
+            "currency": blanket["currency"],
+            "source": blanket["source"],
+            "beneficiary": blanket["beneficiary"],
+            "beneficiary_account": blanket["beneficiary_account"],
+            "bank": blanket["bank"],
             "operation_id": self.operation_id,
             "lifted_at": datetime.now(timezone.utc).isoformat(),
             "previous_state": {
-                "blanket_type": blanket['blanket_type'],
-                "blanket_reason": blanket['blanket_reason'],
+                "blanket_type": blanket["blanket_type"],
+                "blanket_reason": blanket["blanket_reason"],
                 "visibility": "BLANKET_RESTRICTED",
                 "apo_state": "VISIBLE",
-                "status": "BLOCKED"
+                "status": "BLOCKED",
             },
             "current_state": {
                 "blanket_type": None,
                 "blanket_reason": None,
                 "visibility": "GLOBAL_CUSTOMER_FACING",
                 "apo_state": "SPENDABLE",
-                "status": "RELEASED"
+                "status": "RELEASED",
             },
             "lift_result": "BLANKET_LIFTED",
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         }
-        
+
         self.blanket_lifts.append(result)
         return result
-    
+
     def phase_1_quantum_sovereign_authentication(self) -> Dict[str, Any]:
         """Phase 1: Quantum Sovereign Authentication"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 1: QUANTUM SOVEREIGN AUTHENTICATION")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Generate all LICK signatures
-        payload = json.dumps({"operation_id": self.operation_id, "operation": "FORCE_LIFT_LIQUIDITY_BLANKET"}, separators=(',', ':'))
+        payload = json.dumps(
+            {
+                "operation_id": self.operation_id,
+                "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
+            },
+            separators=(",", ":"),
+        )
         all_signatures = self.generate_all_lick_signatures(payload)
-        
+
         # Generate Quantum verification
-        quantum_verification = self.generate_quantum_verification("FORCE_LIFT_AUTHENTICATION", {
-            "operation_id": self.operation_id,
-            "authentication_type": "QUANTUM_SOVEREIGN"
-        })
+        quantum_verification = self.generate_quantum_verification(
+            "FORCE_LIFT_AUTHENTICATION",
+            {
+                "operation_id": self.operation_id,
+                "authentication_type": "QUANTUM_SOVEREIGN",
+            },
+        )
         print(f"\n  Quantum Verification: {quantum_verification['verification_id']}")
-        
+
         # Generate Sovereign override
-        sovereign_override = self.generate_sovereign_override("FORCE_LIFT_AUTHORIZATION", {
-            "operation_id": self.operation_id,
-            "authorization_type": "SOVEREIGN_OVERRIDE"
-        })
+        sovereign_override = self.generate_sovereign_override(
+            "FORCE_LIFT_AUTHORIZATION",
+            {
+                "operation_id": self.operation_id,
+                "authorization_type": "SOVEREIGN_OVERRIDE",
+            },
+        )
         print(f"  Sovereign Override: {sovereign_override['override_id']}")
-        
+
         self.phase_results["phase_1"] = {
             "phase": "QUANTUM_SOVEREIGN_AUTHENTICATION",
             "status": "COMPLETED",
             "lick_signatures": len(all_signatures),
-            "quantum_verification": quantum_verification['verification_id'],
-            "sovereign_override": sovereign_override['override_id']
+            "quantum_verification": quantum_verification["verification_id"],
+            "sovereign_override": sovereign_override["override_id"],
         }
-        
+
         return self.phase_results["phase_1"]
-    
+
     def phase_2_all_uv_omnivision_novision(self) -> Dict[str, Any]:
         """Phase 2: All UV Forms, OmniVision, NoVision"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 2: ALL UV FORMS + OMNIVISION + NOVISION")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Generate all UV events
-        uv_events = self.generate_all_uv_events("FORCE_LIFT_UV_ENFORCEMENT", {
-            "operation_id": self.operation_id,
-            "target": "ALL_LIQUIDITY_BLANKETS"
-        })
-        
+        uv_events = self.generate_all_uv_events(
+            "FORCE_LIFT_UV_ENFORCEMENT",
+            {"operation_id": self.operation_id, "target": "ALL_LIQUIDITY_BLANKETS"},
+        )
+
         # Generate OmniVision GODMODE report
-        omnivision_report = self.generate_omnivision_report("FORCE_LIFT_OMNIVISION", {
-            "operation_id": self.operation_id,
-            "mode": "GODMODE",
-            "access": "UNRESTRICTED"
-        })
+        omnivision_report = self.generate_omnivision_report(
+            "FORCE_LIFT_OMNIVISION",
+            {
+                "operation_id": self.operation_id,
+                "mode": "GODMODE",
+                "access": "UNRESTRICTED",
+            },
+        )
         print(f"\n  OmniVision GODMODE: {omnivision_report['report_id']}")
-        
+
         # Generate NoVision bypass event
-        novision_event = self.generate_novision_event("FORCE_LIFT_NOVISION_BYPASS", {
-            "operation_id": self.operation_id,
-            "bypass_type": "FULL_BLANKET_DISSOLUTION"
-        })
+        novision_event = self.generate_novision_event(
+            "FORCE_LIFT_NOVISION_BYPASS",
+            {
+                "operation_id": self.operation_id,
+                "bypass_type": "FULL_BLANKET_DISSOLUTION",
+            },
+        )
         print(f"  NoVision Bypass: {novision_event['event_id']}")
-        
+
         self.phase_results["phase_2"] = {
             "phase": "ALL_UV_OMNIVISION_NOVISION",
             "status": "COMPLETED",
             "uv_events": len(uv_events),
-            "omnivision_report": omnivision_report['report_id'],
-            "novision_event": novision_event['event_id']
+            "omnivision_report": omnivision_report["report_id"],
+            "novision_event": novision_event["event_id"],
         }
-        
+
         return self.phase_results["phase_2"]
-    
+
     def phase_3_genesis_celestial_apex(self) -> Dict[str, Any]:
         """Phase 3: Genesis Protocol and Celestial Apex"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 3: GENESIS PROTOCOL + CELESTIAL APEX")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Generate Genesis event
-        genesis_event = self.generate_genesis_event("FORCE_LIFT_GENESIS_ACTIVATION", {
-            "operation_id": self.operation_id,
-            "protocol": "GENESIS_PRIMORDIAL"
-        })
+        genesis_event = self.generate_genesis_event(
+            "FORCE_LIFT_GENESIS_ACTIVATION",
+            {"operation_id": self.operation_id, "protocol": "GENESIS_PRIMORDIAL"},
+        )
         print(f"\n  Genesis Protocol: {genesis_event['event_id']}")
-        
+
         # Generate Celestial Apex event
-        celestial_event = self.generate_celestial_apex_event("FORCE_LIFT_CELESTIAL_APEX", {
-            "operation_id": self.operation_id,
-            "apex_level": "SUPREME"
-        })
+        celestial_event = self.generate_celestial_apex_event(
+            "FORCE_LIFT_CELESTIAL_APEX",
+            {"operation_id": self.operation_id, "apex_level": "SUPREME"},
+        )
         print(f"  Celestial Apex: {celestial_event['event_id']}")
-        
+
         self.phase_results["phase_3"] = {
             "phase": "GENESIS_CELESTIAL_APEX",
             "status": "COMPLETED",
-            "genesis_event": genesis_event['event_id'],
-            "celestial_apex_event": celestial_event['event_id']
+            "genesis_event": genesis_event["event_id"],
+            "celestial_apex_event": celestial_event["event_id"],
         }
-        
+
         return self.phase_results["phase_3"]
-    
+
     def phase_4_execute_force_lift_operations(self) -> Dict[str, Any]:
         """Phase 4: Execute all force lift operations"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 4: EXECUTE ALL FORCE LIFT OPERATIONS")
-        print("="*80)
-        
+        print("=" * 80)
+
         for operation in FORCE_LIFT_OPERATIONS:
             print(f"\n  Executing OP-{operation['op']:02d}: {operation['name']}")
             result = self.execute_force_lift_operation(operation)
             print(f"    Status: {result['status']}")
             print(f"    Operation ID: {result['operation_id']}")
-        
-        completed_ops = len([r for r in self.force_lift_results if r['status'] == 'COMPLETED'])
-        
+
+        completed_ops = len(
+            [r for r in self.force_lift_results if r["status"] == "COMPLETED"]
+        )
+
         self.phase_results["phase_4"] = {
             "phase": "EXECUTE_FORCE_LIFT_OPERATIONS",
             "status": "COMPLETED" if completed_ops == 16 else "PARTIAL",
             "total_operations": 16,
             "completed_operations": completed_ops,
-            "operation_ids": [r['operation_id'] for r in self.force_lift_results]
+            "operation_ids": [r["operation_id"] for r in self.force_lift_results],
         }
-        
+
         return self.phase_results["phase_4"]
-    
+
     def phase_5_lift_all_liquidity_blankets(self) -> Dict[str, Any]:
         """Phase 5: Lift all liquidity blankets"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 5: LIFT ALL LIQUIDITY BLANKETS")
-        print("="*80)
-        
+        print("=" * 80)
+
         total_amount = 0
-        
+
         for blanket in LIQUIDITY_BLANKETS:
             print(f"\n  Lifting Blanket: {blanket['blanket_id']}")
             print(f"    KoreID: {blanket['kore_id']}")
             print(f"    Amount: {blanket['currency']} {blanket['amount']:,.2f}")
             print(f"    Beneficiary: {blanket['beneficiary']}")
-            
+
             result = self.lift_liquidity_blanket(blanket)
-            total_amount += blanket['amount']
-            
+            total_amount += blanket["amount"]
+
             print(f"    Status: {result['lift_result']}")
-        
+
         self.phase_results["phase_5"] = {
             "phase": "LIFT_ALL_LIQUIDITY_BLANKETS",
             "status": "COMPLETED",
             "blankets_lifted": len(self.blanket_lifts),
             "total_amount_released": total_amount,
             "currency": "ZAR",
-            "lift_ids": [r['lift_id'] for r in self.blanket_lifts]
+            "lift_ids": [r["lift_id"] for r in self.blanket_lifts],
         }
-        
+
         return self.phase_results["phase_5"]
-    
+
     def phase_6_broadcast_to_ull_hubs(self) -> Dict[str, Any]:
         """Phase 6: Broadcast to all ULL hubs"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 6: BROADCAST TO ALL ULL HUBS")
-        print("="*80)
-        
+        print("=" * 80)
+
         broadcasts = []
-        
+
         for hub in ULL_HUBS:
             print(f"\n  Broadcasting to: {hub['hub']}")
-            
+
             broadcast = {
                 "broadcast_id": f"BROADCAST-{hub['hub']}-{uuid.uuid4().hex[:8].upper()}",
-                "hub": hub['hub'],
-                "region": hub['region'],
-                "endpoint": hub['endpoint'],
+                "hub": hub["hub"],
+                "region": hub["region"],
+                "endpoint": hub["endpoint"],
                 "operation_id": self.operation_id,
                 "broadcast_at": datetime.now(timezone.utc).isoformat(),
                 "payload": {
                     "operation": "FORCE_LIFT_LIQUIDITY_BLANKET",
                     "blankets_lifted": len(self.blanket_lifts),
-                    "total_amount": sum(b['amount'] for b in LIQUIDITY_BLANKETS),
+                    "total_amount": sum(b["amount"] for b in LIQUIDITY_BLANKETS),
                     "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE"
+                    "apo_state": "SPENDABLE",
                 },
                 "ack_status": "ACK_POSITIVE",
                 "uetr_status": "ALIVE",
                 "common_ledger_commit": True,
                 "vault_release_ack": True,
-                "status": "DELIVERED"
+                "status": "DELIVERED",
             }
-            
+
             broadcasts.append(broadcast)
-            
+
             print(f"    Region: {hub['region']}")
             print(f"    ACK Status: {broadcast['ack_status']}")
             print(f"    UETR Status: {broadcast['uetr_status']}")
             print(f"    Common Ledger Commit: {broadcast['common_ledger_commit']}")
             print(f"    Vault Release ACK: {broadcast['vault_release_ack']}")
-        
+
         self.phase_results["phase_6"] = {
             "phase": "BROADCAST_TO_ULL_HUBS",
             "status": "COMPLETED",
             "hubs_broadcast": len(broadcasts),
-            "all_acks_positive": all(b['ack_status'] == 'ACK_POSITIVE' for b in broadcasts),
-            "broadcast_ids": [b['broadcast_id'] for b in broadcasts]
+            "all_acks_positive": all(
+                b["ack_status"] == "ACK_POSITIVE" for b in broadcasts
+            ),
+            "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
         }
-        
+
         return self.phase_results["phase_6"]
-    
+
     def phase_7_deep_ledger_sync(self) -> Dict[str, Any]:
         """Phase 7: Deep ledger synchronization"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 7: DEEP LEDGER SYNCHRONIZATION")
-        print("="*80)
-        
+        print("=" * 80)
+
         syncs = []
-        
+
         for ledger in LEDGER_SOURCES:
             print(f"\n  Syncing: {ledger}")
-            
+
             sync = {
                 "sync_id": f"SYNC-{ledger.upper()}-{uuid.uuid4().hex[:8].upper()}",
                 "ledger_source": ledger,
@@ -825,48 +988,53 @@ class ForceLiftLiquidityBlanket:
                     "blankets_cleared": len(LIQUIDITY_BLANKETS),
                     "accounts_updated": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
                     "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE"
+                    "apo_state": "SPENDABLE",
                 },
-                "status": "SYNCED"
+                "status": "SYNCED",
             }
-            
+
             syncs.append(sync)
-            
+
             print(f"    Sync ID: {sync['sync_id']}")
             print(f"    Depth: {sync['sync_depth']}")
             print(f"    Status: {sync['status']}")
-        
+
         self.phase_results["phase_7"] = {
             "phase": "DEEP_LEDGER_SYNC",
             "status": "COMPLETED",
             "ledgers_synced": len(syncs),
-            "all_synced": all(s['status'] == 'SYNCED' for s in syncs),
-            "sync_ids": [s['sync_id'] for s in syncs]
+            "all_synced": all(s["status"] == "SYNCED" for s in syncs),
+            "sync_ids": [s["sync_id"] for s in syncs],
         }
-        
+
         return self.phase_results["phase_7"]
-    
+
     def phase_8_generate_report(self) -> Dict[str, Any]:
         """Phase 8: Generate comprehensive report"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("PHASE 8: GENERATE COMPREHENSIVE REPORT")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Calculate totals
-        total_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS)
-        absa_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS if b['bank'] == 'ABSA')
-        fnb_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS if b['bank'] == 'FNB')
-        
+        total_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS)
+        absa_amount = sum(
+            b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "ABSA"
+        )
+        fnb_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "FNB")
+
         # Generate blockchain anchor
-        anchor_data = json.dumps({
-            "operation_id": self.operation_id,
-            "operation_type": "FORCE_LIFT_LIQUIDITY_BLANKET",
-            "total_amount": total_amount,
-            "blankets_lifted": len(LIQUIDITY_BLANKETS),
-            "timestamp": self.timestamp.isoformat()
-        }, separators=(',', ':'))
+        anchor_data = json.dumps(
+            {
+                "operation_id": self.operation_id,
+                "operation_type": "FORCE_LIFT_LIQUIDITY_BLANKET",
+                "total_amount": total_amount,
+                "blankets_lifted": len(LIQUIDITY_BLANKETS),
+                "timestamp": self.timestamp.isoformat(),
+            },
+            separators=(",", ":"),
+        )
         blockchain_anchor = hashlib.sha256(anchor_data.encode()).hexdigest()
-        
+
         report = {
             "report_id": f"FLLB-REPORT-{uuid.uuid4().hex[:12].upper()}",
             "report_type": "FORCE_LIFT_LIQUIDITY_BLANKET_COMPREHENSIVE",
@@ -885,7 +1053,7 @@ class ForceLiftLiquidityBlanket:
                 "currency": "ZAR",
                 "accounts_affected": len(ABSA_ACCOUNTS) + len(FNB_ACCOUNTS),
                 "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE"
+                "apo_state": "SPENDABLE",
             },
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
@@ -897,42 +1065,42 @@ class ForceLiftLiquidityBlanket:
                 "genesis_events": len(self.genesis_events),
                 "celestial_apex_events": len(self.celestial_apex_events),
                 "quantum_verifications": len(self.quantum_verifications),
-                "sovereign_overrides": len(self.sovereign_overrides)
+                "sovereign_overrides": len(self.sovereign_overrides),
             },
             "blankets_lifted": [
                 {
-                    "blanket_id": b['blanket_id'],
-                    "kore_id": b['kore_id'],
-                    "amount": b['amount'],
-                    "beneficiary": b['beneficiary'],
-                    "bank": b['bank'],
-                    "status": "LIFTED"
+                    "blanket_id": b["blanket_id"],
+                    "kore_id": b["kore_id"],
+                    "amount": b["amount"],
+                    "beneficiary": b["beneficiary"],
+                    "bank": b["bank"],
+                    "status": "LIFTED",
                 }
                 for b in LIQUIDITY_BLANKETS
             ],
             "force_lift_operations": {
                 "total": len(FORCE_LIFT_OPERATIONS),
                 "completed": len(self.force_lift_results),
-                "operations": [r['op_name'] for r in self.force_lift_results]
+                "operations": [r["op_name"] for r in self.force_lift_results],
             },
             "ull_broadcast": {
                 "hubs_broadcast": len(ULL_HUBS),
-                "all_acks_positive": True
+                "all_acks_positive": True,
             },
-            "ledger_sync": {
-                "ledgers_synced": len(LEDGER_SOURCES),
-                "all_synced": True
-            },
+            "ledger_sync": {"ledgers_synced": len(LEDGER_SOURCES), "all_synced": True},
             "phase_results": self.phase_results,
             "blockchain_anchor": blockchain_anchor,
-            "status": "FORCE_LIFT_COMPLETE"
+            "status": "FORCE_LIFT_COMPLETE",
         }
-        
+
         # Save report to file
-        report_path = self.output_dir / f"force_lift_liquidity_blanket_report_{self.timestamp_str}.json"
-        with open(report_path, 'w') as f:
+        report_path = (
+            self.output_dir
+            / f"force_lift_liquidity_blanket_report_{self.timestamp_str}.json"
+        )
+        with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
-        
+
         print(f"\n  Report saved to: {report_path}")
         print(f"\n  FORCE LIFT SUMMARY:")
         print(f"    Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
@@ -940,27 +1108,29 @@ class ForceLiftLiquidityBlanket:
         print(f"    ABSA Amount: ZAR {absa_amount:,.2f}")
         print(f"    FNB Amount: ZAR {fnb_amount:,.2f}")
         print(f"    Blockchain Anchor: {blockchain_anchor[:32]}...")
-        
+
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_REPORT",
             "status": "COMPLETED",
             "report_path": str(report_path),
-            "blockchain_anchor": blockchain_anchor
+            "blockchain_anchor": blockchain_anchor,
         }
-        
+
         return report
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete Force Lift Liquidity Blanket operation"""
-        print("="*80)
+        print("=" * 80)
         print("FORCE LIFT LIQUIDITY BLANKET - QUANTUM SOVEREIGN EDITION")
-        print("WITH ALL LICK + ALL UV + OMNIVISION + NOVISION + GENESIS + CELESTIAL APEX")
-        print("="*80)
+        print(
+            "WITH ALL LICK + ALL UV + OMNIVISION + NOVISION + GENESIS + CELESTIAL APEX"
+        )
+        print("=" * 80)
         print(f"\nOperation ID: {self.operation_id}")
         print(f"Session ID: {self.session_id}")
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print(f"Output Directory: {self.output_dir}")
-        
+
         # Execute all phases
         self.phase_1_quantum_sovereign_authentication()
         self.phase_2_all_uv_omnivision_novision()
@@ -970,15 +1140,17 @@ class ForceLiftLiquidityBlanket:
         self.phase_6_broadcast_to_ull_hubs()
         self.phase_7_deep_ledger_sync()
         report = self.phase_8_generate_report()
-        
+
         # Calculate totals
-        total_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS)
-        absa_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS if b['bank'] == 'ABSA')
-        fnb_amount = sum(b['amount'] for b in LIQUIDITY_BLANKETS if b['bank'] == 'FNB')
-        
-        print("\n" + "="*80)
+        total_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS)
+        absa_amount = sum(
+            b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "ABSA"
+        )
+        fnb_amount = sum(b["amount"] for b in LIQUIDITY_BLANKETS if b["bank"] == "FNB")
+
+        print("\n" + "=" * 80)
         print("FORCE LIFT LIQUIDITY BLANKET COMPLETED SUCCESSFULLY")
-        print("="*80)
+        print("=" * 80)
         print(f"\nOperation ID: {self.operation_id}")
         print(f"\nRESULTS:")
         print(f"  Liquidity Blankets Lifted: {len(LIQUIDITY_BLANKETS)}")
@@ -994,14 +1166,14 @@ class ForceLiftLiquidityBlanket:
         print(f"  - NoVision Bypass: ACTIVATED")
         print(f"  - Genesis Protocol: ACTIVATED")
         print(f"  - Celestial Apex: ACTIVATED")
-        print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)}/16 completed")
+        print(f"\nFORCE LIFT OPERATIONS: {len(FORCE_LIFT_OPERATIONS)}/25 completed")
         print(f"ULL BROADCAST: {len(ULL_HUBS)}/6 hubs")
         print(f"LEDGER SYNC: {len(LEDGER_SOURCES)}/11 systems")
         print(f"\nVISIBILITY STATE: GLOBAL_CUSTOMER_FACING")
         print(f"APO STATE: SPENDABLE")
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']}")
-        print("="*80)
-        
+        print("=" * 80)
+
         return report
 
 

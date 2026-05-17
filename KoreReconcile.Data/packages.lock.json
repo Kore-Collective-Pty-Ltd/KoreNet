@@ -311,7 +311,7 @@
       "korereconcile.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Common": "[77.7.7, )",
+          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       }

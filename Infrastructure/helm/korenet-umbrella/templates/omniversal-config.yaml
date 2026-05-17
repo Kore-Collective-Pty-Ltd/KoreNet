@@ -6,7 +6,7 @@ metadata:
   labels:
     app: korenet
     component: omniversal-integration
-    version: {{ .Values.global.version | default "77.7.7" }}
+    version: {{ .Values.global.version | default "7.7.7" }}
 data:
   omniversal-config.json: |
     {
@@ -67,7 +67,7 @@ data:
         "CertificatePath": "/etc/certs/tls.crt",
         "KeyPath": "/etc/certs/tls.key",
         "CaCertPath": "/etc/certs/ca.crt",
-        "TlsSecretName": "korenetcloud",
+        "TlsSecretName": "wildcardcloudcert",
         "AllowedProtocols": ["TLSv1.2", "TLSv1.3"]
       },
       "ZeroTrust": {
@@ -77,10 +77,22 @@ data:
         "RequireRequestSigning": true,
         "CertificateRotationDays": 90,
         "UniversalMtlsEnabled": true,
-        "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16"],
+        "mTLS": {
+          "TrustedCertificates": [
+            {
+              "role": "superadmin",
+              "fingerprint": "88:55:18:DA:EA:81:2B:F9:D3:79:CD:24:11:37:73:35:B9:B2:5E:94",
+              "subject": "CN=KoreNet-SuperAdmin-Universal,O=KoreNet,OU=Security,C=ZA,ST=Gauteng,L=Sandton",
+              "notAfter": "2028-05-04"
+            }
+          ]
+        },
+        "TrustedCIDRs": ["10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16", "102.33.32.40/32", "20.110.217.128/32"],
         "AllowedIPs": [
           "52.183.72.253",
           "197.184.78.168",
+          "172.58.51.253",
+          "63.245.138.38",
           "172.191.111.161",
           "172.191.98.135",
           "172.191.137.241",
@@ -100,7 +112,9 @@ data:
           "4.253.99.153",
           "4.253.88.33",
           "10.224.0.0/16",
-          "10.0.0.0/16"
+          "10.0.0.0/16",
+          "102.33.32.40",
+          "20.110.217.128"
         ]
       },
       "BridgeClusters": [

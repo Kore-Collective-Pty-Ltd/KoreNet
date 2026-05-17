@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Forensics
 {
     /// <summary>
     /// Phase 5: Forensics & Immunity Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - Forensic ledger (append-only): Arrival timestamp, Posting timestamp, Internal movement detection

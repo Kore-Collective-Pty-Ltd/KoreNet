@@ -4,7 +4,7 @@
 
 The CryptoHost Service is an advanced file processing, escrow, and compliance service for the KoreNet infrastructure. This service provides secure file processing capabilities for financial documents, smart contract escrow functionality, and comprehensive compliance reporting.
 
-**Service Version**: 77.7.7  
+**Service Version**: 7.7.7  
 **Patented Technology**: Livinci Codex, General Benjii, KoreID  
 **Production URL**: https://cryptohost.korenet.cloud
 
@@ -31,7 +31,7 @@ The service is deployed as part of the KoreNet umbrella Helm chart on Azure Kube
 - **Cluster**: akskoreneet (korenetprod resource group)
 - **Namespace**: korenet
 - **Container Registry**: korenetsacr.azurecr.io
-- **Image**: korenetsacr.azurecr.io/cryptohost-service:77.7.7
+- **Image**: korenetsacr.azurecr.io/cryptohost-service:7.7.7
 - **Ingress**: cryptohost.korenet.cloud with TLS termination
 
 ## Configuration
@@ -58,7 +58,7 @@ Key configuration options:
 replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/cryptohost-service
-  tag: "77.7.7"
+  tag: "7.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP

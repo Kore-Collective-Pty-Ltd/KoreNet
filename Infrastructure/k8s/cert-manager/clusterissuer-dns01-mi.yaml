@@ -4,7 +4,7 @@ metadata:
   name: letsencrypt-dns01-mi
 spec:
   acme:
-    email: ops@korenet.cloud
+    email: acbops@korenet.cloud
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-dns01-account-key

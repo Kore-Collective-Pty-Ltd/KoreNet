@@ -18,9 +18,9 @@ public class SwiftIntegrationService : FabricIntegrationBase, ISwiftIntegrationS
             serviceBusConnectionString: configuration["ServiceBus:Endpoint"] 
                 ?? Environment.GetEnvironmentVariable("SERVICEBUS_ENDPOINT")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: ServiceBus:Endpoint or SERVICEBUS_ENDPOINT must be configured."),
-            redisConnectionString: configuration["Redis:ConnectionString"] 
-                ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Redis:ConnectionString or REDIS_CONNECTION_STRING must be configured."),
+            redisConnectionString: configuration["AzureRedis:ConnectionString"]
+                ?? configuration["Redis:ConnectionString"]
+                ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"),
             logger: logger)
     {
     }

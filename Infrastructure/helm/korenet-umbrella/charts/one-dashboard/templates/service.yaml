@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: one-dashboard
-  labels:
-    {{- include "one-dashboard.labels" . | nindent 4 }}
+  labels: {{ include "one-dashboard.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -11,5 +10,4 @@ spec:
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
       name: http
-  selector:
-    {{- include "one-dashboard.selectorLabels" . | nindent 4 }}
+  selector: {{ include "one-dashboard.selectorLabels" . | nindent 4 }}

@@ -2,8 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "payments-sa.fullname" . }}
-  labels:
-    {{- include "payments-sa.labels" . | nindent 4 }}
+  labels: {{ include "payments-sa.labels" . | nindent 4 }}
     orchestration: military
     category: financial
 spec:
@@ -11,12 +10,10 @@ spec:
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "payments-sa.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "payments-sa.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "payments-sa.selectorLabels" . | nindent 8 }}
+      labels: {{ include "payments-sa.selectorLabels" . | nindent 8 }}
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "payments-sa.fullname" . ) }}
@@ -115,6 +112,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
         envFrom:
           {{- if .Values.secretProvider.enabled }}
           - secretRef:
@@ -130,32 +142,12 @@ spec:
         - name: sentinel-config
           mountPath: /config/sentinel
           readOnly: true
+        - name: krpt-config
+          mountPath: /config/krpt
+          readOnly: true
         - name: secrets-store
           mountPath: /mnt/secrets-store
           readOnly: true
         {{- end }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
-        livenessProbe:
-          httpGet:
-            path: {{ .Values.probes.liveness.path | default "/health/live" }}
-            port: http
-          initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds | default 30 }}
-          periodSeconds: {{ .Values.probes.liveness.periodSeconds | default 15 }}
-          timeoutSeconds: 5
-          failureThreshold: 3
-        readinessProbe:
-          httpGet:
-            path: {{ .Values.probes.readiness.path | default "/health/ready" }}
-            port: http
-          initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds | default 10 }}
-          periodSeconds: {{ .Values.probes.readiness.periodSeconds | default 10 }}
-          timeoutSeconds: 5
-          failureThreshold: 3
-        startupProbe:
-          httpGet:
-            path: {{ .Values.probes.liveness.path | default "/health/live" }}
-            port: http
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          failureThreshold: 12

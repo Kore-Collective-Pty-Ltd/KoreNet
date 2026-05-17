@@ -93,7 +93,7 @@ public class ReportPackGenerationService : IReportPackGenerationService
                 Currency = "USD",
                 SourceAccount = request.KoreId,
                 DestinationAccount = "",
-                Purpose = request.ReportType
+                Purpose = "COMPREHENSIVE_REPORT_PACK"
             }, ct);
 
             response.PdfBase64 = pdfResult?.FilePath ?? "";
@@ -457,7 +457,7 @@ Protection Features:
         <w:p>
             <w:r>
                 <w:rPr><w:i/></w:rPr>
-                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 77.7.7</w:t>
+                <w:t>Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC | Version 7.7.7</w:t>
             </w:r>
         </w:p>
         <w:sectPr>

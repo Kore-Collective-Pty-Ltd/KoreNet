@@ -4,23 +4,24 @@ KoreNet Comprehensive Payment PDF Generator
 Generate professional PDF documentation for all processed payments
 """
 
-import json
 import datetime
+import json
 import os
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import letter, A4
+from typing import Any, Dict, List
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 
 class PaymentPDFGenerator:
@@ -49,7 +50,8 @@ class PaymentPDFGenerator:
                 "id": "HRB-10B-USD",
                 "title": "Hamilton Reserve Ultra High-Value Transfer",
                 "amount": "USD 10,320,000,000.00",
-                "beneficiary": "AMBIENT MORRISON CONNECT CC",
+                "beneficiary": "Kore Collective Pty Ltd",
+                "signatory": "Bryan Wayne Maiden",
                 "account": "0010000023640",
                 "bank": "Hamilton Reserve Bank",
                 "swift": "NIBTKNNE",
@@ -70,7 +72,8 @@ class PaymentPDFGenerator:
                 "id": "HRB-150M-USD",
                 "title": "Hamilton Reserve High-Value Transfer",
                 "amount": "USD 150,000,000.00",
-                "beneficiary": "Denzil Thomas",
+                "beneficiary": "Kore Collective Pty Ltd",
+                "signatory": "Bryan Wayne Maiden",
                 "account": "0010000022491",
                 "bank": "Hamilton Reserve Bank",
                 "swift": "NIBTKNNE",

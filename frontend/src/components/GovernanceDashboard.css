@@ -143,6 +143,19 @@
   color: #fdcb6e;
 }
 
+.gov-stat-value.failed {
+  color: #e74c3c;
+}
+
+.emergency-payroll-governance {
+  border-color: #1a1a2e;
+}
+
+.emergency-payroll-governance .gov-card-header {
+  background: #1a1a2e;
+  color: #fff;
+}
+
 .gov-factor {
   display: flex;
   align-items: center;

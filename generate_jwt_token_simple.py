@@ -6,16 +6,16 @@ Simple JWT token generator for KoreNet production
 import jwt
 import os
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def main():
-    jwt_secret_json = os.environ.get("JWT_SECRET", "")
+    jwt_secret_json = os.environ.get("JWT_SECRET")
     if jwt_secret_json:
         jwt_config = json.loads(jwt_secret_json)
         secret_key = jwt_config.get("SecretKey", "")
     else:
-        secret_key = os.environ.get("JWT_SECRET_KEY", "")
+        secret_key = os.environ.get("JWT_SECRET_KEY")
 
     if not secret_key:
         print("ERROR: JWT_SECRET or JWT_SECRET_KEY not found")
@@ -28,8 +28,8 @@ def main():
         "permissions": ["vault:*", "transfer:*", "blockchain:*", "admin:*"],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.utcnow() + timedelta(days=30),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(days=30),
+        "iat": datetime.now(timezone.utc),
     }
 
     token = jwt.encode(payload, secret_key, algorithm="HS256")

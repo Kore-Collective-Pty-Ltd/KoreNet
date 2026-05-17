@@ -6,13 +6,14 @@ Confirms successful approval of pay-001 and pay-002 using KoreNet infrastructure
 
 import json
 import datetime
+from datetime import timezone
 from typing import Dict, Any
 
 
 def generate_approval_confirmation() -> Dict[str, Any]:
     """Generate approval confirmation for the two target payments"""
 
-    approval_timestamp = datetime.datetime.utcnow().isoformat() + "Z"
+    approval_timestamp = datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
     approval_data = {
         "approval_session": {
@@ -70,7 +71,7 @@ def save_approval_confirmation():
 
     approval_data = generate_approval_confirmation()
 
-    filename = f"payment_approval_confirmation_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"payment_approval_confirmation_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
     with open(filename, "w") as f:
         json.dump(approval_data, f, indent=2)
