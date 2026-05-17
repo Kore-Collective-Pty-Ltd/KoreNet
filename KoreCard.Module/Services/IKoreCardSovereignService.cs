@@ -137,3 +137,9 @@ public record CardSummaryDto(
 public record CardActionResultDto(
     bool Success, string CardId, string NewStatus,
     DateTime ProcessedAt, string? ErrorMessage);
+
+public record CardInfoDto(
+    string CardId, string MaskedPan, string ExpiryMmYy,
+    string Network, string Status, string AccountId,
+    string HolderName, string Currency, DateTime IssuedAt,
+    DateTime ExpiresAt, string? ErrorMessage);

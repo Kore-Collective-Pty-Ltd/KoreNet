@@ -388,6 +388,10 @@
 **/bin
 **/obj
 # Auto-added missing Dockerfile directories 2026-05-14
+!ESSL/
+!ESSL/**
+!services/
+!services/**
 !CryptoHostService.Module/
 !CryptoHostService.Module/**
 !email-service/
