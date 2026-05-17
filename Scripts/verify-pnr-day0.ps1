@@ -20,11 +20,15 @@ $base = $ApiBaseUrl.TrimEnd('/')
 
 function Get-AuthHeaders {
     $h = @{ "Content-Type" = "application/json"; "Accept" = "application/json" }
-    if ($BearerToken) { $h["Authorization"] = "Bearer $BearerToken" }
-    if ($ApiKey) { $h["X-API-Key"] = $ApiKey }
-    if (-not $BearerToken -and -not $ApiKey) {
-        if ($env:SENTINEL_BEARER) { $h["Authorization"] = "Bearer $env:SENTINEL_BEARER" }
-        elseif ($env:CRM_API_KEY) { $h["X-API-Key"] = $env:CRM_API_KEY }
+    if ($BearerToken) {
+        $h["Authorization"] = "Bearer $BearerToken"
+    } elseif ($env:SENTINEL_BEARER) {
+        $h["Authorization"] = "Bearer $env:SENTINEL_BEARER"
+    }
+    if ($ApiKey) {
+        $h["X-API-Key"] = $ApiKey
+    } elseif ($env:CRM_API_KEY) {
+        $h["X-API-Key"] = $env:CRM_API_KEY
     }
     return $h
 }
