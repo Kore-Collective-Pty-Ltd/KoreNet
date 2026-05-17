@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 section,key,value
 transaction_core,pid,EMIRATES-5B-USD-1759358417
 transaction_core,uetr,72754385-b29f-4ae5-9727-988b2cfc061c
@@ -17,7 +16,6 @@ confirmations,wire_confirmation,generated
 confirmations,remittance_id,KORE-TXN-10012517/693C-905E
 assurance,release_id,REL-20251001224759
 assurance,verification_hash,167ca5d88b323d11cdb7a4e85f93087d85cc6174e76c0068dd94b2ee0a1d592d
-=======
 section,key,value
 transaction_core,pid,EMIRATES-5B-USD-1759358417
 transaction_core,uetr,72754385-b29f-4ae5-9727-988b2cfc061c
@@ -36,4 +34,3 @@ confirmations,wire_confirmation,generated
 confirmations,remittance_id,KORE-TXN-10012517/693C-905E
 assurance,release_id,REL-20251001224759
 assurance,verification_hash,167ca5d88b323d11cdb7a4e85f93087d85cc6174e76c0068dd94b2ee0a1d592d
->>>>>>> devin/1759320300-entry-to-entry-settlement-kip-resync
