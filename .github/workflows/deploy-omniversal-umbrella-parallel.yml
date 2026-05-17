@@ -167,7 +167,7 @@ jobs:
           INSTANCE: ${{ matrix.instance }}
         run: |
           echo "🔐 Creating secrets for instance ${INSTANCE}..."
-          
+
           # Create main korenet secrets
           kubectl -n "${NS}" create secret generic korenet-secrets-instance-${INSTANCE} \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
@@ -182,32 +182,33 @@ jobs:
             --from-literal=jwt-bearer="${{ secrets.JWT_BEARER }}" \
             --from-literal=hsm-signing-key-name="${{ secrets.HSM_SIGNING_KEY_NAME }}" \
             --dry-run=client -o yaml | kubectl apply -f -
-          
+
           # Create Wise business secrets
           kubectl -n "${NS}" create secret generic wise-business-secrets-instance-${INSTANCE} \
             --from-literal=wise-api-token="${{ secrets.WISE_BUSINESS_API_TOKEN }}" \
             --from-literal=wise-profile-id="${{ secrets.WISE_BUSINESS_PROFILE_ID }}" \
+            --from-literal=wise-euro-account-id="${{ secrets.WISE_BUSINESS_EURO_ACCOUNT_ID }}" \
             --dry-run=client -o yaml | kubectl apply -f -
-          
+
           # Create blockchain credentials
           kubectl -n "${NS}" create secret generic bitcoin-credentials-instance-${INSTANCE} \
             --from-literal=rpc-user="${{ secrets.BITCOIN_RPC_USER }}" \
             --from-literal=rpc-password="${{ secrets.BITCOIN_RPC_PASSWORD }}" \
             --dry-run=client -o yaml | kubectl apply -f -
-          
+
           # Create compliance secrets
           kubectl -n "${NS}" create secret generic compliance-secrets-instance-${INSTANCE} \
             --from-literal=chainalysis-api-key="${{ secrets.CHAINALYSIS_API_KEY }}" \
             --from-literal=elliptic-api-key="${{ secrets.ELLIPTIC_API_KEY }}" \
             --dry-run=client -o yaml | kubectl apply -f -
-          
+
           # Create external API secrets
           kubectl -n "${NS}" create secret generic external-api-secrets-instance-${INSTANCE} \
             --from-literal=bitgo-token="${{ secrets.BITGO_ACCESS_TOKEN }}" \
             --from-literal=blockcypher-token="${{ secrets.BLOCKCYPHER_TOKEN }}" \
             --from-literal=fireblocks-api-key="${{ secrets.FIREBLOCKS_API_KEY }}" \
             --dry-run=client -o yaml | kubectl apply -f -
-          
+
           echo "✅ Secrets created for instance ${INSTANCE}"
 
       - name: Copy TLS secrets for instance ${{ matrix.instance }}
@@ -216,21 +217,21 @@ jobs:
           INSTANCE: ${{ matrix.instance }}
         run: |
           echo "🔒 Setting up TLS secrets for instance ${INSTANCE}..."
-          
+
           # Copy wildcardcloudcert TLS secret if it exists
           if kubectl get secret wildcardcloudcert -n korenet >/dev/null 2>&1; then
             kubectl get secret wildcardcloudcert -n korenet -o json | \
               jq --arg ns "${NS}" --arg inst "${INSTANCE}" '.metadata |= (.namespace=$ns | .name="wildcardcloudcert-instance-"+$inst) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
               kubectl -n "${NS}" apply -f - || echo "⚠️ Failed to copy wildcardcloudcert secret"
           fi
-          
+
           # Copy korenetvip TLS secret if it exists
           if kubectl get secret korenetvip -n korenet >/dev/null 2>&1; then
             kubectl get secret korenetvip -n korenet -o json | \
               jq --arg ns "${NS}" --arg inst "${INSTANCE}" '.metadata |= (.namespace=$ns | .name="korenetvip-instance-"+$inst) | del(.metadata.resourceVersion,.metadata.uid,.metadata.selfLink,.metadata.creationTimestamp,.metadata.managedFields,.metadata.annotations."kubectl.kubernetes.io/last-applied-configuration")' | \
               kubectl -n "${NS}" apply -f - || echo "⚠️ Failed to copy korenetvip secret"
           fi
-          
+
           echo "✅ TLS secrets configured for instance ${INSTANCE}"
 
       - name: Helm dependency update
@@ -249,7 +250,7 @@ jobs:
           DEPLOYMENT_ID: ${{ needs.prepare-deployment.outputs.deployment-id }}
         run: |
           echo "🚀 Deploying Omniversal Umbrella Instance ${INSTANCE}..."
-          
+
           helm upgrade --install "${RELEASE_NAME}-${INSTANCE}" . \
             --namespace "${NS}" \
             --values values.yaml \
@@ -319,7 +320,7 @@ jobs:
             --set orchestration.enabled=true \
             --set enterprise-orchestration.enabled=true \
             --atomic --wait --timeout 30m
-          
+
           echo "✅ Instance ${INSTANCE} deployed successfully"
 
       - name: Verify deployment instance ${{ matrix.instance }}
@@ -328,16 +329,16 @@ jobs:
           INSTANCE: ${{ matrix.instance }}
         run: |
           echo "🔍 Verifying deployment for instance ${INSTANCE}..."
-          
+
           # Get all pods for this instance
           kubectl -n "${NS}" get pods -l "app.kubernetes.io/instance=${RELEASE_NAME}-${INSTANCE}" || true
-          
+
           # Get all services for this instance
           kubectl -n "${NS}" get services -l "app.kubernetes.io/instance=${RELEASE_NAME}-${INSTANCE}" || true
-          
+
           # Get all ingresses for this instance
           kubectl -n "${NS}" get ingress -l "app.kubernetes.io/instance=${RELEASE_NAME}-${INSTANCE}" || true
-          
+
           echo "✅ Verification complete for instance ${INSTANCE}"
 
       - name: Notify instance deployment success
@@ -461,7 +462,7 @@ jobs:
           echo "Image Tag: ${{ github.event.inputs.image_tag || '7777.7.7' }}"
           echo "Parallel Instances: 10"
           echo ""
-          
+
           echo "🔍 Checking all deployed instances..."
           for i in {1..10}; do
             echo ""
@@ -471,14 +472,14 @@ jobs:
             kubectl -n "${NS}" get services -l "app.kubernetes.io/instance=${RELEASE_NAME}-${i}" --no-headers 2>/dev/null | wc -l | xargs -I {} echo "  Services: {}"
             kubectl -n "${NS}" get ingress -l "app.kubernetes.io/instance=${RELEASE_NAME}-${i}" --no-headers 2>/dev/null | wc -l | xargs -I {} echo "  Ingresses: {}"
           done
-          
+
           echo ""
           echo "📈 Overall Statistics:"
           echo "---------------------"
           kubectl -n "${NS}" get pods --no-headers 2>/dev/null | wc -l | xargs -I {} echo "  Total Pods: {}"
           kubectl -n "${NS}" get services --no-headers 2>/dev/null | wc -l | xargs -I {} echo "  Total Services: {}"
           kubectl -n "${NS}" get ingress --no-headers 2>/dev/null | wc -l | xargs -I {} echo "  Total Ingresses: {}"
-          
+
           echo ""
           echo "✅ Omniversal Umbrella Deployment Complete"
 
@@ -487,7 +488,7 @@ jobs:
           NS: ${{ github.event.inputs.namespace || 'korenet' }}
         run: |
           echo "🧪 Testing critical endpoints..."
-          
+
           critical_domains=(
             "api.korenet.cloud"
             "fabric.korenet.cloud"
@@ -497,7 +498,7 @@ jobs:
             "ledger.korenet.cloud"
             "globalmesh.korenet.cloud"
           )
-          
+
           for domain in "${critical_domains[@]}"; do
             echo "Testing https://${domain}/health"
             if curl -f -s -k --max-time 10 "https://${domain}/health" > /dev/null 2>&1; then

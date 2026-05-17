@@ -2,6 +2,7 @@ FROM python:3.11-slim
 LABEL version="7.7.7"
 
 WORKDIR /app
+ENV PYTHONIOENCODING=utf-8
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -12,11 +13,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
-COPY webhook-requirements.txt .
+COPY services/external_integrations/webhooks/webhook-requirements.txt .
 RUN pip install --no-cache-dir -r webhook-requirements.txt
 
 # Copy application code
-COPY services/external_integrations/webhooks/ services/external_integrations/webhooks/
+COPY services/external_integrations/webhooks/ ./webhooks/
 
 # Create necessary directories
 RUN mkdir -p /app/fabric /app/logs /app/webhook-secrets
@@ -36,4 +37,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 EXPOSE 3000
 
 # Run the application
-CMD ["python", "-m", "services.external_integrations.webhooks.webhook_handler"]
+CMD ["python", "-m", "webhooks.webhook_handler"]

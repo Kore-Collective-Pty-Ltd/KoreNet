@@ -9,6 +9,7 @@ WORKDIR /src
 # Copy project files
 COPY ["SentinelWebApi/SentinelWebApi.csproj", "SentinelWebApi/"]
 COPY ["Sentinel.Core/Sentinel.Core.csproj", "Sentinel.Core/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 
 # Restore dependencies
 RUN dotnet restore "SentinelWebApi/SentinelWebApi.csproj"

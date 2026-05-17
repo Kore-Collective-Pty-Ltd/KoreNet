@@ -28,7 +28,8 @@ pre-commit==3.4.0
 python-dotenv==1.0.0
 SQLAlchemy==2.0.36
 # Optional DB drivers (install as needed):
-psycopg[binary]==3.2.2    # PostgreSQL
+psycopg[binary]==3.2.2    # PostgreSQL (psycopg3)
+psycopg2-binary==2.9.9    # PostgreSQL (psycopg2 legacy driver)
 # mysqlclient==2.2.4        # MySQL/MariaDB (requires build tools)
 # pymssql==2.3.2            # SQL Server (or use ODBC driver)
 # pyodbc==5.2.0             # SQL Server via ODBC

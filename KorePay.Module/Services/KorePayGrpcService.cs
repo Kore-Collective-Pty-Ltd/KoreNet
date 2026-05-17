@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using KorePay.Module.Protos;
 
 namespace KorePay.Module.Services;
@@ -11,10 +12,12 @@ namespace KorePay.Module.Services;
     public class KorePayGrpcService : Protos.KorePayService.KorePayServiceBase
 {
     private readonly IKorePayService _service;
+    private readonly ILogger<KorePayGrpcService> _logger;
 
-    public KorePayGrpcService(IKorePayService service)
+    public KorePayGrpcService(IKorePayService service, ILogger<KorePayGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

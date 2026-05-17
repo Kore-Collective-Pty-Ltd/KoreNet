@@ -4,22 +4,43 @@ LABEL version="7.7.7"
 WORKDIR /src
 
 # Copy project files
-COPY ["KoreNet/KoreNet.csproj", "KoreNet/"]
-COPY ["Kore.ISO20022/Kore.ISO20022.csproj", "Kore.ISO20022/"]
-COPY ["Kore.Shared/Kore.Shared.csproj", "Kore.Shared/"]
-COPY ["../Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["src/KoreNet/KoreNet.csproj", "src/KoreNet/"]
+COPY ["src/Kore.Shared/Kore.Shared.csproj", "src/Kore.Shared/"]
+COPY ["src/Kore.ISO20022/Kore.ISO20022.csproj", "src/Kore.ISO20022/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
+COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
+COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/"]
+COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/"]
+COPY ["src/KoreNet.Config/KoreNet.Config.csproj", "src/KoreNet.Config/"]
+COPY ["src/KoreNet.Shared.Contracts/KoreNet.Shared.Contracts.csproj", "src/KoreNet.Shared.Contracts/"]
+COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/KoreNet.GenesisFinalization.Host.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Host/"]
+COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/KoreNet.GenesisFinalization.Application.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Application/"]
+COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/KoreNet.GenesisFinalization.Infrastructure.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Infrastructure/"]
+COPY ["src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Core/KoreNet.GenesisFinalization.Core.csproj", "src/modules/KoreNet.GenesisFinalization/KoreNet.GenesisFinalization.Core/"]
+COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/"]
+COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Application/KoreNet.PostGenesisVerification.Application.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Application/"]
+COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/KoreNet.PostGenesisVerification.Infrastructure.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Infrastructure/"]
+COPY ["src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Core/KoreNet.PostGenesisVerification.Core.csproj", "src/modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Core/"]
 
 # Restore dependencies
-RUN dotnet restore "KoreNet/KoreNet.csproj"
+RUN dotnet restore "src/KoreNet/KoreNet.csproj"
 
 # Copy source code
-COPY KoreNet/ KoreNet/
-COPY Kore.ISO20022/ Kore.ISO20022/
-COPY Kore.Shared/ Kore.Shared/
-COPY ../Common.Fabric/ Common.Fabric/
+COPY src/KoreNet/ src/KoreNet/
+COPY src/Kore.Shared/ src/Kore.Shared/
+COPY src/Kore.ISO20022/ src/Kore.ISO20022/
+COPY Common.Fabric/ Common.Fabric/
+COPY Fabric.Data/ Fabric.Data/
+COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
+COPY src/KoreNet.Config/ src/KoreNet.Config/
+COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/
+COPY src/modules/ src/modules/
 
 # Build and publish
-WORKDIR /src/KoreNet
+WORKDIR /src/src/KoreNet
 RUN dotnet publish "KoreNet.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage

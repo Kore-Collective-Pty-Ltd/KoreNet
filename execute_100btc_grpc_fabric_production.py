@@ -20,13 +20,10 @@ OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-GRPC-FABRIC-{TIMESTAMP}"
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
 if not LICK_HMAC_KEY:
-
-    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 SUPERADMIN_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
@@ -35,7 +32,7 @@ def generate_lick_signature(body_json, timestamp_ms):
     """Generate LICK HMAC-SHA256 signature"""
     canonical = body_json + "\n" + str(timestamp_ms)
     signature = hmac.new(
-        LICK_HMAC_KEY.encode("utf-8"), canonical.encode("utf-8"), hashlib.sha256
+        LICK_HMAC_KEY, canonical.encode("utf-8"), hashlib.sha256
     ).hexdigest()
     return signature
 
@@ -134,13 +131,14 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

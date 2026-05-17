@@ -85,12 +85,14 @@ GRPC_ENDPOINT = os.getenv("KORENET_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 JWT_SECRET = os.environ["JWT_SECRET"]
 
 # LICK Configuration
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]) or os.getenv(
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
     "LICK_HMAC_SECRET"
 )
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Payment Configuration
 PAYMENT_CONFIG = {
     "amount": 35000000.00,

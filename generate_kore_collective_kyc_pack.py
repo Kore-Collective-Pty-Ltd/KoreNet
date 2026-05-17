@@ -142,7 +142,7 @@ BANKS = {
         "ncd_holdings": [
             {
                 "ncd_id": "SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B",
-                "isin": "ZASBSA202512209C5E8",
+                "isin": "ZA2025122094",
                 "principal": Decimal("5000000000"),
                 "currency": "USD",
                 "maturity": "2030-12-19",
@@ -485,7 +485,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), message.encode(), hashlib.sha256
+        lick_key, message.encode(), hashlib.sha256
     ).hexdigest()
     return signature, str(timestamp)
 

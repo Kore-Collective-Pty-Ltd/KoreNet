@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -262,8 +262,8 @@ namespace Common.Fabric.Services
         private readonly ILickSigner _lickSigner;
         private readonly HttpClient _httpClient;
 
-        private const string UMA_MODULE_ENDPOINT = "http://uma.default.svc.cluster.local:8080";
-        private const string UMA_GRPC_ENDPOINT = "http://uma.default.svc.cluster.local:50051";
+        private const string UMA_MODULE_ENDPOINT = "http://uma.korenet.svc.cluster.local:8080";
+        private const string UMA_GRPC_ENDPOINT = "http://uma.korenet.svc.cluster.local:50051";
 
         // Cross-module integration targets
         private static readonly List<string> IntegratedModules = new()

@@ -1,5 +1,6 @@
 using Grpc.Core;
 using KoreLedger.Module.Protos;
+using Microsoft.Extensions.Logging;
 
 namespace KoreLedger.Module.Services;
 
@@ -11,6 +12,7 @@ namespace KoreLedger.Module.Services;
     public class KoreLedgerGrpcService : Protos.KoreLedgerService.KoreLedgerServiceBase
 {
     private readonly IKoreLedgerService _service;
+    private readonly ILogger<KoreLedgerGrpcService>? _logger;
 
     public KoreLedgerGrpcService(IKoreLedgerService service)
     {

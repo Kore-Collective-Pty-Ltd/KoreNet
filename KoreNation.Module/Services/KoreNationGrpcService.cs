@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using KoreNation.Module;
 
 namespace KoreNation.Module.Services;
@@ -6,10 +7,12 @@ namespace KoreNation.Module.Services;
 public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService.KoreNationServiceBase
 {
     private readonly IKoreNationService _service;
+    private readonly ILogger<KoreNationGrpcService> _logger;
 
-    public KoreNationGrpcService(IKoreNationService service)
+    public KoreNationGrpcService(IKoreNationService service, ILogger<KoreNationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

@@ -103,10 +103,8 @@ class PostSettlementMonitor:
                 logger.info("✅ Retrieved HMAC key from Azure Key Vault")
                 
             except Exception as vault_error:
-                logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
-                self.hmac_key_bytes = hmac_key.encode("utf-8")
-                logger.info("✅ Using fallback HMAC key from environment")
+                logger.error(f"LICK HMAC key retrieval failed — refusing to proceed: {vault_error}")
+                raise RuntimeError(f"Sovereign key unavailable: {vault_error}") from vault_error
             
             self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
             if not self.production_token:

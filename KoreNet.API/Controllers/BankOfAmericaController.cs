@@ -5,6 +5,7 @@ using KoreNet.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -13,13 +14,19 @@ namespace KoreNet.API.Controllers
     [AllowAnonymous]
     public class BankOfAmericaController : ControllerBase
     {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BankOfAmericaController> _logger;
         private readonly IBankOfAmericaService _bofaService;
 
         public BankOfAmericaController(
             ILogger<BankOfAmericaController> logger,
-            IBankOfAmericaService bofaService)
+            IBankOfAmericaService bofaService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _logger = logger;
             _bofaService = bofaService;
         }
@@ -249,20 +256,7 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(200)]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "Bank of America Integration Service",
-                timestamp = DateTime.UtcNow,
-                endpoints = new[]
-                {
-                    "/api/bank-of-america/create-vault",
-                    "/api/bank-of-america/pull-liquidity",
-                    "/api/bank-of-america/generate-pacs008",
-                    "/api/bank-of-america/broadcast-wallet",
-                    "/api/bank-of-america/submit-payment"
-                }
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
     
     /// <summary>
@@ -275,11 +269,23 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "BankOfAmerica", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "BankOfAmerica-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("BankOfAmerica", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "BankOfAmerica",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Uv Visibility.
@@ -291,11 +297,22 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
-    {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankOfAmerica", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "BankOfAmerica",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Gfo Execute.
@@ -307,11 +324,13 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
-    {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "BankOfAmerica", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[{Service}] GFO Execute", "BankOfAmerica");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankOfAmerica", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "BankOfAmerica", timestamp = DateTime.UtcNow });
+        }
 
 
     /// <summary>
@@ -427,20 +446,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "BankOfAmerica",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
 

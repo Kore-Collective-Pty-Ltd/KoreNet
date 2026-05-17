@@ -171,7 +171,10 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
         jwt_token = os.getenv("JWT_BEARER", "") or os.getenv("JWT_SECRET", "")
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("LICK_HMAC_SECRET", "")
     if not lick_key:
-        lick_key = os.getenv("JWT_SECRET", "")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not jwt_token:
         raise RuntimeError(
             "Production enforcement: KORENET_PROD_TOKEN or KORENET_JWT_SECRET required "
@@ -185,7 +188,7 @@ def get_lick_headers(payload_json: str) -> Dict[str, str]:
     lick_ts = str(int(time.time()))
     canonical = payload_json + "\n" + lick_ts
     lick_sig = hmac_mod.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     sentinel_trace = uuid.uuid4().hex
     return {

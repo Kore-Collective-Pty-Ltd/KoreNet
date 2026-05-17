@@ -223,10 +223,8 @@ class LICKAuthenticator:
     def _get_lick_secret(self) -> str:
         """Get LICK HMAC secret from Azure Key Vault or environment"""
         # Try environment variable first
-        secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not secret:
+        secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         if secret:
             return secret

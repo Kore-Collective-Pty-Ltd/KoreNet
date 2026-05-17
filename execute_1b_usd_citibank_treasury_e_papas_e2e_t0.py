@@ -209,10 +209,8 @@ class CitibankTreasuryEPapasE2ET0Transfer:
 
         # Try environment variables first
         jwt_secret = os.getenv("JWT_SECRET")
-        lick_secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not lick_secret:
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_secret:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_secret:
@@ -250,15 +248,8 @@ class CitibankTreasuryEPapasE2ET0Transfer:
             return jwt_secret, lick_secret
 
         except Exception as e:
-            logger.warning(f"Azure Key Vault access failed: {e}")
-            logger.warning("Using development fallback secrets")
-
-            jwt_secret = "kore-development-jwt-secret-key-for-testing-purposes-only"
-            lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
-
-            self.lick_secret = lick_secret
-            self.hmac_key_bytes = lick_secret.encode("utf-8")
-            return jwt_secret, lick_secret
+            logger.error(f"Azure Key Vault access failed: {e}")
+            raise RuntimeError(f"Sovereign secret fetch failed. Refusing to proceed with hardcoded credentials: {e}") from e
 
     def generate_jwt_token(self, secret: str) -> Optional[str]:
         """Generate superadmin JWT token with enhanced permissions"""

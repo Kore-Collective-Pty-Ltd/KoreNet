@@ -73,7 +73,7 @@ FABRIC_DATA_HOST = os.getenv("FABRIC_DATA_HOST", "fabric.korenet.cloud")
 FABRIC_DATA_PORT = int(os.getenv("FABRIC_DATA_PORT", "443"))
 
 # LICK Authentication
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
 JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Output directory

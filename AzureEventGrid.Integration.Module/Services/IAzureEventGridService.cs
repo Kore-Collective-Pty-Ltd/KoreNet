@@ -12,9 +12,9 @@ public interface IAzureEventGridService
     Task<EventSubscription> GetSubscriptionAsync(string subscriptionId);
     Task<IEnumerable<EventSubscription>> ListSubscriptionsAsync(string topicName);
     Task<bool> DeleteSubscriptionAsync(string subscriptionId);
-    Task<TopicInfo> CreateTopicAsync(TopicRequest request);
-    Task<TopicInfo> GetTopicAsync(string topicName);
-    Task<IEnumerable<TopicInfo>> ListTopicsAsync();
+    Task<EventGridTopicInfo> CreateTopicAsync(TopicRequest request);
+    Task<EventGridTopicInfo> GetTopicAsync(string topicName);
+    Task<IEnumerable<EventGridTopicInfo>> ListTopicsAsync();
     Task<bool> DeleteTopicAsync(string topicName);
     Task<EventDeliveryStatus> GetDeliveryStatusAsync(string eventId);
     Task<IEnumerable<DeadLetterEvent>> GetDeadLetterEventsAsync(string subscriptionId);
@@ -60,7 +60,7 @@ public record TopicRequest(
     string Location,
     Dictionary<string, string> Tags);
 
-public record TopicInfo(
+public record EventGridTopicInfo(
     string Id,
     string Name,
     string Endpoint,

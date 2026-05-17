@@ -1,0 +1,31 @@
+# Emergency Payroll Release (PNR) — operational binding
+version: "1.0.0"
+ticketType: EMERGENCY-PAYROLL-RELEASE
+priority: CRITICAL
+batchNameDefault: EMERGENCY PAYROLL
+sourceAccount:
+  label: Standard Bank Operational Account
+  ssiRef: KORE-STD-SETTLEMENT-ZAR-001
+  swiftBic: SBZAZAJJ
+rails:
+  domestic:
+    country: ZA
+    currency: ZAR
+    rail: EFT
+  international:
+    rail: SWIFT_MX_pacs.008
+authorisers:
+  - guy@korenet.cloud
+  - millicent@korenet.cloud
+ceoNotified: Bryan Maiden
+ingress:
+  mailboxes:
+    - acbops@korenet.cloud
+    - acbliquidityops@korenet.cloud
+failClosed:
+  - no_crm_ticket
+  - no_teams_visibility
+  - no_authoriser_approval
+  - no_mt199_ack
+  - missing_ssi_hold
+  - no_plaintext_payslips

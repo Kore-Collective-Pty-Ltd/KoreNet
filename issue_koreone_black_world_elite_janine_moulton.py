@@ -226,31 +226,18 @@ class POPDocument:
 
 
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        print("Azure SDK not available, using fallback key")
-        return None
-
-    try:
-        credential = DefaultAzureCredential()
-        client = SecretClient(vault_url=AZURE_KEY_VAULT_URL, credential=credential)
-        secret = client.get_secret(LICK_SECRET_NAME)
-
-        if secret.value:
-            key_bytes = secret.value.encode("utf-8")
-            print(
-                f"Successfully fetched LICK HMAC key from Azure Key Vault ({len(key_bytes)} bytes)"
-            )
-            return key_bytes
-    except Exception as e:
-        print(f"Failed to fetch from Azure Key Vault: {e}")
-
-    return None
+    """Fetch LICK HMAC key — delegates to sovereign fail-closed shim. No fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _sovereign_fetch
+    return _sovereign_fetch()
 
 
 def get_fallback_hmac_key() -> bytes:
-    """Get fallback HMAC key for local orchestration"""
-    return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity-card-issuance"
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    key = _shim()
+    if not key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    return key
 
 
 def generate_lick_signature(

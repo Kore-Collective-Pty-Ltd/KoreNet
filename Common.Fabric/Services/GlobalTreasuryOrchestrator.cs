@@ -52,12 +52,12 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
 
     private static readonly Dictionary<string, string> TreasuryServiceEndpoints = new()
     {
-        { "treasury", "http://korenet-treasury.default.svc.cluster.local" },
-        { "treasury-module", "http://korenet-treasury-module.default.svc.cluster.local" },
-        { "korevault-master", "http://korenet-korevault-master.default.svc.cluster.local" },
-        { "korevault-ledger", "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "koresettlement", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "masterledger", "http://korenet-masterledger.default.svc.cluster.local" }
+        { "treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "treasury-module", "http://korenet-treasury-module.korenet.svc.cluster.local" },
+        { "korevault-master", "http://korenet-korevault-master.korenet.svc.cluster.local" },
+        { "korevault-ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "koresettlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "masterledger", "http://korenet-masterledger.korenet.svc.cluster.local" }
     };
 
     private readonly ILickSigner _lickSigner;
@@ -80,7 +80,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             var response = await _httpClient.GetAsync(
-                $"http://korenet-treasury.default.svc.cluster.local/api/treasury/position/{currency}", ct);
+                $"http://korenet-treasury.korenet.svc.cluster.local/api/treasury/position/{currency}", ct);
             if (!response.IsSuccessStatusCode)
                 return new TreasuryPositionResult(currency, 0m, 0m, 0m, 0m, DateTime.UtcNow);
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
@@ -104,7 +104,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             var response = await _httpClient.PostAsJsonAsync(
-                "http://korenet-treasury.default.svc.cluster.local/api/treasury/allocate",
+                "http://korenet-treasury.korenet.svc.cluster.local/api/treasury/allocate",
                 new { DestinationId = destinationId, Amount = amount, Currency = currency, Purpose = purpose, AllocationId = allocationId }, ct);
             return new TreasuryAllocationResult(destinationId, amount, currency, purpose, response.IsSuccessStatusCode, allocationId, DateTime.UtcNow);
         }
@@ -122,7 +122,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             var response = await _httpClient.PostAsJsonAsync(
-                "http://korenet-treasury.default.svc.cluster.local/api/treasury/reserve",
+                "http://korenet-treasury.korenet.svc.cluster.local/api/treasury/reserve",
                 new { Currency = currency, ReserveAmount = reserveAmount, Actor = actor, AuditId = auditId }, ct);
             return new TreasuryReserveResult(currency, reserveAmount, actor, response.IsSuccessStatusCode, auditId, DateTime.UtcNow);
         }
@@ -139,7 +139,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             var response = await _httpClient.PostAsJsonAsync(
-                "http://korenet-treasury.default.svc.cluster.local/api/treasury/reconcile",
+                "http://korenet-treasury.korenet.svc.cluster.local/api/treasury/reconcile",
                 new { ValueDate = valueDate }, ct);
             if (!response.IsSuccessStatusCode)
                 return new TreasuryReconciliationResult(0, 0, 0m, false, valueDate, DateTime.UtcNow);
@@ -163,7 +163,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             var response = await _httpClient.PostAsJsonAsync(
-                "http://korenet-treasury.default.svc.cluster.local/api/treasury/sovereignty/assert",
+                "http://korenet-treasury.korenet.svc.cluster.local/api/treasury/sovereignty/assert",
                 new { SovereigntyId = sovereigntyId, Actor = actor, Signatories = FourSignatories }, ct);
             return new TreasurySovereigntyResult(sovereigntyId, actor, response.IsSuccessStatusCode, FourSignatories, DateTime.UtcNow);
         }
@@ -252,7 +252,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -263,7 +263,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GlobalTreasuryOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalTreasuryOrchestrator] UV EventHub publish failed"); }
@@ -322,7 +322,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -347,7 +347,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GlobalTreasuryOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalTreasuryOrchestrator] Quantum EventHub publish failed"); }
@@ -360,7 +360,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -389,7 +389,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GlobalTreasuryOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -468,7 +468,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GlobalTreasuryOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -583,7 +583,7 @@ public class GlobalTreasuryOrchestrator : IGlobalTreasuryOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalTreasuryOrchestrator", timestamp = DateTime.UtcNow }, ct);

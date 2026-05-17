@@ -6,9 +6,10 @@ EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["KoreNet.WCF.csproj", "./"]
-RUN dotnet restore "KoreNet.WCF.csproj"
+COPY ["WCF-Integration/Modern-WCF/src/KoreNet.WCF.csproj", "WCF-Integration/Modern-WCF/src/"]
+RUN dotnet restore "WCF-Integration/Modern-WCF/src/KoreNet.WCF.csproj"
 COPY . .
+WORKDIR /src/WCF-Integration/Modern-WCF/src
 RUN dotnet build "KoreNet.WCF.csproj" -c Release -o /app/build
 
 FROM build AS publish

@@ -1,4 +1,5 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Auth;
 using Common.Fabric.KoreChain;
 using Common.Fabric.Logging;
 using KoreNation.Genesis.Module;
@@ -17,12 +18,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new() { Title = "KoreNation Genesis API", Version = "7.7.7" });
 });
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.RequireHttpsMetadata = true;
-        options.SaveToken = true;
-    });
+builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
 
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));

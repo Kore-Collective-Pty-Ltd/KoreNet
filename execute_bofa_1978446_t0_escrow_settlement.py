@@ -161,12 +161,11 @@ def fetch_lick_secret_from_keyvault() -> str:
 def get_lick_secret() -> str:
     """Get LICK HMAC secret from environment or Azure Key Vault"""
     lick_secret = (
-        os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-        or os.getenv("LICK_SECRET")
+        __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         or os.getenv("LICK_HMAC_SECRET")
     )
     if not lick_secret:
-        lick_secret = os.environ["JWT_SECRET"]
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if lick_secret:
         return lick_secret
 

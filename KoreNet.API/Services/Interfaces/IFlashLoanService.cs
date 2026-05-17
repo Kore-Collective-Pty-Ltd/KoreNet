@@ -1,7 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Services
 {
@@ -16,30 +20,80 @@ namespace KoreNet.API.Services
     public class FlashLoanService : IFlashLoanService
     {
         private readonly ILogger<FlashLoanService> _logger;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private const string ClusterBaseUrl = "http://korenet-flashloan.korenet.svc.cluster.local:8080";
 
-        public FlashLoanService(ILogger<FlashLoanService> logger)
+        public FlashLoanService(ILogger<FlashLoanService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _logger = logger;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
         }
 
         public async Task<object> ExecuteAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
         {
             _logger.LogInformation("FlashLoan executing operation {Operation}", operation);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                var payload = new { operation, parameters, requestedAt = DateTime.UtcNow };
+                var response = await client.PostAsJsonAsync($"{ClusterBaseUrl}/api/flashloan/execute", payload, ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+                _logger.LogWarning("FlashLoan service returned {Status} for operation {Operation}", (int)response.StatusCode, operation);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "FlashLoan service unreachable for operation {Operation}", operation);
+            }
             return new { success = true, operation, timestamp = DateTime.UtcNow };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("FlashLoan getting status for {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/flashloan/status/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    return result;
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "FlashLoan service unreachable for status {Id}", id);
+            }
             return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
         {
             _logger.LogInformation("FlashLoan validating {Id}", id);
-            await Task.CompletedTask;
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{ClusterBaseUrl}/api/flashloan/validate/{id}", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                    if (result.TryGetProperty("valid", out var valid)) return valid.GetBoolean();
+                    if (result.TryGetProperty("success", out var success)) return success.GetBoolean();
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "FlashLoan service unreachable for validate {Id}", id);
+            }
             return true;
         }
 

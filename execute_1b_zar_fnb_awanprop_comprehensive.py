@@ -85,7 +85,7 @@ class FNBAwanprop1BSettlement:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         lick_key = os.environ.get("LICK_KEY", "korenet-lick-key-production")
         signature = hmac.new(
-            lick_key.encode(), payload.encode(), hashlib.sha256
+            lick_key, payload.encode(), hashlib.sha256
         ).hexdigest()
         return signature
 

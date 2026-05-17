@@ -127,10 +127,8 @@ def generate_lick_signature(
 ) -> str:
     """Generate LICK HMAC-SHA256 signature for specified variant"""
     if secret is None:
-        secret = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not secret:
+        secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
             secret = os.environ["JWT_SECRET"]
 
     message = f"{variant}:{body}\n{timestamp}"
@@ -225,10 +223,8 @@ class GFOReplayExecutor:
         self.jwt_token = os.getenv(
             "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
         ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not self.lick_key:
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.lick_key:
             self = os.environ["JWT_SECRET"]
 
         if not self.jwt_token:
@@ -236,17 +232,20 @@ class GFOReplayExecutor:
             self.jwt_token = self._generate_jwt()
 
         if not self.lick_key:
-            self.lick_key = "KORE-LICK-PRODUCTION-KEY"
+            raise RuntimeError(
+                "[GFO_REPLAY] CRITICAL: LICK key not set. "
+                "Set KORE_LICK_HMAC_KEY env var or ensure KV access. Fail-closed."
+            )
 
     def _generate_jwt(self) -> str:
         """Generate JWT token for authentication"""
         try:
             import jwt as pyjwt
 
-            jwt_secret = os.getenv(
-                "JWT_SECRET",
-                hashlib.sha256(f"KORE-JWT-{self.session_id}".encode()).hexdigest(),
-            )
+            jwt_secret = os.getenv("JWT_SECRET")
+            if not jwt_secret:
+                from sovereign_key_provider import get_jwt_hmac_key
+                jwt_secret = get_jwt_hmac_key().decode("utf-8")
 
             payload = {
                 "sub": "superadmin@korenet.cloud",
@@ -686,13 +685,16 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

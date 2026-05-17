@@ -48,7 +48,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
-    ?? "Host=postgres-service.default.svc.cluster.local;Port=5432;Database=fabricdb;Username=postgres;Password=postgres";
+    ?? "Host=postgres-service.korenet.svc.cluster.local;Port=5432;Database=fabricdb;Username=postgres;Password=postgres";
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -72,7 +72,7 @@ builder.Services.AddHttpClient("WebhookClient");
 builder.Services.AddStackExchangeRedisCache(options =>
 {
     options.Configuration = builder.Configuration["Redis:ConnectionString"] 
-        ?? "redis-service.default.svc.cluster.local:6379";
+        ?? "redis-service.korenet.svc.cluster.local:6379";
 });
 
 builder.Services.AddScoped<IKoreIdService, KoreIdService>();

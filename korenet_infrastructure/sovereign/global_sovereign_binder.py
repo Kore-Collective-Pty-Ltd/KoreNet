@@ -110,7 +110,16 @@ def _account_id() -> str:
 
 
 def _lick_sig(data: str) -> str:
-    key = os.environ.get("KORE_LICK_HMAC_KEY", "SOVEREIGN_LICK_MASTER_KEY")
+    key = (
+        os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_KEY")
+    )
+    if not key:
+        raise RuntimeError(
+            "[SOVEREIGN_LICK_KEY_MISSING] KORE_LICK_HMAC_KEY (or UNIVERSAL_LICK_HMAC_KEY / LICK_HMAC_KEY) "
+            "env var not set — global_sovereign_binder refuses to sign with an insecure default key."
+        )
     import hmac
 
     return hmac.new(key.encode(), data.encode(), hashlib.sha256).hexdigest()
