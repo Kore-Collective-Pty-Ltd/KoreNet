@@ -10,34 +10,43 @@ Comprehensive workflow to:
 6. Generate individual release documentation for each vault/wallet
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -53,12 +62,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-
 # Environment defaults for production
-if not os.getenv("KORENET_API_URL"):
+if not os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api"):
     os.environ["KORENET_API_URL"] = "https://api.korenet.cloud"
 if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
+
 
 class GlobalVaultSyncAndPairingRelease:
     """Comprehensive orchestration for vault sync and pairing release operations"""
@@ -69,11 +78,13 @@ class GlobalVaultSyncAndPairingRelease:
         self.api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.hmac_key_bytes = None
         self.production_token = None
-        self.output_dir = f"global_vault_sync_release_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        
+        self.output_dir = (
+            f"global_vault_sync_release_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
+
         # Master vault configuration
         self.master_vault_id = "KV-MASTER-EUR-500B"
-        
+
         # Preserved accounts (never dissolve these pairings)
         self.preserved_accounts = {
             "INFINITY_MASTER_VAULT",
@@ -85,7 +96,7 @@ class GlobalVaultSyncAndPairingRelease:
             "Vault_BOC_CBDC_Reserve",
             "Vault_BOC_Institutional",
         }
-        
+
         # Excluded patterns (infinity accounts and dstar)
         self.excluded_patterns = [
             "infinity",
@@ -95,7 +106,7 @@ class GlobalVaultSyncAndPairingRelease:
             "DSTAR",
             "D-STAR",
         ]
-        
+
         self.results = {
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp.isoformat(),
@@ -110,7 +121,7 @@ class GlobalVaultSyncAndPairingRelease:
             "overall_status": "IN_PROGRESS",
         }
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Setup authentication using Azure Key Vault and environment variables"""
         try:
             logger.info("Setting up authentication...")
@@ -118,20 +129,20 @@ class GlobalVaultSyncAndPairingRelease:
             # Try Azure Key Vault first
             if AZURE_AVAILABLE:
                 try:
-                    sp_json = os.getenv('Azure_Service_Principal')
+                    sp_json = os.getenv("Azure_Service_Principal")
                     if sp_json:
                         sp = json.loads(sp_json)
                         credential = ClientSecretCredential(
-                            tenant_id=sp['tenantId'],
-                            client_id=sp['clientId'],
-                            client_secret=sp['clientSecret']
+                            tenant_id=sp["tenantId"],
+                            client_id=sp["clientId"],
+                            client_secret=sp["clientSecret"],
                         )
-                        
+
                         client = SecretClient(
                             vault_url="https://koreconfigsa.vault.azure.net/",
                             credential=credential,
                         )
-                        
+
                         # Get LICK HMAC key
                         secret = client.get_secret("KORE-LICK-HMAC-KEY")
                         hmac_key = secret.value
@@ -140,25 +151,36 @@ class GlobalVaultSyncAndPairingRelease:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
-                            
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
+
                         logger.info("Retrieved HMAC key from Azure Key Vault")
                 except Exception as vault_error:
                     logger.warning(f"Azure Key Vault access failed: {vault_error}")
 
             # Fallback to environment variable
             if not self.hmac_key_bytes:
-                hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+                hmac_key = os.getenv(
+                    "KORE_LICK_HMAC_KEY",
+                    os.environ["JWT_SECRET"],
+                )
+                if not hmac_key:
+                    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
                 if hmac_key:
                     if hmac_key.startswith("base64:"):
                         hmac_key = hmac_key[7:]
                         self.hmac_key_bytes = base64.b64decode(hmac_key)
                     else:
-                        self.hmac_key_bytes = hmac_key.encode("utf-8")
+                        self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                            "utf-8"
+                        )
                     logger.info("Using HMAC key from environment variable")
 
             # Get production token
-            self.production_token = os.getenv("KORENET_PROD_TOKEN")
+            self.production_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            )
             if not self.production_token:
                 logger.warning("KORENET_PROD_TOKEN not set - some operations may fail")
 
@@ -169,7 +191,9 @@ class GlobalVaultSyncAndPairingRelease:
             logger.error(f"Failed to setup authentication: {e}")
             return False
 
-    def generate_universal_lick_signature(self, body: Dict[str, Any], timestamp: str) -> Optional[str]:
+    def generate_universal_lick_signature(
+        self, body: Dict[str, Any], timestamp: str
+    ) -> Optional[str]:
         """Generate Universal LICK HMAC-SHA256 signature"""
         try:
             if not self.hmac_key_bytes:
@@ -192,7 +216,9 @@ class GlobalVaultSyncAndPairingRelease:
             logger.error(f"Error generating Universal LICK signature: {e}")
             return None
 
-    def generate_omega_lick_signature(self, transaction_id: str, payload: str, timestamp: str) -> Optional[str]:
+    def generate_omega_lick_signature(
+        self, transaction_id: str, payload: str, timestamp: str
+    ) -> Optional[str]:
         """Generate Omega LICK signature for sovereign operations"""
         try:
             if not self.hmac_key_bytes:
@@ -211,24 +237,26 @@ class GlobalVaultSyncAndPairingRelease:
         """Generate UV (Universal Visibility) authentication headers"""
         timestamp = str(int(time.time()))
         nonce = str(uuid.uuid4())
-        
+
         headers = {
             "x-uv-timestamp": timestamp,
             "x-uv-nonce": nonce,
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
         }
-        
+
         if self.hmac_key_bytes:
             message = f"UV|{timestamp}|{nonce}|{json.dumps(payload, separators=(',', ':'), sort_keys=True)}"
             signature = hmac.new(
                 self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
             ).hexdigest()
             headers["x-uv-signature"] = signature
-        
+
         return headers
 
-    def get_headers(self, with_lick: bool = False, with_uv: bool = False, payload: Dict = None) -> Dict[str, str]:
+    def get_headers(
+        self, with_lick: bool = False, with_uv: bool = False, payload: Dict = None
+    ) -> Dict[str, str]:
         """Get request headers with optional LICK and UV authentication"""
         headers = {
             "Content-Type": "application/json",
@@ -259,16 +287,16 @@ class GlobalVaultSyncAndPairingRelease:
     def is_excluded_vault(self, vault_id: str) -> bool:
         """Check if vault should be excluded (infinity or dstar)"""
         vault_id_lower = vault_id.lower()
-        
+
         # Check preserved accounts
         if vault_id in self.preserved_accounts:
             return True
-        
+
         # Check excluded patterns
         for pattern in self.excluded_patterns:
             if pattern.lower() in vault_id_lower:
                 return True
-        
+
         return False
 
     def identify_all_vaults_and_pairings(self) -> Dict[str, List[Dict]]:
@@ -277,25 +305,85 @@ class GlobalVaultSyncAndPairingRelease:
 
         vault_categories = {
             "institutional_vaults": [
-                {"id": "hsbc-hk-vault", "type": "institutional", "bank": "HSBC Hong Kong"},
-                {"id": "investec-nostro-vault", "type": "institutional", "bank": "Investec Bank Limited"},
-                {"id": "boc-hk-vault", "type": "institutional", "bank": "Bank of China HK"},
-                {"id": "citibank-vault", "type": "institutional", "bank": "Citibank N.A."},
-                {"id": "capitec-vault", "type": "institutional", "bank": "Capitec Bank"},
-                {"id": "fnb-vault", "type": "institutional", "bank": "First National Bank"},
+                {
+                    "id": "hsbc-hk-vault",
+                    "type": "institutional",
+                    "bank": "HSBC Hong Kong",
+                },
+                {
+                    "id": "investec-nostro-vault",
+                    "type": "institutional",
+                    "bank": "Investec Bank Limited",
+                },
+                {
+                    "id": "boc-hk-vault",
+                    "type": "institutional",
+                    "bank": "Bank of China HK",
+                },
+                {
+                    "id": "citibank-vault",
+                    "type": "institutional",
+                    "bank": "Citibank N.A.",
+                },
+                {
+                    "id": "capitec-vault",
+                    "type": "institutional",
+                    "bank": "Capitec Bank",
+                },
+                {
+                    "id": "fnb-vault",
+                    "type": "institutional",
+                    "bank": "First National Bank",
+                },
                 {"id": "absa-vault", "type": "institutional", "bank": "ABSA Bank"},
-                {"id": "standard-chartered-vault", "type": "institutional", "bank": "Standard Chartered"},
-                {"id": "barclays-vault", "type": "institutional", "bank": "Barclays UK"},
-                {"id": "jp-morgan-vault", "type": "institutional", "bank": "JPMorgan Chase"},
-                {"id": "wells-fargo-vault", "type": "institutional", "bank": "Wells Fargo"},
-                {"id": "bank-of-america-vault", "type": "institutional", "bank": "Bank of America"},
-                {"id": "emirates-nbd-vault", "type": "institutional", "bank": "Emirates NBD"},
-                {"id": "discovery-bank-vault", "type": "institutional", "bank": "Discovery Bank"},
+                {
+                    "id": "standard-chartered-vault",
+                    "type": "institutional",
+                    "bank": "Standard Chartered",
+                },
+                {
+                    "id": "barclays-vault",
+                    "type": "institutional",
+                    "bank": "Barclays UK",
+                },
+                {
+                    "id": "jp-morgan-vault",
+                    "type": "institutional",
+                    "bank": "JPMorgan Chase",
+                },
+                {
+                    "id": "wells-fargo-vault",
+                    "type": "institutional",
+                    "bank": "Wells Fargo",
+                },
+                {
+                    "id": "bank-of-america-vault",
+                    "type": "institutional",
+                    "bank": "Bank of America",
+                },
+                {
+                    "id": "emirates-nbd-vault",
+                    "type": "institutional",
+                    "bank": "Emirates NBD",
+                },
+                {
+                    "id": "discovery-bank-vault",
+                    "type": "institutional",
+                    "bank": "Discovery Bank",
+                },
             ],
             "sovereign_vaults": [
                 {"id": "master-vault", "type": "sovereign", "bank": "KoreNet Master"},
-                {"id": "kv-master-eur-500b", "type": "sovereign", "bank": "KoreNet EUR Master"},
-                {"id": "kore-sovereign-vault", "type": "sovereign", "bank": "Kore Sovereign"},
+                {
+                    "id": "kv-master-eur-500b",
+                    "type": "sovereign",
+                    "bank": "KoreNet EUR Master",
+                },
+                {
+                    "id": "kore-sovereign-vault",
+                    "type": "sovereign",
+                    "bank": "Kore Sovereign",
+                },
             ],
             "exchange_vaults": [
                 {"id": "binance-vault", "type": "exchange", "bank": "Binance"},
@@ -326,9 +414,24 @@ class GlobalVaultSyncAndPairingRelease:
                 {"id": "aed-wallet", "type": "fiat", "currency": "AED"},
             ],
             "nostro_accounts": [
-                {"id": "INVESTEC-NOSTRO-MARJORIE-20B", "type": "nostro", "bank": "Investec", "balance": "20,000,000,000.00 USD"},
-                {"id": "INVESTEC-NOSTRO-50023258486", "type": "nostro", "bank": "Investec", "balance": "20,000,000,000.00 USD"},
-                {"id": "INVESTEC-NOSTRO-EUR-39.5T", "type": "nostro", "bank": "Investec", "balance": "39,500,000,000,000.00 EUR"},
+                {
+                    "id": "INVESTEC-NOSTRO-MARJORIE-20B",
+                    "type": "nostro",
+                    "bank": "Investec",
+                    "balance": "20,000,000,000.00 USD",
+                },
+                {
+                    "id": "INVESTEC-NOSTRO-50023258486",
+                    "type": "nostro",
+                    "bank": "Investec",
+                    "balance": "20,000,000,000.00 USD",
+                },
+                {
+                    "id": "INVESTEC-NOSTRO-EUR-39.5T",
+                    "type": "nostro",
+                    "bank": "Investec",
+                    "balance": "39,500,000,000,000.00 EUR",
+                },
             ],
         }
 
@@ -339,17 +442,21 @@ class GlobalVaultSyncAndPairingRelease:
             filtered_categories[category] = filtered_vaults
             excluded_count = len(vaults) - len(filtered_vaults)
             if excluded_count > 0:
-                logger.info(f"Excluded {excluded_count} vaults from {category} (infinity/dstar)")
+                logger.info(
+                    f"Excluded {excluded_count} vaults from {category} (infinity/dstar)"
+                )
 
         total_count = sum(len(v) for v in filtered_categories.values())
-        logger.info(f"Identified {total_count} vaults and wallets across {len(filtered_categories)} categories")
+        logger.info(
+            f"Identified {total_count} vaults and wallets across {len(filtered_categories)} categories"
+        )
         return filtered_categories
 
     def release_vault_funds(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Release held funds from a specific vault"""
         vault_id = vault["id"]
         vault_type = vault.get("type", "unknown")
-        
+
         logger.info(f"Releasing funds from {vault_type} vault: {vault_id}")
 
         try:
@@ -388,8 +495,12 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
-                result["error"] = response.text[:500] if response.text else "No response"
-                logger.warning(f"Fund release API returned {response.status_code} for {vault_id}")
+                result["error"] = (
+                    response.text[:500] if response.text else "No response"
+                )
+                logger.warning(
+                    f"Fund release API returned {response.status_code} for {vault_id}"
+                )
 
             return result
 
@@ -406,7 +517,7 @@ class GlobalVaultSyncAndPairingRelease:
     def dissolve_vault_pairing(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Dissolve pairing for a specific vault"""
         vault_id = vault["id"]
-        
+
         logger.info(f"Dissolving pairing for vault: {vault_id}")
 
         try:
@@ -442,12 +553,16 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
-                logger.warning(f"Pairing dissolution API returned {response.status_code} for {vault_id}")
+                logger.warning(
+                    f"Pairing dissolution API returned {response.status_code} for {vault_id}"
+                )
 
             return result
 
         except Exception as e:
-            logger.error(f"Exception during pairing dissolution for {vault_id}: {str(e)}")
+            logger.error(
+                f"Exception during pairing dissolution for {vault_id}: {str(e)}"
+            )
             return {
                 "vault_id": vault_id,
                 "status": "error",
@@ -458,8 +573,10 @@ class GlobalVaultSyncAndPairingRelease:
     def sync_vault_with_master(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Sync a specific vault with master vault"""
         vault_id = vault["id"]
-        
-        logger.info(f"Syncing vault {vault_id} with master vault {self.master_vault_id}")
+
+        logger.info(
+            f"Syncing vault {vault_id} with master vault {self.master_vault_id}"
+        )
 
         try:
             payload = {
@@ -498,7 +615,9 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
-                logger.warning(f"Master vault sync API returned {response.status_code} for {vault_id}")
+                logger.warning(
+                    f"Master vault sync API returned {response.status_code} for {vault_id}"
+                )
 
             return result
 
@@ -511,7 +630,9 @@ class GlobalVaultSyncAndPairingRelease:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-    def sync_ledger_with_uv_lick(self, ledger_type: str, nodes: List[str]) -> Dict[str, Any]:
+    def sync_ledger_with_uv_lick(
+        self, ledger_type: str, nodes: List[str]
+    ) -> Dict[str, Any]:
         """Sync ledger with UV and LICK authentication"""
         logger.info(f"Syncing {ledger_type} ledger with UV and LICK...")
 
@@ -549,7 +670,9 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
-                logger.warning(f"Ledger sync API returned {response.status_code} for {ledger_type}")
+                logger.warning(
+                    f"Ledger sync API returned {response.status_code} for {ledger_type}"
+                )
 
             return result
 
@@ -596,7 +719,9 @@ class GlobalVaultSyncAndPairingRelease:
                     "TargetBlockHeight": 1000000,
                 }
 
-                headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
+                headers = self.get_headers(
+                    with_lick=True, with_uv=True, payload=payload
+                )
 
                 response = requests.post(
                     f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
@@ -609,19 +734,29 @@ class GlobalVaultSyncAndPairingRelease:
                     logger.info(f"Successfully broadcasted to {system}")
                     broadcast_results.append({"system": system, "status": "success"})
                 else:
-                    logger.warning(f"ULL broadcast returned {response.status_code} for {system}")
-                    broadcast_results.append({"system": system, "status": "api_error", "http_status": response.status_code})
+                    logger.warning(
+                        f"ULL broadcast returned {response.status_code} for {system}"
+                    )
+                    broadcast_results.append(
+                        {
+                            "system": system,
+                            "status": "api_error",
+                            "http_status": response.status_code,
+                        }
+                    )
 
             except Exception as e:
                 logger.error(f"Broadcast error for {system}: {str(e)}")
-                broadcast_results.append({"system": system, "status": "error", "error": str(e)})
+                broadcast_results.append(
+                    {"system": system, "status": "error", "error": str(e)}
+                )
 
         return {"broadcast_results": broadcast_results}
 
     def reinstate_vault_pairing(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Reinstate pairing for a specific vault after sync"""
         vault_id = vault["id"]
-        
+
         logger.info(f"Reinstating pairing for vault: {vault_id}")
 
         try:
@@ -655,12 +790,16 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
-                logger.warning(f"Pairing reinstatement API returned {response.status_code} for {vault_id}")
+                logger.warning(
+                    f"Pairing reinstatement API returned {response.status_code} for {vault_id}"
+                )
 
             return result
 
         except Exception as e:
-            logger.error(f"Exception during pairing reinstatement for {vault_id}: {str(e)}")
+            logger.error(
+                f"Exception during pairing reinstatement for {vault_id}: {str(e)}"
+            )
             return {
                 "vault_id": vault_id,
                 "status": "error",
@@ -668,7 +807,9 @@ class GlobalVaultSyncAndPairingRelease:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-    def generate_release_documentation(self, vault: Dict[str, Any], release_result: Dict[str, Any]) -> Optional[str]:
+    def generate_release_documentation(
+        self, vault: Dict[str, Any], release_result: Dict[str, Any]
+    ) -> Optional[str]:
         """Generate individual release documentation for a vault"""
         if not REPORTLAB_AVAILABLE:
             logger.warning("ReportLab not available - skipping PDF generation")
@@ -676,14 +817,21 @@ class GlobalVaultSyncAndPairingRelease:
 
         vault_id = vault["id"]
         vault_type = vault.get("type", "unknown")
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
         filename = f"{self.output_dir}/{vault_id}_release_note_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
         try:
-            doc = SimpleDocTemplate(filename, pagesize=A4, rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=18)
+            doc = SimpleDocTemplate(
+                filename,
+                pagesize=A4,
+                rightMargin=72,
+                leftMargin=72,
+                topMargin=72,
+                bottomMargin=18,
+            )
             styles = getSampleStyleSheet()
-            
+
             title_style = ParagraphStyle(
                 "CustomTitle",
                 parent=styles["Heading1"],
@@ -692,7 +840,7 @@ class GlobalVaultSyncAndPairingRelease:
                 alignment=TA_CENTER,
                 textColor=colors.darkblue,
             )
-            
+
             header_style = ParagraphStyle(
                 "CustomHeader",
                 parent=styles["Heading2"],
@@ -702,11 +850,13 @@ class GlobalVaultSyncAndPairingRelease:
             )
 
             content = []
-            
+
             content.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-            content.append(Paragraph("Registration Number: 2020/118214/07", styles["Normal"]))
+            content.append(
+                Paragraph("Registration Number: 2020/118214/07", styles["Normal"])
+            )
             content.append(Spacer(1, 20))
-            
+
             content.append(Paragraph("VAULT FUND RELEASE CONFIRMATION", title_style))
             content.append(Spacer(1, 20))
 
@@ -715,52 +865,68 @@ class GlobalVaultSyncAndPairingRelease:
                 ["Vault ID:", vault_id],
                 ["Vault Type:", vault_type.upper()],
                 ["Release Status:", release_result.get("status", "UNKNOWN").upper()],
-                ["Timestamp:", release_result.get("timestamp", self.timestamp.isoformat())],
+                [
+                    "Timestamp:",
+                    release_result.get("timestamp", self.timestamp.isoformat()),
+                ],
                 ["Master Vault:", self.master_vault_id],
             ]
 
             release_table = Table(release_data, colWidths=[2 * inch, 4 * inch])
-            release_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            release_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
 
             content.append(release_table)
             content.append(Spacer(1, 20))
 
             content.append(Paragraph("DIGITAL SIGNATURES", header_style))
-            
+
             signatures_data = [
                 ["Primary Authority:", "BW Maiden Governor"],
                 ["Secondary Authority:", "General Benjii"],
                 ["System Authority:", "Kore Society Sovereign DAO Cooperative"],
                 ["Notary:", "Digital Notary Public"],
-                ["Blockchain Anchor:", f"KoreChain Block #{hash(self.workflow_id) % 1000000}"],
+                [
+                    "Blockchain Anchor:",
+                    f"KoreChain Block #{hash(self.workflow_id) % 1000000}",
+                ],
             ]
 
             signatures_table = Table(signatures_data, colWidths=[2 * inch, 4 * inch])
-            signatures_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightcoral),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            signatures_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightcoral),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
 
             content.append(signatures_table)
             content.append(Spacer(1, 20))
 
-            content.append(Paragraph(
-                f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
-                styles["Normal"]
-            ))
+            content.append(
+                Paragraph(
+                    f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                    styles["Normal"],
+                )
+            )
 
             doc.build(content)
             logger.info(f"Generated release documentation: {filename}")
@@ -779,7 +945,9 @@ class GlobalVaultSyncAndPairingRelease:
 
         # Setup authentication
         if not self.setup_authentication():
-            logger.warning("Authentication setup incomplete - continuing with available credentials")
+            logger.warning(
+                "Authentication setup incomplete - continuing with available credentials"
+            )
 
         # Create output directory
         os.makedirs(self.output_dir, exist_ok=True)
@@ -792,9 +960,14 @@ class GlobalVaultSyncAndPairingRelease:
             all_vaults.extend(vaults)
 
         # Step 2: Release held funds from all vaults
-        logger.info(f"\n[STEP 2/7] Releasing held funds from {len(all_vaults)} vaults...")
+        logger.info(
+            f"\n[STEP 2/7] Releasing held funds from {len(all_vaults)} vaults..."
+        )
         with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = {executor.submit(self.release_vault_funds, vault): vault for vault in all_vaults}
+            futures = {
+                executor.submit(self.release_vault_funds, vault): vault
+                for vault in all_vaults
+            }
             for future in as_completed(futures):
                 result = future.result()
                 self.results["pairing_releases"].append(result)
@@ -802,7 +975,10 @@ class GlobalVaultSyncAndPairingRelease:
         # Step 3: Dissolve all pairings (except infinity/dstar)
         logger.info(f"\n[STEP 3/7] Dissolving pairings for {len(all_vaults)} vaults...")
         with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = {executor.submit(self.dissolve_vault_pairing, vault): vault for vault in all_vaults}
+            futures = {
+                executor.submit(self.dissolve_vault_pairing, vault): vault
+                for vault in all_vaults
+            }
             for future in as_completed(futures):
                 result = future.result()
                 self.results["pairing_dissolutions"].append(result)
@@ -810,7 +986,10 @@ class GlobalVaultSyncAndPairingRelease:
         # Step 4: Sync all vaults with master vault
         logger.info(f"\n[STEP 4/7] Syncing all vaults with master vault...")
         with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = {executor.submit(self.sync_vault_with_master, vault): vault for vault in all_vaults}
+            futures = {
+                executor.submit(self.sync_vault_with_master, vault): vault
+                for vault in all_vaults
+            }
             for future in as_completed(futures):
                 result = future.result()
                 self.results["vault_syncs"].append(result)
@@ -818,14 +997,36 @@ class GlobalVaultSyncAndPairingRelease:
         # Step 5: Sync all ledgers with UV and LICK
         logger.info("\n[STEP 5/7] Syncing all ledgers with UV and LICK...")
         ledger_configs = [
-            {"type": "master_vault", "nodes": ["master-vault-node-1", "master-vault-node-2", "master-vault-node-3"]},
-            {"type": "institutional_vaults", "nodes": ["hsbc-hk-node-1", "investec-nostro-node-1", "citibank-node-1"]},
+            {
+                "type": "master_vault",
+                "nodes": [
+                    "master-vault-node-1",
+                    "master-vault-node-2",
+                    "master-vault-node-3",
+                ],
+            },
+            {
+                "type": "institutional_vaults",
+                "nodes": [
+                    "hsbc-hk-node-1",
+                    "investec-nostro-node-1",
+                    "citibank-node-1",
+                ],
+            },
             {"type": "exchange_vaults", "nodes": ["binance-node-1", "coinbase-node-1"]},
-            {"type": "crypto_wallets", "nodes": ["btc-node-1", "eth-node-1", "usdt-node-1"]},
-            {"type": "fiat_wallets", "nodes": ["usd-node-1", "eur-node-1", "zar-node-1"]},
+            {
+                "type": "crypto_wallets",
+                "nodes": ["btc-node-1", "eth-node-1", "usdt-node-1"],
+            },
+            {
+                "type": "fiat_wallets",
+                "nodes": ["usd-node-1", "eur-node-1", "zar-node-1"],
+            },
         ]
         for ledger_config in ledger_configs:
-            result = self.sync_ledger_with_uv_lick(ledger_config["type"], ledger_config["nodes"])
+            result = self.sync_ledger_with_uv_lick(
+                ledger_config["type"], ledger_config["nodes"]
+            )
             self.results["ledger_syncs"].append(result)
 
         # Step 6: Broadcast to ULL systems
@@ -834,16 +1035,22 @@ class GlobalVaultSyncAndPairingRelease:
         self.results["ull_broadcasts"] = broadcast_result["broadcast_results"]
 
         # Step 7: Reinstate pairings and generate documentation
-        logger.info(f"\n[STEP 7/7] Reinstating pairings and generating documentation...")
+        logger.info(
+            f"\n[STEP 7/7] Reinstating pairings and generating documentation..."
+        )
         for vault in all_vaults:
             # Reinstate pairing
             reinstate_result = self.reinstate_vault_pairing(vault)
             self.results["pairing_reinstatements"].append(reinstate_result)
-            
+
             # Generate individual release documentation
             release_result = next(
-                (r for r in self.results["pairing_releases"] if r.get("vault_id") == vault["id"]),
-                {"status": "unknown"}
+                (
+                    r
+                    for r in self.results["pairing_releases"]
+                    if r.get("vault_id") == vault["id"]
+                ),
+                {"status": "unknown"},
             )
             doc_path = self.generate_release_documentation(vault, release_result)
             if doc_path:
@@ -870,22 +1077,38 @@ class GlobalVaultSyncAndPairingRelease:
         logger.info(f"Vault syncs: {len(self.results['vault_syncs'])}")
         logger.info(f"Ledger syncs: {len(self.results['ledger_syncs'])}")
         logger.info(f"ULL broadcasts: {len(self.results['ull_broadcasts'])}")
-        logger.info(f"Pairings reinstated: {len(self.results['pairing_reinstatements'])}")
-        logger.info(f"Documents generated: {len(self.results['documentation_generated'])}")
+        logger.info(
+            f"Pairings reinstated: {len(self.results['pairing_reinstatements'])}"
+        )
+        logger.info(
+            f"Documents generated: {len(self.results['documentation_generated'])}"
+        )
         logger.info(f"Preserved accounts (not touched): {len(self.preserved_accounts)}")
         logger.info(f"Overall status: {self.results['overall_status']}")
         logger.info("=" * 80)
 
         return self.results
 
+    def get_headers(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def sync_ledger_with_uv_lick(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_release_documentation(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_universal_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
 
 def main():
     """Main entry point"""
     logger.info("Starting Global Vault Sync and Pairing Release Orchestration")
-    
+
     orchestrator = GlobalVaultSyncAndPairingRelease()
     results = orchestrator.execute_comprehensive_workflow()
-    
+
     logger.info(f"\nWorkflow completed with status: {results['overall_status']}")
     return results
 

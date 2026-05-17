@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korevault-integration-config
+  namespace: default
+data:
+  ETH_PROVIDER: "https://ethereum-rpc.publicnode.com"
+  BNB_PROVIDER: "https://bsc-rpc.publicnode.com"
+  KOREID_BASE_URL: "http://korenet-koreid:8080"
+  KORENATION_BASE_URL: "http://korenet-korenation:8080"
+  KORENOW_BASE_URL: "http://korenow:8080"
+  SENTINEL_BASE_URL: "http://korenet-sentinel:80"
+  SNIFFSNIFF_BASE_URL: "http://korenet-sniffsniff:80"
+  HUMMINGBIRD_BASE_URL: "http://korenet-hummingbird:5020"
+  AZURE_EVENTGRID_ENDPOINT: "http://korenet-azureeventgrid-integration:80"
+  AZURE_AI_FOUNDRY_PROJECT: "korenet-ai-foundry"
+  AZURE_ML_WORKSPACE: "korenet-ml-workspace"

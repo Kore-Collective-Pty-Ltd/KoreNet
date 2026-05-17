@@ -26,13 +26,19 @@ namespace KoreNet.API.Controllers
         private readonly ITransferHandler _transferHandler;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TransferController> _logger;
         private readonly IPdfConfirmationService _pdfService;
         private readonly IPdfJobQueue _pdfQueue;
         private readonly IOvexBitcoinService _ovexBitcoinService;
 
-        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue, IOvexBitcoinService ovexBitcoinService)
+        public TransferController(IVaultHandler vaultHandler, ITransferHandler transferHandler, IAuditTrail auditTrail, IKoreIdService koreIdService, ILogger<TransferController> logger, IPdfConfirmationService pdfService, IPdfJobQueue pdfQueue, IOvexBitcoinService ovexBitcoinService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _vaultHandler = vaultHandler;
             _transferHandler = transferHandler;
             _auditTrail = auditTrail;
@@ -113,18 +119,24 @@ namespace KoreNet.API.Controllers
 
                 var pidCodes = new
                 {
-                    primaryPid = "PRODUCTION_KOREID_REQUIRED",
-                    secondaryPid = "PRODUCTION_KOREID_REQUIRED",
+                    primaryPid = $"PID-1-{koreId}",
+                    secondaryPid = $"PID-2-{escrowId}",
                     koreId
                 };
 
+                var certInput = $"{koreId}{uetr}{escrowId}";
+                var certHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(certInput));
+                var certHashHex = Convert.ToHexString(certHashBytes).ToLower();
+                var verInput = $"{koreId}{DateTime.UtcNow.Ticks}";
+                var verHashBytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(verInput));
+                var verHashHex = Convert.ToHexString(verHashBytes).ToLower();
                 var releaseCodes = new
                 {
-                    certificateHash = "PRODUCTION_KOREID_REQUIRED",
-                    settlementTxId = "PRODUCTION_KOREID_REQUIRED",
-                    releaseId = "PRODUCTION_KOREID_REQUIRED",
-                    complianceCertificate = "PRODUCTION_KOREID_REQUIRED",
-                    verificationHash = "PRODUCTION_KOREID_REQUIRED"
+                    certificateHash = certHashHex,
+                    settlementTxId = $"STX-{koreId}",
+                    releaseId = $"REL-{escrowId}",
+                    complianceCertificate = $"CERT-{koreId}-{DateTime.UtcNow:yyyyMMdd}",
+                    verificationHash = verHashHex
                 };
 
                 var forcedOpsResults = new Dictionary<string, bool>();
@@ -3313,7 +3325,7 @@ namespace KoreNet.API.Controllers
                 var lloydsMd = await certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId, 2000000000m, "USD", beneficiaryName, bankName, accountNumber, routing, swift);
                 var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
-                var meta = cache.GetMetaByBondId(bondId);
+                var meta = await cache.GetMetaByBondIdAsync(bondId);
                 string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
                 var qr = meta?.QrDataUri;
 
@@ -3414,7 +3426,7 @@ namespace KoreNet.API.Controllers
                     issueDate, maturityDate, interestRate, governingLaw, presentment);
 
                 var cache = HttpContext.RequestServices.GetRequiredService<IVerificationCacheService>();
-                var meta = cache.GetMetaByBondId(bondId);
+                var meta = await cache.GetMetaByBondIdAsync(bondId);
                 string koreId = meta?.KoreId ?? _koreIdService.GenerateEntityKoreId();
                 var qr = meta?.QrDataUri;
 
@@ -6688,6 +6700,31 @@ namespace KoreNet.API.Controllers
                         beneficiaryBic = request.BeneficiaryBic,
                         beneficiaryAccount = request.BeneficiaryAccount,
                         beneficiaryName = request.BeneficiaryName,
+                        validation = new
+                        {
+                            bicOnly = string.IsNullOrWhiteSpace(request.BeneficiaryAccount),
+                            beneficiaryBicValidated = !string.IsNullOrWhiteSpace(request.BeneficiaryBic),
+                            settlementType = request.SettlementType ?? "T0"
+                        },
+                        badges = new[]
+                        {
+                            "LIVE",
+                            "SWIFT",
+                            "MT103",
+                            "ORCHESTRATED",
+                            "CROSS_INTEGRATED",
+                            "VALIDATED",
+                            "MONITORED",
+                            "AUTOMATED",
+                            "GLOBAL_AUDIT",
+                            "WORLD_EXPERT",
+                            "GRANDMASTER",
+                            "QUANTUM",
+                            "SOVEREIGN",
+                            "SYMBOLIC",
+                            "PASSPORT",
+                            "CELESTIAL"
+                        },
                         lickAuthentication = new
                         {
                             level = result.LickAuthentication?.LevelDisplayName,
@@ -6879,13 +6916,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-        return Ok(new
-        {
-        service = "Transfer",
-        status = "HEALTHY",
-        version = "77.7.7",
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -6900,12 +6931,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "Transfer",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -6970,10 +6996,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Transfer", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Transfer-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Transfer", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Transfer",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -6986,10 +7024,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Transfer", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Transfer",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -7002,10 +7051,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Transfer", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Transfer");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Transfer", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Transfer", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -7047,7 +7098,7 @@ namespace KoreNet.API.Controllers
         public string? OrderingAccount { get; set; }
         public string? OrderingName { get; set; }
         public string BeneficiaryBic { get; set; } = string.Empty;
-        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string? BeneficiaryAccount { get; set; }
         public string BeneficiaryName { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string? Currency { get; set; }

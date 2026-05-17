@@ -12,7 +12,7 @@ namespace Common.Fabric.GAPA
     /// <summary>
     /// GAPA Operations API Controller
     /// Provides endpoints for the Operator Dashboard "Run & Report" tile.
-    /// Version: 777.7.7
+    /// Version: 7.7.7
     /// </summary>
     [ApiController]
     [Route("api/ops/gapa")]

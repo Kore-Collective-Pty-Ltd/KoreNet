@@ -1,0 +1,132 @@
+{{/*
+  KoreNet Cloud Ingresses - Comprehensive subdomain routing
+  Generates Ingress resources for all *.korenet.cloud subdomains
+  referenced across the codebase, routing each to its backing service.
+  Uses a wildcard TLS cert (wildcardcloudcert) for *.korenet.cloud.
+*/}}
+
+{{- if .Values.korenetCloudIngress.enabled }}
+
+{{/*  ── Wildcard catch-all ingress ── */}}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-cloud-wildcard
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: wildcard-ingress
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+    cert-manager.io/cluster-issuer: {{ .Values.korenetCloudIngress.clusterIssuer | default "letsencrypt-prod" }}
+spec:
+  ingressClassName: {{ .Values.korenetCloudIngress.className | default "nginx" }}
+  tls:
+    - hosts:
+        - "*.korenet.cloud"
+        - korenet.cloud
+      secretName: {{ .Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert" }}
+  rules:
+    - host: "*.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.korenetCloudIngress.defaultBackend | default "korenet-api" }}
+                port:
+                  number: {{ .Values.korenetCloudIngress.defaultPort | default 80 }}
+    - host: korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.korenetCloudIngress.defaultBackend | default "korenet-api" }}
+                port:
+                  number: {{ .Values.korenetCloudIngress.defaultPort | default 80 }}
+
+{{/*  ── Per-service dedicated ingresses ── */}}
+{{- range $entry := .Values.korenetCloudIngress.services }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-cloud-{{ $entry.subdomain }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app: korenet
+    component: {{ $entry.subdomain }}
+    chart: {{ $.Chart.Name }}-{{ $.Chart.Version }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    {{- if $entry.grpc }}
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+    {{- else }}
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    {{- end }}
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    {{- if $entry.websocket }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/websocket-services: {{ $entry.serviceName | quote }}
+    {{- else if $entry.grpc }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    {{- else }}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    {{- end }}
+    {{- if $entry.cors }}
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "*"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, PATCH, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-KoreNet-Version, X-LICK-Signature, X-UV-Token, X-Correlation-Id"
+    {{- end }}
+    {{- if $entry.rateLimit }}
+    nginx.ingress.kubernetes.io/limit-connections: "{{ $entry.rateLimit.connections | default 20 }}"
+    nginx.ingress.kubernetes.io/limit-rpm: "{{ $entry.rateLimit.rpm | default 300 }}"
+    {{- end }}
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+    cert-manager.io/cluster-issuer: {{ $.Values.korenetCloudIngress.clusterIssuer | default "letsencrypt-prod" }}
+spec:
+  ingressClassName: {{ $.Values.korenetCloudIngress.className | default "nginx" }}
+  tls:
+    - hosts:
+        - {{ $entry.subdomain }}.korenet.cloud
+      secretName: {{ $.Values.korenetCloudIngress.tlsSecretName | default "wildcardcloudcert" }}
+  rules:
+    - host: {{ $entry.subdomain }}.korenet.cloud
+      http:
+        paths:
+          - path: {{ $entry.path | default "/" }}
+            pathType: {{ $entry.pathType | default "Prefix" }}
+            backend:
+              service:
+                name: {{ $entry.serviceName }}
+                port:
+                  number: {{ $entry.port | default 80 }}
+{{- end }}
+
+{{- end }}

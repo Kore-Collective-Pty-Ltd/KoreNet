@@ -57,7 +57,7 @@
       "duration_seconds": 0.323994,
       "status": "completed",
       "return_code": 0,
-      "stdout": "================================================================================\n\ud83d\udd04 KORENET ALPHAOMEGA (OMEGA777) v77.7.7 MIRROR SYNC SERVICE\n================================================================================\n\n\ud83d\udccb Loaded 20 vaults from inventory\n\u26a0\ufe0f  Service principal not configured, using DefaultAzureCredential\n\n\u26a0\ufe0f  WARNING: AlphaOmega (Omega777) is FEATURE-FLAGGED and DISABLED by default\n   Set OMEGA777_ENABLED=true to enable this integration\n   This feature requires additional infrastructure and credentials\n\n\ud83d\udd04 Starting AlphaOmega (Omega777) v77.7.7 sync for 20 vaults...\n\n\u26a0\ufe0f  AlphaOmega feature is DISABLED - skipping sync\n\n\u2705 Saved AlphaOmega sync report: artifacts/alphaomega/alphaomega_sync_20251111_020001.json\n\u2705 Saved AlphaOmega sync summary: artifacts/alphaomega/alphaomega_sync_20251111_020001.txt\n\n\u2705 AlphaOmega (Omega777) mirror sync completed!\n",
+      "stdout": "================================================================================\n\ud83d\udd04 KORENET ALPHAOMEGA (OMEGA777) v7.7.7 MIRROR SYNC SERVICE\n================================================================================\n\n\ud83d\udccb Loaded 20 vaults from inventory\n\u26a0\ufe0f  Service principal not configured, using DefaultAzureCredential\n\n\u26a0\ufe0f  WARNING: AlphaOmega (Omega777) is FEATURE-FLAGGED and DISABLED by default\n   Set OMEGA777_ENABLED=true to enable this integration\n   This feature requires additional infrastructure and credentials\n\n\ud83d\udd04 Starting AlphaOmega (Omega777) v7.7.7 sync for 20 vaults...\n\n\u26a0\ufe0f  AlphaOmega feature is DISABLED - skipping sync\n\n\u2705 Saved AlphaOmega sync report: artifacts/alphaomega/alphaomega_sync_20251111_020001.json\n\u2705 Saved AlphaOmega sync summary: artifacts/alphaomega/alphaomega_sync_20251111_020001.txt\n\n\u2705 AlphaOmega (Omega777) mirror sync completed!\n",
       "stderr": "/home/ubuntu/repos/KoreNet/alphaomega_mirror_sync.py:46: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).\n  self.timestamp = datetime.utcnow()\n"
     }
   ],
@@ -97,7 +97,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:31.177670+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:31.177670+00:00",

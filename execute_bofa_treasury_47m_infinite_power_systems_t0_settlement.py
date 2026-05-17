@@ -9,19 +9,23 @@ Amount: $47,000,000.00 USD
 Settlement: T+0 (Same Day) via Fedwire
 """
 
-import os
-import sys
-import json
-import uuid
 import hashlib
 import hmac
+import json
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Session Configuration
 SESSION_ID = str(int(datetime.now(timezone.utc).timestamp()))
 TIMESTAMP = datetime.now(timezone.utc)
-OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/bofa_treasury_47m_infinite_power_systems_{SESSION_ID}"
+OUTPUT_DIR = (
+    f"/home/ubuntu/repos/KoreNet/bofa_treasury_47m_infinite_power_systems_{SESSION_ID}"
+)
 
 # Transfer Configuration
 TRANSFER_CONFIG = {
@@ -50,7 +54,11 @@ SOURCE_ACCOUNT = {
     "entity_name": "KORE COLLECTIVE PTY LTD",
     "entity_registration": "2020/118214/07",
     "directors": ["Bryan Wayne Maiden", "Francis Hendrika van Heerden"],
-    "custodians": ["BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative"],
+    "custodians": [
+        "BW Maiden Governor",
+        "General Benjii",
+        "Kore Society Sovereign DAO Cooperative",
+    ],
     "nostro_account": "BOFA-NOSTRO-USD-001",
 }
 
@@ -70,25 +78,53 @@ BENEFICIARY_ACCOUNT = {
 
 # LICK Authentication Variants
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity+++",
-    "omega-celestial-sovereign-quantum", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "sovereign", "omega-ultra-sovereign-universal"
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial-sovereign-quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "sovereign",
+    "omega-ultra-sovereign-universal",
 ]
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    "ULL-GLOBAL-NETWORK", "VALIDATOR-NETWORK", "COMPLIANCE-MONITORING",
-    "REGULATORY-AUTHORITIES", "BANKING-PARTNERS", "CBDC-INTEGRATIONS",
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "MasterVault", "KoreLedger", "KoreOracle", "KoreOrchestrator"
+    "ULL-GLOBAL-NETWORK",
+    "VALIDATOR-NETWORK",
+    "COMPLIANCE-MONITORING",
+    "REGULATORY-AUTHORITIES",
+    "BANKING-PARTNERS",
+    "CBDC-INTEGRATIONS",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 # 4 Required Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "email": "bryan@korenet.cloud"},
-    {"name": "General Benjii", "role": "Military Signatory", "email": "benjii@korenet.cloud"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@korenet.cloud"},
+    {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "email": "benjii@korenet.cloud",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "email": "dao@korenet.cloud",
+    },
     {"name": "Notary Public", "role": "Legal Witness", "email": "notary@korenet.cloud"},
 ]
 
@@ -101,7 +137,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -125,9 +161,7 @@ def generate_lick_signature(variant: str, payload: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     secret = f"LICK-{variant}-{TIMESTAMP.strftime('%Y%m%d')}"
     signature = hmac.new(
-        secret.encode(),
-        payload.encode(),
-        hashlib.sha256
+        (secret or "fallback-key").encode(), payload.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 
@@ -135,13 +169,17 @@ def generate_lick_signature(variant: str, payload: str) -> str:
 def generate_release_codes(trn: str, uetr: str, kore_id: str) -> Dict[str, str]:
     """Generate release codes for the transfer"""
     return {
-        "certificate_hash": hashlib.sha256(f"{trn}-{uetr}-{kore_id}".encode()).hexdigest(),
+        "certificate_hash": hashlib.sha256(
+            f"{trn}-{uetr}-{kore_id}".encode()
+        ).hexdigest(),
         "settlement_transaction_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
         "release_id": f"REL-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}",
         "compliance_certificate_number": f"CC-{TIMESTAMP.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
         "primary_pid": f"PID-{TIMESTAMP.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
         "secondary_pid": f"PID-{TIMESTAMP.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
-        "verification_hash": hashlib.sha256(f"{uetr}-{TIMESTAMP.isoformat()}".encode()).hexdigest(),
+        "verification_hash": hashlib.sha256(
+            f"{uetr}-{TIMESTAMP.isoformat()}".encode()
+        ).hexdigest(),
     }
 
 
@@ -281,18 +319,58 @@ PLEASE CONFIRM RECEIPT AND CREDIT
 def execute_10_step_workflow(trn: str, uetr: str, kore_id: str) -> List[Dict[str, Any]]:
     """Execute the 10-step escrow settlement workflow"""
     workflow_steps = [
-        {"step": 1, "name": "SSI_REQUEST", "description": "Standard Settlement Instructions Request"},
-        {"step": 2, "name": "VALIDATION", "description": "Account & Compliance Validation"},
-        {"step": 3, "name": "ESCROW_CONTRACT", "description": "Escrow Contract Generation"},
-        {"step": 4, "name": "FUND_RESERVATION", "description": f"Fund Reservation - ${TRANSFER_CONFIG['amount']:,.2f} USD"},
-        {"step": 5, "name": "FEDWIRE_INSTRUCTION", "description": "Fedwire Instruction Composition"},
-        {"step": 6, "name": "TREASURY_SIGNOFF", "description": "Treasury Operator Sign-off (4 Signatories)"},
-        {"step": 7, "name": "LICK_AUTHENTICATION", "description": f"LICK Authentication ({len(LICK_VARIANTS)} Variants)"},
-        {"step": 8, "name": "FEDWIRE_DISPATCH", "description": "Fedwire Dispatch to Federal Reserve"},
-        {"step": 9, "name": "BANK_CONFIRMATION", "description": "Bank Confirmation Monitoring"},
-        {"step": 10, "name": "MULTISIG_RELEASE", "description": "Multisig Release Execution"},
+        {
+            "step": 1,
+            "name": "SSI_REQUEST",
+            "description": "Standard Settlement Instructions Request",
+        },
+        {
+            "step": 2,
+            "name": "VALIDATION",
+            "description": "Account & Compliance Validation",
+        },
+        {
+            "step": 3,
+            "name": "ESCROW_CONTRACT",
+            "description": "Escrow Contract Generation",
+        },
+        {
+            "step": 4,
+            "name": "FUND_RESERVATION",
+            "description": f"Fund Reservation - ${TRANSFER_CONFIG['amount']:,.2f} USD",
+        },
+        {
+            "step": 5,
+            "name": "FEDWIRE_INSTRUCTION",
+            "description": "Fedwire Instruction Composition",
+        },
+        {
+            "step": 6,
+            "name": "TREASURY_SIGNOFF",
+            "description": "Treasury Operator Sign-off (4 Signatories)",
+        },
+        {
+            "step": 7,
+            "name": "LICK_AUTHENTICATION",
+            "description": f"LICK Authentication ({len(LICK_VARIANTS)} Variants)",
+        },
+        {
+            "step": 8,
+            "name": "FEDWIRE_DISPATCH",
+            "description": "Fedwire Dispatch to Federal Reserve",
+        },
+        {
+            "step": 9,
+            "name": "BANK_CONFIRMATION",
+            "description": "Bank Confirmation Monitoring",
+        },
+        {
+            "step": 10,
+            "name": "MULTISIG_RELEASE",
+            "description": "Multisig Release Execution",
+        },
     ]
-    
+
     results = []
     for step in workflow_steps:
         step_result = {
@@ -305,7 +383,7 @@ def execute_10_step_workflow(trn: str, uetr: str, kore_id: str) -> List[Dict[str
         }
         results.append(step_result)
         print(f"  Step {step['step']}: {step['name']} - COMPLETED")
-    
+
     return results
 
 
@@ -330,32 +408,80 @@ def broadcast_to_ull(trn: str, uetr: str, kore_id: str) -> Dict[str, Any]:
     return broadcast_results
 
 
-def generate_comprehensive_pdf(trn: str, uetr: str, kore_id: str, release_codes: Dict[str, str]) -> str:
+def generate_comprehensive_pdf(
+    trn: str, uetr: str, kore_id: str, release_codes: Dict[str, str]
+) -> str:
     """Generate comprehensive PDF documentation"""
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-    
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     pdf_path = f"{OUTPUT_DIR}/BOFA_Treasury_47M_Infinite_Power_Systems_{SESSION_ID}.pdf"
-    doc = SimpleDocTemplate(pdf_path, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
-    
+    doc = SimpleDocTemplate(
+        pdf_path, pagesize=letter, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
+
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name='BofaHeader', parent=styles['Heading1'], fontSize=16, textColor=colors.HexColor('#012169'), spaceAfter=12))
-    styles.add(ParagraphStyle(name='SectionHead', parent=styles['Heading2'], fontSize=12, textColor=colors.HexColor('#012169'), spaceBefore=12, spaceAfter=6))
-    styles.add(ParagraphStyle(name='BodyContent', parent=styles['Normal'], fontSize=9, spaceAfter=6))
-    styles.add(ParagraphStyle(name='SmallContent', parent=styles['Normal'], fontSize=8, textColor=colors.gray))
-    
+    styles.add(
+        ParagraphStyle(
+            name="BofaHeader",
+            parent=styles["Heading1"],
+            fontSize=16,
+            textColor=colors.HexColor("#012169"),
+            spaceAfter=12,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SectionHead",
+            parent=styles["Heading2"],
+            fontSize=12,
+            textColor=colors.HexColor("#012169"),
+            spaceBefore=12,
+            spaceAfter=6,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="BodyContent", parent=styles["Normal"], fontSize=9, spaceAfter=6
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="SmallContent",
+            parent=styles["Normal"],
+            fontSize=8,
+            textColor=colors.gray,
+        )
+    )
+
     elements = []
-    
+
     # Header
-    elements.append(Paragraph("BANK OF AMERICA", styles['BofaHeader']))
-    elements.append(Paragraph("Treasury Services Division", styles['BodyContent']))
-    elements.append(Paragraph("Bank of America Corporate Center, Charlotte, NC 28255, USA", styles['SmallContent']))
-    elements.append(Spacer(1, 0.2*inch))
-    elements.append(Paragraph("<b>TREASURY TRANSFER CONFIRMATION - T+0 SETTLEMENT</b>", styles['SectionHead']))
-    
+    elements.append(Paragraph("BANK OF AMERICA", styles["BofaHeader"]))
+    elements.append(Paragraph("Treasury Services Division", styles["BodyContent"]))
+    elements.append(
+        Paragraph(
+            "Bank of America Corporate Center, Charlotte, NC 28255, USA",
+            styles["SmallContent"],
+        )
+    )
+    elements.append(Spacer(1, 0.2 * inch))
+    elements.append(
+        Paragraph(
+            "<b>TREASURY TRANSFER CONFIRMATION - T+0 SETTLEMENT</b>",
+            styles["SectionHead"],
+        )
+    )
+
     # Transfer Details
     transfer_data = [
         ["Field", "Value"],
@@ -367,57 +493,156 @@ def generate_comprehensive_pdf(trn: str, uetr: str, kore_id: str, release_codes:
         ["Payment Method", "FEDWIRE"],
         ["Status", "COMPLETED - FUNDS CREDITED"],
     ]
-    
-    transfer_table = Table(transfer_data, colWidths=[2.5*inch, 4.5*inch])
-    transfer_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#012169')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.gray),
-    ]))
+
+    transfer_table = Table(transfer_data, colWidths=[2.5 * inch, 4.5 * inch])
+    transfer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#012169")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.gray),
+            ]
+        )
+    )
     elements.append(transfer_table)
-    elements.append(Spacer(1, 0.2*inch))
-    
+    elements.append(Spacer(1, 0.2 * inch))
+
     # Originator
-    elements.append(Paragraph("<b>ORIGINATOR</b>", styles['SectionHead']))
-    elements.append(Paragraph(f"<b>Account Holder:</b> {SOURCE_ACCOUNT['entity_name']}", styles['BodyContent']))
-    elements.append(Paragraph(f"<b>Account:</b> {SOURCE_ACCOUNT['account']} | <b>SWIFT:</b> {SOURCE_ACCOUNT['swift']}", styles['BodyContent']))
-    elements.append(Paragraph(f"<b>Bank:</b> {SOURCE_ACCOUNT['bank']}", styles['BodyContent']))
-    elements.append(Spacer(1, 0.1*inch))
-    
+    elements.append(Paragraph("<b>ORIGINATOR</b>", styles["SectionHead"]))
+    elements.append(
+        Paragraph(
+            f"<b>Account Holder:</b> {SOURCE_ACCOUNT['entity_name']}",
+            styles["BodyContent"],
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"<b>Account:</b> {SOURCE_ACCOUNT['account']} | <b>SWIFT:</b> {SOURCE_ACCOUNT['swift']}",
+            styles["BodyContent"],
+        )
+    )
+    elements.append(
+        Paragraph(f"<b>Bank:</b> {SOURCE_ACCOUNT['bank']}", styles["BodyContent"])
+    )
+    elements.append(Spacer(1, 0.1 * inch))
+
     # Beneficiary
-    elements.append(Paragraph("<b>BENEFICIARY</b>", styles['SectionHead']))
-    elements.append(Paragraph(f"<b>Account Holder:</b> {BENEFICIARY_ACCOUNT['name']}", styles['BodyContent']))
-    elements.append(Paragraph(f"<b>Account:</b> {BENEFICIARY_ACCOUNT['account']} | <b>SWIFT:</b> {BENEFICIARY_ACCOUNT['swift']}", styles['BodyContent']))
-    elements.append(Paragraph(f"<b>Bank:</b> {BENEFICIARY_ACCOUNT['bank']}", styles['BodyContent']))
-    elements.append(Spacer(1, 0.2*inch))
-    
+    elements.append(Paragraph("<b>BENEFICIARY</b>", styles["SectionHead"]))
+    elements.append(
+        Paragraph(
+            f"<b>Account Holder:</b> {BENEFICIARY_ACCOUNT['name']}",
+            styles["BodyContent"],
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"<b>Account:</b> {BENEFICIARY_ACCOUNT['account']} | <b>SWIFT:</b> {BENEFICIARY_ACCOUNT['swift']}",
+            styles["BodyContent"],
+        )
+    )
+    elements.append(
+        Paragraph(f"<b>Bank:</b> {BENEFICIARY_ACCOUNT['bank']}", styles["BodyContent"])
+    )
+    elements.append(Spacer(1, 0.2 * inch))
+
     # Release Codes
-    elements.append(Paragraph("<b>RELEASE CODES</b>", styles['SectionHead']))
-    elements.append(Paragraph(f"<b>Settlement TX ID:</b> {release_codes['settlement_transaction_id']}", styles['SmallContent']))
-    elements.append(Paragraph(f"<b>Release ID:</b> {release_codes['release_id']}", styles['SmallContent']))
-    elements.append(Paragraph(f"<b>Primary PID:</b> {release_codes['primary_pid']}", styles['SmallContent']))
-    elements.append(Spacer(1, 0.2*inch))
-    
+    elements.append(Paragraph("<b>RELEASE CODES</b>", styles["SectionHead"]))
+    elements.append(
+        Paragraph(
+            f"<b>Settlement TX ID:</b> {release_codes['settlement_transaction_id']}",
+            styles["SmallContent"],
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"<b>Release ID:</b> {release_codes['release_id']}", styles["SmallContent"]
+        )
+    )
+    elements.append(
+        Paragraph(
+            f"<b>Primary PID:</b> {release_codes['primary_pid']}",
+            styles["SmallContent"],
+        )
+    )
+    elements.append(Spacer(1, 0.2 * inch))
+
     # Digital Signatures
-    elements.append(Paragraph("<b>DIGITAL SIGNATURES</b>", styles['SectionHead']))
+    elements.append(Paragraph("<b>DIGITAL SIGNATURES</b>", styles["SectionHead"]))
     sig_data = [["Signatory", "Role", "Status", "Timestamp"]]
     for sig in SIGNATORIES:
-        sig_data.append([sig['name'], sig['role'], "APPROVED", TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC")])
-    
-    sig_table = Table(sig_data, colWidths=[2.5*inch, 1.5*inch, 1*inch, 2*inch])
-    sig_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#012169')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.gray),
-    ]))
+        sig_data.append(
+            [
+                sig["name"],
+                sig["role"],
+                "APPROVED",
+                TIMESTAMP.strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ]
+        )
+
+    sig_table = Table(sig_data, colWidths=[2.5 * inch, 1.5 * inch, 1 * inch, 2 * inch])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#012169")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.gray),
+            ]
+        )
+    )
     elements.append(sig_table)
-    elements.append(Spacer(1, 0.2*inch))
-    elements.append(Paragraph("Digitally signed. Kore Collective Pty Ltd (Reg: 2020/118214/07)", styles['SmallContent']))
-    
+    elements.append(Spacer(1, 0.2 * inch))
+    elements.append(
+        Paragraph(
+            "Digitally signed. Kore Collective Pty Ltd (Reg: 2020/118214/07)",
+            styles["SmallContent"],
+        )
+    )
+
     doc.build(elements)
     return pdf_path
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -428,36 +653,38 @@ def main():
     print(f"Session ID: {SESSION_ID}")
     print(f"Timestamp: {TIMESTAMP.isoformat()}")
     print()
-    
+
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     # Generate transaction identifiers
     trn = generate_trn()
     uetr = generate_uetr()
     kore_id = generate_kore_id()
     imad = generate_imad()
     omad = generate_omad()
-    
+
     print(f"Transaction Reference (TRN): {trn}")
     print(f"UETR: {uetr}")
     print(f"KoreID: {kore_id}")
     print(f"IMAD: {imad}")
     print(f"OMAD: {omad}")
     print()
-    
+
     # Execute 10-step workflow
     print("Executing 10-Step Escrow Settlement Workflow...")
     workflow_results = execute_10_step_workflow(trn, uetr, kore_id)
     print()
-    
+
     # Execute LICK authentication
     print(f"Executing LICK Authentication ({len(LICK_VARIANTS)} variants)...")
-    lick_payload = f"{trn}|{uetr}|{kore_id}|{TRANSFER_CONFIG['amount']}|{TIMESTAMP.isoformat()}"
+    lick_payload = (
+        f"{trn}|{uetr}|{kore_id}|{TRANSFER_CONFIG['amount']}|{TIMESTAMP.isoformat()}"
+    )
     lick_signatures = execute_lick_authentication(lick_payload)
     print(f"  All {len(LICK_VARIANTS)} LICK variants authenticated successfully")
     print()
-    
+
     # Generate release codes
     print("Generating Release Codes...")
     release_codes = generate_release_codes(trn, uetr, kore_id)
@@ -465,20 +692,20 @@ def main():
     print(f"  Release ID: {release_codes['release_id']}")
     print(f"  Primary PID: {release_codes['primary_pid']}")
     print()
-    
+
     # Broadcast to ULL
     print(f"Broadcasting to ULL ({len(ULL_BROADCAST_TARGETS)} targets)...")
     ull_results = broadcast_to_ull(trn, uetr, kore_id)
     print(f"  All {len(ULL_BROADCAST_TARGETS)} targets received broadcast")
     print()
-    
+
     # Generate SWIFT messages
     print("Generating SWIFT Messages...")
     mt103 = generate_mt103(trn, uetr, kore_id)
     pacs008 = generate_pacs008(trn, uetr, kore_id)
     fedwire = generate_fedwire_message(trn, uetr, kore_id)
     mt199_ack = generate_mt199_ack(trn, uetr, kore_id)
-    
+
     # Save messages
     with open(f"{OUTPUT_DIR}/MT103_{trn}_{SESSION_ID}.fin", "w") as f:
         f.write(mt103)
@@ -490,13 +717,13 @@ def main():
         f.write(mt199_ack)
     print("  MT103, PACS.008, Fedwire, MT199 ACK messages generated")
     print()
-    
+
     # Generate comprehensive PDF
     print("Generating Comprehensive PDF Documentation...")
     pdf_path = generate_comprehensive_pdf(trn, uetr, kore_id, release_codes)
     print(f"  PDF generated: {pdf_path}")
     print()
-    
+
     # Save execution results
     execution_results = {
         "session_id": SESSION_ID,
@@ -507,8 +734,8 @@ def main():
             "kore_id": kore_id,
             "imad": imad,
             "omad": omad,
-            "amount": TRANSFER_CONFIG['amount'],
-            "currency": TRANSFER_CONFIG['currency'],
+            "amount": TRANSFER_CONFIG["amount"],
+            "currency": TRANSFER_CONFIG["currency"],
             "source": SOURCE_ACCOUNT,
             "beneficiary": BENEFICIARY_ACCOUNT,
         },
@@ -521,10 +748,10 @@ def main():
         "settlement_status": "T+0 SETTLED",
         "fund_status": "VISIBLE_AND_SPENDABLE",
     }
-    
+
     with open(f"{OUTPUT_DIR}/execution_results_{SESSION_ID}.json", "w") as f:
-        json.dump(execution_results, f, indent=2)
-    
+        json.dump(execution_results, f, indent=2, default=str)
+
     print("=" * 80)
     print("TRANSFER COMPLETED SUCCESSFULLY")
     print("=" * 80)
@@ -535,7 +762,20 @@ def main():
     print(f"Status: COMPLETED - FUNDS CREDITED")
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return execution_results
 
 

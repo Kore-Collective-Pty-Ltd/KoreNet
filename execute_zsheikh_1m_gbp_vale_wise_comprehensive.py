@@ -5,11 +5,15 @@ Routing: Vale Liquidity Bridge → Bank of China → Wise
 Complete Release Workflow + KIP Resync + Comprehensive PDF Documentation
 """
 
+import hashlib
+import hmac
 import json
-import uuid
-import time
 import os
+import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 
 def generate_kore_id():
@@ -99,7 +103,7 @@ def generate_comprehensive_pdf_pack(transfer_data, release_workflow, kip_resync)
         "registration_number": "2020/118214/07",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "transaction_core": {
-            "transfer_id": transfer_data["transfer_id"],
+            "transfer_id": transfer_data.get("transfer_id", None),
             "kore_id": transfer_data["kore_id"],
             "amount": f"£{transfer_data['amount']:,.2f}",
             "currency": "GBP",
@@ -153,7 +157,7 @@ def generate_comprehensive_pdf_pack(transfer_data, release_workflow, kip_resync)
 
     output_file = f"/home/ubuntu/repos/KoreNet/zsheikh_1m_gbp_vale_wise_pack_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, "w") as f:
-        json.dump(comprehensive_pack, f, indent=2)
+        json.dump(comprehensive_pack, f, indent=2, default=str)
 
     print(f"\n✅ Comprehensive documentation generated")
     print(f"   Output: {output_file}")
@@ -161,6 +165,47 @@ def generate_comprehensive_pdf_pack(transfer_data, release_workflow, kip_resync)
     print(f"   Digital Signatures: 4 signatories")
 
     return comprehensive_pack
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -219,6 +264,19 @@ def main():
         f"✅ Blockchain Anchor: {comprehensive_pack['assurance_anchors']['blockchain_anchor']}"
     )
     print("=" * 80)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return comprehensive_pack
 

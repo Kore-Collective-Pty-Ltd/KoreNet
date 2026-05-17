@@ -171,7 +171,7 @@ def create_terminal_content(transaction_data: Dict[str, Any]) -> str:
 ╔══════════════════════════════════════════════════════════════════════════════════════╗
 ║  VALE BRIDGE 50B USD TRANSACTION - AUTHORIZED FOR EXECUTION                         ║
 ║  Generated: {timestamp + ' ' * (84 - len(timestamp) - 14)} ║
-║  KoreNet Enterprise System v77.7.7 - Kore Collective (Pty) Ltd                      ║
+║  KoreNet Enterprise System v7.7.7 - Kore Collective (Pty) Ltd                      ║
 ╚══════════════════════════════════════════════════════════════════════════════════════╝
 """
     return content.strip()

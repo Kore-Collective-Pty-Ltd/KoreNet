@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 import json
 import os
 import time
@@ -25,6 +25,7 @@ def get_auth_token():
     else:
         print(f"âŒ Authentication failed: {response.status_code}")
         return None
+
 
 def generate_bper_mt103_message():
     """Generate MT103 SWIFT message for BPER Bank Italy transfer"""
@@ -55,6 +56,7 @@ BPER BANK ITALY
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
     return mt103_message
+
 
 def execute_25k_eur_bper_payment(auth_token):
     """Execute 25K EUR SEPA payment to Stefano Ravera BPER account"""
@@ -145,6 +147,7 @@ def execute_25k_eur_bper_payment(auth_token):
             print(f"   Error: {response.text}")
             return None
 
+
 def main():
     print("ðŸ‡®ðŸ‡¹ Executing 25K EUR SEPA Payment to BPER Bank Italy")
     print("=" * 70)
@@ -184,6 +187,7 @@ def main():
         print("   âœ… T+0 settlement with proper MT103 SWIFT message")
     else:
         print("\nâš ï¸  SEPA payment failed - escalation required")
+
 
 if __name__ == "__main__":
     main()

@@ -393,7 +393,7 @@ def add_footer_disclaimer(elements, styles):
         styles['SignatureStyle']
     ))
     elements.append(Paragraph(
-        "KoreNet Omega Ultra Prime v77.7.7 | Kore Collective Pty Ltd",
+        "KoreNet Omega Ultra Prime v7.7.7 | Kore Collective Pty Ltd",
         styles['SignatureStyle']
     ))
 

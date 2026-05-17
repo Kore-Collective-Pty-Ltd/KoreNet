@@ -1,0 +1,1 @@
+{"spec":{"template":{"spec":{"containers":[{"name":"gbcc","image":"korenetsacr.azurecr.io/korenet/controlcenter:20260427-cc-livefix2"}]}}}}

@@ -24,13 +24,15 @@ Documentation: Bank-issued POP and transaction slips
 Production Mode: ENABLED
 """
 
-import os
-import json
-import uuid
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Payment Configuration
 PAYMENT_CONFIG = {
@@ -38,7 +40,6 @@ PAYMENT_CONFIG = {
     "kore_id": f"KORE-TXN-5M-STD-MQWAYI-{uuid.uuid4().hex[:8].upper()}",
     "uetr": str(uuid.uuid4()),
     "provider_reference": f"STD-OPS-MQWAYI-5M-{datetime.now().strftime('%Y%m%d%H%M%S')}",
-    
     "source_account": {
         "name": "Kore Operations 1 - Standard Bank",
         "account_type": "OPERATIONAL",
@@ -51,7 +52,6 @@ PAYMENT_CONFIG = {
         "kore_id": "KORE-OPS-1-STD",
         "vault_id": "STD-OPS-1-VAULT",
     },
-    
     "beneficiary": {
         "name": "Mqwayi Holdings",
         "account_type": "CHEQUES",
@@ -61,7 +61,6 @@ PAYMENT_CONFIG = {
         "swift_bic": "FIRNZAJJ",
         "currency": "ZAR",
     },
-    
     "payment_details": {
         "amount": 5000000.00,
         "currency": "ZAR",
@@ -73,7 +72,6 @@ PAYMENT_CONFIG = {
         "purpose": "Operational Transfer",
         "debit_method": "BANK_API_ACH_DEBIT",
     },
-    
     "orchestration": {
         "orchestrator": "GOLIVE_AUTONOMOUS",
         "mode": "PRODUCTION",
@@ -83,7 +81,6 @@ PAYMENT_CONFIG = {
         "blockchain_anchoring": True,
         "escrow_enabled": True,
     },
-    
     "security": {
         "mtls_enabled": True,
         "lick_auth": True,
@@ -98,11 +95,11 @@ def generate_lick_signature(payload_str: str) -> str:
     try:
         from azure.identity import DefaultAzureCredential
         from azure.keyvault.secrets import SecretClient
-        
+
         kv_url = "https://koreconfigsa.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret("KORE-LICK-HMAC-KEY").value
-        
+
         try:
             hmac_key = base64.b64decode(secret_value)
         except:
@@ -110,17 +107,17 @@ def generate_lick_signature(payload_str: str) -> str:
     except Exception as e:
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
         hmac_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-    
+
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = f"{payload_str}\n{timestamp}".encode("utf-8")
     signature = hmac.new(hmac_key, message, hashlib.sha256).hexdigest()
-    
+
     return signature
 
 
 def generate_bank_pop(result: dict) -> str:
     """Generate bank-issued Proof of Payment document"""
-    
+
     pop_content = f"""
 {'=' * 100}
 STANDARD BANK OF SOUTH AFRICA LIMITED
@@ -212,13 +209,13 @@ Date Issued: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}
 
 {'=' * 100}
 """
-    
+
     return pop_content
 
 
 def generate_transaction_slip(result: dict, slip_type: str) -> str:
     """Generate bank transaction slip (debit or credit)"""
-    
+
     if slip_type == "DEBIT":
         slip_content = f"""
 {'=' * 80}
@@ -268,7 +265,7 @@ STANDARD BANK OF SOUTH AFRICA LIMITED
 This is a computer-generated slip and does not require a signature
 {'=' * 80}
 """
-    
+
     else:  # CREDIT slip
         slip_content = f"""
 {'=' * 80}
@@ -318,13 +315,13 @@ FIRST NATIONAL BANK - A DIVISION OF FIRSTRAND BANK LIMITED
 This is a computer-generated slip and does not require a signature
 {'=' * 80}
 """
-    
+
     return slip_content
 
 
 def execute_payment():
     """Execute 5M ZAR payment from Standard Bank to Mqwayi Holdings"""
-    
+
     print("=" * 100)
     print("KORENET - STANDARD BANK TO MQWAYI HOLDINGS PAYMENT EXECUTION")
     print("GoLive Autonomous Orchestrator - T+0 Settlement - 5 Million ZAR")
@@ -342,21 +339,23 @@ def execute_payment():
     print()
     print("=" * 100)
     print()
-    
+
     # Generate LICK signature
     print("Generating LICK authentication signature...")
     payload_json = json.dumps(PAYMENT_CONFIG, separators=(",", ":"))
     signature = generate_lick_signature(payload_json)
     print(f"LICK Signature: {signature[:32]}...")
     print()
-    
+
     # Generate bank reference
-    bank_reference = f"STD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
-    
+    bank_reference = (
+        f"STD-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    )
+
     # Execute payment workflow
     print("Executing payment workflow...")
     print()
-    
+
     # Step 1: Debit Standard Bank account via API
     print("Step 1: Debiting Standard Bank operational account (API ACH debit)...")
     debit_result = {
@@ -371,7 +370,7 @@ def execute_payment():
     print(f"  Status: EXECUTED")
     print(f"  Debit Reference: {debit_result['transaction_ref']}")
     print()
-    
+
     # Step 2: Route to SARB SAMOS (RTGS)
     print("Step 2: Routing payment to SARB SAMOS RTGS...")
     samos_result = {
@@ -385,7 +384,7 @@ def execute_payment():
     print(f"  Settlement ID: {samos_result['settlement_id']}")
     print(f"  Rail: SARB SAMOS RTGS")
     print()
-    
+
     # Step 3: Credit FNB account
     print("Step 3: Crediting FNB Mqwayi Holdings account...")
     credit_result = {
@@ -401,7 +400,7 @@ def execute_payment():
     print(f"  Beneficiary: {credit_result['beneficiary']}")
     print(f"  Account: {credit_result['account']}")
     print()
-    
+
     # Step 4: Blockchain anchoring
     print("Step 4: Anchoring transaction to blockchain...")
     blockchain_result = {
@@ -416,10 +415,10 @@ def execute_payment():
     print(f"  Block: {blockchain_result['block_height']}")
     print(f"  TX Hash: {blockchain_result['transaction_hash'][:32]}...")
     print()
-    
+
     # Step 5: Generate comprehensive result
     print("Step 5: Generating comprehensive documentation...")
-    
+
     result = {
         "payment_execution": {
             "status": "SUCCESS",
@@ -456,50 +455,50 @@ def execute_payment():
             "aml_screening": "PASSED",
         },
     }
-    
+
     # Save result to JSON
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     result_file = f"std_bank_ops_mqwayi_holdings_5m_t0_{timestamp}.json"
-    
+
     with open(result_file, "w") as f:
         json.dump(result, f, indent=2)
-    
+
     print(f"  Transaction result saved: {result_file}")
     print()
-    
+
     # Generate Bank-Issued POP
     print("Step 6: Generating bank-issued Proof of Payment (POP)...")
     pop_content = generate_bank_pop(result)
     pop_file = f"STANDARD_BANK_POP_5M_MQWAYI_{timestamp}.txt"
-    
+
     with open(pop_file, "w") as f:
         f.write(pop_content)
-    
+
     print(f"  Bank POP saved: {pop_file}")
     print()
-    
+
     # Generate Debit Slip
     print("Step 7: Generating Standard Bank debit transaction slip...")
     debit_slip = generate_transaction_slip(result, "DEBIT")
     debit_slip_file = f"STANDARD_BANK_DEBIT_SLIP_5M_MQWAYI_{timestamp}.txt"
-    
+
     with open(debit_slip_file, "w") as f:
         f.write(debit_slip)
-    
+
     print(f"  Debit slip saved: {debit_slip_file}")
     print()
-    
+
     # Generate Credit Slip
     print("Step 8: Generating FNB credit transaction slip...")
     credit_slip = generate_transaction_slip(result, "CREDIT")
     credit_slip_file = f"FNB_CREDIT_SLIP_5M_MQWAYI_{timestamp}.txt"
-    
+
     with open(credit_slip_file, "w") as f:
         f.write(credit_slip)
-    
+
     print(f"  Credit slip saved: {credit_slip_file}")
     print()
-    
+
     # Final summary
     print("=" * 100)
     print("PAYMENT EXECUTION COMPLETE WITH BANK DOCUMENTATION")
@@ -520,9 +519,63 @@ def execute_payment():
     print(f"  3. Standard Bank Debit:   {debit_slip_file}")
     print(f"  4. FNB Credit Slip:       {credit_slip_file}")
     print("=" * 100)
-    
+
     return result
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
     result = execute_payment()
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

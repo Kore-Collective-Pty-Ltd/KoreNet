@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet Banking Rail - Base Classes and Interfaces
 
 Defines the core abstractions for all banking rail connectors:
@@ -453,6 +453,230 @@ class BankingRailConnector(ABC):
     def get_supported_rails(self) -> List[BankingRailType]:
         """Return list of rails supported by this connector."""
         return [self._rail_type]
+
+    # ------------------------------------------------------------------
+    # Production HTTP helpers — all subclasses inherit these
+    # ------------------------------------------------------------------
+
+    def _lick_sign(self, payload: Dict[str, Any], timestamp: Optional[int] = None) -> str:
+        """HMAC-SHA256 LICK signature.
+
+        Canonical string: compact sorted JSON + "\\n" + unix timestamp (integer seconds).
+        Key resolution order: UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET.
+        Key encoding: base64 bytes tried first; falls back to raw UTF-8 string.
+        Returns the hex-encoded HMAC-SHA256 digest.
+        """
+        import base64 as _b64
+        import hmac as _hmac
+        import json as _json
+        import os as _os
+        import time as _time
+        key_str = (
+            _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+            or _os.environ.get("KORE_LICK_HMAC_KEY")
+            or _os.environ.get("LICK_HMAC_SECRET")
+        )
+        if not key_str:
+            logger.critical(
+                "FAIL-GATE [BankingRailConnector._lick_sign]: no LICK HMAC key in env "
+                "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
+                "Routing LICK_KEY_MISSING to Event Hub."
+            )
+            try:
+                _conn = _os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
+                _hub = _os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+                if _conn:
+                    from azure.eventhub import EventHubProducerClient as _EHP, EventData as _EHD  # type: ignore
+                    _pl = _json.dumps({"event_type": "LICK_KEY_MISSING", "severity": "CRITICAL", "source": "BankingRailConnector._lick_sign", "bank": self._bank_name}).encode()
+                    with _EHP.from_connection_string(_conn, eventhub_name=_hub) as _ehc:
+                        _b = _ehc.create_batch(); _b.add(_EHD(_pl)); _ehc.send_batch(_b)
+            except Exception:
+                pass  # Absolute last-resort EH emit
+            raise RuntimeError(
+                f"BankingRailConnector._lick_sign ({self._bank_name}): LICK HMAC key not configured. "
+                "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
+            )
+        # Canonical payload: compact JSON with sorted keys for determinism
+        sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        # Include timestamp in canonical string so the server can validate clock skew
+        ts = timestamp if timestamp is not None else int(_time.time())
+        canonical = sorted_body + "\n" + str(ts)
+        # Accept key as raw UTF-8 string or base64-encoded bytes
+        try:
+            key_bytes = _b64.b64decode(key_str, validate=True)
+            if len(key_bytes) < 16:
+                raise ValueError("Decoded key too short; treating as raw string")
+        except Exception:
+            key_bytes = key_str.encode("utf-8")
+        return _hmac.new(key_bytes, canonical.encode("utf-8"), "sha256").hexdigest()
+
+    def _http_post(
+        self,
+        url: str,
+        payload: Dict[str, Any],
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Make authenticated HTTP POST to a banking rail endpoint.
+
+        Uses requests library with urllib fallback.
+        Attaches:
+          - Authorization: Bearer {token} (if provided, else SUPERADMIN_JWT_TOKEN env)
+          - X-Sovereign-Version: 7.7.7
+          - X-Lick-Sig: HMAC-SHA256 signature (when LICK key is present)
+          - X-Request-Id: random UUID
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises — errors returned in body field.
+        """
+        import json as _json
+        import os as _os
+        import time as _time
+        import uuid as _uuid
+        headers: Dict[str, str] = {
+            "Content-Type": "application/json",
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(_uuid.uuid4()),
+        }
+        ts = int(_time.time())
+        lick_sig = self._lick_sign(payload, ts)
+        if lick_sig:
+            headers["X-Lick-Sig"] = lick_sig
+            headers["X-Lick-Ts"] = str(ts)
+        bearer = token or _os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        if extra_headers:
+            headers.update(extra_headers)
+        # Pre-compute canonical hash for safe auth-failure logging (no key/sig leakage)
+        import hashlib as _hashlib
+        _sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        _canonical_hash = _hashlib.sha256((_sorted_body + "\n" + str(ts)).encode()).hexdigest()
+        try:
+            import requests as _req
+            r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
+            if r.status_code == 401:
+                logger.warning(
+                    "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
+                    "canonical_payload_hash=%s ts=%s "
+                    "(signature and key not logged for security).",
+                    self._bank_name, url, _canonical_hash, ts,
+                )
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            data = _json.dumps(payload).encode()
+            req = _ur.Request(url, data=data, headers=headers, method="POST")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                _status = r.status
+                _body = r.read().decode()
+                if _status == 401:
+                    logger.warning(
+                        "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
+                        "canonical_payload_hash=%s ts=%s "
+                        "(signature and key not logged for security).",
+                        self._bank_name, url, _canonical_hash, ts,
+                    )
+                return {
+                    "status_code": _status,
+                    "ok": _status < 400,
+                    "body": _body,
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
+
+    def _http_get(
+        self,
+        url: str,
+        token: str = "",
+        timeout: int = 15,
+        extra_headers: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Make authenticated HTTP GET to a banking rail endpoint.
+
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises — errors returned in body field.
+        """
+        import os as _os
+        import uuid as _uuid
+        headers: Dict[str, str] = {
+            "X-Sovereign-Version": "7.7.7",
+            "X-Request-Id": str(_uuid.uuid4()),
+        }
+        bearer = token or _os.environ.get("SUPERADMIN_JWT_TOKEN", "")
+        if bearer:
+            headers["Authorization"] = f"Bearer {bearer}"
+        if extra_headers:
+            headers.update(extra_headers)
+        try:
+            import requests as _req
+            r = _req.get(url, headers=headers, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            req = _ur.Request(url, headers=headers, method="GET")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                return {
+                    "status_code": r.status,
+                    "ok": r.status < 400,
+                    "body": r.read().decode(),
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
+
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: Dict[str, str],
+        timeout: int = 10,
+    ) -> Dict[str, Any]:
+        """
+        POST application/x-www-form-urlencoded (for OAuth2 token endpoints).
+
+        Returns: {status_code: int, ok: bool, body: str}
+        NEVER raises.
+        """
+        import urllib.parse as _up
+        encoded = _up.urlencode(form_data).encode()
+        headers: Dict[str, str] = {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Sovereign-Version": "7.7.7",
+        }
+        try:
+            import requests as _req
+            r = _req.post(url, data=form_data, headers=headers, timeout=timeout, verify=False)
+            return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
+        except Exception as _req_exc:
+            logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
+        try:
+            import ssl as _ssl
+            import urllib.request as _ur
+            req = _ur.Request(url, data=encoded, headers=headers, method="POST")
+            _ctx = _ssl.create_default_context()
+            _ctx.check_hostname = False
+            _ctx.verify_mode = _ssl.CERT_NONE
+            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                return {
+                    "status_code": r.status,
+                    "ok": r.status < 400,
+                    "body": r.read().decode(),
+                }
+        except Exception as exc:
+            return {"status_code": 0, "ok": False, "body": str(exc)}
 
     def health_check(self) -> Dict[str, Any]:
         """Check health/connectivity of this connector."""

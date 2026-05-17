@@ -5,21 +5,22 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 using System.Security.Cryptography;
 
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Treasury Crypto Controller - Citi NY Treasury USD -> USDT TRC20 workflow.
-    /// Version: 77.7.7 - Production Grade
+    /// Version: 7.7.7 - Production Grade
     /// Implements complete orchestration endpoints for treasury crypto operations.
     /// </summary>
     [ApiController]
     [Route("api/v1/treasury/crypto")]
     public partial class TreasuryCryptoController : ControllerBase
     {
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly ILogger<TreasuryCryptoController> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IUniversalVisibilityService _visibilityService;
@@ -27,8 +28,10 @@ namespace KoreNet.API.Controllers
         public TreasuryCryptoController(
             ILogger<TreasuryCryptoController> logger,
             IAuditTrail auditTrail,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.IUniversalLickService lickService)
         {
+            _lickService = lickService;
             _logger = logger;
             _auditTrail = auditTrail;
             _visibilityService = visibilityService;
@@ -517,10 +520,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "TreasuryCrypto", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "TreasuryCrypto-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("TreasuryCrypto", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "TreasuryCrypto",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -533,10 +548,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "TreasuryCrypto", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "TreasuryCrypto",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -549,10 +575,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "TreasuryCrypto", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "TreasuryCrypto");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TreasuryCrypto", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "TreasuryCrypto", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -595,7 +623,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "TreasuryCrypto", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -607,7 +635,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "TreasuryCrypto", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -619,7 +647,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "TreasuryCrypto", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
 }
 

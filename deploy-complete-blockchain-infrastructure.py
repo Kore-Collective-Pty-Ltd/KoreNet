@@ -48,7 +48,7 @@ def get_auth_token():
     """Get authentication token for KoreNet API"""
     login_data = {
         "username": os.getenv("KORENET_USERNAME", "bryan@korenet.cloud"),
-        "password": os.getenv("KORENET_PASSWORD", ""),
+        "password": os.getenv("KORENET_PASSWORD"),
     }
 
     try:

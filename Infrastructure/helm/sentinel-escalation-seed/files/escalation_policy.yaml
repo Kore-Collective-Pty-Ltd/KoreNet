@@ -1,0 +1,88 @@
+# Sentinel Escalation Policy Configuration
+# 6-Tier Escalation Workflow Definition
+# Version: 1.0
+
+version: "1.0"
+
+tiers:
+  - tier: 0
+    name: "Observation"
+    state: TIER_0_OBSERVATION
+    description: "Initial observation of missing ACK"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH"
+    required_evidence: []
+    document_type: ""
+    document_mandatory: false
+    human_gate_required: false
+
+  - tier: 1
+    name: "Technical Nudge"
+    state: TIER_1_TECH_NUDGE
+    description: "Technical inquiry to counterparty"
+    auto_escalation:
+      enabled: true
+      trigger: "NO_RESPONSE"
+    required_evidence:
+      - "TECHNICAL_INQUIRY_PACK"
+    document_type: "TECHNICAL_INQUIRY_PACK"
+    document_mandatory: true
+    human_gate_required: false
+
+  - tier: 2
+    name: "Ops Escalation"
+    state: TIER_2_OPS_ESCALATION
+    description: "Operations team escalation with evidence pack"
+    auto_escalation:
+      enabled: true
+      trigger: "SILENCE"
+    required_evidence:
+      - "OPS_EVIDENCE_PACK"
+    document_type: "OPS_EVIDENCE_PACK"
+    document_mandatory: true
+    human_gate_required: false
+
+  - tier: 3
+    name: "Compliance Notice"
+    state: TIER_3_COMPLIANCE_NOTICE
+    description: "Formal compliance notice"
+    auto_escalation:
+      enabled: true
+      trigger: "SILENCE_OR_NON_RESPONSE"
+    required_evidence:
+      - "COMPLIANCE_NOTICE"
+    document_type: "COMPLIANCE_NOTICE"
+    document_mandatory: true
+    human_gate_required: false
+
+  - tier: 4
+    name: "Executive Notice"
+    state: TIER_4_EXEC_NOTICE
+    description: "Executive-level escalation"
+    auto_escalation:
+      enabled: true
+      trigger: "PROLONGED_NON_RESPONSE"
+    required_evidence:
+      - "EXECUTIVE_BRIEF"
+    document_type: "EXECUTIVE_BRIEF"
+    document_mandatory: true
+    human_gate_required: false
+
+  - tier: 5
+    name: "Regulatory Ready Draft"
+    state: TIER_5_REGULATORY_READY_DRAFT
+    description: "Regulatory readiness pack - requires human approval"
+    auto_escalation:
+      enabled: false
+      trigger: ""
+    required_evidence:
+      - "REGULATORY_READINESS_PACK"
+    document_type: "REGULATORY_READINESS_PACK"
+    document_mandatory: true
+    human_gate_required: true
+
+terminal_states:
+  - "CLOSED_ACK_RECEIVED"
+  - "CLOSED_MANUAL"
+  - "SUBMITTED_TO_REGULATOR"

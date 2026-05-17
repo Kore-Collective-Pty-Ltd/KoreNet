@@ -79,7 +79,7 @@ global:
   database:
     # Azure PostgreSQL Flexible Server
     postgresql:
-      enabled: true
+      enabled: false
       host: korenetprog.postgres.database.azure.com
       port: 5432
       sslMode: require

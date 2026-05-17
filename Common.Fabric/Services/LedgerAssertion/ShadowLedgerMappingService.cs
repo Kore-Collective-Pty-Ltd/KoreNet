@@ -14,7 +14,7 @@ namespace Common.Fabric.Services.LedgerAssertion
 {
     /// <summary>
     /// SHADOW_LEDGER_MAPPING Service
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Detects and maps internal bank ledger suppression or impairment:
     /// - Suspense accounts

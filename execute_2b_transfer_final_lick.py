@@ -3,24 +3,27 @@
 Execute $2B USD Transfer from Absa (1761052751) to Hire One Vet at Chase Bank
 FINAL CORRECTED LICK Authentication with signer header
 """
-import os
-import json
-import requests
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE_URL = "https://api.korenet.cloud/api"
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 # LICK HMAC Key - use as UTF-8 bytes (NOT base64 decoded)
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Generate unique identifiers
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8]}-{uuid.uuid4().hex[:8].upper()}"
 uetr = str(uuid.uuid4())

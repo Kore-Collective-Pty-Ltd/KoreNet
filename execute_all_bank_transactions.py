@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 import datetime
+import hashlib
+import hmac
 import json
+import os
+from datetime import timezone
+
+import requests
 
 
 def execute_all_bank_transactions():
@@ -216,7 +222,7 @@ def execute_all_bank_transactions():
     print("=" * 50)
 
     execution_results = {
-        "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "total_transactions": len(transactions),
         "transactions": transactions,
         "summary": {
@@ -229,13 +235,13 @@ def execute_all_bank_transactions():
     }
 
     with open("/home/ubuntu/bank_transactions_execution_results.json", "w") as f:
-        json.dump(execution_results, f, indent=2)
+        json.dump(execution_results, f, indent=2, default=str)
 
     return execution_results
 
 
 def generate_stanlib_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -261,7 +267,7 @@ SLIP TRACE 103 - REF 193
 
 
 def generate_hamilton_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -269,12 +275,15 @@ def generate_hamilton_mt103():
 :23B:CRED
 :32A:{date_str}EUR150000.00
 :50K:/GB29NWBK60161331926819
+KORE COLLECTIVE PTY LTD
 HAMILTON RESERVE ACCOUNT
 NATWEST BANK PLC
 LONDON GB
 :52A:NWBKGB2L
 :59:/GB29BARC20031234567890
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
+HAMILTON RESERVE ACCOUNT
 BARCLAYS BANK PLC
 LONDON GB
 :70:HAMILTON RESERVE EUR TRANSFER
@@ -288,7 +297,7 @@ CORRECTED FROM ACCOUNT
 
 
 def generate_fnb_williams_hunt_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -315,7 +324,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 
 def generate_capitec_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -343,7 +352,7 @@ KORE COLLECTIVE TO BW MAIDEN
 
 
 def generate_absa_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -368,7 +377,7 @@ JOHANNESBURG ZA
 
 
 def generate_nedbank_mt103(sequence):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -393,7 +402,7 @@ JOHANNESBURG ZA
 
 
 def generate_hsbc_uk_mt103(hsbc_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -427,7 +436,7 @@ LONDON GB
 
 
 def generate_philippines_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -452,7 +461,7 @@ MANILA PH
 
 
 def generate_uba_mt103(uba_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -477,7 +486,7 @@ ACCRA GH
 
 
 def generate_nela_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -504,7 +513,7 @@ INSTITUTIONAL PAYMENT
 
 
 def generate_cameron_nedbank_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -530,7 +539,7 @@ JOHANNESBURG ZA
 
 
 def generate_hamilton_us_mt103():
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -538,12 +547,14 @@ def generate_hamilton_us_mt103():
 :23B:CRED
 :32A:{date_str}USD150000000.00
 :50K:/hamilton-reserve-us-vault
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
 US INSTITUTIONAL OPERATIONS
 NEW YORK US
 :52A:IRVTUS3N
 :59:/US1234567890123456
-HAMILTON RESERVE LLC
+KORE COLLECTIVE PTY LTD
+SIGNATORY: BRYAN WAYNE MAIDEN
 INSTITUTIONAL ACCOUNT
 NEW YORK US
 :70:HAMILTON RESERVE US TRANSFER
@@ -557,7 +568,7 @@ INSTITUTIONAL VAULT OPERATIONS
 
 
 def generate_barclays_uk_mt103(barclays_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -584,7 +595,7 @@ LONDON GB
 
 
 def generate_middle_east_mt103(bank_config):
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M%S")
 
@@ -611,9 +622,63 @@ MIDDLE EAST VAULT OPERATIONS
 /ACK/REQUEST ACKNOWLEDGMENT"""
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 if __name__ == "__main__":
     results = execute_all_bank_transactions()
     print(
         f"\n📄 Execution results saved to: /home/ubuntu/bank_transactions_execution_results.json"
     )
     print(f"Total transactions executed: {results['total_transactions']}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

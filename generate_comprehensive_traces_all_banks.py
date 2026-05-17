@@ -4,26 +4,27 @@ Comprehensive Financial Trace Generation System
 Generate multiple trace levels for Uganda, Barclays, and Bank of China transfers
 """
 
+import datetime
+import json
 import os
 import sys
-import json
-import uuid
-import datetime
 import time
+import uuid
 from pathlib import Path
-from typing import List, Dict, Any
-from reportlab.lib.pagesizes import A4
+from typing import Any, Dict, List
+
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
 
 class ComprehensiveTraceGenerator:
@@ -123,6 +124,7 @@ class ComprehensiveTraceGenerator:
         return f"{timestamp}/02140001-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:4]}-{uuid.uuid4().hex[:12]}"
 
     def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_ott_token(self) -> str:

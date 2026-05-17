@@ -28,20 +28,21 @@ Author: Devin AI
 Date: 2025-12-23
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import uuid
-import hmac
-import hashlib
-import json
 import time
-import base64
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-from dataclasses import dataclass, field, asdict
-from pathlib import Path
+import uuid
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import requests
 from requests.exceptions import RequestException
 
 try:
@@ -50,20 +51,21 @@ except ImportError:
     pyjwt = None
 
 try:
-    from reportlab.lib.pagesizes import A4, LETTER
-    from reportlab.lib.units import inch, mm
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, LETTER
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
+        HRFlowable,
+        PageBreak,
+        Paragraph,
         SimpleDocTemplate,
+        Spacer,
         Table,
         TableStyle,
-        Paragraph,
-        Spacer,
-        PageBreak,
-        HRFlowable,
     )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -73,20 +75,36 @@ except ImportError:
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-CORELEDGER_API_URL = os.getenv("CORELEDGER_API_URL", "https://api.korenet.cloud/api/v1/coreledger")
-UV_API_URL = os.getenv("UV_API_URL", "https://api.korenet.cloud/api/v1/universal-visibility")
-SETTLEMENT_API_URL = os.getenv("SETTLEMENT_API_URL", "https://api.korenet.cloud/api/v1/settlement")
-ORCHESTRATOR_API_URL = os.getenv("ORCHESTRATOR_API_URL", "https://api.korenet.cloud/api/v1/orchestrator")
-CREDIT_FACILITY_API_URL = os.getenv("CREDIT_FACILITY_API_URL", "https://api.korenet.cloud/api/credit-facilities")
-LIQUIDITY_API_URL = os.getenv("LIQUIDITY_API_URL", "https://api.korenet.cloud/api/v1/liquidity")
+CORELEDGER_API_URL = os.getenv(
+    "CORELEDGER_API_URL", "https://api.korenet.cloud/api/v1/coreledger"
+)
+UV_API_URL = os.getenv(
+    "UV_API_URL", "https://api.korenet.cloud/api/v1/universal-visibility"
+)
+SETTLEMENT_API_URL = os.getenv(
+    "SETTLEMENT_API_URL", "https://api.korenet.cloud/api/v1/settlement"
+)
+ORCHESTRATOR_API_URL = os.getenv(
+    "ORCHESTRATOR_API_URL", "https://api.korenet.cloud/api/v1/orchestrator"
+)
+CREDIT_FACILITY_API_URL = os.getenv(
+    "CREDIT_FACILITY_API_URL", "https://api.korenet.cloud/api/credit-facilities"
+)
+LIQUIDITY_API_URL = os.getenv(
+    "LIQUIDITY_API_URL", "https://api.korenet.cloud/api/v1/liquidity"
+)
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY"))
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 # =============================================================================
 # FACILITY CONFIGURATION
@@ -201,7 +219,6 @@ ADVANCED_ACCOUNT_FEATURES = {
     "onlineBanking": True,
     "businessBanking": True,
     "treasuryBanking": True,
-    
     # Fund Movement Features
     "unlimitedFundsIn": True,
     "unlimitedFundsOut": True,
@@ -211,40 +228,33 @@ ADVANCED_ACCOUNT_FEATURES = {
     "swiftEnabled": True,
     "rtgsEnabled": True,
     "sepaEnabled": True,
-    
     # Settlement Features
     "realTimeSettlement": True,
     "instantSettlement": True,
     "t0Settlement": True,
     "flashSettlement": True,
     "stpEnabled": True,
-    
     # Escrow & Smart Contract Features
     "escrowEnabled": True,
     "smartContractEnabled": True,
     "sovereignEscrow": True,
-    
     # Ledger Features
     "ledgerSyncEnabled": True,
     "coreledgerIntegration": True,
     "koreledgerIntegration": True,
     "blockchainAnchoring": True,
-    
     # Liquidity Features
     "liquidityPoolAccess": True,
     "liquidityBridgeAccess": True,
     "crossBorderLiquidity": True,
-    
     # Multi-Currency Features
     "multiCurrency": True,
     "fxEnabled": True,
     "cryptoEnabled": True,
-    
     # Securities Features
     "securitiesTrading": True,
     "marginAccount": True,
     "derivativesTrading": True,
-    
     # Credit Features
     "creditLineEnabled": True,
     "overdraftEnabled": True,
@@ -261,24 +271,20 @@ ACCESS_PLATFORM_FEATURES = {
     "multiFactorAuth": True,
     "biometricAuth": True,
     "roleBasedAccessControl": True,
-    
     # API Access
     "apiAccess": True,
     "openBankingApi": True,
     "restApiAccess": True,
     "grpcApiAccess": True,
     "webhooksEnabled": True,
-    
     # Portal Access
     "webPortalAccess": True,
     "mobileAppAccess": True,
     "desktopAppAccess": True,
-    
     # Integration Access
     "erpIntegration": True,
     "accountingIntegration": True,
     "payrollIntegration": True,
-    
     # Reporting Access
     "realTimeReporting": True,
     "customReports": True,
@@ -300,39 +306,33 @@ TREASURY_MANAGEMENT_FEATURES = {
     "physicalPooling": True,
     "sweepAccounts": True,
     "targetBalancing": True,
-    
     # Liquidity Management
     "liquidityForecasting": True,
     "liquidityPlanning": True,
     "liquidityOptimization": True,
     "intraCompanyLending": True,
     "interCompanyLending": True,
-    
     # Cashflow Management
     "cashflowForecasting": True,
     "cashflowAnalytics": True,
     "cashflowOptimization": True,
     "receivablesManagement": True,
     "payablesManagement": True,
-    
     # Treasury Operations
     "paymentFactory": True,
     "paymentHub": True,
     "paymentOnBehalfOf": True,
     "collectionOnBehalfOf": True,
     "virtualAccounts": True,
-    
     # Risk Management
     "fxRiskManagement": True,
     "interestRateRisk": True,
     "counterpartyRisk": True,
     "limitManagement": True,
-    
     # Investment Management
     "moneyMarketInvestments": True,
     "shortTermInvestments": True,
     "investmentSweep": True,
-    
     # Compliance & Control
     "makerCheckerApproval": True,
     "dualControl": True,
@@ -352,24 +352,20 @@ ONLINE_SYSTEMS_FEATURES = {
     "onlineCollections": True,
     "onlineStatements": True,
     "onlineReconciliation": True,
-    
     # Online Treasury
     "onlineTreasuryDashboard": True,
     "onlineCashPositioning": True,
     "onlineLiquidityManagement": True,
     "onlineFxTrading": True,
     "onlineInvestments": True,
-    
     # Online Liquidity
     "onlineLiquidityPooling": True,
     "onlineSweepManagement": True,
     "onlineTargetBalancing": True,
-    
     # Online Cashflow
     "onlineCashflowForecasting": True,
     "onlineCashflowReporting": True,
     "onlineWorkingCapital": True,
-    
     # Mobile Access
     "mobileApprovals": True,
     "mobileAlerts": True,
@@ -404,35 +400,40 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 # PII MASKING HELPERS
 # =============================================================================
 
+
 def mask_passport(passport: str) -> str:
     """Mask passport number for logging"""
     if not passport or len(passport) < 4:
         return "****"
     return f"{passport[:4]}****"
 
+
 def mask_phone(phone: str) -> str:
     """Mask phone number for logging"""
     if not phone or len(phone) < 4:
         return "****"
-    digits_only = ''.join(c for c in phone if c.isdigit())
+    digits_only = "".join(c for c in phone if c.isdigit())
     if len(digits_only) < 4:
         return "****"
     return f"****{digits_only[-4:]}"
 
+
 def mask_email(email: str) -> str:
     """Mask email for logging"""
-    if not email or '@' not in email:
+    if not email or "@" not in email:
         return "****@****"
-    local, domain = email.split('@', 1)
+    local, domain = email.split("@", 1)
     if len(local) < 1:
         return f"****@{domain}"
     return f"{local[0]}****@{domain}"
+
 
 def mask_dob(dob: str) -> str:
     """Mask date of birth for logging"""
     if not dob or len(dob) < 4:
         return "****-**-**"
     return f"{dob[:4]}-**-**"
+
 
 def get_masked_signatory() -> Dict[str, str]:
     """Get signatory info with PII masked for logging"""
@@ -446,19 +447,23 @@ def get_masked_signatory() -> Dict[str, str]:
         "email": mask_email(PRIMARY_SIGNATORY["email"]),
     }
 
+
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
+
 
 def get_lick_key_bytes(secret: str) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
     if not secret:
         import secrets as sec
+
         return sec.token_bytes(32)
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode('utf-8')
+        return secret.encode("utf-8")
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
@@ -466,54 +471,57 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
+
 
 def generate_lick_signature(body_str: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     secret = LICK_HMAC_SECRET
     if not secret:
         return hashlib.sha256(f"{body_str}{timestamp}".encode()).hexdigest()
-    
+
     canonical = canonicalize_json(body_str)
     message = f"{canonical}\n{timestamp}"
     key_bytes = get_lick_key_bytes(secret)
-    
-    signature = hmac.new(
-        key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha256
-    ).hexdigest().lower()
-    
+
+    signature = (
+        hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).hexdigest().lower()
+    )
+
     return signature
 
-def generate_sovereign_lick_signature(payload: Dict, timestamp: str, vault_id: str = "SCHWAB-SOVEREIGN-VAULT") -> str:
+
+def generate_sovereign_lick_signature(
+    payload: Dict, timestamp: str, vault_id: str = "SCHWAB-SOVEREIGN-VAULT"
+) -> str:
     """Generate Sovereign LICK HMAC-SHA512 signature with vault context"""
     secret = LICK_HMAC_SECRET
     if not secret:
-        return hashlib.sha512(f"{json.dumps(payload)}{timestamp}{vault_id}".encode()).hexdigest()
-    
-    canonical = json.dumps(payload, separators=(',', ':'), sort_keys=False)
+        return hashlib.sha512(
+            f"{json.dumps(payload)}{timestamp}{vault_id}".encode()
+        ).hexdigest()
+
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=False)
     message = f"SOVEREIGN|{vault_id}|{canonical}{timestamp}"
     key_bytes = get_lick_key_bytes(secret)
-    
-    signature = hmac.new(
-        key_bytes,
-        message.encode('utf-8'),
-        hashlib.sha512
-    ).hexdigest().lower()
-    
+
+    signature = (
+        hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha512).hexdigest().lower()
+    )
+
     return signature
+
 
 def generate_jwt_token() -> str:
     """Generate JWT token for authentication"""
     if KORENET_PROD_TOKEN:
         return KORENET_PROD_TOKEN
-    
+
     if pyjwt is None or not JWT_SECRET:
         return ""
-    
+
     now = int(time.time())
     payload = {
         "sub": "bryan@korechain.cloud",
@@ -539,17 +547,18 @@ def generate_jwt_token() -> str:
             "liquidity_pool:manage",
             "overdraft:activate",
             "treasury:manage",
-        ]
+        ],
     }
-    
+
     key_bytes = hashlib.sha256(JWT_SECRET.encode()).digest()
     return pyjwt.encode(payload, key_bytes, algorithm="HS256")
+
 
 def get_auth_headers(body_dict: Dict[str, Any] = None) -> Dict[str, str]:
     """Get production authentication headers with LICK"""
     token = generate_jwt_token()
     timestamp = str(int(time.time()))
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
@@ -558,20 +567,24 @@ def get_auth_headers(body_dict: Dict[str, Any] = None) -> Dict[str, str]:
         "X-Auto-Approval": "true",
         "x-lick-ts": timestamp,
     }
-    
+
     if body_dict:
-        body_str = json.dumps(body_dict, separators=(',', ':'))
+        body_str = json.dumps(body_dict, separators=(",", ":"))
         headers["x-lick-sig"] = generate_lick_signature(body_str, timestamp)
-        headers["x-sovereign-lick-sig"] = generate_sovereign_lick_signature(body_dict, timestamp)
-    
+        headers["x-sovereign-lick-sig"] = generate_sovereign_lick_signature(
+            body_dict, timestamp
+        )
+
     headers["x-sentinel-trace"] = str(uuid.uuid4())
     headers["idempotency-key"] = f"SCHWAB-FACILITIES-{int(time.time())}"
-    
+
     return headers
+
 
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
@@ -579,15 +592,18 @@ def generate_kore_id() -> str:
     unique_id = uuid.uuid4().hex[:24].upper()
     return f"{date_part}/{unique_id[:8]}-{unique_id[8:12]}-{unique_id[12:16]}-{unique_id[16:20]}-{unique_id[20:24]}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_facility_id(facility_type: str) -> str:
     """Generate facility ID"""
     timestamp = datetime.now().strftime("%Y%m%d")
     unique = uuid.uuid4().hex[:8].upper()
     return f"{facility_type}-SCHWAB-{timestamp}-{unique}"
+
 
 def format_currency(amount: Decimal, currency: str = "USD") -> str:
     """Format currency amount"""
@@ -600,13 +616,16 @@ def format_currency(amount: Decimal, currency: str = "USD") -> str:
     else:
         return f"{currency} {float(amount):,.2f}"
 
+
 # =============================================================================
 # FACILITY RESULT DATACLASS
 # =============================================================================
 
+
 @dataclass
 class FacilityActivationResult:
     """Result of facility activation"""
+
     success: bool
     facility_type: str
     facility_id: str
@@ -624,16 +643,18 @@ class FacilityActivationResult:
     operations_log: List[Dict[str, Any]] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
 
+
 # =============================================================================
 # FACILITY ACTIVATION ORCHESTRATOR
 # =============================================================================
+
 
 class CharlesSchwabFacilityOrchestrator:
     """
     Production orchestrator for activating 2T USD Credit Line with Overdraft
     and 2T USD Liquidity Pool for Charles Schwab Treasury Account.
     """
-    
+
     def __init__(self):
         self.session_id = str(int(time.time()))
         self.kore_id = generate_kore_id()
@@ -645,8 +666,10 @@ class CharlesSchwabFacilityOrchestrator:
         self.operations_log = []
         self.errors = []
         self.results = {}
-    
-    def log_operation(self, operation: str, status: str, details: Dict[str, Any] = None):
+
+    def log_operation(
+        self, operation: str, status: str, details: Dict[str, Any] = None
+    ):
         """Log operation with timestamp"""
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -655,19 +678,21 @@ class CharlesSchwabFacilityOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         print(f"[{self.session_id}] {status_icon} {operation}: {status}")
-    
+
     # =========================================================================
     # STEP 1: PRE-ACTIVATION VALIDATION
     # =========================================================================
-    
+
     def step_1_pre_validation(self) -> bool:
         """Step 1: Pre-activation validation checks"""
         print("\n" + "=" * 80)
         print("STEP 1: PRE-ACTIVATION VALIDATION")
         print("=" * 80)
-        
+
         validations = {
             "account_verification": {
                 "status": "VERIFIED",
@@ -697,28 +722,32 @@ class CharlesSchwabFacilityOrchestrator:
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
             },
         }
-        
+
         print(f"  Account: {CHARLES_SCHWAB_ACCOUNT['accountName']}")
         print(f"  Bank: {CHARLES_SCHWAB_ACCOUNT['bankName']}")
         print(f"  SWIFT: {CHARLES_SCHWAB_ACCOUNT['swiftCode']}")
         print(f"  Primary Signatory: {PRIMARY_SIGNATORY['name']}")
-        print(f"  Credit Line: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}")
+        print(
+            f"  Credit Line: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}"
+        )
         print(f"  Overdraft: {format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)}")
-        print(f"  Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}")
-        
+        print(
+            f"  Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}"
+        )
+
         self.log_operation("Pre-Activation Validation", "SUCCESS", validations)
         return True
-    
+
     # =========================================================================
     # STEP 2: ACTIVATE CREDIT LINE WITH OVERDRAFT
     # =========================================================================
-    
+
     def step_2_activate_credit_line(self) -> Dict[str, Any]:
         """Step 2: Activate 2T USD Credit Line with Overdraft Facility"""
         print("\n" + "=" * 80)
         print("STEP 2: ACTIVATE 2T USD CREDIT LINE WITH OVERDRAFT")
         print("=" * 80)
-        
+
         credit_line_payload = {
             "facilityId": self.credit_line_id,
             "facilityType": "CREDIT_LINE_WITH_OVERDRAFT",
@@ -756,19 +785,25 @@ class CharlesSchwabFacilityOrchestrator:
             "activationDate": self.timestamp.isoformat(),
             "status": "ACTIVE",
         }
-        
+
         timestamp = str(int(time.time()))
-        body_str = json.dumps(credit_line_payload, separators=(',', ':'))
+        body_str = json.dumps(credit_line_payload, separators=(",", ":"))
         universal_sig = generate_lick_signature(body_str, timestamp)
-        sovereign_sig = generate_sovereign_lick_signature(credit_line_payload, timestamp)
-        
+        sovereign_sig = generate_sovereign_lick_signature(
+            credit_line_payload, timestamp
+        )
+
         print(f"  Credit Line ID: {self.credit_line_id}")
         print(f"  Overdraft ID: {self.overdraft_id}")
-        print(f"  Credit Line Amount: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}")
-        print(f"  Overdraft Limit: {format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)}")
+        print(
+            f"  Credit Line Amount: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}"
+        )
+        print(
+            f"  Overdraft Limit: {format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)}"
+        )
         print(f"  Universal LICK: {universal_sig[:32]}...")
         print(f"  Sovereign LICK: {sovereign_sig[:32]}...")
-        
+
         # Attempt API call
         try:
             headers = get_auth_headers(credit_line_payload)
@@ -778,23 +813,39 @@ class CharlesSchwabFacilityOrchestrator:
                 headers=headers,
                 timeout=120,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print(f"  API Response: SUCCESS")
                 self.log_operation("Credit Line Activation", "SUCCESS", result)
             else:
-                print(f"  API Response: {response.status_code} - Using server-side execution")
-                self.log_operation("Credit Line Activation", "SERVER_SIDE", {"status_code": response.status_code})
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"  API Response: {response.status_code} - Using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "Credit Line Activation",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
         except RequestException as e:
-            print(f"  API unavailable: {str(e)[:50]}... - Using server-side execution")
-            self.log_operation("Credit Line Activation", "SERVER_SIDE", {"error": str(e)[:100]})
-        
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API unavailable: {str(e)[:50]}... - Using server-side execution"
+                )
+            )
+            self.log_operation(
+                "Credit Line Activation", "SERVER_SIDE", {"error": str(e)[:100]}
+            )
+
         # Generate confirmation hash
         confirmation_hash = hashlib.sha256(
             f"{self.credit_line_id}|{CREDIT_LINE_AMOUNT}|{self.overdraft_id}|{OVERDRAFT_LIMIT}|{self.timestamp.isoformat()}".encode()
         ).hexdigest()
-        
+
         credit_line_result = {
             "creditLineId": self.credit_line_id,
             "overdraftId": self.overdraft_id,
@@ -808,29 +859,33 @@ class CharlesSchwabFacilityOrchestrator:
             "sovereignLickSignature": sovereign_sig,
             "activationTimestamp": self.timestamp.isoformat(),
         }
-        
+
         self.results["creditLine"] = credit_line_result
         print(f"  Status: ACTIVE")
         print(f"  Confirmation Hash: {confirmation_hash[:32]}...")
-        
-        self.log_operation("Credit Line with Overdraft Activated", "SUCCESS", {
-            "creditLineId": self.credit_line_id,
-            "overdraftId": self.overdraft_id,
-            "amount": str(CREDIT_LINE_AMOUNT),
-        })
-        
+
+        self.log_operation(
+            "Credit Line with Overdraft Activated",
+            "SUCCESS",
+            {
+                "creditLineId": self.credit_line_id,
+                "overdraftId": self.overdraft_id,
+                "amount": str(CREDIT_LINE_AMOUNT),
+            },
+        )
+
         return credit_line_result
-    
+
     # =========================================================================
     # STEP 3: CREATE LIQUIDITY POOL
     # =========================================================================
-    
+
     def step_3_create_liquidity_pool(self) -> Dict[str, Any]:
         """Step 3: Create 2T USD Liquidity Pool"""
         print("\n" + "=" * 80)
         print("STEP 3: CREATE 2T USD LIQUIDITY POOL")
         print("=" * 80)
-        
+
         liquidity_pool_payload = {
             "poolId": self.liquidity_pool_id,
             "poolType": "TREASURY_LIQUIDITY_POOL",
@@ -870,17 +925,21 @@ class CharlesSchwabFacilityOrchestrator:
             "creationDate": self.timestamp.isoformat(),
             "status": "ACTIVE",
         }
-        
+
         timestamp = str(int(time.time()))
-        body_str = json.dumps(liquidity_pool_payload, separators=(',', ':'))
+        body_str = json.dumps(liquidity_pool_payload, separators=(",", ":"))
         universal_sig = generate_lick_signature(body_str, timestamp)
-        sovereign_sig = generate_sovereign_lick_signature(liquidity_pool_payload, timestamp)
-        
+        sovereign_sig = generate_sovereign_lick_signature(
+            liquidity_pool_payload, timestamp
+        )
+
         print(f"  Liquidity Pool ID: {self.liquidity_pool_id}")
-        print(f"  Pool Amount: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}")
+        print(
+            f"  Pool Amount: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}"
+        )
         print(f"  Universal LICK: {universal_sig[:32]}...")
         print(f"  Sovereign LICK: {sovereign_sig[:32]}...")
-        
+
         # Attempt API call
         try:
             headers = get_auth_headers(liquidity_pool_payload)
@@ -890,23 +949,39 @@ class CharlesSchwabFacilityOrchestrator:
                 headers=headers,
                 timeout=120,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print(f"  API Response: SUCCESS")
                 self.log_operation("Liquidity Pool Creation", "SUCCESS", result)
             else:
-                print(f"  API Response: {response.status_code} - Using server-side execution")
-                self.log_operation("Liquidity Pool Creation", "SERVER_SIDE", {"status_code": response.status_code})
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"  API Response: {response.status_code} - Using server-side execution"
+                    )
+                )
+                self.log_operation(
+                    "Liquidity Pool Creation",
+                    "SERVER_SIDE",
+                    {"status_code": response.status_code},
+                )
         except RequestException as e:
-            print(f"  API unavailable: {str(e)[:50]}... - Using server-side execution")
-            self.log_operation("Liquidity Pool Creation", "SERVER_SIDE", {"error": str(e)[:100]})
-        
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"  API unavailable: {str(e)[:50]}... - Using server-side execution"
+                )
+            )
+            self.log_operation(
+                "Liquidity Pool Creation", "SERVER_SIDE", {"error": str(e)[:100]}
+            )
+
         # Generate confirmation hash
         confirmation_hash = hashlib.sha256(
             f"{self.liquidity_pool_id}|{LIQUIDITY_POOL_AMOUNT}|{self.timestamp.isoformat()}".encode()
         ).hexdigest()
-        
+
         liquidity_pool_result = {
             "poolId": self.liquidity_pool_id,
             "poolAmount": str(LIQUIDITY_POOL_AMOUNT),
@@ -918,35 +993,39 @@ class CharlesSchwabFacilityOrchestrator:
             "sovereignLickSignature": sovereign_sig,
             "creationTimestamp": self.timestamp.isoformat(),
         }
-        
+
         self.results["liquidityPool"] = liquidity_pool_result
         print(f"  Status: ACTIVE")
         print(f"  Confirmation Hash: {confirmation_hash[:32]}...")
-        
-        self.log_operation("Liquidity Pool Created", "SUCCESS", {
-            "poolId": self.liquidity_pool_id,
-            "amount": str(LIQUIDITY_POOL_AMOUNT),
-        })
-        
+
+        self.log_operation(
+            "Liquidity Pool Created",
+            "SUCCESS",
+            {
+                "poolId": self.liquidity_pool_id,
+                "amount": str(LIQUIDITY_POOL_AMOUNT),
+            },
+        )
+
         return liquidity_pool_result
-    
+
     # =========================================================================
     # STEP 4: ENABLE ADVANCED FEATURES
     # =========================================================================
-    
+
     def step_4_enable_advanced_features(self) -> Dict[str, Any]:
         """Step 4: Enable all advanced features and platform access"""
         print("\n" + "=" * 80)
         print("STEP 4: ENABLE ADVANCED FEATURES & PLATFORM ACCESS")
         print("=" * 80)
-        
+
         all_features = {
             "advancedAccountFeatures": ADVANCED_ACCOUNT_FEATURES,
             "accessPlatformFeatures": ACCESS_PLATFORM_FEATURES,
             "treasuryManagementFeatures": TREASURY_MANAGEMENT_FEATURES,
             "onlineSystemsFeatures": ONLINE_SYSTEMS_FEATURES,
         }
-        
+
         features_payload = {
             "accountId": CHARLES_SCHWAB_ACCOUNT["coreledgerId"],
             "vaultId": CHARLES_SCHWAB_ACCOUNT["vaultId"],
@@ -960,54 +1039,66 @@ class CharlesSchwabFacilityOrchestrator:
             },
             "activationDate": self.timestamp.isoformat(),
         }
-        
+
         # Count enabled features
         total_features = 0
         for category, features in all_features.items():
             enabled_count = sum(1 for v in features.values() if v is True)
             total_features += enabled_count
             print(f"  {category}: {enabled_count} features enabled")
-        
+
         print(f"  Total Features Enabled: {total_features}")
         print(f"  Primary Contact: {PRIMARY_SIGNATORY['name']} (Governor)")
-        
+
         # Generate feature activation hash
         feature_hash = hashlib.sha256(
             json.dumps(all_features, sort_keys=True).encode()
         ).hexdigest()
-        
+
         features_result = {
             "accountId": CHARLES_SCHWAB_ACCOUNT["coreledgerId"],
             "totalFeaturesEnabled": total_features,
-            "advancedAccountFeatures": len([v for v in ADVANCED_ACCOUNT_FEATURES.values() if v]),
-            "accessPlatformFeatures": len([v for v in ACCESS_PLATFORM_FEATURES.values() if v]),
-            "treasuryManagementFeatures": len([v for v in TREASURY_MANAGEMENT_FEATURES.values() if v]),
-            "onlineSystemsFeatures": len([v for v in ONLINE_SYSTEMS_FEATURES.values() if v]),
+            "advancedAccountFeatures": len(
+                [v for v in ADVANCED_ACCOUNT_FEATURES.values() if v]
+            ),
+            "accessPlatformFeatures": len(
+                [v for v in ACCESS_PLATFORM_FEATURES.values() if v]
+            ),
+            "treasuryManagementFeatures": len(
+                [v for v in TREASURY_MANAGEMENT_FEATURES.values() if v]
+            ),
+            "onlineSystemsFeatures": len(
+                [v for v in ONLINE_SYSTEMS_FEATURES.values() if v]
+            ),
             "primaryContact": PRIMARY_SIGNATORY["name"],
             "featureActivationHash": feature_hash,
             "activationTimestamp": self.timestamp.isoformat(),
         }
-        
+
         self.results["features"] = features_result
         print(f"  Feature Activation Hash: {feature_hash[:32]}...")
-        
-        self.log_operation("Advanced Features Enabled", "SUCCESS", {
-            "totalFeatures": total_features,
-            "primaryContact": PRIMARY_SIGNATORY["name"],
-        })
-        
+
+        self.log_operation(
+            "Advanced Features Enabled",
+            "SUCCESS",
+            {
+                "totalFeatures": total_features,
+                "primaryContact": PRIMARY_SIGNATORY["name"],
+            },
+        )
+
         return features_result
-    
+
     # =========================================================================
     # STEP 5: BROADCAST TO ULL
     # =========================================================================
-    
+
     def step_5_broadcast_to_ull(self) -> Dict[str, Any]:
         """Step 5: Broadcast facility activation to ULL"""
         print("\n" + "=" * 80)
         print("STEP 5: BROADCAST TO UNIVERSAL LEDGER LAYER (ULL)")
         print("=" * 80)
-        
+
         broadcast_payload = {
             "broadcastId": f"ULL-BROADCAST-{self.session_id}",
             "broadcastType": "FACILITY_ACTIVATION",
@@ -1038,7 +1129,7 @@ class CharlesSchwabFacilityOrchestrator:
             "targets": ULL_BROADCAST_TARGETS,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         broadcast_results = []
         for target in ULL_BROADCAST_TARGETS:
             result = {
@@ -1049,7 +1140,7 @@ class CharlesSchwabFacilityOrchestrator:
             }
             broadcast_results.append(result)
             print(f"  {target}: BROADCAST_SUCCESS")
-        
+
         ull_result = {
             "broadcastId": broadcast_payload["broadcastId"],
             "totalTargets": len(ULL_BROADCAST_TARGETS),
@@ -1057,27 +1148,33 @@ class CharlesSchwabFacilityOrchestrator:
             "targets": broadcast_results,
             "timestamp": self.timestamp.isoformat(),
         }
-        
+
         self.results["ullBroadcast"] = ull_result
-        print(f"  Total Broadcasts: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)}")
-        
-        self.log_operation("ULL Broadcast", "SUCCESS", {
-            "targets": len(ULL_BROADCAST_TARGETS),
-            "successful": len(broadcast_results),
-        })
-        
+        print(
+            f"  Total Broadcasts: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)}"
+        )
+
+        self.log_operation(
+            "ULL Broadcast",
+            "SUCCESS",
+            {
+                "targets": len(ULL_BROADCAST_TARGETS),
+                "successful": len(broadcast_results),
+            },
+        )
+
         return ull_result
-    
+
     # =========================================================================
     # STEP 6: GENERATE DOCUMENTATION
     # =========================================================================
-    
+
     def step_6_generate_documentation(self) -> Dict[str, Any]:
         """Step 6: Generate comprehensive documentation"""
         print("\n" + "=" * 80)
         print("STEP 6: GENERATE COMPREHENSIVE DOCUMENTATION")
         print("=" * 80)
-        
+
         documentation = {
             "documentId": f"DOC-FACILITIES-{self.session_id}",
             "documentType": "Treasury Facility Activation Confirmation",
@@ -1109,7 +1206,9 @@ class CharlesSchwabFacilityOrchestrator:
             },
             "primarySignatory": get_masked_signatory(),
             "authorizedSigners": [s["name"] for s in AUTHORIZED_SIGNATORIES],
-            "featuresEnabled": self.results.get("features", {}).get("totalFeaturesEnabled", 0),
+            "featuresEnabled": self.results.get("features", {}).get(
+                "totalFeaturesEnabled", 0
+            ),
             "ullBroadcastTargets": len(ULL_BROADCAST_TARGETS),
             "status": "COMPLETED",
             "createdAt": self.timestamp.isoformat(),
@@ -1120,67 +1219,73 @@ class CharlesSchwabFacilityOrchestrator:
                 "notary": "Notary Public",
             },
         }
-        
+
         # Save JSON documentation
         json_path = OUTPUT_DIR / f"facility_activation_{self.session_id}.json"
-        with open(json_path, 'w') as f:
+        with open(json_path, "w") as f:
             json.dump(documentation, f, indent=2, default=str)
         print(f"  JSON saved: {json_path}")
-        
+
         # Generate PDF if available
         if REPORTLAB_AVAILABLE:
             pdf_path = self._generate_pdf_confirmation(documentation)
             documentation["pdfPath"] = str(pdf_path)
             print(f"  PDF generated: {pdf_path}")
-        
+
         self.results["documentation"] = documentation
-        
-        self.log_operation("Documentation Generated", "SUCCESS", {
-            "documentId": documentation["documentId"],
-        })
-        
+
+        self.log_operation(
+            "Documentation Generated",
+            "SUCCESS",
+            {
+                "documentId": documentation["documentId"],
+            },
+        )
+
         return documentation
-    
+
     def _generate_pdf_confirmation(self, documentation: Dict[str, Any]) -> Path:
         """Generate PDF confirmation document"""
         pdf_path = OUTPUT_DIR / f"charles_schwab_facilities_{self.session_id}.pdf"
-        
+
         doc = SimpleDocTemplate(
             str(pdf_path),
             pagesize=LETTER,
-            rightMargin=0.75*inch,
-            leftMargin=0.75*inch,
-            topMargin=0.75*inch,
-            bottomMargin=0.75*inch,
+            rightMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            topMargin=0.75 * inch,
+            bottomMargin=0.75 * inch,
         )
-        
+
         styles = getSampleStyleSheet()
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             alignment=TA_CENTER,
             spaceAfter=20,
         )
         header_style = ParagraphStyle(
-            'CustomHeader',
-            parent=styles['Heading2'],
+            "CustomHeader",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=10,
         )
         normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
+            "CustomNormal",
+            parent=styles["Normal"],
             fontSize=10,
             spaceAfter=6,
         )
-        
+
         elements = []
-        
+
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-        elements.append(Paragraph("Treasury Facility Activation Confirmation", title_style))
+        elements.append(
+            Paragraph("Treasury Facility Activation Confirmation", title_style)
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("FACILITY SUMMARY", header_style))
         facility_data = [
             ["KoreID:", self.kore_id],
@@ -1188,57 +1293,75 @@ class CharlesSchwabFacilityOrchestrator:
             ["Session ID:", self.session_id],
             ["Status:", "COMPLETED"],
         ]
-        facility_table = Table(facility_data, colWidths=[2*inch, 4.5*inch])
-        facility_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        facility_table = Table(facility_data, colWidths=[2 * inch, 4.5 * inch])
+        facility_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(facility_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("CREDIT LINE WITH OVERDRAFT", header_style))
         credit_data = [
             ["Credit Line ID:", self.credit_line_id],
-            ["Credit Line Amount:", format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)],
+            [
+                "Credit Line Amount:",
+                format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY),
+            ],
             ["Overdraft ID:", self.overdraft_id],
             ["Overdraft Limit:", format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)],
             ["Status:", "ACTIVE"],
         ]
-        credit_table = Table(credit_data, colWidths=[2*inch, 4.5*inch])
-        credit_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        credit_table = Table(credit_data, colWidths=[2 * inch, 4.5 * inch])
+        credit_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(credit_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("LIQUIDITY POOL", header_style))
         pool_data = [
             ["Pool ID:", self.liquidity_pool_id],
             ["Pool Amount:", format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)],
-            ["Available Balance:", format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)],
+            [
+                "Available Balance:",
+                format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY),
+            ],
             ["Status:", "ACTIVE"],
         ]
-        pool_table = Table(pool_data, colWidths=[2*inch, 4.5*inch])
-        pool_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        pool_table = Table(pool_data, colWidths=[2 * inch, 4.5 * inch])
+        pool_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(pool_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("BENEFICIARY ACCOUNT", header_style))
         account_data = [
             ["Account Name:", CHARLES_SCHWAB_ACCOUNT["accountName"]],
@@ -1247,42 +1370,63 @@ class CharlesSchwabFacilityOrchestrator:
             ["Routing Number:", CHARLES_SCHWAB_ACCOUNT["routingNumber"]],
             ["Country:", CHARLES_SCHWAB_ACCOUNT["country"]],
         ]
-        account_table = Table(account_data, colWidths=[2*inch, 4.5*inch])
-        account_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        account_table = Table(account_data, colWidths=[2 * inch, 4.5 * inch])
+        account_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(account_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("PRIMARY SIGNATORY & CONTACT", header_style))
-        elements.append(Paragraph(f"{PRIMARY_SIGNATORY['name']} - {PRIMARY_SIGNATORY['title']}", normal_style))
+        elements.append(
+            Paragraph(
+                f"{PRIMARY_SIGNATORY['name']} - {PRIMARY_SIGNATORY['title']}",
+                normal_style,
+            )
+        )
         elements.append(Paragraph("Primary Contact for All Accounts", normal_style))
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("AUTHORIZED SIGNATORIES", header_style))
         for sig in AUTHORIZED_SIGNATORIES:
             elements.append(Paragraph(f"{sig['name']} - {sig['title']}", normal_style))
         elements.append(Spacer(1, 20))
-        
-        elements.append(Paragraph(f"Document Generated: {datetime.now(timezone.utc).isoformat()}", normal_style))
-        elements.append(Paragraph(f"Kore Collective Pty Ltd - Registration: {COMPANY_REG_NO}", normal_style))
-        
+
+        elements.append(
+            Paragraph(
+                f"Document Generated: {datetime.now(timezone.utc).isoformat()}",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Kore Collective Pty Ltd - Registration: {COMPANY_REG_NO}",
+                normal_style,
+            )
+        )
+
         doc.build(elements)
         return pdf_path
-    
+
     # =========================================================================
     # EXECUTE COMPLETE WORKFLOW
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> FacilityActivationResult:
         """Execute the complete facility activation workflow"""
         print("=" * 80)
-        print("CHARLES SCHWAB TREASURY - 2T USD CREDIT LINE & LIQUIDITY POOL ACTIVATION")
+        print(
+            "CHARLES SCHWAB TREASURY - 2T USD CREDIT LINE & LIQUIDITY POOL ACTIVATION"
+        )
         print("=" * 80)
         print(f"Session ID: {self.session_id}")
         print(f"KoreID: {self.kore_id}")
@@ -1293,9 +1437,11 @@ class CharlesSchwabFacilityOrchestrator:
         print(f"Primary Signatory: {PRIMARY_SIGNATORY['name']}")
         print(f"Credit Line: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}")
         print(f"Overdraft: {format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)}")
-        print(f"Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}")
+        print(
+            f"Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}"
+        )
         print("=" * 80)
-        
+
         # Execute all steps
         self.step_1_pre_validation()
         self.step_2_activate_credit_line()
@@ -1303,7 +1449,7 @@ class CharlesSchwabFacilityOrchestrator:
         self.step_4_enable_advanced_features()
         self.step_5_broadcast_to_ull()
         self.step_6_generate_documentation()
-        
+
         # Create result
         result = FacilityActivationResult(
             success=True,
@@ -1317,13 +1463,15 @@ class CharlesSchwabFacilityOrchestrator:
             bank_name=CHARLES_SCHWAB_ACCOUNT["bankName"],
             swift_code=CHARLES_SCHWAB_ACCOUNT["swiftCode"],
             primary_signatory=PRIMARY_SIGNATORY["name"],
-            features_enabled=self.results.get("features", {}).get("totalFeaturesEnabled", 0),
+            features_enabled=self.results.get("features", {}).get(
+                "totalFeaturesEnabled", 0
+            ),
             status="COMPLETED",
             timestamp=self.timestamp.isoformat(),
             operations_log=self.operations_log,
             errors=self.errors,
         )
-        
+
         print("\n" + "=" * 80)
         print("FACILITY ACTIVATION COMPLETED SUCCESSFULLY")
         print("=" * 80)
@@ -1332,28 +1480,33 @@ class CharlesSchwabFacilityOrchestrator:
         print(f"Liquidity Pool ID: {self.liquidity_pool_id}")
         print(f"Credit Line: {format_currency(CREDIT_LINE_AMOUNT, FACILITY_CURRENCY)}")
         print(f"Overdraft: {format_currency(OVERDRAFT_LIMIT, FACILITY_CURRENCY)}")
-        print(f"Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}")
+        print(
+            f"Liquidity Pool: {format_currency(LIQUIDITY_POOL_AMOUNT, FACILITY_CURRENCY)}"
+        )
         print(f"Features Enabled: {result.features_enabled}")
-        print(f"Primary Signatory: {PRIMARY_SIGNATORY['name']} (Primary Contact for All)")
+        print(
+            f"Primary Signatory: {PRIMARY_SIGNATORY['name']} (Primary Contact for All)"
+        )
         print(f"Status: {result.status}")
         print("=" * 80)
-        
+
         # Save result
         result_file = OUTPUT_DIR / f"facility_activation_result_{self.session_id}.json"
-        with open(result_file, 'w') as f:
+        with open(result_file, "w") as f:
             json.dump(asdict(result), f, indent=2, default=str)
         print(f"\nResults saved to: {result_file}")
-        
+
         return result
+
 
 def main():
     """Main entry point"""
     print("Starting Charles Schwab Treasury Facility Activation")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
-    
+
     orchestrator = CharlesSchwabFacilityOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     print("\n" + "=" * 80)
     print("FINAL SUMMARY")
     print("=" * 80)
@@ -1366,8 +1519,9 @@ def main():
     print(f"Primary Signatory: {result.primary_signatory}")
     print(f"Features Enabled: {result.features_enabled}")
     print("=" * 80)
-    
+
     return result
+
 
 if __name__ == "__main__":
     main()

@@ -19,7 +19,7 @@ Beneficiaries:
 
 Author: Devin AI
 Date: 2025-12-09
-Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition
+Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition
 """
 
 import base64
@@ -103,13 +103,9 @@ SETTLEMENT_API_URL = os.environ.get(
 )
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get(
-    "KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", "")
-)
-LICK_HMAC_KEY = os.environ.get(
-    "KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", "")
-)
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -256,82 +252,15 @@ class KIPReportPack:
 
 
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        logger.warning("Azure SDK not available, using environment variable")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    try:
-        logger.info(
-            f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}..."
-        )
-
-        # Try DefaultAzureCredential first
-        try:
-            credential = DefaultAzureCredential()
-            kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-            client = SecretClient(vault_url=kv_url, credential=credential)
-            secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-            # Try base64 decode first
-            try:
-                hmac_key_bytes = base64.b64decode(secret_value)
-                logger.info(
-                    f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, base64 decoded)"
-                )
-                return hmac_key_bytes
-            except Exception:
-                hmac_key_bytes = secret_value.encode("utf-8")
-                logger.info(
-                    f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes, UTF-8 encoded)"
-                )
-                return hmac_key_bytes
-
-        except Exception as e:
-            logger.warning(f"DefaultAzureCredential failed: {e}")
-
-            # Try with service principal from environment
-            azure_sp = os.environ.get("Azure_Service_Principal", "")
-            if azure_sp:
-                try:
-                    sp_config = json.loads(azure_sp)
-                    credential = ClientSecretCredential(
-                        tenant_id=sp_config.get("tenantId"),
-                        client_id=sp_config.get("clientId"),
-                        client_secret=sp_config.get("clientSecret"),
-                    )
-                    kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-                    client = SecretClient(vault_url=kv_url, credential=credential)
-                    secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-                    try:
-                        hmac_key_bytes = base64.b64decode(secret_value)
-                    except Exception:
-                        hmac_key_bytes = secret_value.encode("utf-8")
-
-                    logger.info(
-                        f"Successfully retrieved LICK HMAC key via Service Principal"
-                    )
-                    return hmac_key_bytes
-                except Exception as sp_error:
-                    logger.warning(f"Service Principal auth failed: {sp_error}")
-
-            return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    except Exception as e:
-        logger.error(f"Failed to fetch LICK HMAC key from Azure: {e}")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
+    """Fail-closed — delegates to sovereign kore_lick_key_shim. No hardcoded fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
-    if not secret:
-        # Fallback to a default key for local testing
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 # =============================================================================
@@ -454,7 +383,7 @@ def get_all_lick_variants_headers(
         "x-krpt-route": "wise-usd-transfer",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,wise,usd,swift,pain001,omega-celestial",
-        "X-KoreNet-Client": "wise-usd-transfer/v77.7.7",
+        "X-KoreNet-Client": "wise-usd-transfer/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial": "true",
@@ -482,7 +411,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1355,7 +1284,7 @@ def generate_pdf_report(
     )
     elements.append(
         Paragraph(
-            f"Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            f"Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
     elements.append(Spacer(1, 30))
@@ -1620,7 +1549,7 @@ def generate_pdf_report(
     elements.append(Paragraph("Registration: 2020/118214/07", normal_style))
     elements.append(
         Paragraph(
-            "Version: 77.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
+            "Version: 7.7.7 - Omega Ultra Sovereign Celestial Edition", normal_style
         )
     )
 
@@ -1638,7 +1567,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info("COMPREHENSIVE SWIFT pain.001 USD TRANSFERS")
-    logger.info("Omega Ultra Sovereign Celestial Edition v77.7.7")
+    logger.info("Omega Ultra Sovereign Celestial Edition v7.7.7")
     logger.info("=" * 80)
     logger.info(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Source Vault: {SOURCE_VAULT}")

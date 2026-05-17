@@ -51,7 +51,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<WarRoomDashboard> GetDashboardAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting war-room dashboard");
+            _logger.LogInformation("SWRD_V7.7.7: Getting war-room dashboard");
 
             try
             {
@@ -99,14 +99,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get war-room dashboard");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get war-room dashboard");
                 return new WarRoomDashboard { GeneratedAt = DateTime.UtcNow, SystemStatus = "ERROR", Error = ex.Message };
             }
         }
 
         public async Task<SettlementHeatmap> GetSettlementHeatmapAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting settlement heatmap");
+            _logger.LogInformation("SWRD_V7.7.7: Getting settlement heatmap");
 
             try
             {
@@ -152,14 +152,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get settlement heatmap");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get settlement heatmap");
                 return new SettlementHeatmap { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<AckPostingGapReport> GetAckPostingGapsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting ACK vs posting gaps");
+            _logger.LogInformation("SWRD_V7.7.7: Getting ACK vs posting gaps");
 
             try
             {
@@ -208,14 +208,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get ACK posting gaps");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get ACK posting gaps");
                 return new AckPostingGapReport { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<ActiveEscalationsView> GetActiveEscalationsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting active escalations");
+            _logger.LogInformation("SWRD_V7.7.7: Getting active escalations");
 
             try
             {
@@ -273,14 +273,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get active escalations");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get active escalations");
                 return new ActiveEscalationsView { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<EvidencePackRegistry> GetEvidencePackRegistryAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting evidence pack registry");
+            _logger.LogInformation("SWRD_V7.7.7: Getting evidence pack registry");
 
             try
             {
@@ -330,14 +330,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get evidence pack registry");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get evidence pack registry");
                 return new EvidencePackRegistry { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<LedgerExposureMap> GetLedgerExposureMapAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting ledger exposure map");
+            _logger.LogInformation("SWRD_V7.7.7: Getting ledger exposure map");
 
             try
             {
@@ -402,14 +402,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get ledger exposure map");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get ledger exposure map");
                 return new LedgerExposureMap { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<WithdrawalChoreographyStatus> GetWithdrawalChoreographyStatusAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Getting withdrawal choreography status");
+            _logger.LogInformation("SWRD_V7.7.7: Getting withdrawal choreography status");
 
             try
             {
@@ -466,14 +466,14 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to get withdrawal choreography status");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to get withdrawal choreography status");
                 return new WithdrawalChoreographyStatus { GeneratedAt = DateTime.UtcNow, Error = ex.Message };
             }
         }
 
         public async Task<ControlActionResult> ExecuteControlActionAsync(ControlActionRequest request, CancellationToken ct = default)
         {
-            _logger.LogInformation("SWRD_V77.7.7: Executing control action - Action={Action}, EventId={EventId}", request.Action, request.EventId);
+            _logger.LogInformation("SWRD_V7.7.7: Executing control action - Action={Action}, EventId={EventId}", request.Action, request.EventId);
 
             try
             {
@@ -499,7 +499,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SWRD_V77.7.7: Failed to execute control action");
+                _logger.LogError(ex, "SWRD_V7.7.7: Failed to execute control action");
                 throw;
             }
         }

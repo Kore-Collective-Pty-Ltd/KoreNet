@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "jpm-genesis.fullname" . }}
-  labels:
-    {{- include "jpm-genesis.labels" . | nindent 4 }}
+  labels: {{ include "jpm-genesis.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "jpm-genesis.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "jpm-genesis.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-      labels:
-        {{- include "jpm-genesis.selectorLabels" . | nindent 8 }}
+      labels: {{ include "jpm-genesis.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.global.imagePullSecrets }}
       imagePullSecrets:
@@ -29,6 +26,7 @@ spec:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
         - name: {{ .Chart.Name }}
+          {{- $reservedEnv := dict "SERVICEBUS_CONNECTION_STRING" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__ServiceBus" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "ENCRYPTION_KEY" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
@@ -43,9 +41,12 @@ spec:
             - name: grpc
               containerPort: 50051
               protocol: TCP
-          {{- if kindIs "slice" .Values.env }}
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -96,6 +97,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -106,19 +117,27 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
-          {{- end }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
                 name: korenet-uv-hydration
             {{- toYaml .Values.envFrom | nindent 12 }}
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
-          startupProbe:
-            {{- toYaml .Values.startupProbe | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.persistence.enabled }}

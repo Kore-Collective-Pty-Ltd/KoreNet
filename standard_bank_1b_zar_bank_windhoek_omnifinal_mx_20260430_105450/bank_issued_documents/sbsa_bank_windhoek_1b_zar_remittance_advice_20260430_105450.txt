@@ -1,0 +1,14 @@
+REMITTANCE ADVICE
+============================================================
+Date: 2026-04-30 10:54:55 UTC
+Reference: MX-20260430-SBZAZAJJ-BWLINANX-1BZAR
+From: KORE COLLECTIVE PTY LTD
+To: Bank Windhoek Limited
+Amount: ZAR 1,000,000,000.00
+Amount In Words: ONE BILLION SOUTH AFRICAN RAND ONLY
+UETR: f1168b8d-8ed5-4d47-b506-dffcabac805e
+KoreID: KORE-SBSA-BWLNA-04302650/E176-6392
+Purpose Code: SOVEREIGN_GRANT
+Reference: Kore Collective
+Purpose: Sovereign Grant T+0 OmniFinal-MX GFO 35/36
+Escrow: ESC-20260430-354A7F985EF5

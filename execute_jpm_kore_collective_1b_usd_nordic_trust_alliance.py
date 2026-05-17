@@ -91,7 +91,7 @@ logger = logging.getLogger(__name__)
 
 # Production API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.com:443")
+FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 AZURE_KEYVAULT_URL = os.getenv(
     "AZURE_KEYVAULT_URL", "https://koreconfigsa.vault.azure.net/"
 )
@@ -270,7 +270,9 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
 
         # Check environment variables first
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not env_lick:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if env_jwt and env_lick and PRODUCTION_MODE:
             logger.info("Using production secrets from environment variables")
@@ -466,7 +468,10 @@ class JPMKoreCollectiveNordicTrustTransferOrchestrator:
                     )
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Credit line API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Credit line API unavailable: {e}")
+                )
                 logger.info("Using offline credit line broadcast")
 
         logger.info(f"Credit Line Broadcast Completed")
@@ -2137,7 +2142,7 @@ def main():
     orchestrator = JPMKoreCollectiveNordicTrustTransferOrchestrator()
     result = orchestrator.execute_complete_workflow()
 
-    if result["status"] == "SUCCESS":
+    if result.get("status", None) == "SUCCESS":
         logger.info("=" * 100)
         logger.info("$1B USD T+0 INTERNAL BOOK TRANSFER COMPLETED SUCCESSFULLY")
         logger.info("=" * 100)

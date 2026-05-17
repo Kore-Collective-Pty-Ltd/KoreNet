@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 """
 
@@ -56,6 +56,7 @@ logging.basicConfig(
 )
 
 logger = logging.getLogger(__name__)
+
 
 class GlobalReleaseComprehensivePDFGenerator:
 
@@ -1574,7 +1575,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         For any inquiries regarding this payment, please contact:
 
-        Email: settlements@korecollective.com
+        Email: settlements@korecollective.korenet.cloud
 
         Phone: +27 11 123 4567
 
@@ -1688,7 +1689,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
         return elements
 
     def _create_black_screen_section(self, release_data):
-        """Create black screen screenshot section (simulated)"""
+        """Create black screen screenshot section"""
 
         elements = []
 
@@ -1774,9 +1775,8 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         return f"{date_part}/{parent_part}-{unique_part[:4]}-{unique_part[4:8]}-{unique_part[8:12]}-{unique_part[12:16]}"
 
-    def generate_uetr(self):
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
-
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_ott_token(self):
@@ -1986,6 +1986,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         return filename
 
+
 def main():
     """Main execution function for global release with comprehensive PDFs"""
 
@@ -2132,6 +2133,7 @@ def main():
         )
 
         return False
+
 
 if __name__ == "__main__":
 

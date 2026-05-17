@@ -11,6 +11,7 @@ using Common.Fabric.Extensions;
 using Common.Fabric.LedgerLayers.Interfaces;
 using Common.Fabric.LedgerLayers.Models;
 using System.Security.Cryptography;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -32,6 +33,7 @@ namespace Common.Fabric.Services
     public class ComprehensiveSettlementOrchestrator : IComprehensiveSettlementOrchestrator
     {
         private readonly ILogger<ComprehensiveSettlementOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IGlobalPaymentEscrowOrchestrator _escrowOrchestrator;
         private readonly IUniversalSettlementService _settlementService;
         private readonly IEscrowSmartContractService _escrowService;
@@ -54,9 +56,11 @@ namespace Common.Fabric.Services
             IKoreIdService koreIdService,
             IReconciliationService reconciliationService,
             IKIPReportPackPDFService pdfService,
-            ILedgerLayerOrchestrator ledgerLayerOrchestrator)
+            ILedgerLayerOrchestrator ledgerLayerOrchestrator,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _escrowOrchestrator = escrowOrchestrator;
             _settlementService = settlementService;
             _escrowService = escrowService;

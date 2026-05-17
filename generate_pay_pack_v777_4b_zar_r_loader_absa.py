@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK V77.7.7 - 4B ZAR to R. Loader at ABSA
+PAY PACK V7.7.7 - 4B ZAR to R. Loader at ABSA
 Comprehensive 23-page financial documentation with ABSA sender branding
 
 Transaction:
@@ -9,7 +9,7 @@ Transaction:
 - Beneficiary: R. Loader at ABSA Bank
 - Settlement: T+0 SARB RTGS
 - Clearing: ON-US (Internal ABSA)
-- Documentation: Pay Pack PDF v77.7.7 Sender Branded (ABSA)
+- Documentation: Pay Pack PDF v7.7.7 Sender Branded (ABSA)
 - Template: 23-page locked-in format with KoreNation Crest and Seal
 """
 import hashlib
@@ -79,7 +79,7 @@ TX_4B_ZAR_R_LOADER_ABSA = {
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("PAY PACK V77.7.7 - 4B ZAR TO R. LOADER AT ABSA")
+    print("PAY PACK V7.7.7 - 4B ZAR TO R. LOADER AT ABSA")
     print("ABSA Sender Branding - Locked In")
     print("=" * 80)
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     new_path = output_dir / new_name
     os.rename(output_path, new_path)
 
-    print(f"\nPay Pack v77.7.7 Generated: {new_path}")
+    print(f"\nPay Pack v7.7.7 Generated: {new_path}")
     print(f"Pages: 23 (Locked-In Template)")
     print(f"Sender Branding: ABSA Bank Limited ({ABSA_COLOR})")
     print(f"Beneficiary: R. Loader at ABSA (ABSAZAJJ)")

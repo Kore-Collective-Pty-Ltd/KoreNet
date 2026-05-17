@@ -29,7 +29,7 @@ var app = builder.Build();
 // Map endpoints
 app.MapGet("/", () => Results.Ok(new { 
     service = "KoreReconcile", 
-    version = "77.7.7",
+    version = "7.7.7",
     status = "running",
     endpoints = new[] { "/health", "/api/reconcile/*", "gRPC:50051" }
 }));

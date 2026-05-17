@@ -5,15 +5,17 @@ Source: Vale Bridge (Citibank, Capitec, JP Morgan, Bank of China)
 Destination: Wise IBAN GB25TRWI23080147428158
 """
 
-import os
-import json
-import uuid
-import hashlib
-import hmac
 import base64
 import datetime
+import hashlib
+import hmac
+import json
+import os
+import uuid
+from datetime import timezone
+from typing import Any, Dict
+
 import requests
-from typing import Dict, Any
 
 # Configuration
 WISE_IBAN = "GB25TRWI23080147428158"
@@ -31,22 +33,25 @@ VALE_BRIDGE_CONFIG = {
         "citibank": "CITIUS33XXX",
         "capitec": "CABLZAJJ",
         "jpmorgan": "CHASUS33",
-        "boc": "BKCHCNBJ"
-    }
+        "boc": "BKCHCNBJ",
+    },
 }
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
+
 def generate_kore_id() -> str:
     """Generate a unique KoreID"""
-    timestamp = datetime.datetime.utcnow().strftime("%H%M")
+    timestamp = datetime.datetime.now(timezone.utc).strftime("%H%M")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{unique_part}-{timestamp}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR for SWIFT tracking"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_lick_signature(payload: str, timestamp: str, hmac_key: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
@@ -55,13 +60,14 @@ def generate_lick_signature(payload: str, timestamp: str, hmac_key: str) -> str:
     signature = hmac.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
     return signature
 
+
 def execute_iban_transfer():
     """Execute the IBAN transfer via Vale bridge"""
-    
+
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    timestamp = datetime.datetime.utcnow().isoformat() + "Z"
-    
+    timestamp = datetime.datetime.now(timezone.utc).isoformat() + "Z"
+
     print("=" * 80)
     print("500K EUR IBAN TRANSFER TO WISE VIA VALE LIQUIDITY BRIDGE")
     print("=" * 80)
@@ -76,7 +82,7 @@ def execute_iban_transfer():
     print(f"  BIC: {WISE_BIC}")
     print(f"  Account Holder: {WISE_ACCOUNT_HOLDER}")
     print(f"\nAmount: {AMOUNT:,.2f} {CURRENCY}")
-    
+
     # Build transfer payload
     transfer_payload = {
         "koreId": kore_id,
@@ -98,23 +104,23 @@ def execute_iban_transfer():
         "generateMt103": True,
         "bypassIbanValidation": False,
         "settlementRail": "SEPA_INSTANT",
-        "purpose": "Wise account funding for FNB ZAR transfer"
+        "purpose": "Wise account funding for FNB ZAR transfer",
     }
-    
+
     # Try to get LICK key from environment or use default
-    lick_key = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY")
-    if not lick_key:
-        raise RuntimeError("LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable must be set.")
-    
-    # Generate LICK signature
+    lick_key = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     payload_str = json.dumps(transfer_payload, sort_keys=True)
-    lick_ts = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    lick_ts = datetime.datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     lick_sig = generate_lick_signature(payload_str, lick_ts, lick_key)
-    
+
     print(f"\nLICK Authentication:")
     print(f"  Timestamp: {lick_ts}")
     print(f"  Signature: {lick_sig[:32]}...")
-    
+
     # Build headers
     headers = {
         "Content-Type": "application/json",
@@ -124,35 +130,35 @@ def execute_iban_transfer():
         "X-Auto-Approve": "true",
         "X-Lick-Ts": lick_ts,
         "X-Lick-Sig": lick_sig,
-        "X-Settlement-Rail": "SEPA_INSTANT"
+        "X-Settlement-Rail": "SEPA_INSTANT",
     }
-    
+
     # Try JWT authentication
-    jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    jwt_token = os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
     if jwt_token:
         headers["Authorization"] = f"Bearer {jwt_token}"
-    
+
     print(f"\nExecuting transfer...")
-    
+
     # Try multiple endpoints
     endpoints = [
         f"{API_BASE_URL}/transfer/iban-transfer",
         f"{API_BASE_URL}/transfer/vale-bridge-transfer",
-        f"{API_BASE_URL}/settlement/comprehensive"
+        f"{API_BASE_URL}/settlement/comprehensive",
     ]
-    
+
     result = None
     for endpoint in endpoints:
         print(f"\nTrying endpoint: {endpoint}")
         try:
             response = requests.post(
-                endpoint,
-                json=transfer_payload,
-                headers=headers,
-                timeout=30
+                endpoint, json=transfer_payload, headers=headers, timeout=30
             )
             print(f"  Status: {response.status_code}")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print(f"  Response: {json.dumps(result, indent=2)[:500]}")
@@ -165,7 +171,7 @@ def execute_iban_transfer():
             print(f"  Connection error: {str(e)[:100]}")
         except Exception as e:
             print(f"  Error: {str(e)[:100]}")
-    
+
     # Generate transfer record
     transfer_record = {
         "koreId": kore_id,
@@ -174,35 +180,32 @@ def execute_iban_transfer():
         "source": {
             "type": "VALE_LIQUIDITY_BRIDGE",
             "banks": VALE_BRIDGE_CONFIG["banks"],
-            "payoutBank": VALE_BRIDGE_CONFIG["payout_bank"]
+            "payoutBank": VALE_BRIDGE_CONFIG["payout_bank"],
         },
         "destination": {
             "iban": WISE_IBAN,
             "bic": WISE_BIC,
-            "accountHolder": WISE_ACCOUNT_HOLDER
+            "accountHolder": WISE_ACCOUNT_HOLDER,
         },
         "amount": AMOUNT,
         "currency": CURRENCY,
         "status": "initiated" if result else "pending_infrastructure",
         "apiResponse": result,
-        "lickAuthentication": {
-            "timestamp": lick_ts,
-            "signaturePrefix": lick_sig[:32]
-        }
+        "lickAuthentication": {"timestamp": lick_ts, "signaturePrefix": lick_sig[:32]},
     }
-    
+
     # Save transfer record
-    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"fnb_100k_output/vale_bridge_500k_eur_wise_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     os.makedirs("fnb_100k_output", exist_ok=True)
     with open(output_file, "w") as f:
         json.dump(transfer_record, f, indent=2, default=str)
-    
+
     print(f"\n{'=' * 80}")
     print("TRANSFER RECORD SAVED")
     print(f"{'=' * 80}")
     print(f"File: {output_file}")
     print(f"Status: {transfer_record['status']}")
-    
+
     if not result:
         print(f"\n⚠️  KoreNet API endpoints are not responding.")
         print(f"   The transfer request has been prepared but requires infrastructure.")
@@ -210,8 +213,9 @@ def execute_iban_transfer():
         print(f"   IBAN: {WISE_IBAN}")
         print(f"   BIC: {WISE_BIC}")
         print(f"   Account Holder: {WISE_ACCOUNT_HOLDER}")
-    
+
     return transfer_record
+
 
 if __name__ == "__main__":
     execute_iban_transfer()

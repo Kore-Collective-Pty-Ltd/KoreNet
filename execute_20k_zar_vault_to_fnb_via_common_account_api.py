@@ -46,7 +46,10 @@ SWIFT_CODE = "FIRNZAJJ"
 
 def get_korenet_prod_token():
     """Get KoreNet production token"""
-    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    token = os.getenv(
+        "KORENET_PROD_TOKEN",
+        os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")),
+    )
 
     if not token:
         try:
@@ -64,7 +67,7 @@ def get_korenet_prod_token():
 
 def generate_lick_signature(body_dict, timestamp):
     """Generate LICK HMAC-SHA256 signature matching server implementation"""
-    KORE_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+    KORE_LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
     if not KORE_LICK_HMAC_KEY:
         raise ValueError("KORE_LICK_HMAC_KEY environment variable must be set")
 
@@ -90,8 +93,8 @@ def generate_kore_id():
     return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
 
 
-def generate_uetr():
-    """Generate UETR"""
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 

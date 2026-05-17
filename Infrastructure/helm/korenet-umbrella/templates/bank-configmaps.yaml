@@ -59,7 +59,7 @@ data:
   TOTAL_BANKS: "195"
   BANK_CONFIG_SOURCE: "BankConfigMapper.cs"
   ALL_BANK_CODES: {{ $bankString | quote }}
-  UMBRELLA_CONTROL_PLANE_VERSION: "77.7.7"
+  UMBRELLA_CONTROL_PLANE_VERSION: "7.7.7"
   GBCC_AUTHORITY_MODE: "GLOBAL"
   KORENET_SINGLE_SOURCE_OF_TRUTH: "true"
   EXECUTION_MODE: "LIVE"
@@ -68,7 +68,7 @@ data:
   ROLLBACK: "DISABLED"
   bank-registry.json: |
     {
-      "version": "77.7.7",
+      "version": "7.7.7",
       "totalBanks": 195,
       "generatedFrom": "BIC Directory (ISO 9362)",
       "umbrellaControlPlane": {

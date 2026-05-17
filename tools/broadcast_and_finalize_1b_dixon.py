@@ -17,7 +17,8 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+import uuid
+from datetime import datetime, timezone
 
 import requests
 from azure.identity import DefaultAzureCredential
@@ -27,39 +28,30 @@ ROOT = os.path.dirname(os.path.dirname(__file__))
 TRANSACTION_JSON = os.path.join(ROOT, "transactions", "1b_dixon_transaction_kip.json")
 KIP_PDF = os.path.join(ROOT, "reports", "KIP_Report_Pack_1B_Dixon_Attorneys.pdf")
 FINAL_PDF = os.path.join(
-    ROOT, "reports", "Final_Settlement_Advice_ABSA-1B-DIXON-20250919-0001.pdf"
+    ROOT,
+    "reports",
+    "Final_Settlement_Advice_ABSA-1B-DIXON-20250919-0001.pdf",
 )
 
-API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+API_BASE = os.environ["KORENET_API_URL"]
+PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN")
 
 
 def fetch_prod_token_from_keyvault(vault_name: str = "koreconfigsa"):
-    """Attempt to fetch a production token from Azure Key Vault using DefaultAzureCredential.
-    Tries common secret names and returns the first found value or None.
-    """
-    try:
-        kv_url = f"https://{vault_name}.vault.azure.net"
-        cred = DefaultAzureCredential()
-        client = SecretClient(vault_url=kv_url, credential=cred)
-        for secret_name in [
-            "KORENET_PROD_TOKEN",
-            "JWT-API-KEY",
-            "OVEX-JWT-TOKEN",
-            "JWT_SECRET",
-        ]:
-            try:
-                sec = client.get_secret(secret_name)
-                if sec and sec.value:
-                    print(
-                        f"✔ Retrieved secret '{secret_name}' from Key Vault '{vault_name}'"
-                    )
-                    return sec.value
-            except Exception:
-                continue
-    except Exception as e:
-        print("Failed to fetch token from Key Vault:", e)
-    return None
+    kv_url = f"https://{vault_name}.vault.azure.net"
+    cred = DefaultAzureCredential()
+    client = SecretClient(vault_url=kv_url, credential=cred)
+    for secret_name in [
+        "KORENET_PROD_TOKEN",
+        "JWT-API-KEY",
+        "OVEX-JWT-TOKEN",
+        "JWT_SECRET",
+    ]:
+        sec = client.get_secret(secret_name)
+        if sec and sec.value:
+            print(f"Retrieved secret '{secret_name}' from Key Vault '{vault_name}'")
+            return sec.value
+    raise RuntimeError(f"No valid token found in Key Vault '{vault_name}'")
 
 
 def load_transaction():
@@ -68,52 +60,33 @@ def load_transaction():
 
 
 def generate_kip_report(tx_json_path, out_pdf_path):
-    # Use the existing generator script if present
     gen_script = os.path.join(ROOT, "tools", "generate_kip_report.py")
     if not os.path.exists(gen_script):
         raise FileNotFoundError(f"KIP report generator not found at {gen_script}")
-    # Prefer invoking the generator directly via import to avoid spawning an external python executable
-    try:
-        # add tools path to import path
-        tools_dir = os.path.join(ROOT, "tools")
-        if tools_dir not in sys.path:
-            sys.path.insert(0, tools_dir)
+    tools_dir = os.path.join(ROOT, "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
 
-        import generate_kip_report as generator
+    import generate_kip_report as generator
 
-        print("Running KIP report generator (in-process)")
-        generator.generate_kip_report(tx_json_path, out_pdf_path)
-        return
-    except Exception as e:
-        print("In-process generation failed:", e)
-        # Fallback to subprocess invocation
-        cmd = [
-            shutil.which("python") or "python",
-            gen_script,
-            tx_json_path,
-            out_pdf_path,
-        ]
-        print("Falling back to subprocess KIP report generator:", " ".join(cmd))
-        subprocess.check_call(cmd)
+    print("Running KIP report generator (in-process)")
+    generator.generate_kip_report(tx_json_path, out_pdf_path)
 
 
 def create_final_bundle():
     tx = load_transaction()
     os.makedirs(os.path.dirname(FINAL_PDF), exist_ok=True)
 
-    # Generate KIP report if not present (regenerate to ensure freshness)
     print("Generating KIP report...")
     generate_kip_report(TRANSACTION_JSON, KIP_PDF)
 
-    # For simplicity, copy the KIP PDF to be the final settlement advice (bundle step)
     print("Creating final settlement advice PDF (copying KIP report)...")
     shutil.copyfile(KIP_PDF, FINAL_PDF)
 
-    # Create a small metadata JSON to accompany the final PDF
     metadata = {
-        "transaction_id": tx.get("transaction_id"),
-        "transfer_id": tx.get("transfer_id"),
-        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "transaction_id": tx["transaction_id"],
+        "transfer_id": tx["transfer_id"],
+        "generated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "final_pdf": os.path.relpath(FINAL_PDF, ROOT),
     }
     with open(
@@ -134,20 +107,22 @@ def do_ull_broadcast(tx):
     headers = {
         "Authorization": f"Bearer {PROD_TOKEN}",
         "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
     }
     payload = {
         "transactionType": "VAULT_RELEASE_TRANSACTION",
-        "paymentReference": tx.get("transfer_id"),
-        "koreId": tx.get("transaction_id"),
-        "amount": tx.get("amount"),
-        "currency": tx.get("currency"),
-        "beneficiary": tx.get("beneficiary", {}),
-        "timestamp": tx.get("timestamp"),
+        "paymentReference": tx["transfer_id"],
+        "koreId": tx["transaction_id"],
+        "amount": tx["amount"],
+        "currency": tx["currency"],
+        "beneficiary": tx["beneficiary"],
+        "timestamp": tx["timestamp"],
     }
     url = f"{API_BASE}/api/ull/broadcast-transaction"
     print("Posting ULL broadcast to", url)
-    r = requests.post(url, json=payload, headers=headers, timeout=120)
-    r.raise_for_status()
+    r = requests.post(url, json=payload, headers=headers, timeout=15)
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"ULL broadcast failed: {r.status_code} {r.text[:500]}")
     return r.json()
 
 
@@ -155,6 +130,7 @@ def do_master_sync():
     headers = {
         "Authorization": f"Bearer {PROD_TOKEN}",
         "Content-Type": "application/json",
+        "X-Idempotency-Key": str(uuid.uuid4()),
     }
     payload = {
         "masterVaultId": "korenet-master-vault-eur",
@@ -163,8 +139,9 @@ def do_master_sync():
     }
     url = f"{API_BASE}/api/vault/sync-master"
     print("Posting master sync to", url)
-    r = requests.post(url, json=payload, headers=headers, timeout=180)
-    r.raise_for_status()
+    r = requests.post(url, json=payload, headers=headers, timeout=15)
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"Master sync failed: {r.status_code} {r.text[:500]}")
     return r.json()
 
 
@@ -172,62 +149,35 @@ def main():
     global PROD_TOKEN
     tx = load_transaction()
     metadata = create_final_bundle()
-    # If no environment PROD token is present, attempt to fetch it from Key Vault at runtime.
     prod_token_local = PROD_TOKEN
     if not prod_token_local:
-        print(
-            "KORENET_PROD_TOKEN not found in environment — attempting to fetch from Key Vault koreconfigsa"
-        )
-        try:
-            prod_token_local = fetch_prod_token_from_keyvault("koreconfigsa")
-            if prod_token_local:
-                print(
-                    "KORENET_PROD_TOKEN successfully retrieved from Key Vault — proceeding in production mode"
-                )
-        except Exception as e:
-            print("Unable to retrieve PROD token from Key Vault:", e)
+        print("KORENET_PROD_TOKEN not found in environment - attempting Key Vault")
+        prod_token_local = fetch_prod_token_from_keyvault("koreconfigsa")
 
     if not prod_token_local:
-        print("ERROR: KORENET_PROD_TOKEN not available.")
-        # Real operation
-        print("")
-        print("To run this script, either:")
-        print("  1. Set KORENET_PROD_TOKEN environment variable")
-        print(
-            "  2. Ensure Azure credentials are configured for Key Vault access (koreconfigsa)"
+        raise RuntimeError(
+            "KORENET_PROD_TOKEN not available from environment or Key Vault"
         )
-        print("")
-        print("Exiting without executing ULL broadcast or master sync.")
-        sys.exit(1)
 
-    # assign to module-level PROD_TOKEN so existing helper functions can use it
     PROD_TOKEN = prod_token_local
     print(
-        "KORENET_PROD_TOKEN available — executing real ULL broadcast and master sync."
+        "KORENET_PROD_TOKEN available - executing real ULL broadcast and master sync."
     )
 
-    try:
-        broadcast_result = do_ull_broadcast(tx)
-        print("ULL broadcast result:", broadcast_result)
-    except Exception as e:
-        print("ULL broadcast failed:", e)
-        broadcast_result = {"error": str(e), "status": "failed"}
+    broadcast_result = do_ull_broadcast(tx)
+    print("ULL broadcast result:", broadcast_result)
 
-    try:
-        sync_result = do_master_sync()
-        print("Master sync result:", sync_result)
-    except Exception as e:
-        print("Master sync failed:", e)
-        sync_result = {"error": str(e), "status": "failed"}
+    sync_result = do_master_sync()
+    print("Master sync result:", sync_result)
 
-    # Attach results to a final metadata file
     final_summary = {
         "metadata": metadata,
         "ull_broadcast": broadcast_result,
         "master_sync": sync_result,
     }
     final_summary_path = os.path.join(
-        os.path.dirname(FINAL_PDF), "final_settlement_bundle_ABSA-1B-DIXON.json"
+        os.path.dirname(FINAL_PDF),
+        "final_settlement_bundle_ABSA-1B-DIXON.json",
     )
     with open(final_summary_path, "w", encoding="utf-8") as f:
         json.dump(final_summary, f, indent=2)

@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Security.Cryptography;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers;
 
@@ -16,6 +18,8 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class TeamsIntegrationController : ControllerBase
 {
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly ILogger<TeamsIntegrationController> _logger;
     private readonly ICaseService _caseService;
     private readonly IApprovalService _approvalService;
@@ -28,6 +32,7 @@ public class TeamsIntegrationController : ControllerBase
     private readonly ITeamsMessageComposer _messageComposer;
     private readonly IAdaptiveCardFactory _cardFactory;
     private readonly ICaseStateMachine _stateMachine;
+    private readonly IConfiguration _configuration;
 
     public TeamsIntegrationController(
         ILogger<TeamsIntegrationController> logger,
@@ -41,8 +46,13 @@ public class TeamsIntegrationController : ControllerBase
         ITeamsClient teamsClient,
         ITeamsMessageComposer messageComposer,
         IAdaptiveCardFactory cardFactory,
-        ICaseStateMachine stateMachine)
+        ICaseStateMachine stateMachine,
+        IConfiguration configuration,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
     {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
         _logger = logger;
         _caseService = caseService;
         _approvalService = approvalService;
@@ -55,6 +65,7 @@ public class TeamsIntegrationController : ControllerBase
         _messageComposer = messageComposer;
         _cardFactory = cardFactory;
         _stateMachine = stateMachine;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -756,7 +767,27 @@ public class TeamsIntegrationController : ControllerBase
                 $"Note: {command.EscalationNote ?? "N/A"}\n" +
                 $"Escalated by: {command.ActorDisplayName}";
 
-            // In production, post to the bank-specific channel
+            // Post escalation message to bank-specific Teams channel
+            var teamId = _configuration["Teams:TeamId"];
+            var bankKey = command.BankTarget.ToUpperInvariant().Replace(" ", "");
+            var channelId = _configuration[$"Teams:ChannelRouting:BankChannels:{bankKey}"]
+                         ?? _configuration["Teams:ChannelRouting:BankEscalationsChannelId"];
+
+            if (!string.IsNullOrEmpty(teamId) && !string.IsNullOrEmpty(channelId))
+            {
+                await _teamsClient.PostMessageAsync(
+                    teamId,
+                    channelId,
+                    escalationMessage,
+                    importance: "high",
+                    cancellationToken: HttpContext.RequestAborted);
+            }
+            else
+            {
+                _logger.LogWarning("Teams escalation channel not configured for bank {Bank} — message not posted (Teams:TeamId or Teams:ChannelRouting:BankChannels:{BankKey} missing)",
+                    command.BankTarget, bankKey);
+            }
+
             _logger.LogInformation("Escalation posted to channel {Channel} for bank {Bank}",
                 bankChannel, command.BankTarget);
 
@@ -1069,7 +1100,7 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { status = "healthy", service = "TeamsIntegration", timestamp = DateTime.UtcNow, version = "77.7.7" });
+    public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Readiness.
@@ -1080,7 +1111,7 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { ready = true, service = "TeamsIntegration", checks = new[] { "database", "cache", "messaging" } });
+    public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
     /// <summary>
     /// Metrics.
@@ -1104,11 +1135,23 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("lick/authenticate")]
-    public IActionResult LickAuthenticate([FromBody] object request)
-    {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "TeamsIntegration-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("TeamsIntegration", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "TeamsIntegration",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Uv Visibility.
@@ -1120,11 +1163,22 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("uv/visibility")]
-    public IActionResult UvVisibility([FromBody] object request)
-    {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "TeamsIntegration", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
+        {
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "TeamsIntegration",
+                timestamp = DateTime.UtcNow
+            });
+        }
 
     /// <summary>
     /// Gfo Execute.
@@ -1136,11 +1190,13 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("gfo/execute")]
-    public IActionResult GfoExecute([FromBody] object request)
-    {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
-    }
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            _logger.LogInformation("[{Service}] GFO Execute", "TeamsIntegration");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "TeamsIntegration", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "TeamsIntegration", timestamp = DateTime.UtcNow });
+        }
 
 
     /// <summary>

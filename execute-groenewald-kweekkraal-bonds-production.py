@@ -36,7 +36,7 @@ class GroenewaldKweekkraalBondExecutor:
 
         superadmin_token = os.getenv(
             "KORENET_SUPERADMIN_TOKEN",
-            os.getenv("KORENET_PROD_TOKEN", ""),
+            os.getenv("KORENET_PROD_TOKEN"),
         )
         self.session.headers.update({"Authorization": f"Bearer {superadmin_token}"})
 

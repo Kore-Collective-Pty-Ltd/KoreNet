@@ -5,10 +5,11 @@
     "bill_id": "KORE-TBILL-GS-001-20260325",
     "bill_number": 1,
     "total_bills": 1,
-    "isin": "ZAKN2TBILL57",
-    "cusip": "KN2TBILL5",
+    "isin": "ZA38141GKN30",
+    "cusip": "38141GKN3",
     "issue_date": "2026-03-25",
-    "maturity_date": "2036-03-24"
+    "maturity_date": "2036-03-24",
+    "cins": "S3814GK29"
   },
   "instrument": {
     "type": "TREASURY_BILL",
@@ -20,10 +21,10 @@
     "maturity_value": 43750000000.0
   },
   "registered_owner": {
-    "legal_name": "Goldman Sachs Group, Inc.",
-    "jurisdiction": "United States of America",
+    "legal_name": "Empresa Durese, S.A.",
+    "jurisdiction": "Spain",
     "kore_id": "",
-    "lei": "784F5XWPLTWKTBV3E584",
+    "lei": "959800EDSA2026041800",
     "ownership_type": "BENEFICIAL_OWNER",
     "ownership_percentage": 100.0,
     "ownership_status": "CONFIRMED"
@@ -38,17 +39,20 @@
     "clearstream": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     },
     "euroclear": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     },
     "binance_custody": {
       "status": "REGISTERED",
       "claimable": true,
-      "transferable": true
+      "transferable": true,
+      "cins": "S3814GK29"
     }
   },
   "rights": {
@@ -86,5 +90,17 @@
     }
   ],
   "certificate_hash": "4844efd2533a88dd2cc34aab4d2eba111a4fbdc318c1efe34468e00869845627",
-  "issued_at": "2026-03-25T12:00:00.000000+00:00"
+  "issued_at": "2026-03-25T12:00:00.000000+00:00",
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
+  }
 }

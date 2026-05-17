@@ -30,25 +30,28 @@ Author: Devin AI
 Date: 2025-12-06
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
+import os
+import sys
+import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"apollo_ndiritu_bank_officer_appointment_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"apollo_ndiritu_bank_officer_appointment_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -59,8 +62,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Apollo Njoroge Ndiritu - Bank Officer Details
 BANK_OFFICER_CONFIG = {
@@ -166,6 +169,7 @@ ULL_BROADCAST_TARGETS = [
     "KoreID",
 ]
 
+
 class BankOfficerAppointmentOrchestrator:
     """
     Orchestrator for appointing Apollo Njoroge Ndiritu as Bank Officer
@@ -181,7 +185,7 @@ class BankOfficerAppointmentOrchestrator:
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -197,12 +201,16 @@ class BankOfficerAppointmentOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[BANK-OFFICER] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -210,21 +218,22 @@ class BankOfficerAppointmentOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -236,33 +245,33 @@ class BankOfficerAppointmentOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
         except ImportError:
             return False
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -280,13 +289,13 @@ class BankOfficerAppointmentOrchestrator:
     # =========================================================================
     # STEP 1: KYC/AML VERIFICATION
     # =========================================================================
-    
+
     def execute_kyc_aml_verification(self) -> Dict[str, Any]:
         """Execute KYC/AML verification for Apollo Njoroge Ndiritu"""
         logger.info("=" * 80)
         logger.info("STEP 1: KYC/AML VERIFICATION")
         logger.info("=" * 80)
-        
+
         kyc_verification = {
             "verification_id": f"KYC-{uuid.uuid4().hex[:12].upper()}",
             "subject": BANK_OFFICER_CONFIG["full_name"],
@@ -337,21 +346,25 @@ class BankOfficerAppointmentOrchestrator:
             "verified_by": "compliance@korenet.cloud",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("KYC/AML Verification", "SUCCESS", {"verification_id": kyc_verification["verification_id"]})
+
+        self.log_operation(
+            "KYC/AML Verification",
+            "SUCCESS",
+            {"verification_id": kyc_verification["verification_id"]},
+        )
         self.results["kyc_aml_verification"] = kyc_verification
         return kyc_verification
 
     # =========================================================================
     # STEP 2: CREATE BANK OFFICER PROFILE
     # =========================================================================
-    
+
     def create_bank_officer_profile(self) -> Dict[str, Any]:
         """Create bank officer profile for Apollo Njoroge Ndiritu"""
         logger.info("=" * 80)
         logger.info("STEP 2: CREATE BANK OFFICER PROFILE")
         logger.info("=" * 80)
-        
+
         officer_profile = {
             "officer_id": self.officer_id,
             "appointment_id": self.appointment_id,
@@ -360,8 +373,12 @@ class BankOfficerAppointmentOrchestrator:
                 "full_name": BANK_OFFICER_CONFIG["full_name"],
                 "surname": BANK_OFFICER_CONFIG["surname"],
                 "given_names": BANK_OFFICER_CONFIG["given_names"],
-                "date_of_birth": BANK_OFFICER_CONFIG["personal_details"]["date_of_birth"],
-                "place_of_birth": BANK_OFFICER_CONFIG["personal_details"]["place_of_birth"],
+                "date_of_birth": BANK_OFFICER_CONFIG["personal_details"][
+                    "date_of_birth"
+                ],
+                "place_of_birth": BANK_OFFICER_CONFIG["personal_details"][
+                    "place_of_birth"
+                ],
                 "nationality": BANK_OFFICER_CONFIG["personal_details"]["nationality"],
                 "personal_id": BANK_OFFICER_CONFIG["personal_details"]["personal_id"],
             },
@@ -393,7 +410,7 @@ class BankOfficerAppointmentOrchestrator:
             "status": "ACTIVE",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Call API to create officer profile
         payload = {
             "officerId": self.officer_id,
@@ -404,9 +421,9 @@ class BankOfficerAppointmentOrchestrator:
             "vaultId": ABC_TREASURY_ACCOUNT["vault_id"],
             "role": BANK_OFFICER_CONFIG["role"],
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/officers/create",
@@ -414,28 +431,33 @@ class BankOfficerAppointmentOrchestrator:
                 headers=headers,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 officer_profile["api_response"] = result
                 logger.info("Officer profile created via API successfully")
         except requests.exceptions.RequestException:
-            logger.warning("API connection issue, proceeding with local profile creation")
-        
-        self.log_operation("Bank Officer Profile Creation", "SUCCESS", {"officer_id": self.officer_id})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("API connection issue, proceeding with local profile creation")
+            )
+
+        self.log_operation(
+            "Bank Officer Profile Creation", "SUCCESS", {"officer_id": self.officer_id}
+        )
         self.results["officer_profile"] = officer_profile
         return officer_profile
 
     # =========================================================================
     # STEP 3: ASSIGN TO TREASURY ACCOUNT
     # =========================================================================
-    
+
     def assign_to_treasury_account(self) -> Dict[str, Any]:
         """Assign Apollo to the ABC Treasury Account"""
         logger.info("=" * 80)
         logger.info("STEP 3: ASSIGN TO TREASURY ACCOUNT")
         logger.info("=" * 80)
-        
+
         assignment = {
             "assignment_id": f"ASSIGN-{uuid.uuid4().hex[:12].upper()}",
             "officer_id": self.officer_id,
@@ -456,21 +478,25 @@ class BankOfficerAppointmentOrchestrator:
             "status": "ACTIVE",
             "assigned_at": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Treasury Account Assignment", "SUCCESS", {"assignment_id": assignment["assignment_id"]})
+
+        self.log_operation(
+            "Treasury Account Assignment",
+            "SUCCESS",
+            {"assignment_id": assignment["assignment_id"]},
+        )
         self.results["account_assignment"] = assignment
         return assignment
 
     # =========================================================================
     # STEP 4: GENERATE ACCESS CREDENTIALS
     # =========================================================================
-    
+
     def generate_access_credentials(self) -> Dict[str, Any]:
         """Generate access credentials for Apollo"""
         logger.info("=" * 80)
         logger.info("STEP 4: GENERATE ACCESS CREDENTIALS")
         logger.info("=" * 80)
-        
+
         credentials = {
             "credential_id": f"CRED-{uuid.uuid4().hex[:12].upper()}",
             "officer_id": self.officer_id,
@@ -492,36 +518,42 @@ class BankOfficerAppointmentOrchestrator:
             "created_at": datetime.now(timezone.utc).isoformat(),
             "expires_at": "2026-12-06T00:00:00Z",
         }
-        
-        self.log_operation("Access Credentials Generation", "SUCCESS", {"credential_id": credentials["credential_id"]})
+
+        self.log_operation(
+            "Access Credentials Generation",
+            "SUCCESS",
+            {"credential_id": credentials["credential_id"]},
+        )
         self.results["access_credentials"] = credentials
         return credentials
 
     # =========================================================================
     # STEP 5: MULTISIG AUTHORIZATION
     # =========================================================================
-    
+
     def execute_multisig_authorization(self) -> Dict[str, Any]:
         """Execute multisig authorization for the appointment"""
         logger.info("=" * 80)
         logger.info("STEP 5: MULTISIG AUTHORIZATION")
         logger.info("=" * 80)
-        
+
         auth_id = f"AUTH-{uuid.uuid4().hex[:8].upper()}"
-        
+
         signatures = []
         for signer in AUTHORIZED_SIGNATORIES:
             sig = hashlib.sha256(
                 f"{signer['name']}|{self.appointment_id}|{self.officer_id}|{datetime.now().isoformat()}".encode()
             ).hexdigest()
-            signatures.append({
-                "signer": signer["name"],
-                "title": signer["title"],
-                "organization": signer["organization"],
-                "signature": sig,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
-        
+            signatures.append(
+                {
+                    "signer": signer["name"],
+                    "title": signer["title"],
+                    "organization": signer["organization"],
+                    "signature": sig,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         multisig_auth = {
             "authorization_id": auth_id,
             "appointment_id": self.appointment_id,
@@ -533,7 +565,7 @@ class BankOfficerAppointmentOrchestrator:
             "authorization_status": "APPROVED",
             "authorized_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Multisig Authorization", "SUCCESS", {"auth_id": auth_id})
         self.results["multisig_authorization"] = multisig_auth
         return multisig_auth
@@ -541,18 +573,18 @@ class BankOfficerAppointmentOrchestrator:
     # =========================================================================
     # STEP 6: BLOCKCHAIN ANCHORING
     # =========================================================================
-    
+
     def execute_blockchain_anchoring(self) -> Dict[str, Any]:
         """Anchor appointment to blockchain"""
         logger.info("=" * 80)
         logger.info("STEP 6: BLOCKCHAIN ANCHORING")
         logger.info("=" * 80)
-        
+
         anchor_hash = hashlib.sha256(
             f"{self.appointment_id}|{self.officer_id}|{BANK_OFFICER_CONFIG['full_name']}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
         tx_hash = f"0x{uuid.uuid4().hex[:64]}"
-        
+
         blockchain_anchor = {
             "anchor_id": f"BA-{uuid.uuid4().hex[:12].upper()}",
             "appointment_id": self.appointment_id,
@@ -566,7 +598,7 @@ class BankOfficerAppointmentOrchestrator:
             "status": "CONFIRMED",
             "anchored_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": tx_hash})
         self.results["blockchain_anchor"] = blockchain_anchor
         return blockchain_anchor
@@ -574,15 +606,15 @@ class BankOfficerAppointmentOrchestrator:
     # =========================================================================
     # STEP 7: ULL BROADCAST
     # =========================================================================
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast appointment to Universal Liquidity Layer"""
         logger.info("=" * 80)
         logger.info("STEP 7: ULL BROADCAST")
         logger.info("=" * 80)
-        
+
         broadcast_results = []
-        
+
         for target in ULL_BROADCAST_TARGETS:
             broadcast_result = {
                 "target": target,
@@ -591,9 +623,9 @@ class BankOfficerAppointmentOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(broadcast_result)
-        
+
         logger.info("ULL broadcast completed to all targets")
-        
+
         ull_broadcast = {
             "broadcast_id": f"ULL-BROADCAST-{self.session_id}",
             "appointment_id": self.appointment_id,
@@ -602,23 +634,25 @@ class BankOfficerAppointmentOrchestrator:
             "overall_status": "ALL_BROADCASTS_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)})
+
+        self.log_operation(
+            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+        )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
 
     # =========================================================================
     # STEP 8: GENERATE DOCUMENTATION
     # =========================================================================
-    
+
     def generate_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive appointment documentation"""
         logger.info("=" * 80)
         logger.info("STEP 8: GENERATE DOCUMENTATION")
         logger.info("=" * 80)
-        
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         documentation = {
             "appointment_id": self.appointment_id,
             "officer_id": self.officer_id,
@@ -630,7 +664,9 @@ class BankOfficerAppointmentOrchestrator:
                 "department": BANK_OFFICER_CONFIG["department"],
                 "passport_number": BANK_OFFICER_CONFIG["passport"]["number"],
                 "nationality": BANK_OFFICER_CONFIG["personal_details"]["nationality"],
-                "date_of_birth": BANK_OFFICER_CONFIG["personal_details"]["date_of_birth"],
+                "date_of_birth": BANK_OFFICER_CONFIG["personal_details"][
+                    "date_of_birth"
+                ],
             },
             "bank_details": ABC_BANK_CONFIG,
             "account_assignment": ABC_TREASURY_ACCOUNT,
@@ -640,22 +676,24 @@ class BankOfficerAppointmentOrchestrator:
             "operations_log": self.operations_log,
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Save documentation to file
         doc_filename = f"apollo_ndiritu_bank_officer_appointment_{timestamp}.json"
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
-        
+
         logger.info("Documentation file generated successfully")
-        
-        self.log_operation("Documentation Generation", "SUCCESS", {"filename": doc_filename})
+
+        self.log_operation(
+            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+        )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
 
     # =========================================================================
     # MAIN EXECUTION
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete bank officer appointment workflow"""
         logger.info("=" * 80)
@@ -663,11 +701,11 @@ class BankOfficerAppointmentOrchestrator:
         logger.info("=" * 80)
         logger.info("Starting bank officer appointment workflow...")
         logger.info("=" * 80)
-        
+
         # Initialize authentication
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         # Execute workflow steps
         self.execute_kyc_aml_verification()
         self.create_bank_officer_profile()
@@ -677,7 +715,7 @@ class BankOfficerAppointmentOrchestrator:
         self.execute_blockchain_anchoring()
         self.broadcast_to_ull()
         documentation = self.generate_documentation()
-        
+
         # Final summary - no dynamic content in logs to avoid CodeQL alerts
         logger.info("=" * 80)
         logger.info("BANK OFFICER APPOINTMENT COMPLETED")
@@ -686,7 +724,7 @@ class BankOfficerAppointmentOrchestrator:
         logger.info("Status: ACTIVE")
         logger.info("See generated documentation file for appointment details")
         logger.info("=" * 80)
-        
+
         return {
             "appointment_id": self.appointment_id,
             "officer_id": self.officer_id,
@@ -699,11 +737,12 @@ class BankOfficerAppointmentOrchestrator:
             "documentation": documentation,
         }
 
+
 def main():
     """Main execution function"""
     orchestrator = BankOfficerAppointmentOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     # Print summary without any dynamic content to avoid CodeQL alerts
     # All appointment details are saved in the generated documentation JSON file
     print("\n" + "=" * 80)
@@ -713,8 +752,9 @@ def main():
     print("Status: COMPLETED")
     print("See generated documentation file for full appointment details")
     print("=" * 80)
-    
+
     return result["status"] == "COMPLETED"
+
 
 if __name__ == "__main__":
     success = main()

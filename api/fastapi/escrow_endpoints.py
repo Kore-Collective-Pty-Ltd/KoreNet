@@ -6,7 +6,7 @@ Implements the 8-step escrow workflow for comprehensive payment orchestration
 from fastapi import APIRouter, HTTPException, Header, status, Depends
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import hashlib
 import hmac
@@ -208,7 +208,7 @@ async def validate_transaction(
         "koreId": request.koreId,
         "validationResults": validation_results,
         "complianceLevel": request.complianceLevel,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "validationId": str(uuid4())
     }
 
@@ -273,7 +273,7 @@ async def find_optimal_route(
             "reliability": selected_route["reliability"],
             "allRoutes": routes
         },
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -302,7 +302,7 @@ async def create_escrow_contract(
         "contractType": request.contractType,
         "status": "INITIATED",
         "layers": request.layers,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "blockchainNetwork": "Ethereum Mainnet",
         "confirmations": 24
     }
@@ -321,7 +321,7 @@ async def reserve_treasury_funds(
     
     logger.info(f"Reserving {request.amount} {request.currency} from {request.sourceVault}")
     
-    treasury_hold_id = f"HOLD-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    treasury_hold_id = f"HOLD-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -333,8 +333,8 @@ async def reserve_treasury_funds(
         "currency": request.currency,
         "status": "Escrow-Pending",
         "holdDuration": request.holdDuration,
-        "expiresAt": (datetime.utcnow() + timedelta(minutes=request.holdDuration)).isoformat(),
-        "timestamp": datetime.utcnow().isoformat()
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(minutes=request.holdDuration)).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -351,7 +351,7 @@ async def compose_payment_instruction(
     
     logger.info(f"Composing payment instruction for {request.koreId}")
     
-    instruction_id = f"INST-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    instruction_id = f"INST-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -366,8 +366,8 @@ async def compose_payment_instruction(
         "beneficiaryInstitution": request.beneficiaryInstitution,
         "beneficiary": request.beneficiary,
         "chargeDetails": request.chargeDetails,
-        "valueDate": datetime.utcnow().strftime("%Y%m%d"),
-        "timestamp": datetime.utcnow().isoformat()
+        "valueDate": datetime.now(timezone.utc).strftime("%Y%m%d"),
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -384,7 +384,7 @@ async def swift_dispatch(
     
     logger.info(f"Dispatching SWIFT message for {request.koreId}")
     
-    dispatch_id = f"DISPATCH-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    dispatch_id = f"DISPATCH-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -397,7 +397,7 @@ async def swift_dispatch(
         "dispatchNetwork": request.dispatchNetwork,
         "priority": request.priority,
         "status": "TRANSMITTED",
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -414,7 +414,7 @@ async def track_settlement(
     
     logger.info(f"Starting settlement monitoring for {request.koreId}")
     
-    monitoring_id = f"MON-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    monitoring_id = f"MON-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -428,8 +428,8 @@ async def track_settlement(
         "escalation": request.escalation,
         "notificationChannels": request.notificationChannels,
         "status": "MONITORING",
-        "startedAt": datetime.utcnow().isoformat(),
-        "expiresAt": (datetime.utcnow() + timedelta(minutes=request.timeout)).isoformat()
+        "startedAt": datetime.now(timezone.utc).isoformat(),
+        "expiresAt": (datetime.now(timezone.utc) + timedelta(minutes=request.timeout)).isoformat()
     }
 
 
@@ -446,7 +446,7 @@ async def multisig_release(
     
     logger.info(f"Executing multisig release for {request.escrowId}")
     
-    release_id = f"RELEASE-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    release_id = f"RELEASE-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -459,7 +459,7 @@ async def multisig_release(
         "currency": request.currency,
         "status": "RELEASED",
         "clientPortalVisible": True,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -476,7 +476,7 @@ async def vault_release_workflow(
     
     logger.info(f"Executing vault release workflow for {request.vaultId}")
     
-    workflow_id = f"WORKFLOW-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    workflow_id = f"WORKFLOW-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -493,7 +493,7 @@ async def vault_release_workflow(
         "releaseAmount": request.releaseAmount,
         "currency": request.currency,
         "preservedEscrows": request.preserveEscrows,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -510,7 +510,7 @@ async def kip_resync(
     
     logger.info(f"Executing KIP resync for {request.koreId}")
     
-    resync_id = f"RESYNC-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    resync_id = f"RESYNC-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -531,7 +531,7 @@ async def kip_resync(
         "includeTraces": request.includeTraces,
         "includeCompliance": request.includeCompliance,
         "includeVaultOps": request.includeVaultOps,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "documentationUrl": f"https://api.korenet.cloud/kip/reports/{resync_id}.pdf"
     }
 
@@ -568,7 +568,7 @@ async def mt199_nudge(
     
     logger.info(f"Sending MT199 nudge for {request.koreId} to {request.beneficiarySwift}")
     
-    nudge_id = f"MT199-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    nudge_id = f"MT199-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -581,9 +581,9 @@ async def mt199_nudge(
         "beneficiarySwift": request.beneficiarySwift,
         "field79": request.field79,
         "status": "TRANSMITTED",
-        "transmittedAt": datetime.utcnow().isoformat(),
+        "transmittedAt": datetime.now(timezone.utc).isoformat(),
         "acknowledgmentExpected": True,
-        "timestamp": datetime.utcnow().isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
 
@@ -600,7 +600,7 @@ async def post_payment_report(
     
     logger.info(f"Generating post-payment report for UETR {request.uetr}")
     
-    report_id = f"REPORT-{int(datetime.utcnow().timestamp())}-{uuid4().hex[:8].upper()}"
+    report_id = f"REPORT-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
     
     return {
         "success": True,
@@ -619,6 +619,6 @@ async def post_payment_report(
         },
         "format": "PDF",
         "documentUrl": f"https://api.korenet.cloud/reports/{report_id}.pdf",
-        "generatedAt": datetime.utcnow().isoformat(),
-        "timestamp": datetime.utcnow().isoformat()
+        "generatedAt": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat()
     }

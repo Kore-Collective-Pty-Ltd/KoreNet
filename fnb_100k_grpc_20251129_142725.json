@@ -15,7 +15,7 @@
   "lick_signature": "1f60591bcd921ac11df562733faf1129986fa9eb1399ff04ba295160e26169ae",
   "sentinel_trace": "84abe46f-bfc4-4831-bdc5-a3f3d2e6450e",
   "idempotency_key": "229c62c9-71f6-4630-a95e-d9b2905c4f43",
-  "grpc_host": "fabric.korenet.com:443",
+  "grpc_host": "fabric.korenet.cloud:443",
   "grpc_connected": false,
   "status": "grpc_attempted",
   "pasa_rail_crossed": true,

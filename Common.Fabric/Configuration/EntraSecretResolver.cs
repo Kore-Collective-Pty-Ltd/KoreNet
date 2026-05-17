@@ -51,12 +51,16 @@ public static class EntraSecretResolver
     {
         foreach (var value in values)
         {
-            if (!string.IsNullOrWhiteSpace(value) &&
-                !value.StartsWith("${", StringComparison.Ordinal) &&
-                !value.StartsWith("#{", StringComparison.Ordinal))
-            {
-                return value.Trim();
-            }
+            if (string.IsNullOrWhiteSpace(value))
+                continue;
+
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("${", StringComparison.Ordinal) ||
+                trimmed.StartsWith("#{", StringComparison.Ordinal) ||
+                trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            return trimmed;
         }
 
         return null;

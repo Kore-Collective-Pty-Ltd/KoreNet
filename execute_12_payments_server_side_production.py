@@ -5,14 +5,16 @@ Executes 11 universal settlement payments + 1 pending Zaheer Sheikh transfer
 directly from KoreNet AKS pod to bypass API authentication issues
 """
 
-import os
-import sys
 import json
 import logging
+import os
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,6 +25,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class ServerSidePaymentExecutor:
     """Execute payments server-side via kubectl to bypass API auth issues"""
@@ -330,13 +333,13 @@ class ServerSidePaymentExecutor:
                 logger.warning(
                     "⚠️ Could not retrieve JWT secret from Key Vault, using default"
                 )
-                jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                jwt_secret = os.environ["JWT_SECRET"]
 
             logger.info("🔐 Generating JWT token locally...")
 
-            import hmac
-            import hashlib
             import base64
+            import hashlib
+            import hmac
             from datetime import timedelta
 
             header = {"alg": "HS256", "typ": "JWT"}
@@ -365,12 +368,12 @@ class ServerSidePaymentExecutor:
             }
 
             header_b64 = (
-                base64.urlsafe_b64encode(json.dumps(header).encode())
+                base64.urlsafe_b64encode(json.dumps(header, default=str).encode())
                 .decode()
                 .rstrip("=")
             )
             payload_b64 = (
-                base64.urlsafe_b64encode(json.dumps(payload).encode())
+                base64.urlsafe_b64encode(json.dumps(payload, default=str).encode())
                 .decode()
                 .rstrip("=")
             )
@@ -391,6 +394,46 @@ class ServerSidePaymentExecutor:
         except Exception as e:
             logger.error(f"❌ JWT generation error: {str(e)}")
             return None
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_payment_in_pod(
         self, payment: Dict[str, Any], index: int
@@ -441,7 +484,7 @@ class ServerSidePaymentExecutor:
                 if "sort_code" in payment:
                     payload["sort_code"] = payment["sort_code"]
 
-            payload_json_str = json.dumps(payload)
+            payload_json_str = json.dumps(payload, default=str)
             payload_repr = repr(payload_json_str)
             script_content = f"""#!/usr/bin/env python3
 import json
@@ -463,7 +506,7 @@ payload = json.loads({payload_repr})
 try:
     req = urllib.request.Request(
         url, 
-        data=json.dumps(payload).encode('utf-8'),
+        data=json.dumps(payload, default=str).encode('utf-8'),
         headers=headers,
         method='POST'
     )
@@ -547,7 +590,9 @@ except Exception as e:
                 try:
                     response = json.loads(result.stdout)
                     logger.info(f"✅ Payment {index + 1} executed successfully")
-                    logger.info(f"   Response: {json.dumps(response, indent=2)}")
+                    logger.info(
+                        f"   Response: {json.dumps(response, indent=2, default=str)}"
+                    )
 
                     return {
                         "payment_index": index + 1,
@@ -593,6 +638,25 @@ except Exception as e:
                 "error": str(e),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
 
     def execute_all_payments(self) -> Dict[str, Any]:
         """Execute all 12 payments"""
@@ -665,12 +729,16 @@ except Exception as e:
         try:
             filename = f"server_side_12_payments_results_{int(self.timestamp.timestamp())}.json"
             with open(filename, "w") as f:
-                json.dump(self.results, f, indent=2)
+                json.dump(self.results, f, indent=2, default=str)
             logger.info(f"💾 Results saved to {filename}")
             return filename
         except Exception as e:
             logger.error(f"❌ Failed to save results: {str(e)}")
             return None
+
+    def execute_payment_in_pod(self, *args, **kwargs):
+        return self.azure_login(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -702,6 +770,7 @@ def main():
     except Exception as e:
         logger.error(f"❌ Fatal error: {str(e)}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

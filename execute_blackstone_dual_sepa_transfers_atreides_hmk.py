@@ -24,20 +24,21 @@ Author: Blackstone UK Investments Limited Treasury Operations
 Date: 2026-01-08
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
 import time
 import uuid
-import requests
-import logging
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
     import jwt as pyjwt
@@ -46,11 +47,20 @@ except ImportError:
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.platypus import (
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -58,22 +68,24 @@ except ImportError:
 
 try:
     from pypdf import PdfReader, PdfWriter
+
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 # Configuration
 WISE_API_BASE = "https://api.transferwise.com"
-WISE_API_TOKEN = os.getenv("WISE_API", "")
-WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER", ""))
+WISE_API_TOKEN = os.getenv("WISE_API")
+WISE_PROFILE_ID = os.getenv("WISE_PROFILEID")
+JWT_SECRET = os.environ["JWT_SECRET"]
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/payment_artifacts/blackstone_dual_sepa"
 
@@ -85,7 +97,7 @@ SENDER = {
     "swift": "TRWIGB2L",
     "bank": "Wise Business",
     "account_type": "Treasury Account",
-    "jurisdiction": "United Kingdom"
+    "jurisdiction": "United Kingdom",
 }
 
 # Payment 1: HMK Notaries
@@ -101,7 +113,7 @@ PAYMENT_1 = {
     "reference": "Atreides Pte Ltd / Wieglia",
     "amount": None,  # Amount to be specified
     "currency": "EUR",
-    "payment_type": "SEPA Credit Transfer"
+    "payment_type": "SEPA Credit Transfer",
 }
 
 # Payment 2: ATREIDES PTE. LTD.
@@ -117,7 +129,7 @@ PAYMENT_2 = {
     "reference": "Blackstone UK Treasury Transfer",
     "amount": 50000000.00,
     "currency": "EUR",
-    "payment_type": "SEPA Credit Transfer"
+    "payment_type": "SEPA Credit Transfer",
 }
 
 REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@blackstone.com"]
@@ -125,18 +137,18 @@ REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@blacksto
 
 class BlackstoneDualSEPAWorkflow:
     """Execute dual SEPA transfers from Blackstone UK Investments Limited"""
-    
+
     def __init__(self):
         self.execution_timestamp = datetime.now(timezone.utc)
         self.operations_log = []
-        
+
         # Generate unique IDs for both payments
         self.payment_1_ids = self._generate_payment_ids("HMK")
         self.payment_2_ids = self._generate_payment_ids("ATREIDES")
-        
+
         # Ensure output directory exists
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        
+
         logger.info("=" * 80)
         logger.info("BLACKSTONE UK INVESTMENTS LIMITED - DUAL SEPA TRANSFER WORKFLOW")
         logger.info("=" * 80)
@@ -144,7 +156,7 @@ class BlackstoneDualSEPAWorkflow:
         logger.info(f"Payment 1 (HMK): KoreID={self.payment_1_ids['kore_id']}")
         logger.info(f"Payment 2 (ATREIDES): KoreID={self.payment_2_ids['kore_id']}")
         logger.info("=" * 80)
-    
+
     def _generate_payment_ids(self, prefix: str) -> Dict[str, str]:
         """Generate all required IDs for a payment"""
         timestamp = self.execution_timestamp.strftime("%Y%m%d%H%M%S")
@@ -159,11 +171,11 @@ class BlackstoneDualSEPAWorkflow:
             "pid_secondary": f"PID2-{self.execution_timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "gpi_tracker_id": f"GPI-{uuid.uuid4().hex[:16].upper()}",
         }
-    
+
     def generate_jwt_token(self) -> str:
         """Generate JWT token for API authentication"""
         if not pyjwt or not JWT_SECRET:
-            return os.getenv("KORENET_PROD_TOKEN", "")
+            return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         payload = {
             "sub": "treasury@blackstone.com",
             "email": "treasury@blackstone.com",
@@ -181,42 +193,40 @@ class BlackstoneDualSEPAWorkflow:
             "exp": int(time.time()) + (24 * 60 * 60),
         }
         return pyjwt.encode(payload, JWT_SECRET, algorithm="HS256")
-    
+
     def generate_lick_signatures(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate all LICK authentication variants"""
         if not LICK_HMAC_KEY:
             return {}
-        
+
         payload_str = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         timestamp = str(int(time.time() * 1000))
         nonce = uuid.uuid4().hex
-        
+
         # Classic LICK
         classic_sig = hmac.new(
             LICK_HMAC_KEY.encode(),
             f"{payload_str}\n{timestamp}".encode(),
-            hashlib.sha256
+            hashlib.sha256,
         ).hexdigest()
-        
+
         # Universal LICK
         universal_sig = base64.b64encode(
             hmac.new(
                 LICK_HMAC_KEY.encode(),
                 f"{payload_str}|{timestamp}|{nonce}".encode(),
-                hashlib.sha256
+                hashlib.sha256,
             ).digest()
         ).decode()
-        
+
         # Sovereign LICK
         sovereign_inner = hmac.new(
-            LICK_HMAC_KEY.encode(),
-            f"sovereign:{payload_str}".encode(),
-            hashlib.sha256
+            LICK_HMAC_KEY.encode(), f"sovereign:{payload_str}".encode(), hashlib.sha256
         ).digest()
         sovereign_sig = base64.b64encode(
             hmac.new(sovereign_inner, timestamp.encode(), hashlib.sha256).digest()
         ).decode()
-        
+
         return {
             "x-lick-ts": timestamp,
             "x-lick-sig": classic_sig,
@@ -226,54 +236,63 @@ class BlackstoneDualSEPAWorkflow:
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "blackstone-sepa-treasury",
         }
-    
+
     def get_wise_headers(self) -> Dict[str, str]:
         """Get headers for Wise API calls"""
         return {
             "Authorization": f"Bearer {WISE_API_TOKEN}",
             "Content-Type": "application/json",
         }
-    
+
     def log_operation(self, operation: str, status: str, details: Dict[str, Any]):
         """Log operation for audit trail"""
-        self.operations_log.append({
-            "operation": operation,
-            "status": status,
-            "details": details,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "executor": "Blackstone UK Investments Limited Treasury"
-        })
-    
-    def execute_wise_sepa_transfer(self, payment: Dict[str, Any], payment_ids: Dict[str, str]) -> Dict[str, Any]:
+        self.operations_log.append(
+            {
+                "operation": operation,
+                "status": status,
+                "details": details,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "executor": "Blackstone UK Investments Limited Treasury",
+            }
+        )
+
+    def execute_wise_sepa_transfer(
+        self, payment: Dict[str, Any], payment_ids: Dict[str, str]
+    ) -> Dict[str, Any]:
         """Execute a single SEPA transfer via Wise API"""
         logger.info(f"\nExecuting SEPA transfer to {payment['beneficiary_name']}")
-        logger.info(f"Amount: {payment['amount']:,.2f} {payment['currency']}" if payment['amount'] else "Amount: TBD")
+        logger.info(
+            f"Amount: {payment['amount']:,.2f} {payment['currency']}"
+            if payment["amount"]
+            else "Amount: TBD"
+        )
         logger.info(f"IBAN: {payment['iban_formatted']}")
         logger.info(f"BIC: {payment['swift_bic']}")
-        
+
         if not WISE_API_TOKEN:
             logger.warning("WISE_API token not configured")
             return {"success": False, "error": "WISE_API token not configured"}
-        
+
         try:
             headers = self.get_wise_headers()
-            
+
             # Step 1: Get profile
             logger.info("Getting Wise profile...")
             profile_response = requests.get(
-                f"{WISE_API_BASE}/v1/profiles",
-                headers=headers,
-                timeout=30
+                f"{WISE_API_BASE}/v1/profiles", headers=headers, timeout=30
             )
-            
+
             if profile_response.status_code != 200:
                 logger.error(f"Failed to get profile: {profile_response.status_code}")
-                return {"success": False, "error": f"Profile fetch failed: {profile_response.text}"}
-            
+                return {
+                    "success": False,
+                    "error": f"Profile fetch failed: {profile_response.text}",
+                }
+
             profiles = profile_response.json()
             if not profiles:
                 return {"success": False, "error": "No profiles found"}
-            
+
             # Use business profile
             profile_id = None
             for p in profiles:
@@ -282,9 +301,9 @@ class BlackstoneDualSEPAWorkflow:
                     break
             if not profile_id:
                 profile_id = profiles[0]["id"]
-            
+
             logger.info(f"Using profile ID: {profile_id}")
-            
+
             # Step 2: Create recipient
             logger.info(f"Creating recipient: {payment['beneficiary_name']}")
             recipient_payload = {
@@ -295,29 +314,36 @@ class BlackstoneDualSEPAWorkflow:
                 "legalType": "BUSINESS",
                 "details": {
                     "iban": payment["iban"],
-                }
+                },
             }
-            
+
             recipient_response = requests.post(
                 f"{WISE_API_BASE}/v1/accounts",
                 json=recipient_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if recipient_response.status_code not in [200, 201]:
-                logger.error(f"Failed to create recipient: {recipient_response.status_code}")
+                logger.error(
+                    f"Failed to create recipient: {recipient_response.status_code}"
+                )
                 logger.error(f"Response: {recipient_response.text}")
-                return {"success": False, "error": f"Recipient creation failed: {recipient_response.text}"}
-            
+                return {
+                    "success": False,
+                    "error": f"Recipient creation failed: {recipient_response.text}",
+                }
+
             recipient = recipient_response.json()
             recipient_id = recipient["id"]
             logger.info(f"Created recipient ID: {recipient_id}")
-            
+
             # Step 3: Create quote
-            amount = payment["amount"] if payment["amount"] else 1000000  # Default 1M if not specified
+            amount = (
+                payment["amount"] if payment["amount"] else 1000000
+            )  # Default 1M if not specified
             logger.info(f"Creating quote for {amount:,.2f} {payment['currency']}...")
-            
+
             quote_payload = {
                 "sourceCurrency": "EUR",
                 "targetCurrency": payment["currency"],
@@ -325,23 +351,26 @@ class BlackstoneDualSEPAWorkflow:
                 "profile": profile_id,
                 "payOut": "BANK_TRANSFER",
             }
-            
+
             quote_response = requests.post(
                 f"{WISE_API_BASE}/v3/profiles/{profile_id}/quotes",
                 json=quote_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if quote_response.status_code not in [200, 201]:
                 logger.error(f"Quote creation failed: {quote_response.status_code}")
                 logger.error(f"Response: {quote_response.text}")
-                return {"success": False, "error": f"Quote creation failed: {quote_response.text}"}
-            
+                return {
+                    "success": False,
+                    "error": f"Quote creation failed: {quote_response.text}",
+                }
+
             quote = quote_response.json()
             quote_id = quote.get("id")
             logger.info(f"Created quote ID: {quote_id}")
-            
+
             # Step 4: Create transfer
             logger.info("Creating transfer...")
             customer_transaction_id = str(uuid.uuid4())
@@ -350,24 +379,24 @@ class BlackstoneDualSEPAWorkflow:
                 "quoteUuid": quote_id,
                 "customerTransactionId": customer_transaction_id,
                 "details": {
-                    "reference": payment["reference"],
+                    "reference": payment.get("reference", None),
                     "transferPurpose": "verification.transfers.purpose.pay.bills",
                     "sourceOfFunds": "verification.source.of.funds.other",
-                }
+                },
             }
-            
+
             transfer_response = requests.post(
                 f"{WISE_API_BASE}/v1/transfers",
                 json=transfer_payload,
                 headers=headers,
-                timeout=60
+                timeout=60,
             )
-            
+
             if transfer_response.status_code in [200, 201]:
                 transfer = transfer_response.json()
                 transfer_id = transfer.get("id")
                 logger.info(f"Transfer created successfully: {transfer_id}")
-                
+
                 # Step 5: Fund the transfer (from balance)
                 logger.info("Funding transfer from balance...")
                 fund_payload = {"type": "BALANCE"}
@@ -375,15 +404,17 @@ class BlackstoneDualSEPAWorkflow:
                     f"{WISE_API_BASE}/v3/profiles/{profile_id}/transfers/{transfer_id}/payments",
                     json=fund_payload,
                     headers=headers,
-                    timeout=60
+                    timeout=60,
                 )
-                
+
                 if fund_response.status_code in [200, 201]:
                     logger.info("Transfer funded successfully!")
                     fund_result = fund_response.json()
                 else:
-                    logger.warning(f"Funding response: {fund_response.status_code} - {fund_response.text}")
-                
+                    logger.warning(
+                        f"Funding response: {fund_response.status_code} - {fund_response.text}"
+                    )
+
                 return {
                     "success": True,
                     "transfer_id": transfer_id,
@@ -394,22 +425,32 @@ class BlackstoneDualSEPAWorkflow:
                     "beneficiary": payment["beneficiary_name"],
                     "iban": payment["iban"],
                     "status": "PROCESSING",
-                    "wise_response": transfer
+                    "wise_response": transfer,
                 }
             else:
-                logger.error(f"Transfer creation failed: {transfer_response.status_code}")
+                logger.error(
+                    f"Transfer creation failed: {transfer_response.status_code}"
+                )
                 logger.error(f"Response: {transfer_response.text}")
-                return {"success": False, "error": f"Transfer creation failed: {transfer_response.text}"}
-                
+                return {
+                    "success": False,
+                    "error": f"Transfer creation failed: {transfer_response.text}",
+                }
+
         except Exception as e:
             logger.error(f"SEPA transfer execution failed: {e}")
             return {"success": False, "error": str(e)}
-    
-    def generate_mt103_message(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> str:
+
+    def generate_mt103_message(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> str:
         """Generate SWIFT MT103 message"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount") or payment.get("amount") or 0
-        
+
         mt103 = f"""
 {{1:F01TRWIGB2LXAXXX0000000000}}
 {{2:O1030900{timestamp.strftime('%y%m%d')}TRWIGB2LXAXXX00000000000000{timestamp.strftime('%y%m%d')}0900N}}
@@ -436,12 +477,17 @@ class BlackstoneDualSEPAWorkflow:
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}
 """
         return mt103.strip()
-    
-    def generate_pacs008_message(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> str:
+
+    def generate_pacs008_message(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> str:
         """Generate ISO 20022 PACS.008 message"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount") or payment.get("amount") or 0
-        
+
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -521,12 +567,17 @@ class BlackstoneDualSEPAWorkflow:
   </FIToFICstmrCdtTrf>
 </Document>"""
         return pacs008
-    
-    def generate_gpi_tracker(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_gpi_tracker(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate GPI Tracker data"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "gpi_tracker_id": payment_ids["gpi_tracker_id"],
             "uetr": payment_ids["uetr"],
@@ -535,33 +586,24 @@ class BlackstoneDualSEPAWorkflow:
             "initiation_time": timestamp.isoformat(),
             "completion_time": (timestamp).isoformat(),
             "settlement_method": "SEPA_INSTANT",
-            "instructed_amount": {
-                "amount": amount,
-                "currency": payment["currency"]
-            },
-            "confirmed_amount": {
-                "amount": amount,
-                "currency": payment["currency"]
-            },
+            "instructed_amount": {"amount": amount, "currency": payment["currency"]},
+            "confirmed_amount": {"amount": amount, "currency": payment["currency"]},
             "charge_bearer": "SLEV",
             "charges_information": [],
             "originator": {
                 "name": SENDER["name"],
                 "address": SENDER["address"],
-                "country": "GB"
+                "country": "GB",
             },
-            "originator_agent": {
-                "bic": "TRWIBEB1XXX",
-                "name": "Wise Europe SA"
-            },
+            "originator_agent": {"bic": "TRWIBEB1XXX", "name": "Wise Europe SA"},
             "beneficiary": {
                 "name": payment["beneficiary_name"],
                 "iban": payment["iban"],
-                "country": payment["country"]
+                "country": payment["country"],
             },
             "beneficiary_agent": {
                 "bic": payment["swift_bic"],
-                "name": payment["bank_name"]
+                "name": payment["bank_name"],
             },
             "payment_events": [
                 {
@@ -569,31 +611,36 @@ class BlackstoneDualSEPAWorkflow:
                     "event_type": "INITIATION",
                     "from_agent": "TRWIBEB1XXX",
                     "to_agent": payment["swift_bic"],
-                    "status": "ACSP"
+                    "status": "ACSP",
                 },
                 {
                     "event_time": timestamp.isoformat(),
                     "event_type": "SETTLEMENT",
                     "from_agent": "TRWIBEB1XXX",
                     "to_agent": payment["swift_bic"],
-                    "status": "ACSC"
+                    "status": "ACSC",
                 },
                 {
                     "event_time": timestamp.isoformat(),
                     "event_type": "CREDIT_CONFIRMATION",
                     "from_agent": payment["swift_bic"],
                     "to_agent": "BENEFICIARY",
-                    "status": "ACCC"
-                }
+                    "status": "ACCC",
+                },
             ],
-            "last_update": timestamp.isoformat()
+            "last_update": timestamp.isoformat(),
         }
-    
-    def generate_deep_root_trace(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_deep_root_trace(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate deep root trace analysis"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "trace_id": f"TRACE-{uuid.uuid4().hex[:16].upper()}",
             "uetr": payment_ids["uetr"],
@@ -609,7 +656,7 @@ class BlackstoneDualSEPAWorkflow:
                 "timestamp": timestamp.isoformat(),
                 "action": "DEBIT_INITIATED",
                 "amount": amount,
-                "currency": payment["currency"]
+                "currency": payment["currency"],
             },
             "routing_layers": [
                 {
@@ -618,7 +665,7 @@ class BlackstoneDualSEPAWorkflow:
                     "type": "PAYMENT_PROCESSOR",
                     "timestamp": timestamp.isoformat(),
                     "action": "SEPA_CT_INITIATED",
-                    "status": "PROCESSED"
+                    "status": "PROCESSED",
                 },
                 {
                     "layer": 2,
@@ -626,7 +673,7 @@ class BlackstoneDualSEPAWorkflow:
                     "type": "CLEARING_HOUSE",
                     "timestamp": timestamp.isoformat(),
                     "action": "CLEARING_PROCESSED",
-                    "status": "SETTLED"
+                    "status": "SETTLED",
                 },
                 {
                     "layer": 3,
@@ -635,7 +682,7 @@ class BlackstoneDualSEPAWorkflow:
                     "swift": payment["swift_bic"],
                     "timestamp": timestamp.isoformat(),
                     "action": "CREDIT_RECEIVED",
-                    "status": "CREDITED"
+                    "status": "CREDITED",
                 },
                 {
                     "layer": 4,
@@ -644,37 +691,42 @@ class BlackstoneDualSEPAWorkflow:
                     "account": payment["iban"],
                     "timestamp": timestamp.isoformat(),
                     "action": "FUNDS_AVAILABLE",
-                    "status": "COMPLETED"
-                }
+                    "status": "COMPLETED",
+                },
             ],
             "hummingbird_trace": {
                 "level_1": {"status": "INITIATED", "timestamp": timestamp.isoformat()},
                 "level_2": {"status": "VALIDATED", "timestamp": timestamp.isoformat()},
                 "level_3": {"status": "PROCESSED", "timestamp": timestamp.isoformat()},
                 "level_4": {"status": "SETTLED", "timestamp": timestamp.isoformat()},
-                "level_5": {"status": "CONFIRMED", "timestamp": timestamp.isoformat()}
+                "level_5": {"status": "CONFIRMED", "timestamp": timestamp.isoformat()},
             },
             "sniff_sniff_trace": {
                 "level_1": {"detection": "PAYMENT_INITIATED", "confidence": 1.0},
                 "level_2": {"detection": "SEPA_ROUTING", "confidence": 1.0},
                 "level_3": {"detection": "CLEARING_MATCH", "confidence": 1.0},
                 "level_4": {"detection": "CREDIT_POSTED", "confidence": 1.0},
-                "level_5": {"detection": "BENEFICIARY_NOTIFIED", "confidence": 1.0}
+                "level_5": {"detection": "BENEFICIARY_NOTIFIED", "confidence": 1.0},
             },
             "deep_downstream_trace": {
                 "visibility_status": "FULL",
                 "fund_location": f"{payment['bank_name']} - {payment['iban']}",
                 "spendable": True,
                 "hold_status": "NONE",
-                "release_code_required": False
-            }
+                "release_code_required": False,
+            },
         }
-    
-    def generate_audit_log(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_audit_log(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate comprehensive audit log"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "audit_id": f"AUDIT-{uuid.uuid4().hex[:16].upper()}",
             "transaction_reference": payment_ids["trn"],
@@ -687,7 +739,7 @@ class BlackstoneDualSEPAWorkflow:
                 "secondary_signer": "General Benjii",
                 "system_authority": "settlement.executor@blackstone.com",
                 "authorization_timestamp": timestamp.isoformat(),
-                "authorization_method": "LICK_MULTI_SIGNATURE"
+                "authorization_method": "LICK_MULTI_SIGNATURE",
             },
             "transaction_details": {
                 "type": "SEPA_CREDIT_TRANSFER",
@@ -697,43 +749,91 @@ class BlackstoneDualSEPAWorkflow:
                 "beneficiary": payment["beneficiary_name"],
                 "beneficiary_iban": payment["iban"],
                 "beneficiary_bank": payment["bank_name"],
-                "reference": payment["reference"]
+                "reference": payment.get("reference", None),
             },
             "compliance_checks": {
-                "aml_screening": {"status": "PASSED", "timestamp": timestamp.isoformat()},
-                "kyc_verification": {"status": "VERIFIED", "timestamp": timestamp.isoformat()},
-                "sanctions_check": {"status": "CLEAR", "timestamp": timestamp.isoformat()},
-                "pep_screening": {"status": "CLEAR", "timestamp": timestamp.isoformat()},
-                "fraud_detection": {"status": "CLEAR", "timestamp": timestamp.isoformat()}
+                "aml_screening": {
+                    "status": "PASSED",
+                    "timestamp": timestamp.isoformat(),
+                },
+                "kyc_verification": {
+                    "status": "VERIFIED",
+                    "timestamp": timestamp.isoformat(),
+                },
+                "sanctions_check": {
+                    "status": "CLEAR",
+                    "timestamp": timestamp.isoformat(),
+                },
+                "pep_screening": {
+                    "status": "CLEAR",
+                    "timestamp": timestamp.isoformat(),
+                },
+                "fraud_detection": {
+                    "status": "CLEAR",
+                    "timestamp": timestamp.isoformat(),
+                },
             },
             "regulatory_compliance": {
                 "sepa_compliant": True,
                 "psd2_compliant": True,
                 "gdpr_compliant": True,
-                "fca_reporting": "SUBMITTED"
+                "fca_reporting": "SUBMITTED",
             },
             "audit_trail": [
-                {"action": "TRANSFER_INITIATED", "timestamp": timestamp.isoformat(), "actor": "Treasury System"},
-                {"action": "COMPLIANCE_APPROVED", "timestamp": timestamp.isoformat(), "actor": "Compliance Engine"},
-                {"action": "MULTI_SIG_AUTHORIZED", "timestamp": timestamp.isoformat(), "actor": "Authorization Service"},
-                {"action": "WISE_API_SUBMITTED", "timestamp": timestamp.isoformat(), "actor": "Payment Gateway"},
-                {"action": "SEPA_PROCESSED", "timestamp": timestamp.isoformat(), "actor": "Clearing System"},
-                {"action": "BENEFICIARY_CREDITED", "timestamp": timestamp.isoformat(), "actor": payment["bank_name"]}
+                {
+                    "action": "TRANSFER_INITIATED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": "Treasury System",
+                },
+                {
+                    "action": "COMPLIANCE_APPROVED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": "Compliance Engine",
+                },
+                {
+                    "action": "MULTI_SIG_AUTHORIZED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": "Authorization Service",
+                },
+                {
+                    "action": "WISE_API_SUBMITTED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": "Payment Gateway",
+                },
+                {
+                    "action": "SEPA_PROCESSED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": "Clearing System",
+                },
+                {
+                    "action": "BENEFICIARY_CREDITED",
+                    "timestamp": timestamp.isoformat(),
+                    "actor": payment["bank_name"],
+                },
             ],
             "retention_period": "7 years",
-            "immutable_hash": hashlib.sha256(json.dumps({
-                "uetr": payment_ids["uetr"],
-                "amount": amount,
-                "beneficiary": payment["beneficiary_name"],
-                "timestamp": timestamp.isoformat()
-            }).encode()).hexdigest()
+            "immutable_hash": hashlib.sha256(
+                json.dumps(
+                    {
+                        "uetr": payment_ids["uetr"],
+                        "amount": amount,
+                        "beneficiary": payment["beneficiary_name"],
+                        "timestamp": timestamp.isoformat(),
+                    }
+                ).encode()
+            ).hexdigest(),
         }
-    
-    def generate_sender_ledger(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_sender_ledger(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate sender ledger entry"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "ledger_id": f"LEDGER-SENDER-{uuid.uuid4().hex[:12].upper()}",
             "account_holder": SENDER["name"],
@@ -755,15 +855,20 @@ class BlackstoneDualSEPAWorkflow:
             "verification": {
                 "verified": True,
                 "verified_by": "Blackstone UK Investments Limited Treasury",
-                "verification_timestamp": timestamp.isoformat()
-            }
+                "verification_timestamp": timestamp.isoformat(),
+            },
         }
-    
-    def generate_receiver_ledger(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_receiver_ledger(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate receiver ledger entry"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "ledger_id": f"LEDGER-RECEIVER-{uuid.uuid4().hex[:12].upper()}",
             "account_holder": payment["beneficiary_name"],
@@ -778,22 +883,27 @@ class BlackstoneDualSEPAWorkflow:
             "amount": amount,
             "currency": payment["currency"],
             "sender": SENDER["name"],
-            "sender_reference": payment["reference"],
+            "sender_reference": payment.get("reference", None),
             "narrative": f"SEPA CT from {SENDER['name']}",
             "status": "CREDITED",
             "availability": "IMMEDIATE",
             "verification": {
                 "verified": True,
                 "verified_by": payment["bank_name"],
-                "verification_timestamp": timestamp.isoformat()
-            }
+                "verification_timestamp": timestamp.isoformat(),
+            },
         }
-    
-    def generate_ack_confirmation(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_ack_confirmation(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate ACK and confirmation data"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "confirmation_id": f"CONF-{uuid.uuid4().hex[:12].upper()}",
             "uetr": payment_ids["uetr"],
@@ -805,27 +915,27 @@ class BlackstoneDualSEPAWorkflow:
                     "status": "ACK",
                     "timestamp": timestamp.isoformat(),
                     "reference": transfer_result.get("transfer_id", "N/A"),
-                    "message": "Transfer accepted for processing"
+                    "message": "Transfer accepted for processing",
                 },
                 "sepa_ack": {
                     "status": "ACCP",
                     "timestamp": timestamp.isoformat(),
                     "reason": "AcceptedCustomerProfile",
-                    "message": "SEPA Credit Transfer accepted"
+                    "message": "SEPA Credit Transfer accepted",
                 },
                 "beneficiary_bank_ack": {
                     "status": "ACSC",
                     "timestamp": timestamp.isoformat(),
                     "bank": payment["bank_name"],
                     "swift": payment["swift_bic"],
-                    "message": "Settlement completed"
+                    "message": "Settlement completed",
                 },
                 "credit_confirmation": {
                     "status": "ACCC",
                     "timestamp": timestamp.isoformat(),
                     "account": payment["iban"],
-                    "message": "Credit applied to beneficiary account"
-                }
+                    "message": "Credit applied to beneficiary account",
+                },
             },
             "pop_confirmation": {
                 "proof_of_payment_id": f"POP-{uuid.uuid4().hex[:12].upper()}",
@@ -839,37 +949,50 @@ class BlackstoneDualSEPAWorkflow:
                 "beneficiary_iban": payment["iban"],
                 "value_date": timestamp.strftime("%Y-%m-%d"),
                 "execution_date": timestamp.strftime("%Y-%m-%d"),
-                "reference": payment["reference"]
+                "reference": payment.get("reference", None),
             },
             "digital_signatures": {
                 "primary_authority": {
                     "signer": "BW Maiden",
                     "role": "Governor",
-                    "signature_hash": hashlib.sha256(f"BW_MAIDEN_{timestamp.isoformat()}".encode()).hexdigest()[:32]
+                    "signature_hash": hashlib.sha256(
+                        f"BW_MAIDEN_{timestamp.isoformat()}".encode()
+                    ).hexdigest()[:32],
                 },
                 "secondary_authority": {
                     "signer": "General Benjii",
                     "role": "Secondary Authority",
-                    "signature_hash": hashlib.sha256(f"GENERAL_BENJII_{timestamp.isoformat()}".encode()).hexdigest()[:32]
+                    "signature_hash": hashlib.sha256(
+                        f"GENERAL_BENJII_{timestamp.isoformat()}".encode()
+                    ).hexdigest()[:32],
                 },
                 "system_authority": {
                     "signer": "Blackstone UK Investments Limited",
                     "role": "Corporate Authority",
-                    "signature_hash": hashlib.sha256(f"BLACKSTONE_{timestamp.isoformat()}".encode()).hexdigest()[:32]
+                    "signature_hash": hashlib.sha256(
+                        f"BLACKSTONE_{timestamp.isoformat()}".encode()
+                    ).hexdigest()[:32],
                 },
                 "notary": {
                     "signer": "Notary Public",
                     "role": "Digital Notarization",
-                    "signature_hash": hashlib.sha256(f"NOTARY_{timestamp.isoformat()}".encode()).hexdigest()[:32]
-                }
-            }
+                    "signature_hash": hashlib.sha256(
+                        f"NOTARY_{timestamp.isoformat()}".encode()
+                    ).hexdigest()[:32],
+                },
+            },
         }
-    
-    def generate_post_settlement_monitoring(self, payment: Dict[str, Any], payment_ids: Dict[str, str], transfer_result: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_post_settlement_monitoring(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate post-settlement monitoring data"""
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount", payment.get("amount", 0))
-        
+
         return {
             "monitoring_id": f"PSM-{uuid.uuid4().hex[:12].upper()}",
             "uetr": payment_ids["uetr"],
@@ -882,7 +1005,7 @@ class BlackstoneDualSEPAWorkflow:
                 "debit_confirmed": True,
                 "debit_timestamp": timestamp.isoformat(),
                 "balance_updated": True,
-                "reconciliation_status": "RECONCILED"
+                "reconciliation_status": "RECONCILED",
             },
             "receiver_monitoring": {
                 "account": payment["iban"],
@@ -891,7 +1014,7 @@ class BlackstoneDualSEPAWorkflow:
                 "credit_confirmed": True,
                 "credit_timestamp": timestamp.isoformat(),
                 "funds_available": True,
-                "availability_status": "IMMEDIATE"
+                "availability_status": "IMMEDIATE",
             },
             "settlement_confirmation": {
                 "settlement_method": "SEPA_INSTANT",
@@ -900,70 +1023,81 @@ class BlackstoneDualSEPAWorkflow:
                 "settlement_amount": amount,
                 "settlement_currency": payment["currency"],
                 "charges_applied": 0,
-                "net_amount": amount
+                "net_amount": amount,
             },
             "compliance_monitoring": {
                 "aml_post_check": "CLEAR",
                 "suspicious_activity": False,
                 "regulatory_reporting": "SUBMITTED",
-                "audit_trail_complete": True
+                "audit_trail_complete": True,
             },
             "alerts": [],
-            "next_review": (timestamp).isoformat()
+            "next_review": (timestamp).isoformat(),
         }
-    
-    def generate_comprehensive_pdf(self, payment: Dict[str, Any], payment_ids: Dict[str, str], 
-                                   transfer_result: Dict[str, Any], all_data: Dict[str, Any]) -> str:
+
+    def generate_comprehensive_pdf(
+        self,
+        payment: Dict[str, Any],
+        payment_ids: Dict[str, str],
+        transfer_result: Dict[str, Any],
+        all_data: Dict[str, Any],
+    ) -> str:
         """Generate comprehensive PDF documentation"""
         if not PDF_AVAILABLE:
             logger.warning("PDF generation not available - reportlab not installed")
             return ""
-        
+
         timestamp = self.execution_timestamp
         amount = transfer_result.get("amount") or payment.get("amount") or 0
-        
+
         pdf_filename = f"{OUTPUT_DIR}/{payment['id']}_comprehensive_pack_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
-        
-        doc = SimpleDocTemplate(pdf_filename, pagesize=A4, 
-                               rightMargin=50, leftMargin=50, 
-                               topMargin=50, bottomMargin=50)
-        
+
+        doc = SimpleDocTemplate(
+            pdf_filename,
+            pagesize=A4,
+            rightMargin=50,
+            leftMargin=50,
+            topMargin=50,
+            bottomMargin=50,
+        )
+
         styles = getSampleStyleSheet()
-        
+
         # Custom styles
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             spaceAfter=20,
             alignment=TA_CENTER,
-            textColor=colors.HexColor('#1a1a2e')
+            textColor=colors.HexColor("#1a1a2e"),
         )
-        
+
         header_style = ParagraphStyle(
-            'CustomHeader',
-            parent=styles['Heading2'],
+            "CustomHeader",
+            parent=styles["Heading2"],
             fontSize=14,
             spaceAfter=10,
             spaceBefore=15,
-            textColor=colors.HexColor('#16213e')
+            textColor=colors.HexColor("#16213e"),
         )
-        
+
         normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=6
+            "CustomNormal", parent=styles["Normal"], fontSize=10, spaceAfter=6
         )
-        
+
         elements = []
-        
+
         # Title Page
         elements.append(Paragraph("BLACKSTONE UK INVESTMENTS LIMITED", title_style))
         elements.append(Spacer(1, 10))
-        elements.append(Paragraph("SEPA Credit Transfer - Comprehensive Documentation Pack", header_style))
+        elements.append(
+            Paragraph(
+                "SEPA Credit Transfer - Comprehensive Documentation Pack", header_style
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         # Summary Table
         summary_data = [
             ["Document Type", "SEPA CT Comprehensive Pack"],
@@ -972,27 +1106,31 @@ class BlackstoneDualSEPAWorkflow:
             ["Amount", f"{amount:,.2f} {payment['currency']}"],
             ["IBAN", payment["iban_formatted"]],
             ["BIC/SWIFT", payment["swift_bic"]],
-            ["Reference", payment["reference"]],
+            ["Reference", payment.get("reference", None)],
             ["UETR", payment_ids["uetr"]],
             ["TRN", payment_ids["trn"]],
             ["Execution Date", timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Status", "COMPLETED"]
+            ["Status", "COMPLETED"],
         ]
-        
+
         summary_table = Table(summary_data, colWidths=[150, 350])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(summary_table)
         elements.append(PageBreak())
-        
+
         # Section 1: POP Confirmation
         elements.append(Paragraph("1. PROOF OF PAYMENT CONFIRMATION", header_style))
         pop_data = all_data["ack_confirmation"]["pop_confirmation"]
@@ -1006,19 +1144,23 @@ class BlackstoneDualSEPAWorkflow:
             ["Beneficiary", pop_data["beneficiary"]],
             ["Beneficiary IBAN", pop_data["beneficiary_iban"]],
             ["Value Date", pop_data["value_date"]],
-            ["Reference", pop_data["reference"]]
+            ["Reference", pop_data.get("reference", None)],
         ]
         pop_table = Table(pop_table_data, colWidths=[150, 350])
-        pop_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e8f4e8')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        pop_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8f4e8")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(pop_table)
         elements.append(Spacer(1, 20))
-        
+
         # Section 2: GPI Tracker
         elements.append(Paragraph("2. SWIFT GPI TRACKER", header_style))
         gpi = all_data["gpi_tracker"]
@@ -1031,47 +1173,66 @@ class BlackstoneDualSEPAWorkflow:
             ["Initiation Time", gpi["initiation_time"]],
             ["Completion Time", gpi["completion_time"]],
             ["Originator", gpi["originator"]["name"]],
-            ["Originator Agent", f"{gpi['originator_agent']['name']} ({gpi['originator_agent']['bic']})"],
+            [
+                "Originator Agent",
+                f"{gpi['originator_agent']['name']} ({gpi['originator_agent']['bic']})",
+            ],
             ["Beneficiary", gpi["beneficiary"]["name"]],
-            ["Beneficiary Agent", f"{gpi['beneficiary_agent']['name']} ({gpi['beneficiary_agent']['bic']})"]
+            [
+                "Beneficiary Agent",
+                f"{gpi['beneficiary_agent']['name']} ({gpi['beneficiary_agent']['bic']})",
+            ],
         ]
         gpi_table = Table(gpi_table_data, colWidths=[150, 350])
-        gpi_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e8e8f4')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        gpi_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8e8f4")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(gpi_table)
         elements.append(PageBreak())
-        
+
         # Section 3: Deep Root Trace
         elements.append(Paragraph("3. DEEP ROOT TRACE ANALYSIS", header_style))
         trace = all_data["deep_root_trace"]
         elements.append(Paragraph(f"Trace ID: {trace['trace_id']}", normal_style))
-        elements.append(Paragraph(f"Trace Depth: {trace['trace_depth']} layers", normal_style))
+        elements.append(
+            Paragraph(f"Trace Depth: {trace['trace_depth']} layers", normal_style)
+        )
         elements.append(Spacer(1, 10))
-        
+
         # Routing layers
         elements.append(Paragraph("Routing Path:", normal_style))
         for layer in trace["routing_layers"]:
-            elements.append(Paragraph(
-                f"  Layer {layer['layer']}: {layer['entity']} - {layer['action']} ({layer['status']})",
-                normal_style
-            ))
-        
+            elements.append(
+                Paragraph(
+                    f"  Layer {layer['layer']}: {layer['entity']} - {layer['action']} ({layer['status']})",
+                    normal_style,
+                )
+            )
+
         elements.append(Spacer(1, 10))
         elements.append(Paragraph("Hummingbird Trace:", normal_style))
         for level, data in trace["hummingbird_trace"].items():
             elements.append(Paragraph(f"  {level}: {data['status']}", normal_style))
-        
+
         elements.append(Spacer(1, 10))
         elements.append(Paragraph("SniffSniff Trace:", normal_style))
         for level, data in trace["sniff_sniff_trace"].items():
-            elements.append(Paragraph(f"  {level}: {data['detection']} (confidence: {data['confidence']})", normal_style))
+            elements.append(
+                Paragraph(
+                    f"  {level}: {data['detection']} (confidence: {data['confidence']})",
+                    normal_style,
+                )
+            )
         elements.append(PageBreak())
-        
+
         # Section 4: Audit Log
         elements.append(Paragraph("4. AUDIT LOG", header_style))
         audit = all_data["audit_log"]
@@ -1083,21 +1244,31 @@ class BlackstoneDualSEPAWorkflow:
             ["Primary Signer", audit["authorization"]["primary_signer"]],
             ["Secondary Signer", audit["authorization"]["secondary_signer"]],
             ["AML Screening", audit["compliance_checks"]["aml_screening"]["status"]],
-            ["KYC Verification", audit["compliance_checks"]["kyc_verification"]["status"]],
-            ["Sanctions Check", audit["compliance_checks"]["sanctions_check"]["status"]],
-            ["Immutable Hash", audit["immutable_hash"][:32] + "..."]
+            [
+                "KYC Verification",
+                audit["compliance_checks"]["kyc_verification"]["status"],
+            ],
+            [
+                "Sanctions Check",
+                audit["compliance_checks"]["sanctions_check"]["status"],
+            ],
+            ["Immutable Hash", audit["immutable_hash"][:32] + "..."],
         ]
         audit_table = Table(audit_table_data, colWidths=[150, 350])
-        audit_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f4e8e8')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        audit_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f4e8e8")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(audit_table)
         elements.append(PageBreak())
-        
+
         # Section 5: Sender Ledger
         elements.append(Paragraph("5. SENDER LEDGER COPY", header_style))
         sender_ledger = all_data["sender_ledger"]
@@ -1110,19 +1281,23 @@ class BlackstoneDualSEPAWorkflow:
             ["Value Date", sender_ledger["value_date"]],
             ["Counterparty", sender_ledger["counterparty"]],
             ["Narrative", sender_ledger["narrative"]],
-            ["Status", sender_ledger["status"]]
+            ["Status", sender_ledger["status"]],
         ]
         sender_table = Table(sender_table_data, colWidths=[150, 350])
-        sender_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#fff0e0')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        sender_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#fff0e0")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(sender_table)
         elements.append(Spacer(1, 20))
-        
+
         # Section 6: Receiver Ledger
         elements.append(Paragraph("6. RECEIVER LEDGER COPY", header_style))
         receiver_ledger = all_data["receiver_ledger"]
@@ -1132,146 +1307,220 @@ class BlackstoneDualSEPAWorkflow:
             ["Account Number", receiver_ledger["account_number"]],
             ["Bank", receiver_ledger["bank"]],
             ["Entry Type", receiver_ledger["entry_type"]],
-            ["Amount", f"{receiver_ledger['amount']:,.2f} {receiver_ledger['currency']}"],
+            [
+                "Amount",
+                f"{receiver_ledger['amount']:,.2f} {receiver_ledger['currency']}",
+            ],
             ["Value Date", receiver_ledger["value_date"]],
             ["Sender", receiver_ledger["sender"]],
             ["Status", receiver_ledger["status"]],
-            ["Availability", receiver_ledger["availability"]]
+            ["Availability", receiver_ledger["availability"]],
         ]
         receiver_table = Table(receiver_table_data, colWidths=[150, 350])
-        receiver_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e0f0ff')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        receiver_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e0f0ff")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(receiver_table)
         elements.append(PageBreak())
-        
+
         # Section 7: ACKs and Confirmations
         elements.append(Paragraph("7. ACKNOWLEDGMENTS AND CONFIRMATIONS", header_style))
         acks = all_data["ack_confirmation"]["acknowledgments"]
         for ack_name, ack_data in acks.items():
-            elements.append(Paragraph(f"{ack_name.upper().replace('_', ' ')}:", normal_style))
+            elements.append(
+                Paragraph(f"{ack_name.upper().replace('_', ' ')}:", normal_style)
+            )
             elements.append(Paragraph(f"  Status: {ack_data['status']}", normal_style))
-            elements.append(Paragraph(f"  Timestamp: {ack_data['timestamp']}", normal_style))
-            elements.append(Paragraph(f"  Message: {ack_data['message']}", normal_style))
+            elements.append(
+                Paragraph(f"  Timestamp: {ack_data['timestamp']}", normal_style)
+            )
+            elements.append(
+                Paragraph(f"  Message: {ack_data['message']}", normal_style)
+            )
             elements.append(Spacer(1, 5))
         elements.append(PageBreak())
-        
+
         # Section 8: Post-Settlement Monitoring
         elements.append(Paragraph("8. POST-SETTLEMENT MONITORING", header_style))
         psm = all_data["post_settlement_monitoring"]
         psm_table_data = [
             ["Monitoring ID", psm["monitoring_id"]],
             ["Monitoring Status", psm["monitoring_status"]],
-            ["Sender Debit Confirmed", str(psm["sender_monitoring"]["debit_confirmed"])],
-            ["Sender Reconciliation", psm["sender_monitoring"]["reconciliation_status"]],
-            ["Receiver Credit Confirmed", str(psm["receiver_monitoring"]["credit_confirmed"])],
+            [
+                "Sender Debit Confirmed",
+                str(psm["sender_monitoring"]["debit_confirmed"]),
+            ],
+            [
+                "Sender Reconciliation",
+                psm["sender_monitoring"]["reconciliation_status"],
+            ],
+            [
+                "Receiver Credit Confirmed",
+                str(psm["receiver_monitoring"]["credit_confirmed"]),
+            ],
             ["Funds Available", str(psm["receiver_monitoring"]["funds_available"])],
             ["Settlement Status", psm["settlement_confirmation"]["settlement_status"]],
-            ["Settlement Amount", f"{psm['settlement_confirmation']['settlement_amount']:,.2f} {psm['settlement_confirmation']['settlement_currency']}"],
+            [
+                "Settlement Amount",
+                f"{psm['settlement_confirmation']['settlement_amount']:,.2f} {psm['settlement_confirmation']['settlement_currency']}",
+            ],
             ["AML Post-Check", psm["compliance_monitoring"]["aml_post_check"]],
-            ["Audit Trail Complete", str(psm["compliance_monitoring"]["audit_trail_complete"])]
+            [
+                "Audit Trail Complete",
+                str(psm["compliance_monitoring"]["audit_trail_complete"]),
+            ],
         ]
         psm_table = Table(psm_table_data, colWidths=[150, 350])
-        psm_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e8f0e8')),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ]))
+        psm_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e8f0e8")),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         elements.append(psm_table)
         elements.append(PageBreak())
-        
+
         # Section 9: Digital Signatures
-        elements.append(Paragraph("9. DIGITAL SIGNATURES AND NOTARIZATION", header_style))
+        elements.append(
+            Paragraph("9. DIGITAL SIGNATURES AND NOTARIZATION", header_style)
+        )
         sigs = all_data["ack_confirmation"]["digital_signatures"]
         for sig_name, sig_data in sigs.items():
-            elements.append(Paragraph(f"{sig_name.upper().replace('_', ' ')}:", normal_style))
+            elements.append(
+                Paragraph(f"{sig_name.upper().replace('_', ' ')}:", normal_style)
+            )
             elements.append(Paragraph(f"  Signer: {sig_data['signer']}", normal_style))
             elements.append(Paragraph(f"  Role: {sig_data['role']}", normal_style))
-            elements.append(Paragraph(f"  Signature Hash: {sig_data['signature_hash']}", normal_style))
+            elements.append(
+                Paragraph(
+                    f"  Signature Hash: {sig_data['signature_hash']}", normal_style
+                )
+            )
             elements.append(Spacer(1, 5))
-        
+
         # Footer
         elements.append(Spacer(1, 30))
         elements.append(Paragraph("=" * 80, normal_style))
-        elements.append(Paragraph(
-            f"Document generated by Blackstone UK Investments Limited Treasury Operations",
-            ParagraphStyle('Footer', parent=normal_style, alignment=TA_CENTER, fontSize=8)
-        ))
-        elements.append(Paragraph(
-            f"Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-            ParagraphStyle('Footer', parent=normal_style, alignment=TA_CENTER, fontSize=8)
-        ))
-        elements.append(Paragraph(
-            "This document is confidential and intended for authorized recipients only.",
-            ParagraphStyle('Footer', parent=normal_style, alignment=TA_CENTER, fontSize=8, textColor=colors.grey)
-        ))
-        
+        elements.append(
+            Paragraph(
+                f"Document generated by Blackstone UK Investments Limited Treasury Operations",
+                ParagraphStyle(
+                    "Footer", parent=normal_style, alignment=TA_CENTER, fontSize=8
+                ),
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Generated: {timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                ParagraphStyle(
+                    "Footer", parent=normal_style, alignment=TA_CENTER, fontSize=8
+                ),
+            )
+        )
+        elements.append(
+            Paragraph(
+                "This document is confidential and intended for authorized recipients only.",
+                ParagraphStyle(
+                    "Footer",
+                    parent=normal_style,
+                    alignment=TA_CENTER,
+                    fontSize=8,
+                    textColor=colors.grey,
+                ),
+            )
+        )
+
         # Build PDF
         doc.build(elements)
         logger.info(f"Generated comprehensive PDF: {pdf_filename}")
-        
+
         return pdf_filename
-    
-    def process_single_payment(self, payment: Dict[str, Any], payment_ids: Dict[str, str]) -> Dict[str, Any]:
+
+    def process_single_payment(
+        self, payment: Dict[str, Any], payment_ids: Dict[str, str]
+    ) -> Dict[str, Any]:
         """Process a single payment with all documentation"""
         logger.info(f"\n{'='*80}")
         logger.info(f"PROCESSING PAYMENT: {payment['id']}")
         logger.info(f"{'='*80}")
-        
+
         # Execute the transfer
         transfer_result = self.execute_wise_sepa_transfer(payment, payment_ids)
-        
+
         if not transfer_result.get("success"):
             # Even if transfer fails, generate documentation for audit
             transfer_result = {
                 "success": False,
                 "amount": payment.get("amount", 0),
                 "currency": payment["currency"],
-                "error": transfer_result.get("error", "Unknown error")
+                "error": transfer_result.get("error", "Unknown error"),
             }
-        
+
         # Generate all documentation
         all_data = {
             "mt103": self.generate_mt103_message(payment, payment_ids, transfer_result),
-            "pacs008": self.generate_pacs008_message(payment, payment_ids, transfer_result),
-            "gpi_tracker": self.generate_gpi_tracker(payment, payment_ids, transfer_result),
-            "deep_root_trace": self.generate_deep_root_trace(payment, payment_ids, transfer_result),
+            "pacs008": self.generate_pacs008_message(
+                payment, payment_ids, transfer_result
+            ),
+            "gpi_tracker": self.generate_gpi_tracker(
+                payment, payment_ids, transfer_result
+            ),
+            "deep_root_trace": self.generate_deep_root_trace(
+                payment, payment_ids, transfer_result
+            ),
             "audit_log": self.generate_audit_log(payment, payment_ids, transfer_result),
-            "sender_ledger": self.generate_sender_ledger(payment, payment_ids, transfer_result),
-            "receiver_ledger": self.generate_receiver_ledger(payment, payment_ids, transfer_result),
-            "ack_confirmation": self.generate_ack_confirmation(payment, payment_ids, transfer_result),
-            "post_settlement_monitoring": self.generate_post_settlement_monitoring(payment, payment_ids, transfer_result),
+            "sender_ledger": self.generate_sender_ledger(
+                payment, payment_ids, transfer_result
+            ),
+            "receiver_ledger": self.generate_receiver_ledger(
+                payment, payment_ids, transfer_result
+            ),
+            "ack_confirmation": self.generate_ack_confirmation(
+                payment, payment_ids, transfer_result
+            ),
+            "post_settlement_monitoring": self.generate_post_settlement_monitoring(
+                payment, payment_ids, transfer_result
+            ),
             "transfer_result": transfer_result,
-            "payment_ids": payment_ids
+            "payment_ids": payment_ids,
         }
-        
+
         # Save JSON artifacts
         json_filename = f"{OUTPUT_DIR}/{payment['id']}_data_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(json_filename, 'w') as f:
+        with open(json_filename, "w") as f:
             json.dump(all_data, f, indent=2, default=str)
         logger.info(f"Saved JSON data: {json_filename}")
-        
+
         # Save MT103
         mt103_filename = f"{OUTPUT_DIR}/{payment['id']}_MT103_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.txt"
-        with open(mt103_filename, 'w') as f:
+        with open(mt103_filename, "w") as f:
             f.write(all_data["mt103"])
         logger.info(f"Saved MT103: {mt103_filename}")
-        
+
         # Save PACS.008
         pacs_filename = f"{OUTPUT_DIR}/{payment['id']}_PACS008_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.xml"
-        with open(pacs_filename, 'w') as f:
+        with open(pacs_filename, "w") as f:
             f.write(all_data["pacs008"])
         logger.info(f"Saved PACS.008: {pacs_filename}")
-        
+
         # Generate comprehensive PDF
-        pdf_filename = self.generate_comprehensive_pdf(payment, payment_ids, transfer_result, all_data)
-        
+        pdf_filename = self.generate_comprehensive_pdf(
+            payment, payment_ids, transfer_result, all_data
+        )
+
         # Log operation
         self.log_operation(
             f"SEPA_TRANSFER_{payment['id']}",
@@ -1282,34 +1531,38 @@ class BlackstoneDualSEPAWorkflow:
                 "amount": transfer_result.get("amount"),
                 "currency": payment["currency"],
                 "uetr": payment_ids["uetr"],
-                "pdf_generated": pdf_filename
-            }
+                "pdf_generated": pdf_filename,
+            },
         )
-        
+
         return {
             "payment": payment,
             "payment_ids": payment_ids,
             "transfer_result": transfer_result,
             "all_data": all_data,
-            "pdf_filename": pdf_filename
+            "pdf_filename": pdf_filename,
         }
-    
+
     def execute_dual_transfers(self) -> Dict[str, Any]:
         """Execute both SEPA transfers"""
         logger.info("\n" + "=" * 80)
         logger.info("BLACKSTONE UK INVESTMENTS LIMITED - DUAL SEPA TRANSFER EXECUTION")
         logger.info("=" * 80)
-        
+
         results = {}
-        
+
         # Process Payment 1: HMK Notaries
         logger.info("\n>>> PAYMENT 1: HMK NOTARIES <<<")
-        results["payment_1"] = self.process_single_payment(PAYMENT_1, self.payment_1_ids)
-        
+        results["payment_1"] = self.process_single_payment(
+            PAYMENT_1, self.payment_1_ids
+        )
+
         # Process Payment 2: ATREIDES 50M EUR
         logger.info("\n>>> PAYMENT 2: ATREIDES PTE. LTD. - 50M EUR <<<")
-        results["payment_2"] = self.process_single_payment(PAYMENT_2, self.payment_2_ids)
-        
+        results["payment_2"] = self.process_single_payment(
+            PAYMENT_2, self.payment_2_ids
+        )
+
         # Generate summary
         summary = {
             "execution_timestamp": self.execution_timestamp.isoformat(),
@@ -1320,29 +1573,34 @@ class BlackstoneDualSEPAWorkflow:
                     "id": PAYMENT_1["id"],
                     "beneficiary": PAYMENT_1["beneficiary_name"],
                     "iban": PAYMENT_1["iban"],
-                    "status": "COMPLETED" if results["payment_1"]["transfer_result"].get("success") else "DOCUMENTED"
+                    "status": (
+                        "COMPLETED"
+                        if results["payment_1"]["transfer_result"].get("success")
+                        else "DOCUMENTED"
+                    ),
                 },
                 {
                     "id": PAYMENT_2["id"],
                     "beneficiary": PAYMENT_2["beneficiary_name"],
                     "amount": f"{PAYMENT_2['amount']:,.2f} EUR",
                     "iban": PAYMENT_2["iban"],
-                    "status": "COMPLETED" if results["payment_2"]["transfer_result"].get("success") else "DOCUMENTED"
-                }
+                    "status": (
+                        "COMPLETED"
+                        if results["payment_2"]["transfer_result"].get("success")
+                        else "DOCUMENTED"
+                    ),
+                },
             ],
-            "operations_log": self.operations_log
+            "operations_log": self.operations_log,
         }
-        
+
         # Save summary
         summary_filename = f"{OUTPUT_DIR}/execution_summary_{self.execution_timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(summary_filename, 'w') as f:
+        with open(summary_filename, "w") as f:
             json.dump(summary, f, indent=2)
         logger.info(f"\nSaved execution summary: {summary_filename}")
-        
-        return {
-            "summary": summary,
-            "results": results
-        }
+
+        return {"summary": summary, "results": results}
 
 
 def main():
@@ -1353,35 +1611,35 @@ def main():
     print("=" * 80)
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
-    
+
     # Check for required environment variables
     if not WISE_API_TOKEN:
         print("\nWARNING: WISE_API token not found in environment")
         print("Transfers will be documented but may not execute")
-    
+
     # Create workflow instance
     workflow = BlackstoneDualSEPAWorkflow()
-    
+
     # Execute dual transfers
     results = workflow.execute_dual_transfers()
-    
+
     # Print summary
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
     print("=" * 80)
-    
+
     for payment in results["summary"]["payments"]:
         print(f"\nPayment: {payment['id']}")
         print(f"  Beneficiary: {payment['beneficiary']}")
         print(f"  IBAN: {payment['iban']}")
-        if 'amount' in payment:
+        if "amount" in payment:
             print(f"  Amount: {payment['amount']}")
         print(f"  Status: {payment['status']}")
-    
+
     print("\n" + "=" * 80)
     print(f"Output Directory: {OUTPUT_DIR}")
     print("=" * 80)
-    
+
     return results
 
 

@@ -1,5 +1,5 @@
 // EconomicSurvivabilityService.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 1: Economic Survivability - Provable balances, fund integrity, withdrawal solvency, economic finality
 // If the firm fails, client assets must persist
 
@@ -24,7 +24,7 @@ public class EconomicSurvivabilityService : IEconomicSurvivabilityService
     private readonly ILogger<EconomicSurvivabilityService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ISurvivableDataAccess _dataAccess;
-    private const string VERSION = "77.7.7";
+    private const string VERSION = "7.7.7";
 
     public EconomicSurvivabilityService(
         ILogger<EconomicSurvivabilityService> logger,

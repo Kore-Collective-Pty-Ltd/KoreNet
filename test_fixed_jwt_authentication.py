@@ -6,7 +6,7 @@ import base64
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -15,7 +15,7 @@ import requests
 def generate_fixed_jwt_token():
     """Generate JWT token with proper Microsoft identity role claims"""
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     try:
         decoded_secret = base64.b64decode(jwt_secret)
@@ -41,8 +41,8 @@ def generate_fixed_jwt_token():
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": int((datetime.utcnow() + timedelta(hours=24)).timestamp()),
-        "iat": int(datetime.utcnow().timestamp()),
+        "exp": int((datetime.now(timezone.utc) + timedelta(hours=24)).timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

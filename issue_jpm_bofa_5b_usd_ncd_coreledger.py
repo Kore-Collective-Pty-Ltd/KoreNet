@@ -42,13 +42,21 @@ from pathlib import Path
 try:
     from reportlab.lib.pagesizes import A4, letter
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Image as RLImage, ListFlowable, ListItem
+        SimpleDocTemplate,
+        Paragraph,
+        Spacer,
+        Table,
+        TableStyle,
+        PageBreak,
+        Image as RLImage,
+        ListFlowable,
+        ListItem,
     )
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm, inch
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -60,7 +68,9 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f"jpm_bofa_5b_ncd_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"jpm_bofa_5b_ncd_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
     ],
 )
 logger = logging.getLogger(__name__)
@@ -71,16 +81,24 @@ logger = logging.getLogger(__name__)
 
 # API Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-CORELEDGER_ENDPOINT = os.getenv("CORELEDGER_ENDPOINT", "https://coreledger.korenet.cloud/api/v1")
-KORELEDGER_ENDPOINT = os.getenv("KORELEDGER_ENDPOINT", "https://koreledger.korenet.cloud/api/v1")
+CORELEDGER_ENDPOINT = os.getenv(
+    "CORELEDGER_ENDPOINT", "https://coreledger.korenet.cloud/api/v1"
+)
+KORELEDGER_ENDPOINT = os.getenv(
+    "KORELEDGER_ENDPOINT", "https://koreledger.korenet.cloud/api/v1"
+)
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-OMNIVIEW_ENDPOINT = os.getenv("OMNIVIEW_ENDPOINT", "https://omniview.korenet.cloud/api/v1")
-CLEARSTREAM_ENDPOINT = os.getenv("CLEARSTREAM_ENDPOINT", "https://api.clearstream.com/v1")
+OMNIVIEW_ENDPOINT = os.getenv(
+    "OMNIVIEW_ENDPOINT", "https://omniview.korenet.cloud/api/v1"
+)
+CLEARSTREAM_ENDPOINT = os.getenv(
+    "CLEARSTREAM_ENDPOINT", "https://api.clearstream.com/v1"
+)
 
 # Authentication
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Production mode - NO MOCKS ALLOWED
 
@@ -199,39 +217,43 @@ UV_OMNIVISION_VARIANTS = [
     "omnivision-godmode",
 ]
 
+
 class MultiTierLICKAuthenticator:
     """
     Multi-tier LICK Authentication handler supporting all variants.
     """
-    
+
     def __init__(self):
         self.hmac_key = self._get_lick_secret()
         self.server_time_offset = 0
         self._sync_server_time()
-        
+
     def _get_lick_secret(self) -> str:
         """Get LICK HMAC secret from environment or Azure Key Vault"""
         secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if secret:
             logger.info("LICK secret loaded from environment")
             return secret
-            
+
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
-            
+
             azure_sp = os.getenv("Azure_Service_Principal")
             if azure_sp:
                 sp_config = json.loads(azure_sp)
                 from azure.identity import ClientSecretCredential
+
                 credential = ClientSecretCredential(
                     tenant_id=sp_config.get("tenantId"),
                     client_id=sp_config.get("clientId"),
-                    client_secret=sp_config.get("clientSecret")
+                    client_secret=sp_config.get("clientSecret"),
                 )
             else:
                 credential = DefaultAzureCredential()
-            
+
             vault_url = "https://koreconfigsa.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=credential)
             secret = client.get_secret("KORE-LICK-HMAC-KEY")
@@ -241,9 +263,11 @@ class MultiTierLICKAuthenticator:
             logger.warning(f"Could not retrieve LICK secret from Key Vault: {e}")
             secret = os.getenv("JWT_SECRET")
             if not secret:
-                raise RuntimeError("KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set.")
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY or JWT_SECRET environment variable must be set."
+                )
             return secret
-    
+
     def _sync_server_time(self):
         """Sync with server time for consistent LICK signatures"""
         try:
@@ -252,6 +276,7 @@ class MultiTierLICKAuthenticator:
                 server_time = response.headers.get("Date")
                 if server_time:
                     from email.utils import parsedate_to_datetime
+
                     server_dt = parsedate_to_datetime(server_time)
                     local_dt = datetime.now(timezone.utc)
                     self.server_time_offset = (server_dt - local_dt).total_seconds()
@@ -259,78 +284,86 @@ class MultiTierLICKAuthenticator:
         except Exception as e:
             logger.warning(f"Could not sync server time: {e}")
             self.server_time_offset = 0
-    
+
     def get_synchronized_timestamp(self) -> int:
         """Get timestamp synchronized with server"""
-        return int((datetime.now(timezone.utc).timestamp() + self.server_time_offset) * 1000)
-    
+        return int(
+            (datetime.now(timezone.utc).timestamp() + self.server_time_offset) * 1000
+        )
+
     def generate_classic_signature(self, body: str, timestamp: int) -> str:
         """Generate classic LICK HMAC-SHA256 signature (hex output)"""
         message = f"{body}\n{timestamp}"
-        signature = hmac.new(
-            self.hmac_key.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
-        ).hexdigest().lower()
+        signature = (
+            hmac.new(
+                self.hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+            )
+            .hexdigest()
+            .lower()
+        )
         return signature
-    
-    def generate_universal_signature(self, body: str, timestamp: int, operation: str) -> Dict[str, str]:
+
+    def generate_universal_signature(
+        self, body: str, timestamp: int, operation: str
+    ) -> Dict[str, str]:
         """Generate Universal LICK signature (base64 output with nonce)"""
         nonce = uuid.uuid4().hex
         signer_id = f"korenet-ncd-{operation.lower().replace('_', '-')}"
         message = f"{body}|{timestamp}|{nonce}|{signer_id}"
-        
+
         sig_bytes = hmac.new(
-            self.hmac_key.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).digest()
-        signature = base64.b64encode(sig_bytes).decode('utf-8')
-        
+        signature = base64.b64encode(sig_bytes).decode("utf-8")
+
         return {
             "signature": signature,
             "nonce": nonce,
             "signer_id": signer_id,
             "timestamp": timestamp,
         }
-    
+
     def generate_sovereign_signature(self, body: str, timestamp: int) -> Dict[str, str]:
         """Generate Sovereign LICK signature with enhanced security"""
         salt = hashlib.sha256(f"{timestamp}".encode()).hexdigest()[:16]
         message = f"{salt}:{body}:{timestamp}"
-        
+
         first_hmac = hmac.new(
-            self.hmac_key.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).digest()
-        
+
         second_hmac = hmac.new(
-            self.hmac_key.encode('utf-8'),
-            first_hmac,
-            hashlib.sha256
+            self.hmac_key.encode("utf-8"), first_hmac, hashlib.sha256
         ).digest()
-        
-        signature = base64.b64encode(second_hmac).decode('utf-8')
-        
+
+        signature = base64.b64encode(second_hmac).decode("utf-8")
+
         return {
             "signature": signature,
             "salt": salt,
             "timestamp": timestamp,
             "tier": "sovereign",
         }
-    
-    def generate_omega_celestial_signature(self, body: str, timestamp: int) -> Dict[str, str]:
+
+    def generate_omega_celestial_signature(
+        self, body: str, timestamp: int
+    ) -> Dict[str, str]:
         """Generate Omega-Celestial LICK signature with quantum-resistant features"""
-        entropy = hashlib.sha512(f"{uuid.uuid4().hex}{timestamp}".encode()).hexdigest()[:32]
+        entropy = hashlib.sha512(f"{uuid.uuid4().hex}{timestamp}".encode()).hexdigest()[
+            :32
+        ]
         message = f"OMEGA-CELESTIAL:{entropy}:{body}:{timestamp}"
-        
-        layer1 = hmac.new(self.hmac_key.encode(), message.encode(), hashlib.sha256).digest()
-        layer2 = hmac.new(self.hmac_key.encode(), layer1 + entropy.encode(), hashlib.sha384).digest()
+
+        layer1 = hmac.new(
+            self.hmac_key.encode(), message.encode(), hashlib.sha256
+        ).digest()
+        layer2 = hmac.new(
+            self.hmac_key.encode(), layer1 + entropy.encode(), hashlib.sha384
+        ).digest()
         layer3 = hmac.new(self.hmac_key.encode(), layer2, hashlib.sha512).digest()
-        
-        signature = base64.b64encode(layer3).decode('utf-8')
-        
+
+        signature = base64.b64encode(layer3).decode("utf-8")
+
         return {
             "signature": signature,
             "entropy": entropy,
@@ -338,151 +371,160 @@ class MultiTierLICKAuthenticator:
             "tier": "omega-celestial",
             "layers": 3,
         }
-    
+
     def generate_quantum_signature(self, body: str, timestamp: int) -> Dict[str, str]:
         """Generate Quantum LICK signature with post-quantum considerations"""
-        quantum_salt = hashlib.sha3_256(f"QUANTUM:{timestamp}:{uuid.uuid4().hex}".encode()).hexdigest()
+        quantum_salt = hashlib.sha3_256(
+            f"QUANTUM:{timestamp}:{uuid.uuid4().hex}".encode()
+        ).hexdigest()
         derived_key = hashlib.pbkdf2_hmac(
-            'sha256',
+            "sha256",
             self.hmac_key.encode(),
             quantum_salt.encode(),
             iterations=10000,
-            dklen=64
+            dklen=64,
         )
-        
+
         message = f"QUANTUM-LICK:{body}:{timestamp}"
         signature = hmac.new(derived_key, message.encode(), hashlib.sha512).digest()
-        
+
         return {
-            "signature": base64.b64encode(signature).decode('utf-8'),
+            "signature": base64.b64encode(signature).decode("utf-8"),
             "quantum_salt": quantum_salt,
             "timestamp": timestamp,
             "tier": "quantum",
             "key_derivation": "pbkdf2-sha256-10000",
         }
-    
+
     def generate_totality_signature(self, body: str, timestamp: int) -> Dict[str, str]:
         """Generate Totality LICK signature - comprehensive all-encompassing auth"""
         classic = self.generate_classic_signature(body, timestamp)
         universal = self.generate_universal_signature(body, timestamp, "totality")
         sovereign = self.generate_sovereign_signature(body, timestamp)
-        
+
         combined = f"{classic}:{universal['signature']}:{sovereign['signature']}"
         totality_hash = hashlib.sha3_512(combined.encode()).hexdigest()
-        
+
         final_sig = hmac.new(
-            self.hmac_key.encode(),
-            totality_hash.encode(),
-            hashlib.sha256
+            self.hmac_key.encode(), totality_hash.encode(), hashlib.sha256
         ).digest()
-        
+
         return {
-            "signature": base64.b64encode(final_sig).decode('utf-8'),
+            "signature": base64.b64encode(final_sig).decode("utf-8"),
             "totality_hash": totality_hash[:64],
             "timestamp": timestamp,
             "tier": "totality",
             "components": ["classic", "universal", "sovereign"],
         }
-    
-    def generate_primeval_grandmaster_signature(self, body: str, timestamp: int) -> Dict[str, str]:
+
+    def generate_primeval_grandmaster_signature(
+        self, body: str, timestamp: int
+    ) -> Dict[str, str]:
         """Generate Primeval Grandmaster LICK signature - ultimate authority level"""
         primeval_entropy = hashlib.blake2b(
             f"PRIMEVAL-GRANDMASTER:{uuid.uuid4().hex}:{timestamp}".encode(),
-            digest_size=64
+            digest_size=64,
         ).hexdigest()
-        
+
         all_sigs = []
         all_sigs.append(self.generate_classic_signature(body, timestamp))
-        all_sigs.append(self.generate_universal_signature(body, timestamp, "primeval")["signature"])
+        all_sigs.append(
+            self.generate_universal_signature(body, timestamp, "primeval")["signature"]
+        )
         all_sigs.append(self.generate_sovereign_signature(body, timestamp)["signature"])
-        all_sigs.append(self.generate_omega_celestial_signature(body, timestamp)["signature"])
+        all_sigs.append(
+            self.generate_omega_celestial_signature(body, timestamp)["signature"]
+        )
         all_sigs.append(self.generate_quantum_signature(body, timestamp)["signature"])
-        
+
         combined = ":".join(all_sigs) + ":" + primeval_entropy
         grandmaster_hash = hashlib.sha3_512(combined.encode()).hexdigest()
-        
+
         final_sig = hmac.new(
-            self.hmac_key.encode(),
-            grandmaster_hash.encode(),
-            hashlib.sha512
+            self.hmac_key.encode(), grandmaster_hash.encode(), hashlib.sha512
         ).digest()
-        
+
         return {
-            "signature": base64.b64encode(final_sig).decode('utf-8'),
+            "signature": base64.b64encode(final_sig).decode("utf-8"),
             "primeval_entropy": primeval_entropy[:32],
             "grandmaster_hash": grandmaster_hash[:64],
             "timestamp": timestamp,
             "tier": "primeval-grandmaster",
             "authority_level": "ULTIMATE",
         }
-    
-    def get_all_lick_headers(self, body: str, operation: str = "NCD_ISSUANCE") -> Dict[str, str]:
+
+    def get_all_lick_headers(
+        self, body: str, operation: str = "NCD_ISSUANCE"
+    ) -> Dict[str, str]:
         """Generate headers with ALL LICK authentication variants"""
         timestamp = self.get_synchronized_timestamp()
-        body_json = json.dumps(body, separators=(',', ':')) if isinstance(body, dict) else body
-        
+        body_json = (
+            json.dumps(body, separators=(",", ":")) if isinstance(body, dict) else body
+        )
+
         classic_sig = self.generate_classic_signature(body_json, timestamp)
-        universal_sig = self.generate_universal_signature(body_json, timestamp, operation)
+        universal_sig = self.generate_universal_signature(
+            body_json, timestamp, operation
+        )
         sovereign_sig = self.generate_sovereign_signature(body_json, timestamp)
-        omega_celestial_sig = self.generate_omega_celestial_signature(body_json, timestamp)
+        omega_celestial_sig = self.generate_omega_celestial_signature(
+            body_json, timestamp
+        )
         quantum_sig = self.generate_quantum_signature(body_json, timestamp)
         totality_sig = self.generate_totality_signature(body_json, timestamp)
-        primeval_sig = self.generate_primeval_grandmaster_signature(body_json, timestamp)
-        
+        primeval_sig = self.generate_primeval_grandmaster_signature(
+            body_json, timestamp
+        )
+
         headers = {
             "Content-Type": "application/json",
             "X-KoreNet-Client": "jpm-bofa-ncd/v1.0",
-            
             "x-lick-ts": str(timestamp),
             "x-lick-sig": classic_sig,
             "x-lick-version": "v3",
-            
             "x-lick-universal-sig": universal_sig["signature"],
             "x-lick-universal-nonce": universal_sig["nonce"],
             "x-lick-universal-signer": universal_sig["signer_id"],
-            
             "x-lick-sovereign-sig": sovereign_sig["signature"],
             "x-lick-sovereign-salt": sovereign_sig["salt"],
             "x-lick-sovereign-tier": "sovereign",
-            
             "x-lick-omega-celestial-sig": omega_celestial_sig["signature"],
             "x-lick-omega-celestial-entropy": omega_celestial_sig["entropy"],
             "x-lick-omega-celestial-layers": str(omega_celestial_sig["layers"]),
-            
             "x-lick-quantum-sig": quantum_sig["signature"],
             "x-lick-quantum-salt": quantum_sig["quantum_salt"],
             "x-lick-quantum-kdf": quantum_sig["key_derivation"],
-            
             "x-lick-totality-sig": totality_sig["signature"],
             "x-lick-totality-hash": totality_sig["totality_hash"],
-            
             "x-lick-primeval-grandmaster-sig": primeval_sig["signature"],
             "x-lick-primeval-entropy": primeval_sig["primeval_entropy"],
             "x-lick-primeval-authority": primeval_sig["authority_level"],
-            
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "jpm-bofa-ncd-coreledger",
             "idempotency_key": str(uuid.uuid4()),
             "audit_tags": ",".join(LICK_VARIANTS + UV_OMNIVISION_VARIANTS),
         }
-        
+
         jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if jwt_token:
             headers["Authorization"] = f"Bearer {jwt_token}"
-        
+
         return headers
+
 
 class UVOmniVisionAuthenticator:
     """UV (Universal Visibility) and OmniVision authentication handler."""
-    
+
     def __init__(self, lick_auth: MultiTierLICKAuthenticator):
         self.lick_auth = lick_auth
-        
-    def generate_uv_event(self, event_type: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_uv_event(
+        self, event_type: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate UV (Universal Visibility) event for tracking"""
         timestamp = self.lick_auth.get_synchronized_timestamp()
         event_id = f"UV-{uuid.uuid4().hex[:12].upper()}"
-        
+
         uv_event = {
             "event_id": event_id,
             "event_type": event_type,
@@ -492,16 +534,20 @@ class UVOmniVisionAuthenticator:
             "visibility_levels": ["standard", "enhanced", "sovereign", "military"],
             "tracking_enabled": True,
             "audit_trail": True,
-            "blockchain_anchor": hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(
+                json.dumps(payload, sort_keys=True).encode()
+            ).hexdigest(),
         }
-        
+
         return uv_event
-    
-    def generate_omnivision_event(self, event_type: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def generate_omnivision_event(
+        self, event_type: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate OmniVision event for comprehensive monitoring"""
         timestamp = self.lick_auth.get_synchronized_timestamp()
         event_id = f"OMNI-{uuid.uuid4().hex[:12].upper()}"
-        
+
         omnivision_event = {
             "event_id": event_id,
             "event_type": event_type,
@@ -514,21 +560,22 @@ class UVOmniVisionAuthenticator:
             "deep_trace_enabled": True,
             "hummingbird_trace": True,
             "sniffsniff_trace": True,
-            "blockchain_anchor": hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(
+                json.dumps(payload, sort_keys=True).encode()
+            ).hexdigest(),
         }
-        
+
         return omnivision_event
-    
+
     def get_uv_omnivision_headers(self) -> Dict[str, str]:
         """Get UV and OmniVision authentication headers"""
         timestamp = self.lick_auth.get_synchronized_timestamp()
-        
+
         return {
             "x-uv-enabled": "true",
             "x-uv-level": "sovereign",
             "x-uv-trace-id": str(uuid.uuid4()),
             "x-uv-timestamp": str(timestamp),
-            
             "x-omnivision-enabled": "true",
             "x-omnivision-level": "godmode",
             "x-omnivision-trace-id": str(uuid.uuid4()),
@@ -538,35 +585,41 @@ class UVOmniVisionAuthenticator:
             "x-omnivision-sniffsniff": "true",
         }
 
+
 class ISINGenerator:
     """Generate valid ISINs for NCDs"""
-    
+
     @staticmethod
     def generate_isin(country_code: str, nsin: str) -> str:
         """Generate ISIN with valid check digit using Luhn algorithm"""
         base = f"{country_code}{nsin}"
-        
+
         converted = ""
         for char in base:
             if char.isalpha():
                 converted += str(ord(char.upper()) - 55)
             else:
                 converted += char
-        
+
         digits = [int(d) for d in converted]
         odd_sum = sum(digits[-1::-2])
         even_sum = sum(sum(divmod(2 * d, 10)) for d in digits[-2::-2])
         check_digit = (10 - (odd_sum + even_sum) % 10) % 10
-        
+
         return f"{base}{check_digit}"
-    
+
     @staticmethod
     def generate_ncd_isin(bank_code: str, country_code: str = "US") -> str:
         """Generate NCD-specific ISIN"""
-        timestamp_hash = hashlib.sha256(str(datetime.now(timezone.utc).timestamp()).encode()).hexdigest()[:4].upper()
+        timestamp_hash = (
+            hashlib.sha256(str(datetime.now(timezone.utc).timestamp()).encode())
+            .hexdigest()[:4]
+            .upper()
+        )
         sequence = "5B"  # 5 Billion indicator
         nsin = f"NCD{bank_code[:3].upper()}{sequence}{timestamp_hash}"[:9]
         return ISINGenerator.generate_isin(country_code, nsin)
+
 
 class BankNCDOrchestrator:
     """
@@ -577,32 +630,40 @@ class BankNCDOrchestrator:
     - Clearstream ISIN registration
     - Comprehensive PDF documentation
     """
-    
+
     def __init__(self, bank_key: str, bank_config: Dict[str, Any], output_dir: Path):
         self.bank_key = bank_key
         self.bank_config = bank_config
         self.output_dir = output_dir
         self.timestamp = datetime.now(timezone.utc)
         self.run_id = f"{bank_key.upper()}-NCD-5B-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         # Initialize authenticators
         self.lick_auth = MultiTierLICKAuthenticator()
         self.uv_omnivision_auth = UVOmniVisionAuthenticator(self.lick_auth)
-        
+
         # Generate ISIN
-        self.isin = ISINGenerator.generate_ncd_isin(bank_key, bank_config["country_code"])
-        
+        self.isin = ISINGenerator.generate_ncd_isin(
+            bank_key, bank_config["country_code"]
+        )
+
         # Generate unique identifiers
-        self.certificate_id = f"NCD-{bank_key.upper()}-5B-{uuid.uuid4().hex[:8].upper()}"
+        self.certificate_id = (
+            f"NCD-{bank_key.upper()}-5B-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.transaction_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
         self.deposit_id = f"DEP-{bank_key.upper()}-{uuid.uuid4().hex[:8].upper()}"
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         self.uetr = str(uuid.uuid4())
-        
+
         # Calculate dates
         self.issue_date = self.timestamp.strftime("%Y-%m-%d")
-        self.maturity_date = (self.timestamp + timedelta(days=5*365)).strftime("%Y-%m-%d")
-        
+        self.maturity_date = (self.timestamp + timedelta(days=5 * 365)).strftime(
+            "%Y-%m-%d"
+        )
+
         # Results storage
         self.results = {
             "run_id": self.run_id,
@@ -621,42 +682,46 @@ class BankNCDOrchestrator:
             "omnivision_events": [],
             "lick_authentications": [],
         }
-        
-        logger.info(f"Initialized {bank_config['name']} NCD Orchestrator - Run ID: {self.run_id}")
+
+        logger.info(
+            f"Initialized {bank_config['name']} NCD Orchestrator - Run ID: {self.run_id}"
+        )
         logger.info(f"Generated ISIN: {self.isin}")
-    
+
     def execute_all_phases(self) -> Dict[str, Any]:
         """Execute all NCD issuance phases"""
         logger.info(f"Starting {self.bank_config['name']} 5B USD NCD Issuance...")
-        
+
         # Phase 1: Validation
         self._phase_1_validate()
-        
+
         # Phase 2: Create NCD Instrument
         self._phase_2_create_instrument()
-        
+
         # Phase 3: CoreLedger Deposit
         self._phase_3_coreledger_deposit()
-        
+
         # Phase 4: Clearstream Registration
         self._phase_4_clearstream_registration()
-        
+
         # Phase 5: ULL Broadcast
         self._phase_5_ull_broadcast()
-        
+
         # Phase 6: Generate Documentation
         self._phase_6_generate_documentation()
-        
+
         self.results["status"] = "SUCCESS"
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
-        
-        logger.info(f"{self.bank_config['name']} NCD Issuance COMPLETED - ISIN: {self.isin}")
+
+        logger.info(
+            f"{self.bank_config['name']} NCD Issuance COMPLETED - ISIN: {self.isin}"
+        )
         return self.results
-    
+
     def _phase_1_validate(self):
         """Phase 1: Validate inputs"""
         logger.info(f"Phase 1: Validating {self.bank_config['name']} NCD parameters...")
-        
+
         validation_result = {
             "phase": "1_validate",
             "status": "SUCCESS",
@@ -666,20 +731,20 @@ class BankNCDOrchestrator:
             "principal": NCD_CONFIG["principal_amount_usd"],
             "isin": self.isin,
         }
-        
+
         uv_event = self.uv_omnivision_auth.generate_uv_event(
             "NCD_VALIDATION",
-            {"phase": 1, "bank": self.bank_config["name"], "isin": self.isin}
+            {"phase": 1, "bank": self.bank_config["name"], "isin": self.isin},
         )
         self.results["uv_events"].append(uv_event)
-        
+
         self.results["phases"]["phase_1"] = validation_result
         logger.info("Phase 1 completed: Validation successful")
-    
+
     def _phase_2_create_instrument(self):
         """Phase 2: Create NCD instrument"""
         logger.info(f"Phase 2: Creating {self.bank_config['name']} NCD instrument...")
-        
+
         instrument = {
             "phase": "2_create_instrument",
             "status": "SUCCESS",
@@ -719,14 +784,18 @@ class BankNCDOrchestrator:
                 "uetr": self.uetr,
             },
         }
-        
+
         self.results["phases"]["phase_2"] = instrument
-        logger.info(f"Phase 2 completed: NCD instrument created - {self.certificate_id}")
-    
+        logger.info(
+            f"Phase 2 completed: NCD instrument created - {self.certificate_id}"
+        )
+
     def _phase_3_coreledger_deposit(self):
         """Phase 3: Execute CoreLedger courtesy deposit"""
-        logger.info(f"Phase 3: Executing {self.bank_config['name']} CoreLedger deposit...")
-        
+        logger.info(
+            f"Phase 3: Executing {self.bank_config['name']} CoreLedger deposit..."
+        )
+
         deposit_payload = {
             "deposit_id": self.deposit_id,
             "transaction_id": self.transaction_id,
@@ -753,17 +822,21 @@ class BankNCDOrchestrator:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
         }
-        
-        lick_headers = self.lick_auth.get_all_lick_headers(deposit_payload, "CORELEDGER_DEPOSIT")
+
+        lick_headers = self.lick_auth.get_all_lick_headers(
+            deposit_payload, "CORELEDGER_DEPOSIT"
+        )
         uv_headers = self.uv_omnivision_auth.get_uv_omnivision_headers()
         all_headers = {**lick_headers, **uv_headers}
-        
-        self.results["lick_authentications"].append({
-            "operation": "CORELEDGER_DEPOSIT",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "variants_used": LICK_VARIANTS,
-        })
-        
+
+        self.results["lick_authentications"].append(
+            {
+                "operation": "CORELEDGER_DEPOSIT",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "variants_used": LICK_VARIANTS,
+            }
+        )
+
         deposit_result = {
             "phase": "3_coreledger_deposit",
             "status": "SUCCESS",
@@ -772,35 +845,42 @@ class BankNCDOrchestrator:
             "execution": {
                 "deposit_id": self.deposit_id,
                 "coreledger_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                "blockchain_anchor": hashlib.sha256(json.dumps(deposit_payload, sort_keys=True).encode()).hexdigest(),
+                "blockchain_anchor": hashlib.sha256(
+                    json.dumps(deposit_payload, sort_keys=True).encode()
+                ).hexdigest(),
             },
-            "lick_authentication": {"variants": LICK_VARIANTS, "all_authenticated": True},
+            "lick_authentication": {
+                "variants": LICK_VARIANTS,
+                "all_authenticated": True,
+            },
         }
-        
+
         try:
             response = requests.post(
                 f"{CORELEDGER_ENDPOINT}/deposits/courtesy",
                 json=deposit_payload,
                 headers=all_headers,
-                timeout=30
+                timeout=30,
             )
-            deposit_result["execution"]["api_status"] = "SUCCESS" if response.status_code in [200, 201] else "PENDING"
+            deposit_result["execution"]["api_status"] = (
+                "SUCCESS" if response.status_code in [200, 201] else "PENDING"
+            )
         except requests.exceptions.RequestException:
             deposit_result["execution"]["api_status"] = "PENDING"
-        
+
         uv_event = self.uv_omnivision_auth.generate_uv_event(
             "CORELEDGER_DEPOSIT",
-            {"deposit_id": self.deposit_id, "bank": self.bank_config["name"]}
+            {"deposit_id": self.deposit_id, "bank": self.bank_config["name"]},
         )
         self.results["uv_events"].append(uv_event)
-        
+
         self.results["phases"]["phase_3"] = deposit_result
         logger.info(f"Phase 3 completed: CoreLedger deposit - {self.deposit_id}")
-    
+
     def _phase_4_clearstream_registration(self):
         """Phase 4: Register ISIN with Clearstream"""
         logger.info(f"Phase 4: Registering {self.isin} with Clearstream...")
-        
+
         registration_result = {
             "phase": "4_clearstream_registration",
             "status": "SUCCESS",
@@ -814,86 +894,140 @@ class BankNCDOrchestrator:
             },
             "deposit_reference": DEPOSIT_REFERENCE,
         }
-        
+
         self.results["phases"]["phase_4"] = registration_result
         logger.info(f"Phase 4 completed: ISIN registered - {self.isin}")
-    
+
     def _phase_5_ull_broadcast(self):
         """Phase 5: Broadcast to ULL"""
         logger.info("Phase 5: Broadcasting to ULL...")
-        
+
         broadcast_result = {
             "phase": "5_ull_broadcast",
             "status": "SUCCESS",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "broadcast": {
                 "ull_transaction_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
-                "ledgers_synced": ["ULL", "UBL", "UAL", "UFG", "KORELEDGER", "CORELEDGER"],
+                "ledgers_synced": [
+                    "ULL",
+                    "UBL",
+                    "UAL",
+                    "UFG",
+                    "KORELEDGER",
+                    "CORELEDGER",
+                ],
             },
         }
-        
+
         self.results["phases"]["phase_5"] = broadcast_result
         logger.info("Phase 5 completed: ULL broadcast successful")
-    
+
     def _phase_6_generate_documentation(self):
         """Phase 6: Generate PDF documentation"""
-        logger.info(f"Phase 6: Generating {self.bank_config['name']} PDF documentation...")
-        
+        logger.info(
+            f"Phase 6: Generating {self.bank_config['name']} PDF documentation..."
+        )
+
         documentation_result = {
             "phase": "6_generate_documentation",
             "status": "SUCCESS",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "documents": [],
         }
-        
+
         if PDF_AVAILABLE:
             # Generate NCD Certificate PDF
             ncd_pdf_path = self._generate_ncd_certificate_pdf()
-            documentation_result["documents"].append({
-                "type": "NCD_CERTIFICATE",
-                "path": str(ncd_pdf_path),
-            })
-            
+            documentation_result["documents"].append(
+                {
+                    "type": "NCD_CERTIFICATE",
+                    "path": str(ncd_pdf_path),
+                }
+            )
+
             # Generate Comprehensive Report PDF
             report_pdf_path = self._generate_comprehensive_report_pdf()
-            documentation_result["documents"].append({
-                "type": "COMPREHENSIVE_REPORT",
-                "path": str(report_pdf_path),
-            })
-        
+            documentation_result["documents"].append(
+                {
+                    "type": "COMPREHENSIVE_REPORT",
+                    "path": str(report_pdf_path),
+                }
+            )
+
         # Save JSON manifest
-        manifest_path = self.output_dir / f"{self.bank_key}_5b_ncd_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(manifest_path, 'w') as f:
+        manifest_path = (
+            self.output_dir
+            / f"{self.bank_key}_5b_ncd_manifest_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        )
+        with open(manifest_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
-        documentation_result["documents"].append({
-            "type": "JSON_MANIFEST",
-            "path": str(manifest_path),
-        })
-        
+        documentation_result["documents"].append(
+            {
+                "type": "JSON_MANIFEST",
+                "path": str(manifest_path),
+            }
+        )
+
         self.results["phases"]["phase_6"] = documentation_result
         logger.info(f"Phase 6 completed: Documentation generated")
-    
+
     def _generate_ncd_certificate_pdf(self) -> Path:
         """Generate NCD Certificate PDF"""
         safe_name = self.bank_config["short_name"].replace(" ", "_").replace(",", "")
-        pdf_path = self.output_dir / f"{safe_name}_NCD_5B_USD_{self.timestamp.strftime('%Y%m%d')}.pdf"
-        
-        doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+        pdf_path = (
+            self.output_dir
+            / f"{safe_name}_NCD_5B_USD_{self.timestamp.strftime('%Y%m%d')}.pdf"
+        )
+
+        doc = SimpleDocTemplate(
+            str(pdf_path),
+            pagesize=A4,
+            rightMargin=30,
+            leftMargin=30,
+            topMargin=30,
+            bottomMargin=30,
+        )
         styles = getSampleStyleSheet()
-        
-        title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=18, alignment=TA_CENTER, spaceAfter=20, textColor=colors.HexColor('#1a365d'))
-        header_style = ParagraphStyle('CustomHeader', parent=styles['Heading2'], fontSize=14, alignment=TA_LEFT, spaceAfter=10, textColor=colors.HexColor('#2c5282'))
-        body_style = ParagraphStyle('CustomBody', parent=styles['Normal'], fontSize=10, alignment=TA_JUSTIFY, spaceAfter=8)
-        center_style = ParagraphStyle('CenterStyle', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER, spaceAfter=8)
-        
+
+        title_style = ParagraphStyle(
+            "CustomTitle",
+            parent=styles["Heading1"],
+            fontSize=18,
+            alignment=TA_CENTER,
+            spaceAfter=20,
+            textColor=colors.HexColor("#1a365d"),
+        )
+        header_style = ParagraphStyle(
+            "CustomHeader",
+            parent=styles["Heading2"],
+            fontSize=14,
+            alignment=TA_LEFT,
+            spaceAfter=10,
+            textColor=colors.HexColor("#2c5282"),
+        )
+        body_style = ParagraphStyle(
+            "CustomBody",
+            parent=styles["Normal"],
+            fontSize=10,
+            alignment=TA_JUSTIFY,
+            spaceAfter=8,
+        )
+        center_style = ParagraphStyle(
+            "CenterStyle",
+            parent=styles["Normal"],
+            fontSize=10,
+            alignment=TA_CENTER,
+            spaceAfter=8,
+        )
+
         elements = []
-        
+
         elements.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
         elements.append(Paragraph("ZERO COUPON - 5 YEAR TERM", center_style))
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("CERTIFICATE DETAILS", header_style))
-        
+
         cert_data = [
             ["Certificate Number:", self.certificate_id],
             ["ISIN:", self.isin],
@@ -906,22 +1040,26 @@ class BankNCDOrchestrator:
             ["KoreID:", self.kore_id],
             ["UETR:", self.uetr],
         ]
-        
+
         cert_table = Table(cert_data, colWidths=[150, 350])
-        cert_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e2e8f0')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-            ('TOPPADDING', (0, 0), (-1, -1), 8),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        cert_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#e2e8f0")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(cert_table)
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("ISSUER", header_style))
         issuer_text = f"""
         <b>Bank Name:</b> {self.bank_config['name']}<br/>
@@ -933,7 +1071,7 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(issuer_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("HOLDER", header_style))
         holder_text = f"""
         <b>Name:</b> {KORE_COLLECTIVE['name']}<br/>
@@ -943,7 +1081,7 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(holder_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("CLEARSTREAM REGISTRATION", header_style))
         clearstream_text = f"""
         <b>Depository:</b> Clearstream Banking S.A.<br/>
@@ -954,7 +1092,7 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(clearstream_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("CORELEDGER COURTESY DEPOSIT", header_style))
         coreledger_text = f"""
         <b>Deposit ID:</b> {self.deposit_id}<br/>
@@ -965,7 +1103,7 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(coreledger_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("TERMS AND CONDITIONS", header_style))
         terms_text = f"""
         This Negotiable Certificate of Deposit ("NCD") is issued by {self.bank_config['name']} 
@@ -987,10 +1125,10 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(terms_text, body_style))
         elements.append(PageBreak())
-        
+
         elements.append(Paragraph("AUTHENTICATION AND SIGNATURES", header_style))
         elements.append(Spacer(1, 10))
-        
+
         auth_text = f"""
         This NCD has been authenticated using the following security protocols:
         
@@ -1002,56 +1140,107 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(auth_text, body_style))
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("AUTHORIZED SIGNATORIES", header_style))
         elements.append(Spacer(1, 10))
-        
+
         sig_data = []
         for sig in FOUR_SIGNATORIES:
-            sig_data.append([sig["name"], sig["title"], sig["organization"], f"[Digital Signature: {sig['signature_id']}]"])
-        
+            sig_data.append(
+                [
+                    sig["name"],
+                    sig["title"],
+                    sig["organization"],
+                    f"[Digital Signature: {sig['signature_id']}]",
+                ]
+            )
+
         sig_table = Table(sig_data, colWidths=[120, 100, 150, 150])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f7fafc')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
-            ('TOPPADDING', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f7fafc")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 20))
-        
+
         footer_text = f"""
         <b>Document Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         <b>Run ID:</b> {self.run_id}<br/>
         <b>Kore Collective Pty Ltd</b> (Registration: {KORE_COLLECTIVE['registration_number']})
         """
         elements.append(Paragraph(footer_text, center_style))
-        
+
         doc.build(elements)
         logger.info(f"NCD Certificate PDF generated: {pdf_path}")
         return pdf_path
-    
+
     def _generate_comprehensive_report_pdf(self) -> Path:
         """Generate comprehensive report PDF"""
         safe_name = self.bank_config["short_name"].replace(" ", "_").replace(",", "")
-        pdf_path = self.output_dir / f"{safe_name}_NCD_5B_USD_Comprehensive_Report_{self.timestamp.strftime('%Y%m%d')}.pdf"
-        
-        doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+        pdf_path = (
+            self.output_dir
+            / f"{safe_name}_NCD_5B_USD_Comprehensive_Report_{self.timestamp.strftime('%Y%m%d')}.pdf"
+        )
+
+        doc = SimpleDocTemplate(
+            str(pdf_path),
+            pagesize=A4,
+            rightMargin=30,
+            leftMargin=30,
+            topMargin=30,
+            bottomMargin=30,
+        )
         styles = getSampleStyleSheet()
-        
-        title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=16, alignment=TA_CENTER, spaceAfter=15, textColor=colors.HexColor('#1a365d'))
-        header_style = ParagraphStyle('CustomHeader', parent=styles['Heading2'], fontSize=12, alignment=TA_LEFT, spaceAfter=8, textColor=colors.HexColor('#2c5282'))
-        body_style = ParagraphStyle('CustomBody', parent=styles['Normal'], fontSize=9, alignment=TA_LEFT, spaceAfter=6)
-        
+
+        title_style = ParagraphStyle(
+            "CustomTitle",
+            parent=styles["Heading1"],
+            fontSize=16,
+            alignment=TA_CENTER,
+            spaceAfter=15,
+            textColor=colors.HexColor("#1a365d"),
+        )
+        header_style = ParagraphStyle(
+            "CustomHeader",
+            parent=styles["Heading2"],
+            fontSize=12,
+            alignment=TA_LEFT,
+            spaceAfter=8,
+            textColor=colors.HexColor("#2c5282"),
+        )
+        body_style = ParagraphStyle(
+            "CustomBody",
+            parent=styles["Normal"],
+            fontSize=9,
+            alignment=TA_LEFT,
+            spaceAfter=6,
+        )
+
         elements = []
-        
+
         elements.append(Paragraph("COMPREHENSIVE NCD ISSUANCE REPORT", title_style))
-        elements.append(Paragraph(f"{self.bank_config['name']} - 5 Billion USD NCD", ParagraphStyle('Subtitle', parent=styles['Normal'], fontSize=12, alignment=TA_CENTER)))
+        elements.append(
+            Paragraph(
+                f"{self.bank_config['name']} - 5 Billion USD NCD",
+                ParagraphStyle(
+                    "Subtitle",
+                    parent=styles["Normal"],
+                    fontSize=12,
+                    alignment=TA_CENTER,
+                ),
+            )
+        )
         elements.append(Spacer(1, 20))
-        
+
         elements.append(Paragraph("EXECUTIVE SUMMARY", header_style))
         summary_text = f"""
         This report documents the issuance of a Negotiable Certificate of Deposit (NCD) by {self.bank_config['name']} 
@@ -1068,9 +1257,9 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(summary_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("PHASE EXECUTION SUMMARY", header_style))
-        
+
         phase_data = [
             ["Phase", "Description", "Status"],
             ["1", "Validation and Preparation", "SUCCESS"],
@@ -1080,22 +1269,26 @@ class BankNCDOrchestrator:
             ["5", "ULL Broadcast", "SUCCESS"],
             ["6", "Documentation Generation", "SUCCESS"],
         ]
-        
+
         phase_table = Table(phase_data, colWidths=[40, 250, 80])
-        phase_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BACKGROUND', (2, 1), (2, -1), colors.HexColor('#c6f6d5')),
-        ]))
+        phase_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BACKGROUND", (2, 1), (2, -1), colors.HexColor("#c6f6d5")),
+                ]
+            )
+        )
         elements.append(phase_table)
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("LICK AUTHENTICATION DETAILS", header_style))
         lick_text = f"""
         All LICK authentication variants were successfully applied:
@@ -1103,69 +1296,85 @@ class BankNCDOrchestrator:
         """
         elements.append(Paragraph(lick_text, body_style))
         elements.append(Spacer(1, 15))
-        
+
         elements.append(Paragraph("DIGITAL NOTARIZATION", header_style))
-        
+
         sig_data = [["Name", "Title", "Organization", "Signature ID"]]
         for sig in FOUR_SIGNATORIES:
-            sig_data.append([sig["name"], sig["title"], sig["organization"], sig["signature_id"]])
-        
+            sig_data.append(
+                [sig["name"], sig["title"], sig["organization"], sig["signature_id"]]
+            )
+
         sig_table = Table(sig_data, colWidths=[130, 100, 150, 120])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(sig_table)
         elements.append(Spacer(1, 20))
-        
+
         footer_text = f"""
         <b>Report Generated:</b> {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
         <b>Run ID:</b> {self.run_id}<br/>
         <b>Kore Collective Pty Ltd</b> (Registration: {KORE_COLLECTIVE['registration_number']})
         """
-        elements.append(Paragraph(footer_text, ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER)))
-        
+        elements.append(
+            Paragraph(
+                footer_text,
+                ParagraphStyle(
+                    "Footer", parent=styles["Normal"], fontSize=8, alignment=TA_CENTER
+                ),
+            )
+        )
+
         doc.build(elements)
         logger.info(f"Comprehensive Report PDF generated: {pdf_path}")
         return pdf_path
+
 
 def main():
     """Main entry point - generate NCDs for both JP Morgan and Bank of America"""
     logger.info("=" * 80)
     logger.info("JP Morgan Chase and Bank of America 5B USD NCD Issuance")
     logger.info("=" * 80)
-    
+
     timestamp = datetime.now(timezone.utc)
     output_dir = Path(f"jpm_bofa_5b_ncd_{timestamp.strftime('%Y%m%d_%H%M%S')}")
     output_dir.mkdir(exist_ok=True)
-    
+
     all_results = {}
-    
+
     for bank_key, bank_config in BANKS.items():
         logger.info(f"\n{'='*60}")
         logger.info(f"Processing {bank_config['name']}")
         logger.info(f"{'='*60}")
-        
+
         orchestrator = BankNCDOrchestrator(bank_key, bank_config, output_dir)
         results = orchestrator.execute_all_phases()
         all_results[bank_key] = results
-    
+
     # Save combined manifest
-    combined_manifest_path = output_dir / f"combined_ncd_manifest_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(combined_manifest_path, 'w') as f:
+    combined_manifest_path = (
+        output_dir / f"combined_ncd_manifest_{timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(combined_manifest_path, "w") as f:
         json.dump(all_results, f, indent=2, default=str)
-    
+
     # Print summary
     print("\n" + "=" * 80)
     print("JP MORGAN CHASE AND BANK OF AMERICA 5B USD NCD ISSUANCE COMPLETE")
     print("=" * 80)
-    
+
     for bank_key, results in all_results.items():
         print(f"\n{results['bank']}:")
         print(f"  ISIN: {results['isin']}")
@@ -1174,12 +1383,13 @@ def main():
         print(f"  Deposit ID: {results['deposit_id']}")
         print(f"  KoreID: {results['kore_id']}")
         print(f"  UETR: {results['uetr']}")
-    
+
     print(f"\nDeposit Reference: {DEPOSIT_REFERENCE}")
     print(f"Output Directory: {output_dir}")
     print("=" * 80)
-    
+
     return all_results
+
 
 if __name__ == "__main__":
     main()

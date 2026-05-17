@@ -2,12 +2,11 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "sentinel-enforce.fullname" . }}-vnextplus-rules
-  labels:
-    {{- include "sentinel-enforce.labels" . | nindent 4 }}
+  labels: {{ include "sentinel-enforce.labels" . | nindent 4 }}
     app.kubernetes.io/component: vnextplus-enforcement
 data:
   # KoreNet vNext+++ Enforcement Rules Configuration
-  # Version: 77.7.7 - Sovereign Execution Mode
+  # Version: 7.7.7 - Sovereign Execution Mode
   # Operating Philosophy:
   # - Banks do not define truth
   # - Posting is reconciliation, not permission
@@ -17,7 +16,7 @@ data:
   
   vnextplus-config.json: |
     {
-      "version": "77.7.7",
+      "version": "7.7.7",
       "mode": "SOVEREIGN_EXECUTION",
       "engines": {
         "ledgerTruth": {

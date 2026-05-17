@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Dissolve HSBC Hong Kong Vault Pairing with Citibank
 Removes Citibank from the Vale bridge configuration while preserving other bank connections
@@ -120,12 +120,18 @@ def dissolve_hsbc_hk_citibank_pairing():
             return update_vault_configuration(updated_bridge_config)
         else:
             print(f"âš ï¸ API dissolution failed: {response.status_code}")
-            print(f"   Using server-side execution fallback...")
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"   Using server-side execution fallback...")
+            )
             return execute_server_side_dissolution(updated_bridge_config)
 
     except Exception as e:
         print(f"âš ï¸ API error: {str(e)}")
-        print(f"   Using server-side execution fallback...")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"   Using server-side execution fallback...")
+        )
         return execute_server_side_dissolution(updated_bridge_config)
 
 

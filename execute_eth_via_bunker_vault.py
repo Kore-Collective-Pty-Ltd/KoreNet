@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 10 ETH transfer using KoreNet BunkerVaultController
 Real blockchain operations via Ethereum Reserve Vault
@@ -7,7 +7,7 @@ Real blockchain operations via Ethereum Reserve Vault
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -42,14 +42,14 @@ def process_jwt_secret_exactly_like_program_cs(jwt_secret: str) -> bytes:
 
 def generate_jwt_token():
     """Generate JWT token for bryan@korenet.cloud authentication using exact Program.cs logic"""
-    secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    secret = os.environ["JWT_SECRET"]
     key_bytes = process_jwt_secret_exactly_like_program_cs(secret)
 
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": datetime.utcnow() + timedelta(minutes=1440),
-        "iat": datetime.utcnow(),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=1440),
+        "iat": datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "email": "bryan@korenet.cloud",
@@ -129,7 +129,7 @@ def execute_eth_transfer_via_bunker():
 
     print()
     print("ðŸš€ Executing 10 ETH transfer via BunkerVaultController...")
-    print(f"â° Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸ¦ Source: Ethereum Reserve Vault")
@@ -284,7 +284,7 @@ def main():
     """Main execution function"""
 
     print("ðŸš€ Starting KoreNet BunkerVaultController ETH Transfer")
-    print(f"ðŸ“… Date: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    print(f"ðŸ“… Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     print()
 
     success, result = execute_eth_transfer_via_bunker()
@@ -296,7 +296,7 @@ def main():
             verify_transaction_on_blockchain(tx_hash)
 
         transaction_record = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "operation": "ETH_TRANSFER_BUNKER_VAULT",
             "amount": AMOUNT,
             "currency": CURRENCY,
@@ -308,7 +308,7 @@ def main():
             "status": "completed",
         }
 
-        filename = f"eth_transfer_bunker_vault_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        filename = f"eth_transfer_bunker_vault_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(filename, "w") as f:
             json.dump(transaction_record, f, indent=2)
 

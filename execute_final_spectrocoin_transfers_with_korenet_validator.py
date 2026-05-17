@@ -10,19 +10,20 @@ Author: Devin AI
 Date: September 3, 2025
 """
 
-import requests
-import jwt
-import time
 import json
+import time
 import uuid
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 CRYPTO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/crypto-transfer"
 NOSTRO_TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/nostro-transfer"
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 SPECTROCOIN_API_KEY = (
     "080dcb335426fe26c886818bcce3d9017865b322d9d861508895062d393be9d3f4b01ddbfa482c77"
@@ -136,7 +137,7 @@ def execute_spectrocoin_transfer(amount, currency, description, jwt_token):
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "transfer-execution/v1.0",
-        "X-KoreNet-Version": "77.7.7",
+        "X-KoreNet-Version": "7.7.7",
         "X-Request-ID": reference_id,
         "User-Agent": "KoreNet-Transfer-Client/1.0",
     }
@@ -280,7 +281,7 @@ def main():
     print(f"\n📋 DETAILED RESULTS:")
     for i, result in enumerate(transaction_results, 1):
         print(f"  {i}. {result['amount']:,} {result['currency']}: {result['status']}")
-        if result["result"]:
+        if result.get("result", None):
             print(
                 f"     Transaction ID: {result['result'].get('transactionId', 'N/A')}"
             )

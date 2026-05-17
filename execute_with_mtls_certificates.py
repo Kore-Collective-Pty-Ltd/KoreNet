@@ -4,27 +4,30 @@ Execute all 6 SWIFT transfers with mTLS certificate authentication
 Uses certificates from Azure Key Vault for secure authentication
 """
 
-import json
-import time
-import hmac
 import hashlib
-import requests
-import subprocess
+import hmac
+import json
 import os
-from datetime import datetime, timedelta
+import subprocess
+import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
+import requests
 
 # Azure credentials
 AZURE_USER = "bryan@korenet.cloud"
 AZURE_PASS = "H@ppy123"
 
 # LICK HMAC KEY from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Production JWT secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def azure_login():
@@ -124,9 +127,9 @@ def generate_production_jwt():
         "roles": "superadmin,vault:create,transfer:execute,blockchain:production,korevault.write,transfers.read,transfers.write",
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=24),
-        "nbf": datetime.utcnow(),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=24),
+        "nbf": datetime.now(timezone.utc),
         "jti": f"prod-mtls-{int(time.time())}",
     }
 
@@ -168,7 +171,7 @@ def execute_transfer_with_mtls(transfer_name, transfer_data, cert_files):
         "amount": transfer_data["amount"],
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "settlementMode": "T+0",
         "escrowEnabled": True,
@@ -313,7 +316,7 @@ def main():
     results = []
     for transfer in transfers:
         success = execute_transfer_with_mtls(
-            transfer["name"], transfer["data"], cert_files
+            transfer["name"], transfer.get("data", None), cert_files
         )
         results.append((transfer["name"], success))
         time.sleep(2)  # Brief pause between transfers

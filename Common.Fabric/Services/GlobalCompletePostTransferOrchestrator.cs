@@ -12,6 +12,7 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.SettlementTruth;
 using Common.Fabric.ULL;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -73,6 +74,7 @@ namespace Common.Fabric.Services
     public class GlobalCompletePostTransferOrchestrator : IGlobalCompletePostTransferOrchestrator
     {
         private readonly ILogger<GlobalCompletePostTransferOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IAuditTrail _auditTrail;
         private readonly IKipResyncOrchestrator _kipResyncOrchestrator;
         private readonly IGlobalReleaseOrchestrator _globalReleaseOrchestrator;
@@ -151,9 +153,11 @@ namespace Common.Fabric.Services
             IPasaRailExecutionService pasaRailService,
             INodeDeskVerificationService nodeDeskService,
             IReconciliationService reconciliationService,
-            IUetrHubNodeCommunicationService uetrHubNodeService)
+            IUetrHubNodeCommunicationService uetrHubNodeService,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _auditTrail = auditTrail;
             _kipResyncOrchestrator = kipResyncOrchestrator;
             _globalReleaseOrchestrator = globalReleaseOrchestrator;

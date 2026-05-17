@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend-server
@@ -69,6 +69,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -84,6 +94,21 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

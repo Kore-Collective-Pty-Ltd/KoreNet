@@ -1,4 +1,4 @@
-# KoreNet v77.7.7 RBAC Configuration
+# KoreNet v7.7.7 RBAC Configuration
 # Implements least-privilege access for Azure Kubernetes Service
 # Follows security best practices for financial services workloads
 
@@ -314,7 +314,7 @@ metadata:
   name: korenet-production
   labels:
     app: korenet
-    version: v77.7.7
+    version: v7.7.7
     environment: production
     tier: financial-services
     # Enforce restricted Pod Security Standards

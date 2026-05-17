@@ -96,3 +96,5 @@ public record KYCSubmissionRequest(string UserId, string DocumentType, byte[] Do
 public record KYCResult(bool Success, string Status, string? ErrorMessage);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveOrders, IEnumerable<string> SupportedProviders);
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);

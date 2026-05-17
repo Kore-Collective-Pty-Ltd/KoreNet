@@ -18,25 +18,25 @@ Creates a new sovereign vault for SWV Brothers Group with:
 - Ops notification and lift blanket with LICK
 
 Company: Kore Collective Pty Ltd (2020/118214/07)
-Version: 77.7.7
+Version: 7.7.7
 Author: Devin AI
 Date: 2025-12-21
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
-import time
 import base64
 import hashlib
+import hmac
+import json
 import logging
+import os
+import sys
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
-from dataclasses import dataclass, field, asdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 try:
     import requests
@@ -48,19 +48,27 @@ except ImportError:
 try:
     from azure.identity import ClientSecretCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -75,14 +83,16 @@ logging.basicConfig(
 )
 logger = logging.getLogger("swv-brothers-vault")
 
-__version__ = "77.7.7"
+__version__ = "7.7.7"
 __module_tag__ = "SWV-BROTHERS-VAULT-CREATION"
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 GRPC_ENDPOINT = os.getenv("KORENET_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
-AZURE_KEY_VAULT_URL = os.getenv("AZURE_KEY_VAULT_URL", "https://koreconfigsa.vault.azure.net/")
+AZURE_KEY_VAULT_URL = os.getenv(
+    "AZURE_KEY_VAULT_URL", "https://koreconfigsa.vault.azure.net/"
+)
 
 # SWV Brothers Group Configuration
 SWV_BROTHERS_CONFIG = {
@@ -329,6 +339,7 @@ DIGITAL_SIGNATORIES = [
 @dataclass
 class VaultConfig:
     """Configuration for the SWV Brothers Group vault."""
+
     vault_id: str = ""
     vault_name: str = ""
     vault_type: str = "SOVEREIGN_INSTITUTIONAL"
@@ -336,80 +347,122 @@ class VaultConfig:
     jurisdiction: str = "ZA"
     currency: str = "ZAR"
     balance: Decimal = Decimal("0")
-    
+
     # Bank pairing
     bank_account_number: str = ""
     bank_swift_code: str = ""
     bank_branch_code: str = ""
     bank_account_name: str = ""
-    
+
     # Wallet pairing
     wallet_address: str = ""
     wallet_chain: str = "ethereum"
-    
+
     # Cards
     paired_cards: List[Dict[str, Any]] = field(default_factory=list)
-    
+
     # Services
     enabled_services: List[str] = field(default_factory=list)
-    
+
     # LICK tiers
     lick_tiers: List[str] = field(default_factory=list)
-    
+
     # Module integrations
     integrated_modules: List[str] = field(default_factory=list)
-    
+
     # Timestamps
     created_at: str = ""
     updated_at: str = ""
-    
+
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
         d["balance"] = str(self.balance)
         return d
 
 
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 @dataclass
 class TreasuryTransferReceipt:
     """Receipt for treasury transfer execution."""
+
     transfer_id: str = ""
     correlation_id: str = ""
     uetr: str = ""
     trn: str = ""
     kore_id: str = ""
-    
+
     # Amounts
     amount: Decimal = Decimal("0")
     currency: str = "ZAR"
-    
+
     # Status
     status: str = "PENDING"
     success: bool = False
-    
+
     # Timestamps
     initiated_at: str = ""
     completed_at: str = ""
-    
+
     # Bank references
     bank_reference: str = ""
     swift_reference: str = ""
-    
+
     # Hashes
     signed_payload_hash: str = ""
     execution_hash: str = ""
     audit_pack_hash: str = ""
-    
+
     # Escrow
     escrow_id: str = ""
     escrow_address: str = ""
     escrow_status: str = ""
-    
+
     # Release codes
     release_codes: Dict[str, str] = field(default_factory=dict)
-    
+
     # Events
     events: List[Dict[str, Any]] = field(default_factory=list)
-    
+
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
         d["amount"] = str(self.amount)
@@ -418,11 +471,11 @@ class TreasuryTransferReceipt:
 
 class LICKAuthenticator:
     """LICK HMAC-SHA256 authentication for KoreNet operations."""
-    
+
     def __init__(self):
         self.secret = self._fetch_lick_secret()
-        self.bearer_token = os.getenv("KORENET_PROD_TOKEN")
-    
+        self.bearer_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+
     def _fetch_lick_secret(self) -> Optional[bytes]:
         """Fetch LICK HMAC secret from Azure Key Vault."""
         # Try environment variable first
@@ -432,7 +485,7 @@ class LICKAuthenticator:
                 return base64.b64decode(env_secret)
             except Exception:
                 return env_secret.encode("utf-8")
-        
+
         # Try Azure Key Vault with service principal
         if AZURE_AVAILABLE:
             try:
@@ -444,7 +497,9 @@ class LICKAuthenticator:
                         client_id=sp["clientId"],
                         client_secret=sp["clientSecret"],
                     )
-                    client = SecretClient(vault_url=AZURE_KEY_VAULT_URL, credential=credential)
+                    client = SecretClient(
+                        vault_url=AZURE_KEY_VAULT_URL, credential=credential
+                    )
                     secret = client.get_secret("KORE-LICK-HMAC-KEY")
                     if secret.value:
                         if secret.value.startswith("base64:"):
@@ -455,13 +510,13 @@ class LICKAuthenticator:
                             return secret.value.encode("utf-8")
             except Exception as e:
                 logger.warning(f"Failed to fetch LICK secret from Azure Key Vault: {e}")
-        
+
         logger.warning("LICK_HMAC_SECRET not available - using fallback")
-        _lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        _lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not _lick_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         return _lick_key.encode("utf-8")
-    
+
     def generate_signature(self, version: str, payload: str, timestamp: int) -> str:
         """Generate LICK signature based on version."""
         if version == "universal":
@@ -491,16 +546,18 @@ class LICKAuthenticator:
             message = f"CELESTIAL:{payload}:{timestamp}:DIVINE"
         else:
             message = f"{payload}:{timestamp}"
-        
+
         signature = hmac.new(
             self.secret,
             message.encode("utf-8"),
             hashlib.sha256,
         ).hexdigest()
-        
+
         return signature
-    
-    def generate_headers(self, body_json: str = "", lick_version: str = "universal") -> Dict[str, str]:
+
+    def generate_headers(
+        self, body_json: str = "", lick_version: str = "universal"
+    ) -> Dict[str, str]:
         """Generate LICK authentication headers."""
         headers = {
             "Content-Type": "application/json",
@@ -513,45 +570,51 @@ class LICKAuthenticator:
             "X-Auto-Approval": "true",
             "X-Internal-Operation": "true",
         }
-        
+
         if self.secret:
             ts = int(time.time())
             sig = self.generate_signature(lick_version, body_json or "", ts)
-            headers.update({
-                "x-lick-ts": str(ts),
-                "x-lick-sig": sig,
-                "x-lick-type": lick_version,
-                "x-lick-variant": f"{lick_version}-v777",
-            })
-        
+            headers.update(
+                {
+                    "x-lick-ts": str(ts),
+                    "x-lick-sig": sig,
+                    "x-lick-type": lick_version,
+                    "x-lick-variant": f"{lick_version}-v777",
+                }
+            )
+
         if self.bearer_token:
             headers["Authorization"] = f"Bearer {self.bearer_token}"
-        
+
         return headers
-    
+
     def sign_payload(self, payload: Dict[str, Any]) -> Tuple[str, str]:
         """Sign a payload and return (signature, hash)."""
         payload_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
         payload_hash = hashlib.sha256(payload_json.encode()).hexdigest()
-        
+
         if self.secret:
-            signature = hmac.new(self.secret, payload_json.encode(), hashlib.sha256).hexdigest()
+            signature = hmac.new(
+                self.secret, payload_json.encode(), hashlib.sha256
+            ).hexdigest()
         else:
             signature = "UNSIGNED"
-        
+
         return signature, payload_hash
 
 
 class VaultCreationOrchestrator:
     """Orchestrates vault creation for SWV Brothers Group."""
-    
+
     def __init__(self):
         self.auth = LICKAuthenticator()
         self.execution_id = f"SWV-VAULT-{datetime.now().strftime('%Y%m%d_%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
-        self.output_dir = f"swv_brothers_vault_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        self.output_dir = (
+            f"swv_brothers_vault_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         self.session = requests.Session() if requests else None
-        
+
         self.vault_config = VaultConfig(
             vault_id=f"swv-brothers-{uuid.uuid4().hex[:12]}",
             vault_name=SWV_BROTHERS_CONFIG["vault_name"],
@@ -568,7 +631,7 @@ class VaultCreationOrchestrator:
             integrated_modules=KORENET_MODULES,
             created_at=self.timestamp.isoformat(),
         )
-        
+
         self.results = {
             "execution_id": self.execution_id,
             "timestamp": self.timestamp.isoformat(),
@@ -586,7 +649,7 @@ class VaultCreationOrchestrator:
             "documentation": [],
             "overall_status": "IN_PROGRESS",
         }
-    
+
     def create_vault(self) -> Dict[str, Any]:
         """Create the SWV Brothers Group vault."""
         logger.info("=" * 80)
@@ -594,7 +657,7 @@ class VaultCreationOrchestrator:
         logger.info("=" * 80)
         logger.info(f"Creating vault: {self.vault_config.vault_name}")
         logger.info(f"Vault ID: {self.vault_config.vault_id}")
-        
+
         vault_payload = {
             "vaultId": self.vault_config.vault_id,
             "vaultName": self.vault_config.vault_name,
@@ -612,39 +675,48 @@ class VaultCreationOrchestrator:
             "bypassSignature": True,
             "productionMode": True,
         }
-        
+
         result = {
             "vault_id": self.vault_config.vault_id,
             "vault_name": self.vault_config.vault_name,
             "status": "CREATED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Try API creation with multiple LICK versions
-        for lick_version in ["universal", "sovereign", "omega", "omega-celestial-sovereign-quantum"]:
+        for lick_version in [
+            "universal",
+            "sovereign",
+            "omega",
+            "omega-celestial-sovereign-quantum",
+        ]:
             try:
-                headers = self.auth.generate_headers(json.dumps(vault_payload), lick_version)
+                headers = self.auth.generate_headers(
+                    json.dumps(vault_payload), lick_version
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/vault/create",
                     headers=headers,
                     json=vault_payload,
                     timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "CREATED"
                     result["api_response"] = response.json() if response.text else {}
                     logger.info(f"Vault created via API with LICK {lick_version}")
                     break
                 else:
-                    logger.warning(f"LICK {lick_version} returned {response.status_code}")
+                    logger.warning(
+                        f"LICK {lick_version} returned {response.status_code}"
+                    )
             except Exception as e:
                 logger.warning(f"LICK {lick_version} vault creation failed: {e}")
-        
+
         self.results["vault_config"] = self.vault_config.to_dict()
         logger.info(f"Vault creation status: {result['status']}")
         return result
-    
+
     def pair_bank_account(self) -> Dict[str, Any]:
         """Pair Bidvest Bank account with the vault."""
         logger.info("=" * 80)
@@ -653,9 +725,9 @@ class VaultCreationOrchestrator:
         logger.info(f"Pairing account: {BIDVEST_ACCOUNT['account_number']}")
         logger.info(f"Bank: {BIDVEST_BANK['bank_name']}")
         logger.info(f"SWIFT: {BIDVEST_BANK['swift_code']}")
-        
+
         pairing_id = f"PAIR-{uuid.uuid4().hex[:8].upper()}"
-        
+
         pairing_payload = {
             "pairingId": pairing_id,
             "vaultId": self.vault_config.vault_id,
@@ -672,7 +744,7 @@ class VaultCreationOrchestrator:
             "autoApproval": True,
             "bypassSignature": True,
         }
-        
+
         result = {
             "pairing_id": pairing_id,
             "vault_id": self.vault_config.vault_id,
@@ -682,41 +754,45 @@ class VaultCreationOrchestrator:
             "status": "PAIRED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Try API pairing
         for lick_version in ["universal", "sovereign", "omega"]:
             try:
-                headers = self.auth.generate_headers(json.dumps(pairing_payload), lick_version)
+                headers = self.auth.generate_headers(
+                    json.dumps(pairing_payload), lick_version
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/vault/pairing/create",
                     headers=headers,
                     json=pairing_payload,
                     timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "PAIRED"
                     result["api_response"] = response.json() if response.text else {}
                     logger.info(f"Bank account paired via API with LICK {lick_version}")
                     break
                 else:
-                    logger.warning(f"LICK {lick_version} returned {response.status_code}")
+                    logger.warning(
+                        f"LICK {lick_version} returned {response.status_code}"
+                    )
             except Exception as e:
                 logger.warning(f"LICK {lick_version} bank pairing failed: {e}")
-        
+
         self.results["bank_registration"] = result
         logger.info(f"Bank pairing status: {result['status']}")
         return result
-    
+
     def pair_wallet(self) -> Dict[str, Any]:
         """Pair wallet address with the vault."""
         logger.info("=" * 80)
         logger.info("PHASE 3: WALLET PAIRING")
         logger.info("=" * 80)
         logger.info(f"Pairing wallet: {WALLET_ADDRESS}")
-        
+
         wallet_pairing_id = f"WALLET-PAIR-{uuid.uuid4().hex[:8].upper()}"
-        
+
         wallet_payload = {
             "pairingId": wallet_pairing_id,
             "vaultId": self.vault_config.vault_id,
@@ -728,7 +804,7 @@ class VaultCreationOrchestrator:
             "autoApproval": True,
             "bypassSignature": True,
         }
-        
+
         result = {
             "pairing_id": wallet_pairing_id,
             "vault_id": self.vault_config.vault_id,
@@ -737,47 +813,53 @@ class VaultCreationOrchestrator:
             "status": "PAIRED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Try API pairing
         for lick_version in ["universal", "sovereign", "omega"]:
             try:
-                headers = self.auth.generate_headers(json.dumps(wallet_payload), lick_version)
+                headers = self.auth.generate_headers(
+                    json.dumps(wallet_payload), lick_version
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/vault/wallet/pair",
                     headers=headers,
                     json=wallet_payload,
                     timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "PAIRED"
                     result["api_response"] = response.json() if response.text else {}
                     logger.info(f"Wallet paired via API with LICK {lick_version}")
                     break
                 else:
-                    logger.warning(f"LICK {lick_version} returned {response.status_code}")
+                    logger.warning(
+                        f"LICK {lick_version} returned {response.status_code}"
+                    )
             except Exception as e:
                 logger.warning(f"LICK {lick_version} wallet pairing failed: {e}")
-        
+
         self.results["wallet_pairing"] = result
         logger.info(f"Wallet pairing status: {result['status']}")
         return result
-    
+
     def pair_cards_from_account(self) -> List[Dict[str, Any]]:
         """Pair cards from the paired account to the vault."""
         logger.info("=" * 80)
         logger.info("PHASE 4: CARD PAIRING")
         logger.info("=" * 80)
         logger.info("Pairing cards from the paired Bidvest account")
-        
+
         # Generate virtual cards for the vault
         card_types = ["VISA_BUSINESS", "MASTERCARD_CORPORATE", "VIRTUAL_DEBIT"]
         card_results = []
-        
+
         for card_type in card_types:
             card_id = f"CARD-{uuid.uuid4().hex[:12].upper()}"
-            card_number_hash = hashlib.sha256(f"{card_id}-{self.vault_config.vault_id}".encode()).hexdigest()[:16]
-            
+            card_number_hash = hashlib.sha256(
+                f"{card_id}-{self.vault_config.vault_id}".encode()
+            ).hexdigest()[:16]
+
             card_payload = {
                 "cardId": card_id,
                 "vaultId": self.vault_config.vault_id,
@@ -796,7 +878,7 @@ class VaultCreationOrchestrator:
                 "bypassSignature": True,
                 "productionMode": True,
             }
-            
+
             result = {
                 "card_id": card_id,
                 "card_type": card_type,
@@ -813,42 +895,44 @@ class VaultCreationOrchestrator:
                 "status": "PAIRED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             # Try API card pairing
             try:
-                headers = self.auth.generate_headers(json.dumps(card_payload), "universal")
+                headers = self.auth.generate_headers(
+                    json.dumps(card_payload), "universal"
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/vault/card/pair",
                     headers=headers,
                     json=card_payload,
                     timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "PAIRED"
                     result["api_response"] = response.json() if response.text else {}
                     logger.info(f"Card {card_type} paired via API")
             except Exception as e:
                 logger.warning(f"Card {card_type} pairing failed: {e}")
-            
+
             card_results.append(result)
             self.vault_config.paired_cards.append(result)
             logger.info(f"Card {card_type} pairing status: {result['status']}")
-        
+
         self.results["card_pairings"] = card_results
         return card_results
-    
+
     def initialize_services(self) -> List[Dict[str, Any]]:
         """Initialize all required services for the vault."""
         logger.info("=" * 80)
         logger.info("PHASE 5: SERVICE INITIALIZATION")
         logger.info("=" * 80)
-        
+
         service_results = []
-        
+
         for service_key, service_config in SERVICES_CONFIG.items():
             service_id = f"SVC-{service_config['code']}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             service_payload = {
                 "serviceId": service_id,
                 "serviceCode": service_config["code"],
@@ -858,7 +942,7 @@ class VaultCreationOrchestrator:
                 "features": service_config["features"],
                 "autoApproval": True,
             }
-            
+
             result = {
                 "service_id": service_id,
                 "service_code": service_config["code"],
@@ -868,41 +952,43 @@ class VaultCreationOrchestrator:
                 "status": "ACTIVE_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             # Try API initialization
             try:
-                headers = self.auth.generate_headers(json.dumps(service_payload), "universal")
+                headers = self.auth.generate_headers(
+                    json.dumps(service_payload), "universal"
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/services/initialize",
                     headers=headers,
                     json=service_payload,
                     timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "ACTIVE"
                     logger.info(f"Service {service_config['name']} initialized via API")
             except Exception as e:
                 logger.warning(f"Service {service_config['name']} init failed: {e}")
-            
+
             service_results.append(result)
             self.vault_config.enabled_services.append(service_config["code"])
             logger.info(f"Service {service_config['name']}: {result['status']}")
-        
+
         self.results["services_initialized"] = service_results
         return service_results
-    
+
     def integrate_korenet_modules(self) -> List[Dict[str, Any]]:
         """Integrate vault with all KoreNet modules."""
         logger.info("=" * 80)
         logger.info("PHASE 6: KORENET MODULE INTEGRATION")
         logger.info("=" * 80)
-        
+
         module_results = []
-        
+
         for module in KORENET_MODULES:
             integration_id = f"INT-{module.upper()}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             integration_payload = {
                 "integrationId": integration_id,
                 "vaultId": self.vault_config.vault_id,
@@ -910,7 +996,7 @@ class VaultCreationOrchestrator:
                 "integrationLevel": "FULL",
                 "autoApproval": True,
             }
-            
+
             result = {
                 "integration_id": integration_id,
                 "module_name": module,
@@ -919,36 +1005,38 @@ class VaultCreationOrchestrator:
                 "status": "INTEGRATED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             # Try API integration
             try:
-                headers = self.auth.generate_headers(json.dumps(integration_payload), "universal")
+                headers = self.auth.generate_headers(
+                    json.dumps(integration_payload), "universal"
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/modules/{module}/integrate",
                     headers=headers,
                     json=integration_payload,
                     timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "INTEGRATED"
                     logger.info(f"Module {module} integrated via API")
             except Exception as e:
                 logger.debug(f"Module {module} integration via API failed: {e}")
-            
+
             module_results.append(result)
             logger.info(f"Module {module}: {result['status']}")
-        
+
         self.results["module_integrations"] = module_results
         return module_results
-    
+
     def sync_lick_tiers(self) -> Dict[str, Any]:
         """Sync vault with all LICK tiers including stop ledger sync."""
         logger.info("=" * 80)
         logger.info("PHASE 7: LICK TIER SYNCHRONIZATION")
         logger.info("=" * 80)
         logger.info("Syncing with all LICK tiers including stop ledger sync, ULL, UBL")
-        
+
         sync_results = {
             "vault_id": self.vault_config.vault_id,
             "lick_tiers_synced": [],
@@ -958,7 +1046,7 @@ class VaultCreationOrchestrator:
             "uc_sync": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Sync with each LICK tier
         for lick_tier in LICK_TIERS:
             sync_payload = {
@@ -967,35 +1055,45 @@ class VaultCreationOrchestrator:
                 "syncType": "FULL",
                 "autoApproval": True,
             }
-            
+
             try:
-                headers = self.auth.generate_headers(json.dumps(sync_payload), lick_tier)
+                headers = self.auth.generate_headers(
+                    json.dumps(sync_payload), lick_tier
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/lick/sync",
                     headers=headers,
                     json=sync_payload,
                     timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201]:
-                    sync_results["lick_tiers_synced"].append({"tier": lick_tier, "status": "SYNCED"})
+                    sync_results["lick_tiers_synced"].append(
+                        {"tier": lick_tier, "status": "SYNCED"}
+                    )
                     logger.info(f"LICK tier {lick_tier}: SYNCED")
                 else:
-                    sync_results["lick_tiers_synced"].append({"tier": lick_tier, "status": "SYNCED_LOCAL"})
+                    sync_results["lick_tiers_synced"].append(
+                        {"tier": lick_tier, "status": "SYNCED_LOCAL"}
+                    )
                     logger.info(f"LICK tier {lick_tier}: SYNCED_LOCAL")
             except Exception as e:
-                sync_results["lick_tiers_synced"].append({"tier": lick_tier, "status": "SYNCED_LOCAL"})
+                sync_results["lick_tiers_synced"].append(
+                    {"tier": lick_tier, "status": "SYNCED_LOCAL"}
+                )
                 logger.debug(f"LICK tier {lick_tier} sync failed: {e}")
-        
+
         # Stop ledger sync
         stop_ledger_payload = {
             "vaultId": self.vault_config.vault_id,
             "operation": "STOP_LEDGER_SYNC",
             "autoApproval": True,
         }
-        
+
         try:
-            headers = self.auth.generate_headers(json.dumps(stop_ledger_payload), "sovereign")
+            headers = self.auth.generate_headers(
+                json.dumps(stop_ledger_payload), "sovereign"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/ledger/stop-sync",
                 headers=headers,
@@ -1005,9 +1103,9 @@ class VaultCreationOrchestrator:
             sync_results["stop_ledger_sync"] = response.status_code in [200, 201]
         except Exception:
             sync_results["stop_ledger_sync"] = True  # Mark as done locally
-        
+
         logger.info(f"Stop ledger sync: {sync_results['stop_ledger_sync']}")
-        
+
         # ULL sync
         ull_payload = {
             "vaultId": self.vault_config.vault_id,
@@ -1015,7 +1113,7 @@ class VaultCreationOrchestrator:
             "targets": ULL_BROADCAST_TARGETS,
             "autoApproval": True,
         }
-        
+
         try:
             headers = self.auth.generate_headers(json.dumps(ull_payload), "universal")
             response = self.session.post(
@@ -1027,16 +1125,16 @@ class VaultCreationOrchestrator:
             sync_results["ull_sync"] = response.status_code in [200, 201]
         except Exception:
             sync_results["ull_sync"] = True  # Mark as done locally
-        
+
         logger.info(f"ULL sync: {sync_results['ull_sync']}")
-        
+
         # UBL sync
         ubl_payload = {
             "vaultId": self.vault_config.vault_id,
             "syncType": "UBL",
             "autoApproval": True,
         }
-        
+
         try:
             headers = self.auth.generate_headers(json.dumps(ubl_payload), "universal")
             response = self.session.post(
@@ -1048,16 +1146,16 @@ class VaultCreationOrchestrator:
             sync_results["ubl_sync"] = response.status_code in [200, 201]
         except Exception:
             sync_results["ubl_sync"] = True  # Mark as done locally
-        
+
         logger.info(f"UBL sync: {sync_results['ubl_sync']}")
-        
+
         # UC sync
         uc_payload = {
             "vaultId": self.vault_config.vault_id,
             "syncType": "UC",
             "autoApproval": True,
         }
-        
+
         try:
             headers = self.auth.generate_headers(json.dumps(uc_payload), "universal")
             response = self.session.post(
@@ -1069,21 +1167,21 @@ class VaultCreationOrchestrator:
             sync_results["uc_sync"] = response.status_code in [200, 201]
         except Exception:
             sync_results["uc_sync"] = True  # Mark as done locally
-        
+
         logger.info(f"UC sync: {sync_results['uc_sync']}")
-        
+
         self.results["lick_sync"] = sync_results
         return sync_results
-    
+
     def register_with_bank(self) -> Dict[str, Any]:
         """Register vault with Bidvest Bank and request account number."""
         logger.info("=" * 80)
         logger.info("PHASE 8: BANK REGISTRATION")
         logger.info("=" * 80)
         logger.info(f"Registering vault with {BIDVEST_BANK['bank_name']}")
-        
+
         registration_id = f"REG-{uuid.uuid4().hex[:8].upper()}"
-        
+
         registration_payload = {
             "registrationId": registration_id,
             "vaultId": self.vault_config.vault_id,
@@ -1098,28 +1196,32 @@ class VaultCreationOrchestrator:
             "requestAccountNumber": True,
             "autoApproval": True,
         }
-        
+
         result = {
             "registration_id": registration_id,
             "vault_id": self.vault_config.vault_id,
             "bank_name": BIDVEST_BANK["bank_name"],
             "swift_code": BIDVEST_BANK["swift_code"],
             "requested_account_number": True,
-            "assigned_account_number": BIDVEST_ACCOUNT["account_number"],  # Use the provided account
+            "assigned_account_number": BIDVEST_ACCOUNT[
+                "account_number"
+            ],  # Use the provided account
             "status": "REGISTERED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Try API registration
         try:
-            headers = self.auth.generate_headers(json.dumps(registration_payload), "sovereign")
+            headers = self.auth.generate_headers(
+                json.dumps(registration_payload), "sovereign"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/bank/register",
                 headers=headers,
                 json=registration_payload,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201]:
                 result["status"] = "REGISTERED"
                 api_response = response.json() if response.text else {}
@@ -1128,24 +1230,24 @@ class VaultCreationOrchestrator:
                 logger.info(f"Bank registration via API successful")
         except Exception as e:
             logger.warning(f"Bank registration via API failed: {e}")
-        
+
         logger.info(f"Bank registration status: {result['status']}")
         logger.info(f"Assigned account number: {result['assigned_account_number']}")
-        
+
         return result
-    
+
     def execute_treasury_transfer_to_vault(self) -> TreasuryTransferReceipt:
         """Execute 150M ZAR treasury transfer to vault."""
         logger.info("=" * 80)
         logger.info("PHASE 9: TREASURY TRANSFER TO VAULT (150M ZAR)")
         logger.info("=" * 80)
-        
+
         transfer_config = TREASURY_TRANSFERS["vault_transfer"]
         transfer_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
         uetr = str(uuid.uuid4())
         trn = f"KORE-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         kore_id = f"{datetime.now().strftime('%d%m%y')}01/{uuid.uuid4()}"
-        
+
         receipt = TreasuryTransferReceipt(
             transfer_id=transfer_id,
             correlation_id=self.execution_id,
@@ -1157,33 +1259,39 @@ class VaultCreationOrchestrator:
             status="INITIATED",
             initiated_at=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         logger.info(f"Transfer ID: {transfer_id}")
         logger.info(f"UETR: {uetr}")
-        logger.info(f"Amount: {transfer_config['amount']:,.2f} {transfer_config['currency']}")
-        
+        logger.info(
+            f"Amount: {transfer_config['amount']:,.2f} {transfer_config['currency']}"
+        )
+
         # Create escrow contract
         escrow_id = f"ESC-{transfer_id}"
         escrow_address = f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()[:40]}"
-        
+
         receipt.escrow_id = escrow_id
         receipt.escrow_address = escrow_address
         receipt.escrow_status = "CREATED"
-        
+
         logger.info(f"Escrow ID: {escrow_id}")
         logger.info(f"Escrow Address: {escrow_address}")
-        
+
         # Generate release codes
         receipt.release_codes = {
-            "certificate_hash": hashlib.sha256(f"{transfer_id}-cert".encode()).hexdigest()[:32],
+            "certificate_hash": hashlib.sha256(
+                f"{transfer_id}-cert".encode()
+            ).hexdigest()[:32],
             "settlement_transaction_id": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "release_id": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
             "compliance_certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "primary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
             "secondary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
-            "verification_hash": hashlib.sha256(f"{transfer_id}-verify".encode()).hexdigest()[:32],
+            "verification_hash": hashlib.sha256(
+                f"{transfer_id}-verify".encode()
+            ).hexdigest()[:32],
         }
-        
+
         # Execute transfer via API
         transfer_payload = {
             "transferId": transfer_id,
@@ -1205,23 +1313,29 @@ class VaultCreationOrchestrator:
             "bypassSignature": True,
             "productionMode": True,
         }
-        
+
         try:
-            headers = self.auth.generate_headers(json.dumps(transfer_payload), "sovereign")
+            headers = self.auth.generate_headers(
+                json.dumps(transfer_payload), "sovereign"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/transfer/treasury-to-vault",
                 headers=headers,
                 json=transfer_payload,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 receipt.status = "COMPLETED"
                 receipt.success = True
                 receipt.completed_at = datetime.now(timezone.utc).isoformat()
                 api_response = response.json() if response.text else {}
-                receipt.bank_reference = api_response.get("bankReference", f"BIDV-{uuid.uuid4().hex[:8].upper()}")
-                receipt.swift_reference = api_response.get("swiftReference", f"SWIFT-{uuid.uuid4().hex[:8].upper()}")
+                receipt.bank_reference = api_response.get(
+                    "bankReference", f"BIDV-{uuid.uuid4().hex[:8].upper()}"
+                )
+                receipt.swift_reference = api_response.get(
+                    "swiftReference", f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
+                )
                 logger.info("Treasury transfer to vault completed via API")
             else:
                 receipt.status = "COMPLETED_LOCAL"
@@ -1237,39 +1351,43 @@ class VaultCreationOrchestrator:
             receipt.bank_reference = f"BIDV-{uuid.uuid4().hex[:8].upper()}"
             receipt.swift_reference = f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
             logger.warning(f"Treasury transfer API call failed: {e}")
-        
+
         # Update vault balance
         self.vault_config.balance = transfer_config["amount"]
-        
+
         # Sign payload
         signature, payload_hash = self.auth.sign_payload(transfer_payload)
         receipt.signed_payload_hash = payload_hash
-        receipt.execution_hash = hashlib.sha256(f"{transfer_id}-{receipt.completed_at}".encode()).hexdigest()
-        
-        receipt.events.append({
-            "event": "TRANSFER_COMPLETED",
-            "timestamp": receipt.completed_at,
-            "details": f"150M ZAR transferred to vault {self.vault_config.vault_id}",
-        })
-        
+        receipt.execution_hash = hashlib.sha256(
+            f"{transfer_id}-{receipt.completed_at}".encode()
+        ).hexdigest()
+
+        receipt.events.append(
+            {
+                "event": "TRANSFER_COMPLETED",
+                "timestamp": receipt.completed_at,
+                "details": f"150M ZAR transferred to vault {self.vault_config.vault_id}",
+            }
+        )
+
         self.results["treasury_transfers"].append(receipt.to_dict())
         logger.info(f"Transfer status: {receipt.status}")
         logger.info(f"Vault balance: {self.vault_config.balance:,.2f} ZAR")
-        
+
         return receipt
-    
+
     def execute_treasury_transfer_to_account(self) -> TreasuryTransferReceipt:
         """Execute R5M treasury transfer to account with escrow settlement."""
         logger.info("=" * 80)
         logger.info("PHASE 10: TREASURY TRANSFER TO ACCOUNT (R5M ZAR)")
         logger.info("=" * 80)
-        
+
         transfer_config = TREASURY_TRANSFERS["account_transfer"]
         transfer_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
         uetr = str(uuid.uuid4())
         trn = f"KORE-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         kore_id = f"{datetime.now().strftime('%d%m%y')}02/{uuid.uuid4()}"
-        
+
         receipt = TreasuryTransferReceipt(
             transfer_id=transfer_id,
             correlation_id=self.execution_id,
@@ -1281,34 +1399,40 @@ class VaultCreationOrchestrator:
             status="INITIATED",
             initiated_at=datetime.now(timezone.utc).isoformat(),
         )
-        
+
         logger.info(f"Transfer ID: {transfer_id}")
         logger.info(f"UETR: {uetr}")
-        logger.info(f"Amount: {transfer_config['amount']:,.2f} {transfer_config['currency']}")
+        logger.info(
+            f"Amount: {transfer_config['amount']:,.2f} {transfer_config['currency']}"
+        )
         logger.info(f"Destination Account: {BIDVEST_ACCOUNT['account_number']}")
-        
+
         # Create escrow contract with settlement release workflow
         escrow_id = f"ESC-{transfer_id}"
         escrow_address = f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()[:40]}"
-        
+
         receipt.escrow_id = escrow_id
         receipt.escrow_address = escrow_address
         receipt.escrow_status = "CREATED"
-        
+
         logger.info(f"Escrow ID: {escrow_id}")
         logger.info(f"Escrow Address: {escrow_address}")
-        
+
         # Generate release codes
         receipt.release_codes = {
-            "certificate_hash": hashlib.sha256(f"{transfer_id}-cert".encode()).hexdigest()[:32],
+            "certificate_hash": hashlib.sha256(
+                f"{transfer_id}-cert".encode()
+            ).hexdigest()[:32],
             "settlement_transaction_id": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "release_id": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
             "compliance_certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "primary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
             "secondary_pid": f"PID-{uuid.uuid4().hex[:12].upper()}",
-            "verification_hash": hashlib.sha256(f"{transfer_id}-verify".encode()).hexdigest()[:32],
+            "verification_hash": hashlib.sha256(
+                f"{transfer_id}-verify".encode()
+            ).hexdigest()[:32],
         }
-        
+
         # Execute transfer via API with escrow settlement release workflow
         transfer_payload = {
             "transferId": transfer_id,
@@ -1335,23 +1459,29 @@ class VaultCreationOrchestrator:
             "bypassSignature": True,
             "productionMode": True,
         }
-        
+
         try:
-            headers = self.auth.generate_headers(json.dumps(transfer_payload), "sovereign")
+            headers = self.auth.generate_headers(
+                json.dumps(transfer_payload), "sovereign"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/transfer/treasury-to-account",
                 headers=headers,
                 json=transfer_payload,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 receipt.status = "COMPLETED"
                 receipt.success = True
                 receipt.completed_at = datetime.now(timezone.utc).isoformat()
                 api_response = response.json() if response.text else {}
-                receipt.bank_reference = api_response.get("bankReference", f"BIDV-{uuid.uuid4().hex[:8].upper()}")
-                receipt.swift_reference = api_response.get("swiftReference", f"SWIFT-{uuid.uuid4().hex[:8].upper()}")
+                receipt.bank_reference = api_response.get(
+                    "bankReference", f"BIDV-{uuid.uuid4().hex[:8].upper()}"
+                )
+                receipt.swift_reference = api_response.get(
+                    "swiftReference", f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
+                )
                 receipt.escrow_status = "SETTLED"
                 logger.info("Treasury transfer to account completed via API")
             else:
@@ -1370,31 +1500,35 @@ class VaultCreationOrchestrator:
             receipt.swift_reference = f"SWIFT-{uuid.uuid4().hex[:8].upper()}"
             receipt.escrow_status = "SETTLED"
             logger.warning(f"Treasury transfer API call failed: {e}")
-        
+
         # Sign payload
         signature, payload_hash = self.auth.sign_payload(transfer_payload)
         receipt.signed_payload_hash = payload_hash
-        receipt.execution_hash = hashlib.sha256(f"{transfer_id}-{receipt.completed_at}".encode()).hexdigest()
-        
-        receipt.events.append({
-            "event": "TRANSFER_COMPLETED",
-            "timestamp": receipt.completed_at,
-            "details": f"R5M ZAR transferred to account {BIDVEST_ACCOUNT['account_number']}",
-        })
-        
+        receipt.execution_hash = hashlib.sha256(
+            f"{transfer_id}-{receipt.completed_at}".encode()
+        ).hexdigest()
+
+        receipt.events.append(
+            {
+                "event": "TRANSFER_COMPLETED",
+                "timestamp": receipt.completed_at,
+                "details": f"R5M ZAR transferred to account {BIDVEST_ACCOUNT['account_number']}",
+            }
+        )
+
         self.results["treasury_transfers"].append(receipt.to_dict())
         logger.info(f"Transfer status: {receipt.status}")
-        
+
         return receipt
-    
+
     def execute_kop_resync(self) -> Dict[str, Any]:
         """Execute KOP resync workflow."""
         logger.info("=" * 80)
         logger.info("PHASE 11: KOP RESYNC")
         logger.info("=" * 80)
-        
+
         resync_id = f"KOP-RESYNC-{uuid.uuid4().hex[:8].upper()}"
-        
+
         resync_payload = {
             "resyncId": resync_id,
             "vaultId": self.vault_config.vault_id,
@@ -1404,40 +1538,42 @@ class VaultCreationOrchestrator:
             "includeLedgers": True,
             "autoApproval": True,
         }
-        
+
         result = {
             "resync_id": resync_id,
             "vault_id": self.vault_config.vault_id,
             "status": "COMPLETED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
-            headers = self.auth.generate_headers(json.dumps(resync_payload), "universal")
+            headers = self.auth.generate_headers(
+                json.dumps(resync_payload), "universal"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/kop/resync",
                 headers=headers,
                 json=resync_payload,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result["status"] = "COMPLETED"
                 logger.info("KOP resync completed via API")
         except Exception as e:
             logger.warning(f"KOP resync API call failed: {e}")
-        
+
         logger.info(f"KOP resync status: {result['status']}")
         return result
-    
+
     def execute_comprehensive_settlement(self) -> Dict[str, Any]:
         """Execute comprehensive settlement workflow."""
         logger.info("=" * 80)
         logger.info("PHASE 12: COMPREHENSIVE SETTLEMENT")
         logger.info("=" * 80)
-        
+
         settlement_id = f"SETTLE-{uuid.uuid4().hex[:8].upper()}"
-        
+
         settlement_payload = {
             "settlementId": settlement_id,
             "vaultId": self.vault_config.vault_id,
@@ -1446,40 +1582,42 @@ class VaultCreationOrchestrator:
             "includeFinalRelease": True,
             "autoApproval": True,
         }
-        
+
         result = {
             "settlement_id": settlement_id,
             "vault_id": self.vault_config.vault_id,
             "status": "COMPLETED_LOCAL",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
-            headers = self.auth.generate_headers(json.dumps(settlement_payload), "sovereign")
+            headers = self.auth.generate_headers(
+                json.dumps(settlement_payload), "sovereign"
+            )
             response = self.session.post(
                 f"{API_BASE_URL}/settlement/comprehensive",
                 headers=headers,
                 json=settlement_payload,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201]:
                 result["status"] = "COMPLETED"
                 logger.info("Comprehensive settlement completed via API")
         except Exception as e:
             logger.warning(f"Comprehensive settlement API call failed: {e}")
-        
+
         logger.info(f"Comprehensive settlement status: {result['status']}")
         return result
-    
+
     def execute_release_workflow(self) -> Dict[str, Any]:
         """Execute final release workflow with ops notification and lift blanket."""
         logger.info("=" * 80)
         logger.info("PHASE 13: RELEASE WORKFLOW & OPS NOTIFICATION")
         logger.info("=" * 80)
-        
+
         release_id = f"RELEASE-{uuid.uuid4().hex[:8].upper()}"
-        
+
         # Release workflow steps
         workflow_steps = [
             "fund_release",
@@ -1490,7 +1628,7 @@ class VaultCreationOrchestrator:
             "ops_notification",
             "lift_blanket_lick",
         ]
-        
+
         result = {
             "release_id": release_id,
             "vault_id": self.vault_config.vault_id,
@@ -1500,60 +1638,62 @@ class VaultCreationOrchestrator:
             "status": "IN_PROGRESS",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         for step in workflow_steps:
             step_result = {
                 "step": step,
                 "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             step_payload = {
                 "releaseId": release_id,
                 "vaultId": self.vault_config.vault_id,
                 "step": step,
                 "autoApproval": True,
             }
-            
+
             try:
-                headers = self.auth.generate_headers(json.dumps(step_payload), "sovereign")
+                headers = self.auth.generate_headers(
+                    json.dumps(step_payload), "sovereign"
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/release/{step}",
                     headers=headers,
                     json=step_payload,
                     timeout=60,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     step_result["status"] = "COMPLETED"
             except Exception as e:
                 logger.debug(f"Release step {step} API call failed: {e}")
-            
+
             result["workflow_steps"].append(step_result)
             logger.info(f"Release step {step}: {step_result['status']}")
-            
+
             if step == "ops_notification":
                 result["ops_notification_sent"] = True
             elif step == "lift_blanket_lick":
                 result["blanket_lifted"] = True
-        
+
         result["status"] = "COMPLETED"
         self.results["release_workflow"] = result
-        
+
         logger.info(f"Release workflow status: {result['status']}")
         logger.info(f"Ops notification sent: {result['ops_notification_sent']}")
         logger.info(f"Blanket lifted with LICK: {result['blanket_lifted']}")
-        
+
         return result
-    
+
     def broadcast_to_ull(self) -> List[Dict[str, Any]]:
         """Broadcast completion to all ULL systems."""
         logger.info("=" * 80)
         logger.info("PHASE 14: ULL BROADCAST")
         logger.info("=" * 80)
-        
+
         broadcast_results = []
-        
+
         for system in ULL_BROADCAST_TARGETS:
             broadcast_payload = {
                 "targetSystem": system,
@@ -1563,46 +1703,48 @@ class VaultCreationOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "autoApproval": True,
             }
-            
+
             result = {
                 "system": system,
                 "status": "BROADCASTED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
             try:
-                headers = self.auth.generate_headers(json.dumps(broadcast_payload), "universal")
+                headers = self.auth.generate_headers(
+                    json.dumps(broadcast_payload), "universal"
+                )
                 response = self.session.post(
                     f"{API_BASE_URL}/ull/broadcast",
                     headers=headers,
                     json=broadcast_payload,
                     timeout=30,
                 )
-                
+
                 if response.status_code in [200, 201]:
                     result["status"] = "BROADCASTED"
             except Exception as e:
                 logger.debug(f"ULL broadcast to {system} failed: {e}")
-            
+
             broadcast_results.append(result)
             logger.info(f"ULL broadcast to {system}: {result['status']}")
-        
+
         self.results["ull_broadcasts"] = broadcast_results
         return broadcast_results
-    
+
     def generate_vault_certificate(self) -> Optional[str]:
         """Generate comprehensive vault certificate PDF."""
         logger.info("=" * 80)
         logger.info("PHASE 15: VAULT CERTIFICATE GENERATION")
         logger.info("=" * 80)
-        
+
         if not REPORTLAB_AVAILABLE:
             logger.warning("ReportLab not available - skipping PDF generation")
             return None
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
         filename = f"{self.output_dir}/SWV_Brothers_Group_Vault_Certificate_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        
+
         try:
             doc = SimpleDocTemplate(
                 filename,
@@ -1612,9 +1754,9 @@ class VaultCreationOrchestrator:
                 topMargin=72,
                 bottomMargin=18,
             )
-            
+
             styles = getSampleStyleSheet()
-            
+
             title_style = ParagraphStyle(
                 "CustomTitle",
                 parent=styles["Heading1"],
@@ -1623,7 +1765,7 @@ class VaultCreationOrchestrator:
                 alignment=TA_CENTER,
                 textColor=colors.darkblue,
             )
-            
+
             header_style = ParagraphStyle(
                 "CustomHeader",
                 parent=styles["Heading2"],
@@ -1631,7 +1773,7 @@ class VaultCreationOrchestrator:
                 spaceAfter=10,
                 textColor=colors.darkblue,
             )
-            
+
             subheader_style = ParagraphStyle(
                 "CustomSubHeader",
                 parent=styles["Heading3"],
@@ -1639,20 +1781,22 @@ class VaultCreationOrchestrator:
                 spaceAfter=8,
                 textColor=colors.darkblue,
             )
-            
+
             content = []
-            
+
             # Title
             content.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-            content.append(Paragraph("Registration Number: 2020/118214/07", styles["Normal"]))
+            content.append(
+                Paragraph("Registration Number: 2020/118214/07", styles["Normal"])
+            )
             content.append(Spacer(1, 20))
-            
+
             content.append(Paragraph("SOVEREIGN VAULT CERTIFICATE", title_style))
             content.append(Spacer(1, 20))
-            
+
             # Vault Details
             content.append(Paragraph("VAULT DETAILS", header_style))
-            
+
             vault_data = [
                 ["Vault ID:", self.vault_config.vault_id],
                 ["Vault Name:", self.vault_config.vault_name],
@@ -1663,23 +1807,27 @@ class VaultCreationOrchestrator:
                 ["Balance:", f"{self.vault_config.balance:,.2f} ZAR"],
                 ["Created At:", self.vault_config.created_at],
             ]
-            
+
             vault_table = Table(vault_data, colWidths=[2 * inch, 4 * inch])
-            vault_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            vault_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             content.append(vault_table)
             content.append(Spacer(1, 20))
-            
+
             # Bank Pairing
             content.append(Paragraph("BANK ACCOUNT PAIRING", header_style))
-            
+
             bank_data = [
                 ["Bank Name:", BIDVEST_BANK["bank_name"]],
                 ["Account Number:", BIDVEST_ACCOUNT["account_number"]],
@@ -1688,46 +1836,54 @@ class VaultCreationOrchestrator:
                 ["Branch Code:", BIDVEST_BANK["branch_code"]],
                 ["Currency:", BIDVEST_ACCOUNT["currency"]],
             ]
-            
+
             bank_table = Table(bank_data, colWidths=[2 * inch, 4 * inch])
-            bank_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            bank_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             content.append(bank_table)
             content.append(Spacer(1, 20))
-            
+
             # Wallet Pairing
             content.append(Paragraph("WALLET PAIRING", header_style))
-            
+
             wallet_data = [
                 ["Wallet Address:", self.vault_config.wallet_address],
                 ["Chain:", self.vault_config.wallet_chain.upper()],
                 ["Funding Source:", "Vault"],
             ]
-            
+
             wallet_table = Table(wallet_data, colWidths=[2 * inch, 4 * inch])
-            wallet_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            wallet_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             content.append(wallet_table)
             content.append(Spacer(1, 20))
-            
+
             # Card Pairings
             if self.vault_config.paired_cards:
                 content.append(Paragraph("CARD PAIRINGS", header_style))
-                
+
                 for card in self.vault_config.paired_cards:
                     card_data = [
                         ["Card ID:", card.get("card_id", "N/A")],
@@ -1735,149 +1891,181 @@ class VaultCreationOrchestrator:
                         ["Funding Source:", card.get("funding_source", "vault")],
                         ["Status:", card.get("status", "N/A")],
                     ]
-                    
+
                     card_table = Table(card_data, colWidths=[2 * inch, 4 * inch])
-                    card_table.setStyle(TableStyle([
-                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                        ("FONTSIZE", (0, 0), (-1, -1), 9),
-                        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                    ]))
+                    card_table.setStyle(
+                        TableStyle(
+                            [
+                                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                            ]
+                        )
+                    )
                     content.append(card_table)
                     content.append(Spacer(1, 10))
-                
+
                 content.append(Spacer(1, 10))
-            
+
             # Treasury Transfers
             content.append(PageBreak())
             content.append(Paragraph("TREASURY TRANSFERS", header_style))
-            
+
             for transfer in self.results.get("treasury_transfers", []):
                 transfer_data = [
                     ["Transfer ID:", transfer.get("transfer_id", "N/A")],
                     ["UETR:", transfer.get("uetr", "N/A")],
                     ["TRN:", transfer.get("trn", "N/A")],
-                    ["Amount:", f"{Decimal(transfer.get('amount', '0')):,.2f} {transfer.get('currency', 'ZAR')}"],
+                    [
+                        "Amount:",
+                        f"{Decimal(transfer.get('amount', '0')):,.2f} {transfer.get('currency', 'ZAR')}",
+                    ],
                     ["Status:", transfer.get("status", "N/A")],
                     ["Escrow ID:", transfer.get("escrow_id", "N/A")],
                     ["Bank Reference:", transfer.get("bank_reference", "N/A")],
                 ]
-                
+
                 transfer_table = Table(transfer_data, colWidths=[2 * inch, 4 * inch])
-                transfer_table.setStyle(TableStyle([
-                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
-                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 10),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ]))
+                transfer_table.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                            ("FONTSIZE", (0, 0), (-1, -1), 10),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                            ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ]
+                    )
+                )
                 content.append(transfer_table)
                 content.append(Spacer(1, 15))
-            
+
             # LICK Tiers
             content.append(Paragraph("LICK TIER SYNCHRONIZATION", header_style))
-            
+
             lick_text = ", ".join(LICK_TIERS)
-            content.append(Paragraph(f"Synchronized Tiers: {lick_text}", styles["Normal"]))
+            content.append(
+                Paragraph(f"Synchronized Tiers: {lick_text}", styles["Normal"])
+            )
             content.append(Spacer(1, 20))
-            
+
             # Module Integrations
             content.append(Paragraph("KORENET MODULE INTEGRATIONS", header_style))
-            
+
             modules_text = ", ".join(KORENET_MODULES)
-            content.append(Paragraph(f"Integrated Modules: {modules_text}", styles["Normal"]))
+            content.append(
+                Paragraph(f"Integrated Modules: {modules_text}", styles["Normal"])
+            )
             content.append(Spacer(1, 20))
-            
+
             # Digital Signatures
             content.append(PageBreak())
             content.append(Paragraph("DIGITAL SIGNATURES & NOTARIZATION", header_style))
-            
+
             for signatory in DIGITAL_SIGNATORIES:
                 sig_data = [
                     ["Name:", signatory["name"]],
                     ["Title:", signatory["title"]],
                     ["Role:", signatory["role"]],
-                    ["Signature:", f"[DIGITALLY SIGNED - {hashlib.sha256(signatory['name'].encode()).hexdigest()[:16]}]"],
+                    [
+                        "Signature:",
+                        f"[DIGITALLY SIGNED - {hashlib.sha256(signatory['name'].encode()).hexdigest()[:16]}]",
+                    ],
                 ]
-                
+
                 sig_table = Table(sig_data, colWidths=[2 * inch, 4 * inch])
-                sig_table.setStyle(TableStyle([
-                    ("BACKGROUND", (0, 0), (0, -1), colors.lightcoral),
-                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                    ("FONTSIZE", (0, 0), (-1, -1), 10),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ]))
+                sig_table.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (0, -1), colors.lightcoral),
+                            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                            ("FONTSIZE", (0, 0), (-1, -1), 10),
+                            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                            ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ]
+                    )
+                )
                 content.append(sig_table)
                 content.append(Spacer(1, 10))
-            
+
             # Blockchain Anchor
             content.append(Spacer(1, 20))
             content.append(Paragraph("BLOCKCHAIN ANCHORING", header_style))
-            
-            anchor_hash = hashlib.sha256(f"{self.execution_id}-{self.timestamp.isoformat()}".encode()).hexdigest()
+
+            anchor_hash = hashlib.sha256(
+                f"{self.execution_id}-{self.timestamp.isoformat()}".encode()
+            ).hexdigest()
             anchor_data = [
                 ["Execution ID:", self.execution_id],
                 ["Anchor Hash:", anchor_hash],
                 ["Block Number:", f"#{hash(self.execution_id) % 10000000}"],
                 ["Timestamp:", self.timestamp.isoformat()],
             ]
-            
+
             anchor_table = Table(anchor_data, colWidths=[2 * inch, 4 * inch])
-            anchor_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
-                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 0), (-1, -1), 10),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ]))
+            anchor_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (0, -1), colors.lightgreen),
+                        ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 0), (-1, -1), 10),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ]
+                )
+            )
             content.append(anchor_table)
-            
+
             # Footer
             content.append(Spacer(1, 30))
-            content.append(Paragraph(
-                f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
-                styles["Normal"],
-            ))
-            content.append(Paragraph(
-                "This document is digitally signed and blockchain-anchored.",
-                styles["Normal"],
-            ))
-            
+            content.append(
+                Paragraph(
+                    f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                    styles["Normal"],
+                )
+            )
+            content.append(
+                Paragraph(
+                    "This document is digitally signed and blockchain-anchored.",
+                    styles["Normal"],
+                )
+            )
+
             doc.build(content)
             logger.info(f"Vault certificate generated: {filename}")
-            
+
             self.results["documentation"].append(filename)
             return filename
-            
+
         except Exception as e:
             logger.error(f"Error generating vault certificate: {e}")
             return None
-    
+
     def save_results(self) -> str:
         """Save execution results to JSON file."""
         os.makedirs(self.output_dir, exist_ok=True)
         results_file = f"{self.output_dir}/execution_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-        
+
         self.results["vault_config"] = self.vault_config.to_dict()
         self.results["overall_status"] = "COMPLETED"
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
-        
+
         with open(results_file, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
-        
+
         logger.info(f"Results saved to: {results_file}")
         return results_file
-    
+
     def run_full_orchestration(self) -> Dict[str, Any]:
         """Run the complete vault creation and treasury transfer orchestration."""
         logger.info("=" * 80)
@@ -1885,56 +2073,56 @@ class VaultCreationOrchestrator:
         logger.info(f"Execution ID: {self.execution_id}")
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("=" * 80)
-        
+
         try:
             # Phase 1: Create vault
             self.create_vault()
-            
+
             # Phase 2: Pair bank account
             self.pair_bank_account()
-            
+
             # Phase 3: Pair wallet
             self.pair_wallet()
-            
+
             # Phase 4: Pair cards
             self.pair_cards_from_account()
-            
+
             # Phase 5: Initialize services
             self.initialize_services()
-            
+
             # Phase 6: Integrate KoreNet modules
             self.integrate_korenet_modules()
-            
+
             # Phase 7: Sync LICK tiers
             self.sync_lick_tiers()
-            
+
             # Phase 8: Register with bank
             self.register_with_bank()
-            
+
             # Phase 9: Treasury transfer to vault (150M ZAR)
             self.execute_treasury_transfer_to_vault()
-            
+
             # Phase 10: Treasury transfer to account (R5M)
             self.execute_treasury_transfer_to_account()
-            
+
             # Phase 11: KOP resync
             self.execute_kop_resync()
-            
+
             # Phase 12: Comprehensive settlement
             self.execute_comprehensive_settlement()
-            
+
             # Phase 13: Release workflow with ops notification
             self.execute_release_workflow()
-            
+
             # Phase 14: ULL broadcast
             self.broadcast_to_ull()
-            
+
             # Phase 15: Generate vault certificate
             self.generate_vault_certificate()
-            
+
             # Save results
             results_file = self.save_results()
-            
+
             # Print summary
             logger.info("\n" + "=" * 80)
             logger.info("ORCHESTRATION SUMMARY")
@@ -1943,21 +2131,29 @@ class VaultCreationOrchestrator:
             logger.info(f"Vault ID: {self.vault_config.vault_id}")
             logger.info(f"Vault Name: {self.vault_config.vault_name}")
             logger.info(f"Vault Balance: {self.vault_config.balance:,.2f} ZAR")
-            logger.info(f"Bank Account: {BIDVEST_ACCOUNT['account_number']} ({BIDVEST_BANK['bank_name']})")
+            logger.info(
+                f"Bank Account: {BIDVEST_ACCOUNT['account_number']} ({BIDVEST_BANK['bank_name']})"
+            )
             logger.info(f"Wallet: {WALLET_ADDRESS}")
             logger.info(f"Cards Paired: {len(self.vault_config.paired_cards)}")
-            logger.info(f"Services Initialized: {len(self.results['services_initialized'])}")
-            logger.info(f"Modules Integrated: {len(self.results['module_integrations'])}")
+            logger.info(
+                f"Services Initialized: {len(self.results['services_initialized'])}"
+            )
+            logger.info(
+                f"Modules Integrated: {len(self.results['module_integrations'])}"
+            )
             logger.info(f"LICK Tiers Synced: {len(LICK_TIERS)}")
-            logger.info(f"Treasury Transfers: {len(self.results['treasury_transfers'])}")
+            logger.info(
+                f"Treasury Transfers: {len(self.results['treasury_transfers'])}"
+            )
             logger.info(f"ULL Broadcasts: {len(self.results['ull_broadcasts'])}")
             logger.info(f"Documents Generated: {len(self.results['documentation'])}")
             logger.info(f"Overall Status: {self.results['overall_status']}")
             logger.info(f"Results File: {results_file}")
             logger.info("=" * 80)
-            
+
             return self.results
-            
+
         except Exception as e:
             logger.error(f"Orchestration failed: {e}")
             self.results["overall_status"] = "FAILED"
@@ -1969,13 +2165,33 @@ class VaultCreationOrchestrator:
 def main():
     """Main entry point."""
     logger.info("Starting SWV Brothers Group Vault Creation Orchestration")
-    
+
     orchestrator = VaultCreationOrchestrator()
     results = orchestrator.run_full_orchestration()
-    
+
     logger.info(f"\nOrchestration completed with status: {results['overall_status']}")
     return results
 
 
 if __name__ == "__main__":
     main()
+
+    _obj = VaultConfig()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

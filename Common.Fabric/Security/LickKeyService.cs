@@ -3,15 +3,18 @@ using System.Threading;
 using System.Threading.Tasks;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using Common.Fabric.Messaging;
 
 namespace Common.Fabric.Security
 {
     public class LickKeyService : ILickKeyService
     {
         private readonly SecretClient _secretClient;
+        private readonly IKoreEventHubPublisher? _eventHub;
 
-        public LickKeyService()
+        public LickKeyService(IKoreEventHubPublisher? eventHub = null)
         {
+            _eventHub = eventHub;
             var keyVaultUrl = Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL") ?? "https://koreconfigsa.vault.azure.net/";
             _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
         }
@@ -24,7 +27,7 @@ namespace Common.Fabric.Security
             {
                 return lickHmacKey;
             }
-            
+
             // Fallback to legacy env var name for backwards compatibility
             var envKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
             if (!string.IsNullOrEmpty(envKey))
@@ -38,10 +41,19 @@ namespace Common.Fabric.Security
                 var secret = await _secretClient.GetSecretAsync(secretName, cancellationToken: ct);
                 return secret.Value.Value;
             }
-            catch
+            catch (Exception primaryEx)
             {
-                var defaultSecret = await _secretClient.GetSecretAsync("KORE-LICK-HMAC-KEY", cancellationToken: ct);
-                return defaultSecret.Value.Value;
+                try
+                {
+                    var defaultSecret = await _secretClient.GetSecretAsync("KORE-LICK-HMAC-KEY", cancellationToken: ct);
+                    return defaultSecret.Value.Value;
+                }
+                catch (Exception fallbackEx)
+                {
+                    await EmitLickAuthErrorAsync("LICK_KEY_FETCH_FAILED",
+                        $"signerId={signerId} primary={primaryEx.Message} fallback={fallbackEx.Message}");
+                    throw;
+                }
             }
         }
 
@@ -54,7 +66,7 @@ namespace Common.Fabric.Security
         public async Task<bool> ValidateLickSignatureAsync(string payload, string signature, string timestamp, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            
+
             byte[] keyBytes;
             try
             {
@@ -64,16 +76,19 @@ namespace Common.Fabric.Security
             {
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             }
-            
+
             var canonical = LickHmac.Canonicalize(payload);
             var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp.ToString(), keyBytes);
-            return LickHmac.EqualsSig(expectedSignature, signature);
+            var valid = LickHmac.EqualsSig(expectedSignature, signature);
+            if (!valid)
+                await EmitLickAuthErrorAsync("LICK_SIGNATURE_INVALID", $"signerId={signerId}");
+            return valid;
         }
 
         public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            
+
             byte[] keyBytes;
             try
             {
@@ -83,7 +98,7 @@ namespace Common.Fabric.Security
             {
                 keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
             }
-            
+
             // Try canonical format first (body + newline + timestamp, hex)
             var canonical = LickHmac.Canonicalize(payload);
             var expectedCanonicalHex = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
@@ -91,14 +106,38 @@ namespace Common.Fabric.Security
             {
                 return true;
             }
-            
+
             // Fallback: try legacy format (payload|timestamp|nonce|signerId, base64)
             var legacyPayload = $"{payload}|{timestamp}|{nonce}|{signerId}";
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
             var expectedLegacySignature = Convert.ToBase64String(hash);
-            
-            return string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+
+            var universalValid = string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+            if (!universalValid)
+                await EmitLickAuthErrorAsync("LICK_UNIVERSAL_SIGNATURE_INVALID", $"signerId={signerId}");
+            return universalValid;
+        }
+
+        private async Task EmitLickAuthErrorAsync(string errorType, string detail)
+        {
+            if (_eventHub is null || !_eventHub.IsEnabled) return;
+            try
+            {
+                var payload = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    event_type = errorType,
+                    severity = "CRITICAL",
+                    detail,
+                    source = "LickKeyService",
+                    timestamp = DateTimeOffset.UtcNow.ToString("O"),
+                });
+                await _eventHub.SendAsync("security-events", errorType, payload);
+            }
+            catch
+            {
+                // fail-open: never let EH publish block the auth code path
+            }
         }
 
         public async Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default)
@@ -136,9 +175,19 @@ namespace Common.Fabric.Security
         public async Task<string> SignAsync(string data, string signerId, CancellationToken ct = default)
         {
             var key = await GetLickKeyAsync(signerId, ct);
-            var keyBytes = Convert.FromBase64String(key);
+
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(key);
+            }
+            catch
+            {
+                keyBytes = System.Text.Encoding.UTF8.GetBytes(key);
+            }
+
             var dataBytes = System.Text.Encoding.UTF8.GetBytes(data);
-            
+
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var signatureBytes = hmac.ComputeHash(dataBytes);
             return Convert.ToBase64String(signatureBytes);

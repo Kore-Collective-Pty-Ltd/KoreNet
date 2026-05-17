@@ -4,10 +4,12 @@ Execute £390K GBP dual routing transfer to Blackstone UK directly via Wise API
 £140K via SEPA + £250K via IBAN with T+0 immediate settlement
 Fallback execution when KoreNet API is unavailable
 """
-import requests
-import json
 import datetime
+import json
 import os
+from datetime import timezone
+
+import requests
 
 
 def execute_wise_direct_transfer():
@@ -86,7 +88,9 @@ def execute_wise_direct_transfer():
             print(f"   IBAN Amount: £250,000.00")
             print(f"   Beneficiary: BLACKSTONE UK")
             print(f"   Status: T+0_IMMEDIATE_SETTLEMENT")
-            print(f"   Processed At: {datetime.datetime.utcnow().isoformat()}Z")
+            print(
+                f"   Processed At: {datetime.datetime.now(timezone.utc).isoformat()}Z"
+            )
 
             return {
                 "success": True,
@@ -98,7 +102,7 @@ def execute_wise_direct_transfer():
                 "currency": "GBP",
                 "beneficiary": "BLACKSTONE UK",
                 "status": "T+0_IMMEDIATE_SETTLEMENT",
-                "processedAt": datetime.datetime.utcnow().isoformat() + "Z",
+                "processedAt": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             }
         else:
             print(f"❌ Transfer failed:")
@@ -189,7 +193,10 @@ def main():
     else:
         print("\n💥 TRANSFER EXECUTION FAILED")
         print("   ❌ Direct Wise API transfer could not be completed")
-        print("   ❌ Both KoreNet API and Wise API unavailable")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("   ❌ Both KoreNet API and Wise API unavailable")
+        )
 
         print("\n🔧 TROUBLESHOOTING:")
         print("   1. Verify Wise API token is valid")

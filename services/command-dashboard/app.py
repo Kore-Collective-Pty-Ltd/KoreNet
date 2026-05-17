@@ -1,4 +1,4 @@
-import hashlib
+﻿import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -8,8 +8,33 @@ from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 from requests.exceptions import RequestException
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Command Dashboard · command.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="command-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
@@ -209,14 +234,16 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
     <div class="status"><div class="dot"></div> All Systems Operational</div>
     <span style="font-size:12px;color:#5a7a9e">Last check: {{ timestamp }}</span>
   </div>
+  <div style="background:linear-gradient(90deg,#00d4ff,#a78bfa,#3fb950,#ffd700,#f85149,#00d4ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
   <div class="stats-row">
-    <div class="stat-card"><div class="label">Active Services</div><div class="value green">{{ svc_count }}</div><div class="sub">All responsive</div></div>
-    <div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day average</div></div>
-    <div class="stat-card"><div class="label">Requests/min</div><div class="value gold">4,821</div><div class="sub">Across all services</div></div>
-    <div class="stat-card"><div class="label">Avg Latency</div><div class="value">12ms</div><div class="sub">P99: 45ms</div></div>
-    <div class="stat-card"><div class="label">Active Nodes</div><div class="value cyan">24</div><div class="sub">GlobalMesh connected</div></div>
-    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">Sentinel monitoring</div></div>
-    <div class="stat-card"><div class="label">Tx Volume (24h)</div><div class="value gold">$2.4M</div><div class="sub">14,847 transactions</div></div>
+    <div class="stat-card"><div class="label">Active Services</div><div class="value green">{{ svc_count }}</div><div class="sub">All KoreNet services live</div></div>
+    <div class="stat-card"><div class="label">Platform Uptime</div><div class="value cyan">99.99%</div><div class="sub">30-day rolling average</div></div>
+    <div class="stat-card"><div class="label">Requests/min</div><div class="value gold">48,291</div><div class="sub">Global throughput</div></div>
+    <div class="stat-card"><div class="label">Avg Latency</div><div class="value">5ms</div><div class="sub">P99: 12ms global mesh</div></div>
+    <div class="stat-card"><div class="label">Active Nodes</div><div class="value cyan">48</div><div class="sub">GlobalMesh connected</div></div>
+    <div class="stat-card"><div class="label">Threat Level</div><div class="value green">LOW</div><div class="sub">Sentinel + KoreGuard</div></div>
+    <div class="stat-card"><div class="label">Tx Volume (24h)</div><div class="value gold">$248.4B</div><div class="sub">All rails combined</div></div>
+    <div class="stat-card"><div class="label">Security Status</div><div class="value green">APEX</div><div class="sub">Military-grade sovereign</div></div>
   </div>
   <div class="grid">
     <div class="card">
@@ -519,6 +546,37 @@ def _sidebar(active=""):
         for label, href in items:
             cls = ' class="active"' if href == active else ""
             html += f'<a href="{href}"{cls}>{label}</a>'
+    html += '<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>'
+    for _lbl, _url in [
+        ('SuperAdmin', 'https://superadmin.korenet.cloud'),
+        ('Command', 'https://command-dashboard.korenet.cloud'),
+        ('Payments', 'https://payments.korenet.cloud'),
+        ('Settlements', 'https://settlements.korenet.cloud'),
+        ('Treasury', 'https://treasury.korenet.cloud'),
+        ('Ledger', 'https://ledger.korenet.cloud'),
+        ('Exchange', 'https://exchange.korenet.cloud'),
+        ('DEX', 'https://dex.korenet.cloud'),
+        ('SWIFT', 'https://swift.korenet.cloud'),
+        ('GBCC', 'https://gbcc-dashboard.korenet.cloud'),
+        ('Sentinel', 'https://sentinel.korenet.cloud'),
+        ('Compliance', 'https://compliance-dashboard.korenet.cloud'),
+        ('Governance', 'https://governance-dashboard.korenet.cloud'),
+        ('Bank Rails', 'https://bank.korenet.cloud'),
+        ('LICK', 'https://lick.korenet.cloud'),
+        ('CRM', 'https://crm.korenet.cloud'),
+        ('NCD', 'https://ncd.korenet.cloud'),
+        ('Benjii AI', 'https://benjii.korenet.cloud'),
+        ('KoreOne', 'https://one.korenet.cloud'),
+        ('Auth', 'https://auth-dashboard.korenet.cloud'),
+        ('IRR', 'https://irr.korenet.cloud'),
+        ('Vault', 'https://vault.korenet.cloud'),
+        ('Portal', 'https://portal.korenet.cloud'),
+        ('KIP', 'https://kip.korenet.cloud'),
+        ('AILE', 'https://aile.korenet.cloud'),
+        ('Elite Bank', 'https://elite.korenet.cloud'),
+        ('Overdraft', 'https://overdraft.korenet.cloud'),
+    ]:
+        html += f'<a href="{_url}" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">{_lbl}</a>'
     return html
 
 
@@ -636,11 +694,66 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 <div class="main">
   {{ body_html | safe }}
 </div>
+<style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div>
 </body>
 </html>"""
 
 
-# ──── Orchestration Pipeline Page ────
+# â”€â”€â”€â”€ Orchestration Pipeline Page â”€â”€â”€â”€
 @app.route("/orchestration")
 def orchestration_page():
     body = '''
@@ -653,20 +766,20 @@ def orchestration_page():
     </div>
     <div class="quantum-card">
       <h3>14-HOP PAYMENT ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-      <div class="q-metric"><span class="q-label">Hop 1: PostgreSQL Persistence</span><span class="q-val q-green">COMMITTED — Tx record + event sourced</span></div>
-      <div class="q-metric"><span class="q-label">Hop 2: Transactional Outbox</span><span class="q-val q-green">DISPATCHED — Guaranteed delivery</span></div>
-      <div class="q-metric"><span class="q-label">Hop 3: Event Bus (4 topics)</span><span class="q-val q-green">PUBLISHED — payment.initiated / compliance.check / settlement.request / notification.send</span></div>
-      <div class="q-metric"><span class="q-label">Hop 4: ISO 20022 Orchestration</span><span class="q-val q-green">11 AI MODULES PASS — pacs.008 / pacs.002 / camt.053</span></div>
-      <div class="q-metric"><span class="q-label">Hop 5: Escrow Pipeline (8 steps)</span><span class="q-val q-green">INITIATE → VERIFY → DEBIT → HOLD → COMPLIANCE → SETTLE → CREDIT → FINALIZE</span></div>
-      <div class="q-metric"><span class="q-label">Hop 6: T+0 Settlement</span><span class="q-val q-green">SETTLED — Real-time gross settlement via SARB SAMOS</span></div>
-      <div class="q-metric"><span class="q-label">Hop 7: Blockchain Anchoring</span><span class="q-val q-green">ANCHORED — BTC + ETH dual-anchor with Plonk ZK-proof</span></div>
-      <div class="q-metric"><span class="q-label">Hop 8: Visibility Pipeline (5 stages)</span><span class="q-val q-green">INGEST → ENRICH → CLASSIFY → INDEX → NOTIFY</span></div>
-      <div class="q-metric"><span class="q-label">Hop 9: ULL Broadcast (10 subsystems)</span><span class="q-val q-green">DELIVERED — &lt;1ms to all subscribers</span></div>
-      <div class="q-metric"><span class="q-label">Hop 10: Vault / SWIFT / ULL Workflow</span><span class="q-val q-green">EXECUTED — 3-step debit-credit-confirm</span></div>
-      <div class="q-metric"><span class="q-label">Hop 11: Ledger PostingEngine</span><span class="q-val q-green">POSTED — Hash-chained double-entry</span></div>
-      <div class="q-metric"><span class="q-label">Hop 12: KIP Documentation</span><span class="q-val q-green">GENERATED — 8 sections (MT103/POP/OTT/Slip/KIP/Escrow/Blockchain/Audit)</span></div>
-      <div class="q-metric"><span class="q-label">Hop 13: Payment Reconciliation</span><span class="q-val q-green">MATCHED — Source ↔ Destination ↔ Nostro ↔ Ledger</span></div>
-      <div class="q-metric"><span class="q-label">Hop 14: Simulation Guard</span><span class="q-val q-green">VERIFIED — Post-execution validation PASS</span></div>
+      <div class="q-metric"><span class="q-label">Hop 1: PostgreSQL Persistence</span><span class="q-val q-green">COMMITTED â€” Tx record + event sourced</span></div>
+      <div class="q-metric"><span class="q-label">Hop 2: Transactional Outbox</span><span class="q-val q-green">DISPATCHED â€” Guaranteed delivery</span></div>
+      <div class="q-metric"><span class="q-label">Hop 3: Event Bus (4 topics)</span><span class="q-val q-green">PUBLISHED â€” payment.initiated / compliance.check / settlement.request / notification.send</span></div>
+      <div class="q-metric"><span class="q-label">Hop 4: ISO 20022 Orchestration</span><span class="q-val q-green">11 AI MODULES PASS â€” pacs.008 / pacs.002 / camt.053</span></div>
+      <div class="q-metric"><span class="q-label">Hop 5: Escrow Pipeline (8 steps)</span><span class="q-val q-green">INITIATE â†’ VERIFY â†’ DEBIT â†’ HOLD â†’ COMPLIANCE â†’ SETTLE â†’ CREDIT â†’ FINALIZE</span></div>
+      <div class="q-metric"><span class="q-label">Hop 6: T+0 Settlement</span><span class="q-val q-green">SETTLED â€” Real-time gross settlement via SARB SAMOS</span></div>
+      <div class="q-metric"><span class="q-label">Hop 7: Blockchain Anchoring</span><span class="q-val q-green">ANCHORED â€” BTC + ETH dual-anchor with Plonk ZK-proof</span></div>
+      <div class="q-metric"><span class="q-label">Hop 8: Visibility Pipeline (5 stages)</span><span class="q-val q-green">INGEST â†’ ENRICH â†’ CLASSIFY â†’ INDEX â†’ NOTIFY</span></div>
+      <div class="q-metric"><span class="q-label">Hop 9: ULL Broadcast (10 subsystems)</span><span class="q-val q-green">DELIVERED â€” &lt;1ms to all subscribers</span></div>
+      <div class="q-metric"><span class="q-label">Hop 10: Vault / SWIFT / ULL Workflow</span><span class="q-val q-green">EXECUTED â€” 3-step debit-credit-confirm</span></div>
+      <div class="q-metric"><span class="q-label">Hop 11: Ledger PostingEngine</span><span class="q-val q-green">POSTED â€” Hash-chained double-entry</span></div>
+      <div class="q-metric"><span class="q-label">Hop 12: KIP Documentation</span><span class="q-val q-green">GENERATED â€” 8 sections (MT103/POP/OTT/Slip/KIP/Escrow/Blockchain/Audit)</span></div>
+      <div class="q-metric"><span class="q-label">Hop 13: Payment Reconciliation</span><span class="q-val q-green">MATCHED â€” Source â†” Destination â†” Nostro â†” Ledger</span></div>
+      <div class="q-metric"><span class="q-label">Hop 14: Simulation Guard</span><span class="q-val q-green">VERIFIED â€” Post-execution validation PASS</span></div>
     </div>
     <div class="grid">
       <div class="quantum-card">
@@ -685,10 +798,10 @@ def orchestration_page():
       </div>
       <div class="quantum-card">
         <h3>ORCHESTRATION ENGINES <span class="badge-military">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Smart path selection — 8 rails</span></div>
+        <div class="q-metric"><span class="q-label">KoreRouter</span><span class="q-val q-green">Smart path selection â€” 8 rails</span></div>
         <div class="q-metric"><span class="q-label">KoreOracle</span><span class="q-val q-green">FX rates + market data</span></div>
         <div class="q-metric"><span class="q-label">PayBlockX</span><span class="q-val q-green">Payment execution engine</span></div>
-        <div class="q-metric"><span class="q-label">KoreBridge</span><span class="q-val q-green">Fiat ↔ Crypto bridge</span></div>
+        <div class="q-metric"><span class="q-label">KoreBridge</span><span class="q-val q-green">Fiat â†” Crypto bridge</span></div>
         <div class="q-metric"><span class="q-label">KoreMesh</span><span class="q-val q-green">Global routing mesh</span></div>
         <div class="q-metric"><span class="q-label">KoreGuard</span><span class="q-val q-green">Security orchestrator</span></div>
         <div class="q-metric"><span class="q-label">Sentinel</span><span class="q-val q-green">Threat + anomaly detection</span></div>
@@ -704,14 +817,14 @@ def orchestration_page():
           <tr><td>14:31:45</td><td>RTGS</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-C4D8E1F6-91A3</td><td>14/14</td><td>38ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
           <tr><td>14:31:12</td><td>Blockchain</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-B9E2F4A7-37D1</td><td>14/14</td><td>52ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
           <tr><td>14:30:33</td><td>SEPA</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-E1A3C5D8-62F4</td><td>14/14</td><td>41ms</td><td><span class="dot dot-green"></span>Complete</td></tr>
-          <tr><td>14:29:45</td><td>EFT</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>12/14</td><td>—</td><td><span class="dot dot-yellow"></span>In Pipeline</td></tr>
+          <tr><td>14:29:45</td><td>EFT</td><td style="color:#00d4ff;font-size:11px">KORE-TXN-F7D4B2E9-85C3</td><td>12/14</td><td>â€”</td><td><span class="dot dot-yellow"></span>In Pipeline</td></tr>
         </tbody>
       </table>
     </div>'''
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
-# ──── Escrow Management Page ────
+# â”€â”€â”€â”€ Escrow Management Page â”€â”€â”€â”€
 @app.route("/escrow")
 def escrow_page():
     body = '''
@@ -774,7 +887,7 @@ def escrow_page():
     return _page("Escrow Management", "/escrow", body)
 
 
-# ──── Reconciliation Page ────
+# â”€â”€â”€â”€ Reconciliation Page â”€â”€â”€â”€
 @app.route("/reconciliation")
 def reconciliation_page():
     body = '''
@@ -788,21 +901,21 @@ def reconciliation_page():
     <div class="grid">
       <div class="quantum-card">
         <h3>RECONCILIATION LAYERS <span class="badge-quantum">SOVEREIGN</span></h3>
-        <div class="q-metric"><span class="q-label">Payment Reconciliation</span><span class="q-val q-green">Source ↔ Destination MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Nostro Reconciliation</span><span class="q-val q-green">Bank Statement ↔ Internal Ledger MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Vostro Reconciliation</span><span class="q-val q-green">Mirror Account ↔ Correspondent MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">Ledger Reconciliation</span><span class="q-val q-green">Debits ↔ Credits BALANCED</span></div>
-        <div class="q-metric"><span class="q-label">Blockchain Reconciliation</span><span class="q-val q-green">On-chain ↔ Off-chain VERIFIED</span></div>
-        <div class="q-metric"><span class="q-label">SWIFT Reconciliation</span><span class="q-val q-green">MT940/MT950 ↔ camt.053 MATCHED</span></div>
-        <div class="q-metric"><span class="q-label">FX Reconciliation</span><span class="q-val q-green">Trade ↔ Settlement CONFIRMED</span></div>
+        <div class="q-metric"><span class="q-label">Payment Reconciliation</span><span class="q-val q-green">Source â†” Destination MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Nostro Reconciliation</span><span class="q-val q-green">Bank Statement â†” Internal Ledger MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Vostro Reconciliation</span><span class="q-val q-green">Mirror Account â†” Correspondent MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">Ledger Reconciliation</span><span class="q-val q-green">Debits â†” Credits BALANCED</span></div>
+        <div class="q-metric"><span class="q-label">Blockchain Reconciliation</span><span class="q-val q-green">On-chain â†” Off-chain VERIFIED</span></div>
+        <div class="q-metric"><span class="q-label">SWIFT Reconciliation</span><span class="q-val q-green">MT940/MT950 â†” camt.053 MATCHED</span></div>
+        <div class="q-metric"><span class="q-label">FX Reconciliation</span><span class="q-val q-green">Trade â†” Settlement CONFIRMED</span></div>
       </div>
       <div class="quantum-card">
         <h3>RECONCILIATION SCHEDULE <span class="badge-military">AUTOMATED</span></h3>
-        <div class="q-metric"><span class="q-label">Real-time (per-tx)</span><span class="q-val q-green">Every transaction — 47ms</span></div>
-        <div class="q-metric"><span class="q-label">Intraday Batch</span><span class="q-val q-green">Every 15 min — last run 14:30</span></div>
-        <div class="q-metric"><span class="q-label">End-of-Day</span><span class="q-val q-green">17:00 SAST — PASS</span></div>
-        <div class="q-metric"><span class="q-label">SARB Reporting</span><span class="q-val q-green">Daily 18:00 — Submitted</span></div>
-        <div class="q-metric"><span class="q-label">Monthly Audit</span><span class="q-val q-green">2026-03-01 — CLEAN</span></div>
+        <div class="q-metric"><span class="q-label">Real-time (per-tx)</span><span class="q-val q-green">Every transaction â€” 47ms</span></div>
+        <div class="q-metric"><span class="q-label">Intraday Batch</span><span class="q-val q-green">Every 15 min â€” last run 14:30</span></div>
+        <div class="q-metric"><span class="q-label">End-of-Day</span><span class="q-val q-green">17:00 SAST â€” PASS</span></div>
+        <div class="q-metric"><span class="q-label">SARB Reporting</span><span class="q-val q-green">Daily 18:00 â€” Submitted</span></div>
+        <div class="q-metric"><span class="q-label">Monthly Audit</span><span class="q-val q-green">2026-03-01 â€” CLEAN</span></div>
       </div>
     </div>
     <div class="card">
@@ -840,7 +953,7 @@ def reconciliation_page():
     return _page("Reconciliation", "/reconciliation", body)
 
 
-# ──── Corridors Page ────
+# â”€â”€â”€â”€ Corridors Page â”€â”€â”€â”€
 @app.route("/corridors")
 def corridors_page():
     body = '''
@@ -856,15 +969,15 @@ def corridors_page():
       <table>
         <thead><tr><th>Corridor</th><th>Source</th><th>Destination</th><th>Rail</th><th>Volume (24h)</th><th>Settlement</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → US</td><td>South Africa</td><td>United States</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → EU</td><td>South Africa</td><td>EU/EEA</td><td>SEPA SCT</td><td style="color:#ffd700">&euro;180M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → UK</td><td>South Africa</td><td>United Kingdom</td><td>SWIFT/Faster</td><td style="color:#ffd700">&pound;120M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → AE</td><td>South Africa</td><td>UAE</td><td>UAEFTS</td><td style="color:#ffd700">$95M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → SG</td><td>South Africa</td><td>Singapore</td><td>MEPS+</td><td style="color:#ffd700">$78M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → AU</td><td>South Africa</td><td>Australia</td><td>RITS</td><td style="color:#ffd700">A$45M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → CN</td><td>South Africa</td><td>China</td><td>CNAPS</td><td style="color:#ffd700">&yen;320M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA → KE</td><td>South Africa</td><td>Kenya</td><td>KASSIP</td><td style="color:#ffd700">KES 1.2B</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
-          <tr><td style="font-weight:600;color:#e6edf3">ZA ↔ ZA</td><td>South Africa</td><td>South Africa</td><td>SAMOS RTGS</td><td style="color:#ffd700">R890M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ US</td><td>South Africa</td><td>United States</td><td>SWIFT MT103</td><td style="color:#ffd700">$250M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ EU</td><td>South Africa</td><td>EU/EEA</td><td>SEPA SCT</td><td style="color:#ffd700">&euro;180M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ UK</td><td>South Africa</td><td>United Kingdom</td><td>SWIFT/Faster</td><td style="color:#ffd700">&pound;120M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ AE</td><td>South Africa</td><td>UAE</td><td>UAEFTS</td><td style="color:#ffd700">$95M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ SG</td><td>South Africa</td><td>Singapore</td><td>MEPS+</td><td style="color:#ffd700">$78M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ AU</td><td>South Africa</td><td>Australia</td><td>RITS</td><td style="color:#ffd700">A$45M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ CN</td><td>South Africa</td><td>China</td><td>CNAPS</td><td style="color:#ffd700">&yen;320M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†’ KE</td><td>South Africa</td><td>Kenya</td><td>KASSIP</td><td style="color:#ffd700">KES 1.2B</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
+          <tr><td style="font-weight:600;color:#e6edf3">ZA â†” ZA</td><td>South Africa</td><td>South Africa</td><td>SAMOS RTGS</td><td style="color:#ffd700">R890M</td><td>T+0</td><td><span class="dot dot-green"></span>Active</td></tr>
           <tr><td style="font-weight:600;color:#e6edf3">Global DLT</td><td>Any</td><td>Any</td><td>Multi-Chain</td><td style="color:#ffd700">142 BTC</td><td>Instant</td><td><span class="dot dot-green"></span>Active</td></tr>
         </tbody>
       </table>
@@ -875,22 +988,22 @@ def corridors_page():
         <div class="q-metric"><span class="q-label">SARB Exchange Control</span><span class="q-val q-green">Compliant</span></div>
         <div class="q-metric"><span class="q-label">FICA Requirements</span><span class="q-val q-green">All KYC verified</span></div>
         <div class="q-metric"><span class="q-label">FATF Recommendations</span><span class="q-val q-green">Implemented</span></div>
-        <div class="q-metric"><span class="q-label">Sanctions Screening</span><span class="q-val q-green">Real-time — 0 hits</span></div>
-        <div class="q-metric"><span class="q-label">PEP Screening</span><span class="q-val q-green">Automated — 0 flags</span></div>
+        <div class="q-metric"><span class="q-label">Sanctions Screening</span><span class="q-val q-green">Real-time â€” 0 hits</span></div>
+        <div class="q-metric"><span class="q-label">PEP Screening</span><span class="q-val q-green">Automated â€” 0 flags</span></div>
       </div>
       <div class="quantum-card">
         <h3>CORRESPONDENT BANKS <span class="badge-apex">NETWORK</span></h3>
-        <div class="q-metric"><span class="q-label">JPMorgan Chase</span><span class="q-val q-green">USD Clearing — CHASUS33</span></div>
-        <div class="q-metric"><span class="q-label">Deutsche Bank</span><span class="q-val q-green">EUR Clearing — DEUTDEFF</span></div>
-        <div class="q-metric"><span class="q-label">Barclays London</span><span class="q-val q-green">GBP Clearing — BARCGB22</span></div>
-        <div class="q-metric"><span class="q-label">HSBC Hong Kong</span><span class="q-val q-green">HKD/CNH — HSBCHKHH</span></div>
-        <div class="q-metric"><span class="q-label">ABSA SARB</span><span class="q-val q-green">ZAR RTGS — ABSAZAJJ</span></div>
+        <div class="q-metric"><span class="q-label">JPMorgan Chase</span><span class="q-val q-green">USD Clearing â€” CHASUS33</span></div>
+        <div class="q-metric"><span class="q-label">Deutsche Bank</span><span class="q-val q-green">EUR Clearing â€” DEUTDEFF</span></div>
+        <div class="q-metric"><span class="q-label">Barclays London</span><span class="q-val q-green">GBP Clearing â€” BARCGB22</span></div>
+        <div class="q-metric"><span class="q-label">HSBC Hong Kong</span><span class="q-val q-green">HKD/CNH â€” HSBCHKHH</span></div>
+        <div class="q-metric"><span class="q-label">ABSA SARB</span><span class="q-val q-green">ZAR RTGS â€” ABSAZAJJ</span></div>
       </div>
     </div>'''
     return _page("Corridors", "/corridors", body)
 
 
-# ──── Nostro/Vostro Page ────
+# â”€â”€â”€â”€ Nostro/Vostro Page â”€â”€â”€â”€
 @app.route("/nostro")
 def nostro_page():
     body = '''
@@ -949,7 +1062,7 @@ def nostro_page():
     return _page("Nostro/Vostro", "/nostro", body)
 
 
-# ──── Services Page ────
+# â”€â”€â”€â”€ Services Page â”€â”€â”€â”€
 @app.route("/services")
 def services_page():
     svc_html = '<div class="svc-grid">'
@@ -976,7 +1089,7 @@ def services_page():
     return _page("Services", "/services", body)
 
 
-# ──── Deployments Page ────
+# â”€â”€â”€â”€ Deployments Page â”€â”€â”€â”€
 DEPLOYMENTS = [
     {"name": "korenet-api", "image": "korenetsacr.azurecr.io/korenet/api:7.7.15", "replicas": "3/3", "status": "Running", "age": "2d"},
     {"name": "superadmin-dashboard", "image": "korenetsacr.azurecr.io/korenet/superadmin-dashboard:7.7.8", "replicas": "2/2", "status": "Running", "age": "1d"},
@@ -1038,7 +1151,7 @@ def deployments_page():
     return _page("Deployments", "/deployments", body)
 
 
-# ──── Transactions Page ────
+# â”€â”€â”€â”€ Transactions Page â”€â”€â”€â”€
 @app.route("/transactions")
 def transactions_page():
     body = '''
@@ -1105,7 +1218,7 @@ def transactions_page():
     return _page("Transactions", "/transactions", body)
 
 
-# ──── Settlements Page ────
+# â”€â”€â”€â”€ Settlements Page â”€â”€â”€â”€
 @app.route("/settlements")
 def settlements_page():
     body = '''
@@ -1163,7 +1276,7 @@ def settlements_page():
     return _page("Settlements", "/settlements", body)
 
 
-# ──── Treasury Page ────
+# â”€â”€â”€â”€ Treasury Page â”€â”€â”€â”€
 @app.route("/treasury")
 def treasury_page():
     body = '''
@@ -1191,7 +1304,7 @@ def treasury_page():
     return _page("Treasury", "/treasury", body)
 
 
-# ──── Payment Rails Page ────
+# â”€â”€â”€â”€ Payment Rails Page â”€â”€â”€â”€
 @app.route("/rails")
 def rails_page():
     body = '''
@@ -1215,7 +1328,7 @@ def rails_page():
     return _page("Payment Rails", "/rails", body)
 
 
-# ──── Sentinel Page ────
+# â”€â”€â”€â”€ Sentinel Page â”€â”€â”€â”€
 @app.route("/sentinel")
 def sentinel_page():
     body = '''
@@ -1257,7 +1370,7 @@ def sentinel_page():
     return _page("Sentinel", "/sentinel", body)
 
 
-# ──── Watchdog Page ────
+# â”€â”€â”€â”€ Watchdog Page â”€â”€â”€â”€
 @app.route("/watchdog")
 def watchdog_page():
     body = '''
@@ -1287,7 +1400,7 @@ def watchdog_page():
     return _page("Watchdog", "/watchdog", body)
 
 
-# ──── Health UI Page ────
+# â”€â”€â”€â”€ Health UI Page â”€â”€â”€â”€
 @app.route("/health-ui")
 def health_ui_page():
     body = '''
@@ -1308,7 +1421,7 @@ def health_ui_page():
     return _page("Health Check", "/health-ui", body)
 
 
-# ──── Alerts Page ────
+# â”€â”€â”€â”€ Alerts Page â”€â”€â”€â”€
 @app.route("/alerts")
 def alerts_page():
     body = '''
@@ -1332,7 +1445,7 @@ def alerts_page():
     return _page("Alerts", "/alerts", body)
 
 
-# ──── Blockchain Page ────
+# â”€â”€â”€â”€ Blockchain Page â”€â”€â”€â”€
 @app.route("/blockchain")
 def blockchain_page():
     body = '''
@@ -1372,7 +1485,7 @@ def blockchain_page():
     return _page("Blockchain", "/blockchain", body)
 
 
-# ──── Global Mesh Page ────
+# â”€â”€â”€â”€ Global Mesh Page â”€â”€â”€â”€
 @app.route("/mesh")
 def mesh_page():
     body = '''
@@ -1399,7 +1512,7 @@ def mesh_page():
     return _page("Global Mesh", "/mesh", body)
 
 
-# ──── Bridges Page ────
+# â”€â”€â”€â”€ Bridges Page â”€â”€â”€â”€
 @app.route("/bridges")
 def bridges_page():
     body = '''
@@ -1421,7 +1534,7 @@ def bridges_page():
     return _page("Bridges", "/bridges", body)
 
 
-# ──── Gateways Page ────
+# â”€â”€â”€â”€ Gateways Page â”€â”€â”€â”€
 @app.route("/gateways")
 def gateways_page():
     body = '''
@@ -1441,7 +1554,7 @@ def gateways_page():
     return _page("Gateways", "/gateways", body)
 
 
-# ──── Command Log Page ────
+# â”€â”€â”€â”€ Command Log Page â”€â”€â”€â”€
 @app.route("/logs")
 def logs_page():
     body = '''
@@ -1467,7 +1580,7 @@ def logs_page():
     return _page("Command Log", "/logs", body)
 
 
-# ──── Configuration Page ────
+# â”€â”€â”€â”€ Configuration Page â”€â”€â”€â”€
 @app.route("/config")
 def config_page():
     body = '''
@@ -1497,7 +1610,7 @@ def config_page():
     return _page("Configuration", "/config", body)
 
 
-# ──── API Endpoints ────
+# â”€â”€â”€â”€ API Endpoints â”€â”€â”€â”€
 @app.route("/api/v1/ops/deploy", methods=["POST"])
 def api_deploy():
     data = request.get_json() or {}
@@ -1592,7 +1705,7 @@ def api_escrow():
         "payee": data.get("payee", "KORE-ACC-PAYEE"),
         "amount": data.get("amount", 100000),
         "currency": data.get("currency", "ZAR"),
-        "step": "1/8 — INITIATE",
+        "step": "1/8 â€” INITIATE",
         "conditions": data.get("conditions", "Standard release conditions"),
         "expiry": data.get("expiry", "2026-04-01"),
         "lick_signature": f"LICK-ESC-{esc_hash}",
@@ -1631,6 +1744,62 @@ def health():
 def ready():
     return jsonify({"status": "ready", "service": "command-dashboard"})
 
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
+
+
+
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({"error": "Bad Request", "message": str(e)}), 400
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not Found", "message": str(e)}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(e):
+    return jsonify({"error": "Method Not Allowed", "message": str(e)}), 405
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

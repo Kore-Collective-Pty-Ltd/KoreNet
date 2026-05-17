@@ -92,7 +92,7 @@ class LICKVisibilityBlanket:
     def generate_lick_signature(self, data: str) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         return hmac.new(
-            self.lick_key.encode(),
+            self.lick_key,
             data.encode(),
             hashlib.sha256
         ).hexdigest()
@@ -271,7 +271,7 @@ class TracerDeliveryReportGenerator:
         canvas.setFillColor(colors.white)
         canvas.setFont('Helvetica', 9)
         canvas.drawCentredString(A4[0]/2, A4[1] - 45, 'Universal Financial Technology Platform | Registration: 2020/118214/07')
-        canvas.drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v77.7.7')
+        canvas.drawCentredString(A4[0]/2, A4[1] - 57, 'SWIFT TRACER DELIVERY REPORT | KoreNet Production Platform v7.7.7')
         
         canvas.restoreState()
     

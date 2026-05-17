@@ -34,7 +34,7 @@ Exec grpcurl inside:
 
 External grpcurl tests (after allowlist):
 - grpcurl -vv fabric.korenet.cloud:443 list
-- grpcurl -vv fabric.korenet.com:443 list
+- grpcurl -vv fabric.korenet.cloud:443 list
 - grpcurl -vv -plaintext 4.236.240.87:80 list
 
 Next:

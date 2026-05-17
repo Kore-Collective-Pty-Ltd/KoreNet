@@ -2,8 +2,8 @@ apiVersion: v2
 name: ledger-monitor
 description: Military-grade universal omniversal ledger monitoring with settlement and ULL integration
 type: application
-version: 77.7.7
-appVersion: 77.7.7
+version: 7.7.7
+appVersion: 7.7.7
 keywords:
   - ledger
   - monitoring

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcp-graph-config
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-mcp
+data:
+  TEAMS_TEAM_ID: "19:AGll7hWrvDciOmhLaq0gT3FPccSBvKYhx375FqRpdiA1@thread.tacv2"
+  TEAMS_CHANNEL_ID: "19:825b735d96d84b68b0af5a32db4f5b18@thread.tacv2"

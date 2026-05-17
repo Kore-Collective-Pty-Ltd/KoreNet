@@ -14,7 +14,7 @@ import os
 import sys
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from PIL import Image, ImageDraw, ImageFont
 
 VAULT_RECORD_FILE = "/tmp/hsbc_uk_vault_record.json"
@@ -98,7 +98,7 @@ def generate_blackscreen_before(vault_data):
     draw.text((50, y), "HSBC UK SOVEREIGN PERPETUAL VAULT - PRE-WITHDRAWAL STATE", fill=HEADER_COLOR, font=font_large)
     y += 50
     
-    timestamp = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     draw.text((50, y), f"Snapshot Timestamp: {timestamp}", fill=TEXT_COLOR, font=font_medium)
     y += 40
     draw.text((50, y), f"Monitoring Mode: PRODUCTION | Status: ACTIVE", fill=SUCCESS_COLOR, font=font_medium)
@@ -224,7 +224,7 @@ def generate_blackscreen_after(vault_data, withdrawal_data):
     draw.text((50, y), "HSBC UK SOVEREIGN PERPETUAL VAULT - POST-WITHDRAWAL STATE", fill=HEADER_COLOR, font=font_large)
     y += 50
     
-    timestamp = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')
+    timestamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     draw.text((50, y), f"Snapshot Timestamp: {timestamp}", fill=TEXT_COLOR, font=font_medium)
     y += 40
     draw.text((50, y), f"Monitoring Mode: PRODUCTION | Status: ACTIVE | Transfers: {withdrawal_data['total_withdrawals']} COMPLETED", fill=SUCCESS_COLOR, font=font_medium)
@@ -317,7 +317,7 @@ def main():
     print("="*80)
     print("HSBC UK VAULT - BLACK SCREEN MONITORING DASHBOARD GENERATOR")
     print("="*80)
-    print(f"[INFO] Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"[INFO] Timestamp: {datetime.now(timezone.utc).isoformat()}")
     
     print("\n[INFO] Loading vault record...")
     vault_data = load_vault_record()

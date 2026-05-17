@@ -58,9 +58,9 @@ KORE_NATION = {
     "jurisdiction": "South Africa  |  Global Sovereign Network",
     "swift":        "KORECOZA",
     "lei":          "KORENATIONSOVEREI001",
-    "custody_email":  "custody@korenation.net",
+    "custody_email":  "custody@korenation.korenet.cloud",
     "custody_phone":  "+27 11 568 1742",
-    "custody_portal": "https://verify.korenation.net",
+    "custody_portal": "https://verify.korenation.korenet.cloud",
     "reg":          "Sovereign Authority — Kore Collective (Pty) Ltd 2020/118214/07",
 }
 

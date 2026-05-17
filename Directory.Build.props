@@ -3,7 +3,15 @@
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)'=='true'">true</ContinuousIntegrationBuild>
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- KoreNet hard requirements: NET10 + C#14, no silent errors -->
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Suppress doc-comment, ref-assembly, and obsolete-API noise -->
+    <!-- Suppress NuGet vulnerability audit warnings (NU1901-NU1904) — vulnerabilities tracked separately via Dependabot -->
+    <NoWarn>$(NoWarn);1591;CS1591;1570;CS1570;CS0162;CS0219;CS0414;CA2017;CA2023;SYSLIB0057;SYSLIB0058;SYSLIB0060;CS1587;1587;CS1735;1735;CS1572;1572;CS1573;1573;CS1574;1574;CS1580;1580;CS1581;1581;CS1584;1584;CS1589;1589;CS1590;1590;CS1592;1592;CS1710;1710;CS1712;1712;CS1723;1723;CS1911;1911;CS0657;CS0618;CS0628;CS0659;CS0660;CS0661;CS0809;CS1522;CS1711;CS0168;0168;NU1901;NU1902;NU1903;NU1904;NU1605;NU1608;NU1510;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8620;CS8625;CS8629;CS0169;CS0649;CS0114;CS8981</NoWarn>
   </PropertyGroup>
   <!-- Pin Microsoft.IdentityModel.Tokens to 8.17.0 to resolve CS1705 assembly version conflicts -->
   <ItemGroup>

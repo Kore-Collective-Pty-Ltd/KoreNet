@@ -1,7 +1,7 @@
 {
   "$schema": "https://korenet.cloud/schemas/treasury-transfer-request.json",
   "description": "Sample CELESTIAL_QUANTUM profile treasury transfer request - Enhanced anomaly detection with global audit broadcast",
-  "version": "77.7.7",
+  "version": "7.7.7",
   "request": {
     "issuingBankName": "Citibank",
     "issuingBankCountry": "US",

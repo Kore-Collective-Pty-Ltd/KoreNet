@@ -12,7 +12,7 @@ using Common.Fabric.Audit;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Foundational Invariants Layer (FIL) Service - Version 77.7.7
+    /// Foundational Invariants Layer (FIL) Service - Version 7.7.7
     /// Implements Phase 1 (Transcendental Compilation) and Phase 2 (Inevitability Wiring).
     /// 
     /// Core Axioms Enforced:

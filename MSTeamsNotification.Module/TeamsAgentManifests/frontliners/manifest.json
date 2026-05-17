@@ -1,0 +1,287 @@
+﻿{
+    "$schema":  "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion":  "1.19",
+    "version":  "80.0.0",
+    "id":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+    "developer":  {
+                      "name":  "Kore Collective Pty Ltd",
+                      "websiteUrl":  "https://korenet.cloud",
+                      "privacyUrl":  "https://korenet.cloud/privacy",
+                      "termsOfUseUrl":  "https://korenet.cloud/terms"
+                  },
+    "name":  {
+                 "short":  "Frontliners",
+                 "full":  "Frontliners - First-Response Operations \u0026 Customer-Facing Bridge"
+             },
+    "description":  {
+                        "short":  "First-response operations and customer-facing escalation bridge",
+                        "full":  "Frontliners is the KoreNet first-response squad. It handles inbound support tickets, triages customer-facing payment issues, bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for institutional counterparties. Wired to EventBus, Graph API, and the bank-escalations Teams channel."
+                    },
+    "icons":  {
+                  "color":  "color.png",
+                  "outline":  "outline.png"
+              },
+    "accentColor":  "#E67E22",
+    "bots":  [
+                 {
+                     "botId":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+                     "scopes":  [
+                                    "team",
+                                    "personal",
+                                    "groupChat"
+                                ],
+                     "supportsFiles":  true,
+                     "isNotificationOnly":  false,
+                     "commandLists":  [
+                                          {
+                                              "scopes":  [
+                                                             "team",
+                                                             "personal",
+                                                             "groupChat"
+                                                         ],
+                                              "commands":  [
+                                                               {
+                                                                   "title":  "triage",
+                                                                   "description":  "Triage an inbound support ticket or bank escalation"
+                                                               },
+                                                               {
+                                                                   "title":  "escalate",
+                                                                   "description":  "Escalate a case to Ops with evidence pack"
+                                                               },
+                                                               {
+                                                                   "title":  "firstcontact",
+                                                                   "description":  "Run the first-contact playbook for a counterparty"
+                                                               },
+                                                               {
+                                                                   "title":  "handoff",
+                                                                   "description":  "Hand off a ticket to the specialist persona"
+                                                               },
+                                                               {
+                                                                   "title":  "queue",
+                                                                   "description":  "List the live frontliner queue"
+                                                               },
+                                                               {
+                                                                   "title":  "status",
+                                                                   "description":  "Get frontliner queue + SLA status"
+                                                               },
+                                                               {
+                                                                   "title":  "help",
+                                                                   "description":  "Show available commands"
+                                                               }
+                                                           ]
+                                          }
+                                      ]
+                 }
+             ],
+    "staticTabs":  [
+                       {
+                           "entityId":  "frontliners-queue",
+                           "name":  "Frontliner Queue",
+                           "contentUrl":  "https://api.korenet.cloud/frontliners-queue.html",
+                           "websiteUrl":  "https://api.korenet.cloud/frontliners-queue.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "bank-escalations",
+                           "name":  "Bank Escalations",
+                           "contentUrl":  "https://api.korenet.cloud/bank-escalations.html",
+                           "websiteUrl":  "https://api.korenet.cloud/bank-escalations.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "admin-portal",
+                           "name":  "Admin Portal",
+                           "contentUrl":  "https://admin.korenet.cloud",
+                           "websiteUrl":  "https://admin.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "superadmin-portal",
+                           "name":  "SuperAdmin",
+                           "contentUrl":  "https://admin.korenet.cloud/superadmin",
+                           "websiteUrl":  "https://admin.korenet.cloud/superadmin",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "customer-portal",
+                           "name":  "Portal",
+                           "contentUrl":  "https://portal.korenet.cloud",
+                           "websiteUrl":  "https://portal.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "ncd-portal",
+                           "name":  "NCD Portal",
+                           "contentUrl":  "https://ncd.korenet.cloud",
+                           "websiteUrl":  "https://ncd.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "crm-portal",
+                           "name":  "CRM",
+                           "contentUrl":  "https://crm.korenet.cloud",
+                           "websiteUrl":  "https://crm.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "cards-dashboard",
+                           "name":  "Cards",
+                           "contentUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/cards-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "overdrafts-dashboard",
+                           "name":  "Overdrafts",
+                           "contentUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "websiteUrl":  "https://api.korenet.cloud/overdrafts-dashboard.html",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       },
+                       {
+                           "entityId":  "banking-dashboard",
+                           "name":  "Banking",
+                           "contentUrl":  "https://banking.korenet.cloud",
+                           "websiteUrl":  "https://banking.korenet.cloud",
+                           "scopes":  [
+                                          "personal",
+                                          "team"
+                                      ]
+                       }
+                   ],
+    "webApplicationInfo":  {
+                               "id":  "dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+                               "resource":  "api://teams-bot.korenet.cloud/dcbe7b37-fc2f-43ed-84d0-a76f07442697"
+                           },
+    "permissions":  [
+                        "identity",
+                        "messageTeamMembers"
+                    ],
+    "validDomains":  [
+                         "teams-bot.korenet.cloud",
+                         "api.korenet.cloud",
+                         "admin.korenet.cloud",
+                         "korenet.cloud",
+                         "eventbus.korenet.cloud",
+                         "portal.korenet.cloud",
+                         "ncd.korenet.cloud",
+                         "crm.korenet.cloud",
+                         "cards.korenet.cloud",
+                         "banking.korenet.cloud",
+                         "superadmin.korenet.cloud"
+                     ],
+    "authorization":  {
+                          "permissions":  {
+                                              "resourceSpecific":  [
+                                                                       {
+                                                                           "name":  "ChannelMessage.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamsActivity.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "TeamMember.Read.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Read.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChannelMessage.Send.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "ChatMessage.Send.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "OnlineMeeting.ReadWrite.Chat",
+                                                                           "type":  "Delegated"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Sites.ReadWrite.All.Group",
+                                                                           "type":  "Application"
+                                                                       },
+                                                                       {
+                                                                           "name":  "Files.Read.Group",
+                                                                           "type":  "Delegated"
+                                                                       }
+                                                                   ]
+                                          }
+                      },
+    "configurableTabs":  [
+                             {
+                                 "configurationUrl":  "https://api.korenet.cloud/agent-config.html",
+                                 "canUpdateConfiguration":  true,
+                                 "scopes":  [
+                                                "team",
+                                                "groupChat"
+                                            ],
+                                 "context":  [
+                                                 "channelTab",
+                                                 "privateChatTab"
+                                             ]
+                             }
+                         ],
+    "copilotAgents":  {
+                          "declarativeAgents":  [
+                                                    {
+                                                        "id":  "da-dcbe7b37-fc2f-43ed-84d0-a76f07442697",
+                                                        "file":  "declarative-agent-manifest.json"
+                                                    }
+                                                ]
+                      },
+    "activities":  {
+                       "activityTypes":  [
+                                             {
+                                                 "type":  "agentResponse",
+                                                 "description":  "KoreNet agent response with EventBus routing",
+                                                 "templateText":  "{actor} agent responded to {trigger}"
+                                             },
+                                             {
+                                                 "type":  "errorEvent",
+                                                 "description":  "Error routed to KoreNet EventBus",
+                                                 "templateText":  "{component} error: {errorCode} - {message}"
+                                             },
+                                             {
+                                                 "type":  "runtimeAccessPosture",
+                                                 "description":  "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+                                                 "templateText":  "{agent} access posture: {status}"
+                                             },
+                                             {
+                                                 "type":  "trainingComplete",
+                                                 "description":  "Agent persona training contract and tool readiness are complete",
+                                                 "templateText":  "{agent} training complete for {capabilitySet}"
+                                             }
+                                         ]
+                   }
+}

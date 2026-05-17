@@ -4,6 +4,7 @@ Generate superadmin JWT token using certificate as secret
 """
 import jwt
 import datetime
+from datetime import timezone
 import hashlib
 import base64
 import os
@@ -46,8 +47,8 @@ payload = {
     ],
     "iss": "korenet.cloud",
     "aud": "api.korenet.cloud",
-    "iat": datetime.datetime.utcnow(),
-    "exp": datetime.datetime.utcnow() + datetime.timedelta(days=365),  # 1 year validity
+    "iat": datetime.datetime.now(timezone.utc),
+    "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(days=365),  # 1 year validity
     "jti": "superadmin-cert-token-2025",
 }
 

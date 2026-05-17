@@ -78,7 +78,13 @@ namespace Fabric.Data.Services
                 var existingAccount = await _nostroRepository.GetByVaultIdAsync(request.VaultId);
                 if (existingAccount != null)
                 {
-                    complianceIssues.Add($"Vault {request.VaultId} already has a Nostro account assigned");
+                    // Only flag as compliance issue if exact account_number+currency duplicate
+                    bool isDuplicate = existingAccount.AccountNumber == request.AccountNumber
+                        && existingAccount.Currency == request.Currency;
+                    if (isDuplicate)
+                    {
+                        complianceIssues.Add($"Vault {request.VaultId} already has a Nostro account assigned with account number {request.AccountNumber} in {request.Currency}");
+                    }
                 }
 
                 if (!string.IsNullOrWhiteSpace(request.Jurisdiction))
@@ -150,11 +156,18 @@ namespace Fabric.Data.Services
                 var existingAccount = await _nostroRepository.GetByVaultIdAsync(request.VaultId);
                 if (existingAccount != null)
                 {
-                    return new AssignNostroAccountResponse
+                    // Check if this exact account_number is already registered (true duplicate)
+                    // Multiple nostro/vostro accounts per vault are allowed for multi-currency vostro patterns
+                    var duplicate = existingAccount.AccountNumber == request.AccountNumber
+                        && existingAccount.Currency == request.Currency;
+                    if (duplicate)
                     {
-                        Success = false,
-                        Message = $"Vault {request.VaultId} already has a Nostro account assigned"
-                    };
+                        return new AssignNostroAccountResponse
+                        {
+                            Success = false,
+                            Message = $"Vault {request.VaultId} already has a Nostro account assigned with account number {request.AccountNumber} in {request.Currency}"
+                        };
+                    }
                 }
 
 

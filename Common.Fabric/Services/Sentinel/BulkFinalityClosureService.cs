@@ -15,7 +15,7 @@ namespace Common.Fabric.Services.Sentinel
 {
     /// <summary>
     /// BULK_FINALITY_CLOSURE Sentinel Service
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Implements the complete workflow for advancing all eligible transactions to terminal state:
     /// FINAL | VISIBLE | WITHDRAWABLE with APO = POSTED|FINAL and OPS_CASE = CLOSED

@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/command-dashboard
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -25,11 +25,11 @@ ingress:
     - command-dashboard.korenet.cloud
 resources:
   limits:
-    cpu: '1'
-    memory: 512Mi
+    cpu: '2'
+    memory: 4Gi
   requests:
-    cpu: 100m
-    memory: 128Mi
+    cpu: 200m
+    memory: 512Mi
 autoscaling:
   enabled: true
   minReplicas: 2

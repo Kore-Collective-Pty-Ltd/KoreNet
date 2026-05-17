@@ -53,7 +53,7 @@ KORE_NATION = {
 
 KORENET = {
     "name": "KoreNet",
-    "version": "Omega Ultra v77.7.7",
+    "version": "Omega Ultra v7.7.7",
     "type": "Distributed Financial Operations Platform",
     "operator": "Kore Collective (Pty) Ltd",
     "infrastructure": "Azure Kubernetes Service (AKS)",
@@ -108,7 +108,7 @@ def generate_sovereign_lick_signature(payload: str, variant: str = "sovereign") 
     
     message = f"{payload}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(),
+        lick_key,
         message.encode(),
         hashlib.sha256
     ).hexdigest()

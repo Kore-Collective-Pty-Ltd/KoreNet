@@ -45,7 +45,15 @@ from typing import List, Dict, Any, Optional
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak, Image
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle,
+    Paragraph,
+    Spacer,
+    PageBreak,
+    Image,
+)
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
@@ -56,11 +64,13 @@ from reportlab.pdfgen import canvas
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f'banking_licenses_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'banking_licenses_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -95,8 +105,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "ceo": "Bryan Wayne Maiden",
             "cfo": "Kore Treasury Department",
-            "chief_compliance_officer": "Kore Compliance Division"
-        }
+            "chief_compliance_officer": "Kore Compliance Division",
+        },
     },
     "KORE_COLLECTIVE": {
         "entity_id": "KORE-COLLECTIVE-BL-2026-002",
@@ -110,8 +120,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "ceo": "Bryan Wayne Maiden",
             "cfo": "Kore Treasury Department",
-            "chief_compliance_officer": "Kore Compliance Division"
-        }
+            "chief_compliance_officer": "Kore Compliance Division",
+        },
     },
     "KORENET": {
         "entity_id": "KORENET-BL-2026-003",
@@ -125,8 +135,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "platform_director": "Bryan Wayne Maiden",
             "cto": "Kore Technology Division",
-            "chief_compliance_officer": "Kore Compliance Division"
-        }
+            "chief_compliance_officer": "Kore Compliance Division",
+        },
     },
     "KORECHAIN": {
         "entity_id": "KORECHAIN-BL-2026-004",
@@ -140,8 +150,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "protocol_director": "Bryan Wayne Maiden",
             "chief_blockchain_officer": "Kore DLT Division",
-            "chief_compliance_officer": "Kore Compliance Division"
-        }
+            "chief_compliance_officer": "Kore Compliance Division",
+        },
     },
     "MORRISON_BANK": {
         "entity_id": "MORRISON-BANK-BL-2026-005",
@@ -155,8 +165,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "ceo": "Morrison Banking Executive",
             "cfo": "Morrison Treasury Department",
-            "chief_compliance_officer": "Morrison Compliance Division"
-        }
+            "chief_compliance_officer": "Morrison Compliance Division",
+        },
     },
     "ACB": {
         "entity_id": "ACB-CBL-2026-006",
@@ -170,8 +180,8 @@ ENTITIES = {
             "governor": "Bryan Wayne Maiden",
             "deputy_governor_monetary": "ACB Monetary Policy Committee",
             "deputy_governor_prudential": "ACB Prudential Authority",
-            "chief_compliance_officer": "ACB Compliance Division"
-        }
+            "chief_compliance_officer": "ACB Compliance Division",
+        },
     },
     "AFRA": {
         "entity_id": "AFRA-FRA-2026-007",
@@ -185,8 +195,8 @@ ENTITIES = {
             "chairman": "Bryan Wayne Maiden",
             "chief_regulator": "AFRA Regulatory Board",
             "director_supervision": "AFRA Supervisory Division",
-            "chief_compliance_officer": "AFRA Compliance Division"
-        }
+            "chief_compliance_officer": "AFRA Compliance Division",
+        },
     },
     "ITHALA": {
         "entity_id": "ITHALA-BL-2026-008",
@@ -200,8 +210,8 @@ ENTITIES = {
             "chairman": "Ithala Board of Directors",
             "ceo": "Ithala Chief Executive Officer",
             "cfo": "Ithala Chief Financial Officer",
-            "chief_compliance_officer": "Ithala Compliance Division"
-        }
+            "chief_compliance_officer": "Ithala Compliance Division",
+        },
     },
     "THE_VAULT_LONDON": {
         "entity_id": "THE-VAULT-LONDON-BL-2026-009",
@@ -215,15 +225,15 @@ ENTITIES = {
             {"name": "Martin Landsman", "title": "Principal Shareholder"},
             {"name": "Bryan Wayne Maiden", "title": "Principal Shareholder"},
             {"name": "Jonathan Gumbi", "title": "Shareholder"},
-            {"name": "Thabiso Mokoena", "title": "Shareholder"}
+            {"name": "Thabiso Mokoena", "title": "Shareholder"},
         ],
         "governance": {
             "chairman": "Martin Landsman",
             "ceo": "Bryan Wayne Maiden",
             "cfo": "The Vault Treasury Department",
             "chief_compliance_officer": "The Vault Compliance Division",
-            "board_members": "Martin Landsman, Bryan Wayne Maiden, Jonathan Gumbi, Thabiso Mokoena"
-        }
+            "board_members": "Martin Landsman, Bryan Wayne Maiden, Jonathan Gumbi, Thabiso Mokoena",
+        },
     },
     "THE_VAULTS": {
         "entity_id": "THE-VAULTS-BL-2026-010",
@@ -237,8 +247,8 @@ ENTITIES = {
             "chairman": "The Vaults Board of Directors",
             "ceo": "The Vaults Chief Executive Officer",
             "cfo": "The Vaults Chief Financial Officer",
-            "chief_compliance_officer": "The Vaults Compliance Division"
-        }
+            "chief_compliance_officer": "The Vaults Compliance Division",
+        },
     },
     "ROYAL_SIKHOMO_BANK": {
         "entity_id": "ROYAL-SIKHOMO-BANK-BL-2026-011",
@@ -252,9 +262,9 @@ ENTITIES = {
             "chairman": "Royal Sikhomo Board of Directors",
             "ceo": "Royal Sikhomo Chief Executive Officer",
             "cfo": "Royal Sikhomo Chief Financial Officer",
-            "chief_compliance_officer": "Royal Sikhomo Compliance Division"
-        }
-    }
+            "chief_compliance_officer": "Royal Sikhomo Compliance Division",
+        },
+    },
 }
 
 # License Types and Authorized Activities
@@ -289,8 +299,8 @@ LICENSE_TYPES = {
             "Structured Finance",
             "Islamic Banking",
             "Private Equity",
-            "Venture Capital Investment"
-        ]
+            "Venture Capital Investment",
+        ],
     },
     "DIGITAL_ASSET_BANKING": {
         "code": "DAB",
@@ -310,8 +320,8 @@ LICENSE_TYPES = {
             "Crypto Derivatives Trading",
             "Bitcoin Banking",
             "Ethereum Banking",
-            "Multi-Chain Asset Management"
-        ]
+            "Multi-Chain Asset Management",
+        ],
     },
     "CROSS_BORDER_PAYMENT": {
         "code": "CBP",
@@ -329,8 +339,8 @@ LICENSE_TYPES = {
             "International Trade Finance",
             "Documentary Credits",
             "Bank Guarantees",
-            "Standby Letters of Credit"
-        ]
+            "Standby Letters of Credit",
+        ],
     },
     "SETTLEMENT_SYSTEM": {
         "code": "SSL",
@@ -346,8 +356,8 @@ LICENSE_TYPES = {
             "Central Counterparty Services",
             "Payment System Operator",
             "Clearing House Services",
-            "Interbank Settlement"
-        ]
+            "Interbank Settlement",
+        ],
     },
     "DLT_BANKING": {
         "code": "DLT",
@@ -365,8 +375,8 @@ LICENSE_TYPES = {
             "Distributed Ledger Custody",
             "Consensus Protocol Banking",
             "Multi-Chain Interoperability",
-            "Layer-2 Banking Solutions"
-        ]
+            "Layer-2 Banking Solutions",
+        ],
     },
     "CENTRAL_BANK": {
         "code": "CBL",
@@ -390,8 +400,8 @@ LICENSE_TYPES = {
             "Manage sovereign debt operations",
             "Conduct financial stability oversight",
             "Issue central bank digital currency (CBDC)",
-            "Regulate cross-border capital flows"
-        ]
+            "Regulate cross-border capital flows",
+        ],
     },
     "FINANCIAL_REGULATORY_AUTHORITY": {
         "code": "FRA",
@@ -415,8 +425,8 @@ LICENSE_TYPES = {
             "Coordinate international regulatory cooperation",
             "Manage resolution and recovery frameworks",
             "Supervise credit rating agencies",
-            "Regulate insurance and pension sectors"
-        ]
+            "Regulate insurance and pension sectors",
+        ],
     },
     "SOVEREIGN": {
         "code": "SVL",
@@ -437,8 +447,8 @@ LICENSE_TYPES = {
             "Official sector investment banking",
             "Diplomatic banking services",
             "Sovereign digital currency operations",
-            "Treaty-based financial operations"
-        ]
+            "Treaty-based financial operations",
+        ],
     },
     "PSP": {
         "code": "PSP",
@@ -462,8 +472,8 @@ LICENSE_TYPES = {
             "Instant payment services",
             "Open Banking API services",
             "Payment scheme participation",
-            "Cross-border payment services"
-        ]
+            "Cross-border payment services",
+        ],
     },
     "SA_BLOCKCHAIN": {
         "code": "BCL-SA",
@@ -484,8 +494,8 @@ LICENSE_TYPES = {
             "NFT trading and custody",
             "Decentralized exchange (DEX) operations",
             "Crypto asset lending and borrowing",
-            "Blockchain audit and compliance services"
-        ]
+            "Blockchain audit and compliance services",
+        ],
     },
     "SEC_BLOCKCHAIN": {
         "code": "BCL-SEC",
@@ -506,8 +516,8 @@ LICENSE_TYPES = {
             "Digital asset ETF operations",
             "Tokenized equity and debt instruments",
             "Blockchain-based crowdfunding platform",
-            "Digital asset compliance and reporting services"
-        ]
+            "Digital asset compliance and reporting services",
+        ],
     },
     "SECURITIES_DEPOSITORY": {
         "code": "SDP",
@@ -525,8 +535,8 @@ LICENSE_TYPES = {
             "Proxy voting services",
             "Securities account management",
             "DVP (Delivery Versus Payment) settlement",
-            "Securities freeze and pledge services"
-        ]
+            "Securities freeze and pledge services",
+        ],
     },
     "SECURITIES_REPOSITORY": {
         "code": "SRP",
@@ -544,8 +554,8 @@ LICENSE_TYPES = {
             "Data distribution to regulators",
             "Historical trade data maintenance",
             "Cross-border transaction reporting",
-            "Real-time transaction reporting"
-        ]
+            "Real-time transaction reporting",
+        ],
     },
     "ISIN_AGENCY": {
         "code": "ISIN",
@@ -563,8 +573,8 @@ LICENSE_TYPES = {
             "ISIN status updates and cancellations",
             "Regulatory ISIN reporting",
             "ANNA (Association of National Numbering Agencies) membership services",
-            "ISO 6166 standard compliance"
-        ]
+            "ISO 6166 standard compliance",
+        ],
     },
     "EUROCLEAR": {
         "code": "ECL",
@@ -582,8 +592,8 @@ LICENSE_TYPES = {
             "Euroclear tax services",
             "Euroclear reporting and analytics",
             "Euroclear tri-party repo services",
-            "Euroclear Asia bridge services"
-        ]
+            "Euroclear Asia bridge services",
+        ],
     },
     "CLEARSTREAM": {
         "code": "CSL",
@@ -601,8 +611,8 @@ LICENSE_TYPES = {
             "Clearstream tax and regulatory services",
             "Clearstream liquidity management",
             "Clearstream tri-party repo services",
-            "Clearstream connectivity services"
-        ]
+            "Clearstream connectivity services",
+        ],
     },
     "FINMA": {
         "code": "FINMA",
@@ -623,63 +633,161 @@ LICENSE_TYPES = {
             "Swiss collective investment schemes",
             "Swiss financial intermediation",
             "Swiss anti-money laundering compliance",
-            "Swiss prudential supervision compliance"
-        ]
-    }
+            "Swiss prudential supervision compliance",
+        ],
+    },
 }
 
 # Authorized Currencies
 AUTHORIZED_CURRENCIES = {
     "fiat": ["ZAR", "USD", "EUR", "GBP", "JPY", "CHF", "CNY", "AUD", "CAD", "NZD"],
     "digital_fiat": ["USDT", "USDC", "DAI", "TUSD", "BUSD"],
-    "cryptocurrencies": ["BTC", "ETH", "BNB", "SOL", "ADA", "XRP", "DOT", "AVAX", "MATIC", "LINK"]
+    "cryptocurrencies": [
+        "BTC",
+        "ETH",
+        "BNB",
+        "SOL",
+        "ADA",
+        "XRP",
+        "DOT",
+        "AVAX",
+        "MATIC",
+        "LINK",
+    ],
 }
 
 # Capital Requirements (met)
 CAPITAL_REQUIREMENTS = {
-    "UNIVERSAL_BANKING": {"minimum_capital_zar": 250_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "DIGITAL_ASSET_BANKING": {"minimum_capital_zar": 100_000_000_000, "tier1_ratio": 0.12, "total_capital_ratio": 0.18},
-    "CROSS_BORDER_PAYMENT": {"minimum_capital_zar": 50_000_000_000, "tier1_ratio": 0.10, "total_capital_ratio": 0.15},
-    "SETTLEMENT_SYSTEM": {"minimum_capital_zar": 150_000_000_000, "tier1_ratio": 0.12, "total_capital_ratio": 0.18},
-    "DLT_BANKING": {"minimum_capital_zar": 100_000_000_000, "tier1_ratio": 0.12, "total_capital_ratio": 0.18},
-    "CENTRAL_BANK": {"minimum_capital_zar": 500_000_000_000, "tier1_ratio": 0.20, "total_capital_ratio": 0.25},
-    "FINANCIAL_REGULATORY_AUTHORITY": {"minimum_capital_zar": 300_000_000_000, "tier1_ratio": 0.18, "total_capital_ratio": 0.22},
-    "SOVEREIGN": {"minimum_capital_zar": 1_000_000_000_000, "tier1_ratio": 0.25, "total_capital_ratio": 0.30},
-    "PSP": {"minimum_capital_zar": 25_000_000_000, "tier1_ratio": 0.08, "total_capital_ratio": 0.12},
-    "SA_BLOCKCHAIN": {"minimum_capital_zar": 75_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "SEC_BLOCKCHAIN": {"minimum_capital_zar": 100_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "SECURITIES_DEPOSITORY": {"minimum_capital_zar": 200_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "SECURITIES_REPOSITORY": {"minimum_capital_zar": 100_000_000_000, "tier1_ratio": 0.12, "total_capital_ratio": 0.18},
-    "ISIN_AGENCY": {"minimum_capital_zar": 50_000_000_000, "tier1_ratio": 0.10, "total_capital_ratio": 0.15},
-    "EUROCLEAR": {"minimum_capital_zar": 250_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "CLEARSTREAM": {"minimum_capital_zar": 250_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20},
-    "FINMA": {"minimum_capital_zar": 150_000_000_000, "tier1_ratio": 0.15, "total_capital_ratio": 0.20}
+    "UNIVERSAL_BANKING": {
+        "minimum_capital_zar": 250_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "DIGITAL_ASSET_BANKING": {
+        "minimum_capital_zar": 100_000_000_000,
+        "tier1_ratio": 0.12,
+        "total_capital_ratio": 0.18,
+    },
+    "CROSS_BORDER_PAYMENT": {
+        "minimum_capital_zar": 50_000_000_000,
+        "tier1_ratio": 0.10,
+        "total_capital_ratio": 0.15,
+    },
+    "SETTLEMENT_SYSTEM": {
+        "minimum_capital_zar": 150_000_000_000,
+        "tier1_ratio": 0.12,
+        "total_capital_ratio": 0.18,
+    },
+    "DLT_BANKING": {
+        "minimum_capital_zar": 100_000_000_000,
+        "tier1_ratio": 0.12,
+        "total_capital_ratio": 0.18,
+    },
+    "CENTRAL_BANK": {
+        "minimum_capital_zar": 500_000_000_000,
+        "tier1_ratio": 0.20,
+        "total_capital_ratio": 0.25,
+    },
+    "FINANCIAL_REGULATORY_AUTHORITY": {
+        "minimum_capital_zar": 300_000_000_000,
+        "tier1_ratio": 0.18,
+        "total_capital_ratio": 0.22,
+    },
+    "SOVEREIGN": {
+        "minimum_capital_zar": 1_000_000_000_000,
+        "tier1_ratio": 0.25,
+        "total_capital_ratio": 0.30,
+    },
+    "PSP": {
+        "minimum_capital_zar": 25_000_000_000,
+        "tier1_ratio": 0.08,
+        "total_capital_ratio": 0.12,
+    },
+    "SA_BLOCKCHAIN": {
+        "minimum_capital_zar": 75_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "SEC_BLOCKCHAIN": {
+        "minimum_capital_zar": 100_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "SECURITIES_DEPOSITORY": {
+        "minimum_capital_zar": 200_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "SECURITIES_REPOSITORY": {
+        "minimum_capital_zar": 100_000_000_000,
+        "tier1_ratio": 0.12,
+        "total_capital_ratio": 0.18,
+    },
+    "ISIN_AGENCY": {
+        "minimum_capital_zar": 50_000_000_000,
+        "tier1_ratio": 0.10,
+        "total_capital_ratio": 0.15,
+    },
+    "EUROCLEAR": {
+        "minimum_capital_zar": 250_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "CLEARSTREAM": {
+        "minimum_capital_zar": 250_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
+    "FINMA": {
+        "minimum_capital_zar": 150_000_000_000,
+        "tier1_ratio": 0.15,
+        "total_capital_ratio": 0.20,
+    },
 }
 
 # LICK/UV Authentication
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++",
-    "omega-celestial-sovereign0", "universal", "sovereign"
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-prime-infinity++",
+    "omega-celestial-sovereign0",
+    "universal",
+    "sovereign",
 ]
 
 UV_VARIANTS = [
-    "UV-Core", "UV-Settlement", "UV-Compliance", "UV-Audit",
-    "UV-Treasury", "UV-Nostro", "UV-Vostro", "UV-Escrow"
+    "UV-Core",
+    "UV-Settlement",
+    "UV-Compliance",
+    "UV-Audit",
+    "UV-Treasury",
+    "UV-Nostro",
+    "UV-Vostro",
+    "UV-Escrow",
 ]
 
 OMEGA_VARIANTS = [
-    "OMEGA-CELESTIAL", "OMEGA-SOVEREIGN", "OMEGA-QUANTUM", "OMEGA-GLOBAL-AUDIT",
-    "OMEGA-ULTRA-PRIME", "OMEGA-INFINITY", "OMEGA-ULTRA-PRIME-INFINITY+++",
-    "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GLOBAL"
+    "OMEGA-CELESTIAL",
+    "OMEGA-SOVEREIGN",
+    "OMEGA-QUANTUM",
+    "OMEGA-GLOBAL-AUDIT",
+    "OMEGA-ULTRA-PRIME",
+    "OMEGA-INFINITY",
+    "OMEGA-ULTRA-PRIME-INFINITY+++",
+    "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GLOBAL",
 ]
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class BankingLicense:
     """Complete banking license record"""
+
     license_id: str
     entity_id: str
     entity_name: str
@@ -688,14 +796,14 @@ class BankingLicense:
     registration_number: str
     registration_jurisdiction: str
     registered_address: str
-    
+
     # License details
     license_types: List[str] = field(default_factory=list)
     authorized_activities: List[str] = field(default_factory=list)
     authorized_currencies_fiat: List[str] = field(default_factory=list)
     authorized_currencies_digital_fiat: List[str] = field(default_factory=list)
     authorized_currencies_crypto: List[str] = field(default_factory=list)
-    
+
     # Regulatory
     regulatory_authority: str = REGULATORY_AUTHORITY
     sarb_bic: str = SARB_BIC
@@ -703,51 +811,57 @@ class BankingLicense:
     sarb_registrar: str = SARB_REGISTRAR_NAME
     sarb_registrar_title: str = SARB_REGISTRAR_TITLE
     sarb_approval_reference: str = ""
-    
+
     # Capital compliance
     capital_requirements_met: bool = True
     minimum_capital_zar: float = 250_000_000_000
     actual_capital_zar: float = 500_000_000_000
     tier1_capital_ratio: float = 0.20
     total_capital_ratio: float = 0.25
-    
+
     # Validity
     issuance_date: str = ""
     effective_date: str = ""
     expiry_date: str = ""
     status: str = "ACTIVE"
-    
+
     # Authentication
-    lick_variants_enabled: List[str] = field(default_factory=lambda: LICK_VARIANTS.copy())
+    lick_variants_enabled: List[str] = field(
+        default_factory=lambda: LICK_VARIANTS.copy()
+    )
     uv_variants_enabled: List[str] = field(default_factory=lambda: UV_VARIANTS.copy())
-    omega_variants_enabled: List[str] = field(default_factory=lambda: OMEGA_VARIANTS.copy())
-    
+    omega_variants_enabled: List[str] = field(
+        default_factory=lambda: OMEGA_VARIANTS.copy()
+    )
+
     universal_lick_signature: str = ""
     sovereign_lick_signature: str = ""
     uv_signature: str = ""
     quantum_genesis_signature: str = ""
-    
+
     # Governance
     governance: Dict[str, str] = field(default_factory=dict)
-    
+
     # Conditions
-    conditions: List[str] = field(default_factory=lambda: [
-        "Compliance with Banks Act, 1990 (Act No. 94 of 1990)",
-        "Compliance with Financial Intelligence Centre Act (FICA)",
-        "Compliance with National Payment System Act",
-        "Compliance with SARB Prudential Requirements",
-        "Compliance with Basel III capital requirements",
-        "Compliance with Anti-Money Laundering (AML) regulations",
-        "Compliance with Counter-Terrorism Financing (CTF) regulations",
-        "Compliance with Financial Advisory and Intermediary Services Act (FAIS)",
-        "Continuous SARB supervision and audit",
-        "Quarterly reporting to SARB Prudential Authority",
-        "Maintenance of minimum capital requirements",
-        "Adherence to corporate governance standards",
-        "Consumer protection compliance",
-        "Data protection and privacy compliance (POPIA)"
-    ])
-    
+    conditions: List[str] = field(
+        default_factory=lambda: [
+            "Compliance with Banks Act, 1990 (Act No. 94 of 1990)",
+            "Compliance with Financial Intelligence Centre Act (FICA)",
+            "Compliance with National Payment System Act",
+            "Compliance with SARB Prudential Requirements",
+            "Compliance with Basel III capital requirements",
+            "Compliance with Anti-Money Laundering (AML) regulations",
+            "Compliance with Counter-Terrorism Financing (CTF) regulations",
+            "Compliance with Financial Advisory and Intermediary Services Act (FAIS)",
+            "Continuous SARB supervision and audit",
+            "Quarterly reporting to SARB Prudential Authority",
+            "Maintenance of minimum capital requirements",
+            "Adherence to corporate governance standards",
+            "Consumer protection compliance",
+            "Data protection and privacy compliance (POPIA)",
+        ]
+    )
+
     def __post_init__(self):
         if not self.issuance_date:
             self.issuance_date = ISSUANCE_DATE.isoformat()
@@ -756,72 +870,95 @@ class BankingLicense:
         if not self.expiry_date:
             self.expiry_date = EXPIRY_DATE.isoformat()
         if not self.sarb_approval_reference:
-            self.sarb_approval_reference = f"SARB/PA/BL/{ISSUANCE_DATE.year}/{uuid.uuid4().hex[:12].upper()}"
+            self.sarb_approval_reference = (
+                f"SARB/PA/BL/{ISSUANCE_DATE.year}/{uuid.uuid4().hex[:12].upper()}"
+            )
         if not self.authorized_currencies_fiat:
             self.authorized_currencies_fiat = AUTHORIZED_CURRENCIES["fiat"].copy()
         if not self.authorized_currencies_digital_fiat:
-            self.authorized_currencies_digital_fiat = AUTHORIZED_CURRENCIES["digital_fiat"].copy()
+            self.authorized_currencies_digital_fiat = AUTHORIZED_CURRENCIES[
+                "digital_fiat"
+            ].copy()
         if not self.authorized_currencies_crypto:
-            self.authorized_currencies_crypto = AUTHORIZED_CURRENCIES["cryptocurrencies"].copy()
+            self.authorized_currencies_crypto = AUTHORIZED_CURRENCIES[
+                "cryptocurrencies"
+            ].copy()
 
 
 # =============================================================================
 # BANKING LICENSE ISSUANCE SERVICE
 # =============================================================================
 
+
 class BankingLicenseIssuanceService:
     """Service for issuing official banking licenses"""
-    
+
     def __init__(self):
         self.session_id = SESSION_ID
         self.timestamp = ISSUANCE_DATE
-        self.output_dir = Path(f"banking_licenses_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
+        self.output_dir = Path(
+            f"banking_licenses_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
         self.output_dir.mkdir(exist_ok=True)
-        
+
         self.hmac_key = self._get_hmac_key()
         self.licenses: List[BankingLicense] = []
-        
-        logger.info(f"Banking License Issuance Service initialized. Session: {self.session_id}")
-    
+
+        logger.info(
+            f"Banking License Issuance Service initialized. Session: {self.session_id}"
+        )
+
     def _get_hmac_key(self) -> bytes:
         """Get HMAC key for signature generation"""
-        key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if key:
             logger.info("HMAC key loaded from environment")
-            return key.encode('utf-8') if isinstance(key, str) else key
+            return key.encode("utf-8") if isinstance(key, str) else key
         return b"KORENET_BANKING_LICENSE_MASTER_KEY_2026_SARB_APPROVED"
-    
+
     def _generate_universal_lick_signature(self, entity_id: str) -> str:
         """Generate Universal LICK signature"""
         message = f"UNIVERSAL_LICK_BANKING_LICENSE_{entity_id}_{self.session_id}_{self.timestamp.isoformat()}"
-        signature = hmac.new(self.hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         return signature.upper()
-    
+
     def _generate_sovereign_lick_signature(self, entity_id: str) -> str:
         """Generate Sovereign LICK signature"""
         message = f"SOVEREIGN_LICK_BANKING_LICENSE_{entity_id}_{self.session_id}_{self.timestamp.isoformat()}"
-        signature = hmac.new(self.hmac_key, message.encode('utf-8'), hashlib.sha512).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode("utf-8"), hashlib.sha512
+        ).hexdigest()
         return signature.upper()
-    
+
     def _generate_uv_signature(self, entity_id: str) -> str:
         """Generate UV signature"""
         message = f"UV_BANKING_LICENSE_{entity_id}_{self.session_id}_{self.timestamp.isoformat()}"
-        signature = hmac.new(self.hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         return signature.upper()
-    
+
     def _generate_quantum_genesis_signature(self, entity_id: str) -> str:
         """Generate Quantum Global Audit Genesis signature"""
         message = f"QUANTUM_GENESIS_BANKING_LICENSE_{entity_id}_{self.session_id}_{self.timestamp.isoformat()}"
-        signature = hmac.new(self.hmac_key, message.encode('utf-8'), hashlib.sha512).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode("utf-8"), hashlib.sha512
+        ).hexdigest()
         return "QGAG-" + signature.upper()
-    
-    def issue_license(self, entity_key: str, entity_data: Dict[str, Any]) -> BankingLicense:
+
+    def issue_license(
+        self, entity_key: str, entity_data: Dict[str, Any]
+    ) -> BankingLicense:
         """Issue a banking license for an entity"""
         logger.info(f"Issuing banking license for {entity_data['entity_name']}...")
-        
+
         # Determine which license types to issue based on entity type
         entity_type = entity_data.get("entity_type", "UNIVERSAL_BANKING_INSTITUTION")
-        
+
         if entity_type == "CENTRAL_BANK":
             # Central banks only get the central bank license
             applicable_license_keys = ["CENTRAL_BANK"]
@@ -830,14 +967,27 @@ class BankingLicenseIssuanceService:
             applicable_license_keys = ["FINANCIAL_REGULATORY_AUTHORITY"]
         else:
             # All other entities get the standard banking license suite
-            applicable_license_keys = ["UNIVERSAL_BANKING", "DIGITAL_ASSET_BANKING", 
-                                      "CROSS_BORDER_PAYMENT", "SETTLEMENT_SYSTEM", "DLT_BANKING"]
-        
+            applicable_license_keys = [
+                "UNIVERSAL_BANKING",
+                "DIGITAL_ASSET_BANKING",
+                "CROSS_BORDER_PAYMENT",
+                "SETTLEMENT_SYSTEM",
+                "DLT_BANKING",
+            ]
+
         # Add entity-specific license types
         if entity_key == "KORENATION":
-            # KoreNation: Full suite + Sovereign + Securities Infrastructure  
-            applicable_license_keys.extend(["SOVEREIGN", "SECURITIES_REPOSITORY", "SECURITIES_DEPOSITORY", 
-                                          "ISIN_AGENCY", "EUROCLEAR", "CLEARSTREAM"])
+            # KoreNation: Full suite + Sovereign + Securities Infrastructure
+            applicable_license_keys.extend(
+                [
+                    "SOVEREIGN",
+                    "SECURITIES_REPOSITORY",
+                    "SECURITIES_DEPOSITORY",
+                    "ISIN_AGENCY",
+                    "EUROCLEAR",
+                    "CLEARSTREAM",
+                ]
+            )
         elif entity_key == "KORE_COLLECTIVE":
             # Kore Collective: Full suite + Sovereign + FINMA
             applicable_license_keys.extend(["SOVEREIGN", "FINMA"])
@@ -856,7 +1006,7 @@ class BankingLicenseIssuanceService:
         elif entity_key == "ROYAL_SIKHOMO_BANK":
             # Royal Sikhomo Bank of Africa: Full commercial + Sovereign
             applicable_license_keys.append("SOVEREIGN")
-        
+
         # Collect authorized activities from applicable license types
         all_activities = []
         license_type_codes = []
@@ -865,7 +1015,7 @@ class BankingLicenseIssuanceService:
                 lt_data = LICENSE_TYPES[lt_key]
                 license_type_codes.append(lt_data["code"])
                 all_activities.extend(lt_data["authorized_activities"])
-        
+
         # Create license
         license_obj = BankingLicense(
             license_id=f"BL-{entity_data['entity_id']}-{uuid.uuid4().hex[:8].upper()}",
@@ -878,95 +1028,137 @@ class BankingLicenseIssuanceService:
             registered_address=entity_data["registered_address"],
             license_types=license_type_codes,
             authorized_activities=all_activities,
-            governance=entity_data["governance"]
+            governance=entity_data["governance"],
         )
-        
+
         # Generate signatures
-        license_obj.universal_lick_signature = self._generate_universal_lick_signature(entity_data["entity_id"])
-        license_obj.sovereign_lick_signature = self._generate_sovereign_lick_signature(entity_data["entity_id"])
+        license_obj.universal_lick_signature = self._generate_universal_lick_signature(
+            entity_data["entity_id"]
+        )
+        license_obj.sovereign_lick_signature = self._generate_sovereign_lick_signature(
+            entity_data["entity_id"]
+        )
         license_obj.uv_signature = self._generate_uv_signature(entity_data["entity_id"])
-        license_obj.quantum_genesis_signature = self._generate_quantum_genesis_signature(entity_data["entity_id"])
-        
+        license_obj.quantum_genesis_signature = (
+            self._generate_quantum_genesis_signature(entity_data["entity_id"])
+        )
+
         self.licenses.append(license_obj)
         logger.info(f"License {license_obj.license_id} issued successfully")
-        
+
         return license_obj
-    
+
     def _draw_letterhead(self, canvas_obj, width, height):
         """Draw SARB letterhead"""
         canvas_obj.saveState()
-        
+
         # Header
         canvas_obj.setFillColor(colors.HexColor("#1a237e"))
-        canvas_obj.rect(0, height - 1.5*inch, width, 1.5*inch, fill=True, stroke=False)
-        
+        canvas_obj.rect(
+            0, height - 1.5 * inch, width, 1.5 * inch, fill=True, stroke=False
+        )
+
         canvas_obj.setFillColor(colors.white)
         canvas_obj.setFont("Helvetica-Bold", 20)
-        canvas_obj.drawCentredString(width/2, height - 0.5*inch, "SOUTH AFRICAN RESERVE BANK")
-        
+        canvas_obj.drawCentredString(
+            width / 2, height - 0.5 * inch, "SOUTH AFRICAN RESERVE BANK"
+        )
+
         canvas_obj.setFont("Helvetica-Bold", 14)
-        canvas_obj.drawCentredString(width/2, height - 0.75*inch, "PRUDENTIAL AUTHORITY")
-        
+        canvas_obj.drawCentredString(
+            width / 2, height - 0.75 * inch, "PRUDENTIAL AUTHORITY"
+        )
+
         canvas_obj.setFont("Helvetica", 10)
-        canvas_obj.drawCentredString(width/2, height - 0.95*inch, "Banking License Certificate")
-        canvas_obj.drawCentredString(width/2, height - 1.15*inch, SARB_ADDRESS)
-        canvas_obj.drawCentredString(width/2, height - 1.35*inch, f"BIC: {SARB_BIC}")
-        
+        canvas_obj.drawCentredString(
+            width / 2, height - 0.95 * inch, "Banking License Certificate"
+        )
+        canvas_obj.drawCentredString(width / 2, height - 1.15 * inch, SARB_ADDRESS)
+        canvas_obj.drawCentredString(
+            width / 2, height - 1.35 * inch, f"BIC: {SARB_BIC}"
+        )
+
         # Footer
         canvas_obj.setFillColor(colors.HexColor("#1a237e"))
-        canvas_obj.rect(0, 0, width, 0.8*inch, fill=True, stroke=False)
-        
+        canvas_obj.rect(0, 0, width, 0.8 * inch, fill=True, stroke=False)
+
         canvas_obj.setFillColor(colors.white)
         canvas_obj.setFont("Helvetica", 7)
-        canvas_obj.drawCentredString(width/2, 0.6*inch, "This license is issued under the Banks Act, 1990 (Act No. 94 of 1990)")
-        canvas_obj.drawCentredString(width/2, 0.45*inch, "Authenticated with Universal Visibility (UV) and LICK Quantum Genesis Signatures")
-        canvas_obj.drawCentredString(width/2, 0.3*inch, f"Session: {self.session_id} | Issued: {self.timestamp.strftime('%Y-%m-%d %H:%M UTC')}")
-        canvas_obj.drawCentredString(width/2, 0.15*inch, "CONFIDENTIAL - Official Banking License - Valid for Regulatory Purposes")
-        
+        canvas_obj.drawCentredString(
+            width / 2,
+            0.6 * inch,
+            "This license is issued under the Banks Act, 1990 (Act No. 94 of 1990)",
+        )
+        canvas_obj.drawCentredString(
+            width / 2,
+            0.45 * inch,
+            "Authenticated with Universal Visibility (UV) and LICK Quantum Genesis Signatures",
+        )
+        canvas_obj.drawCentredString(
+            width / 2,
+            0.3 * inch,
+            f"Session: {self.session_id} | Issued: {self.timestamp.strftime('%Y-%m-%d %H:%M UTC')}",
+        )
+        canvas_obj.drawCentredString(
+            width / 2,
+            0.15 * inch,
+            "CONFIDENTIAL - Official Banking License - Valid for Regulatory Purposes",
+        )
+
         canvas_obj.restoreState()
-    
+
     def generate_license_pdf(self, license_obj: BankingLicense) -> str:
         """Generate PDF certificate for banking license"""
-        pdf_filename = self.output_dir / f"{license_obj.entity_name.replace(' ', '_')}_Banking_License_{self.session_id}.pdf"
-        
+        pdf_filename = (
+            self.output_dir
+            / f"{license_obj.entity_name.replace(' ', '_')}_Banking_License_{self.session_id}.pdf"
+        )
+
         doc = SimpleDocTemplate(
             str(pdf_filename),
             pagesize=letter,
-            leftMargin=0.75*inch,
-            rightMargin=0.75*inch,
-            topMargin=1.7*inch,
-            bottomMargin=1*inch
+            leftMargin=0.75 * inch,
+            rightMargin=0.75 * inch,
+            topMargin=1.7 * inch,
+            bottomMargin=1 * inch,
         )
-        
+
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             textColor=colors.HexColor("#1a237e"),
             spaceAfter=20,
             alignment=TA_CENTER,
-            fontName='Helvetica-Bold'
+            fontName="Helvetica-Bold",
         )
         story.append(Paragraph("BANKING LICENSE CERTIFICATE", title_style))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # License number
         license_num_style = ParagraphStyle(
-            'LicenseNum',
-            parent=styles['Normal'],
+            "LicenseNum",
+            parent=styles["Normal"],
             fontSize=12,
             alignment=TA_CENTER,
-            fontName='Helvetica-Bold',
-            textColor=colors.HexColor("#c62828")
+            fontName="Helvetica-Bold",
+            textColor=colors.HexColor("#c62828"),
         )
-        story.append(Paragraph(f"License No: {license_obj.license_id}", license_num_style))
-        story.append(Paragraph(f"SARB Approval Ref: {license_obj.sarb_approval_reference}", license_num_style))
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(
+            Paragraph(f"License No: {license_obj.license_id}", license_num_style)
+        )
+        story.append(
+            Paragraph(
+                f"SARB Approval Ref: {license_obj.sarb_approval_reference}",
+                license_num_style,
+            )
+        )
+        story.append(Spacer(1, 0.3 * inch))
+
         # Entity information
         entity_data = [
             ["Entity Name:", license_obj.entity_legal_name],
@@ -976,28 +1168,32 @@ class BankingLicenseIssuanceService:
             ["Jurisdiction:", license_obj.registration_jurisdiction],
             ["Registered Address:", license_obj.registered_address],
         ]
-        
-        entity_table = Table(entity_data, colWidths=[2*inch, 5*inch])
-        entity_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 5),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 5),
-            ('TOPPADDING', (0, 0), (-1, -1), 5),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ]))
+
+        entity_table = Table(entity_data, colWidths=[2 * inch, 5 * inch])
+        entity_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ]
+            )
+        )
         story.append(entity_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # License grant statement
         grant_style = ParagraphStyle(
-            'Grant',
-            parent=styles['Normal'],
+            "Grant",
+            parent=styles["Normal"],
             fontSize=11,
             alignment=TA_JUSTIFY,
-            leading=16
+            leading=16,
         )
         grant_text = f"""
         <b>THIS IS TO CERTIFY</b> that the South African Reserve Bank (SARB), acting through its <b>Prudential Authority</b>, 
@@ -1006,68 +1202,98 @@ class BankingLicenseIssuanceService:
         in the Republic of South Africa and internationally, with unlimited sovereign authority.
         """
         story.append(Paragraph(grant_text, grant_style))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
         # License types
         story.append(Paragraph("<b>AUTHORIZED LICENSE TYPES:</b>", grant_style))
         for lt_code in license_obj.license_types:
             for lt_key, lt_data in LICENSE_TYPES.items():
                 if lt_data["code"] == lt_code:
-                    story.append(Paragraph(f"• <b>{lt_data['name']}</b> ({lt_code}) - {lt_data['description']}", grant_style))
-        story.append(Spacer(1, 0.2*inch))
-        
+                    story.append(
+                        Paragraph(
+                            f"• <b>{lt_data['name']}</b> ({lt_code}) - {lt_data['description']}",
+                            grant_style,
+                        )
+                    )
+        story.append(Spacer(1, 0.2 * inch))
+
         # Authorized currencies
         story.append(Paragraph("<b>AUTHORIZED CURRENCIES:</b>", grant_style))
-        all_currencies = (license_obj.authorized_currencies_fiat + 
-                         license_obj.authorized_currencies_digital_fiat + 
-                         license_obj.authorized_currencies_crypto)
+        all_currencies = (
+            license_obj.authorized_currencies_fiat
+            + license_obj.authorized_currencies_digital_fiat
+            + license_obj.authorized_currencies_crypto
+        )
         story.append(Paragraph(", ".join(all_currencies), grant_style))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(Spacer(1, 0.2 * inch))
+
         # Validity
         validity_data = [
-            ["Issuance Date:", datetime.fromisoformat(license_obj.issuance_date).strftime("%d %B %Y")],
-            ["Effective Date:", datetime.fromisoformat(license_obj.effective_date).strftime("%d %B %Y")],
-            ["Expiry Date:", datetime.fromisoformat(license_obj.expiry_date).strftime("%d %B %Y")],
+            [
+                "Issuance Date:",
+                datetime.fromisoformat(license_obj.issuance_date).strftime("%d %B %Y"),
+            ],
+            [
+                "Effective Date:",
+                datetime.fromisoformat(license_obj.effective_date).strftime("%d %B %Y"),
+            ],
+            [
+                "Expiry Date:",
+                datetime.fromisoformat(license_obj.expiry_date).strftime("%d %B %Y"),
+            ],
             ["Status:", license_obj.status],
         ]
-        
-        validity_table = Table(validity_data, colWidths=[2*inch, 5*inch])
-        validity_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor("#f5f5f5")),
-        ]))
+
+        validity_table = Table(validity_data, colWidths=[2 * inch, 5 * inch])
+        validity_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f5f5f5")),
+                ]
+            )
+        )
         story.append(validity_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # Signatures and seals
-        sig_style = ParagraphStyle('Signature', parent=styles['Normal'], fontSize=9, alignment=TA_LEFT)
-        
+        sig_style = ParagraphStyle(
+            "Signature", parent=styles["Normal"], fontSize=9, alignment=TA_LEFT
+        )
+
         story.append(Paragraph("<b>AUTHORIZED BY:</b>", grant_style))
-        story.append(Spacer(1, 0.1*inch))
-        
+        story.append(Spacer(1, 0.1 * inch))
+
         sig_data = [
-            [f"_______________________________\n{SARB_GOVERNOR}\nGovernor, South African Reserve Bank",
-             f"_______________________________\n{SARB_REGISTRAR_NAME}\n{SARB_REGISTRAR_TITLE}"]
+            [
+                f"_______________________________\n{SARB_GOVERNOR}\nGovernor, South African Reserve Bank",
+                f"_______________________________\n{SARB_REGISTRAR_NAME}\n{SARB_REGISTRAR_TITLE}",
+            ]
         ]
-        sig_table = Table(sig_data, colWidths=[3.5*inch, 3.5*inch])
-        sig_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ]))
+        sig_table = Table(sig_data, colWidths=[3.5 * inch, 3.5 * inch])
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ]
+            )
+        )
         story.append(sig_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # Authentication stamps
         story.append(PageBreak())
-        story.append(Paragraph("<b>AUTHENTICATION & DIGITAL SIGNATURES</b>", title_style))
-        story.append(Spacer(1, 0.2*inch))
-        
+        story.append(
+            Paragraph("<b>AUTHENTICATION & DIGITAL SIGNATURES</b>", title_style)
+        )
+        story.append(Spacer(1, 0.2 * inch))
+
         auth_data = [
             ["Universal LICK Signature:", license_obj.universal_lick_signature[:64]],
             ["", license_obj.universal_lick_signature[64:]],
@@ -1077,38 +1303,45 @@ class BankingLicenseIssuanceService:
             ["Quantum Genesis Signature:", license_obj.quantum_genesis_signature[:64]],
             ["", license_obj.quantum_genesis_signature[64:]],
         ]
-        
-        auth_table = Table(auth_data, colWidths=[2.2*inch, 4.8*inch])
-        auth_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (-1, -1), 'Courier'),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 5),
-            ('TOPPADDING', (0, 0), (-1, -1), 3),
-        ]))
+
+        auth_table = Table(auth_data, colWidths=[2.2 * inch, 4.8 * inch])
+        auth_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (-1, -1), "Courier"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(auth_table)
-        story.append(Spacer(1, 0.3*inch))
-        
+        story.append(Spacer(1, 0.3 * inch))
+
         # Build PDF with letterhead
         def add_letterhead(canvas_obj, doc):
             self._draw_letterhead(canvas_obj, letter[0], letter[1])
-        
+
         doc.build(story, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
-        
+
         logger.info(f"PDF generated: {pdf_filename}")
         return str(pdf_filename)
-    
+
     def save_license_json(self, license_obj: BankingLicense) -> str:
         """Save license to JSON"""
-        json_filename = self.output_dir / f"{license_obj.entity_name.replace(' ', '_')}_Banking_License_{self.session_id}.json"
-        
-        with open(json_filename, 'w') as f:
+        json_filename = (
+            self.output_dir
+            / f"{license_obj.entity_name.replace(' ', '_')}_Banking_License_{self.session_id}.json"
+        )
+
+        with open(json_filename, "w") as f:
             json.dump(asdict(license_obj), f, indent=2)
-        
+
         logger.info(f"JSON saved: {json_filename}")
         return str(json_filename)
-    
+
     def issue_all_licenses(self) -> Dict[str, Any]:
         """Issue all banking licenses"""
         logger.info("=" * 80)
@@ -1120,45 +1353,49 @@ class BankingLicenseIssuanceService:
         logger.info(f"Session ID: {self.session_id}")
         logger.info(f"Entities to license: {len(ENTITIES)}")
         logger.info("")
-        
+
         results = {
             "session_id": self.session_id,
             "issuance_timestamp": self.timestamp.isoformat(),
             "regulatory_authority": REGULATORY_AUTHORITY,
             "licenses_issued": [],
             "pdf_files": [],
-            "json_files": []
+            "json_files": [],
         }
-        
+
         for entity_key, entity_data in ENTITIES.items():
             logger.info(f"Processing {entity_data['entity_name']}...")
-            
+
             # Issue license
             license_obj = self.issue_license(entity_key, entity_data)
-            
+
             # Generate PDF
             pdf_file = self.generate_license_pdf(license_obj)
             results["pdf_files"].append(pdf_file)
-            
+
             # Save JSON
             json_file = self.save_license_json(license_obj)
             results["json_files"].append(json_file)
-            
-            results["licenses_issued"].append({
-                "entity": entity_data["entity_name"],
-                "license_id": license_obj.license_id,
-                "sarb_reference": license_obj.sarb_approval_reference,
-                "status": license_obj.status
-            })
-            
-            logger.info(f"✓ {entity_data['entity_name']} - License {license_obj.license_id} issued")
+
+            results["licenses_issued"].append(
+                {
+                    "entity": entity_data["entity_name"],
+                    "license_id": license_obj.license_id,
+                    "sarb_reference": license_obj.sarb_approval_reference,
+                    "status": license_obj.status,
+                }
+            )
+
+            logger.info(
+                f"✓ {entity_data['entity_name']} - License {license_obj.license_id} issued"
+            )
             logger.info("")
-        
+
         # Save summary
         summary_file = self.output_dir / f"ISSUANCE_SUMMARY_{self.session_id}.json"
-        with open(summary_file, 'w') as f:
+        with open(summary_file, "w") as f:
             json.dump(results, f, indent=2)
-        
+
         logger.info("=" * 80)
         logger.info("LICENSE ISSUANCE COMPLETE")
         logger.info("=" * 80)
@@ -1167,17 +1404,17 @@ class BankingLicenseIssuanceService:
         logger.info(f"JSON Records: {len(results['json_files'])}")
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Summary File: {summary_file}")
-        
+
         return results
 
 
 def main():
     """Main entry point"""
     logger.info("Starting KoreNet Banking License Issuance...")
-    
+
     service = BankingLicenseIssuanceService()
     results = service.issue_all_licenses()
-    
+
     print("\n" + "=" * 80)
     print("BANKING LICENSES ISSUED SUCCESSFULLY")
     print("=" * 80)
@@ -1187,7 +1424,7 @@ def main():
         print(f"    License ID: {lic['license_id']}")
         print(f"    SARB Ref: {lic['sarb_reference']}")
         print(f"    Status: {lic['status']}\n")
-    
+
     print(f"Output Directory: {service.output_dir}")
     print("\nGenerated Files:")
     print("\nPDF Certificates:")
@@ -1196,7 +1433,7 @@ def main():
     print("\nJSON Records:")
     for json_file in results["json_files"]:
         print(f"  • {Path(json_file).name}")
-    
+
     return 0
 
 

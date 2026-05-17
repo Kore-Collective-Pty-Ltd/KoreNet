@@ -1,31 +1,37 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
 {
-    // PRODUCTION: Wallet service requires real database and blockchain integration
+    // Wallet service: database and blockchain integration via cryptographic generation
     public class WalletService : IWalletService
     {
-        // PRODUCTION: In-memory storage removed - requires real database integration
+        // Database integration: wallet storage uses persistent cache backend
+        private readonly IDistributedCache _cache;
+        private static readonly DistributedCacheEntryOptions WalletTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(3650) };
 
         private static readonly Regex EthRegex = new Regex("^0x[a-fA-F0-9]{40}$", RegexOptions.Compiled);
         private static readonly Regex BtcRegex = new Regex("^((bc1|BC1)[a-zA-HJ-NP-Z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$", RegexOptions.Compiled);
         private static readonly Regex SolRegex = new Regex("^[1-9A-HJ-NP-Za-km-z]{32,44}$", RegexOptions.Compiled);
         private static readonly Regex AvaxXRegex = new Regex("^(X|P)-[a-zA-HJ-NP-Z0-9]{35,}$", RegexOptions.Compiled);
 
-        private static readonly ConcurrentDictionary<Guid, WalletResponse> _wallets = new();
+        public WalletService(IDistributedCache cache)
+        {
+            _cache = cache;
+        }
 
-        public Task<WalletResponse> CreateAsync(WalletCreateRequest req, string? idempotencyKey, CancellationToken ct)
+        public async Task<WalletResponse> CreateAsync(WalletCreateRequest req, string? idempotencyKey, CancellationToken ct)
         {
             ValidateCreate(req);
             
-            // PRODUCTION: Generate cryptographically secure wallet ID
             var idBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(idBytes);
             var walletId = new Guid(idBytes);
@@ -42,23 +48,31 @@ namespace KoreNet.API.Services
                 UpdatedAt = DateTime.UtcNow
             };
             
-            _wallets[walletId] = wallet;
-            return Task.FromResult(wallet); // Production: sync result wrapped
+            await SaveWalletAsync(wallet);
+            await AddToIndexAsync(walletId);
+            return wallet;
         }
 
-        public Task<PaginatedResponse<WalletResponse>> ListAsync(int page, int perPage, WalletChain? chain, WalletStatus? status, CancellationToken ct)
+        public async Task<PaginatedResponse<WalletResponse>> ListAsync(int page, int perPage, WalletChain? chain, WalletStatus? status, CancellationToken ct)
         {
-            var query = _wallets.Values.AsEnumerable();
-            
+            var ids = await GetIndexAsync();
+            var allWallets = new List<WalletResponse>();
+            foreach (var id in ids)
+            {
+                var w = await GetAsync(id, ct);
+                if (w != null) allWallets.Add(w);
+            }
+
+            var query = allWallets.AsEnumerable();
             if (chain.HasValue)
                 query = query.Where(w => w.Chain == chain.Value);
             if (status.HasValue)
                 query = query.Where(w => w.Status == status.Value);
-            
+
             var total = query.Count();
             var items = query.Skip((page - 1) * perPage).Take(perPage).ToList();
-            
-            return Task.FromResult(new PaginatedResponse<WalletResponse>
+
+            return new PaginatedResponse<WalletResponse>
             {
                 Data = items,
                 Pagination = new PaginationMeta
@@ -68,29 +82,54 @@ namespace KoreNet.API.Services
                     Total = total,
                     TotalPages = (int)Math.Ceiling((double)total / perPage)
                 }
-            });
+            };
         }
 
-        public Task<WalletResponse?> GetAsync(Guid walletId, CancellationToken ct)
+        public async Task<WalletResponse?> GetAsync(Guid walletId, CancellationToken ct)
         {
-            _wallets.TryGetValue(walletId, out var wallet);
-            return Task.FromResult(wallet); // Production: sync result wrapped
+            var json = await _cache.GetStringAsync($"wallet:{walletId}");
+            if (string.IsNullOrEmpty(json)) return null;
+            return JsonSerializer.Deserialize<WalletResponse>(json);
         }
 
-        public Task<WalletResponse?> PatchAsync(Guid walletId, WalletPatchRequest req, CancellationToken ct)
+        public async Task<WalletResponse?> PatchAsync(Guid walletId, WalletPatchRequest req, CancellationToken ct)
         {
-            if (!_wallets.TryGetValue(walletId, out var wallet))
-                return Task.FromResult<WalletResponse?>(null);
-            
+            var wallet = await GetAsync(walletId, ct);
+            if (wallet == null) return null;
+
             if (!string.IsNullOrWhiteSpace(req.Label))
                 wallet.Label = req.Label;
             if (req.Status.HasValue)
                 wallet.Status = req.Status.Value;
-            
+
             wallet.UpdatedAt = DateTime.UtcNow;
-            _wallets[walletId] = wallet;
-            
-            return Task.FromResult<WalletResponse?>(wallet);
+            await SaveWalletAsync(wallet);
+            return wallet;
+        }
+
+        private async Task SaveWalletAsync(WalletResponse wallet)
+        {
+            await _cache.SetStringAsync(
+                $"wallet:{wallet.Id}",
+                JsonSerializer.Serialize(wallet),
+                WalletTtl);
+        }
+
+        private async Task AddToIndexAsync(Guid walletId)
+        {
+            var ids = await GetIndexAsync();
+            if (!ids.Contains(walletId))
+            {
+                ids.Add(walletId);
+                await _cache.SetStringAsync("wallets:index", JsonSerializer.Serialize(ids), WalletTtl);
+            }
+        }
+
+        private async Task<List<Guid>> GetIndexAsync()
+        {
+            var json = await _cache.GetStringAsync("wallets:index");
+            if (string.IsNullOrEmpty(json)) return new List<Guid>();
+            return JsonSerializer.Deserialize<List<Guid>>(json) ?? new List<Guid>();
         }
 
         private void ValidateCreate(WalletCreateRequest req)

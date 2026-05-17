@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-PAY PACK V77.7.7 — USD 2,000,000,000.00 Kore Collective to JPMorgan Chase — Hire One Vet
+PAY PACK V7.7.7 — USD 2,000,000,000.00 Kore Collective to JPMorgan Chase — Hire One Vet
 =========================================================================================
 
-Generates a comprehensive 23-page Pay Pack PDF using the locked v77.7.7 template.
+Generates a comprehensive 23-page Pay Pack PDF using the locked v7.7.7 template.
 
 Originator: Kore Collective Pty Ltd
 Beneficiary: Hire One Vet
@@ -84,7 +84,7 @@ TX_2B_USD_JPM_HIRE_ONE_VET = {
 
 def main():
     print("\n" + "=" * 80)
-    print("PAY PACK V77.7.7 — USD 2,000,000,000.00")
+    print("PAY PACK V7.7.7 — USD 2,000,000,000.00")
     print("KORE COLLECTIVE PTY LTD → JPMORGAN CHASE — HIRE ONE VET")
     print("'Final NCD' Locked Template — Production Grade")
     print("=" * 80)
@@ -97,7 +97,7 @@ def main():
     print(f"\nOutput directory: {output_dir}")
 
     # Generate Pay Pack PDF
-    print("\n[1/1] Generating Pay Pack V77.7.7 PDF...")
+    print("\n[1/1] Generating Pay Pack V7.7.7 PDF...")
     pdf_path = generate_final_pack_for_transaction(
         TX_2B_USD_JPM_HIRE_ONE_VET, output_dir
     )

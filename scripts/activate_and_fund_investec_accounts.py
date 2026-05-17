@@ -19,7 +19,7 @@ import sys
 import json
 import requests
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -71,7 +71,7 @@ CARD_DELIVERY_ADDRESS = {
 
 def log_operation(operation: str, status: str, details: Dict[str, Any] = None):
     """Log operation with timestamp"""
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(timezone.utc).isoformat() + "Z"
     log_entry = {
         "timestamp": timestamp,
         "operation": operation,
@@ -252,7 +252,7 @@ def activate_account_features(
         "entity_name": entity_name,
         "features_activated": features_activated,
         "total_features": len(features_activated),
-        "timestamp": datetime.utcnow().isoformat() + "Z"
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
     }
 
 
@@ -326,7 +326,7 @@ def broadcast_kyc_validation(
             "entity_name": entity_name,
             "entity_type": entity_type,
             "validation_status": "APPROVED",
-            "validation_date": datetime.utcnow().isoformat() + "Z",
+            "validation_date": datetime.now(timezone.utc).isoformat() + "Z",
             "compliance_checks": {
                 "identity_verification": "PASSED",
                 "aml_screening": "PASSED",
@@ -392,7 +392,7 @@ def broadcast_proof_of_reserves(
         "eventType": "PROOF_OF_RESERVES_SNAPSHOT",
         "kycData": {
             "snapshot_type": "proof_of_reserves",
-            "snapshot_date": datetime.utcnow().isoformat() + "Z",
+            "snapshot_date": datetime.now(timezone.utc).isoformat() + "Z",
             "reserve_composition": {
                 "source_vault_id": KCSA_VAULT_ID,
                 "source_vault_name": "KCSA Master Vault",
@@ -420,12 +420,12 @@ def broadcast_proof_of_reserves(
             "compliance_status": "FULLY_RESERVED",
             "audit_trail": {
                 "audited_by": "KoreNet Internal Audit",
-                "audit_date": datetime.utcnow().isoformat() + "Z",
+                "audit_date": datetime.now(timezone.utc).isoformat() + "Z",
                 "audit_status": "VERIFIED"
             },
             "blockchain_anchor": {
                 "anchor_type": "ULL",
-                "anchor_timestamp": datetime.utcnow().isoformat() + "Z"
+                "anchor_timestamp": datetime.now(timezone.utc).isoformat() + "Z"
             }
         },
         "recipients": [
@@ -482,7 +482,7 @@ def move_to_production_mode(account_id: str, entity_name: str) -> Dict[str, Any]
             "fraud_detection": True,
             "transaction_alerts": True
         },
-        "activated_at": datetime.utcnow().isoformat() + "Z",
+        "activated_at": datetime.now(timezone.utc).isoformat() + "Z",
         "activated_by": "bryan-maiden"
     }
     
@@ -505,7 +505,7 @@ def main():
     print("\n" + "="*80)
     print("INVESTEC ACCOUNT ACTIVATION AND FUNDING")
     print("="*80)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Source Vault: {KCSA_VAULT_ID}")
     print(f"Total Funding: 6.5B ZAR (3B + 1B + 1B + 1B + 250M + 250M)")
     print("="*80)
@@ -669,10 +669,10 @@ def main():
             print(f"   Virtual Card: Issued")
         print(f"   Status: Production Ready")
     
-    output_file = f"investec_activation_results_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    output_file = f"investec_activation_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, 'w') as f:
         json.dump({
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "workflow": "investec_account_activation_and_funding",
             "results": results,
             "accounts": accounts_data,

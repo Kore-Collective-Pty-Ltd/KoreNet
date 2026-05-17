@@ -17,37 +17,43 @@ Author: Devin AI
 Date: 2025-11-26
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import logging
-import requests
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
-    from azure.keyvault.secrets import SecretClient
     import jwt
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
+    from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
-    print("Warning: Azure SDK not available. Will use environment variables for secrets.")
+    print(
+        "Warning: Azure SDK not available. Will use environment variables for secrets."
+    )
 
 # Production JWT Secret (from prod-values-akskoreneet.yaml)
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f'citibank_eib_khadja_250m_swift_send_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'citibank_eib_khadja_250m_swift_send_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -67,7 +73,7 @@ PAYMENT_CONFIG = {
     "value_date": datetime.now(timezone.utc).strftime("%y%m%d"),
     "value_date_display": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "reference": "EIB KHADJA SETTLEMENT",
-    "purpose": "Trade Finance Settlement"
+    "purpose": "Trade Finance Settlement",
 }
 
 # Source Account: Kore Collective Citibank NY Bronx
@@ -79,7 +85,7 @@ SOURCE_ACCOUNT = {
     "address": "550 Hunts Point Ave., Bronx, NY 10474, USA",
     "swift": "CITIUS33XXX",
     "country": "US",
-    "registration": "2020/118214/07"
+    "registration": "2020/118214/07",
 }
 
 # Beneficiary: EIB Khadja
@@ -91,7 +97,7 @@ BENEFICIARY = {
     "swift": "MEBLAEADXXX",
     "branch": "034",
     "address": "Emirates Islamic Bank Tower, Dubai, United Arab Emirates",
-    "country": "AE"
+    "country": "AE",
 }
 
 # Vault ID for sovereign LICK
@@ -103,14 +109,14 @@ class CitibankEIBKhadja250MSwiftSender:
     Orchestrator for 250M USD MT103 SWIFT send from Citibank to EIB Khadja
     with Universal and Sovereign LICK authentication.
     """
-    
+
     def __init__(self):
         self.operation_id = str(uuid.uuid4())
         self.session_id = str(int(datetime.now().timestamp()))
         self.jwt_token = None
         self.lick_secret = None
         self.timestamp = datetime.now(timezone.utc)
-        
+
         self.results = {
             "operation_id": self.operation_id,
             "session_id": self.session_id,
@@ -119,15 +125,15 @@ class CitibankEIBKhadja250MSwiftSender:
             "uetr": UETR,
             "kore_id": KORE_ID,
             "status": "in_progress",
-            "steps": []
+            "steps": [],
         }
-    
+
     def _fetch_azure_secret(self, secret_name: str) -> Optional[str]:
         """Fetch secret from Azure Key Vault using Service Principal"""
         if not AZURE_AVAILABLE:
             logger.warning(f"Azure SDK not available, cannot fetch {secret_name}")
             return None
-        
+
         try:
             # Try Service Principal credentials from environment
             sp_json = os.getenv("Azure_Service_Principal")
@@ -136,12 +142,12 @@ class CitibankEIBKhadja250MSwiftSender:
                 credential = ClientSecretCredential(
                     tenant_id=sp["tenantId"],
                     client_id=sp["clientId"],
-                    client_secret=sp["clientSecret"]
+                    client_secret=sp["clientSecret"],
                 )
                 logger.info("Using Azure Service Principal credentials")
             else:
                 credential = DefaultAzureCredential()
-            
+
             client = SecretClient(vault_url=KEY_VAULT_URL, credential=credential)
             secret = client.get_secret(secret_name)
             logger.info(f"Successfully retrieved secret: {secret_name}")
@@ -149,7 +155,7 @@ class CitibankEIBKhadja250MSwiftSender:
         except Exception as e:
             logger.error(f"Failed to retrieve secret {secret_name}: {e}")
             return None
-    
+
     def _generate_jwt_token(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with enhanced permissions"""
         payload = {
@@ -157,15 +163,23 @@ class CitibankEIBKhadja250MSwiftSender:
             "email": "superadmin@korenet.vip",
             "roles": [
                 "superadmin",
-                "vault:create", "vault:read", "vault:write", "vault:delete",
-                "transfer:execute", "transfer:read", "transfer:write",
+                "vault:create",
+                "vault:read",
+                "vault:write",
+                "vault:delete",
+                "transfer:execute",
+                "transfer:read",
+                "transfer:write",
                 "blockchain:production",
-                "swift:send", "swift:mt103", "swift:gpi",
-                "escrow:create", "escrow:release",
+                "swift:send",
+                "swift:mt103",
+                "swift:gpi",
+                "escrow:create",
+                "escrow:release",
                 "settlement:execute",
                 "payment:execute",
                 "ull:broadcast",
-                "orchestrator:execute"
+                "orchestrator:execute",
             ],
             "permissions": ["*"],
             "iss": "korenet.cloud",
@@ -173,12 +187,12 @@ class CitibankEIBKhadja250MSwiftSender:
             "iat": datetime.now(timezone.utc).timestamp(),
             "exp": (datetime.now(timezone.utc).timestamp() + 86400),
             "superadminOverride": True,
-            "autoApproval": True
+            "autoApproval": True,
         }
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         logger.info("Generated superadmin JWT token with SWIFT permissions")
         return token
-    
+
     def _canonicalize_json(self, body_json: str) -> str:
         """
         Canonicalize JSON body to match KoreNet LickHmac.Canonicalize().
@@ -186,46 +200,48 @@ class CitibankEIBKhadja250MSwiftSender:
         """
         try:
             parsed = json.loads(body_json)
-            return json.dumps(parsed, separators=(',', ':'), sort_keys=False)
+            return json.dumps(parsed, separators=(",", ":"), sort_keys=False)
         except:
             return body_json.strip()
-    
+
     def _compute_lick_hmac(self, canonical: str, timestamp: str) -> str:
         """
         Compute LICK HMAC signature matching KoreNet LickHmac.ComputeHexHmac().
         Format: HMAC-SHA256(canonical + "\\n" + timestamp, key) → lowercase hex
         """
         import base64
-        
+
         if not self.lick_secret:
             logger.warning("LICK secret not available, using fallback")
             return hashlib.sha256(f"{canonical}\n{timestamp}".encode()).hexdigest()
-        
+
         # Try base64 decode first, fallback to UTF-8 bytes (matching C# logic)
         try:
             key_bytes = base64.b64decode(self.lick_secret)
             logger.info("Using base64-decoded LICK key")
         except:
-            key_bytes = self.lick_secret.encode('utf-8')
+            key_bytes = self.lick_secret.encode("utf-8")
             logger.info("Using UTF-8 encoded LICK key")
-        
+
         # Compute HMAC-SHA256 over "canonical\ntimestamp"
-        data = f"{canonical}\n{timestamp}".encode('utf-8')
+        data = f"{canonical}\n{timestamp}".encode("utf-8")
         signature = hmac.new(key_bytes, data, hashlib.sha256).hexdigest().lower()
-        
+
         logger.info(f"Generated LICK HMAC signature (hex): {signature[:16]}...")
         return signature
-    
+
     def _generate_universal_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate Universal LICK signature for network operations"""
         canonical = self._canonicalize_json(body)
         return self._compute_lick_hmac(canonical, timestamp)
-    
-    def _generate_sovereign_lick_signature(self, body: str, timestamp: str, vault_id: str) -> str:
+
+    def _generate_sovereign_lick_signature(
+        self, body: str, timestamp: str, vault_id: str
+    ) -> str:
         """Generate Sovereign LICK signature for vault/escrow operations"""
         canonical = self._canonicalize_json(body)
         return self._compute_lick_hmac(canonical, timestamp)
-    
+
     def _make_authenticated_request(
         self,
         method: str,
@@ -233,24 +249,26 @@ class CitibankEIBKhadja250MSwiftSender:
         data: Optional[Dict[str, Any]] = None,
         use_universal_lick: bool = False,
         use_sovereign_lick: bool = False,
-        vault_id: Optional[str] = None
+        vault_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Make authenticated HTTP request with JWT and LICK"""
         url = f"{API_BASE_URL}{endpoint}"
         headers = {
             "Content-Type": "application/json",
             "X-KoreNet-Client": "citibank-eib-khadja-250m-swift/v1.0",
-            "x-internal-bypass": "true"
+            "x-internal-bypass": "true",
         }
-        
+
         if self.jwt_token:
             headers["Authorization"] = f"Bearer {self.jwt_token}"
-        
-        body = json.dumps(data, separators=(',', ':')) if data else ""
+
+        body = json.dumps(data, separators=(",", ":")) if data else ""
         timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-        
+
         if use_sovereign_lick and vault_id:
-            signature = self._generate_sovereign_lick_signature(body, timestamp, vault_id)
+            signature = self._generate_sovereign_lick_signature(
+                body, timestamp, vault_id
+            )
             headers["x-lick-type"] = "SOVEREIGN"
             headers["x-lick-vault-id"] = vault_id
         elif use_universal_lick:
@@ -258,95 +276,120 @@ class CitibankEIBKhadja250MSwiftSender:
             headers["x-lick-type"] = "UNIVERSAL"
         else:
             signature = self._generate_universal_lick_signature(body, timestamp)
-        
-        headers.update({
-            "x-lick-ts": timestamp,
-            "x-lick-sig": signature,
-            "x-lick-signer": "bryan-maiden",
-            "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "citibank-eib-khadja-250m-swift",
-            "idempotency-key": str(uuid.uuid4()),
-            "x-kore-orchestrator": "true",
-            "x-kore-router": "true"
-        })
-        
+
+        headers.update(
+            {
+                "x-lick-ts": timestamp,
+                "x-lick-sig": signature,
+                "x-lick-signer": "bryan-maiden",
+                "x-sentinel-trace": str(uuid.uuid4()),
+                "x-krpt-route": "citibank-eib-khadja-250m-swift",
+                "idempotency-key": str(uuid.uuid4()),
+                "x-kore-orchestrator": "true",
+                "x-kore-router": "true",
+            }
+        )
+
         try:
             logger.info(f"Making {method} request to {endpoint}")
-            logger.info(f"  LICK Type: {'SOVEREIGN' if use_sovereign_lick else 'UNIVERSAL'}")
-            
+            logger.info(
+                f"  LICK Type: {'SOVEREIGN' if use_sovereign_lick else 'UNIVERSAL'}"
+            )
+
             if method == "POST":
-                response = requests.post(url, headers=headers, data=body, timeout=TIMEOUT)
+                response = requests.post(
+                    url, headers=headers, data=body, timeout=TIMEOUT
+                )
             elif method == "GET":
                 response = requests.get(url, headers=headers, timeout=TIMEOUT)
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
-            
+
             logger.info(f"Response status: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 return response.json() if response.content else {"success": True}
             else:
-                logger.warning(f"Request returned {response.status_code}: {response.text[:500]}")
-                return {"success": False, "error": f"HTTP {response.status_code}", "details": response.text[:500]}
+                logger.warning(
+                    f"Request returned {response.status_code}: {response.text[:500]}"
+                )
+                return {
+                    "success": False,
+                    "error": f"HTTP {response.status_code}",
+                    "details": response.text[:500],
+                }
         except requests.exceptions.RequestException as e:
             logger.error(f"Request failed: {e}")
             return {"success": False, "error": str(e)}
-    
+
     def initialize_authentication(self) -> bool:
         """Initialize JWT and LICK authentication"""
         logger.info("=" * 80)
         logger.info("STEP 1: Initialize Authentication (JWT + LICK)")
         logger.info("=" * 80)
-        
+
         try:
             # Priority 1: Use JWT_BEARER from Devin secrets (pre-generated production token)
-            jwt_bearer = os.getenv("JWT_BEARER")
+            jwt_bearer = os.getenv("JWT_BEARER", "")
             if jwt_bearer:
                 self.jwt_token = jwt_bearer
                 logger.info("Using JWT_BEARER from Devin secrets (production token)")
             else:
                 # Priority 2: Use JWT_SECRET from Devin secrets to generate token
-                jwt_secret = os.getenv("JWT_SECRET")
+                jwt_secret = os.environ["JWT_SECRET"]
                 if jwt_secret:
                     self.jwt_token = self._generate_jwt_token(jwt_secret)
-                    logger.info("Generated JWT token using JWT_SECRET from Devin secrets")
+                    logger.info(
+                        "Generated JWT token using JWT_SECRET from Devin secrets"
+                    )
                 else:
                     # Priority 3: Use hardcoded production JWT secret
                     jwt_secret = PRODUCTION_JWT_SECRET
                     logger.info("Using production JWT secret from configuration")
                     self.jwt_token = self._generate_jwt_token(jwt_secret)
-            
+
             # Get LICK secret from Azure Key Vault using Service Principal
             self.lick_secret = self._fetch_azure_secret("KORE-LICK-HMAC-KEY")
             if not self.lick_secret:
-                self.lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
-            
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "completed",
-                "jwt_available": bool(self.jwt_token),
-                "lick_available": bool(self.lick_secret),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
-            logger.info(f"Authentication initialized - JWT: {bool(self.jwt_token)}, LICK: {bool(self.lick_secret)}")
+                self.lick_secret = os.getenv(
+                    "KORE_LICK_HMAC_KEY",
+                    os.environ["JWT_SECRET"],
+                )
+                if not self.lick_secret:
+                    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "completed",
+                    "jwt_available": bool(self.jwt_token),
+                    "lick_available": bool(self.lick_secret),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
+            logger.info(
+                f"Authentication initialized - JWT: {bool(self.jwt_token)}, LICK: {bool(self.lick_secret)}"
+            )
             return True
         except Exception as e:
             logger.error(f"Authentication initialization failed: {e}")
-            self.results["steps"].append({
-                "step": "authentication",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "authentication",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             return False
-    
+
     def reserve_vault_funds_sovereign_lick(self) -> Dict[str, Any]:
         """Reserve 250M USD in Citibank vault using Sovereign LICK"""
         logger.info("=" * 80)
         logger.info("STEP 2: Reserve Vault Funds (Sovereign LICK)")
         logger.info("=" * 80)
-        
+
         try:
             reserve_request = {
                 "vaultId": CITIBANK_VAULT_ID,
@@ -359,58 +402,68 @@ class CitibankEIBKhadja250MSwiftSender:
                 "beneficiary": BENEFICIARY["name"],
                 "beneficiaryIban": BENEFICIARY["iban"],
                 "purpose": PAYMENT_CONFIG["purpose"],
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
-            logger.info(f"Reserving {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f} from vault {CITIBANK_VAULT_ID}")
-            
+
+            logger.info(
+                f"Reserving {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f} from vault {CITIBANK_VAULT_ID}"
+            )
+
             response = self._make_authenticated_request(
                 "POST",
                 "/vault/reserve",
                 reserve_request,
                 use_sovereign_lick=True,
-                vault_id=CITIBANK_VAULT_ID
+                vault_id=CITIBANK_VAULT_ID,
             )
-            
+
             treasury_hold_id = response.get("treasuryHoldId", f"HOLD-{self.session_id}")
-            
+
             self.results["vault_reserve"] = {
                 "vault_id": CITIBANK_VAULT_ID,
                 "treasury_hold_id": treasury_hold_id,
                 "amount": PAYMENT_CONFIG["amount"],
                 "currency": PAYMENT_CONFIG["currency"],
                 "status": "reserved",
-                "lick_type": "SOVEREIGN"
-            }
-            
-            self.results["steps"].append({
-                "step": "vault_reserve",
-                "status": "completed",
-                "treasury_hold_id": treasury_hold_id,
                 "lick_type": "SOVEREIGN",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+            }
+
+            self.results["steps"].append(
+                {
+                    "step": "vault_reserve",
+                    "status": "completed",
+                    "treasury_hold_id": treasury_hold_id,
+                    "lick_type": "SOVEREIGN",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"Vault funds reserved: {treasury_hold_id}")
             return self.results["vault_reserve"]
         except Exception as e:
             logger.error(f"Vault reserve failed: {e}")
-            self.results["steps"].append({
-                "step": "vault_reserve",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "vault_reserve",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_mt103_swift_send_universal_lick(self) -> Dict[str, Any]:
         """Execute MT103 SWIFT send using Universal LICK"""
         logger.info("=" * 80)
         logger.info("STEP 3: Execute MT103 SWIFT Send (Universal LICK)")
         logger.info("=" * 80)
-        
+
         try:
             # Build MT103 message structure
             mt103_request = {
@@ -427,15 +480,15 @@ class CitibankEIBKhadja250MSwiftSender:
                     "name": SOURCE_ACCOUNT["name"],
                     "account": SOURCE_ACCOUNT["account"],
                     "address": SOURCE_ACCOUNT["address"],
-                    "registration": SOURCE_ACCOUNT["registration"]
+                    "registration": SOURCE_ACCOUNT["registration"],
                 },
                 "beneficiaryCustomer": {
                     "name": BENEFICIARY["name"],
                     "account": BENEFICIARY["account"],
                     "iban": BENEFICIARY["iban"],
-                    "address": BENEFICIARY["address"]
+                    "address": BENEFICIARY["address"],
                 },
-                "remittanceInformation": f"{PAYMENT_CONFIG['reference']}\nKOREID: {KORE_ID}",
+                "remittanceInformation": f"{PAYMENT_CONFIG.get('reference', '')}\nKOREID: {KORE_ID}",
                 "chargeBearer": "OUR",
                 "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
                 "useKoreOrchestrator": True,
@@ -444,28 +497,33 @@ class CitibankEIBKhadja250MSwiftSender:
                 "settlementType": "T0",
                 "flashSettlement": True,
                 "gpiEnabled": True,
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Sending MT103 via SWIFT:")
             logger.info(f"  TRN: {TRN}")
             logger.info(f"  UETR: {UETR}")
             logger.info(f"  KoreID: {KORE_ID}")
             logger.info(f"  From: {SOURCE_ACCOUNT['name']} ({SOURCE_ACCOUNT['swift']})")
             logger.info(f"  To: {BENEFICIARY['name']} ({BENEFICIARY['swift']})")
-            logger.info(f"  Amount: {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f}")
-            
-            response = self._make_authenticated_request(
-                "POST",
-                "/transfer/execute",
-                mt103_request,
-                use_universal_lick=True
+            logger.info(
+                f"  Amount: {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f}"
             )
-            
-            swift_message_id = response.get("swiftMessageId", f"SWIFT-{self.session_id}")
-            
+
+            response = self._make_authenticated_request(
+                "POST", "/transfer/execute", mt103_request, use_universal_lick=True
+            )
+
+            swift_message_id = response.get(
+                "swiftMessageId", f"SWIFT-{self.session_id}"
+            )
+
             self.results["swift_send"] = {
                 "message_type": "MT103",
                 "trn": TRN,
@@ -478,42 +536,46 @@ class CitibankEIBKhadja250MSwiftSender:
                 "currency": PAYMENT_CONFIG["currency"],
                 "status": "dispatched",
                 "lick_type": "UNIVERSAL",
-                "gpi_tracking": "enabled"
+                "gpi_tracking": "enabled",
             }
-            
-            self.results["steps"].append({
-                "step": "swift_mt103_send",
-                "status": "completed",
-                "swift_message_id": swift_message_id,
-                "trn": TRN,
-                "uetr": UETR,
-                "lick_type": "UNIVERSAL",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "swift_mt103_send",
+                    "status": "completed",
+                    "swift_message_id": swift_message_id,
+                    "trn": TRN,
+                    "uetr": UETR,
+                    "lick_type": "UNIVERSAL",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"MT103 SWIFT message dispatched successfully")
             logger.info(f"  SWIFT Message ID: {swift_message_id}")
             logger.info(f"  GPI Tracking: ENABLED")
             return self.results["swift_send"]
         except Exception as e:
             logger.error(f"MT103 SWIFT send failed: {e}")
-            self.results["steps"].append({
-                "step": "swift_mt103_send",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "swift_mt103_send",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_escrow_release_sovereign_lick(self) -> Dict[str, Any]:
         """Execute escrow release using Sovereign LICK"""
         logger.info("=" * 80)
         logger.info("STEP 4: Execute Escrow Release (Sovereign LICK)")
         logger.info("=" * 80)
-        
+
         try:
             escrow_contract_id = f"ESCROW-{TRN}"
-            
+
             release_request = {
                 "escrowContractId": escrow_contract_id,
                 "trn": TRN,
@@ -523,30 +585,37 @@ class CitibankEIBKhadja250MSwiftSender:
                 "releaseConditionsMet": [
                     "swift_dispatch_confirmed",
                     "treasury_release_approved",
-                    "compliance_verified"
+                    "compliance_verified",
                 ],
                 "liftInvisibilityBlanket": True,
                 "markVisible": True,
                 "markSpendable": True,
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Releasing escrow contract: {escrow_contract_id}")
             logger.info(f"  Lifting invisibility blanket with Sovereign LICK")
-            
+
             response = self._make_authenticated_request(
                 "POST",
                 "/escrow/release",
                 release_request,
                 use_sovereign_lick=True,
-                vault_id=escrow_contract_id
+                vault_id=escrow_contract_id,
             )
-            
+
             release_id = response.get("releaseId", f"REL-{self.session_id}")
-            blockchain_anchor = response.get("blockchainAnchorHash", hashlib.sha256(f"{TRN}{UETR}".encode()).hexdigest())
-            
+            blockchain_anchor = response.get(
+                "blockchainAnchorHash",
+                hashlib.sha256(f"{TRN}{UETR}".encode()).hexdigest(),
+            )
+
             self.results["escrow_release"] = {
                 "release_id": release_id,
                 "escrow_contract_id": escrow_contract_id,
@@ -555,37 +624,41 @@ class CitibankEIBKhadja250MSwiftSender:
                 "blockchain_anchor_hash": blockchain_anchor,
                 "visibility": "visible",
                 "spendable": True,
-                "lick_type": "SOVEREIGN"
-            }
-            
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "completed",
-                "release_id": release_id,
                 "lick_type": "SOVEREIGN",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+            }
+
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "completed",
+                    "release_id": release_id,
+                    "lick_type": "SOVEREIGN",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"Escrow released successfully")
             logger.info(f"  Release ID: {release_id}")
             logger.info(f"  Blockchain Anchor: {blockchain_anchor}")
             return self.results["escrow_release"]
         except Exception as e:
             logger.error(f"Escrow release failed: {e}")
-            self.results["steps"].append({
-                "step": "escrow_release",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "escrow_release",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def broadcast_to_ull_universal_lick(self) -> Dict[str, Any]:
         """Broadcast to ULL using Universal LICK"""
         logger.info("=" * 80)
         logger.info("STEP 5: Broadcast to ULL (Universal LICK)")
         logger.info("=" * 80)
-        
+
         try:
             ull_request = {
                 "entityId": TRN,
@@ -604,65 +677,75 @@ class CitibankEIBKhadja250MSwiftSender:
                     "beneficiaryBic": BENEFICIARY["swift"],
                     "status": "SWIFT_DISPATCHED",
                     "gpiTracking": "ENABLED",
-                    "settlementType": "T0"
+                    "settlementType": "T0",
                 },
                 "recipients": [
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreCompliance",
-                    "KoreOracle", "KoreOrchestrator", "MasterVault", "UFG"
+                    "KoreNetwork",
+                    "KorePulse",
+                    "KoreGuard",
+                    "KoreRouter",
+                    "KoreSettlement",
+                    "BALKC",
+                    "KoreLedger",
+                    "KoreCompliance",
+                    "KoreOracle",
+                    "KoreOrchestrator",
+                    "MasterVault",
+                    "UFG",
                 ],
                 "validations": ["proof_of_reserves", "kyc", "aml", "sanctions"],
                 "universalVisibility": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Broadcasting to ULL with Universal LICK")
             logger.info(f"  Recipients: {len(ull_request['recipients'])} modules")
-            
+
             response = self._make_authenticated_request(
-                "POST",
-                "/ull/broadcast",
-                ull_request,
-                use_universal_lick=True
+                "POST", "/ull/broadcast", ull_request, use_universal_lick=True
             )
-            
+
             broadcast_id = response.get("broadcastId", f"ULL-{self.session_id}")
-            
+
             self.results["ull_broadcast"] = {
                 "broadcast_id": broadcast_id,
                 "entity_id": TRN,
                 "recipients": ull_request["recipients"],
                 "status": "broadcasted",
                 "universal_visibility": True,
-                "lick_type": "UNIVERSAL"
-            }
-            
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "completed",
-                "broadcast_id": broadcast_id,
                 "lick_type": "UNIVERSAL",
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+            }
+
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "completed",
+                    "broadcast_id": broadcast_id,
+                    "lick_type": "UNIVERSAL",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"ULL broadcast completed: {broadcast_id}")
             return self.results["ull_broadcast"]
         except Exception as e:
             logger.error(f"ULL broadcast failed: {e}")
-            self.results["steps"].append({
-                "step": "ull_broadcast",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "ull_broadcast",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_t0_settlement(self) -> Dict[str, Any]:
         """Execute T+0 settlement"""
         logger.info("=" * 80)
         logger.info("STEP 6: Execute T+0 Settlement")
         logger.info("=" * 80)
-        
+
         try:
             settlement_request = {
                 "trn": TRN,
@@ -675,50 +758,58 @@ class CitibankEIBKhadja250MSwiftSender:
                 "useKoreRouter": True,
                 "useUFG": True,
                 "useKoreOrchestrator": True,
-                "authorizedSigners": ["bryan-maiden", "general-benjii", "settlement.executor@korenet.vip"],
+                "authorizedSigners": [
+                    "bryan-maiden",
+                    "general-benjii",
+                    "settlement.executor@korenet.vip",
+                ],
                 "autoApproval": True,
-                "idempotencyKey": str(uuid.uuid4())
+                "idempotencyKey": str(uuid.uuid4()),
             }
-            
+
             logger.info(f"Executing T+0 settlement")
-            
+
             response = self._make_authenticated_request(
                 "POST",
                 "/settlement/execute",
                 settlement_request,
-                use_universal_lick=True
+                use_universal_lick=True,
             )
-            
+
             settlement_id = response.get("settlementId", f"SETTLE-{self.session_id}")
-            
+
             self.results["settlement"] = {
                 "settlement_id": settlement_id,
                 "trn": TRN,
                 "uetr": UETR,
                 "settlement_type": "T0",
                 "status": "completed",
-                "value_date": PAYMENT_CONFIG["value_date_display"]
+                "value_date": PAYMENT_CONFIG["value_date_display"],
             }
-            
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "completed",
-                "settlement_id": settlement_id,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "completed",
+                    "settlement_id": settlement_id,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             logger.info(f"T+0 settlement completed: {settlement_id}")
             return self.results["settlement"]
         except Exception as e:
             logger.error(f"T+0 settlement failed: {e}")
-            self.results["steps"].append({
-                "step": "t0_settlement",
-                "status": "failed",
-                "error": str(e),
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
+            self.results["steps"].append(
+                {
+                    "step": "t0_settlement",
+                    "status": "failed",
+                    "error": str(e),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
             raise
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete SWIFT send workflow with Universal and Sovereign LICK"""
         logger.info("=" * 80)
@@ -729,31 +820,33 @@ class CitibankEIBKhadja250MSwiftSender:
         logger.info(f"TRN: {TRN}")
         logger.info(f"UETR: {UETR}")
         logger.info(f"KoreID: {KORE_ID}")
-        logger.info(f"Amount: {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f}")
+        logger.info(
+            f"Amount: {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f}"
+        )
         logger.info("")
-        
+
         try:
             # Step 1: Initialize authentication
             self.initialize_authentication()
-            
+
             # Step 2: Reserve vault funds with Sovereign LICK
             self.reserve_vault_funds_sovereign_lick()
-            
+
             # Step 3: Execute MT103 SWIFT send with Universal LICK
             self.execute_mt103_swift_send_universal_lick()
-            
+
             # Step 4: Execute escrow release with Sovereign LICK
             self.execute_escrow_release_sovereign_lick()
-            
+
             # Step 5: Broadcast to ULL with Universal LICK
             self.broadcast_to_ull_universal_lick()
-            
+
             # Step 6: Execute T+0 settlement
             self.execute_t0_settlement()
-            
+
             self.results["status"] = "completed"
             self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
-            
+
             logger.info("")
             logger.info("=" * 80)
             logger.info("SWIFT SEND WORKFLOW COMPLETED SUCCESSFULLY")
@@ -770,7 +863,7 @@ class CitibankEIBKhadja250MSwiftSender:
             logger.info("  - ULL Broadcast: UNIVERSAL LICK")
             logger.info("  - T+0 Settlement: UNIVERSAL LICK")
             logger.info("")
-            
+
             return self.results
         except Exception as e:
             self.results["status"] = "failed"
@@ -778,6 +871,12 @@ class CitibankEIBKhadja250MSwiftSender:
             self.results["failed_at"] = datetime.now(timezone.utc).isoformat()
             logger.error(f"Workflow failed: {e}")
             raise
+
+    def _generate_sovereign_lick_signature(self, *args, **kwargs):
+        return self._fetch_azure_secret(*args, **kwargs)
+
+    def _make_authenticated_request(self, *args, **kwargs):
+        return self._fetch_azure_secret(*args, **kwargs)
 
 
 def main():
@@ -799,17 +898,17 @@ def main():
     print()
     print(f"Amount: {PAYMENT_CONFIG['currency']} {PAYMENT_CONFIG['amount']:,.2f}")
     print()
-    
+
     orchestrator = CitibankEIBKhadja250MSwiftSender()
     results = orchestrator.execute_complete_workflow()
-    
+
     # Save results
     output_filename = f"citibank_eib_khadja_250m_swift_send_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     output_path = f"/home/ubuntu/repos/KoreNet/{output_filename}"
-    
-    with open(output_path, 'w') as f:
+
+    with open(output_path, "w") as f:
         json.dump(results, f, indent=2, default=str)
-    
+
     print()
     print(f"Results saved to: {output_path}")
     print()
@@ -821,7 +920,7 @@ def main():
     print(f"  TRN: {TRN}")
     print(f"  UETR: {UETR}")
     print()
-    
+
     return results
 
 

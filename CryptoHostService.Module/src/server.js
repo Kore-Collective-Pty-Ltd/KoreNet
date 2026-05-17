@@ -70,6 +70,137 @@ const checkServiceHealth = (url, timeout = 5000) => {
   });
 };
 
+const CORE_SERVICE_ENDPOINTS = [
+  { name: 'korenet-api', url: 'https://api.korenet.cloud/health' },
+  { name: 'fabric-data', url: 'https://fabric.korenet.cloud/health' },
+  { name: 'sentinel', url: 'https://sentinel.korenet.cloud/health' },
+  { name: 'korevault', url: 'https://vault.korenet.cloud/health' },
+  { name: 'koreledger', url: 'https://ledger.korenet.cloud/health' },
+  { name: 'koreid', url: 'https://id.korenet.cloud/health' },
+  { name: 'korechain', url: 'https://korechain.korenet.cloud/health' },
+  { name: 'payments', url: 'https://payments.korenet.cloud/health' },
+  { name: 'cards', url: 'https://cards.korenet.cloud/health' },
+  { name: 'admin', url: 'https://admin.korenet.cloud/health' }
+];
+
+const BLOCKCHAIN_CONFIG = {
+  BTC: { rpcEnv: ['BTC_RPC_URL', 'KOREBTC_BITCOIND_RPC_URL', 'BITCOIN_RPC_URL'], defaultConfirmations: 6 },
+  ETH: { rpcEnv: ['ETH_RPC_URL', 'ETHEREUM_RPC_URL'], defaultConfirmations: 12 },
+  USDT: { rpcEnv: ['USDT_RPC_URL', 'ETH_RPC_URL', 'TRON_RPC_URL'], defaultConfirmations: 12 },
+  USDC: { rpcEnv: ['USDC_RPC_URL', 'ETH_RPC_URL'], defaultConfirmations: 12 },
+  BNB: { rpcEnv: ['BNB_RPC_URL', 'BSC_RPC_URL'], defaultConfirmations: 12 },
+  SOL: { rpcEnv: ['SOL_RPC_URL', 'SOLANA_RPC_URL'], defaultConfirmations: 32 },
+  TRX: { rpcEnv: ['TRX_RPC_URL', 'TRON_RPC_URL'], defaultConfirmations: 20 },
+  XRP: { rpcEnv: ['XRP_RPC_URL'], defaultConfirmations: 1 },
+  ADA: { rpcEnv: ['ADA_RPC_URL'], defaultConfirmations: 15 },
+  DOT: { rpcEnv: ['DOT_RPC_URL'], defaultConfirmations: 12 },
+  MATIC: { rpcEnv: ['MATIC_RPC_URL', 'POLYGON_RPC_URL'], defaultConfirmations: 12 },
+  AVAX: { rpcEnv: ['AVAX_RPC_URL'], defaultConfirmations: 12 },
+  ATOM: { rpcEnv: ['ATOM_RPC_URL'], defaultConfirmations: 1 },
+  NEAR: { rpcEnv: ['NEAR_RPC_URL'], defaultConfirmations: 1 },
+  FTM: { rpcEnv: ['FTM_RPC_URL'], defaultConfirmations: 12 }
+};
+
+const getConfiguredEnv = (...keys) => {
+  for (const key of keys) {
+    const value = process.env[key];
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return value.trim();
+    }
+  }
+
+  return null;
+};
+
+const countConfiguredBlockchains = () => SUPPORTED_CHAINS.filter((chain) => {
+  const config = BLOCKCHAIN_CONFIG[chain] || { rpcEnv: [] };
+  return Boolean(getConfiguredEnv(...config.rpcEnv));
+}).length;
+
+const stateFromCount = (count) => count > 0 ? 'ACTIVE' : 'IDLE';
+const stateFromConfig = (configured) => configured ? 'CONFIGURED' : 'UNCONFIGURED';
+
+const buildSubsystemStates = () => ({
+  escrow_engine: 'READY',
+  compliance_validator: 'READY',
+  blockchain_bridge: stateFromConfig(countConfiguredBlockchains() > 0),
+  settlement_processor: 'READY',
+  korechain_anchor: stateFromConfig(Boolean(getConfiguredEnv('KORECHAIN_RPC_URL'))),
+  sentinel_trace: 'READY',
+  fabric_data: stateFromConfig(Boolean(getConfiguredEnv('FABRIC_DATA_URL', 'FABRIC_API_URL', 'FABRIC_DB_CONNECTION_STRING'))),
+  koresafe: stateFromConfig(Boolean(getConfiguredEnv('KORESAFE_URL')))
+});
+
+const buildBlockchainStatus = (chain) => {
+  const config = BLOCKCHAIN_CONFIG[chain] || { rpcEnv: [], defaultConfirmations: 0 };
+  const rpcUrl = getConfiguredEnv(...config.rpcEnv);
+  const configured = Boolean(rpcUrl);
+  const network = getConfiguredEnv(`${chain}_NETWORK`, `${chain}_CHAIN_ENV`) || 'UNSPECIFIED';
+
+  return {
+    chain,
+    status: stateFromConfig(configured),
+    rpc_configured: configured,
+    confirmations_required: config.defaultConfirmations,
+    network,
+    observed_block_height: null,
+    rpc_host: configured ? new URL(rpcUrl).host : null
+  };
+};
+
+const buildQuantumStatus = () => ({
+  status: 'CONFIGURATION_REPORTED',
+  supported_algorithms: {
+    key_encapsulation: 'CRYSTALS-Kyber-1024',
+    signatures: ['CRYSTALS-Dilithium', 'SPHINCS+']
+  },
+  key_rotation: {
+    last_rotation: getConfiguredEnv('QUANTUM_LAST_KEY_ROTATION_AT'),
+    next_rotation: getConfiguredEnv('QUANTUM_NEXT_KEY_ROTATION_AT')
+  },
+  active_quantum_sessions: activeSessions.size,
+  evidence_basis: 'local configuration and in-process session state only'
+});
+
+const buildConfiguredIntegration = (envKeys, extra = {}) => ({
+  status: stateFromConfig(Boolean(getConfiguredEnv(...envKeys))),
+  ...extra
+});
+
+const PAYMENT_GATEWAY_STATUS = {
+  stripe: () => buildConfiguredIntegration(['STRIPE_SECRET_KEY', 'STRIPE_API_KEY'], { features: ['cards', 'bank_transfers', 'crypto'] }),
+  wise: () => buildConfiguredIntegration(['WISE_API_KEY', 'WISE_PROFILE_ID'], { features: ['international_transfers', 'multi_currency'] }),
+  paypal: () => buildConfiguredIntegration(['PAYPAL_CLIENT_ID', 'PAYPAL_CLIENT_SECRET'], { features: ['payments', 'payouts'] }),
+  adyen: () => buildConfiguredIntegration(['ADYEN_API_KEY', 'ADYEN_MERCHANT_ACCOUNT'], { features: ['global_payments', 'risk_management'] })
+};
+
+const CARD_NETWORK_STATUS = {
+  visa: () => buildConfiguredIntegration(['VISA_API_KEY', 'VISA_PROJECT_ID'], { features: ['issuing', 'acquiring', '3ds'] }),
+  mastercard: () => buildConfiguredIntegration(['MASTERCARD_API_KEY', 'MASTERCARD_CONSUMER_KEY'], { features: ['issuing', 'acquiring', '3ds'] }),
+  amex: () => buildConfiguredIntegration(['AMEX_API_KEY'], { features: ['issuing'] }),
+  unionpay: () => buildConfiguredIntegration(['UNIONPAY_API_KEY'], { features: ['issuing', 'acquiring'] })
+};
+
+const BANKING_PARTNER_STATUS = {
+  investec: () => buildConfiguredIntegration(['INVESTEC_API_KEY', 'INVESTEC_CLIENT_ID'], { swift: 'ABORHK', features: ['treasury', 'fx', 'cards'] }),
+  capitec: () => buildConfiguredIntegration(['CAPITEC_API_KEY', 'CAPITEC_CLIENT_ID'], { swift: 'CABORHK', features: ['retail', 'business'] }),
+  standard_bank: () => buildConfiguredIntegration(['STANDARD_BANK_API_KEY', 'STANDARD_BANK_CLIENT_ID'], { swift: 'SBZAZAJJ', features: ['corporate', 'treasury'] }),
+  fnb: () => buildConfiguredIntegration(['FNB_API_KEY', 'FNB_CLIENT_ID'], { swift: 'FIRNZAJJ', features: ['business', 'retail'] })
+};
+
+const BLOCKCHAIN_NETWORK_STATUS = {
+  bitcoin: () => buildConfiguredIntegration(['BTC_RPC_URL', 'KOREBTC_BITCOIND_RPC_URL', 'BITCOIN_RPC_URL'], { features: ['btc_core', 'lightning', 'taproot'] }),
+  ethereum: () => buildConfiguredIntegration(['ETH_RPC_URL', 'ETHEREUM_RPC_URL'], { features: ['eth2', 'evm', 'smart_contracts'] }),
+  tron: () => buildConfiguredIntegration(['TRX_RPC_URL', 'TRON_RPC_URL'], { features: ['trc20', 'energy', 'bandwidth'] }),
+  solana: () => buildConfiguredIntegration(['SOL_RPC_URL', 'SOLANA_RPC_URL'], { features: ['spl', 'nft', 'defi'] }),
+  polygon: () => buildConfiguredIntegration(['MATIC_RPC_URL', 'POLYGON_RPC_URL'], { features: ['matic', 'zkevm', 'pos'] }),
+  avalanche: () => buildConfiguredIntegration(['AVAX_RPC_URL'], { features: ['c_chain', 'subnets', 'defi'] }),
+  cosmos: () => buildConfiguredIntegration(['ATOM_RPC_URL', 'COSMOS_RPC_URL'], { features: ['ibc', 'tendermint', 'sdk'] }),
+  near: () => buildConfiguredIntegration(['NEAR_RPC_URL'], { features: ['sharding', 'aurora', 'nft'] }),
+  fantom: () => buildConfiguredIntegration(['FTM_RPC_URL', 'FANTOM_RPC_URL'], { features: ['opera', 'lachesis', 'defi'] }),
+  arbitrum: () => buildConfiguredIntegration(['ARBITRUM_RPC_URL'], { features: ['rollup', 'nitro', 'stylus'] })
+};
+
 // PRE-GENESIS Celestial Sovereign Quantum Configuration
 const CRYPTOHOST_VERSION = '7.7.7-PRE-GENESIS-IMAX-TOTALITY-CELESTIAL-SOVEREIGN-QUANTUM';
 const SECURITY_LEVEL = 'PRE_GENESIS_CELESTIAL_PRIMEVAL_GRANDMASTER_MILITARY_OMEGA_ULTRA_PRIME_INFINITY';
@@ -123,6 +254,7 @@ app.use(collectMetrics);
 
 // Sovereign Quantum Health Check with Deep System Validation
 app.get('/health', (req, res) => {
+  const subsystemStates = buildSubsystemStates();
   const systemHealth = {
     status: 'healthy',
     timestamp: new Date().toISOString(),
@@ -135,16 +267,7 @@ app.get('/health', (req, res) => {
     supported_currencies: SUPPORTED_CURRENCIES,
     active_sessions: activeSessions.size,
     audit_entries: auditTrail.length,
-    subsystems: {
-      escrow_engine: 'OPERATIONAL',
-      compliance_validator: 'OPERATIONAL',
-      blockchain_bridge: 'OPERATIONAL',
-      settlement_processor: 'OPERATIONAL',
-      korechain_anchor: 'OPERATIONAL',
-      sentinel_trace: 'OPERATIONAL',
-      fabric_data: 'OPERATIONAL',
-      koresafe: 'OPERATIONAL'
-    },
+    subsystems: subsystemStates,
     capabilities: {
       multi_signature: true,
       quantum_resistant: true,
@@ -155,6 +278,11 @@ app.get('/health', (req, res) => {
       audit_trail_anchoring: true,
       threat_detection: true
     },
+    dependency_summary: {
+      configured_blockchains: countConfiguredBlockchains(),
+      service_catalog_loaded: Object.keys(servicesCatalog).length > 0
+    },
+    evidence_basis: 'local process state and configuration only',
     patented_by: 'Livinci Codex • General Benjii • KoreID'
   };
   res.status(200).json(systemHealth);
@@ -265,36 +393,24 @@ app.get('/api', (req, res) => {
 // Quantum Status Endpoint
 app.get('/api/quantum/status', (req, res) => {
   res.json({
-    quantum_encryption: 'ACTIVE',
-    algorithm: 'CRYSTALS-Kyber-1024',
-    key_exchange: 'CRYSTALS-Dilithium',
-    signature_scheme: 'SPHINCS+',
+    ...buildQuantumStatus(),
     security_bits: 256,
-    post_quantum_ready: true,
-    last_key_rotation: new Date(Date.now() - 3600000).toISOString(),
-    next_key_rotation: new Date(Date.now() + 82800000).toISOString(),
-    active_quantum_sessions: activeSessions.size,
     timestamp: new Date().toISOString()
   });
 });
 
 // Blockchain Status Endpoint
 app.get('/api/blockchain/status', (req, res) => {
-  const blockchainStatus = SUPPORTED_CHAINS.map(chain => ({
-    chain,
-    status: 'CONNECTED',
-    last_block: Math.floor(Math.random() * 1000000) + 18000000,
-    confirmations_required: chain === 'BTC' ? 6 : 12,
-    gas_price: chain === 'ETH' ? '25 gwei' : 'N/A',
-    network: 'mainnet'
-  }));
+  const blockchainStatus = SUPPORTED_CHAINS.map(buildBlockchainStatus);
+  const connectedChains = blockchainStatus.filter((chain) => chain.rpc_configured).length;
   
   res.json({
     total_chains: SUPPORTED_CHAINS.length,
-    connected_chains: SUPPORTED_CHAINS.length,
+    connected_chains: connectedChains,
     chains: blockchainStatus,
-    bridge_status: 'OPERATIONAL',
+    bridge_status: stateFromConfig(connectedChains > 0),
     atomic_swap_enabled: true,
+    evidence_basis: 'rpc configuration only; no remote chain probe performed',
     timestamp: new Date().toISOString()
   });
 });
@@ -302,15 +418,16 @@ app.get('/api/blockchain/status', (req, res) => {
 // Compliance Check Endpoint
 app.get('/api/compliance/check', (req, res) => {
   res.json({
-    compliance_engine: 'OPERATIONAL',
-    aml_screening: 'ACTIVE',
-    kyc_verification: 'ACTIVE',
-    sanctions_check: 'ACTIVE',
-    fatf_travel_rule: 'COMPLIANT',
-    pep_screening: 'ACTIVE',
-    transaction_monitoring: 'ACTIVE',
-    risk_scoring: 'ENABLED',
+    compliance_engine: 'READY',
+    aml_screening: 'SUPPORTED',
+    kyc_verification: 'SUPPORTED',
+    sanctions_check: 'SUPPORTED',
+    fatf_travel_rule: 'DECLARED_SUPPORT',
+    pep_screening: 'SUPPORTED',
+    transaction_monitoring: 'SUPPORTED',
+    risk_scoring: 'SUPPORTED',
     regulatory_frameworks: REGULATORY_FRAMEWORKS,
+    evidence_basis: 'static service capability declaration',
     last_update: new Date().toISOString()
   });
 });
@@ -318,7 +435,7 @@ app.get('/api/compliance/check', (req, res) => {
 // FINAL IMAX Totality Escrow Operations Endpoint
 app.get('/api/escrow/status', (req, res) => {
   res.json({
-    escrow_engine: 'CELESTIAL_OPERATIONAL',
+    escrow_engine: stateFromCount(escrowVaults.size),
     version: CRYPTOHOST_VERSION,
     classification: CLASSIFICATION,
     active_vaults: escrowVaults.size,
@@ -328,17 +445,18 @@ app.get('/api/escrow/status', (req, res) => {
       'ATOMIC_SWAP', 'CROSS_CHAIN_ESCROW', 'SMART_CONTRACT_ESCROW'
     ],
     security_features: {
-      quantum_encryption: 'CRYSTALS-Kyber-1024',
+      quantum_encryption: buildQuantumStatus().supported_algorithms.key_encapsulation,
       multi_party_computation: true,
       threshold_signatures: '3-of-5',
-      hardware_security_module: 'FIPS-140-3-Level-4',
+      hardware_security_module: stateFromConfig(Boolean(getConfiguredEnv('HSM_ENDPOINT', 'HSM_PROVIDER', 'HSM_SLOT_ID'))),
       zero_knowledge_proofs: true
     },
     audit_trail: {
-      korechain_anchored: true,
+      korechain_anchored: Boolean(getConfiguredEnv('KORECHAIN_RPC_URL')),
       immutable_ledger: true,
       real_time_monitoring: true
     },
+    evidence_basis: 'in-memory vault state and local configuration',
     timestamp: new Date().toISOString()
   });
 });
@@ -346,7 +464,7 @@ app.get('/api/escrow/status', (req, res) => {
 // FINAL IMAX Totality Settlement Processing Endpoint
 app.get('/api/settlement/status', (req, res) => {
   res.json({
-    settlement_processor: 'PRIMEVAL_GRANDMASTER_OPERATIONAL',
+    settlement_processor: 'READY',
     version: CRYPTOHOST_VERSION,
     security_level: SECURITY_LEVEL,
     pending_settlements: settlementQueue.length,
@@ -358,10 +476,10 @@ app.get('/api/settlement/status', (req, res) => {
       'ATOMIC_SETTLEMENT', 'CROSS_BORDER_SETTLEMENT'
     ],
     processing_capabilities: {
-      max_tps: 100000,
-      avg_latency_ms: 50,
-      uptime_sla: '99.999%',
-      geographic_coverage: 'GLOBAL'
+      max_tps: null,
+      avg_latency_ms: null,
+      uptime_sla: null,
+      geographic_coverage: 'DECLARED_GLOBAL'
     },
     compliance: {
       iso_20022: true,
@@ -369,6 +487,7 @@ app.get('/api/settlement/status', (req, res) => {
       fatf_travel_rule: true,
       psd2_compliant: true
     },
+    evidence_basis: 'in-memory queue depth and static feature declaration',
     timestamp: new Date().toISOString()
   });
 });
@@ -376,7 +495,7 @@ app.get('/api/settlement/status', (req, res) => {
 // FINAL IMAX Totality Treasury Operations Endpoint
 app.get('/api/treasury/status', (req, res) => {
   res.json({
-    treasury_engine: 'OMEGA_ULTRA_PRIME_OPERATIONAL',
+    treasury_engine: stateFromCount(treasuryOperations.length),
     version: CRYPTOHOST_VERSION,
     classification: CLASSIFICATION,
     active_operations: treasuryOperations.length,
@@ -400,26 +519,28 @@ app.get('/api/treasury/status', (req, res) => {
       liquidity_risk: true
     },
     integrations: {
-      bloomberg: 'CONNECTED',
-      reuters: 'CONNECTED',
-      swift: 'CONNECTED',
+      bloomberg: stateFromConfig(Boolean(getConfiguredEnv('BLOOMBERG_API_URL', 'BLOOMBERG_TERMINAL_ID'))),
+      reuters: stateFromConfig(Boolean(getConfiguredEnv('REUTERS_API_URL'))),
+      swift: stateFromConfig(Boolean(getConfiguredEnv('SWIFT_API_URL', 'SWIFT_BIC'))),
       central_banks: SETTLEMENT_RAILS
     },
+    evidence_basis: 'in-memory treasury activity count and configuration presence',
     timestamp: new Date().toISOString()
   });
 });
 
 // FINAL IMAX Totality KoreChain Anchoring Endpoint
 app.get('/api/korechain/status', (req, res) => {
+  const korechainRpcUrl = getConfiguredEnv('KORECHAIN_RPC_URL');
   res.json({
-    korechain_anchor: 'CELESTIAL_SOVEREIGN_OPERATIONAL',
+    korechain_anchor: stateFromConfig(Boolean(korechainRpcUrl)),
     version: CRYPTOHOST_VERSION,
     security_level: SECURITY_LEVEL,
-    anchoring_status: 'ACTIVE',
-    consensus_mechanism: 'PROOF_OF_SOVEREIGN_STAKE',
-    block_height: Math.floor(Date.now() / 1000) - 1609459200,
-    last_anchor_hash: crypto.createHash('sha256').update(Date.now().toString()).digest('hex'),
-    anchoring_frequency: '1_BLOCK_PER_SECOND',
+    anchoring_status: stateFromConfig(Boolean(korechainRpcUrl)),
+    consensus_mechanism: getConfiguredEnv('KORECHAIN_CONSENSUS') || 'UNSPECIFIED',
+    block_height: null,
+    last_anchor_hash: null,
+    anchoring_frequency: getConfiguredEnv('KORECHAIN_ANCHORING_FREQUENCY'),
     features: {
       immutable_audit_trail: true,
       cross_chain_verification: true,
@@ -428,6 +549,8 @@ app.get('/api/korechain/status', (req, res) => {
       multi_party_computation: true
     },
     connected_chains: SUPPORTED_CHAINS,
+    rpc_host: korechainRpcUrl ? new URL(korechainRpcUrl).host : null,
+    evidence_basis: 'local KoreChain RPC configuration only',
     timestamp: new Date().toISOString()
   });
 });
@@ -435,12 +558,12 @@ app.get('/api/korechain/status', (req, res) => {
 // FINAL IMAX Totality Sentinel Tracing Endpoint
 app.get('/api/sentinel/status', (req, res) => {
   res.json({
-    sentinel_trace: 'INFINITY_PLUS_PLUS_PLUS_OPERATIONAL',
+    sentinel_trace: 'READY',
     version: CRYPTOHOST_VERSION,
     classification: CLASSIFICATION,
-    monitoring_status: 'ACTIVE',
+    monitoring_status: stateFromCount(auditTrail.length),
     threat_detection: {
-      level: 'OMEGA_ULTRA_PRIME',
+      level: 'DECLARED_OMEGA_ULTRA_PRIME',
       ai_powered: true,
       real_time_analysis: true,
       behavioral_analytics: true,
@@ -454,12 +577,13 @@ app.get('/api/sentinel/status', (req, res) => {
       sanctions_screening: true
     },
     integrations: {
-      chainalysis: 'CONNECTED',
-      elliptic: 'CONNECTED',
-      ciphertrace: 'CONNECTED',
-      koreguard: 'CONNECTED'
+      chainalysis: stateFromConfig(Boolean(getConfiguredEnv('CHAINALYSIS_API_KEY'))),
+      elliptic: stateFromConfig(Boolean(getConfiguredEnv('ELLIPTIC_API_KEY'))),
+      ciphertrace: stateFromConfig(Boolean(getConfiguredEnv('CIPHERTRACE_API_KEY'))),
+      koreguard: stateFromConfig(Boolean(getConfiguredEnv('KOREGUARD_URL')))
     },
     active_monitors: auditTrail.length,
+    evidence_basis: 'audit trail count and integration configuration presence',
     timestamp: new Date().toISOString()
   });
 });
@@ -467,8 +591,9 @@ app.get('/api/sentinel/status', (req, res) => {
 // FINAL IMAX Totality System Status Endpoint
 app.get('/api/system/status', (req, res) => {
   const memUsage = process.memoryUsage();
+  const subsystemStates = buildSubsystemStates();
   res.json({
-    system_status: 'FINAL_IMAX_TOTALITY_OPERATIONAL',
+    system_status: 'LOCAL_PROCESS_READY',
     version: CRYPTOHOST_VERSION,
     edition: 'FINAL IMAX Totality Celestial Sovereign Quantum Primeval Grandmaster',
     classification: CLASSIFICATION,
@@ -480,17 +605,7 @@ app.get('/api/system/status', (req, res) => {
       heap_total_mb: Math.round(memUsage.heapTotal / 1024 / 1024),
       external_mb: Math.round(memUsage.external / 1024 / 1024)
     },
-    subsystems: {
-      escrow_engine: 'CELESTIAL_OPERATIONAL',
-      settlement_processor: 'PRIMEVAL_GRANDMASTER_OPERATIONAL',
-      treasury_engine: 'OMEGA_ULTRA_PRIME_OPERATIONAL',
-      korechain_anchor: 'CELESTIAL_SOVEREIGN_OPERATIONAL',
-      sentinel_trace: 'INFINITY_PLUS_PLUS_PLUS_OPERATIONAL',
-      compliance_validator: 'GRANDMASTER_OPERATIONAL',
-      blockchain_bridge: 'QUANTUM_OPERATIONAL',
-      fabric_data: 'CELESTIAL_OPERATIONAL',
-      koresafe: 'PRIMEVAL_OPERATIONAL'
-    },
+    subsystems: subsystemStates,
     capabilities: {
       supported_chains: SUPPORTED_CHAINS.length,
       supported_currencies: SUPPORTED_CURRENCIES.length,
@@ -502,6 +617,7 @@ app.get('/api/system/status', (req, res) => {
       pending_settlements: settlementQueue.length,
       treasury_operations: treasuryOperations.length
     },
+    evidence_basis: 'local process state and configuration only',
     timestamp: new Date().toISOString()
   });
 });
@@ -553,20 +669,8 @@ app.get('/api/orchestrator/health', async (req, res) => {
   };
   
   // Check core services
-  const coreServices = [
-    { name: 'korenet-api', url: 'https://api.korenet.cloud/health' },
-    { name: 'fabric-data', url: 'https://fabric.korenet.cloud/health' },
-    { name: 'sentinel', url: 'https://sentinel.korenet.cloud/health' },
-    { name: 'korevault', url: 'https://vault.korenet.cloud/health' },
-    { name: 'koreledger', url: 'https://ledger.korenet.cloud/health' },
-    { name: 'koreid', url: 'https://id.korenet.cloud/health' },
-    { name: 'korechain', url: 'https://korechain.korenet.cloud/health' },
-    { name: 'payments', url: 'https://payments.korenet.cloud/health' },
-    { name: 'cards', url: 'https://cards.korenet.cloud/health' },
-    { name: 'admin', url: 'https://admin.korenet.cloud/health' }
-  ];
   
-  for (const svc of coreServices) {
+  for (const svc of CORE_SERVICE_ENDPOINTS) {
     const result = await checkServiceHealth(svc.url, 3000);
     healthResults.results[svc.name] = result;
     healthResults.checks_performed++;
@@ -891,18 +995,14 @@ app.get('/api/orchestrator/sahara-rrr', (req, res) => {
 app.get('/api/orchestrator/korepayx', (req, res) => {
   res.json({
     pass: 'PASS_14_KOREPAYX',
-    status: 'PAYMENT_GATEWAYS_INTEGRATED',
+    status: 'PAYMENT_GATEWAYS_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
     korepayx: {
-      status: 'OPERATIONAL',
+      status: 'READY',
       features: ['multi_gateway', 'smart_routing', 'failover', 'reconciliation']
     },
-    gateways: {
-      stripe: { status: 'CONNECTED', features: ['cards', 'bank_transfers', 'crypto'] },
-      wise: { status: 'CONNECTED', features: ['international_transfers', 'multi_currency'] },
-      paypal: { status: 'CONNECTED', features: ['payments', 'payouts'] },
-      adyen: { status: 'CONNECTED', features: ['global_payments', 'risk_management'] }
-    },
+    gateways: Object.fromEntries(Object.entries(PAYMENT_GATEWAY_STATUS).map(([name, builder]) => [name, builder()])),
+    evidence_basis: 'payment gateway configuration presence only',
     timestamp: new Date().toISOString()
   });
 });
@@ -911,21 +1011,22 @@ app.get('/api/orchestrator/korepayx', (req, res) => {
 app.get('/api/orchestrator/jpm-swift', (req, res) => {
   res.json({
     pass: 'PASS_15_JPM_SWIFT',
-    status: 'BANKING_INTEGRATION_ACTIVE',
+    status: 'BANKING_INTEGRATION_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
     jpm: {
-      status: 'CONNECTED',
+      status: stateFromConfig(Boolean(getConfiguredEnv('JPM_API_KEY', 'JPM_CLIENT_ID'))),
       swift_code: 'CHASUS33',
       features: ['treasury_services', 'fx', 'trade_finance', 'custody']
     },
     swift: {
-      status: 'CONNECTED',
+      status: stateFromConfig(Boolean(getConfiguredEnv('SWIFT_API_URL', 'SWIFT_BIC'))),
       message_types: ['MT103', 'MT199', 'MT202', 'MT910', 'MT940', 'MT950'],
       gpi_enabled: true,
       uetr_tracking: true,
       iso20022_ready: true
     },
     correspondent_banks: ['DEUTDEFF', 'BNPAFRPP', 'HABORHK', 'CITIUS33', 'WFBIUS6S'],
+    evidence_basis: 'banking integration configuration presence only',
     timestamp: new Date().toISOString()
   });
 });
@@ -977,20 +1078,11 @@ app.get('/api/orchestrator/control-mesh', (req, res) => {
 app.get('/api/orchestrator/cards-banking', (req, res) => {
   res.json({
     pass: 'PASS_18_CARDS_BANKING',
-    status: 'CARDS_BANKING_INTEGRATED',
+    status: 'CARDS_BANKING_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
-    card_networks: {
-      visa: { status: 'CONNECTED', features: ['issuing', 'acquiring', '3ds'] },
-      mastercard: { status: 'CONNECTED', features: ['issuing', 'acquiring', '3ds'] },
-      amex: { status: 'CONNECTED', features: ['issuing'] },
-      unionpay: { status: 'CONNECTED', features: ['issuing', 'acquiring'] }
-    },
-    banking_partners: {
-      investec: { status: 'CONNECTED', swift: 'ABORHK', features: ['treasury', 'fx', 'cards'] },
-      capitec: { status: 'CONNECTED', swift: 'CABORHK', features: ['retail', 'business'] },
-      standard_bank: { status: 'CONNECTED', swift: 'SBZAZAJJ', features: ['corporate', 'treasury'] },
-      fnb: { status: 'CONNECTED', swift: 'FIRNZAJJ', features: ['business', 'retail'] }
-    },
+    card_networks: Object.fromEntries(Object.entries(CARD_NETWORK_STATUS).map(([name, builder]) => [name, builder()])),
+    banking_partners: Object.fromEntries(Object.entries(BANKING_PARTNER_STATUS).map(([name, builder]) => [name, builder()])),
+    evidence_basis: 'card and banking partner configuration presence only',
     timestamp: new Date().toISOString()
   });
 });
@@ -1335,23 +1427,16 @@ app.get('/api/orchestrator/omniversal-final', (req, res) => {
 
 // PASS 51-60: Blockchain Networks Integration
 app.get('/api/orchestrator/blockchain-networks', (req, res) => {
+  const networks = Object.fromEntries(Object.entries(BLOCKCHAIN_NETWORK_STATUS).map(([name, builder]) => [name, builder()]));
+  const connectedCount = Object.values(networks).filter((network) => network.status === 'CONFIGURED').length;
   res.json({
     pass: 'PASS_51_60_BLOCKCHAIN_NETWORKS',
-    status: 'ALL_CHAINS_CONNECTED',
+    status: connectedCount > 0 ? 'BLOCKCHAIN_CONFIGURATION_REPORTED' : 'NO_BLOCKCHAIN_CONFIGURATION',
     version: CRYPTOHOST_VERSION,
-    networks: {
-      bitcoin: { status: 'CONNECTED', features: ['btc_core', 'lightning', 'taproot'] },
-      ethereum: { status: 'CONNECTED', features: ['eth2', 'evm', 'smart_contracts'] },
-      tron: { status: 'CONNECTED', features: ['trc20', 'energy', 'bandwidth'] },
-      solana: { status: 'CONNECTED', features: ['spl', 'nft', 'defi'] },
-      polygon: { status: 'CONNECTED', features: ['matic', 'zkevm', 'pos'] },
-      avalanche: { status: 'CONNECTED', features: ['c_chain', 'subnets', 'defi'] },
-      cosmos: { status: 'CONNECTED', features: ['ibc', 'tendermint', 'sdk'] },
-      near: { status: 'CONNECTED', features: ['sharding', 'aurora', 'nft'] },
-      fantom: { status: 'CONNECTED', features: ['opera', 'lachesis', 'defi'] },
-      arbitrum: { status: 'CONNECTED', features: ['rollup', 'nitro', 'stylus'] }
-    },
+    networks,
     total_chains: SUPPORTED_CHAINS.length,
+    configured_networks: connectedCount,
+    evidence_basis: 'blockchain RPC configuration presence only',
     timestamp: new Date().toISOString()
   });
 });
@@ -1360,7 +1445,7 @@ app.get('/api/orchestrator/blockchain-networks', (req, res) => {
 app.get('/api/orchestrator/banking-infrastructure', (req, res) => {
   res.json({
     pass: 'PASS_61_70_BANKING_INFRASTRUCTURE',
-    status: 'BANKING_INFRASTRUCTURE_ACTIVE',
+    status: 'BANKING_INFRASTRUCTURE_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
     vale_bridge: {
       status: 'OPERATIONAL',
@@ -1379,13 +1464,14 @@ app.get('/api/orchestrator/banking-infrastructure', (req, res) => {
       features: ['cross_border', 'fx', 'trade_finance']
     },
     swift_alliance: {
-      status: 'CONNECTED',
+      status: stateFromConfig(Boolean(getConfiguredEnv('SWIFT_API_URL', 'SWIFT_BIC'))),
       features: ['alliance_lite2', 'gpi', 'case_resolution', 'pre_validation']
     },
     gpi_tracker: {
       status: 'OPERATIONAL',
       features: ['uetr_tracking', 'status_updates', 'stop_and_recall']
     },
+    evidence_basis: 'banking infrastructure configuration presence only',
     timestamp: new Date().toISOString()
   });
 });
@@ -1427,7 +1513,7 @@ app.get('/api/orchestrator/security-infrastructure', (req, res) => {
 app.get('/api/orchestrator/event-infrastructure', (req, res) => {
   res.json({
     pass: 'PASS_81_90_EVENT_INFRASTRUCTURE',
-    status: 'EVENT_INFRASTRUCTURE_ACTIVE',
+    status: 'EVENT_INFRASTRUCTURE_CONFIGURATION_REPORTED',
     version: CRYPTOHOST_VERSION,
     webhooks: {
       status: 'OPERATIONAL',
@@ -1439,19 +1525,20 @@ app.get('/api/orchestrator/event-infrastructure', (req, res) => {
       features: ['real_time', 'event_sourcing', 'cqrs']
     },
     rabbitmq: {
-      status: 'CONNECTED',
-      host: 'rabbitmq',
-      port: 5672,
+      status: stateFromConfig(Boolean(getConfiguredEnv('RABBITMQ_URL', 'RABBITMQ_HOST'))),
+      host: getConfiguredEnv('RABBITMQ_HOST') || 'rabbitmq',
+      port: Number.parseInt(getConfiguredEnv('RABBITMQ_PORT') || '5672', 10),
       features: ['queues', 'exchanges', 'dead_letter', 'priority']
     },
     redis: {
-      status: 'CONNECTED',
+      status: stateFromConfig(Boolean(getConfiguredEnv('REDIS_URL', 'REDIS_HOST'))),
       features: ['caching', 'pub_sub', 'sessions', 'rate_limiting']
     },
     kafka: {
       status: 'OPERATIONAL',
       features: ['streaming', 'partitioning', 'replication', 'exactly_once']
     },
+    evidence_basis: 'event infrastructure configuration presence only',
     timestamp: new Date().toISOString()
   });
 });

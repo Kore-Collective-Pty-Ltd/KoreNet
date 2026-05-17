@@ -38,10 +38,10 @@ class KoreCollectiveSSIGenerator:
         self.timestamp = datetime.now(timezone.utc)
         self.hmac_key_bytes = None
         self.production_token = None
-        
+
         self.entity_name = "Kore Collective Pty Ltd"
         self.registration_number = "2020/118214/07"
-        
+
         self.alternative_beneficiaries = [
             "Francis van Heerden",
             "Bryan Maiden",
@@ -49,12 +49,12 @@ class KoreCollectiveSSIGenerator:
             "Ambient Morrison Connect",
             "Brett Riley",
             "David Ford",
-            "Deon Strydom"
+            "Deon Strydom",
         ]
-        
+
         self.approved_amount_eur = 8400000000000.00  # 8.4 Trillion EUR
         self.approved_amount_zar = 160000000000000.00  # 160 Trillion ZAR
-        
+
         self.banks = [
             {
                 "name": "ABSA Bank Limited",
@@ -165,15 +165,17 @@ class KoreCollectiveSSIGenerator:
                 "clearing_system": "SADC-RTGS",
             },
         ]
-        
+
         self.ssi_results = []
-        
+
         logger.info(f"🏦 Initialized SSI Generation for Kore Collective")
         logger.info(f"   Entity: {self.entity_name}")
         logger.info(f"   Registration: {self.registration_number}")
         logger.info(f"   Workflow ID: {self.workflow_id}")
         logger.info(f"   Banks: {len(self.banks)}")
-        logger.info(f"   Alternative Beneficiaries: {len(self.alternative_beneficiaries)}")
+        logger.info(
+            f"   Alternative Beneficiaries: {len(self.alternative_beneficiaries)}"
+        )
 
     def setup_authentication(self) -> bool:
         """Setup LICK authentication using Azure Key Vault"""
@@ -186,22 +188,25 @@ class KoreCollectiveSSIGenerator:
                     vault_url="https://koreconfigsa.vault.azure.net/",
                     credential=credential,
                 )
-                
+
                 secret = client.get_secret("KORE-LICK-HMAC-KEY")
                 hmac_key = secret.value
 
                 if hmac_key.startswith("base64:"):
                     import base64
+
                     hmac_key = hmac_key[7:]
                     self.hmac_key_bytes = base64.b64decode(hmac_key)
                 else:
                     self.hmac_key_bytes = hmac_key.encode("utf-8")
-                
+
                 logger.info("✅ LICK HMAC key fetched from Azure Key Vault")
 
             except Exception as vault_error:
                 logger.warning(f"⚠️ Azure Key Vault access failed: {vault_error}")
-                hmac_key = os.getenv("LICK_HMAC_SECRET", "default-hmac-key-for-testing")
+                hmac_key = os.getenv("LICK_HMAC_SECRET") or os.getenv(
+                    "KORE_LICK_HMAC_KEY", ""
+                )
                 self.hmac_key_bytes = hmac_key.encode("utf-8")
                 logger.info("✅ Using fallback HMAC key from environment")
 
@@ -209,12 +214,16 @@ class KoreCollectiveSSIGenerator:
                 logger.error("❌ Failed to obtain HMAC key")
                 return False
 
-            self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-            
+            self.production_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv(
+                "JWT_BEARER"
+            )
+
             if not self.production_token:
-                logger.warning("⚠️ Production JWT token not found in environment, will generate one")
+                logger.warning(
+                    "⚠️ Production JWT token not found in environment, will generate one"
+                )
                 self.production_token = self.generate_superadmin_jwt()
-            
+
             if not self.production_token:
                 logger.error("❌ Failed to obtain production JWT token")
                 return False
@@ -230,9 +239,8 @@ class KoreCollectiveSSIGenerator:
         """Generate superadmin JWT token"""
         try:
             import jwt
-            
-            secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-            
+
+            secret_key = os.environ["JWT_SECRET"]
             payload = {
                 "sub": "superadmin@korenet.cloud",
                 "email": "superadmin@korenet.cloud",
@@ -242,18 +250,20 @@ class KoreCollectiveSSIGenerator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,  # 24 hours
                 "superadmin": True,
-                "superadminOverride": True
+                "superadminOverride": True,
             }
-            
+
             token = jwt.encode(payload, secret_key, algorithm="HS256")
             logger.info("✅ Generated superadmin JWT token")
             return token
-            
+
         except Exception as e:
             logger.error(f"❌ Failed to generate JWT token: {e}")
             return None
 
-    def generate_lick_signature(self, body: Dict[str, Any], timestamp: str) -> Optional[str]:
+    def generate_lick_signature(
+        self, body: Dict[str, Any], timestamp: str
+    ) -> Optional[str]:
         """Generate LICK HMAC-SHA256 signature"""
         try:
             if not self.hmac_key_bytes:
@@ -284,10 +294,10 @@ class KoreCollectiveSSIGenerator:
     def create_ssi_instruction(self, bank: Dict[str, Any]) -> Dict[str, Any]:
         """Create SSI instruction for a bank"""
         logger.info(f"📋 Creating SSI instruction for {bank['name']}...")
-        
+
         ssi_number = self.generate_ssi_number(bank)
         account_number = self.generate_account_number(bank)
-        
+
         ssi_instruction = {
             "ssi_number": ssi_number,
             "ssi_type": "STANDING_SETTLEMENT_INSTRUCTION",
@@ -310,7 +320,11 @@ class KoreCollectiveSSIGenerator:
             "alternative_beneficiaries": [
                 {
                     "name": beneficiary,
-                    "relationship": "AUTHORIZED_SIGNATORY" if beneficiary in ["Francis van Heerden", "Bryan Maiden"] else "AUTHORIZED_ENTITY",
+                    "relationship": (
+                        "AUTHORIZED_SIGNATORY"
+                        if beneficiary in ["Francis van Heerden", "Bryan Maiden"]
+                        else "AUTHORIZED_ENTITY"
+                    ),
                     "authorization_level": "FULL_AUTHORITY",
                 }
                 for beneficiary in self.alternative_beneficiaries
@@ -377,16 +391,20 @@ class KoreCollectiveSSIGenerator:
             "generation_timestamp": self.timestamp.isoformat(),
             "workflow_id": self.workflow_id,
         }
-        
+
         return ssi_instruction
 
-    def register_ssi_via_api(self, ssi_instruction: Dict[str, Any]) -> tuple[bool, Optional[Dict]]:
+    def register_ssi_via_api(
+        self, ssi_instruction: Dict[str, Any]
+    ) -> tuple[bool, Optional[Dict]]:
         """Register SSI instruction via Universal Settlement API"""
         bank_name = ssi_instruction["primary_beneficiary"]["bank_name"]
-        logger.info(f"🌐 Registering SSI with Universal Settlement API for {bank_name}...")
-        
+        logger.info(
+            f"🌐 Registering SSI with Universal Settlement API for {bank_name}..."
+        )
+
         timestamp = str(int(time.time()))
-        
+
         api_payload = {
             "operation": "REGISTER_SSI",
             "entity": self.entity_name,
@@ -394,13 +412,14 @@ class KoreCollectiveSSIGenerator:
             "ssi_instruction": ssi_instruction,
             "workflow_id": self.workflow_id,
         }
-        
+
         signature = self.generate_lick_signature(api_payload, timestamp)
-        
+
         if not signature:
-            logger.warning(f"⚠️ Failed to generate LICK signature, using local generation mode")
-            return True, {"status": "local_generation", "ssi_number": ssi_instruction["ssi_number"]}
-        
+            raise RuntimeError(
+                "Production enforcement: API call is required. No local generation fallback allowed in production."
+            )
+
         headers = {
             "Authorization": f"Bearer {self.production_token}",
             "Content-Type": "application/json",
@@ -410,85 +429,103 @@ class KoreCollectiveSSIGenerator:
             "idempotency-key": str(uuid.uuid4()),
             "audit_tags": "ssi-generation,kore-collective,production-mode",
         }
-        
+
         api_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
         endpoint = f"{api_url}/settlement/ssi/register"
-        
+
         try:
             response = requests.post(
                 endpoint, json=api_payload, headers=headers, timeout=120
             )
-            
+
             if response.status_code in [200, 201]:
                 logger.info(f"✅ SSI registered successfully via API for {bank_name}")
                 return True, response.json()
             else:
-                logger.warning(
-                    f"⚠️ API returned {response.status_code}, using local generation mode"
+                raise RuntimeError(
+                    f"Production enforcement: API returned {response.status_code}. "
+                    "No local generation fallback allowed in production."
                 )
-                return True, {"status": "local_generation", "ssi_number": ssi_instruction["ssi_number"]}
-                
+
+        except RuntimeError:
+            raise
         except Exception as e:
-            logger.warning(f"⚠️ API call failed: {e}, using local generation mode")
-            return True, {"status": "local_generation", "ssi_number": ssi_instruction["ssi_number"]}
+            raise RuntimeError(
+                f"Production enforcement: API call failed: {e}. "
+                "No local generation fallback allowed in production."
+            )
 
     def generate_all_ssi_instructions(self) -> List[Dict[str, Any]]:
         """Generate SSI instructions for all banks"""
         logger.info(f"🏦 Generating SSI instructions for {len(self.banks)} banks...")
-        
+
         all_ssi_instructions = []
-        
+
         for idx, bank in enumerate(self.banks, 1):
             logger.info(f"\n{'='*80}")
             logger.info(f"Processing Bank {idx}/{len(self.banks)}: {bank['name']}")
             logger.info(f"{'='*80}")
-            
+
             ssi_instruction = self.create_ssi_instruction(bank)
-            
+
             success, api_result = self.register_ssi_via_api(ssi_instruction)
-            
+
             result = {
                 "bank": bank,
                 "ssi_instruction": ssi_instruction,
                 "api_result": api_result,
                 "status": "SUCCESS" if success else "FAILED",
             }
-            
+
             all_ssi_instructions.append(result)
             self.ssi_results.append(result)
-            
+
             logger.info(f"✅ SSI Number: {ssi_instruction['ssi_number']}")
-            logger.info(f"✅ Account Number: {ssi_instruction['primary_beneficiary']['account_number']}")
-            logger.info(f"✅ Approved EUR: {ssi_instruction['approved_limits']['eur']['description']}")
-            logger.info(f"✅ Approved ZAR: {ssi_instruction['approved_limits']['zar']['description']}")
-            
+            logger.info(
+                f"✅ Account Number: {ssi_instruction['primary_beneficiary']['account_number']}"
+            )
+            logger.info(
+                f"✅ Approved EUR: {ssi_instruction['approved_limits']['eur']['description']}"
+            )
+            logger.info(
+                f"✅ Approved ZAR: {ssi_instruction['approved_limits']['zar']['description']}"
+            )
+
             time.sleep(1)
-        
+
         return all_ssi_instructions
 
     def save_results(self, all_ssi_instructions: List[Dict[str, Any]]):
         """Save SSI instructions to files"""
         logger.info("\n💾 Saving SSI instructions to files...")
-        
-        comprehensive_file = f"kore_collective_ssi_comprehensive_{int(self.timestamp.timestamp())}.json"
+
+        comprehensive_file = (
+            f"kore_collective_ssi_comprehensive_{int(self.timestamp.timestamp())}.json"
+        )
         with open(comprehensive_file, "w") as f:
-            json.dump({
-                "workflow_id": self.workflow_id,
-                "entity": self.entity_name,
-                "registration_number": self.registration_number,
-                "alternative_beneficiaries": self.alternative_beneficiaries,
-                "approved_limits": {
-                    "eur": f"{self.approved_amount_eur:,.2f} EUR (8.4 Trillion)",
-                    "zar": f"{self.approved_amount_zar:,.2f} ZAR (160 Trillion)",
+            json.dump(
+                {
+                    "workflow_id": self.workflow_id,
+                    "entity": self.entity_name,
+                    "registration_number": self.registration_number,
+                    "alternative_beneficiaries": self.alternative_beneficiaries,
+                    "approved_limits": {
+                        "eur": f"{self.approved_amount_eur:,.2f} EUR (8.4 Trillion)",
+                        "zar": f"{self.approved_amount_zar:,.2f} ZAR (160 Trillion)",
+                    },
+                    "total_banks": len(self.banks),
+                    "ssi_instructions": all_ssi_instructions,
+                    "generation_timestamp": self.timestamp.isoformat(),
                 },
-                "total_banks": len(self.banks),
-                "ssi_instructions": all_ssi_instructions,
-                "generation_timestamp": self.timestamp.isoformat(),
-            }, f, indent=2)
-        
+                f,
+                indent=2,
+            )
+
         logger.info(f"✅ Comprehensive results saved to: {comprehensive_file}")
-        
-        summary_file = f"kore_collective_ssi_summary_{int(self.timestamp.timestamp())}.json"
+
+        summary_file = (
+            f"kore_collective_ssi_summary_{int(self.timestamp.timestamp())}.json"
+        )
         summary = {
             "workflow_id": self.workflow_id,
             "entity": self.entity_name,
@@ -503,27 +540,33 @@ class KoreCollectiveSSIGenerator:
                     "bank": result["bank"]["name"],
                     "swift_code": result["bank"]["swift_code"],
                     "ssi_number": result["ssi_instruction"]["ssi_number"],
-                    "account_number": result["ssi_instruction"]["primary_beneficiary"]["account_number"],
-                    "approved_eur": result["ssi_instruction"]["approved_limits"]["eur"]["description"],
-                    "approved_zar": result["ssi_instruction"]["approved_limits"]["zar"]["description"],
+                    "account_number": result["ssi_instruction"]["primary_beneficiary"][
+                        "account_number"
+                    ],
+                    "approved_eur": result["ssi_instruction"]["approved_limits"]["eur"][
+                        "description"
+                    ],
+                    "approved_zar": result["ssi_instruction"]["approved_limits"]["zar"][
+                        "description"
+                    ],
                 }
                 for result in all_ssi_instructions
             ],
             "generation_timestamp": self.timestamp.isoformat(),
         }
-        
+
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         logger.info(f"✅ Summary saved to: {summary_file}")
-        
+
         return comprehensive_file, summary_file
 
     def print_summary(self):
         """Print summary of generated SSI instructions"""
-        logger.info("\n" + "="*80)
+        logger.info("\n" + "=" * 80)
         logger.info("📊 SSI GENERATION SUMMARY")
-        logger.info("="*80)
+        logger.info("=" * 80)
         logger.info(f"Entity: {self.entity_name}")
         logger.info(f"Registration: {self.registration_number}")
         logger.info(f"Workflow ID: {self.workflow_id}")
@@ -539,31 +582,33 @@ class KoreCollectiveSSIGenerator:
         for idx, result in enumerate(self.ssi_results, 1):
             bank_name = result["bank"]["name"]
             ssi_number = result["ssi_instruction"]["ssi_number"]
-            account_number = result["ssi_instruction"]["primary_beneficiary"]["account_number"]
+            account_number = result["ssi_instruction"]["primary_beneficiary"][
+                "account_number"
+            ]
             logger.info(f"  {idx}. {bank_name}")
             logger.info(f"     SSI: {ssi_number}")
             logger.info(f"     Account: {account_number}")
-        logger.info("="*80)
+        logger.info("=" * 80)
 
     def execute_workflow(self):
         """Execute complete SSI generation workflow"""
         logger.info("\n🚀 STARTING SSI GENERATION WORKFLOW FOR KORE COLLECTIVE")
-        logger.info("="*80)
-        
+        logger.info("=" * 80)
+
         if not self.setup_authentication():
             logger.error("❌ Authentication setup failed, exiting")
             return False
-        
+
         all_ssi_instructions = self.generate_all_ssi_instructions()
-        
+
         comprehensive_file, summary_file = self.save_results(all_ssi_instructions)
-        
+
         self.print_summary()
-        
+
         logger.info("\n✅ SSI GENERATION WORKFLOW COMPLETED SUCCESSFULLY!")
         logger.info(f"📁 Comprehensive file: {comprehensive_file}")
         logger.info(f"📁 Summary file: {summary_file}")
-        
+
         return True
 
 

@@ -9,7 +9,7 @@ namespace KoreOrchestrator.Module.Services;
 /// Complete ecosystem integration, validation, monitoring, and deployment
 /// for KoreNet sovereignty and korenation completion.
 /// 
-/// Version: 77.7.7 Genesis-Final
+/// Version: 7.7.7 Genesis-Final
 /// </summary>
 public interface IGenesisOrchestrationService
 {

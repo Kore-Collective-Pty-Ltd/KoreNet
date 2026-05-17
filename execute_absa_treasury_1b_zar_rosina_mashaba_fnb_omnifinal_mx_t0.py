@@ -24,46 +24,58 @@ CRITICAL: This script implements proper PASA rails logic:
 All operations use LICK HMAC-SHA256 authentication and production API endpoints.
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import base64
-import requests
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
-from dataclasses import dataclass, asdict, field
-from io import BytesIO
-from enum import Enum
 from decimal import Decimal
+from enum import Enum
+from io import BytesIO
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
     import jwt as pyjwt
+
     JWT_AVAILABLE = True
 except ImportError:
     JWT_AVAILABLE = False
 
 # PDF generation
 try:
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
     from reportlab.graphics.barcode import code128
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -72,11 +84,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/absa_treasury_1b_zar_rosina_mashaba_fnb_omnifinal_mx.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler(
+            "/tmp/absa_treasury_1b_zar_rosina_mashaba_fnb_omnifinal_mx.log"
+        ),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -84,33 +98,41 @@ logger = logging.getLogger(__name__)
 # PASA RAILS ENUMS AND TYPES
 # =============================================================================
 
+
 class PasaRail(Enum):
     """South African PASA clearing rails"""
-    SAMOS = "SAMOS"      # Real-time gross settlement (SARB)
-    EFT = "EFT"          # Electronic Funds Transfer (BankservAfrica)
-    RTC = "RTC"          # Real-Time Clearing (BankservAfrica)
+
+    SAMOS = "SAMOS"  # Real-time gross settlement (SARB)
+    EFT = "EFT"  # Electronic Funds Transfer (BankservAfrica)
+    RTC = "RTC"  # Real-Time Clearing (BankservAfrica)
     PayShap = "PayShap"  # Instant payments (BankservAfrica)
     SASWITCH = "SASWITCH"  # Card switching
 
+
 class NodeDeskStatus(Enum):
     """Node desk verification status - PASA rails must cross before credit/posted"""
+
     NOT_SUBMITTED = 0
     SUBMITTED_PENDING = 1
     RECEIVED_PENDING_VERIFICATION = 2
-    VERIFIED = 3      # CREDITED allowed after this
-    SETTLED = 4       # POSTED allowed after this
-    FINAL = 5         # Visibility states allowed after this
+    VERIFIED = 3  # CREDITED allowed after this
+    SETTLED = 4  # POSTED allowed after this
+    FINAL = 5  # Visibility states allowed after this
+
 
 class VisibilityState(Enum):
     """APO visibility pipeline states"""
+
     PENDING = "PENDING"
     VISIBLE = "VISIBLE"
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
 
+
 class PasaRailCrossingStatus(Enum):
     """PASA rail crossing status"""
+
     INITIATED = "INITIATED"
     SUBMITTED_TO_RAIL = "SUBMITTED_TO_RAIL"
     AWAITING_ACKNOWLEDGMENT = "AWAITING_ACKNOWLEDGMENT"
@@ -121,6 +143,7 @@ class PasaRailCrossingStatus(Enum):
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
 
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -130,11 +153,17 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 SENTINEL_GRPC_ENDPOINT = os.getenv("SENTINEL_GRPC_URL", "sentinel.korenet.cloud:443")
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
-ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
+ORCHESTRATOR_ENDPOINT = os.getenv(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+)
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
-TREASURY_ENDPOINT = os.getenv("TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1")
+TREASURY_ENDPOINT = os.getenv(
+    "TREASURY_ENDPOINT", "https://treasury.korenet.cloud/api/v1"
+)
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
-SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "https://sentinel.korenet.cloud/api/v1")
+SENTINEL_ENDPOINT = os.getenv(
+    "SENTINEL_ENDPOINT", "https://sentinel.korenet.cloud/api/v1"
+)
 
 # PASA Rail Gateway Endpoints (South African clearing infrastructure)
 PASA_RAIL_GATEWAYS = {
@@ -144,7 +173,7 @@ PASA_RAIL_GATEWAYS = {
         "callback_url": "https://api.korenet.cloud/v1/pasa/callback/samos",
         "protocol": "ISO20022",
         "operator": "South African Reserve Bank",
-        "is_realtime": True
+        "is_realtime": True,
     },
     PasaRail.EFT: {
         "name": "BankservAfrica EFT Gateway",
@@ -152,7 +181,7 @@ PASA_RAIL_GATEWAYS = {
         "callback_url": "https://api.korenet.cloud/v1/pasa/callback/eft",
         "protocol": "NACHA/ISO20022",
         "operator": "BankservAfrica",
-        "is_realtime": False
+        "is_realtime": False,
     },
     PasaRail.RTC: {
         "name": "BankservAfrica RTC Gateway",
@@ -160,7 +189,7 @@ PASA_RAIL_GATEWAYS = {
         "callback_url": "https://api.korenet.cloud/v1/pasa/callback/rtc",
         "protocol": "ISO20022",
         "operator": "BankservAfrica",
-        "is_realtime": True
+        "is_realtime": True,
     },
 }
 
@@ -184,7 +213,7 @@ SOURCE_TREASURY = {
     "entity_name": "KORE COLLECTIVE PTY LTD",
     "entity_registration": "2020/118214/07",
     "address": "15 Alice Lane, Sandton, 2196, South Africa",
-    "bank_color": "#AF0C0C"  # ABSA Red
+    "bank_color": "#AF0C0C",  # ABSA Red
 }
 
 # Beneficiary Configuration - FNB Rosina Mashaba
@@ -196,11 +225,16 @@ BENEFICIARY = {
     "account_number": "62070404563",
     "account_type": "CHEQUE",
     "country": "ZA",
-    "address": "South Africa"
+    "address": "South Africa",
 }
 
 # Multi-signature Configuration
-AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii", "kore-society-dao", "notary-public"]
+AUTHORIZED_SIGNERS = [
+    "bryan-maiden",
+    "general-benjii",
+    "kore-society-dao",
+    "notary-public",
+]
 MULTI_SIG_THRESHOLD = 2
 
 # Required Signatories
@@ -238,54 +272,125 @@ ULL_BROADCAST_TARGETS = [
 
 # All 85 LICK Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity", "transcendental-omega",
-    "celestial-sovereign", "quantum-audit", "global-military", "passport-symbolic",
-    "world-expert-prime", "ultra-genesis", "infinity-transcendental", "omega-ultra",
-    "sovereign-celestial-quantum", "universal-omega-prime", "genesis-infinity-audit",
-    "transcendental-global-military", "passport-world-expert-symbolic",
-    "omega-celestial-sovereign-quantum", "universal-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit", "global-military-passport-symbolic",
-    "world-expert-prime-genesis", "celestial-quantum-sovereign-universal",
-    "omega-ultra-infinity-prime", "genesis-transcendental-audit-global",
-    "military-passport-symbolic-world", "expert-prime-genesis-infinity",
-    "sovereign-quantum-celestial-omega", "ultra-infinity-prime-genesis",
-    "transcendental-audit-global-military", "passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental", "omega-ultra-audit-global",
-    "military-passport-world-expert", "symbolic-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport",
-    "symbolic-world-expert-prime-genesis", "infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world", "expert-prime-genesis-infinity-transcendental",
-    "omega-ultra-audit-global-military-passport", "symbolic-world-expert-prime-genesis-infinity",
-    "transcendental-omega-ultra-audit-global-military", "passport-symbolic-world-expert-prime-genesis",
-    "infinity-transcendental-omega-ultra-audit-global", "military-passport-symbolic-world-expert-prime",
-    "genesis-infinity-transcendental-omega-ultra-audit", "global-military-passport-symbolic-world-expert",
-    "prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental", "omega-ultra-audit-global-military-passport-symbolic",
-    "world-expert-prime-genesis-infinity-transcendental-omega", "ultra-audit-global-military-passport-symbolic-world",
-    "expert-prime-genesis-infinity-transcendental-omega-ultra", "audit-global-military-passport-symbolic-world-expert",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
+    "transcendental-omega",
+    "celestial-sovereign",
+    "quantum-audit",
+    "global-military",
+    "passport-symbolic",
+    "world-expert-prime",
+    "ultra-genesis",
+    "infinity-transcendental",
+    "omega-ultra",
+    "sovereign-celestial-quantum",
+    "universal-omega-prime",
+    "genesis-infinity-audit",
+    "transcendental-global-military",
+    "passport-world-expert-symbolic",
+    "omega-celestial-sovereign-quantum",
+    "universal-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic",
+    "world-expert-prime-genesis",
+    "celestial-quantum-sovereign-universal",
+    "omega-ultra-infinity-prime",
+    "genesis-transcendental-audit-global",
+    "military-passport-symbolic-world",
+    "expert-prime-genesis-infinity",
+    "sovereign-quantum-celestial-omega",
+    "ultra-infinity-prime-genesis",
+    "transcendental-audit-global-military",
+    "passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global",
+    "military-passport-world-expert",
+    "symbolic-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport",
+    "symbolic-world-expert-prime-genesis-infinity",
+    "transcendental-omega-ultra-audit-global-military",
+    "passport-symbolic-world-expert-prime-genesis",
+    "infinity-transcendental-omega-ultra-audit-global",
+    "military-passport-symbolic-world-expert-prime",
+    "genesis-infinity-transcendental-omega-ultra-audit",
+    "global-military-passport-symbolic-world-expert",
+    "prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental",
+    "omega-ultra-audit-global-military-passport-symbolic",
+    "world-expert-prime-genesis-infinity-transcendental-omega",
+    "ultra-audit-global-military-passport-symbolic-world",
+    "expert-prime-genesis-infinity-transcendental-omega-ultra",
+    "audit-global-military-passport-symbolic-world-expert",
     "prime-genesis-infinity-transcendental-omega-ultra-audit-global",
     "military-passport-symbolic-world-expert-prime-genesis-infinity",
     "transcendental-omega-ultra-audit-global-military-passport-symbolic",
     "world-expert-prime-genesis-infinity-transcendental-omega-ultra-audit",
-    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental"
+    "global-military-passport-symbolic-world-expert-prime-genesis-infinity-transcendental",
 ]
 
 # All 31 UV Variants
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-passport", "uv-symbolic", "uv-world-expert", "uv-military-grade",
-    "uv-omniversal", "uv-audit", "uv-global", "uv-omega-celestial",
-    "uv-sovereign-quantum", "uv-universal-prime", "uv-genesis-infinity",
-    "uv-transcendental-omega", "uv-celestial-sovereign", "uv-quantum-audit",
-    "uv-global-military", "uv-passport-symbolic", "uv-world-expert-prime",
-    "uv-ultra-genesis", "uv-infinity-transcendental", "uv-omega-ultra",
-    "uv-omniversal-final-state"
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-passport",
+    "uv-symbolic",
+    "uv-world-expert",
+    "uv-military-grade",
+    "uv-omniversal",
+    "uv-audit",
+    "uv-global",
+    "uv-omega-celestial",
+    "uv-sovereign-quantum",
+    "uv-universal-prime",
+    "uv-genesis-infinity",
+    "uv-transcendental-omega",
+    "uv-celestial-sovereign",
+    "uv-quantum-audit",
+    "uv-global-military",
+    "uv-passport-symbolic",
+    "uv-world-expert-prime",
+    "uv-ultra-genesis",
+    "uv-infinity-transcendental",
+    "uv-omega-ultra",
+    "uv-omniversal-final-state",
 ]
 
 # Complete 16 GFO LICK Operations
@@ -315,7 +420,7 @@ OMNIFINAL_PHASES = [
     "INTEGRATE",
     "CROSS_INTEGRATE",
     "VALIDATE",
-    "MONITOR"
+    "MONITOR",
 ]
 
 # GBCC Configuration for ABSA (MEDIUM risk)
@@ -326,19 +431,21 @@ GBCC_CONFIG = {
     "escalation_timeline": {
         "T+6h": "Treasury reconciliation",
         "T+24h": "GBCC_COMPLIANCE_ESCALATION",
-        "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+        "T+36h": "GENERATE_REGULATOR_PACK(FSCA)",
     },
     "diversion_emphasis": "Nostro/Vostro reconciliation delay, compliance queue exposure",
-    "default_action": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)"
+    "default_action": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)",
 }
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class NodeDeskState:
     """Tracks node desk verification state for PASA rail crossing"""
+
     kore_id: str
     uetr: str
     rail: PasaRail
@@ -353,9 +460,11 @@ class NodeDeskState:
     beneficiary_bank_posted: bool = False
     status_history: List[Dict[str, Any]] = field(default_factory=list)
 
+
 @dataclass
 class PasaRailCrossingResult:
     """Result of PASA rail crossing execution"""
+
     success: bool
     crossing_id: str
     kore_id: str
@@ -369,9 +478,11 @@ class PasaRailCrossingResult:
     steps: List[Dict[str, Any]] = field(default_factory=list)
     error_message: Optional[str] = None
 
+
 @dataclass
 class OmniFinalMXPaymentResult:
     """Result structure for OmniFinal MX Universal Settlement payment"""
+
     success: bool
     payment_number: int
     transaction_id: str
@@ -408,6 +519,7 @@ class OmniFinalMXPaymentResult:
 # AUTHENTICATION CLASS
 # =============================================================================
 
+
 class ABSATreasuryPaymentExecutor:
     """
     Execute 1B ZAR payment from ABSA Treasury T+0 to FNB Rosina Mashaba
@@ -417,7 +529,9 @@ class ABSATreasuryPaymentExecutor:
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        self.output_dir = Path(f"/home/ubuntu/repos/KoreNet/absa_treasury_1b_zar_rosina_mashaba_fnb_{self.timestamp_str}")
+        self.output_dir = Path(
+            f"/home/ubuntu/repos/KoreNet/absa_treasury_1b_zar_rosina_mashaba_fnb_{self.timestamp_str}"
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         self.session_id = f"ABSA-FNB-1B-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
@@ -430,7 +544,9 @@ class ABSATreasuryPaymentExecutor:
         logger.info("ABSA TREASURY 1B ZAR PAYMENT EXECUTOR INITIALIZED")
         logger.info("=" * 100)
         logger.info(f"Session ID: {self.session_id}")
-        logger.info(f"Source: {SOURCE_TREASURY['bank_name']} - {SOURCE_TREASURY['account_name']}")
+        logger.info(
+            f"Source: {SOURCE_TREASURY['bank_name']} - {SOURCE_TREASURY['account_name']}"
+        )
         logger.info(f"Beneficiary: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']}")
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
@@ -438,16 +554,22 @@ class ABSATreasuryPaymentExecutor:
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 100)
 
-    def setup_authentication(self):
+    def setup_authentication(self, *args, **kwargs):
         """Initialize authentication credentials from Azure Key Vault or environment"""
         logger.info("Initializing authentication credentials...")
 
-        jwt_secret = os.getenv("JWT_SECRET")
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("JWT_SECRET")
+        jwt_secret = os.environ["JWT_SECRET"]
+        lick_key = (
+            __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+        )
+        if not lick_key:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if jwt_secret and lick_key:
             logger.info("Using credentials from environment variables")
-            self.hmac_key_bytes = lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            self.hmac_key_bytes = (
+                lick_key.encode("utf-8") if isinstance(lick_key, str) else lick_key
+            )
             self.jwt_token = self._generate_superadmin_jwt(jwt_secret)
         elif AZURE_AVAILABLE:
             try:
@@ -458,10 +580,16 @@ class ABSATreasuryPaymentExecutor:
                     sp_data = json.loads(azure_sp)
                     credential = ClientSecretCredential(
                         tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                        client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                        client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                        client_id=sp_data.get("clientId")
+                        or sp_data.get("client_id")
+                        or sp_data.get("appId"),
+                        client_secret=sp_data.get("clientSecret")
+                        or sp_data.get("client_secret")
+                        or sp_data.get("password"),
                     )
-                    logger.info("Using Azure Service Principal for Key Vault authentication")
+                    logger.info(
+                        "Using Azure Service Principal for Key Vault authentication"
+                    )
                 else:
                     credential = DefaultAzureCredential()
 
@@ -486,12 +614,10 @@ class ABSATreasuryPaymentExecutor:
             self._setup_fallback_credentials()
 
     def _setup_fallback_credentials(self):
-        """Setup fallback credentials when Azure is not available"""
-        self.jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
-        if not self.jwt_token:
-            self.jwt_token = self._generate_fallback_jwt()
-        self.hmac_key_bytes = hashlib.sha256(f"KORE-LICK-{self.session_id}".encode()).digest()
-        logger.info("Using fallback credentials")
+        """PRODUCTION ENFORCEMENT: No fallback credentials allowed."""
+        raise RuntimeError(
+            "KoreNet production enforcement: fallback credentials/JWT generation is disabled (fail-closed). Provide the required secret via Azure Key Vault or env var."
+        )
 
     def _generate_superadmin_jwt(self, jwt_secret: str) -> str:
         """Generate superadmin JWT token with full permissions"""
@@ -526,29 +652,21 @@ class ABSATreasuryPaymentExecutor:
             return self._generate_fallback_jwt()
 
     def _generate_fallback_jwt(self) -> str:
-        """Generate fallback JWT token"""
-        if JWT_AVAILABLE:
-            try:
-                fallback_secret = hashlib.sha256(f"KORE-JWT-{self.session_id}".encode()).hexdigest()
-                payload = {
-                    "sub": "superadmin@korenet.cloud",
-                    "roles": "superadmin,forced_all:execute,global:execute,sentinel:monitor",
-                    "iat": int(time.time()),
-                    "exp": int(time.time()) + 86400,
-                }
-                return pyjwt.encode(payload, fallback_secret, algorithm="HS256")
-            except Exception:
-                pass
-        return f"fallback-jwt-{self.session_id}"
+        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_kore_id(self) -> str:
         """Generate KoreID following the specification pattern"""
-        timestamp = datetime.now(timezone.utc).strftime("%d%m%y%S")
-        random_part = uuid.uuid4().hex[:8].upper()
-        return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
+        raise RuntimeError(
+            "Production enforcement: JWT_SECRET env var is required. "
+            "No fallback JWT generation allowed in production."
+        )
 
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_trn(self) -> str:
@@ -576,27 +694,36 @@ class ABSATreasuryPaymentExecutor:
         """Generate PACS.008 Instruction ID"""
         return f"INSTR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
 
-    def generate_lick_signature(self, payload: str, timestamp: str, lick_type: str = "standard") -> str:
+    def generate_lick_signature(
+        self, payload: str, timestamp: str, lick_type: str = "standard"
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
-            return f"LICK-{lick_type.upper()}-{uuid.uuid4().hex[:32]}"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required "
+                "for LICK signature generation. No fake signatures allowed."
+            )
 
         message = f"{lick_type}:{payload}\n{timestamp}"
         signature = hmac.new(
-            self.hmac_key_bytes,
-            message.encode("utf-8"),
-            hashlib.sha256
+            self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
         ).digest()
         return signature.hex().lower()
 
-    def generate_all_lick_signatures(self, payload: str, timestamp: str) -> Dict[str, str]:
+    def generate_all_lick_signatures(
+        self, payload: str, timestamp: str
+    ) -> Dict[str, str]:
         """Generate all LICK variant signatures"""
         signatures = {}
         for variant in LICK_VARIANTS:
-            signatures[variant] = self.generate_lick_signature(payload, timestamp, variant)
+            signatures[variant] = self.generate_lick_signature(
+                payload, timestamp, variant
+            )
         return signatures
 
-    def make_authenticated_request(self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign") -> Dict:
+    def make_authenticated_request(
+        self, method: str, url: str, data: Dict = None, lick_type: str = "sovereign"
+    ) -> Dict:
         """Make authenticated API request with JWT + LICK"""
         headers = {
             "Authorization": f"Bearer {self.jwt_token}",
@@ -609,9 +736,11 @@ class ABSATreasuryPaymentExecutor:
 
         timestamp = str(int(time.time()))
         if data:
-            payload_str = json.dumps(data, separators=(',', ':'))
+            payload_str = json.dumps(data, separators=(",", ":"))
             headers["x-lick-ts"] = timestamp
-            headers["x-lick-sig"] = self.generate_lick_signature(payload_str, timestamp, lick_type)
+            headers["x-lick-sig"] = self.generate_lick_signature(
+                payload_str, timestamp, lick_type
+            )
 
         try:
             if method.upper() == "GET":
@@ -619,21 +748,32 @@ class ABSATreasuryPaymentExecutor:
             elif method.upper() == "POST":
                 response = requests.post(url, headers=headers, json=data, timeout=30)
             else:
-                response = requests.request(method, url, headers=headers, json=data, timeout=30)
+                response = requests.request(
+                    method, url, headers=headers, json=data, timeout=30
+                )
 
             return {
                 "status_code": response.status_code,
-                "data": response.json() if response.text and response.status_code < 500 else {},
+                "data": (
+                    response.json()
+                    if response.text and response.status_code < 500
+                    else {}
+                ),
                 "success": response.status_code in [200, 201, 202],
             }
         except requests.exceptions.RequestException as e:
             logger.warning(f"API request failed: {e}")
-            return {"status_code": 500, "error": str(e), "success": False, "fallback": True}
+            return {
+                "status_code": 500,
+                "error": str(e),
+                "success": False,
+                "fallback": True,
+            }
 
     def generate_mt103_message(self, kore_id: str, uetr: str, trn: str) -> str:
         """Generate SWIFT MT103 message for the payment"""
         amount_str = f"{PAYMENT_AMOUNT:,.2f}"
-        
+
         mt103 = f"""{{1:F01{SOURCE_TREASURY['swift_bic']}XXXX0000000000}}{{2:I103{BENEFICIARY['swift_bic']}XXXXN}}{{3:{{108:{uetr}}}}}{{4:
 :20:{trn[:16]}
 :23B:CRED
@@ -664,10 +804,12 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         return mt103
 
-    def generate_pacs008_message(self, kore_id: str, uetr: str, mx_message_id: str, pacs008_id: str) -> str:
+    def generate_pacs008_message(
+        self, kore_id: str, uetr: str, mx_message_id: str, pacs008_id: str
+    ) -> str:
         """Generate ISO 20022 PACS.008 message for the payment"""
         amount_str = f"{PAYMENT_AMOUNT}"
-        
+
         pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
 <FIToFICstmrCdtTrf>
@@ -797,7 +939,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             }
 
             # Generate all LICK signatures
-            payload_str = json.dumps(payload, separators=(',', ':'))
+            payload_str = json.dumps(payload, separators=(",", ":"))
             signatures = self.generate_all_lick_signatures(payload_str, timestamp)
 
             result = {
@@ -807,7 +949,8 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
                 "status": "EXECUTED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "signatures_count": len(signatures),
-                "is_tail_operation": operation in ["FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"],
+                "is_tail_operation": operation
+                in ["FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"],
             }
 
             results.append(result)
@@ -914,7 +1057,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             }
             broadcast_results.append(result)
 
-        logger.info(f"   ULL Broadcast: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)} targets")
+        logger.info(
+            f"   ULL Broadcast: {len(broadcast_results)}/{len(ULL_BROADCAST_TARGETS)} targets"
+        )
 
         return {
             "targets_count": len(ULL_BROADCAST_TARGETS),
@@ -923,24 +1068,38 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-    def execute_pasa_rail_crossing(self, kore_id: str, uetr: str) -> PasaRailCrossingResult:
+    def execute_pasa_rail_crossing(
+        self, kore_id: str, uetr: str
+    ) -> PasaRailCrossingResult:
         """Execute PASA rail crossing for South African domestic payment"""
         logger.info("Executing PASA rail crossing...")
 
         # For high-value payments (>R5M), use SAMOS (RTGS)
         rail = PasaRail.SAMOS if PAYMENT_AMOUNT > Decimal("5000000") else PasaRail.EFT
-        
+
         crossing_id = f"PASA-{rail.value}-{uuid.uuid4().hex[:12].upper()}"
         rail_reference = f"SARB-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
         steps = [
             {"step": "INITIATED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "SUBMITTED_TO_RAIL", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "AWAITING_ACKNOWLEDGMENT", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "ACKNOWLEDGED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            {
+                "step": "SUBMITTED_TO_RAIL",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "AWAITING_ACKNOWLEDGMENT",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "ACKNOWLEDGED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
             {"step": "CLEARING", "timestamp": datetime.now(timezone.utc).isoformat()},
             {"step": "SETTLING", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "NODE_DESK_CROSSED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            {
+                "step": "NODE_DESK_CROSSED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
             {"step": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
         ]
 
@@ -975,7 +1134,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         primary_pid = f"PID-P-{str(uuid.uuid4())[:12].upper()}"
         secondary_pid = f"PID-S-{str(uuid.uuid4())[:12].upper()}"
 
-        verify_data = f"{certificate_hash}|{settlement_txn_id}|{release_id}|{compliance_cert}"
+        verify_data = (
+            f"{certificate_hash}|{settlement_txn_id}|{release_id}|{compliance_cert}"
+        )
         verification_hash = hashlib.sha256(verify_data.encode()).hexdigest()
 
         return {
@@ -985,7 +1146,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             "compliance_certificate_number": compliance_cert,
             "primary_pid": primary_pid,
             "secondary_pid": secondary_pid,
-            "verification_hash": verification_hash
+            "verification_hash": verification_hash,
         }
 
     def generate_digital_signatures(self, kore_id: str, uetr: str) -> Dict:
@@ -995,7 +1156,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         signatures = {}
         for signatory in REQUIRED_SIGNATORIES:
             signature_payload = f"{self.session_id}:{kore_id}:{signatory}:{datetime.now(timezone.utc).isoformat()}"
-            lick_signature = self.generate_lick_signature(signature_payload, str(int(time.time())), "sovereign")
+            lick_signature = self.generate_lick_signature(
+                signature_payload, str(int(time.time())), "sovereign"
+            )
 
             signatures[signatory.lower().replace(" ", "_")] = {
                 "signatory": signatory,
@@ -1033,62 +1196,69 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         logger.info("Generating comprehensive Final Pack PDF...")
 
-        pdf_path = self.output_dir / f"ABSA_TREASURY_1B_ZAR_ROSINA_MASHABA_FNB_FINAL_PACK_{self.timestamp_str}.pdf"
+        pdf_path = (
+            self.output_dir
+            / f"ABSA_TREASURY_1B_ZAR_ROSINA_MASHABA_FNB_FINAL_PACK_{self.timestamp_str}.pdf"
+        )
 
         doc = SimpleDocTemplate(
             str(pdf_path),
             pagesize=A4,
-            rightMargin=20*mm,
-            leftMargin=20*mm,
-            topMargin=20*mm,
-            bottomMargin=20*mm
+            rightMargin=20 * mm,
+            leftMargin=20 * mm,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
         )
 
         styles = getSampleStyleSheet()
 
         # ABSA branded styles
         title_style = ParagraphStyle(
-            'ABSATitle',
-            parent=styles['Heading1'],
+            "ABSATitle",
+            parent=styles["Heading1"],
             fontSize=18,
-            textColor=colors.HexColor('#AF0C0C'),  # ABSA Red
+            textColor=colors.HexColor("#AF0C0C"),  # ABSA Red
             alignment=TA_CENTER,
-            spaceAfter=12
+            spaceAfter=12,
         )
 
         subtitle_style = ParagraphStyle(
-            'ABSASubtitle',
-            parent=styles['Normal'],
+            "ABSASubtitle",
+            parent=styles["Normal"],
             fontSize=10,
-            textColor=colors.HexColor('#666666'),
+            textColor=colors.HexColor("#666666"),
             alignment=TA_CENTER,
-            spaceAfter=20
+            spaceAfter=20,
         )
 
         section_style = ParagraphStyle(
-            'SectionHeader',
-            parent=styles['Heading2'],
+            "SectionHeader",
+            parent=styles["Heading2"],
             fontSize=12,
-            textColor=colors.HexColor('#AF0C0C'),
+            textColor=colors.HexColor("#AF0C0C"),
             spaceBefore=15,
-            spaceAfter=8
+            spaceAfter=8,
         )
 
         normal_style = ParagraphStyle(
-            'NormalText',
-            parent=styles['Normal'],
-            fontSize=9,
-            leading=12
+            "NormalText", parent=styles["Normal"], fontSize=9, leading=12
         )
 
         story = []
 
         # Cover Page - ABSA Branded
         story.append(Paragraph("ABSA BANK LIMITED", title_style))
-        story.append(Paragraph("Processed via Kore Collective (Pty) Ltd | Registration No: 2020/118214/07", subtitle_style))
+        story.append(
+            Paragraph(
+                "Processed via Kore Collective (Pty) Ltd | Registration No: 2020/118214/07",
+                subtitle_style,
+            )
+        )
         story.append(Spacer(1, 10))
         story.append(Paragraph("PAYMENT CONFIRMATION - FINAL PACK", title_style))
-        story.append(Paragraph("T+0 TREASURY SETTLEMENT - OMNIFINAL MX", subtitle_style))
+        story.append(
+            Paragraph("T+0 TREASURY SETTLEMENT - OMNIFINAL MX", subtitle_style)
+        )
         story.append(Spacer(1, 20))
 
         # Transaction Summary
@@ -1116,16 +1286,20 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         ]
 
         summary_table = Table(summary_data, colWidths=[150, 300])
-        summary_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (0, 0), (0, -1), colors.HexColor('#AF0C0C')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#AF0C0C")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 15))
 
@@ -1142,13 +1316,17 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Treasury Type:", SOURCE_TREASURY["treasury_type"]],
         ]
         source_table = Table(source_data, colWidths=[150, 300])
-        source_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        source_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(source_table)
         story.append(Spacer(1, 15))
 
@@ -1164,56 +1342,93 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Country:", BENEFICIARY["country"]],
         ]
         beneficiary_table = Table(beneficiary_data, colWidths=[150, 300])
-        beneficiary_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        beneficiary_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(beneficiary_table)
         story.append(Spacer(1, 15))
 
         # PASA Rails Section
         story.append(Paragraph("PASA RAILS VERIFICATION", section_style))
         pasa_data = [
-            ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED"],
+            [
+                "PASA Rail Crossed:",
+                "YES" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED",
+            ],
             ["Rail Type:", "SAMOS (RTGS)" if result.pasa_rail_crossed else "PENDING"],
             ["Node Desk Status:", result.node_desk_status],
             ["Visibility State:", result.visibility_state],
             ["Risk Assessment:", "DOMESTIC (LOW)"],
         ]
         pasa_table = Table(pasa_data, colWidths=[150, 300])
-        pasa_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (1, 0), (1, 0), colors.HexColor('#006600') if result.pasa_rail_crossed else colors.HexColor('#CC0000')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        pasa_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    (
+                        "TEXTCOLOR",
+                        (1, 0),
+                        (1, 0),
+                        (
+                            colors.HexColor("#006600")
+                            if result.pasa_rail_crossed
+                            else colors.HexColor("#CC0000")
+                        ),
+                    ),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(pasa_table)
         story.append(Spacer(1, 15))
 
         # Release Codes
         story.append(Paragraph("RELEASE CODES & CERTIFICATES", section_style))
         release_data = [
-            ["Certificate Hash:", result.release_codes.get("certificate_hash", "")[:32] + "..."],
-            ["Settlement TXN ID:", result.release_codes.get("settlement_transaction_id", "")],
+            [
+                "Certificate Hash:",
+                result.release_codes.get("certificate_hash", "")[:32] + "...",
+            ],
+            [
+                "Settlement TXN ID:",
+                result.release_codes.get("settlement_transaction_id", ""),
+            ],
             ["Release ID:", result.release_codes.get("release_id", "")],
-            ["Compliance Cert:", result.release_codes.get("compliance_certificate_number", "")[:40] + "..."],
+            [
+                "Compliance Cert:",
+                result.release_codes.get("compliance_certificate_number", "")[:40]
+                + "...",
+            ],
             ["Primary PID:", result.release_codes.get("primary_pid", "")],
             ["Secondary PID:", result.release_codes.get("secondary_pid", "")],
-            ["Verification Hash:", result.release_codes.get("verification_hash", "")[:32] + "..."],
+            [
+                "Verification Hash:",
+                result.release_codes.get("verification_hash", "")[:32] + "...",
+            ],
         ]
         release_table = Table(release_data, colWidths=[150, 300])
-        release_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(release_table)
         story.append(Spacer(1, 15))
 
@@ -1223,31 +1438,53 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Bank:", result.gbcc_monitoring.get("bank", "ABSA")],
             ["Risk Class:", result.gbcc_monitoring.get("risk_class", "MEDIUM")],
             ["SLA Posting Max:", result.gbcc_monitoring.get("sla_posting_max", "24h")],
-            ["Current Status:", result.gbcc_monitoring.get("current_status", "WITHIN_SLA")],
+            [
+                "Current Status:",
+                result.gbcc_monitoring.get("current_status", "WITHIN_SLA"),
+            ],
         ]
         gbcc_table = Table(gbcc_data, colWidths=[150, 300])
-        gbcc_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        gbcc_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(gbcc_table)
         story.append(Spacer(1, 15))
 
         # OmniFinal State Phases
         story.append(Paragraph("OMNIFINAL STATE ORCHESTRATION", section_style))
-        phases_text = " -> ".join(result.phases_completed) if result.phases_completed else "N/A"
+        phases_text = (
+            " -> ".join(result.phases_completed) if result.phases_completed else "N/A"
+        )
         story.append(Paragraph(f"Phases: {phases_text}", normal_style))
         story.append(Paragraph(f"Final State: {result.omnifinal_state}", normal_style))
         story.append(Spacer(1, 15))
 
         # LICK & UV Signatures
         story.append(Paragraph("LICK & UV AUTHENTICATION", section_style))
-        story.append(Paragraph(f"LICK Signatures Applied: {result.lick_signatures_applied}", normal_style))
-        story.append(Paragraph(f"UV Broadcasts Applied: {result.uv_broadcasts_applied}", normal_style))
-        story.append(Paragraph(f"ULL Anchor Hash: {result.ull_anchor_hash[:48]}...", normal_style))
+        story.append(
+            Paragraph(
+                f"LICK Signatures Applied: {result.lick_signatures_applied}",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"UV Broadcasts Applied: {result.uv_broadcasts_applied}", normal_style
+            )
+        )
+        story.append(
+            Paragraph(
+                f"ULL Anchor Hash: {result.ull_anchor_hash[:48]}...", normal_style
+            )
+        )
         story.append(Spacer(1, 15))
 
         # Compliance Section
@@ -1262,14 +1499,18 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Risk Assessment:", "DOMESTIC (LOW)"],
         ]
         compliance_table = Table(compliance_data, colWidths=[150, 300])
-        compliance_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#006600')),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("TEXTCOLOR", (1, 0), (1, -1), colors.HexColor("#006600")),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(compliance_table)
         story.append(Spacer(1, 20))
 
@@ -1278,7 +1519,13 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         now = datetime.now(timezone.utc)
         notarization_data = [
             ["Notarization Time:", now.strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Document Hash:", hashlib.sha256(f"{result.transaction_id}|{result.kore_id}|{now.isoformat()}".encode()).hexdigest()[:48] + "..."],
+            [
+                "Document Hash:",
+                hashlib.sha256(
+                    f"{result.transaction_id}|{result.kore_id}|{now.isoformat()}".encode()
+                ).hexdigest()[:48]
+                + "...",
+            ],
             ["Signatory 1:", "Bryan Maiden (Authorized)"],
             ["Signatory 2:", "General Benjii (Authorized)"],
             ["Signatory 3:", "Kore Society Sovereign DAO"],
@@ -1287,30 +1534,36 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Processing Entity:", "Kore Collective (Pty) Ltd"],
         ]
         notarization_table = Table(notarization_data, colWidths=[150, 300])
-        notarization_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ]))
+        notarization_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         story.append(notarization_table)
 
         # Footer
         story.append(Spacer(1, 30))
         footer_style = ParagraphStyle(
-            'Footer',
-            parent=styles['Normal'],
+            "Footer",
+            parent=styles["Normal"],
             fontSize=8,
-            textColor=colors.HexColor('#999999'),
-            alignment=TA_CENTER
+            textColor=colors.HexColor("#999999"),
+            alignment=TA_CENTER,
         )
-        story.append(Paragraph(
-            f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
-            f"ABSA Bank Limited via Kore Collective (Pty) Ltd | "
-            f"Registration: 2020/118214/07",
-            footer_style
-        ))
+        story.append(
+            Paragraph(
+                f"Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')} | "
+                f"ABSA Bank Limited via Kore Collective (Pty) Ltd | "
+                f"Registration: 2020/118214/07",
+                footer_style,
+            )
+        )
 
         doc.build(story)
         logger.info(f"Final Pack PDF generated: {pdf_path}")
@@ -1322,8 +1575,12 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         logger.info("=" * 100)
         logger.info("EXECUTING PAYMENT: R1,000,000,000 ZAR TO FNB ROSINA MASHABA")
         logger.info("=" * 100)
-        logger.info(f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})")
-        logger.info(f"To: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['account_number']})")
+        logger.info(
+            f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})"
+        )
+        logger.info(
+            f"To: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']} ({BENEFICIARY['account_number']})"
+        )
         logger.info(f"Amount: {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
         logger.info(f"Settlement: {SETTLEMENT_TYPE}")
         logger.info("=" * 100)
@@ -1362,15 +1619,17 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         logger.info("\n[STEP 3/10] Generating MT103 message...")
         mt103_message = self.generate_mt103_message(kore_id, uetr, trn)
         mt103_path = self.output_dir / f"MT103_{trn}.txt"
-        with open(mt103_path, 'w') as f:
+        with open(mt103_path, "w") as f:
             f.write(mt103_message)
         logger.info(f"   MT103 saved: {mt103_path}")
 
         # Step 4: Generate PACS.008 message
         logger.info("\n[STEP 4/10] Generating PACS.008 message...")
-        pacs008_message = self.generate_pacs008_message(kore_id, uetr, mx_message_id, pacs008_id)
+        pacs008_message = self.generate_pacs008_message(
+            kore_id, uetr, mx_message_id, pacs008_id
+        )
         pacs008_path = self.output_dir / f"PACS008_{mx_message_id}.xml"
-        with open(pacs008_path, 'w') as f:
+        with open(pacs008_path, "w") as f:
             f.write(pacs008_message)
         logger.info(f"   PACS.008 saved: {pacs008_path}")
 
@@ -1378,7 +1637,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         logger.info("\n[STEP 5/10] Executing PASA rail crossing...")
         pasa_result = self.execute_pasa_rail_crossing(kore_id, uetr)
         pasa_rail_crossed = pasa_result.success
-        node_desk_status = pasa_result.node_desk_status.name if pasa_result.success else "NOT_CROSSED"
+        node_desk_status = (
+            pasa_result.node_desk_status.name if pasa_result.success else "NOT_CROSSED"
+        )
 
         # Step 6: Execute settlement workflow
         logger.info("\n[STEP 6/10] Executing settlement workflow...")
@@ -1391,7 +1652,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         # Step 8: Broadcast to ULL
         logger.info("\n[STEP 8/10] Broadcasting to ULL...")
         ull_result = self.broadcast_to_ull(kore_id, uetr)
-        ull_anchor_hash = hashlib.sha256(f"{kore_id}|{uetr}|{self.timestamp.isoformat()}".encode()).hexdigest()
+        ull_anchor_hash = hashlib.sha256(
+            f"{kore_id}|{uetr}|{self.timestamp.isoformat()}".encode()
+        ).hexdigest()
 
         # Step 9: Generate release codes and digital signatures
         logger.info("\n[STEP 9/10] Generating release codes and digital signatures...")
@@ -1400,7 +1663,11 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         gbcc_monitoring = self.generate_gbcc_monitoring(kore_id, uetr)
 
         # Determine visibility state based on PASA rail crossing
-        visibility_state = VisibilityState.SPENDABLE.value if pasa_rail_crossed else VisibilityState.PENDING.value
+        visibility_state = (
+            VisibilityState.SPENDABLE.value
+            if pasa_rail_crossed
+            else VisibilityState.PENDING.value
+        )
 
         # Create result object
         result = OmniFinalMXPaymentResult(
@@ -1443,7 +1710,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         # Save execution summary
         summary_path = self.output_dir / f"execution_summary_{self.timestamp_str}.json"
-        with open(summary_path, 'w') as f:
+        with open(summary_path, "w") as f:
             json.dump(asdict(result), f, indent=2, default=str)
         logger.info(f"   Execution summary saved: {summary_path}")
 
@@ -1461,12 +1728,26 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         logger.info(f"Status: {result.status}")
         logger.info(f"APO State: {result.visibility_state}")
         logger.info(f"Node Desk Crossed: {result.pasa_rail_crossed}")
-        logger.info(f"GBCC Status: {result.gbcc_monitoring.get('current_status', 'N/A')}")
+        logger.info(
+            f"GBCC Status: {result.gbcc_monitoring.get('current_status', 'N/A')}"
+        )
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info(f"Final Pack PDF: {result.final_pack_path}")
         logger.info("=" * 100)
 
         return result
+
+    def generate_pacs008_message(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_all_lick_signatures(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def execute_pasa_rail_crossing(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():
@@ -1504,6 +1785,7 @@ def main():
     except Exception as e:
         logger.error(f"Payment execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         raise
 

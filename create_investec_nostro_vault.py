@@ -8,12 +8,12 @@ import json
 import hashlib
 import requests
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 def get_production_jwt_token():
     """Get the production JWT token from environment (same as payment script)"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 
@@ -37,8 +37,8 @@ def get_production_jwt_token():
         "wise_integration": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
 
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -51,7 +51,7 @@ def create_investec_nostro_vault():
     print("=" * 80)
     print("INVESTEC NOSTRO MARJORIE 20B VAULT CREATION")
     print("=" * 80)
-    print(f"Creation Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Creation Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     print("\n🔐 Getting production JWT token...")

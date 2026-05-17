@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
@@ -9,12 +8,13 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// SENTINEL ENFORCEMENT SERVICE (Section 4)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// ENFORCEMENT LOGIC:
     /// IF Proof_of_Credit == VALID
@@ -47,24 +47,29 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly IBankRegulatorProfileService _bankProfileService;
-
-        // In-memory ledger state tracking (in production, this would be persisted)
-        private static readonly ConcurrentDictionary<string, LedgerState> _truthLedgerStates = new();
-        private static readonly ConcurrentDictionary<string, LedgerState> _bankLedgerStates = new();
-        private static readonly ConcurrentDictionary<string, List<LedgerStateTransition>> _transitionHistory = new();
+        private readonly ISettlementTruthStateRepository _stateRepository;
+        private readonly IConfiguration _configuration;
 
         public SentinelEnforcementService(
             ILogger<SentinelEnforcementService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            IBankRegulatorProfileService bankProfileService)
+            IBankRegulatorProfileService bankProfileService,
+            ISettlementTruthStateRepository stateRepository,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _bankProfileService = bankProfileService;
+            _stateRepository = stateRepository;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(SentinelEnforcementService));
         }
 
         public async Task<SentinelEnforcementAction> EnforceSettlementTruthAsync(
@@ -197,13 +202,10 @@ namespace Common.Fabric.SettlementTruth
             };
 
             // Update truth ledger state
-            _truthLedgerStates.AddOrUpdate(koreId, targetState, (_, _) => targetState);
+            await _stateRepository.SetTruthLedgerStateAsync(koreId, targetState, ct);
 
             // Record transition history
-            _transitionHistory.AddOrUpdate(
-                koreId,
-                new List<LedgerStateTransition> { transition },
-                (_, list) => { list.Add(transition); return list; });
+            await _stateRepository.AppendLedgerTransitionAsync(koreId, transition, ct);
 
             // Sign with LICK
             var signaturePayload = JsonSerializer.Serialize(new
@@ -291,21 +293,12 @@ namespace Common.Fabric.SettlementTruth
 
         public Task<LedgerState> GetCurrentLedgerStateAsync(string koreId, CancellationToken ct = default)
         {
-            if (_truthLedgerStates.TryGetValue(koreId, out var state))
-            {
-                return Task.FromResult(state); // Production: sync result wrapped
-            }
-            return Task.FromResult(LedgerState.UNKNOWN); // Production: sync result wrapped
+            return _stateRepository.GetTruthLedgerStateAsync(koreId, ct);
         }
 
         public Task<LedgerState> GetBankReportedLedgerStateAsync(string koreId, string bankCode, CancellationToken ct = default)
         {
-            var key = $"{koreId}:{bankCode}";
-            if (_bankLedgerStates.TryGetValue(key, out var state))
-            {
-                return Task.FromResult(state); // Production: sync result wrapped
-            }
-            return Task.FromResult(LedgerState.UNKNOWN); // Production: sync result wrapped
+            return _stateRepository.GetBankLedgerStateAsync(koreId, bankCode, ct);
         }
 
         public async Task<bool> DetectLedgerMismatchAsync(string koreId, string bankCode, CancellationToken ct = default)
@@ -404,7 +397,8 @@ namespace Common.Fabric.SettlementTruth
                 var key = $"settlement:{koreId}";
 
                 // Check cached ledger states first
-                if (_truthLedgerStates.TryGetValue(koreId, out var koreState))
+                var koreState = await _stateRepository.GetTruthLedgerStateAsync(koreId, ct);
+                if (koreState != LedgerState.UNKNOWN)
                 {
                     return koreState switch
                     {
@@ -417,7 +411,8 @@ namespace Common.Fabric.SettlementTruth
                 }
 
                 // Check bank-reported states
-                foreach (var entry in _bankLedgerStates)
+                var bankStates = await _stateRepository.GetAllBankLedgerStatesAsync(ct);
+                foreach (var entry in bankStates)
                 {
                     if (entry.Key.StartsWith($"{koreId}:"))
                     {
@@ -441,8 +436,7 @@ namespace Common.Fabric.SettlementTruth
         // Method to update bank-reported state (called by external integrations)
         public void UpdateBankReportedState(string koreId, string bankCode, LedgerState state)
         {
-            var key = $"{koreId}:{bankCode}";
-            _bankLedgerStates.AddOrUpdate(key, state, (_, _) => state);
+            _stateRepository.SetBankLedgerStateAsync(koreId, bankCode, state).GetAwaiter().GetResult();
 
             _logger.LogInformation("SentinelEnforcement: Bank reported state updated for {KoreId}:{Bank} to {State}",
                 koreId, bankCode, state);

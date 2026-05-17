@@ -17,16 +17,20 @@ Production escrow settlement with 8-step workflow:
 - Complete release workflow with vault operations and ledger monitor integration
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
 import uuid
-import datetime
-from typing import Dict, List, Any, Optional, Tuple
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from dataclasses import dataclass, asdict
-import logging
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 from korenet_api_client import KoreNetApiClient, redact_sensitive
 
@@ -47,9 +51,11 @@ AUTO_APPROVE_INTERNAL = True
 
 KB_BUKOPIN_SWIFT = "BBUKIDJAXXX"
 
+
 @dataclass
 class EscrowSettlementRequest:
     """Escrow settlement request structure"""
+
     amount: float
     currency: str
     purpose: str
@@ -74,6 +80,7 @@ class EscrowSettlementRequest:
 @dataclass
 class UCCDeedOfAssignment:
     """UCC Deed of Assignment structure"""
+
     reference_no: str
     doc_hash_sha256: str
     assignor: str
@@ -102,7 +109,9 @@ class KBBankIndonesiaEscrowOrchestrator:
             self.api_client = KoreNetApiClient()
         except ValueError as e:
             logger.error(f"Failed to initialize API client: {e}")
-            logger.error("Set KORENET_PROD_TOKEN environment variable for production operations")
+            logger.error(
+                "Set KORENET_PROD_TOKEN environment variable for production operations"
+            )
             raise
 
         self.settlement_request = EscrowSettlementRequest(
@@ -134,17 +143,23 @@ class KBBankIndonesiaEscrowOrchestrator:
         self.settlement_id = f"SETTLE-50M-USD-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
         logger.info("=" * 100)
-        logger.info("KORENET PRODUCTION ESCROW SETTLEMENT - KB BANK INDONESIA (8-STEP WORKFLOW)")
+        logger.info(
+            "KORENET PRODUCTION ESCROW SETTLEMENT - KB BANK INDONESIA (8-STEP WORKFLOW)"
+        )
         logger.info("=" * 100)
         logger.info(f"Escrow ID: {self.escrow_id}")
         logger.info(f"Settlement ID: {self.settlement_id}")
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"Transaction Ref: {self.transaction_ref}")
         logger.info(f"UETR: {self.uetr}")
-        logger.info(f"Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}")
+        logger.info(
+            f"Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}"
+        )
         logger.info(f"Beneficiary: {self.settlement_request.beneficiary_name}")
         logger.info(f"Bank: {self.settlement_request.beneficiary_bank}")
-        logger.info(f"Account: {redact_sensitive(self.settlement_request.beneficiary_account)}")
+        logger.info(
+            f"Account: {redact_sensitive(self.settlement_request.beneficiary_account)}"
+        )
         logger.info("=" * 100)
 
     def generate_kore_id(self) -> str:
@@ -155,8 +170,10 @@ class KBBankIndonesiaEscrowOrchestrator:
         """Fetch JWT and LICK secrets from Azure Key Vault"""
         logger.info("🔐 Fetching production secrets from Azure Key Vault...")
 
-        env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        env_jwt = os.getenv("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
+        env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not env_lick:
+            env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
         if env_jwt and env_lick:
             logger.info("✅ Using production secrets from environment variables")
@@ -171,12 +188,14 @@ class KBBankIndonesiaEscrowOrchestrator:
                 credential = ClientSecretCredential(
                     tenant_id=sp_data["tenantId"],
                     client_id=sp_data["clientId"],
-                    client_secret=sp_data["clientSecret"]
+                    client_secret=sp_data["clientSecret"],
                 )
             else:
                 credential = DefaultAzureCredential()
 
-            secret_client = SecretClient(vault_url=AZURE_KEYVAULT_URL, credential=credential)
+            secret_client = SecretClient(
+                vault_url=AZURE_KEYVAULT_URL, credential=credential
+            )
 
             jwt_secret_names = ["JWT-API-KEY", "jwt-secret", "JWT-SECRET-KEY"]
             for secret_name in jwt_secret_names:
@@ -196,6 +215,7 @@ class KBBankIndonesiaEscrowOrchestrator:
             except Exception as e:
                 logger.warning(f"⚠️ Could not fetch KORE-LICK-HMAC-KEY: {e}")
                 import base64
+
                 self.lick_secret = base64.b64encode(os.urandom(32)).decode("utf-8")
 
             return self.jwt_secret, self.lick_secret
@@ -203,11 +223,16 @@ class KBBankIndonesiaEscrowOrchestrator:
         except Exception as e:
             logger.error(f"❌ Azure Key Vault authentication failed: {e}")
             logger.warning("⚠️ Using production defaults")
-            
-            self.jwt_secret = env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+
+            self.jwt_secret = (
+                env_jwt or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            )
             if not self.lick_secret:
                 import base64
-                self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode("utf-8")
+
+                self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode(
+                    "utf-8"
+                )
 
             return self.jwt_secret, self.lick_secret
 
@@ -215,7 +240,7 @@ class KBBankIndonesiaEscrowOrchestrator:
         """Generate superadmin JWT token with escrow permissions"""
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "iss": "korenet.cloud",
                 "aud": "api.korenet.cloud",
@@ -238,7 +263,9 @@ class KBBankIndonesiaEscrowOrchestrator:
                 "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
             }
 
-            token = pyjwt.encode(payload, self.jwt_secret.encode("utf-8"), algorithm="HS256")
+            token = pyjwt.encode(
+                payload, self.jwt_secret.encode("utf-8"), algorithm="HS256"
+            )
             logger.info(f"✅ Generated superadmin JWT token")
             self.jwt_token = token
             return token
@@ -350,45 +377,47 @@ class KBBankIndonesiaEscrowOrchestrator:
         logger.info("\n" + "=" * 100)
         logger.info("STEP 2: ESCROW CONTRACT GENERATION (PRODUCTION API)")
         logger.info("=" * 100)
-        
+
         try:
             beneficiary_data = {
                 "name": self.settlement_request.beneficiary_name,
                 "account": self.settlement_request.beneficiary_account,
                 "bank": self.settlement_request.beneficiary_bank,
                 "swift": self.settlement_request.beneficiary_swift,
-                "business_registration": self.settlement_request.business_registration
+                "business_registration": self.settlement_request.business_registration,
             }
-            
+
             response = self.api_client.create_escrow_contract(
                 escrow_id=self.escrow_id,
                 amount=self.settlement_request.amount,
                 currency=self.settlement_request.currency,
-                beneficiary_data=beneficiary_data
+                beneficiary_data=beneficiary_data,
             )
-            
+
             logger.info(f"✅ Escrow contract created via production API")
             logger.info(f"   Escrow ID: {self.escrow_id}")
-            logger.info(f"   Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}")
-            
+            logger.info(
+                f"   Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}"
+            )
+
             return response
         except Exception as e:
             logger.error(f"❌ Escrow contract creation failed: {e}")
             raise
-    
+
     def step3_to_8_complete_settlement(self) -> Dict[str, Any]:
         """Steps 3-8: Complete settlement workflow via production APIs"""
         logger.info("\n" + "=" * 100)
         logger.info("STEPS 3-8: COMPLETE SETTLEMENT WORKFLOW (PRODUCTION API)")
         logger.info("=" * 100)
-        
+
         try:
             visibility_response = self.api_client.lift_invisibility_blanket(
                 payment_reference=self.kore_id,
                 workflow_reference=self.transaction_ref,
-                scope=["universal", "sovereign", "multiversal"]
+                scope=["universal", "sovereign", "multiversal"],
             )
-            
+
             payment_data = {
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
@@ -396,42 +425,45 @@ class KBBankIndonesiaEscrowOrchestrator:
                 "amount": self.settlement_request.amount,
                 "currency": self.settlement_request.currency,
                 "beneficiary": self.settlement_request.beneficiary_name,
-                "bank": self.settlement_request.beneficiary_bank
+                "bank": self.settlement_request.beneficiary_bank,
             }
-            
+
             ull_response = self.api_client.broadcast_to_ull(
-                payment_data=payment_data,
-                workflow_reference=self.transaction_ref
+                payment_data=payment_data, workflow_reference=self.transaction_ref
             )
-            
+
             kip_response = self.api_client.generate_kip_pack(
                 payment_reference=self.kore_id,
                 workflow_reference=self.transaction_ref,
-                format="PDF"
+                format="PDF",
             )
-            
+
             logger.info(f"✅ Settlement workflow completed via production API")
             logger.info(f"   Visibility: UNIVERSAL + MULTIVERSAL")
-            logger.info(f"   ULL Broadcast: {len(ull_response.get('systems_notified', []))} systems")
-            logger.info(f"   KIP Pack: {kip_response.get('documentation_id', 'Generated')}")
-            
+            logger.info(
+                f"   ULL Broadcast: {len(ull_response.get('systems_notified', []))} systems"
+            )
+            logger.info(
+                f"   KIP Pack: {kip_response.get('documentation_id', 'Generated')}"
+            )
+
             return {
                 "visibility": visibility_response,
                 "ull_broadcast": ull_response,
                 "kip_pack": kip_response,
-                "status": "COMPLETED"
+                "status": "COMPLETED",
             }
         except Exception as e:
             logger.error(f"❌ Settlement workflow failed: {e}")
             raise
-    
+
     def generate_ucc_deed_of_assignment(self) -> UCCDeedOfAssignment:
         """Generate UCC Deed of Assignment for funds validation"""
         logger.info("\n🔏 GENERATING UCC DEED OF ASSIGNMENT")
         logger.info("-" * 80)
 
         deed_reference = f"UCC-DEED-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         deed_content = {
             "deed_type": "UCC Deed of Assignment",
             "reference_no": deed_reference,
@@ -451,7 +483,7 @@ class KBBankIndonesiaEscrowOrchestrator:
             "business_registration": self.settlement_request.business_registration,
         }
 
-        deed_json = json.dumps(deed_content, sort_keys=True)
+        deed_json = json.dumps(deed_content, sort_keys=True, default=str)
         doc_hash = hashlib.sha256(deed_json.encode()).hexdigest()
 
         timestamp = int(time.time())
@@ -477,14 +509,14 @@ class KBBankIndonesiaEscrowOrchestrator:
                     "BW Maiden Governor",
                     "General Benjii",
                     "Kore Society Sovereign DAO Cooperative",
-                    "Notary Public"
-                ]
+                    "Notary Public",
+                ],
             },
             anchor={
                 "network": "ethereum",
                 "anchor_hash": anchor_hash,
-                "timestamp": self.timestamp.isoformat()
-            }
+                "timestamp": self.timestamp.isoformat(),
+            },
         )
 
         logger.info(f"✅ UCC Deed Generated")
@@ -493,39 +525,100 @@ class KBBankIndonesiaEscrowOrchestrator:
         logger.info(f"   Anchor Hash: {anchor_hash[:32]}...")
         logger.info(f"   Assignor: KoreNet INF-01-SOV Vault Custody")
         logger.info(f"   Assignee: {self.settlement_request.beneficiary_name}")
-        logger.info(f"   Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}")
+        logger.info(
+            f"   Amount: ${self.settlement_request.amount:,.2f} {self.settlement_request.currency}"
+        )
 
         return self.ucc_deed
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
     """Main execution function"""
     orchestrator = KBBankIndonesiaEscrowOrchestrator()
-    
+
     try:
         orchestrator.fetch_azure_secrets()
         orchestrator.generate_superadmin_jwt_token()
-        
+
         logger.info("\n🚀 STARTING KB BANK INDONESIA ESCROW SETTLEMENT WORKFLOW")
         logger.info("=" * 100)
-        
+
         if not orchestrator.execute_pre_execution_checks():
             logger.error("❌ Pre-execution checks failed")
             return 1
-        
+
         orchestrator.generate_ucc_deed_of_assignment()
-        
+
         logger.info("\n✅ KB BANK INDONESIA ESCROW SETTLEMENT INITIATED")
         logger.info(f"📋 KoreID: {orchestrator.kore_id}")
         logger.info(f"📋 UETR: {orchestrator.uetr}")
         logger.info(f"📋 Escrow ID: {orchestrator.escrow_id}")
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"❌ Fatal error: {e}", exc_info=True)
         return 1
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

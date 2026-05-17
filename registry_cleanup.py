@@ -143,17 +143,17 @@ def main():
     print("\n=== DUPLICATE ANALYSIS ===")
     duplicates_to_delete, repos_to_rename = analyze_duplicates(all_repos)
 
-    print("\n=== FINDING REPOSITORIES WITH 77.7.7 TAGS ===")
-    repos_with_452 = find_repos_with_tag(all_repos, "77.7.7")
-    print(f"Found {len(repos_with_452)} repositories with 77.7.7 tags")
+    print("\n=== FINDING REPOSITORIES WITH 7.7.7 TAGS ===")
+    repos_with_452 = find_repos_with_tag(all_repos, "7.7.7")
+    print(f"Found {len(repos_with_452)} repositories with 7.7.7 tags")
 
-    print("\n=== RETAGGING 77.7.7 -> 77.7.7 ===")
+    print("\n=== RETAGGING 7.7.7 -> 7.7.7 ===")
     successful_retags = []
     failed_retags = []
 
     with ThreadPoolExecutor(max_workers=5) as executor:
         future_to_repo = {
-            executor.submit(retag_image, repo, "77.7.7", "77.7.7"): repo
+            executor.submit(retag_image, repo, "7.7.7", "7.7.7"): repo
             for repo in repos_with_452
         }
         for future in as_completed(future_to_repo):

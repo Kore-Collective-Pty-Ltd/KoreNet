@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Optional
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Audit Configuration
 AUDIT_CONFIG = {
@@ -47,7 +47,10 @@ AUDIT_CONFIG = {
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -161,19 +164,53 @@ INVESTEC_TRANSACTIONS = [
 
 # Ledger Systems for Deep Trace
 LEDGER_SYSTEMS = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-    "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
-    "InvestecBankLedger", "SARBLedger", "STRATELedger", "SAMOSLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "BAST",
+    "KESF",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
+    "InvestecBankLedger",
+    "SARBLedger",
+    "STRATELedger",
+    "SAMOSLedger",
 ]
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
 ]
 
 # Soft Lock Types to Check
@@ -197,6 +234,7 @@ SOFT_LOCK_TYPES = [
     "LCR_PENDING",
     "SHADE_TAG",
 ]
+
 
 class InvestecSoftLockVisibilityAudit:
     """
@@ -231,9 +269,7 @@ class InvestecSoftLockVisibilityAudit:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.audit_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -246,7 +282,9 @@ class InvestecSoftLockVisibilityAudit:
             "verification_level": "LEVEL_5_DEEP",
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"UV:{self.audit_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"UV:{self.audit_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_omnivision_status(self) -> Dict[str, Any]:
@@ -257,7 +295,9 @@ class InvestecSoftLockVisibilityAudit:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "status": "ACTIVE",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"OMNI:{self.audit_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"OMNI:{self.audit_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_celestial_apex_auth(self) -> Dict[str, Any]:
@@ -268,7 +308,9 @@ class InvestecSoftLockVisibilityAudit:
             "authority_chain": ["KORENET", "SOVEREIGN", "CELESTIAL", "APEX"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"CELESTIAL:{self.audit_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"CELESTIAL:{self.audit_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_sovereign_override(self) -> Dict[str, Any]:
@@ -279,7 +321,9 @@ class InvestecSoftLockVisibilityAudit:
             "authority_chain": ["KORENET", "SOVEREIGN", "OVERRIDE", "SUPREME"],
             "status": "AUTHORIZED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"SOVEREIGN:{self.audit_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"SOVEREIGN:{self.audit_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def _generate_quantum_verification(self) -> Dict[str, Any]:
@@ -290,7 +334,9 @@ class InvestecSoftLockVisibilityAudit:
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
             "status": "VERIFIED",
             "timestamp": self.timestamp.isoformat(),
-            "signature": hashlib.sha256(f"QUANTUM:{self.audit_id}:{self.timestamp.isoformat()}".encode()).hexdigest(),
+            "signature": hashlib.sha256(
+                f"QUANTUM:{self.audit_id}:{self.timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
 
     def scan_for_soft_locks(self) -> List[Dict[str, Any]]:
@@ -303,7 +349,9 @@ class InvestecSoftLockVisibilityAudit:
         print("=" * 80)
 
         for account in INVESTEC_ACCOUNTS:
-            print(f"\n  Scanning: {account['account_number']} - {account['account_name']}")
+            print(
+                f"\n  Scanning: {account['account_number']} - {account['account_name']}"
+            )
 
             for lock_type in SOFT_LOCK_TYPES:
                 # Check for soft locks on this account
@@ -344,12 +392,18 @@ class InvestecSoftLockVisibilityAudit:
         # Based on the APO pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
         if lock_type == "VISIBILITY_RESTRICTION":
             # Investec has visibility restrictions blocking the APO pipeline
-            if account["account_number"] in ["50023258486", "INVESTEC-NOSTRO-MARJORIE-20B"]:
+            if account["account_number"] in [
+                "50023258486",
+                "INVESTEC-NOSTRO-MARJORIE-20B",
+            ]:
                 return True
 
         if lock_type == "SOFT_LOCK":
             # Check for soft locks on treasury accounts
-            if account["account_type"] in ["Treasury / Institutional", "Nostro / Institutional"]:
+            if account["account_type"] in [
+                "Treasury / Institutional",
+                "Nostro / Institutional",
+            ]:
                 return True
 
         if lock_type == "LIQUIDITY_BLANKET":
@@ -420,7 +474,9 @@ class InvestecSoftLockVisibilityAudit:
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.visibility_blocks.append(visibility_block)
-                print(f"  BLOCKED: {account['account_number']} - {account['currency']} {account['balance']:,.2f}")
+                print(
+                    f"  BLOCKED: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+                )
 
         # Calculate total blocked funds
         total_blocked = sum(vb["balance"] for vb in self.visibility_blocks)
@@ -461,11 +517,17 @@ class InvestecSoftLockVisibilityAudit:
                 self.ledger_sync_status["systems_synced"] += 1
 
             self.ledger_sync_status["details"].append(sync_status)
-            status_icon = "SYNCED" if sync_status["status"] == "SYNCED" else "OUT_OF_SYNC"
+            status_icon = (
+                "SYNCED" if sync_status["status"] == "SYNCED" else "OUT_OF_SYNC"
+            )
             print(f"  {system}: {status_icon}")
 
-        print(f"\n  Systems Synced: {self.ledger_sync_status['systems_synced']}/{len(LEDGER_SYSTEMS)}")
-        print(f"  Systems Out of Sync: {self.ledger_sync_status['systems_out_of_sync']}")
+        print(
+            f"\n  Systems Synced: {self.ledger_sync_status['systems_synced']}/{len(LEDGER_SYSTEMS)}"
+        )
+        print(
+            f"  Systems Out of Sync: {self.ledger_sync_status['systems_out_of_sync']}"
+        )
 
         return self.ledger_sync_status
 
@@ -482,13 +544,16 @@ class InvestecSoftLockVisibilityAudit:
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "audit_id": self.audit_id,
-                "timestamp": self.timestamp.isoformat(),
-                "soft_locks": total_soft_locks,
-                "visibility_blocks": total_visibility_blocks,
-                "blocked_funds": total_blocked_funds,
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "audit_id": self.audit_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "soft_locks": total_soft_locks,
+                    "visibility_blocks": total_visibility_blocks,
+                    "blocked_funds": total_blocked_funds,
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         report = {
@@ -517,7 +582,9 @@ class InvestecSoftLockVisibilityAudit:
             "ledger_sync_status": self.ledger_sync_status,
             "apo_pipeline_analysis": {
                 "pipeline_stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-                "blocked_accounts": [vb["account_number"] for vb in self.visibility_blocks],
+                "blocked_accounts": [
+                    vb["account_number"] for vb in self.visibility_blocks
+                ],
                 "blocked_at_stage": "VISIBLE -> DEPENDABLE",
             },
             "authentication": {
@@ -534,7 +601,14 @@ class InvestecSoftLockVisibilityAudit:
             "recommended_action": {
                 "action": "EXECUTE_GLOBAL_LEDGER_MERGE",
                 "description": "Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum to lift all Investec soft locks and restore visibility to SPENDABLE state",
-                "protocols_required": ["LICK", "UV", "OmniVision", "Celestial Apex", "Sovereign", "Quantum"],
+                "protocols_required": [
+                    "LICK",
+                    "UV",
+                    "OmniVision",
+                    "Celestial Apex",
+                    "Sovereign",
+                    "Quantum",
+                ],
             },
             "blockchain_anchor": {
                 "hash": report_hash,
@@ -547,7 +621,10 @@ class InvestecSoftLockVisibilityAudit:
         # Save report to file
         output_dir = "/tmp/investec_audit_" + datetime.now().strftime("%Y%m%d_%H%M%S")
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"investec_soft_lock_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"investec_soft_lock_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -596,27 +673,37 @@ class InvestecSoftLockVisibilityAudit:
         print("=" * 80)
         print(f"\nAudit ID: {self.audit_id}")
         print(f"\nSOFT LOCK LOCATION IDENTIFIED:")
-        print(f"  Investec has imposed visibility restrictions on {len(self.visibility_blocks)} accounts")
+        print(
+            f"  Investec has imposed visibility restrictions on {len(self.visibility_blocks)} accounts"
+        )
         print(f"  blocking the APO pipeline at the VISIBLE -> DEPENDABLE transition")
         print(f"\nBLOCKED ACCOUNTS:")
         for vb in self.visibility_blocks:
             print(f"  - {vb['account_number']} ({vb['account_name']})")
             print(f"    Balance: {vb['currency']} {vb['balance']:,.2f}")
             print(f"    Soft Lock: VISIBILITY_RESTRICTION")
-        print(f"\nTOTAL BLOCKED FUNDS: ZAR {sum(vb['balance'] for vb in self.visibility_blocks):,.2f}")
+        print(
+            f"\nTOTAL BLOCKED FUNDS: ZAR {sum(vb['balance'] for vb in self.visibility_blocks):,.2f}"
+        )
         print(f"\nRECOMMENDED ACTION:")
-        print(f"  Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum")
-        print(f"  to lift all Investec soft locks and restore visibility to SPENDABLE state")
+        print(
+            f"  Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum"
+        )
+        print(
+            f"  to lift all Investec soft locks and restore visibility to SPENDABLE state"
+        )
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']['hash']}")
         print("=" * 80)
 
         return report
+
 
 def main():
     """Main entry point"""
     audit = InvestecSoftLockVisibilityAudit()
     report = audit.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

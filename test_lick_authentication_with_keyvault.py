@@ -33,7 +33,7 @@ def test_lick_authentication():
         signing_string = test_body + timestamp
 
         signature = hmac.new(
-            lick_key.encode(), signing_string.encode(), hashlib.sha256
+            lick_key, signing_string.encode(), hashlib.sha256
         ).hexdigest()
 
         print(f"✅ Generated LICK signature: {signature[:16]}...")

@@ -471,7 +471,7 @@ public class InternationalReceptorsController : ControllerBase
         {
             status = "healthy",
             service = "international-receptors",
-            version = "77.7.7",
+            version = "7.7.7",
             timestamp = DateTime.UtcNow
         });
     }

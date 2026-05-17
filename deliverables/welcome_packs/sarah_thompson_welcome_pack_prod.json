@@ -39,7 +39,7 @@
         "infrastructure": "infra@korenet.cloud",
         "security": "security@korenet.cloud",
         "general": "support@korenet.cloud",
-        "emergency": "ops@korenet.cloud"
+        "emergency": "acbops@korenet.cloud"
       },
       "onboarding": "onboarding@korenet.cloud"
     },
@@ -68,7 +68,7 @@
       "resourceGroup": "korenetprod",
       "containerRegistry": "korenetsacr.azurecr.io",
       "namespace": "korenet",
-      "version": "77.7.7"
+      "version": "7.7.7"
     },
     "keyModules": [
       "KoreNet.API",

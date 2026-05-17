@@ -4,8 +4,8 @@ import * as dotenv from "dotenv";
 
 dotenv.config();
 
-const KORECHAIN_RPC_URL = process.env.KORECHAIN_RPC_URL || "https://rpc.korechain.io";
-const KORECHAIN_TESTNET_RPC_URL = process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korechain.io";
+const KORECHAIN_RPC_URL = process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud";
+const KORECHAIN_TESTNET_RPC_URL = process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud";
 const DEPLOYER_PRIVATE_KEY = process.env.KORECHAIN_DEPLOYER_KEY || "0x0000000000000000000000000000000000000000000000000000000000000000";
 
 const config: HardhatUserConfig = {

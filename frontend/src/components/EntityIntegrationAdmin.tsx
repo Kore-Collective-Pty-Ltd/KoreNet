@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { entityIntegrationService } from '../services/api';
 import './EntityIntegrationAdmin.css';
+import SovereignBinderButton from './SovereignBinderButton';
 
 interface EntityApplication {
   applicationId: string;
@@ -241,7 +242,7 @@ export default function EntityIntegrationAdmin({ user }: Props) {
       {activeTab === 'applications' && (
         <>
           <div className="filters">
-            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} title="Application status filter" aria-label="Application status filter">
               <option value="">All Statuses</option>
               <option value="submitted">Submitted</option>
               <option value="review">Under Review</option>
@@ -250,7 +251,7 @@ export default function EntityIntegrationAdmin({ user }: Props) {
               <option value="active">Active</option>
               <option value="rejected">Rejected</option>
             </select>
-            <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); setPage(1); }}>
+            <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); setPage(1); }} title="Application class filter" aria-label="Application class filter">
               <option value="">All Classes</option>
               {ENTITY_CLASSES.map(c => (
                 <option key={c} value={c}>{c.replace('_', ' ').toUpperCase()}</option>
@@ -340,7 +341,7 @@ export default function EntityIntegrationAdmin({ user }: Props) {
       {activeTab === 'entities' && (
         <>
           <div className="filters">
-            <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); }}>
+            <select value={classFilter} onChange={(e) => { setClassFilter(e.target.value); }} title="Entity class filter" aria-label="Entity class filter">
               <option value="">All Classes</option>
               {ENTITY_CLASSES.map(c => (
                 <option key={c} value={c}>{c.replace('_', ' ').toUpperCase()}</option>
@@ -371,6 +372,16 @@ export default function EntityIntegrationAdmin({ user }: Props) {
                       <td>
                         <button className="action-btn-sm report" onClick={() => handleViewMonitoring(entity.entityId)}>Monitor</button>
                         <button className="action-btn-sm risk" onClick={() => handleAssessRisk(entity.entityId)}>Risk</button>
+                        <SovereignBinderButton
+                          binderType="record"
+                          title={`${entity.entityName} entity binder`}
+                          primaryId={entity.entityId}
+                          subtitle={`Entity directory binder for ${entity.primaryDomain}`}
+                          badges={['ENTITY', entity.status.toUpperCase(), entity.entityClass.toUpperCase()]}
+                          data={entity}
+                          className="action-btn-sm report"
+                          label="Binder"
+                        />
                         {entity.status === 'active' && (
                           <button className="action-btn-sm suspend" onClick={() => handleSuspend(entity.entityId)}>Suspend</button>
                         )}
@@ -414,9 +425,20 @@ export default function EntityIntegrationAdmin({ user }: Props) {
 
           {reportData && (
             <div className="report-section">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="report-section-header">
                 <h4>Generated Report</h4>
-                <button className="close-btn" onClick={() => setReportData(null)}>X</button>
+                <div className="report-section-actions">
+                  <SovereignBinderButton
+                    binderType="report"
+                    title="Entity integration report binder"
+                    primaryId={selectedEntity?.entityId || selectedApp?.applicationId || 'entity-report'}
+                    subtitle="Generated entity integration report binder"
+                    badges={['REPORT', 'ENTITY_INTEGRATION', 'LIVE']}
+                    data={reportData}
+                    className="action-btn-sm report"
+                  />
+                  <button className="close-btn" onClick={() => setReportData(null)}>X</button>
+                </div>
               </div>
               <pre>{JSON.stringify(reportData, null, 2)}</pre>
             </div>

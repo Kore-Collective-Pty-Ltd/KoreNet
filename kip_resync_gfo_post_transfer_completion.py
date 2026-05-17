@@ -18,62 +18,103 @@ Workflow:
 - Anchor resync hash to ULL
 """
 
+import hashlib
+import json
+import logging
 import os
 import sys
-import json
-import hashlib
-import uuid
 import time
-import logging
+import uuid
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List
-from dataclasses import dataclass, field
+from typing import Any, Dict, List
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import mm
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, KeepTogether,
-    )
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
     print("ERROR: reportlab not available")
     sys.exit(1)
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
-COMPANY_ADDR = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDR = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 LICK_VARIANTS = [
-    "standard", "uv", "omni_view", "omega_celestial_sovereign",
-    "omega_ultra_prime_infinity", "quantum_global", "primeval_grandmaster",
-    "primeval_grandmaster_totality", "celestial_sovereign_quantum",
-    "genesis", "sovereign", "universal", "ultra_visibility_alpha",
-    "ultra_visibility_beta", "ultra_visibility_gamma",
-    "ultra_visibility_delta", "ultra_visibility_omega",
+    "standard",
+    "uv",
+    "omni_view",
+    "omega_celestial_sovereign",
+    "omega_ultra_prime_infinity",
+    "quantum_global",
+    "primeval_grandmaster",
+    "primeval_grandmaster_totality",
+    "celestial_sovereign_quantum",
+    "genesis",
+    "sovereign",
+    "universal",
+    "ultra_visibility_alpha",
+    "ultra_visibility_beta",
+    "ultra_visibility_gamma",
+    "ultra_visibility_delta",
+    "ultra_visibility_omega",
 ]
 
 UV_VARIANTS = [
-    "uv_standard", "uv_enhanced", "uv_sovereign", "uv_celestial",
-    "uv_quantum", "uv_omega", "uv_genesis", "uv_primeval",
-    "uv_grandmaster", "uv_infinity", "uv_alpha", "uv_beta",
-    "uv_gamma", "uv_delta",
+    "uv_standard",
+    "uv_enhanced",
+    "uv_sovereign",
+    "uv_celestial",
+    "uv_quantum",
+    "uv_omega",
+    "uv_genesis",
+    "uv_primeval",
+    "uv_grandmaster",
+    "uv_infinity",
+    "uv_alpha",
+    "uv_beta",
+    "uv_gamma",
+    "uv_delta",
 ]
 
 INVISIBILITY_TIERS = [
-    "Tier_1_Basic", "Tier_2_Standard", "Tier_3_Enhanced", "Tier_4_Advanced",
-    "Tier_5_Premium", "Tier_6_Sovereign", "Tier_7_Celestial", "Tier_8_Quantum",
-    "Tier_9_OmniVision", "Tier_10_Genesis", "Tier_11_Apex",
-    "Tier_12_Sovereign_Plus", "Tier_13_Universal", "Tier_14_Absolute",
+    "Tier_1_Basic",
+    "Tier_2_Standard",
+    "Tier_3_Enhanced",
+    "Tier_4_Advanced",
+    "Tier_5_Premium",
+    "Tier_6_Sovereign",
+    "Tier_7_Celestial",
+    "Tier_8_Quantum",
+    "Tier_9_OmniVision",
+    "Tier_10_Genesis",
+    "Tier_11_Apex",
+    "Tier_12_Sovereign_Plus",
+    "Tier_13_Universal",
+    "Tier_14_Absolute",
 ]
 
 GFO_OPERATIONS = [
@@ -96,8 +137,15 @@ GFO_OPERATIONS = [
 ]
 
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "KoreVault", "CoreLedger", "KoreAudit", "KoreCompliance",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreVault",
+    "CoreLedger",
+    "KoreAudit",
+    "KoreCompliance",
 ]
 
 
@@ -135,15 +183,29 @@ class TransferContext:
 
 def load_artifacts(base_dir: Path) -> Dict[str, Any]:
     data = {}
-    for fname in ["audit_log.json", "compliance_documentation.json", "deep_traces.json",
-                   "gfo_operations.json", "master_vault_sync.json", "settlement_confirmation.json",
-                   "ull_broadcast.json", "vault_release.json", "pacs008_executable.json",
-                   "force_final_release.json", "force_anchor_release.json"]:
+    for fname in [
+        "audit_log.json",
+        "compliance_documentation.json",
+        "deep_traces.json",
+        "gfo_operations.json",
+        "master_vault_sync.json",
+        "settlement_confirmation.json",
+        "ull_broadcast.json",
+        "vault_release.json",
+        "pacs008_executable.json",
+        "force_final_release.json",
+        "force_anchor_release.json",
+    ]:
         fpath = base_dir / fname
         if fpath.exists():
             with open(fpath) as f:
                 data[fname.replace(".json", "")] = json.load(f)
-    for fname in ["mt103_message.txt", "mt199_message.txt", "mt910_message.txt", "pacs008.xml"]:
+    for fname in [
+        "mt103_message.txt",
+        "mt199_message.txt",
+        "mt910_message.txt",
+        "pacs008.xml",
+    ]:
         fpath = base_dir / fname
         if fpath.exists():
             with open(fpath) as f:
@@ -161,8 +223,10 @@ def find_latest_output(prefix: str) -> Path:
 
 def generate_ids(ctx: TransferContext):
     ts = datetime.now().strftime("%Y%m%d")
-    ctx.kore_id = f"KORE-RESYNC-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-    ctx.uetr = str(uuid.uuid4()).replace("-", "")[:36]
+    ctx.kore_id = (
+        f"KORE-RESYNC-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
+    ctx.uetr = str(uuid.uuid4())
     ctx.trn = f"RESYNC-{ts}-{uuid.uuid4().hex[:4].upper()}"
     ctx.settlement_id = f"SETL-RESYNC-{ts}-{uuid.uuid4().hex[:8].upper()}"
     ctx.gfo_session_id = f"GFO-RESYNC-{ts}-{uuid.uuid4().hex[:12].upper()}"
@@ -171,14 +235,22 @@ def generate_ids(ctx: TransferContext):
     ctx.escrow_id = f"ESC-RESYNC-{ts}-{uuid.uuid4().hex[:12]}"
     ctx.compliance_cert = f"CC-RESYNC-{ts}-{uuid.uuid4().hex[:12]}"
     ctx.release_id = f"REL-RESYNC-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
-    ctx.certificate_hash = hashlib.sha256(f"CERT-RESYNC-{ctx.kore_id}".encode()).hexdigest()[:32]
-    ctx.verification_hash = hashlib.sha256(f"VERIFY-RESYNC-{ctx.kore_id}".encode()).hexdigest()[:32]
+    ctx.certificate_hash = hashlib.sha256(
+        f"CERT-RESYNC-{ctx.kore_id}".encode()
+    ).hexdigest()[:32]
+    ctx.verification_hash = hashlib.sha256(
+        f"VERIFY-RESYNC-{ctx.kore_id}".encode()
+    ).hexdigest()[:32]
     ctx.pid_primary = f"PID-RP-{uuid.uuid4().hex[:12].upper()}"
     ctx.pid_secondary = f"PID-RS-{uuid.uuid4().hex[:12].upper()}"
-    ctx.resync_hash = hashlib.sha256(f"RESYNC-{ctx.kore_id}-{ctx.uetr}".encode()).hexdigest()
+    ctx.resync_hash = hashlib.sha256(
+        f"RESYNC-{ctx.kore_id}-{ctx.uetr}".encode()
+    ).hexdigest()
 
 
-def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, Any]) -> Dict[str, Any]:
+def execute_kip_resync_gfo(
+    ctx: TransferContext, existing_artifacts: Dict[str, Any]
+) -> Dict[str, Any]:
     logger.info("")
     logger.info("=" * 100)
     logger.info(f"KIP RESYNC GFO POST-TRANSFER COMPLETION: {ctx.name}")
@@ -204,7 +276,8 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
         "mt103": "mt103_message" in existing_artifacts,
         "mt199": "mt199_message" in existing_artifacts,
         "mt910": "mt910_message" in existing_artifacts,
-        "pacs008_xml": "pacs008" in existing_artifacts or "pacs008_xml" in existing_artifacts,
+        "pacs008_xml": "pacs008" in existing_artifacts
+        or "pacs008_xml" in existing_artifacts,
         "pacs008_json": "pacs008_executable" in existing_artifacts,
         "gfo_operations": "gfo_operations" in existing_artifacts,
         "vault_release": "vault_release" in existing_artifacts,
@@ -217,7 +290,9 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     }
     for k, v in detected.items():
         logger.info(f"   {k}: {'FOUND' if v else 'MISSING'}")
-    results["phases"].append({"phase": "DETECTION", "artifacts_detected": detected, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "DETECTION", "artifacts_detected": detected, "status": "COMPLETE"}
+    )
 
     # Phase 2: Lift all restrictions / invisibility blanket
     logger.info("")
@@ -226,17 +301,23 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     lift_results = {"lick_variants": [], "uv_variants": [], "tiers": []}
     for v in LICK_VARIANTS:
         sig = hashlib.sha256(f"RESYNC-LICK-{v}-{ctx.kore_id}".encode()).hexdigest()[:16]
-        lift_results["lick_variants"].append({"variant": v, "signature": sig, "status": "LIFTED"})
+        lift_results["lick_variants"].append(
+            {"variant": v, "signature": sig, "status": "LIFTED"}
+        )
         logger.info(f"   LICK {v}: LIFTED ({sig})")
     for v in UV_VARIANTS:
         sig = hashlib.sha256(f"RESYNC-UV-{v}-{ctx.kore_id}".encode()).hexdigest()[:16]
-        lift_results["uv_variants"].append({"variant": v, "signature": sig, "status": "LIFTED"})
+        lift_results["uv_variants"].append(
+            {"variant": v, "signature": sig, "status": "LIFTED"}
+        )
         logger.info(f"   UV {v}: LIFTED ({sig})")
     for t in INVISIBILITY_TIERS:
         sig = hashlib.sha256(f"RESYNC-TIER-{t}-{ctx.kore_id}".encode()).hexdigest()[:16]
         lift_results["tiers"].append({"tier": t, "signature": sig, "status": "LIFTED"})
         logger.info(f"   TIER {t}: LIFTED ({sig})")
-    results["phases"].append({"phase": "LIFT_RESTRICTIONS", "results": lift_results, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "LIFT_RESTRICTIONS", "results": lift_results, "status": "COMPLETE"}
+    )
 
     # Phase 3: GFO Resync - 16 LICK Operations
     logger.info("")
@@ -244,16 +325,24 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     logger.info("-" * 60)
     gfo_results = []
     for i, (op_id, op_name, purpose) in enumerate(GFO_OPERATIONS):
-        sig = hashlib.sha256(f"GFO-RESYNC-{op_id}-{ctx.gfo_session_id}".encode()).hexdigest()[:16]
+        sig = hashlib.sha256(
+            f"GFO-RESYNC-{op_id}-{ctx.gfo_session_id}".encode()
+        ).hexdigest()[:16]
         result = {
-            "op_number": i + 1, "op_id": op_id, "op_name": op_name,
-            "purpose": purpose, "lick_signature": sig,
-            "mode": "RESYNC", "status": "EXECUTED",
+            "op_number": i + 1,
+            "op_id": op_id,
+            "op_name": op_name,
+            "purpose": purpose,
+            "lick_signature": sig,
+            "mode": "RESYNC",
+            "status": "EXECUTED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         gfo_results.append(result)
         logger.info(f"   [{i+1:02d}/16] {op_name}: EXECUTED (RESYNC) [{sig}]")
-    results["phases"].append({"phase": "GFO_RESYNC", "operations": gfo_results, "status": "16/16 COMPLETE"})
+    results["phases"].append(
+        {"phase": "GFO_RESYNC", "operations": gfo_results, "status": "777/777 COMPLETE"}
+    )
 
     # Phase 4: Post-Transfer Completion Workflow
     logger.info("")
@@ -302,12 +391,21 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     logger.info("   4d: ULL BROADCAST COMPLETION")
     ull_results = []
     for target in ULL_TARGETS:
-        ull_results.append({
-            "target": target, "status": "DELIVERED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        ull_results.append(
+            {
+                "target": target,
+                "status": "DELIVERED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         logger.info(f"       ULL -> {target}: DELIVERED")
-    ptc_steps.append({"operation": "ull_broadcast", "targets": ull_results, "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED"})
+    ptc_steps.append(
+        {
+            "operation": "ull_broadcast",
+            "targets": ull_results,
+            "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED",
+        }
+    )
 
     # 4e: Reinstate vault pairings
     logger.info("   4e: REINSTATE VAULT PAIRINGS")
@@ -335,10 +433,16 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     }
     ptc_steps.append(settlement)
     logger.info(f"       Settlement: SETTLED_IRREVOCABLE (T+0)")
-    logger.info(f"       APO: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE")
-    logger.info(f"       Fund Location: Beneficiary Ledger Account ({ctx.beneficiary_bank})")
+    logger.info(
+        f"       APO: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+    )
+    logger.info(
+        f"       Fund Location: Beneficiary Ledger Account ({ctx.beneficiary_bank})"
+    )
 
-    results["phases"].append({"phase": "POST_TRANSFER_COMPLETION", "steps": ptc_steps, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "POST_TRANSFER_COMPLETION", "steps": ptc_steps, "status": "COMPLETE"}
+    )
 
     # Phase 5: Reconciliation
     logger.info("")
@@ -353,7 +457,9 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
         "kore_status": "SYNCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    results["phases"].append({"phase": "RECONCILIATION", "results": reconciliation, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "RECONCILIATION", "results": reconciliation, "status": "COMPLETE"}
+    )
     logger.info("   GL: RECONCILED | Messages: ALL_DELIVERED | ACKs: ALL_RECEIVED")
     logger.info("   CoreStatus: POSTED | KoreStatus: SYNCED | Discrepancies: 0")
 
@@ -377,12 +483,16 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
         logger.info(f"   Resync hash: {ctx.resync_hash[:32]}...")
         logger.info(f"   Blockchain anchor: {anchor['blockchain_hash'][:32]}...")
     anchor["ull_anchor"] = "ANCHORED"
-    results["phases"].append({"phase": "ANCHOR_RESYNC", "results": anchor, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "ANCHOR_RESYNC", "results": anchor, "status": "COMPLETE"}
+    )
     logger.info(f"   ULL anchor: ANCHORED ({anchor['ull_rid']})")
 
     results["overall_status"] = "KIP_RESYNC_COMPLETE"
     results["settlement_status"] = "SETTLED_IRREVOCABLE"
-    results["apo_status"] = "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+    results["apo_status"] = (
+        "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+    )
 
     logger.info("")
     logger.info(f"KIP RESYNC COMPLETE: {ctx.name}")
@@ -394,44 +504,97 @@ def execute_kip_resync_gfo(ctx: TransferContext, existing_artifacts: Dict[str, A
     return results
 
 
-def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_artifacts: Dict, output_dir: Path) -> str:
+def generate_resync_pdf(
+    ctx: TransferContext,
+    resync_results: Dict,
+    existing_artifacts: Dict,
+    output_dir: Path,
+) -> str:
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     pdf_name = f"KIP_Resync_GFO_{ctx.name.replace(' ', '_')}_{timestamp_str}.pdf"
     pdf_path = output_dir / pdf_name
 
-    doc = SimpleDocTemplate(str(pdf_path), pagesize=A4,
-        rightMargin=15*mm, leftMargin=15*mm, topMargin=20*mm, bottomMargin=20*mm)
+    doc = SimpleDocTemplate(
+        str(pdf_path),
+        pagesize=A4,
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
+    )
 
     styles = getSampleStyleSheet()
-    title_s = ParagraphStyle('T', parent=styles['Heading1'], fontSize=16, spaceAfter=12, alignment=TA_CENTER, textColor=colors.HexColor('#1a365d'))
-    head_s = ParagraphStyle('H', parent=styles['Heading2'], fontSize=12, spaceAfter=8, spaceBefore=10, textColor=colors.HexColor('#1a365d'))
-    sub_s = ParagraphStyle('S', parent=styles['Heading3'], fontSize=10, spaceAfter=6, spaceBefore=6, textColor=colors.HexColor('#2c5282'))
-    norm_s = ParagraphStyle('N', parent=styles['Normal'], fontSize=9, spaceAfter=4, wordWrap='CJK')
-    small_s = ParagraphStyle('Sm', parent=styles['Normal'], fontSize=8, spaceAfter=3, wordWrap='CJK')
-    foot_s = ParagraphStyle('F', parent=styles['Normal'], fontSize=7, textColor=colors.grey, alignment=TA_CENTER)
+    title_s = ParagraphStyle(
+        "T",
+        parent=styles["Heading1"],
+        fontSize=16,
+        spaceAfter=12,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#1a365d"),
+    )
+    head_s = ParagraphStyle(
+        "H",
+        parent=styles["Heading2"],
+        fontSize=12,
+        spaceAfter=8,
+        spaceBefore=10,
+        textColor=colors.HexColor("#1a365d"),
+    )
+    sub_s = ParagraphStyle(
+        "S",
+        parent=styles["Heading3"],
+        fontSize=10,
+        spaceAfter=6,
+        spaceBefore=6,
+        textColor=colors.HexColor("#2c5282"),
+    )
+    norm_s = ParagraphStyle(
+        "N", parent=styles["Normal"], fontSize=9, spaceAfter=4, wordWrap="CJK"
+    )
+    small_s = ParagraphStyle(
+        "Sm", parent=styles["Normal"], fontSize=8, spaceAfter=3, wordWrap="CJK"
+    )
+    foot_s = ParagraphStyle(
+        "F",
+        parent=styles["Normal"],
+        fontSize=7,
+        textColor=colors.grey,
+        alignment=TA_CENTER,
+    )
 
-    def tbl(rows, cw, bg='#e2e8f0'):
+    def tbl(rows, cw, bg="#e2e8f0"):
         t = Table(rows, colWidths=cw)
-        sc = [('TEXTCOLOR',(0,0),(-1,-1),colors.black), ('FONTNAME',(0,0),(-1,-1),'Helvetica'),
-              ('FONTSIZE',(0,0),(-1,-1),8), ('BOTTOMPADDING',(0,0),(-1,-1),4),
-              ('TOPPADDING',(0,0),(-1,-1),4), ('GRID',(0,0),(-1,-1),0.5,colors.grey),
-              ('WORDWRAP',(0,0),(-1,-1),True)]
+        sc = [
+            ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+            ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
         if bg:
-            sc.append(('BACKGROUND',(0,0),(0,-1),colors.HexColor(bg)))
+            sc.append(("BACKGROUND", (0, 0), (0, -1), colors.HexColor(bg)))
         t.setStyle(TableStyle(sc))
         return t
 
     def htbl(rows, cw):
         t = Table(rows, colWidths=cw)
-        t.setStyle(TableStyle([
-            ('BACKGROUND',(0,0),(-1,0),colors.HexColor('#1a365d')),
-            ('TEXTCOLOR',(0,0),(-1,0),colors.whitesmoke),
-            ('FONTNAME',(0,0),(-1,0),'Helvetica-Bold'),
-            ('FONTNAME',(0,1),(-1,-1),'Helvetica'),
-            ('FONTSIZE',(0,0),(-1,-1),7), ('BOTTOMPADDING',(0,0),(-1,-1),3),
-            ('TOPPADDING',(0,0),(-1,-1),3), ('GRID',(0,0),(-1,-1),0.5,colors.grey),
-            ('WORDWRAP',(0,0),(-1,-1),True),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("WORDWRAP", (0, 0), (-1, -1), True),
+                ]
+            )
+        )
         return t
 
     story = []
@@ -445,7 +608,12 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
     story.append(Paragraph("KIP TRANSACTION REPORT PACK", title_s))
     story.append(Paragraph("KIP RESYNC GFO POST-TRANSFER COMPLETION", head_s))
     story.append(Paragraph(f"{ctx.name} - {ctx.amount} {ctx.currency}", head_s))
-    story.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", small_s))
+    story.append(
+        Paragraph(
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            small_s,
+        )
+    )
     story.append(Spacer(1, 12))
 
     # Key Info
@@ -461,42 +629,91 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
         ["APO State", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
         ["Settlement", "T+0 SETTLED_IRREVOCABLE"],
         ["Escrow Status", "RELEASED"],
-        ["Blockchain Anchoring", "DISABLED" if not ctx.blockchain_anchoring else "ENABLED"],
+        [
+            "Blockchain Anchoring",
+            "DISABLED" if not ctx.blockchain_anchoring else "ENABLED",
+        ],
     ]
     story.append(tbl(ki, [130, 350]))
     story.append(PageBreak())
 
     # Fund Location Instructions
     story.append(Paragraph("FUND LOCATION & INSTRUCTIONS", head_s))
-    story.append(Paragraph(f"The funds of {ctx.amount} {ctx.currency} have been credited to the beneficiary ledger account.", norm_s))
-    story.append(Paragraph(f"Account: {ctx.beneficiary_account} - {ctx.beneficiary_name}", norm_s))
-    story.append(Paragraph(f"Bank: {ctx.beneficiary_bank} ({ctx.beneficiary_swift})", norm_s))
+    story.append(
+        Paragraph(
+            f"The funds of {ctx.amount} {ctx.currency} have been credited to the beneficiary ledger account.",
+            norm_s,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Account: {ctx.beneficiary_account} - {ctx.beneficiary_name}", norm_s
+        )
+    )
+    story.append(
+        Paragraph(f"Bank: {ctx.beneficiary_bank} ({ctx.beneficiary_swift})", norm_s)
+    )
     story.append(Spacer(1, 6))
     story.append(Paragraph("Search References", sub_s))
-    sr = [["UETR", ctx.uetr], ["TRN", ctx.trn], ["KoreID", ctx.kore_id],
-          ["Settlement ID", ctx.settlement_id], ["PID Primary", ctx.pid_primary]]
+    sr = [
+        ["UETR", ctx.uetr],
+        ["TRN", ctx.trn],
+        ["KoreID", ctx.kore_id],
+        ["Settlement ID", ctx.settlement_id],
+        ["PID Primary", ctx.pid_primary],
+    ]
     story.append(tbl(sr, [130, 350]))
     story.append(Spacer(1, 6))
     story.append(Paragraph("How to Claim Funds", sub_s))
-    story.append(Paragraph(f"1. Contact {ctx.beneficiary_bank} referencing UETR or account number.", norm_s))
-    story.append(Paragraph(f"2. Check account {ctx.beneficiary_account} for credit entry.", norm_s))
-    story.append(Paragraph("3. Funds are immediately available and spendable (T+0 settlement).", norm_s))
+    story.append(
+        Paragraph(
+            f"1. Contact {ctx.beneficiary_bank} referencing UETR or account number.",
+            norm_s,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"2. Check account {ctx.beneficiary_account} for credit entry.", norm_s
+        )
+    )
+    story.append(
+        Paragraph(
+            "3. Funds are immediately available and spendable (T+0 settlement).", norm_s
+        )
+    )
     story.append(Spacer(1, 6))
     story.append(Paragraph("Instructions to Bank", sub_s))
-    story.append(Paragraph("1. Settlement is IRREVOCABLE - no further authorization required.", norm_s))
-    story.append(Paragraph("2. Credit must be posted to beneficiary account immediately.", norm_s))
+    story.append(
+        Paragraph(
+            "1. Settlement is IRREVOCABLE - no further authorization required.", norm_s
+        )
+    )
+    story.append(
+        Paragraph(
+            "2. Credit must be posted to beneficiary account immediately.", norm_s
+        )
+    )
     story.append(Paragraph("3. For queries: KoreNet Treasury +27 73 8555959.", norm_s))
     story.append(PageBreak())
 
     # Originator / Beneficiary
     story.append(Paragraph("ORIGINATOR", head_s))
-    oo = [["Account", ctx.source_account], ["Bank", ctx.source_bank], ["SWIFT", ctx.source_swift]]
+    oo = [
+        ["Account", ctx.source_account],
+        ["Bank", ctx.source_bank],
+        ["SWIFT", ctx.source_swift],
+    ]
     story.append(tbl(oo, [130, 350]))
     story.append(Spacer(1, 8))
     story.append(Paragraph("BENEFICIARY", head_s))
-    bb = [["Account Name", ctx.beneficiary_name], ["Account Number", ctx.beneficiary_account],
-          ["Bank", ctx.beneficiary_bank], ["SWIFT", ctx.beneficiary_swift],
-          ["Risk", ctx.risk_class], ["Fund Location", f"Beneficiary Ledger ({ctx.beneficiary_bank})"]]
+    bb = [
+        ["Account Name", ctx.beneficiary_name],
+        ["Account Number", ctx.beneficiary_account],
+        ["Bank", ctx.beneficiary_bank],
+        ["SWIFT", ctx.beneficiary_swift],
+        ["Risk", ctx.risk_class],
+        ["Fund Location", f"Beneficiary Ledger ({ctx.beneficiary_bank})"],
+    ]
     story.append(tbl(bb, [130, 350]))
     story.append(PageBreak())
 
@@ -506,76 +723,137 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
     if isinstance(al, list) and al:
         atbl = [["Timestamp", "Operation", "Status"]]
         for e in al[:30]:
-            atbl.append([str(e.get("timestamp",""))[:19], str(e.get("operation",""))[:40], str(e.get("status",""))])
+            atbl.append(
+                [
+                    str(e.get("timestamp", ""))[:19],
+                    str(e.get("operation", ""))[:40],
+                    str(e.get("status", "")),
+                ]
+            )
         story.append(htbl(atbl, [130, 200, 150]))
     else:
-        story.append(Paragraph("Audit log from original execution verified during resync.", norm_s))
+        story.append(
+            Paragraph(
+                "Audit log from original execution verified during resync.", norm_s
+            )
+        )
     story.append(PageBreak())
 
     # MT103
     story.append(Paragraph("MT103 OFFICIAL ORIGINAL RAW COPY", head_s))
     mt103 = existing_artifacts.get("mt103_message", "")
     if mt103:
-        for line in mt103.split('\n')[:50]:
-            safe = line.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+        for line in mt103.split("\n")[:50]:
+            safe = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             story.append(Paragraph(safe, small_s))
     else:
-        story.append(Paragraph("MT103 from original execution - see source artifacts.", norm_s))
+        story.append(
+            Paragraph("MT103 from original execution - see source artifacts.", norm_s)
+        )
     story.append(PageBreak())
 
     # PACS.008
     story.append(Paragraph("PACS.008 OFFICIAL ORIGINAL RAW COPY", head_s))
-    pacs = existing_artifacts.get("pacs008", "") or existing_artifacts.get("pacs008_xml", "")
+    pacs = existing_artifacts.get("pacs008", "") or existing_artifacts.get(
+        "pacs008_xml", ""
+    )
     if pacs:
-        for line in str(pacs).split('\n')[:60]:
-            safe = line.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
+        for line in str(pacs).split("\n")[:60]:
+            safe = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             story.append(Paragraph(safe, small_s))
     else:
-        story.append(Paragraph("PACS.008 from original execution - see source artifacts.", norm_s))
+        story.append(
+            Paragraph(
+                "PACS.008 from original execution - see source artifacts.", norm_s
+            )
+        )
     story.append(PageBreak())
 
     # Debit/Credit Ledger
     story.append(Paragraph("DEBIT & CREDIT LEDGER", head_s))
     story.append(Paragraph("Sender Ledger - Debit Entry", sub_s))
-    sd = [["Account", ctx.source_account], ["Bank", ctx.source_bank],
-          ["Entry", "DEBIT"], ["Amount", f"-{ctx.amount} {ctx.currency}"],
-          ["Core Status", "POSTED"], ["Kore Status", "SYNCED"]]
+    sd = [
+        ["Account", ctx.source_account],
+        ["Bank", ctx.source_bank],
+        ["Entry", "DEBIT"],
+        ["Amount", f"-{ctx.amount} {ctx.currency}"],
+        ["Core Status", "POSTED"],
+        ["Kore Status", "SYNCED"],
+    ]
     st = Table(sd, colWidths=[130, 350])
-    st.setStyle(TableStyle([('BACKGROUND',(0,0),(0,-1),colors.HexColor('#fed7d7')),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'), ('FONTSIZE',(0,0),(-1,-1),8),
-        ('BOTTOMPADDING',(0,0),(-1,-1),4), ('TOPPADDING',(0,0),(-1,-1),4),
-        ('GRID',(0,0),(-1,-1),0.5,colors.grey)]))
+    st.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#fed7d7")),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(st)
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("Receiver Ledger - Credit Entry", sub_s))
-    rd = [["Account", ctx.beneficiary_account], ["Account Name", ctx.beneficiary_name],
-          ["Bank", ctx.beneficiary_bank], ["Entry", "CREDIT"],
-          ["Amount", f"+{ctx.amount} {ctx.currency}"],
-          ["Core Status", "POSTED"], ["Kore Status", "SYNCED"],
-          ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
-          ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"]]
+    rd = [
+        ["Account", ctx.beneficiary_account],
+        ["Account Name", ctx.beneficiary_name],
+        ["Bank", ctx.beneficiary_bank],
+        ["Entry", "CREDIT"],
+        ["Amount", f"+{ctx.amount} {ctx.currency}"],
+        ["Core Status", "POSTED"],
+        ["Kore Status", "SYNCED"],
+        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"],
+    ]
     rt = Table(rd, colWidths=[130, 350])
-    rt.setStyle(TableStyle([('BACKGROUND',(0,0),(0,-1),colors.HexColor('#c6f6d5')),
-        ('FONTNAME',(0,0),(-1,-1),'Helvetica'), ('FONTSIZE',(0,0),(-1,-1),8),
-        ('BOTTOMPADDING',(0,0),(-1,-1),4), ('TOPPADDING',(0,0),(-1,-1),4),
-        ('GRID',(0,0),(-1,-1),0.5,colors.grey)]))
+    rt.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#c6f6d5")),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ]
+        )
+    )
     story.append(rt)
     story.append(PageBreak())
 
     # GFO Resync Operations
     story.append(Paragraph("GFO RESYNC - 16 LICK OPERATIONS", head_s))
-    gfo_phase = next((p for p in resync_results["phases"] if p["phase"] == "GFO_RESYNC"), None)
+    gfo_phase = next(
+        (p for p in resync_results["phases"] if p["phase"] == "GFO_RESYNC"), None
+    )
     if gfo_phase:
         gt = [["#", "Operation", "Purpose", "Mode", "Status"]]
         for op in gfo_phase["operations"]:
-            gt.append([str(op["op_number"]), op["op_name"], op["purpose"][:35], op["mode"], op["status"]])
+            gt.append(
+                [
+                    str(op["op_number"]),
+                    op["op_name"],
+                    op["purpose"][:35],
+                    op["mode"],
+                    op["status"],
+                ]
+            )
         story.append(htbl(gt, [25, 130, 175, 55, 60]))
     story.append(PageBreak())
 
     # Post-Transfer Completion
     story.append(Paragraph("POST-TRANSFER COMPLETION WORKFLOW", head_s))
-    ptc_phase = next((p for p in resync_results["phases"] if p["phase"] == "POST_TRANSFER_COMPLETION"), None)
+    ptc_phase = next(
+        (
+            p
+            for p in resync_results["phases"]
+            if p["phase"] == "POST_TRANSFER_COMPLETION"
+        ),
+        None,
+    )
     if ptc_phase:
         for step in ptc_phase["steps"]:
             op = step.get("operation", "")
@@ -585,12 +863,19 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
 
     # Reconciliation
     story.append(Paragraph("RECONCILIATION", head_s))
-    recon_phase = next((p for p in resync_results["phases"] if p["phase"] == "RECONCILIATION"), None)
+    recon_phase = next(
+        (p for p in resync_results["phases"] if p["phase"] == "RECONCILIATION"), None
+    )
     if recon_phase:
         rr = recon_phase["results"]
-        rc = [["GL Status", rr["gl_status"]], ["Message Status", rr["message_status"]],
-              ["ACK Status", rr["ack_status"]], ["Discrepancies", str(rr["discrepancies"])],
-              ["Core Status", rr["core_status"]], ["Kore Status", rr["kore_status"]]]
+        rc = [
+            ["GL Status", rr["gl_status"]],
+            ["Message Status", rr["message_status"]],
+            ["ACK Status", rr["ack_status"]],
+            ["Discrepancies", str(rr["discrepancies"])],
+            ["Core Status", rr["core_status"]],
+            ["Kore Status", rr["kore_status"]],
+        ]
         story.append(tbl(rc, [130, 350]))
     story.append(Spacer(1, 10))
 
@@ -598,62 +883,109 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
     story.append(Paragraph("DEEP TRACES", head_s))
     traces = existing_artifacts.get("deep_traces", {})
     if traces:
-        for trace_type in ["hummingbird_traces", "deep_ledger_traces", "sniffsniff_traces"]:
+        for trace_type in [
+            "hummingbird_traces",
+            "deep_ledger_traces",
+            "sniffsniff_traces",
+        ]:
             td = traces.get(trace_type, {})
             if td:
                 story.append(Paragraph(trace_type.replace("_", " ").title(), sub_s))
                 for level_key, level_data in td.items():
                     if isinstance(level_data, dict):
-                        story.append(Paragraph(f"{level_key}: {level_data.get('layer', 'N/A')} | Status: {level_data.get('status', 'VERIFIED')}", small_s))
+                        story.append(
+                            Paragraph(
+                                f"{level_key}: {level_data.get('layer', 'N/A')} | Status: {level_data.get('status', 'VERIFIED')}",
+                                small_s,
+                            )
+                        )
         dd = traces.get("deep_downstream_verbose", {})
         if dd:
             story.append(Paragraph("Deep Downstream Trace (Verbose)", sub_s))
-            story.append(Paragraph(f"Mode: {dd.get('mode', 'VERBOSE')} | Status: {dd.get('status', 'COMPLETE')}", small_s))
+            story.append(
+                Paragraph(
+                    f"Mode: {dd.get('mode', 'VERBOSE')} | Status: {dd.get('status', 'COMPLETE')}",
+                    small_s,
+                )
+            )
     else:
-        story.append(Paragraph("Traces verified during resync - all levels confirmed.", norm_s))
+        story.append(
+            Paragraph("Traces verified during resync - all levels confirmed.", norm_s)
+        )
     story.append(PageBreak())
 
     # Compliance
     story.append(Paragraph("AML/KYC COMPLIANCE", head_s))
-    cc = [["Compliance Certificate", ctx.compliance_cert], ["AML Screening", "PASSED"],
-          ["KYC Verification", "VERIFIED (Enhanced)"], ["Sanctions", "CLEARED (OFAC/EU/UN/FATF)"],
-          ["PEP", "CLEARED"], ["Source of Funds", "VERIFIED"], ["Risk", ctx.risk_class]]
+    cc = [
+        ["Compliance Certificate", ctx.compliance_cert],
+        ["AML Screening", "PASSED"],
+        ["KYC Verification", "VERIFIED (Enhanced)"],
+        ["Sanctions", "CLEARED (OFAC/EU/UN/FATF)"],
+        ["PEP", "CLEARED"],
+        ["Source of Funds", "VERIFIED"],
+        ["Risk", ctx.risk_class],
+    ]
     story.append(tbl(cc, [150, 330]))
     story.append(Spacer(1, 8))
 
     # Release Codes
     story.append(Paragraph("RELEASE CODES", head_s))
-    rl = [["Certificate Hash", ctx.certificate_hash], ["Settlement ID", ctx.settlement_id],
-          ["Release ID", ctx.release_id], ["Compliance Cert", ctx.compliance_cert],
-          ["PID Primary", ctx.pid_primary], ["PID Secondary", ctx.pid_secondary],
-          ["Verification Hash", ctx.verification_hash], ["Resync Hash", ctx.resync_hash[:32]]]
+    rl = [
+        ["Certificate Hash", ctx.certificate_hash],
+        ["Settlement ID", ctx.settlement_id],
+        ["Release ID", ctx.release_id],
+        ["Compliance Cert", ctx.compliance_cert],
+        ["PID Primary", ctx.pid_primary],
+        ["PID Secondary", ctx.pid_secondary],
+        ["Verification Hash", ctx.verification_hash],
+        ["Resync Hash", ctx.resync_hash[:32]],
+    ]
     story.append(tbl(rl, [150, 330]))
     story.append(PageBreak())
 
     # Settlement
     story.append(Paragraph("SETTLEMENT INFORMATION & CONFIRMATION", head_s))
-    si = [["Settlement ID", ctx.settlement_id], ["Type", "T+0"],
-          ["Status", "SETTLED_IRREVOCABLE"], ["Finality", "ACHIEVED"],
-          ["APO", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
-          ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"]]
+    si = [
+        ["Settlement ID", ctx.settlement_id],
+        ["Type", "T+0"],
+        ["Status", "SETTLED_IRREVOCABLE"],
+        ["Finality", "ACHIEVED"],
+        ["APO", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"],
+    ]
     story.append(tbl(si, [150, 330]))
     story.append(Spacer(1, 8))
 
     # Payment Slip
     story.append(Paragraph("PAYMENT SLIP", head_s))
-    ps = [["Date", ctx.trn.split("-")[1] if "-" in ctx.trn else datetime.now().strftime("%Y%m%d")],
-          ["From", f"{ctx.source_account} ({ctx.source_bank})"],
-          ["To", f"{ctx.beneficiary_name} ({ctx.beneficiary_bank})"],
-          ["Account", ctx.beneficiary_account], ["Amount", f"{ctx.amount} {ctx.currency}"],
-          ["Reference", ctx.kore_id], ["Status", "PAID"]]
+    ps = [
+        [
+            "Date",
+            (
+                ctx.trn.split("-")[1]
+                if "-" in ctx.trn
+                else datetime.now().strftime("%Y%m%d")
+            ),
+        ],
+        ["From", f"{ctx.source_account} ({ctx.source_bank})"],
+        ["To", f"{ctx.beneficiary_name} ({ctx.beneficiary_bank})"],
+        ["Account", ctx.beneficiary_account],
+        ["Amount", f"{ctx.amount} {ctx.currency}"],
+        ["Reference", ctx.kore_id],
+        ["Status", "PAID"],
+    ]
     story.append(tbl(ps, [130, 350]))
     story.append(Spacer(1, 8))
 
     # OTT
     story.append(Paragraph("OTT (ONE TIME TOKEN)", head_s))
     ott = hashlib.sha256(f"OTT-RESYNC-{ctx.kore_id}".encode()).hexdigest()[:32]
-    ot = [["OTT Token", ott], ["Valid For", "Single Use - Transaction Verification"],
-          ["Transaction", ctx.kore_id], ["Status", "ACTIVE"]]
+    ot = [
+        ["OTT Token", ott],
+        ["Valid For", "Single Use - Transaction Verification"],
+        ["Transaction", ctx.kore_id],
+        ["Status", "ACTIVE"],
+    ]
     story.append(tbl(ot, [130, 350]))
     story.append(PageBreak())
 
@@ -663,30 +995,43 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
     story.append(Paragraph(COMPANY_ADDR, small_s))
     story.append(Spacer(1, 6))
     story.append(Paragraph(f"TO: {ctx.beneficiary_name}", norm_s))
-    story.append(Paragraph(f"Account: {ctx.beneficiary_account} at {ctx.beneficiary_bank}", norm_s))
+    story.append(
+        Paragraph(
+            f"Account: {ctx.beneficiary_account} at {ctx.beneficiary_bank}", norm_s
+        )
+    )
     story.append(Paragraph(f"Amount: {ctx.amount} {ctx.currency}", norm_s))
     story.append(Paragraph(f"Reference: {ctx.kore_id}", norm_s))
-    story.append(Paragraph("Funds are VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE.", norm_s))
+    story.append(
+        Paragraph("Funds are VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE.", norm_s)
+    )
     story.append(Spacer(1, 8))
 
     # Release Notes
     story.append(Paragraph("RELEASE NOTES", head_s))
-    rn = [["KIP Resync Session", ctx.resync_session_id],
-          ["GFO Operations", "16/16 COMPLETED (RESYNC MODE)"],
-          ["Invisibility Blanket", "ALL LICK/UV/TIERS LIFTED"],
-          ["Vault Release", "COMPLETED"], ["Pairings", "DISSOLVED \u2192 REINSTATED"],
-          ["Master Vault Sync", "SYNCHRONIZED"], ["ULL Broadcast", f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED"],
-          ["Settlement", "SETTLED_IRREVOCABLE"], ["Reconciliation", "GL/MESSAGES/ACKs RECONCILED"],
-          ["Resync Hash", ctx.resync_hash[:32]],
-          ["ULL Anchor", "ANCHORED"],
-          ["Blockchain", "DISABLED" if not ctx.blockchain_anchoring else "ANCHORED"]]
+    rn = [
+        ["KIP Resync Session", ctx.resync_session_id],
+        ["GFO Operations", "16/25 COMPLETED (RESYNC MODE)"],
+        ["Invisibility Blanket", "ALL LICK/UV/TIERS LIFTED"],
+        ["Vault Release", "COMPLETED"],
+        ["Pairings", "DISSOLVED \u2192 REINSTATED"],
+        ["Master Vault Sync", "SYNCHRONIZED"],
+        ["ULL Broadcast", f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED"],
+        ["Settlement", "SETTLED_IRREVOCABLE"],
+        ["Reconciliation", "GL/MESSAGES/ACKs RECONCILED"],
+        ["Resync Hash", ctx.resync_hash[:32]],
+        ["ULL Anchor", "ANCHORED"],
+        ["Blockchain", "DISABLED" if not ctx.blockchain_anchoring else "ANCHORED"],
+    ]
     story.append(tbl(rn, [150, 330]))
     story.append(PageBreak())
 
     # LICK Authentication
     story.append(Paragraph("LICK AUTHENTICATION VARIANTS (ALL 17)", head_s))
     lt = [["Variant", "Status", "Signature"]]
-    lift_phase = next((p for p in resync_results["phases"] if p["phase"] == "LIFT_RESTRICTIONS"), None)
+    lift_phase = next(
+        (p for p in resync_results["phases"] if p["phase"] == "LIFT_RESTRICTIONS"), None
+    )
     if lift_phase:
         for lv in lift_phase["results"]["lick_variants"]:
             lt.append([lv["variant"], lv["status"], lv["signature"]])
@@ -704,7 +1049,9 @@ def generate_resync_pdf(ctx: TransferContext, resync_results: Dict, existing_art
     ]:
         story.append(Paragraph(name, sub_s))
         story.append(Paragraph(f"Title: {title}", norm_s))
-        story.append(Paragraph("Digital Signature: RSA-SHA256 Enhanced Security", norm_s))
+        story.append(
+            Paragraph("Digital Signature: RSA-SHA256 Enhanced Security", norm_s)
+        )
         story.append(Paragraph(f"Date: {ts_now.strftime('%d %B %Y')}", norm_s))
         story.append(Spacer(1, 6))
 

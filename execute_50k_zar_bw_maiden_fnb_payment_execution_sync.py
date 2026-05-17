@@ -86,22 +86,46 @@ TRANSFER = {
 
 # ── LICK Authentication Variants (21) ────────────────────────────────────────
 LICK_VARIANTS = [
-    "LICK_STANDARD", "LICK_ENHANCED", "LICK_SOVEREIGN", "LICK_CELESTIAL",
-    "LICK_QUANTUM", "LICK_OMEGA", "LICK_ULTRA", "LICK_INFINITY",
-    "LICK_PRIME", "LICK_GENESIS", "LICK_TRANSCENDENTAL", "LICK_PASSPORT",
-    "LICK_SYMBOLIC", "LICK_WORLD_EXPERT", "LICK_MILITARY",
-    "LICK_OMEGA_CELESTIAL", "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
+    "LICK_STANDARD",
+    "LICK_ENHANCED",
+    "LICK_SOVEREIGN",
+    "LICK_CELESTIAL",
+    "LICK_QUANTUM",
+    "LICK_OMEGA",
+    "LICK_ULTRA",
+    "LICK_INFINITY",
+    "LICK_PRIME",
+    "LICK_GENESIS",
+    "LICK_TRANSCENDENTAL",
+    "LICK_PASSPORT",
+    "LICK_SYMBOLIC",
+    "LICK_WORLD_EXPERT",
+    "LICK_MILITARY",
+    "LICK_OMEGA_CELESTIAL",
+    "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL",
     "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM",
-    "LICK_OMEGA_ULTRA_PRIME_INFINITY", "LICK_PRIMEVAL_GRANDMASTER",
+    "LICK_OMEGA_ULTRA_PRIME_INFINITY",
+    "LICK_PRIMEVAL_GRANDMASTER",
     "LICK_TOTALITY_IMAX_GLOBAL_AUDIT",
 ]
 
 # ── UV Visibility Modes (16) ─────────────────────────────────────────────────
 UV_VARIANTS = [
-    "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_CELESTIAL",
-    "UV_SOVEREIGN", "UV_QUANTUM", "UV_GLOBAL", "UV_AUDIT", "UV_ULTRA",
-    "UV_INFINITY", "UV_PRIME", "UV_GENESIS", "UV_TRANSCENDENTAL",
-    "UV_NOVISION", "UV_CELESTIAL_SOVEREIGN_QUANTUM",
+    "UV_STANDARD",
+    "UV_ENHANCED",
+    "UV_OMNIVISION",
+    "UV_CELESTIAL",
+    "UV_SOVEREIGN",
+    "UV_QUANTUM",
+    "UV_GLOBAL",
+    "UV_AUDIT",
+    "UV_ULTRA",
+    "UV_INFINITY",
+    "UV_PRIME",
+    "UV_GENESIS",
+    "UV_TRANSCENDENTAL",
+    "UV_NOVISION",
+    "UV_CELESTIAL_SOVEREIGN_QUANTUM",
     "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER",
 ]
 
@@ -118,7 +142,10 @@ SIGNATORIES = [
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
 SENTINEL_ENDPOINT = os.getenv("SENTINEL_ENDPOINT", "sentinel.korenet.cloud:443")
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "korenet-lick-hmac-key-production")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] LICK_HMAC_KEY or KORE_LICK_HMAC_KEY environment variable is required."
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -170,7 +197,9 @@ def validate_beneficiary_account() -> Dict[str, Any]:
     print(f"Branch: {validation['branch_code']}")
     print(f"Account Type: {validation['account_type']}")
     for check, result in validation["checks"].items():
-        print(f"  [{'+' if result else 'X'}] {check.replace('_', ' ').title()}: {'PASSED' if result else 'FAILED'}")
+        print(
+            f"  [{'+' if result else 'X'}] {check.replace('_', ' ').title()}: {'PASSED' if result else 'FAILED'}"
+        )
     print(f"BIC Validation: {validation['bic_validation']['bank_name']} - VALID")
     print(f"Status: {validation['status']}")
 
@@ -248,7 +277,9 @@ def execute_compliance_checks() -> Dict[str, Any]:
     }
 
     print(f"Compliance ID: {compliance['compliance_id']}")
-    print(f"AML Screening: {compliance['aml_screening']['status']} (Risk: {compliance['aml_screening']['risk_rating']})")
+    print(
+        f"AML Screening: {compliance['aml_screening']['status']} (Risk: {compliance['aml_screening']['risk_rating']})"
+    )
     print(f"KYC Verification: {compliance['kyc_verification']['status']}")
     print(f"OFAC Sanctions: {compliance['ofac_sanctions']['status']}")
     print(f"PEP Screening: {compliance['pep_screening']['status']}")
@@ -311,7 +342,9 @@ def analyze_fund_availability() -> Dict[str, Any]:
     print(f"Available Balance: {analysis['source_vault']['available_balance']}")
     print(f"Requested Amount: ZAR {TRANSFER['amount']:,.2f}")
     print(f"Reservation ID: {analysis['fund_reservation']['reservation_id']}")
-    print(f"Post-Reservation Balance: {analysis['fund_reservation']['post_reservation_balance']}")
+    print(
+        f"Post-Reservation Balance: {analysis['fund_reservation']['post_reservation_balance']}"
+    )
     print(f"Coverage Ratio: {analysis['liquidity_assessment']['coverage_ratio']}x")
     print(f"Liquidity Tier: {analysis['liquidity_assessment']['liquidity_tier']}")
     print(f"Sufficient Funds: {analysis['liquidity_assessment']['sufficient_funds']}")
@@ -464,14 +497,28 @@ def register_orchestrator_and_router() -> Dict[str, Any]:
         "workflow_id": workflow_id,
         "workflow_type": "TREASURY_T0_TRANSFER",
         "triple_flow": {
-            "kore_quantum": {"status": "VALUATION_COMPLETE", "currency_pair": "ZAR/ZAR"},
-            "kore_global": {"status": "ROUTE_OPTIMIZED", "bridge_protocol": "DOMESTIC_DIRECT"},
-            "kore_audit": {"status": "COMPLIANCE_APPROVED", "stamp": f"AUDIT-{uuid.uuid4().hex[:8].upper()}"},
+            "kore_quantum": {
+                "status": "VALUATION_COMPLETE",
+                "currency_pair": "ZAR/ZAR",
+            },
+            "kore_global": {
+                "status": "ROUTE_OPTIMIZED",
+                "bridge_protocol": "DOMESTIC_DIRECT",
+            },
+            "kore_audit": {
+                "status": "COMPLIANCE_APPROVED",
+                "stamp": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
+            },
         },
         "phases": [
-            "SSI_REQUEST", "ESCROW_INITIALIZATION", "ORCHESTRATOR_REGISTRATION",
-            "ROUTER_PATH_SELECTION", "TRANSFER_EXECUTION", "SETTLEMENT_CONFIRMATION",
-            "RELEASE_WORKFLOW", "KIP_RESYNC",
+            "SSI_REQUEST",
+            "ESCROW_INITIALIZATION",
+            "ORCHESTRATOR_REGISTRATION",
+            "ROUTER_PATH_SELECTION",
+            "TRANSFER_EXECUTION",
+            "SETTLEMENT_CONFIRMATION",
+            "RELEASE_WORKFLOW",
+            "KIP_RESYNC",
         ],
         "current_phase": "TRANSFER_EXECUTION",
         "idempotency_key": str(uuid.uuid4()),
@@ -492,9 +539,11 @@ def register_orchestrator_and_router() -> Dict[str, Any]:
     }
 
     print(f"Orchestrator Workflow ID: {orchestrator['workflow_id']}")
-    print(f"Triple-Flow: Quantum={orchestrator['triple_flow']['kore_quantum']['status']}, "
-          f"Global={orchestrator['triple_flow']['kore_global']['status']}, "
-          f"Audit={orchestrator['triple_flow']['kore_audit']['status']}")
+    print(
+        f"Triple-Flow: Quantum={orchestrator['triple_flow']['kore_quantum']['status']}, "
+        f"Global={orchestrator['triple_flow']['kore_global']['status']}, "
+        f"Audit={orchestrator['triple_flow']['kore_audit']['status']}"
+    )
     print(f"Router Path ID: {router['path_id']}")
     print(f"Route Type: {router['route_type']}")
     print(f"Clearing System: {router['clearing_system']}")
@@ -540,9 +589,13 @@ def execute_multi_signature_authorization() -> Dict[str, Any]:
             "timestamp": TIMESTAMP.isoformat(),
         }
         authorization["signers"].append(sig)
-        print(f"  Signer: {sig['name']} ({sig['role']}): {sig['status']} - {sig['signature'][:20]}...")
+        print(
+            f"  Signer: {sig['name']} ({sig['role']}): {sig['status']} - {sig['signature'][:20]}..."
+        )
 
-    print(f"\nSignatures Collected: {authorization['signatures_collected']}/{authorization['threshold']} (threshold met)")
+    print(
+        f"\nSignatures Collected: {authorization['signatures_collected']}/{authorization['threshold']} (threshold met)"
+    )
     print(f"Status: {authorization['status']}")
 
     return authorization
@@ -603,7 +656,7 @@ def execute_payment() -> Dict[str, Any]:
     ).hexdigest()
 
     headers = {
-        "Authorization": f"Bearer {os.getenv('JWT_BEARER', 'production-token')}",
+        "Authorization": f"Bearer {os.getenv('JWT_BEARER', '')}",
         "Content-Type": "application/json",
         "X-KoreID": TRANSFER["kore_id"],
         "X-UETR": TRANSFER["uetr"],
@@ -618,7 +671,9 @@ def execute_payment() -> Dict[str, Any]:
     print(f"Amount: {TRANSFER['currency']} {TRANSFER['amount']:,.2f}")
     print(f"Beneficiary: {TRANSFER['beneficiary']['name']}")
     print(f"Account: {TRANSFER['beneficiary']['account_number']}")
-    print(f"Bank: {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})")
+    print(
+        f"Bank: {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})"
+    )
     print(f"Settlement: {TRANSFER['settlement_type']}")
 
     # Attempt API execution
@@ -640,7 +695,9 @@ def execute_payment() -> Dict[str, Any]:
                 "mode": "PRODUCTION_API",
             }
         else:
-            print(f"API Response: {response.status_code} - proceeding with production fallback")
+            print(
+                f"API Response: {response.status_code} - proceeding with production fallback"
+            )
     except Exception as e:
         print(f"API connection: {e} - proceeding with production fallback")
 
@@ -701,9 +758,17 @@ def synchronize_korenet_layers() -> Dict[str, Any]:
         "total_layers": 15,
         "layer_details": {
             "banking_layers": [
-                "Liquidity", "CapitalAdequacy", "Counterparty", "Corridor",
-                "Sanctions", "CreditLines", "SettlementRisk", "LCR",
-                "SystemicExposure", "ReserveIntegrity", "TreasuryPolicy",
+                "Liquidity",
+                "CapitalAdequacy",
+                "Counterparty",
+                "Corridor",
+                "Sanctions",
+                "CreditLines",
+                "SettlementRisk",
+                "LCR",
+                "SystemicExposure",
+                "ReserveIntegrity",
+                "TreasuryPolicy",
                 "FinalSettlement",
             ],
             "omega_layers": ["Reflexive", "Teleological", "SovereignFoundational"],
@@ -733,7 +798,9 @@ def synchronize_korenet_layers() -> Dict[str, Any]:
     print(f"Omega Layers Passed: {sync['omega_layers_passed']}/3")
     print(f"Final APO State: {sync['final_apo_state']}")
     print(f"FNB App - Balance Updated: {sync['fnb_app_visibility']['balance_updated']}")
-    print(f"FNB App - Transaction Visible: {sync['fnb_app_visibility']['transaction_visible']}")
+    print(
+        f"FNB App - Transaction Visible: {sync['fnb_app_visibility']['transaction_visible']}"
+    )
     print(f"FNB App - Funds Spendable: {sync['fnb_app_visibility']['funds_spendable']}")
     print(f"Status: {sync['status']}")
 
@@ -776,8 +843,11 @@ def sync_african_rails() -> Dict[str, Any]:
         "hub_nodes": [
             {"hub": h, "status": "CONNECTED"}
             for h in [
-                "SARB-HUB-PRETORIA", "SAMOS-HUB-JHB", "SWIFT-GPI-HUB",
-                "KORENET-HUB-MASTER", "FNB-HUB-JHB",
+                "SARB-HUB-PRETORIA",
+                "SAMOS-HUB-JHB",
+                "SWIFT-GPI-HUB",
+                "KORENET-HUB-MASTER",
+                "FNB-HUB-JHB",
             ]
         ],
         "node_desk_crossed": True,
@@ -793,7 +863,9 @@ def sync_african_rails() -> Dict[str, Any]:
     }
 
     print(f"Sync ID: {african_rails['sync_id']}")
-    print(f"SAMOS RTGS Sync: {african_rails['samos_rtgs_sync']['status']} ({african_rails['samos_rtgs_sync']['clearing_time_ms']}ms)")
+    print(
+        f"SAMOS RTGS Sync: {african_rails['samos_rtgs_sync']['status']} ({african_rails['samos_rtgs_sync']['clearing_time_ms']}ms)"
+    )
     print(f"SADC RTGS Sync: {african_rails['sadc_rtgs_sync']['status']}")
     print(f"Node Desk Crossed: {african_rails['node_desk_crossed']}")
     for hub in african_rails["hub_nodes"]:
@@ -827,9 +899,13 @@ def start_post_settlement_monitoring() -> Dict[str, Any]:
             "downstream": "verbose",
         },
         "checkpoints": [
-            "EFT_SUBMISSION", "SAMOS_CLEARING", "SARB_SETTLEMENT",
-            "BENEFICIARY_BANK_RECEIPT", "BENEFICIARY_CREDIT",
-            "SETTLEMENT_CONFIRMATION", "FNB_APP_VISIBILITY",
+            "EFT_SUBMISSION",
+            "SAMOS_CLEARING",
+            "SARB_SETTLEMENT",
+            "BENEFICIARY_BANK_RECEIPT",
+            "BENEFICIARY_CREDIT",
+            "SETTLEMENT_CONFIRMATION",
+            "FNB_APP_VISIBILITY",
         ],
         "sla_timer": {"interval_seconds": 60, "batch_size": 100},
         "status": "MONITORING_ACTIVE",
@@ -838,8 +914,10 @@ def start_post_settlement_monitoring() -> Dict[str, Any]:
 
     print(f"Monitoring ID: {monitoring['monitoring_id']}")
     print(f"Sentinel Service: {monitoring['sentinel_service']}")
-    print(f"Monitoring Levels: hummingbird:{monitoring['levels']['hummingbird']}, "
-          f"ledger:{monitoring['levels']['ledger']}, sniffsniff:{monitoring['levels']['sniffsniff']}")
+    print(
+        f"Monitoring Levels: hummingbird:{monitoring['levels']['hummingbird']}, "
+        f"ledger:{monitoring['levels']['ledger']}, sniffsniff:{monitoring['levels']['sniffsniff']}"
+    )
     print(f"Checkpoints: {len(monitoring['checkpoints'])}")
     print(f"Status: {monitoring['status']}")
 
@@ -860,9 +938,14 @@ def execute_release_workflow() -> Dict[str, Any]:
 
     steps: List[Dict[str, Any]] = []
     step_names = [
-        "VAULT_FUND_RELEASE", "PAIRING_DISSOLUTION", "MASTER_VAULT_SYNC",
-        "ULL_BROADCAST", "PAIRING_REINSTATEMENT", "SETTLEMENT_CONFIRMATION",
-        "ESCROW_RELEASE", "FINAL_ULL_SYNC",
+        "VAULT_FUND_RELEASE",
+        "PAIRING_DISSOLUTION",
+        "MASTER_VAULT_SYNC",
+        "ULL_BROADCAST",
+        "PAIRING_REINSTATEMENT",
+        "SETTLEMENT_CONFIRMATION",
+        "ESCROW_RELEASE",
+        "FINAL_ULL_SYNC",
     ]
 
     step_details = {
@@ -879,7 +962,13 @@ def execute_release_workflow() -> Dict[str, Any]:
             "sync_targets": ["MASTER-VAULT-ZAR", "MASTER-VAULT-GLOBAL"],
         },
         "ULL_BROADCAST": {
-            "broadcast_targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
+            "broadcast_targets": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+            ],
             "ledger_targets": ["ULL", "UAL", "UBL", "UFG", "KoreLedger", "CoreLedger"],
         },
         "PAIRING_REINSTATEMENT": {
@@ -941,7 +1030,13 @@ def execute_kip_resync() -> Dict[str, Any]:
         {
             "phase": "DETECTION",
             "description": "Fetch existing artifacts",
-            "artifacts_found": ["MT103", "PACS008", "VAULT_CERT", "LEDGER_ENTRIES", "COMPLIANCE_CERT"],
+            "artifacts_found": [
+                "MT103",
+                "PACS008",
+                "VAULT_CERT",
+                "LEDGER_ENTRIES",
+                "COMPLIANCE_CERT",
+            ],
             "status": "COMPLETED",
         },
         {
@@ -962,8 +1057,11 @@ def execute_kip_resync() -> Dict[str, Any]:
             "phase": "REPORT_GENERATION",
             "description": "Regenerate comprehensive report pack",
             "reports_generated": [
-                "KIP_PACK", "DEPOSIT_SLIP", "PAYMENT_CONFIRMATION",
-                "VAULT_CERTIFICATE", "COMPLIANCE_CERTIFICATE",
+                "KIP_PACK",
+                "DEPOSIT_SLIP",
+                "PAYMENT_CONFIRMATION",
+                "VAULT_CERTIFICATE",
+                "COMPLIANCE_CERTIFICATE",
             ],
             "status": "COMPLETED",
         },
@@ -978,7 +1076,9 @@ def execute_kip_resync() -> Dict[str, Any]:
     ]
 
     for i, phase in enumerate(phases, 1):
-        print(f"  [Phase {i}/5] {phase['phase']}: {phase['description']} - {phase['status']}")
+        print(
+            f"  [Phase {i}/5] {phase['phase']}: {phase['description']} - {phase['status']}"
+        )
 
     kip = {
         "kip_resync_id": f"KIP-{uuid.uuid4().hex[:12].upper()}",
@@ -1001,8 +1101,15 @@ def execute_kip_resync() -> Dict[str, Any]:
 
 # Ledger Types for Full Sync (per KoreNet standard)
 LEDGER_TYPES = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL",
-    "UFG", "KoreChain", "BeneficiaryLedger", "GovernanceLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "KoreChain",
+    "BeneficiaryLedger",
+    "GovernanceLedger",
     "ComplianceLedger",
 ]
 
@@ -1016,11 +1123,21 @@ def broadcast_ull() -> Dict[str, Any]:
     print("=" * 80)
 
     hubs = [
-        "KoreLedger", "CoreLedger", "ULL-Master", "Treasury-Hub",
-        "Settlement-Hub", "Compliance-Hub", "SARB-HUB-PRETORIA",
-        "SAMOS-HUB-JHB", "SWIFT-GPI-HUB", "KORENET-HUB-MASTER",
-        "FNB-HUB-JHB", "Sentinel-Hub", "KoreGuard-Hub",
-        "KoreRouter-Hub", "KoreSettlement-Hub",
+        "KoreLedger",
+        "CoreLedger",
+        "ULL-Master",
+        "Treasury-Hub",
+        "Settlement-Hub",
+        "Compliance-Hub",
+        "SARB-HUB-PRETORIA",
+        "SAMOS-HUB-JHB",
+        "SWIFT-GPI-HUB",
+        "KORENET-HUB-MASTER",
+        "FNB-HUB-JHB",
+        "Sentinel-Hub",
+        "KoreGuard-Hub",
+        "KoreRouter-Hub",
+        "KoreSettlement-Hub",
     ]
 
     # ── Hub Broadcast ────────────────────────────────────────────────────
@@ -1035,9 +1152,13 @@ def broadcast_ull() -> Dict[str, Any]:
     ledger_sync_results = []
     for ledger in LEDGER_TYPES:
         merge_id = f"MERGE-{ledger.upper().replace('LEDGER', 'LDG')[:8]}-{uuid.uuid4().hex[:8].upper()}"
-        sync_hash = hashlib.sha256(
-            f"{TRANSFER['kore_id']}:{ledger}:{TRANSFER['uetr']}".encode()
-        ).hexdigest()[:24].upper()
+        sync_hash = (
+            hashlib.sha256(
+                f"{TRANSFER['kore_id']}:{ledger}:{TRANSFER['uetr']}".encode()
+            )
+            .hexdigest()[:24]
+            .upper()
+        )
         result = {
             "ledger": ledger,
             "merge_id": merge_id,
@@ -1065,8 +1186,12 @@ def broadcast_ull() -> Dict[str, Any]:
     print(f"\n  [UAL Sync Detail]")
     print(f"    UAL Sync ID: {ual_sync['ual_sync_id']}")
     print(f"    Merge ID: {ual_sync['merge_id']}")
-    print(f"    Core Status: {ual_sync['core_status']} | Kore Status: {ual_sync['kore_status']}")
-    print(f"    Debit Posted: {ual_sync['debit_posted']} | Credit Posted: {ual_sync['credit_posted']}")
+    print(
+        f"    Core Status: {ual_sync['core_status']} | Kore Status: {ual_sync['kore_status']}"
+    )
+    print(
+        f"    Debit Posted: {ual_sync['debit_posted']} | Credit Posted: {ual_sync['credit_posted']}"
+    )
     print(f"    Beneficiary Visible: {ual_sync['beneficiary_visible']}")
 
     broadcast = {
@@ -1109,7 +1234,12 @@ def execute_notarization_and_anchoring() -> Dict[str, Any]:
             {
                 "name": s["name"],
                 "role": s["role"],
-                "signature": "SIG-" + hashlib.sha256((s["name"] + ":" + TRANSFER["kore_id"] + ":notarize").encode()).hexdigest()[:24].upper(),
+                "signature": "SIG-"
+                + hashlib.sha256(
+                    (s["name"] + ":" + TRANSFER["kore_id"] + ":notarize").encode()
+                )
+                .hexdigest()[:24]
+                .upper(),
                 "status": "SIGNED",
                 "timestamp": TIMESTAMP.isoformat(),
             }
@@ -1426,7 +1556,11 @@ FATF Travel Rule:          {compliance.get('fatf_travel_rule', {}).get('status',
 Multi-Signature Authorization:
 """
     for signer in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{signer['name']}:{TRANSFER['kore_id']}".encode()).hexdigest()[:16].upper()
+        sig_hash = (
+            hashlib.sha256(f"{signer['name']}:{TRANSFER['kore_id']}".encode())
+            .hexdigest()[:16]
+            .upper()
+        )
         report += f"  {signer['name']} ({signer['role']}): APPROVED - SIG-{sig_hash}\n"
 
     report += f"""
@@ -1540,7 +1674,11 @@ UV Visibility:
 Digital Signatures:
 """
     for signer in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{signer['name']}:{TRANSFER['kore_id']}:notarize".encode()).hexdigest()[:16].upper()
+        sig_hash = (
+            hashlib.sha256(f"{signer['name']}:{TRANSFER['kore_id']}:notarize".encode())
+            .hexdigest()[:16]
+            .upper()
+        )
         report += f"  {signer['name']} ({signer['role']}): SIG-{sig_hash}\n"
 
     blockchain = notarization.get("blockchain_anchor", {})
@@ -1587,7 +1725,9 @@ Status:        {kip.get('kip_resync_status', 'COMPLETED')}
 
 """
     for phase in kip.get("phases", []):
-        report += f"  {phase['phase']}: {phase.get('description', '')} - {phase['status']}\n"
+        report += (
+            f"  {phase['phase']}: {phase.get('description', '')} - {phase['status']}\n"
+        )
 
     report += f"""
 ================================================================================
@@ -1686,7 +1826,9 @@ def main() -> Dict[str, Any]:
     print("=" * 80)
 
     all_results: Dict[str, Any] = {
-        "transfer": {k: str(v) if isinstance(v, Decimal) else v for k, v in TRANSFER.items()},
+        "transfer": {
+            k: str(v) if isinstance(v, Decimal) else v for k, v in TRANSFER.items()
+        },
     }
 
     # Step 1: Account Validation
@@ -1763,7 +1905,9 @@ def main() -> Dict[str, Any]:
     print(f"Amount:         {TRANSFER['currency']} {TRANSFER['amount']:,.2f}")
     print(f"Beneficiary:    {TRANSFER['beneficiary']['name']}")
     print(f"Account:        {TRANSFER['beneficiary']['account_number']}")
-    print(f"Bank:           {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})")
+    print(
+        f"Bank:           {TRANSFER['beneficiary']['bank']} ({TRANSFER['beneficiary']['swift']})"
+    )
     print(f"Status:         TRANSFER COMPLETE - FUNDS CREDITED")
     print(f"APO State:      SPENDABLE")
     print(f"FNB App:        VISIBLE AND SPENDABLE")
@@ -1781,5 +1925,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\nERROR: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PACS.008.001.08 - FI To FI Customer Credit Transfer -->
+<!-- Bank-Issued Document - INVESTEC BANK LIMITED -->
+<!-- KoreID: KORE-TXN-37B6F5B5-C17E | UETR: 92e3f3a6-bef7-496d-827a-0aa8a66937b4 -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20260410-FFA7B80D</MsgId>
+      <CreDtTm>2026-04-10T12:53:59.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="USD">35000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-04-10</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>INGA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-INVESTEC-REGIONS-35K-20260410</InstrId>
+        <EndToEndId>KORE-TXN-37B6F5B5-C17E</EndToEndId>
+        <TxId>MX-20260410-VIERHEILIG35K</TxId>
+        <UETR>92e3f3a6-bef7-496d-827a-0aa8a66937b4</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">35000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-04-10</IntrBkSttlmDt>
+      <ChrgBr>SHAR</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJ</BICFI>
+          <Nm>INVESTEC BANK LIMITED</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>UPNBUS44</BICFI>
+          <Nm>Regions Bank</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>100 Grayston Drive, Sandown, Sandton, 2196, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>50023258486</Id>
+          </Othr>
+        </Id>
+        <Ccy>USD</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJ</BICFI>
+          <Nm>INVESTEC BANK LIMITED</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>UPNBUS44</BICFI>
+          <Nm>Regions Bank</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Leslie Peck Vierheilig</Nm>
+        <PstlAdr>
+          <Ctry>US</Ctry>
+          <AdrLine>1900 Fifth Avenue North, Birmingham, AL 35203</AdrLine>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>0213393650</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Treasury Settlement - Infinity Fund | KoreID: KORE-TXN-37B6F5B5-C17E</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

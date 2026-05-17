@@ -1,0 +1,56 @@
+{
+  "pack_type": "NEW_ENTITY_NCD_PROOF_PACKS_MASTER_MANIFEST",
+  "generated_at": "2026-04-24T23:32:47Z",
+  "output_directory": "C:\\Code\\KoreNet\\KoreNet\\ncd_proof_packs_new_entities_20260424_233247",
+  "entities": [
+    {
+      "entity": "Goldman Sachs Bank USA",
+      "currency": "USD",
+      "principal": "500,000,000,000",
+      "packs": [
+        "proof_pack",
+        "genesis_pack"
+      ]
+    },
+    {
+      "entity": "KoreChain.io Ltd",
+      "currency": "USD",
+      "principal": "500,000,000",
+      "packs": [
+        "proof_pack",
+        "final_pack"
+      ]
+    },
+    {
+      "entity": "KoreConX Inc.",
+      "currency": "USD",
+      "principal": "500,000,000",
+      "packs": [
+        "proof_pack",
+        "final_pack"
+      ]
+    },
+    {
+      "entity": "Kore.ai Inc.",
+      "currency": "USD",
+      "principal": "2,500,000,000",
+      "packs": [
+        "proof_pack",
+        "final_pack"
+      ]
+    },
+    {
+      "entity": "KoreLynx Technologies Ltd",
+      "currency": "USD",
+      "principal": "500,000,000",
+      "packs": [
+        "proof_pack",
+        "final_pack"
+      ]
+    }
+  ],
+  "total_face_value_usd": "503,500,000,000",
+  "authorized_by": "Kore Collective Pty Ltd",
+  "authorization_ref": "2020/118214/07",
+  "status": "COMPLETE \u2014 ALL PACKS GENERATED \u2014 ALL ANCHORED"
+}

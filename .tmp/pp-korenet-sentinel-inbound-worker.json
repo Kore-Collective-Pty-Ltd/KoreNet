@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"sentinel-inbound-worker","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

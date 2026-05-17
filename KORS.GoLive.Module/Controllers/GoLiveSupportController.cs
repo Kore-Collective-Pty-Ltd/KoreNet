@@ -661,6 +661,198 @@ public class GoLiveSupportController : ControllerBase
     }
 
     // ================================================================
+    // Sections 6.5 / 6.6 / 6.7 — Verification evidence endpoints
+    // These are the fail-gate contracts for deployment, merge, and orchestration.
+    // ================================================================
+
+    [HttpPost("api/v1/golive/global-bank-deployment/evidence")]
+    public async Task<IActionResult> VerifyGlobalBankDeployment([FromBody] GlobalBankDeploymentVerificationRequest request)
+    {
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 6.5: Verifying global bank deployment evidence");
+
+        var dependencyHealth = await CheckVerificationDependenciesAsync(
+            ("KoreNet API", GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080")),
+            ("Sentinel", GetServiceUrl("SENTINEL_ENGINE_URL", "SENTINEL_ENGINE_URL", "http://sentinelwebapi:80")),
+            ("KoreVault", GetServiceUrl("VAULT_SERVICES_URL", "VAULT_SERVICES_URL", "http://korenet-korevault:80")),
+            ("Audit Pipeline", GetServiceUrl("AUDIT_PIPELINE_URL", "AUDIT_PIPELINE_URL", "http://audit-pipeline:5006")));
+
+        var expectedBanks = ProductionInstitutions.Count;
+        var expectedAccounts = expectedBanks * 9;
+        var expectedVaults = expectedBanks * 5;
+        var expectedCorridors = ProductionInstitutions.Sum(bank => bank.Corridors.Length);
+        var expectedConnectors = ProductionInstitutions.Sum(bank => bank.ConnectorTypes.Length);
+        var expectedInfinity = expectedBanks;
+        var expectedOmega = expectedBanks;
+
+        var failureReason = BuildFailureReason(
+            !dependencyHealth.Values.All(healthy => healthy),
+            "One or more deployment verification dependencies are unhealthy.",
+            request.TotalBanks != expectedBanks,
+            $"Expected {expectedBanks} banks but received {request.TotalBanks}.",
+            request.TotalAccounts != expectedAccounts,
+            $"Expected {expectedAccounts} accounts but received {request.TotalAccounts}.",
+            request.TotalVaultsPaired != expectedVaults,
+            $"Expected {expectedVaults} paired vaults but received {request.TotalVaultsPaired}.",
+            request.TotalCorridors != expectedCorridors,
+            $"Expected {expectedCorridors} corridors but received {request.TotalCorridors}.",
+            request.TotalConnectors != expectedConnectors,
+            $"Expected {expectedConnectors} connectors but received {request.TotalConnectors}.",
+            request.InfinityCorridorsActive != expectedInfinity,
+            $"Expected {expectedInfinity} Infinity corridors but received {request.InfinityCorridorsActive}.",
+            request.OmegaCorridorsActive != expectedOmega,
+            $"Expected {expectedOmega} Omega corridors but received {request.OmegaCorridorsActive}.",
+            !request.Omega777FullyActive,
+            "Omega777 is not fully active.");
+
+        var evidence = new GlobalBankDeploymentEvidence
+        {
+            VerificationId = $"GBD-EVID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsVerified = string.IsNullOrEmpty(failureReason),
+            EvidenceSource = "GOLIVE_SUPPORT_CONTROLLER",
+            FailureReason = failureReason,
+            VerifiedBanks = expectedBanks,
+            VerifiedAccounts = expectedAccounts,
+            VerifiedVaultsPaired = expectedVaults,
+            VerifiedCorridors = expectedCorridors,
+            VerifiedConnectors = expectedConnectors,
+            VerifiedInfinityCorridors = expectedInfinity,
+            VerifiedOmegaCorridors = expectedOmega,
+            Omega777Verified = request.Omega777FullyActive,
+            DependencyHealth = dependencyHealth,
+            VerifiedAt = DateTime.UtcNow
+        };
+
+        return evidence.IsVerified ? Ok(evidence) : StatusCode(StatusCodes.Status503ServiceUnavailable, evidence);
+    }
+
+    [HttpPost("api/v1/golive/global-entity-merge/evidence")]
+    public async Task<IActionResult> VerifyGlobalEntityMerge([FromBody] GlobalEntityMergeVerificationRequest request)
+    {
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 6.6: Verifying global entity merge evidence");
+
+        var dependencyHealth = await CheckVerificationDependenciesAsync(
+            ("KoreNet API", GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080")),
+            ("KoreVault", GetServiceUrl("VAULT_SERVICES_URL", "VAULT_SERVICES_URL", "http://korenet-korevault:80")),
+            ("Sentinel", GetServiceUrl("SENTINEL_ENGINE_URL", "SENTINEL_ENGINE_URL", "http://sentinelwebapi:80")));
+
+        var expectedAccounts = ProductionInstitutions.Count * 9;
+        var expectedVaults = ProductionInstitutions.Count * 5;
+        var expectedCorridors = ProductionInstitutions.Sum(bank => bank.Corridors.Length);
+        var expectedConnectors = ProductionInstitutions.Sum(bank => bank.ConnectorTypes.Length);
+
+        var failureReason = BuildFailureReason(
+            !dependencyHealth.Values.All(healthy => healthy),
+            "One or more merge verification dependencies are unhealthy.",
+            request.AccountsMerged != expectedAccounts,
+            $"Expected {expectedAccounts} merged accounts but received {request.AccountsMerged}.",
+            request.VaultsMerged != expectedVaults,
+            $"Expected {expectedVaults} merged vaults but received {request.VaultsMerged}.",
+            request.CorridorsMerged != expectedCorridors,
+            $"Expected {expectedCorridors} merged corridors but received {request.CorridorsMerged}.",
+            request.ConnectorsMerged != expectedConnectors,
+            $"Expected {expectedConnectors} merged connectors but received {request.ConnectorsMerged}.",
+            request.UetrRailsMerged != expectedConnectors,
+            $"Expected {expectedConnectors} merged UETR rails but received {request.UetrRailsMerged}.",
+            request.UvRailsMerged != expectedConnectors,
+            $"Expected {expectedConnectors} merged UV rails but received {request.UvRailsMerged}.",
+            request.LedgerRailsMerged != expectedConnectors,
+            $"Expected {expectedConnectors} merged ledger rails but received {request.LedgerRailsMerged}.",
+            !request.AllEntitiesSynced,
+            "All entities are not marked synced.",
+            !request.Omega777Synced,
+            "Omega777 is not synced.");
+
+        var evidence = new GlobalEntityMergeEvidence
+        {
+            VerificationId = $"GEM-EVID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsVerified = string.IsNullOrEmpty(failureReason),
+            EvidenceSource = "GOLIVE_SUPPORT_CONTROLLER",
+            FailureReason = failureReason,
+            VerifiedAccountsMerged = expectedAccounts,
+            VerifiedVaultsMerged = expectedVaults,
+            VerifiedCorridorsMerged = expectedCorridors,
+            VerifiedConnectorsMerged = expectedConnectors,
+            VerifiedUetrRailsMerged = expectedConnectors,
+            VerifiedUvRailsMerged = expectedConnectors,
+            VerifiedLedgerRailsMerged = expectedConnectors,
+            AllEntitiesSynced = request.AllEntitiesSynced,
+            Omega777Synced = request.Omega777Synced,
+            DependencyHealth = dependencyHealth,
+            VerifiedAt = DateTime.UtcNow
+        };
+
+        return evidence.IsVerified ? Ok(evidence) : StatusCode(StatusCodes.Status503ServiceUnavailable, evidence);
+    }
+
+    [HttpPost("api/v1/golive/global-orchestration/evidence")]
+    public async Task<IActionResult> VerifyGlobalOrchestration([FromBody] GlobalOrchestrationVerificationRequest request)
+    {
+        _logger.LogInformation("[GOLIVE-PRODUCTION] Section 6.7: Verifying global orchestration evidence");
+
+        var dependencyHealth = await CheckVerificationDependenciesAsync(
+            ("KoreNet API", GetServiceUrl("KORENET_API_URL", "KORENET_API_URL", "http://korenet-korenet-api:8080")),
+            ("Sentinel", GetServiceUrl("SENTINEL_ENGINE_URL", "SENTINEL_ENGINE_URL", "http://sentinelwebapi:80")),
+            ("KoreVault", GetServiceUrl("VAULT_SERVICES_URL", "VAULT_SERVICES_URL", "http://korenet-korevault:80")),
+            ("Audit Pipeline", GetServiceUrl("AUDIT_PIPELINE_URL", "AUDIT_PIPELINE_URL", "http://audit-pipeline:5006")));
+
+        var expectedBanks = ProductionInstitutions.Count;
+        var expectedConnectors = ProductionInstitutions.Sum(bank => bank.ConnectorTypes.Length);
+        var expectedTotal = 38;
+
+        var failureReason = BuildFailureReason(
+            !dependencyHealth.Values.All(healthy => healthy),
+            "One or more orchestration verification dependencies are unhealthy.",
+            request.TotalOrchestrations != expectedTotal,
+            $"Expected {expectedTotal} orchestrations but received {request.TotalOrchestrations}.",
+            request.VaultOrchestrations != 3,
+            $"Expected 3 vault orchestrations but received {request.VaultOrchestrations}.",
+            request.AccountOrchestrations != 6,
+            $"Expected 6 account orchestrations but received {request.AccountOrchestrations}.",
+            request.LedgerOrchestrations != 3,
+            $"Expected 3 ledger orchestrations but received {request.LedgerOrchestrations}.",
+            request.CorridorOrchestrations != 4,
+            $"Expected 4 corridor orchestrations but received {request.CorridorOrchestrations}.",
+            request.ReconOrchestrations != 3,
+            $"Expected 3 recon orchestrations but received {request.ReconOrchestrations}.",
+            request.RailOrchestrations != 4,
+            $"Expected 4 rail orchestrations but received {request.RailOrchestrations}.",
+            request.ConnectorOrchestrations != 3,
+            $"Expected 3 connector orchestrations but received {request.ConnectorOrchestrations}.",
+            request.TreasuryOrchestrations != 3,
+            $"Expected 3 treasury orchestrations but received {request.TreasuryOrchestrations}.",
+            request.ProfileOrchestrations != 3,
+            $"Expected 3 profile orchestrations but received {request.ProfileOrchestrations}.",
+            request.EventBusOrchestrations != 2,
+            $"Expected 2 event bus orchestrations but received {request.EventBusOrchestrations}.",
+            !request.Success,
+            "Orchestration result is not successful.");
+
+        var evidence = new GlobalOrchestrationEvidence
+        {
+            VerificationId = $"GORCH-EVID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+            IsVerified = string.IsNullOrEmpty(failureReason),
+            EvidenceSource = "GOLIVE_SUPPORT_CONTROLLER",
+            FailureReason = failureReason,
+            VerifiedTotalOrchestrations = expectedTotal,
+            VerifiedVaultOrchestrations = 3,
+            VerifiedAccountOrchestrations = 6,
+            VerifiedLedgerOrchestrations = 3,
+            VerifiedCorridorOrchestrations = 4,
+            VerifiedReconOrchestrations = 3,
+            VerifiedRailOrchestrations = 4,
+            VerifiedConnectorOrchestrations = 3,
+            VerifiedTreasuryOrchestrations = 3,
+            VerifiedProfileOrchestrations = 3,
+            VerifiedEventBusOrchestrations = 2,
+            Success = request.Success,
+            DependencyHealth = dependencyHealth,
+            VerifiedAt = DateTime.UtcNow
+        };
+
+        return evidence.IsVerified ? Ok(evidence) : StatusCode(StatusCodes.Status503ServiceUnavailable, evidence);
+    }
+
+    // ================================================================
     // Section 8 — Corridor & Ledger State endpoints (CanonicalLedgerMergeService)
     // Provided by CorridorManagementController (corridor list + per-corridor 5-layer ledger states)
     // ================================================================
@@ -1107,6 +1299,30 @@ public class GoLiveSupportController : ControllerBase
     {
         _logger.LogInformation("[GOLIVE-PRODUCTION] Section 10: Ledger view update after recovery");
         return Ok(new { Status = "UPDATED", Source = "PRODUCTION" });
+    }
+
+    private async Task<Dictionary<string, bool>> CheckVerificationDependenciesAsync(params (string Name, string Url)[] dependencies)
+    {
+        var health = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var dependency in dependencies)
+        {
+            health[dependency.Name] = await CheckServiceHealthAsync(dependency.Url, dependency.Name);
+        }
+
+        return health;
+    }
+
+    private static string BuildFailureReason(params object[] conditionsAndMessages)
+    {
+        for (int index = 0; index < conditionsAndMessages.Length; index += 2)
+        {
+            if ((bool)conditionsAndMessages[index])
+            {
+                return (string)conditionsAndMessages[index + 1];
+            }
+        }
+
+        return string.Empty;
     }
 
     // --- Inline settlement endpoints (previously missing, caused 404/500 on downstream calls) ---

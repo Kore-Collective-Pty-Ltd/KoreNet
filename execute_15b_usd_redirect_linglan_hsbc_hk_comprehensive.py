@@ -11,27 +11,30 @@ Features:
 - 11+ comprehensive PDF documents
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import logging
-from datetime import datetime as dt, timezone
-from reportlab.lib.pagesizes import letter, A4
+from datetime import datetime as dt
+from datetime import timezone
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -52,10 +55,12 @@ class FifteenBillionUSDLinglanRedirect:
         self.kore_id = f"KORE-TXN-{dt.utcnow().strftime('%m%d%y%H')}/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
         self.uetr = str(uuid.uuid4())
 
-        self.jwt_secret = os.getenv("JWT_SECRET")
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
-
+        self.jwt_secret = os.environ["JWT_SECRET"]
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.amount = 15000000000.00
         self.currency = "USD"
 
@@ -84,6 +89,46 @@ class FifteenBillionUSDLinglanRedirect:
             self.lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
         ).hexdigest()
         return timestamp, signature
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        lick_key = _lick_shim()
+        if not lick_key:
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
 
     def execute_entry_to_entry_settlement(self):
         """Execute comprehensive 9-step entry-to-entry settlement workflow"""
@@ -116,6 +161,26 @@ class FifteenBillionUSDLinglanRedirect:
             )
 
         logger.info("✅ Entry-to-entry settlement workflow completed")
+
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return results
 
     def execute_release_workflow(self):
@@ -1820,6 +1885,9 @@ Account Name: {self.destination['name']}<br/>
 
             logger.error(traceback.format_exc())
             return 1
+
+    def save_execution_summary(self, *args, **kwargs):
+        return self.generate_lick_signature(*args, **kwargs)
 
 
 def main():

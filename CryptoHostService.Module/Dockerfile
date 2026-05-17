@@ -1,5 +1,5 @@
 FROM node:18-alpine
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 
 WORKDIR /app
 
@@ -9,10 +9,10 @@ RUN apk add --no-cache \
     g++ \
     && rm -rf /var/cache/apk/*
 
-COPY package.json ./
+COPY CryptoHostService.Module/package.json ./
 RUN npm install --only=production && npm cache clean --force
 
-COPY . .
+COPY CryptoHostService.Module/ .
 
 RUN addgroup -g 1001 -S nodejs && \
     adduser -S cryptohost -u 1001 -G nodejs && \

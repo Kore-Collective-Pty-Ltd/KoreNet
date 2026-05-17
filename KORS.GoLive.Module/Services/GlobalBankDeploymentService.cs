@@ -2,6 +2,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace KORS.GoLive.Module.Services;
 
@@ -27,15 +28,21 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalBankDeploymentService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
     public GlobalBankDeploymentService(
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        ILogger<GlobalBankDeploymentService> logger)
+        ILogger<GlobalBankDeploymentService> logger,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _httpClient = httpClient;
+        _config = config;
     }
 
     public async Task<GlobalBankDeploymentResult> DeployAllBanksAsync(CancellationToken ct = default)
@@ -99,6 +106,8 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
             LickSignature = _lickSigner.Sign($"GLOBAL_DEPLOY:{totalBanks}:{now:O}", ts)
         };
 
+        globalResult.VerificationEvidence = await VerifyDeploymentEvidenceAsync(globalResult, ct);
+
         await _auditTrail.LogAsync("GlobalBankDeploymentComplete", new
         {
             globalResult.DeploymentId,
@@ -107,6 +116,7 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
             globalResult.TotalAccounts,
             globalResult.TotalVaultsPaired,
             globalResult.TotalCorridors,
+            Verified = globalResult.VerificationEvidence.IsVerified,
             globalResult.Omega777FullyActive,
             globalResult.InfinityCorridorsActive,
             globalResult.OmegaCorridorsActive
@@ -207,5 +217,64 @@ public class GlobalBankDeploymentService : IGlobalBankDeploymentService
         });
 
         return result;
+    }
+
+    private async Task<GlobalBankDeploymentEvidence> VerifyDeploymentEvidenceAsync(
+        GlobalBankDeploymentResult result,
+        CancellationToken ct)
+    {
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
+            ?? _config["GoLive:OrchestratorBaseUrl"]
+            ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
+            ?? "http://kore-orchestrator:5010";
+
+        var request = new GlobalBankDeploymentVerificationRequest
+        {
+            TotalBanks = result.TotalBanks,
+            TotalAccounts = result.TotalAccounts,
+            TotalVaultsPaired = result.TotalVaultsPaired,
+            TotalCorridors = result.TotalCorridors,
+            TotalConnectors = result.TotalConnectors,
+            InfinityCorridorsActive = result.InfinityCorridorsActive,
+            OmegaCorridorsActive = result.OmegaCorridorsActive,
+            Omega777FullyActive = result.Omega777FullyActive
+        };
+
+        var response = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/golive/global-bank-deployment/evidence",
+            new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"),
+            ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Global bank deployment evidence returned HTTP {response.StatusCode}.");
+        }
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var evidence = JsonSerializer.Deserialize<GlobalBankDeploymentEvidence>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidOperationException("Global bank deployment evidence response could not be parsed.");
+
+        if (!evidence.IsVerified)
+        {
+            throw new InvalidOperationException(
+                $"Global bank deployment evidence rejected the deployment: {evidence.FailureReason}");
+        }
+
+        if (evidence.VerifiedBanks != result.TotalBanks
+            || evidence.VerifiedAccounts != result.TotalAccounts
+            || evidence.VerifiedVaultsPaired != result.TotalVaultsPaired
+            || evidence.VerifiedCorridors != result.TotalCorridors
+            || evidence.VerifiedConnectors != result.TotalConnectors
+            || evidence.VerifiedInfinityCorridors != result.InfinityCorridorsActive
+            || evidence.VerifiedOmegaCorridors != result.OmegaCorridorsActive
+            || evidence.Omega777Verified != result.Omega777FullyActive)
+        {
+            throw new InvalidOperationException("Global bank deployment evidence does not reconcile with computed deployment totals.");
+        }
+
+        return evidence;
     }
 }

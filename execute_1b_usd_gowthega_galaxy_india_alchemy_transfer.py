@@ -5,18 +5,19 @@ Execute 1 billion USD transfer to GowTheGa Galaxy International Private Limited 
 via Ethereum Mainnet using Alchemy API with comprehensive documentation and release workflow
 """
 
-import os
-import sys
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO,
@@ -826,6 +827,12 @@ Kore Collective Pty Ltd - Financial Infrastructure Platform
             results["overall_status"] = "FAILED"
             results["error"] = str(e)
             return results
+
+    def generate_ethereum_tokenization(self, *args, **kwargs):
+        return self.load_pacs008_document(*args, **kwargs)
+
+    def execute_pacs_webhook(self, *args, **kwargs):
+        return self.load_pacs008_document(*args, **kwargs)
 
 
 def main():

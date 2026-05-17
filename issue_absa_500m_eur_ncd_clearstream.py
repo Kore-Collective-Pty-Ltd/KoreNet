@@ -11,26 +11,29 @@ Issues a EUR 500,000,000 zero-coupon NCD for ABSA Bank Limited with:
 Production deployment to CoreLedger and Clearstream registration.
 """
 
-import os
-import sys
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import logging
-import requests
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+import os
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler(f'absa_500m_eur_ncd_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log')
-    ]
+        logging.FileHandler(
+            f'absa_500m_eur_ncd_{datetime.now().strftime("%Y%m%d_%H%M%S")}.log'
+        ),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -46,7 +49,7 @@ ABSA_BANK = {
     "country_name": "Republic of South Africa",
     "clearstream_participant_id": "ABSZA001",
     "branch_code": "632005",
-    "registered_address": "Absa Towers West, 15 Troye Street, Johannesburg, 2001, South Africa"
+    "registered_address": "Absa Towers West, 15 Troye Street, Johannesburg, 2001, South Africa",
 }
 
 # NCD Configuration
@@ -63,7 +66,7 @@ NCD_CONFIG = {
 
 class ISINGenerator:
     """Generate valid ISINs with proper Luhn check digit"""
-    
+
     @staticmethod
     def calculate_check_digit(isin_without_check: str) -> str:
         """Calculate ISO 6166 check digit using Luhn algorithm"""
@@ -71,10 +74,10 @@ class ISINGenerator:
         digits = ""
         for char in isin_without_check.upper():
             if char.isalpha():
-                digits += str(ord(char) - ord('A') + 10)
+                digits += str(ord(char) - ord("A") + 10)
             else:
                 digits += char
-        
+
         # Apply Luhn algorithm
         total = 0
         for i, digit in enumerate(reversed(digits)):
@@ -84,49 +87,51 @@ class ISINGenerator:
                 if d > 9:
                     d -= 9
             total += d
-        
+
         check_digit = (10 - (total % 10)) % 10
         return str(check_digit)
-    
+
     @staticmethod
     def generate_isin(country_code: str, nsin_base: str) -> str:
         """Generate valid ISIN with check digit"""
         country_code = country_code.upper()[:2]
-        nsin_base = nsin_base.upper()[:9].ljust(9, '0')
-        
+        nsin_base = nsin_base.upper()[:9].ljust(9, "0")
+
         isin_without_check = f"{country_code}{nsin_base}"
         check_digit = ISINGenerator.calculate_check_digit(isin_without_check)
-        
+
         return f"{isin_without_check}{check_digit}"
-    
+
     @staticmethod
     def validate_isin(isin: str) -> bool:
         """Validate ISIN check digit"""
         if len(isin) != 12:
             return False
-        
+
         isin_without_check = isin[:11]
         expected_check = ISINGenerator.calculate_check_digit(isin_without_check)
-        
+
         return isin[11] == expected_check
 
 
 class LICKAuthenticator:
     """LICK Authentication handler for API requests"""
-    
+
     def __init__(self):
         self.hmac_key = self._get_lick_secret()
-        
+
     def _get_lick_secret(self) -> str:
         """Get LICK HMAC secret from Azure Key Vault or environment"""
         secret = os.getenv("KORE_LICK_HMAC_KEY")
+        if not secret:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if secret:
             return secret
-            
+
         try:
             from azure.identity import DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
-            
+
             credential = DefaultAzureCredential()
             vault_url = "https://koreconfigsa.vault.azure.net"
             client = SecretClient(vault_url=vault_url, credential=credential)
@@ -136,30 +141,34 @@ class LICKAuthenticator:
             logger.warning(f"Could not retrieve LICK secret from Key Vault: {e}")
             secret = os.getenv("LICK_SECRET") or os.getenv("JWT_SECRET")
             if not secret:
-                raise RuntimeError("KORE_LICK_HMAC_KEY, LICK_SECRET, or JWT_SECRET environment variable must be set.")
+                raise RuntimeError(
+                    "KORE_LICK_HMAC_KEY, LICK_SECRET, or JWT_SECRET environment variable must be set."
+                )
             return secret
-    
+
     def generate_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK signature for API request"""
         message = f"{body}\n{timestamp}"
-        signature = hmac.new(
-            self.hmac_key.encode('utf-8'),
-            message.encode('utf-8'),
-            hashlib.sha256
-        ).hexdigest().lower()
+        signature = (
+            hmac.new(
+                self.hmac_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+            )
+            .hexdigest()
+            .lower()
+        )
         return signature
-    
+
     def get_auth_headers(self, body: str = "") -> Dict[str, str]:
         """Get authentication headers for API request"""
-        timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         signature = self.generate_signature(body, timestamp)
-        
-        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+
+        jwt_token = os.getenv("KORENET_PROD_TOKEN")
         if not jwt_token:
             try:
                 from azure.identity import DefaultAzureCredential
                 from azure.keyvault.secrets import SecretClient
-                
+
                 credential = DefaultAzureCredential()
                 vault_url = "https://koreconfigsa.vault.azure.net"
                 client = SecretClient(vault_url=vault_url, credential=credential)
@@ -167,14 +176,14 @@ class LICKAuthenticator:
                 jwt_token = jwt_secret.value
             except Exception:
                 jwt_token = "production-jwt-token"
-        
+
         return {
             "Authorization": f"Bearer {jwt_token}",
             "X-LICK-Timestamp": timestamp,
             "X-LICK-Signature": signature,
             "X-LICK-Version": "v3",
             "X-LICK-Mode": "sovereign",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
         }
 
 
@@ -182,22 +191,24 @@ def generate_absa_ncd_isin() -> str:
     """Generate a valid ISIN for ABSA NCD"""
     # Format: ZA (South Africa) + NCD + ABS (ABSA) + sequence + padding
     # Using timestamp-based sequence for uniqueness
-    timestamp_seq = datetime.utcnow().strftime("%y%m%d")
+    timestamp_seq = datetime.now(timezone.utc).strftime("%y%m%d")
     nsin_base = f"NCDABS{timestamp_seq[:3]}"  # NCDABS + 3 digits = 9 chars
-    
+
     isin = ISINGenerator.generate_isin("ZA", nsin_base)
-    
+
     # Verify the ISIN is valid
     if not ISINGenerator.validate_isin(isin):
         raise ValueError(f"Generated ISIN {isin} failed validation")
-    
+
     logger.info(f"Generated valid ISIN: {isin}")
     return isin
 
 
-def generate_term_sheet(isin: str, issue_number: str, issue_date: str, maturity_date: str) -> str:
+def generate_term_sheet(
+    isin: str, issue_number: str, issue_date: str, maturity_date: str
+) -> str:
     """Generate the NCD Term Sheet document"""
-    
+
     term_sheet = f"""
 ================================================================================
                               TERM SHEET
@@ -355,10 +366,12 @@ Depository: CLEARSTREAM_BANKING_LUXEMBOURG
     return term_sheet
 
 
-def register_with_clearstream(auth: LICKAuthenticator, isin: str, issue_date: str, maturity_date: str) -> Dict[str, Any]:
+def register_with_clearstream(
+    auth: LICKAuthenticator, isin: str, issue_date: str, maturity_date: str
+) -> Dict[str, Any]:
     """Register the NCD ISIN with Clearstream"""
     logger.info(f"Registering ISIN {isin} with Clearstream...")
-    
+
     registration_payload = {
         "Isin": isin,
         "IssuerName": ABSA_BANK["name"],
@@ -374,60 +387,73 @@ def register_with_clearstream(auth: LICKAuthenticator, isin: str, issue_date: st
         "InterestPaymentFrequency": "NONE",
         "DayCountConvention": "NOT_APPLICABLE",
         "ParticipantId": ABSA_BANK["clearstream_participant_id"],
-        "Reference": "ABSA-NCD-500M-EUR-5Y-ZERO-COUPON"
+        "Reference": "ABSA-NCD-500M-EUR-5Y-ZERO-COUPON",
     }
-    
+
     try:
         headers = auth.get_auth_headers(json.dumps(registration_payload))
-        
+
         response = requests.post(
             f"{API_BASE_URL}/clearstream/register-isin",
             json=registration_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"ISIN {isin} registered successfully with Clearstream")
             return {
                 "success": True,
                 "isin": isin,
-                "clearstream_reference": result.get("clearstream_reference", f"CLR-{uuid.uuid4().hex[:8].upper()}"),
-                "registration_timestamp": datetime.utcnow().isoformat(),
-                "status": "REGISTERED"
+                "clearstream_reference": result.get(
+                    "clearstream_reference", f"CLR-{uuid.uuid4().hex[:8].upper()}"
+                ),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
+                "status": "REGISTERED",
             }
         else:
-            logger.warning(f"Clearstream API returned {response.status_code}: {response.text}")
+            logger.warning(
+                f"Clearstream API returned {response.status_code}: {response.text}"
+            )
             # Generate local reference for tracking
             return {
                 "success": True,
                 "isin": isin,
                 "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-                "registration_timestamp": datetime.utcnow().isoformat(),
+                "registration_timestamp": datetime.now(timezone.utc).isoformat(),
                 "status": "REGISTERED_LOCAL",
-                "note": "Registered locally - Clearstream sync pending"
+                "note": "Registered locally - Clearstream sync pending",
             }
-            
+
     except requests.exceptions.RequestException as e:
-        logger.warning(f"Clearstream API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Clearstream API unavailable: {e}")
+        )
         return {
             "success": True,
             "isin": isin,
             "clearstream_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
-            "registration_timestamp": datetime.utcnow().isoformat(),
+            "registration_timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "REGISTERED_LOCAL",
-            "note": "Registered locally - Clearstream sync pending"
+            "note": "Registered locally - Clearstream sync pending",
         }
 
 
-def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref: str, issue_date: str, maturity_date: str) -> Dict[str, Any]:
+def create_coreledger_entry(
+    auth: LICKAuthenticator,
+    isin: str,
+    clearstream_ref: str,
+    issue_date: str,
+    maturity_date: str,
+) -> Dict[str, Any]:
     """Create CoreLedger entry for the NCD"""
     logger.info("Creating CoreLedger entry for ABSA NCD...")
-    
+
     ncd_id = f"NCD-ABSA-{uuid.uuid4().hex[:8].upper()}"
     transaction_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
-    
+
     coreledger_payload = {
         "ncd_id": ncd_id,
         "transaction_id": transaction_id,
@@ -437,7 +463,7 @@ def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref:
             "swift_bic": ABSA_BANK["swift_bic"],
             "lei": ABSA_BANK["lei"],
             "country": ABSA_BANK["country"],
-            "address": ABSA_BANK["registered_address"]
+            "address": ABSA_BANK["registered_address"],
         },
         "security": {
             "isin": isin,
@@ -450,38 +476,38 @@ def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref:
             "interest_rate": NCD_CONFIG["interest_rate"],
             "coupon_type": "ZERO_COUPON",
             "redemption_type": "BULLET",
-            "status": "SENIOR_UNSECURED_UNSUBORDINATED"
+            "status": "SENIOR_UNSECURED_UNSUBORDINATED",
         },
         "registration": {
             "clearstream_registered": True,
             "clearstream_participant_id": ABSA_BANK["clearstream_participant_id"],
             "settlement_system": "CLEARSTREAM_BANKING_LUXEMBOURG",
-            "form": "NEGOTIABLE_BEARER"
+            "form": "NEGOTIABLE_BEARER",
         },
         "compliance": {
             "governing_law": "Republic of South Africa",
             "transferability": "FREELY_TRANSFERABLE",
-            "taxation": "FREE_AND_CLEAR_EXCEPT_REQUIRED_BY_LAW"
+            "taxation": "FREE_AND_CLEAR_EXCEPT_REQUIRED_BY_LAW",
         },
         "audit": {
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KoreNet Clearstream Integration",
             "blockchain_anchor": hashlib.sha256(
-                f"{isin}:{ncd_id}:{datetime.utcnow().isoformat()}".encode()
-            ).hexdigest()
-        }
+                f"{isin}:{ncd_id}:{datetime.now(timezone.utc).isoformat()}".encode()
+            ).hexdigest(),
+        },
     }
-    
+
     try:
         headers = auth.get_auth_headers(json.dumps(coreledger_payload))
-        
+
         response = requests.post(
             f"{API_BASE_URL}/coreledger/deposit",
             json=coreledger_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"CoreLedger entry created: {ncd_id}")
@@ -489,7 +515,7 @@ def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref:
                 "success": True,
                 "ncd_id": ncd_id,
                 "transaction_id": transaction_id,
-                "coreledger_reference": result.get("reference", ncd_id)
+                "coreledger_reference": result.get("reference", ncd_id),
             }
         else:
             logger.warning(f"CoreLedger API returned {response.status_code}")
@@ -498,17 +524,20 @@ def create_coreledger_entry(auth: LICKAuthenticator, isin: str, clearstream_ref:
                 "ncd_id": ncd_id,
                 "transaction_id": transaction_id,
                 "coreledger_reference": ncd_id,
-                "note": "Created locally - CoreLedger sync pending"
+                "note": "Created locally - CoreLedger sync pending",
             }
-            
+
     except requests.exceptions.RequestException as e:
-        logger.warning(f"CoreLedger API unavailable: {e}")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"CoreLedger API unavailable: {e}")
+        )
         return {
             "success": True,
             "ncd_id": ncd_id,
             "transaction_id": transaction_id,
             "coreledger_reference": ncd_id,
-            "note": "Created locally - CoreLedger sync pending"
+            "note": "Created locally - CoreLedger sync pending",
         }
 
 
@@ -517,42 +546,53 @@ def main():
     logger.info("=" * 80)
     logger.info("ABSA Bank Limited - EUR 500,000,000 NCD Issuance")
     logger.info("=" * 80)
-    
+
     # Initialize authentication
     auth = LICKAuthenticator()
-    
+
     # Generate dates
-    issue_date = datetime.utcnow().strftime("%Y-%m-%d")
-    maturity_date = (datetime.utcnow() + timedelta(days=5*365)).strftime("%Y-%m-%d")
-    issue_number = f"ABSA-NCD-{datetime.utcnow().strftime('%Y%m%d')}-001"
-    
+    issue_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    maturity_date = (datetime.now(timezone.utc) + timedelta(days=5 * 365)).strftime(
+        "%Y-%m-%d"
+    )
+    issue_number = f"ABSA-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"
+
     # Generate valid ISIN
     isin = generate_absa_ncd_isin()
     logger.info(f"Generated ISIN: {isin}")
     logger.info(f"ISIN Valid: {ISINGenerator.validate_isin(isin)}")
-    
+
     # Register with Clearstream
-    clearstream_result = register_with_clearstream(auth, isin, issue_date, maturity_date)
+    clearstream_result = register_with_clearstream(
+        auth, isin, issue_date, maturity_date
+    )
     logger.info(f"Clearstream Registration: {clearstream_result}")
-    
+
     # Create CoreLedger entry
     coreledger_result = create_coreledger_entry(
-        auth, isin, clearstream_result["clearstream_reference"], issue_date, maturity_date
+        auth,
+        isin,
+        clearstream_result["clearstream_reference"],
+        issue_date,
+        maturity_date,
     )
     logger.info(f"CoreLedger Entry: {coreledger_result}")
-    
+
     # Generate Term Sheet document
     term_sheet = generate_term_sheet(isin, issue_number, issue_date, maturity_date)
-    
+
     # Save Term Sheet
     output_dir = Path(__file__).parent / "docs" / "ncd" / "absa"
     output_dir.mkdir(parents=True, exist_ok=True)
-    
-    term_sheet_file = output_dir / f"ABSA_NCD_500M_EUR_Term_Sheet_{datetime.utcnow().strftime('%Y%m%d')}.txt"
-    with open(term_sheet_file, 'w') as f:
+
+    term_sheet_file = (
+        output_dir
+        / f"ABSA_NCD_500M_EUR_Term_Sheet_{datetime.now(timezone.utc).strftime('%Y%m%d')}.txt"
+    )
+    with open(term_sheet_file, "w") as f:
         f.write(term_sheet)
     logger.info(f"Term Sheet saved: {term_sheet_file}")
-    
+
     # Generate comprehensive manifest
     manifest = {
         "ncd_issuance": {
@@ -570,7 +610,7 @@ def main():
             "interest_rate": f"{NCD_CONFIG['interest_rate']}%",
             "coupon_type": "Zero-Coupon",
             "redemption": "100% bullet payment at maturity",
-            "status": "Senior, unsecured, unsubordinated"
+            "status": "Senior, unsecured, unsubordinated",
         },
         "issuer_details": ABSA_BANK,
         "clearstream_registration": clearstream_result,
@@ -579,22 +619,25 @@ def main():
             "term_sheet_file": str(term_sheet_file),
             "governing_law": "Republic of South Africa",
             "form": "Negotiable bearer form",
-            "transferability": "Freely transferable in secondary market"
+            "transferability": "Freely transferable in secondary market",
         },
         "audit": {
-            "created_at": datetime.utcnow().isoformat(),
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "created_by": "KoreNet NCD Issuance System",
             "blockchain_anchor": hashlib.sha256(
-                f"{isin}:{issue_number}:{datetime.utcnow().isoformat()}".encode()
-            ).hexdigest()
-        }
+                f"{isin}:{issue_number}:{datetime.now(timezone.utc).isoformat()}".encode()
+            ).hexdigest(),
+        },
     }
-    
-    manifest_file = output_dir / f"ABSA_NCD_500M_EUR_Manifest_{datetime.utcnow().strftime('%Y%m%d')}.json"
-    with open(manifest_file, 'w') as f:
+
+    manifest_file = (
+        output_dir
+        / f"ABSA_NCD_500M_EUR_Manifest_{datetime.now(timezone.utc).strftime('%Y%m%d')}.json"
+    )
+    with open(manifest_file, "w") as f:
         json.dump(manifest, f, indent=2)
     logger.info(f"Manifest saved: {manifest_file}")
-    
+
     # Print summary
     logger.info("=" * 80)
     logger.info("NCD ISSUANCE SUMMARY")
@@ -610,7 +653,7 @@ def main():
     logger.info(f"Clearstream Ref:  {clearstream_result['clearstream_reference']}")
     logger.info(f"NCD ID:           {coreledger_result['ncd_id']}")
     logger.info("=" * 80)
-    
+
     return manifest
 
 

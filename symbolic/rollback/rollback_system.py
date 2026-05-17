@@ -8,22 +8,22 @@ Purpose: Provide safe rollback operations for the SYMBOLIC ecosystem
 """
 
 import asyncio
+import copy
+import gzip
+import hashlib
 import json
 import logging
-import hashlib
-import shutil
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, asdict
-from pathlib import Path
-import uuid
 import pickle
-import gzip
-import copy
+import shutil
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 # Import other SYMBOLIC components
 from ..core.quantum_hasher import QuantumResistantHasher, create_hash_context
-from ..ledger.patented_ledger import PatentedLedgerSystem, LedgerEntry
+from ..ledger.patented_ledger import LedgerEntry, PatentedLedgerSystem
 
 
 @dataclass
@@ -547,11 +547,14 @@ class SymbolicRollbackSystem:
         }
         # Query component-specific state from rollback registry
         component_points = [
-            p for p in self.rollback_points.values()
+            p
+            for p in self.rollback_points.values()
             if p.component == component and p.state_data
         ]
         if component_points:
-            latest = sorted(component_points, key=lambda p: p.timestamp, reverse=True)[0]
+            latest = sorted(component_points, key=lambda p: p.timestamp, reverse=True)[
+                0
+            ]
             state["last_known_version"] = latest.version
             state["last_state_hash"] = latest.state_hash
             state["rollback_points_available"] = len(component_points)
@@ -894,18 +897,18 @@ Purpose: Provide safe rollback operations for the SYMBOLIC ecosystem
 """
 
 import asyncio
+import copy
+import gzip
+import hashlib
 import json
 import logging
-import hashlib
-import shutil
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, asdict
-from pathlib import Path
-import uuid
 import pickle
-import gzip
-import copy
+import shutil
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 class QuantumResistantHasher:
@@ -960,11 +963,48 @@ class PatentedLedgerSystem:
         operation_type: str,
         operation_data: Dict[str, Any],
     ):
-        """Record operation in ledger (stub implementation)"""
-        # For now, just log it
-        logging.getLogger("SYMBOLIC.Ledger").info(
-            f"Ledger: {operation_id} | {component} | {operation_type} | {json.dumps(operation_data)}"
-        )
+        """Record operation in production ledger via Fabric.Data gRPC service."""
+        import os
+
+        logger = logging.getLogger("SYMBOLIC.Ledger")
+
+        api_base = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+        jwt_token = os.environ.get("JWT_BEARER")
+
+        if not jwt_token:
+            raise RuntimeError(
+                "Production enforcement: JWT_BEARER env var is required for ledger recording. "
+                "No stub ledger implementations allowed."
+            )
+
+        try:
+            import requests as http_requests
+
+            response = http_requests.post(
+                f"{api_base}/ledger/record",
+                json={
+                    "operation_id": operation_id,
+                    "component": component,
+                    "operation_type": operation_type,
+                    "operation_data": operation_data,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                headers={
+                    "Authorization": f"Bearer {jwt_token}",
+                    "Content-Type": "application/json",
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            logger.info(
+                f"Ledger recorded: {operation_id} | {component} | {operation_type}"
+            )
+        except Exception as e:
+            logger.error(f"Ledger recording failed: {operation_id} | {e}")
+            raise RuntimeError(
+                f"Production enforcement: Ledger recording failed for {operation_id}: {e}. "
+                "No silent logging fallback allowed."
+            )
 
 
 @dataclass

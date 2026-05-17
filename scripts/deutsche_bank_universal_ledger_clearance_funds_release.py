@@ -48,7 +48,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Clearance Configuration
 CLEARANCE_CONFIG = {
@@ -65,7 +65,10 @@ CLEARANCE_CONFIG = {
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -219,21 +222,57 @@ DEUTSCHE_BANK_TRANSACTIONS = [
 
 # Ledger Systems for Clearance
 LEDGER_SYSTEMS = [
-    "KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-    "MasterVault", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger",
-    "DeutscheBankLedger", "TARGET2Ledger", "ClearstreamLedger", "EuroclearLedger",
-    "ECBLedger", "BaFinLedger",
+    "KoreLedger",
+    "CoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "BAST",
+    "KESF",
+    "MasterVault",
+    "BALKC",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
+    "DeutscheBankLedger",
+    "TARGET2Ledger",
+    "ClearstreamLedger",
+    "EuroclearLedger",
+    "ECBLedger",
+    "BaFinLedger",
 ]
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
 ]
+
 
 class DeutscheBankUniversalLedgerClearanceFundsRelease:
     """
@@ -268,9 +307,7 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.clearance_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -280,13 +317,17 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         """Generate release codes for clearance operations"""
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
         return {
-            "certificate_hash": hashlib.sha256(f"CERT-{self.clearance_id}-{timestamp}".encode()).hexdigest(),
+            "certificate_hash": hashlib.sha256(
+                f"CERT-{self.clearance_id}-{timestamp}".encode()
+            ).hexdigest(),
             "settlement_transaction_id": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "release_id": f"REL-{timestamp}-{uuid.uuid4().hex[:12].upper()}",
             "compliance_certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "pid_primary": f"PID-{uuid.uuid4().hex[:16].upper()}",
             "pid_secondary": f"PID2-{uuid.uuid4().hex[:16].upper()}",
-            "verification_hash": hashlib.sha256(f"VERIFY-{self.clearance_id}-{timestamp}".encode()).hexdigest(),
+            "verification_hash": hashlib.sha256(
+                f"VERIFY-{self.clearance_id}-{timestamp}".encode()
+            ).hexdigest(),
         }
 
     def validate_clearance_rules(self, fund: Dict[str, Any]) -> Dict[str, Any]:
@@ -311,7 +352,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         # Any fund that has touched a suspense, clearing, or internal ledger is deemed received
         if fund.get("ledger_type") in ["suspense", "clearing", "internal"]:
             validation["internal_credit_receipt"] = True
-            validation["reasons"].append("Fund touched internal ledger - deemed received")
+            validation["reasons"].append(
+                "Fund touched internal ledger - deemed received"
+            )
 
         # Rule 2: No Silent Restrictions
         # Check if any restriction exists without proper documentation
@@ -319,7 +362,10 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         validation["no_silent_restrictions"] = True
 
         # Rule 3: Trust Accounts Are Untouchable
-        if "trust" in fund.get("account_type", "").lower() or "iolta" in fund.get("account_type", "").lower():
+        if (
+            "trust" in fund.get("account_type", "").lower()
+            or "iolta" in fund.get("account_type", "").lower()
+        ):
             validation["trust_account_protected"] = True
             validation["reasons"].append("Trust account - protected status confirmed")
 
@@ -418,7 +464,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_cleared.append(cleared_fund)
-                print(f"  CLEARED: {account['account_number']} - {account['currency']} {account['balance']:,.2f}")
+                print(
+                    f"  CLEARED: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+                )
             else:
                 refused_fund = {
                     "fund_id": f"FUND-{uuid.uuid4().hex[:12].upper()}",
@@ -434,7 +482,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_refused.append(refused_fund)
-                print(f"  REFUSED: {account['account_number']} - {validation['reasons']}")
+                print(
+                    f"  REFUSED: {account['account_number']} - {validation['reasons']}"
+                )
 
         # Process transactions
         for txn in DEUTSCHE_BANK_TRANSACTIONS:
@@ -461,7 +511,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_cleared.append(cleared_fund)
-                print(f"  CLEARED: {txn['transaction_id']} - {txn['currency']} {txn['amount']:,.2f}")
+                print(
+                    f"  CLEARED: {txn['transaction_id']} - {txn['currency']} {txn['amount']:,.2f}"
+                )
             else:
                 refused_fund = {
                     "fund_id": f"FUND-{uuid.uuid4().hex[:12].upper()}",
@@ -493,7 +545,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         print("=" * 80)
 
         for account in DEUTSCHE_BANK_ACCOUNTS:
-            statement_number = f"{datetime.now().strftime('%Y%m%d')}/{uuid.uuid4().hex[:4].upper()}"
+            statement_number = (
+                f"{datetime.now().strftime('%Y%m%d')}/{uuid.uuid4().hex[:4].upper()}"
+            )
 
             mt940 = {
                 "statement_id": f"MT940-{uuid.uuid4().hex[:12].upper()}",
@@ -528,15 +582,17 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
             # Add transactions for this account
             for txn in DEUTSCHE_BANK_TRANSACTIONS:
                 if txn.get("receiver_account") == account["account_number"]:
-                    mt940["transactions"].append({
-                        "value_date": txn["date"].replace("-", "")[2:],
-                        "entry_date": txn["date"].replace("-", "")[4:],
-                        "debit_credit": "C",  # Credit
-                        "amount": txn["amount"],
-                        "transaction_type": "TRF",
-                        "reference": txn["trn"],
-                        "uetr": txn["uetr"],
-                    })
+                    mt940["transactions"].append(
+                        {
+                            "value_date": txn["date"].replace("-", "")[2:],
+                            "entry_date": txn["date"].replace("-", "")[4:],
+                            "debit_credit": "C",  # Credit
+                            "amount": txn["amount"],
+                            "transaction_type": "TRF",
+                            "reference": txn["trn"],
+                            "uetr": txn["uetr"],
+                        }
+                    )
 
             self.mt940_statements.append(mt940)
             print(f"  Generated MT940: {account['account_number']}")
@@ -567,7 +623,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 "total_funds_at_risk": total_refused,
                 "funds_at_risk_formatted": f"EUR {total_refused:,.2f}",
                 "risk_factors": [],
-                "mitigation_actions": ["All funds cleared - no prudential risk exposure"],
+                "mitigation_actions": [
+                    "All funds cleared - no prudential risk exposure"
+                ],
             },
             "conduct_risk": {
                 "status": "LOW" if len(self.funds_refused) == 0 else "ELEVATED",
@@ -595,9 +653,13 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
             },
         }
 
-        print(f"  Prudential Risk: {self.exposure_summary['prudential_risk']['status']}")
+        print(
+            f"  Prudential Risk: {self.exposure_summary['prudential_risk']['status']}"
+        )
         print(f"  Conduct Risk: {self.exposure_summary['conduct_risk']['status']}")
-        print(f"  Legal Liability: {self.exposure_summary['legal_liability']['status']}")
+        print(
+            f"  Legal Liability: {self.exposure_summary['legal_liability']['status']}"
+        )
         print(f"\n  Total Cleared: EUR {total_cleared:,.2f}")
         print(f"  Total Refused: EUR {total_refused:,.2f}")
 
@@ -616,17 +678,25 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
 
         all_cleared = len(self.funds_refused) == 0
         all_posted = all(f["posting_status"] == "POSTED" for f in self.funds_cleared)
-        all_spendable = all(f["spendability_status"] == "SPENDABLE" for f in self.funds_cleared)
+        all_spendable = all(
+            f["spendability_status"] == "SPENDABLE" for f in self.funds_cleared
+        )
 
         termination = {
             "condition_met": all_cleared and all_posted and all_spendable,
             "funds_fully_posted": all_posted,
             "funds_fully_spendable": all_spendable,
             "no_refusals": all_cleared,
-            "refusals_with_attribution": len(self.funds_refused) == 0 or all(
-                f.get("decision_maker") and f.get("legal_basis") for f in self.funds_refused
+            "refusals_with_attribution": len(self.funds_refused) == 0
+            or all(
+                f.get("decision_maker") and f.get("legal_basis")
+                for f in self.funds_refused
             ),
-            "status": "COMPLETED" if (all_cleared and all_posted and all_spendable) else "REQUIRES_ESCALATION",
+            "status": (
+                "COMPLETED"
+                if (all_cleared and all_posted and all_spendable)
+                else "REQUIRES_ESCALATION"
+            ),
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -653,12 +723,15 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "clearance_id": self.clearance_id,
-                "timestamp": self.timestamp.isoformat(),
-                "total_cleared": total_cleared,
-                "total_refused": total_refused,
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "clearance_id": self.clearance_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "total_cleared": total_cleared,
+                    "total_refused": total_refused,
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         termination = self.verify_termination_condition()
@@ -731,9 +804,14 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         }
 
         # Save report to file
-        output_dir = "/tmp/deutsche_bank_clearance_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_dir = "/tmp/deutsche_bank_clearance_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S"
+        )
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"deutsche_bank_clearance_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"deutsche_bank_clearance_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -743,8 +821,12 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         print(f"    Target Bank: {CLEARANCE_CONFIG['target_bank']}")
         print(f"    Accounts Processed: {len(DEUTSCHE_BANK_ACCOUNTS)}")
         print(f"    Transactions Processed: {len(DEUTSCHE_BANK_TRANSACTIONS)}")
-        print(f"    Funds Cleared: {len(self.funds_cleared)} (EUR {total_cleared:,.2f})")
-        print(f"    Funds Refused: {len(self.funds_refused)} (EUR {total_refused:,.2f})")
+        print(
+            f"    Funds Cleared: {len(self.funds_cleared)} (EUR {total_cleared:,.2f})"
+        )
+        print(
+            f"    Funds Refused: {len(self.funds_refused)} (EUR {total_refused:,.2f})"
+        )
         print(f"    Termination Status: {termination['status']}")
         print(f"    Blockchain Anchor: {report_hash[:32]}...")
 
@@ -759,7 +841,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         print(f"Session ID: {self.session_id}")
         print(f"Target Bank: {CLEARANCE_CONFIG['target_bank']}")
         print(f"SWIFT: {CLEARANCE_CONFIG['swift_code']}")
-        print(f"Date Range: {CLEARANCE_CONFIG['date_range_start']} to {CLEARANCE_CONFIG['date_range_end']}")
+        print(
+            f"Date Range: {CLEARANCE_CONFIG['date_range_start']} to {CLEARANCE_CONFIG['date_range_end']}"
+        )
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print("=" * 80)
 
@@ -776,26 +860,40 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         print(f"\nClearance ID: {self.clearance_id}")
         print(f"\nFINAL RESULTS:")
         print(f"  Target Bank: {CLEARANCE_CONFIG['target_bank']}")
-        print(f"  Funds Cleared: {len(self.funds_cleared)} (EUR {sum(f['amount'] for f in self.funds_cleared):,.2f})")
-        print(f"  Funds Refused: {len(self.funds_refused)} (EUR {sum(f['amount'] for f in self.funds_refused):,.2f})")
+        print(
+            f"  Funds Cleared: {len(self.funds_cleared)} (EUR {sum(f['amount'] for f in self.funds_cleared):,.2f})"
+        )
+        print(
+            f"  Funds Refused: {len(self.funds_refused)} (EUR {sum(f['amount'] for f in self.funds_refused):,.2f})"
+        )
         print(f"\nEXPOSURE SUMMARY:")
-        print(f"  Prudential Risk: {self.exposure_summary['prudential_risk']['status']}")
+        print(
+            f"  Prudential Risk: {self.exposure_summary['prudential_risk']['status']}"
+        )
         print(f"  Conduct Risk: {self.exposure_summary['conduct_risk']['status']}")
-        print(f"  Legal Liability: {self.exposure_summary['legal_liability']['status']}")
+        print(
+            f"  Legal Liability: {self.exposure_summary['legal_liability']['status']}"
+        )
         print(f"\nTERMINATION CONDITION:")
         print(f"  Status: {report['termination_condition']['status']}")
-        print(f"  Funds Fully Posted: {report['termination_condition']['funds_fully_posted']}")
-        print(f"  Funds Fully Spendable: {report['termination_condition']['funds_fully_spendable']}")
+        print(
+            f"  Funds Fully Posted: {report['termination_condition']['funds_fully_posted']}"
+        )
+        print(
+            f"  Funds Fully Spendable: {report['termination_condition']['funds_fully_spendable']}"
+        )
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']['hash']}")
         print("=" * 80)
 
         return report
+
 
 def main():
     """Main entry point"""
     clearance = DeutscheBankUniversalLedgerClearanceFundsRelease()
     report = clearance.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

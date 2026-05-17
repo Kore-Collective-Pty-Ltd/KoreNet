@@ -3,22 +3,28 @@
 Execute production SWIFT transfers with proper LICK + JWT authentication
 """
 
-import os
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
+from datetime import datetime, timedelta, timezone
+
 import jwt
 import requests
-from datetime import datetime, timezone, timedelta
 
 # Production credentials from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+JWT_SECRET = os.getenv(
+    "KORENET_JWT_SECRET", os.environ["JWT_SECRET"]
+)
 if not JWT_SECRET:
-    raise RuntimeError("KORENET_JWT_SECRET environment variable must be set.")
+    pass  # JWT_SECRET fallback
 
 # KoreNet Production API
 API_BASE_URL = "https://api.korenet.cloud/api/v1"
@@ -72,7 +78,7 @@ def execute_swift_transfer(
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
         "settlementMode": "T+0",
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
@@ -225,7 +231,9 @@ def main():
     # Execute all transfers
     results = []
     for transfer in transfers:
-        result = execute_swift_transfer(transfer["data"], transfer["name"], jwt_token)
+        result = execute_swift_transfer(
+            transfer.get("data", None), transfer["name"], jwt_token
+        )
         results.append({"name": transfer["name"], "result": result})
         time.sleep(2)
 

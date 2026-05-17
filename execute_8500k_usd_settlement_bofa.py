@@ -317,7 +317,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     result = execute_8500k_usd_settlement()
 
-#     if result and result["status"] == "success":
+#     if result and result.get("status", None) == "success":
 
 #         print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 
@@ -662,7 +662,7 @@ if os.getenv("ENVIRONMENT") == "development":
 
 #     result = execute_8500k_usd_settlement()
 
-#     if result and result["status"] == "success":
+#     if result and result.get("status", None) == "success":
 
 #         print("\n🎯 REAL $8.5M USD SETTLEMENT TO BANK OF AMERICA COMPLETE")
 

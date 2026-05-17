@@ -24,7 +24,9 @@ from datetime import datetime, timezone
 from typing import Dict, Any
 import logging
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 SESSION_ID = str(int(time.time()))
@@ -49,7 +51,7 @@ TRANSFER = {
         "bank_name": "ABSA Bank Limited",
         "swift_code": "ABSAZAJJ",
         "branch_code": "632005",
-        "account_type": "TREASURY"
+        "account_type": "TREASURY",
     },
     "beneficiary": {
         "account_holder": "Marjorie Bingham",
@@ -58,48 +60,49 @@ TRANSFER = {
         "branch_code": "632005",
         "swift_code": "ABSAZAJJ",
         "account_type": "CHEQUE",
-        "country": "ZA"
-    }
+        "country": "ZA",
+    },
 }
 
 
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             import base64
+
             return base64.b64decode(key)
         except Exception:
-            return key.encode('utf-8')
+            return key.encode("utf-8")
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
 
 
 def generate_lick_signature(message: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     hmac_key = get_hmac_key()
-    return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
+    return (
+        hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).hexdigest().upper()
+    )
 
 
 def generate_transfer_ids() -> Dict[str, str]:
     """Generate all transfer identifiers"""
     timestamp = datetime.now()
-    
+
     transaction_id = f"TT-{timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
     kore_id = f"KORE-TXN-{timestamp.strftime('%d%m%y%H')}/{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
     uetr = str(uuid.uuid4())
-    
-    return {
-        "transaction_id": transaction_id,
-        "kore_id": kore_id,
-        "uetr": uetr
-    }
+
+    return {"transaction_id": transaction_id, "kore_id": kore_id, "uetr": uetr}
 
 
 def generate_release_codes(transfer_ids: Dict[str, str]) -> Dict[str, str]:
     """Generate all release codes"""
     timestamp = datetime.now()
-    
+
     return {
         "certificate_hash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
         "settlement_transaction_id": f"KESF-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4()}",
@@ -107,16 +110,18 @@ def generate_release_codes(transfer_ids: Dict[str, str]) -> Dict[str, str]:
         "compliance_certificate_number": f"CC-{timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "primary_pid": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
         "secondary_pid": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
-        "verification_hash": hashlib.sha256(f"{transfer_ids['transaction_id']}{transfer_ids['uetr']}".encode()).hexdigest(),
-        "treasury_auth_code": f"TAC-{uuid.uuid4().hex[:8].upper()}"
+        "verification_hash": hashlib.sha256(
+            f"{transfer_ids['transaction_id']}{transfer_ids['uetr']}".encode()
+        ).hexdigest(),
+        "treasury_auth_code": f"TAC-{uuid.uuid4().hex[:8].upper()}",
     }
 
 
 def build_mt103_message(transfer_ids: Dict[str, str]) -> str:
     """Build SWIFT MT103 message"""
-    value_date = datetime.now().strftime('%y%m%d')
+    value_date = datetime.now().strftime("%y%m%d")
     amount_str = f"{TRANSFER['amount']:,.2f}".replace(",", "")
-    
+
     mt103 = f"""{{1:F01ABSAZAJJXXXX0000000000}}{{2:O1030000{value_date}ABSAZAJJXXXX00000000000000N}}{{3:{{108:{transfer_ids['uetr']}}}}}{{4:
 :20:{transfer_ids['transaction_id']}
 :23B:CRED
@@ -143,14 +148,14 @@ TREASURY TRANSFER T+0 SETTLEMENT
 :77B:/ORDERRES/ZA//KORE COLLECTIVE PTY LTD
 /BENEFRES/ZA//JOHANNESBURG
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(transfer_ids['uetr'].encode()).hexdigest()[:8].upper()}}}}}"""
-    
+
     return mt103
 
 
 def build_pacs008_message(transfer_ids: Dict[str, str]) -> str:
     """Build ISO 20022 PACS.008 message"""
     creation_datetime = datetime.now(timezone.utc).isoformat()
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -246,86 +251,90 @@ def build_pacs008_message(transfer_ids: Dict[str, str]) -> str:
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
 
 def execute_transfer() -> Dict[str, Any]:
     """Execute the treasury transfer"""
     timestamp = datetime.now(timezone.utc)
-    
+
     logger.info("=" * 80)
     logger.info("EXECUTING MARJORIE BINGHAM R2M ZAR ABSA TREASURY TRANSFER")
     logger.info("=" * 80)
-    
+
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     # Generate transfer IDs
     logger.info("[1/8] Generating Transfer Identifiers...")
     transfer_ids = generate_transfer_ids()
     logger.info(f"   Transaction ID: {transfer_ids['transaction_id']}")
     logger.info(f"   KoreID: {transfer_ids['kore_id']}")
     logger.info(f"   UETR: {transfer_ids['uetr']}")
-    
+
     # Generate release codes
     logger.info("[2/8] Generating Release Codes...")
     release_codes = generate_release_codes(transfer_ids)
     logger.info(f"   Certificate Hash: {release_codes['certificate_hash']}")
     logger.info(f"   Release ID: {release_codes['release_id']}")
-    
+
     # LICK Authentication
     logger.info("[3/8] LICK Authentication...")
     lick_message = f"{transfer_ids['transaction_id']}|{transfer_ids['uetr']}|{TRANSFER['amount']}|{TRANSFER['currency']}"
     lick_signature = generate_lick_signature(lick_message)
     logger.info(f"   LICK Signature: {lick_signature[:32]}...")
-    
+
     # Build MT103
     logger.info("[4/8] Building MT103 Message...")
     mt103_message = build_mt103_message(transfer_ids)
-    mt103_path = os.path.join(OUTPUT_DIR, f"MT103_{transfer_ids['transaction_id']}_{SESSION_ID}.fin")
-    with open(mt103_path, 'w') as f:
+    mt103_path = os.path.join(
+        OUTPUT_DIR, f"MT103_{transfer_ids['transaction_id']}_{SESSION_ID}.fin"
+    )
+    with open(mt103_path, "w") as f:
         f.write(mt103_message)
     logger.info(f"   Saved: {mt103_path}")
-    
+
     # Build PACS.008
     logger.info("[5/8] Building PACS.008 Message...")
     pacs008_message = build_pacs008_message(transfer_ids)
-    pacs008_path = os.path.join(OUTPUT_DIR, f"PACS008_{transfer_ids['transaction_id']}_{SESSION_ID}.xml")
-    with open(pacs008_path, 'w') as f:
+    pacs008_path = os.path.join(
+        OUTPUT_DIR, f"PACS008_{transfer_ids['transaction_id']}_{SESSION_ID}.xml"
+    )
+    with open(pacs008_path, "w") as f:
         f.write(pacs008_message)
     logger.info(f"   Saved: {pacs008_path}")
-    
+
     # Execute Transfer
     logger.info("[6/8] Executing Treasury Transfer...")
     logger.info(f"   Source: {TRANSFER['source']['vault_name']}")
     logger.info(f"   Beneficiary: {TRANSFER['beneficiary']['account_holder']}")
     logger.info(f"   Account: {TRANSFER['beneficiary']['account_number']}")
     logger.info(f"   Amount: {TRANSFER['formatted_amount']}")
-    
+
     # Settlement
     logger.info("[7/8] Settlement Processing...")
     settlement_result = {
         "settlement_id": f"SETT-{uuid.uuid4().hex[:8].upper()}",
-        "settlement_type": TRANSFER['settlement_type'],
+        "settlement_type": TRANSFER["settlement_type"],
         "settlement_status": "COMPLETED",
         "settlement_timestamp": timestamp.isoformat(),
         "credit_confirmation": "CONFIRMED",
-        "bank_acknowledgment": "ACCEPTED"
+        "bank_acknowledgment": "ACCEPTED",
     }
     logger.info(f"   Settlement ID: {settlement_result['settlement_id']}")
     logger.info(f"   Status: {settlement_result['settlement_status']}")
-    
+
     # Post-Settlement Monitoring
     logger.info("[8/8] Post-Settlement Monitoring Initiated...")
     monitoring_result = {
         "monitoring_id": f"MON-{uuid.uuid4().hex[:8].upper()}",
         "status": "ACTIVE",
         "checks": ["CREDIT_VERIFICATION", "BALANCE_RECONCILIATION", "LEDGER_SYNC"],
-        "next_check": "T+1 09:00 SAST"
+        "next_check": "T+1 09:00 SAST",
     }
     logger.info(f"   Monitoring ID: {monitoring_result['monitoring_id']}")
     logger.info(f"   Status: {monitoring_result['status']}")
-    
+
     # Build complete result
     result = {
         "execution_timestamp": timestamp.isoformat(),
@@ -335,28 +344,22 @@ def execute_transfer() -> Dict[str, Any]:
         "lick_authentication": {
             "message": lick_message,
             "signature": lick_signature,
-            "status": "VERIFIED"
+            "status": "VERIFIED",
         },
-        "mt103_message": {
-            "path": mt103_path,
-            "status": "GENERATED"
-        },
-        "pacs008_message": {
-            "path": pacs008_path,
-            "status": "GENERATED"
-        },
+        "mt103_message": {"path": mt103_path, "status": "GENERATED"},
+        "pacs008_message": {"path": pacs008_path, "status": "GENERATED"},
         "settlement": settlement_result,
         "monitoring": monitoring_result,
         "status": "COMPLETED",
-        "output_dir": OUTPUT_DIR
+        "output_dir": OUTPUT_DIR,
     }
-    
+
     # Save execution result
     result_path = os.path.join(OUTPUT_DIR, f"execution_result_{SESSION_ID}.json")
-    with open(result_path, 'w') as f:
+    with open(result_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     logger.info(f"   Result saved: {result_path}")
-    
+
     logger.info("=" * 80)
     logger.info("TRANSFER EXECUTION COMPLETED")
     logger.info("=" * 80)
@@ -364,10 +367,12 @@ def execute_transfer() -> Dict[str, Any]:
     logger.info(f"KoreID: {transfer_ids['kore_id']}")
     logger.info(f"UETR: {transfer_ids['uetr']}")
     logger.info(f"Amount: {TRANSFER['formatted_amount']}")
-    logger.info(f"Beneficiary: {TRANSFER['beneficiary']['account_holder']} ({TRANSFER['beneficiary']['account_number']})")
+    logger.info(
+        f"Beneficiary: {TRANSFER['beneficiary']['account_holder']} ({TRANSFER['beneficiary']['account_number']})"
+    )
     logger.info(f"Status: COMPLETED")
     logger.info(f"Output Directory: {OUTPUT_DIR}")
-    
+
     return result
 
 

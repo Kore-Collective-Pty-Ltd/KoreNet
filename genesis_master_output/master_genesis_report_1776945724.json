@@ -1,0 +1,59 @@
+{
+  "master_lick_algorithm": "HMAC-SHA256",
+  "master_lick_signature": "d8d6f8d93cd9fa5b7242898398c00b2d6c93f3f7ddcbd4a4ecc361dc9e2181eb",
+  "mode": "FULL",
+  "phases": [
+    {
+      "error": null,
+      "evidence_sha256": "11687a78ae21638c3800a87197278bb11c58d02c47df66ed2d135991c14ce2f9",
+      "finished_at": "2026-04-23T12:02:02.468693+00:00",
+      "name": "swift_banking_genesis",
+      "started_at": "2026-04-23T12:02:02.456843+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "1e7983541b491a61a59456ed972f3bc45734d817dd92dc2225867db41668fec2",
+      "finished_at": "2026-04-23T12:02:02.580157+00:00",
+      "name": "sovereign_treasury_genesis",
+      "started_at": "2026-04-23T12:02:02.468744+00:00",
+      "status": "COMPLETED",
+      "tier": "B"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "7df2f300eab079a9fa641c1f30f406c63f2fba50aa2afd33e12043c73f66b5bc",
+      "finished_at": "2026-04-23T12:02:02.594956+00:00",
+      "name": "korebtc_genesis",
+      "started_at": "2026-04-23T12:02:02.580226+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "493fdb6703687891e9e46083ce3cf1a9463a4fd8c2d78c884c9f224c1be41b5d",
+      "finished_at": "2026-04-23T12:02:02.595133+00:00",
+      "name": "evm_chain_genesis",
+      "started_at": "2026-04-23T12:02:02.595068+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": "Chain-id mismatch: expected 7777, got 1",
+      "evidence_sha256": null,
+      "finished_at": "2026-04-23T12:02:04.476710+00:00",
+      "name": "monetary_layer_genesis",
+      "started_at": "2026-04-23T12:02:02.595159+00:00",
+      "status": "FAILED",
+      "tier": "A"
+    }
+  ],
+  "preconditions": {
+    "hydration_complete": true,
+    "krpt_listening_only": true,
+    "lick_validation_only": true,
+    "sentinel_armed": true
+  },
+  "timestamp_utc": "2026-04-23T12:02:04.476803+00:00"
+}

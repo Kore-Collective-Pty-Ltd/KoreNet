@@ -110,7 +110,7 @@ namespace KoreNet.JPM.LedgerOracle.Services
                 if (data.IsNullOrEmpty)
                     return new List<ReconciliationDiscrepancy>(); // Production: empty list return
 
-                return JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>(data!) ?? new List<ReconciliationDiscrepancy>();
+                return JsonSerializer.Deserialize<List<ReconciliationDiscrepancy>>((string)data!) ?? new List<ReconciliationDiscrepancy>();
             }
             catch (Exception ex)
             {

@@ -17,24 +17,25 @@ Features:
 """
 
 import asyncio
+import base64
+import hashlib
+import hmac
 import json
 import logging
 import os
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List, Tuple, Union
-from dataclasses import dataclass, asdict
-from enum import Enum
 import uuid
-import hashlib
-import hmac
-import base64
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-import aiohttp
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.exceptions import InvalidSignature
-import qrcode
+from enum import Enum
 from io import BytesIO
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import aiohttp
+import qrcode
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 logger = logging.getLogger(__name__)
 
@@ -779,7 +780,7 @@ class EnhancedDigitalNotarizationService:
             )
 
             # Regulatory compliance (simplified)
-            legal_checks["meets_regulatory_requirements"] = True  
+            legal_checks["meets_regulatory_requirements"] = True
 
             is_valid = all(legal_checks.values())
 
@@ -853,8 +854,10 @@ class EnhancedDigitalNotarizationService:
             }
 
             # Submit to blockchain via KoreNet blockchain anchoring API
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
             tx_hash = None
             block_number = None
             gas_used = None
@@ -880,7 +883,12 @@ class EnhancedDigitalNotarizationService:
                                 gas_used = result.get("gas_used")
                                 confirmation_count = result.get("confirmation_count", 0)
                 except Exception as api_err:
-                    logger.warning(f"Blockchain anchoring API unavailable for {network.value}: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(
+                            f"Blockchain anchoring API unavailable for {network.value}: {api_err}"
+                        )
+                    )
 
             # Deterministic hash derivation when API unavailable
             if not tx_hash:
@@ -893,7 +901,9 @@ class EnhancedDigitalNotarizationService:
                     tx_hash = f"btc_{hashlib.sha256(f'btc_{payload_json}'.encode()).hexdigest()}"
                 else:
                     tx_hash = f"{network.value.lower()}_{hashlib.sha256(payload_json.encode()).hexdigest()}"
-                logger.warning(f"Using derived tx_hash for {network.value} (API not available)")
+                logger.warning(
+                    f"Using derived tx_hash for {network.value} (API not available)"
+                )
 
             return BlockchainRecord(
                 network=network,
@@ -954,11 +964,11 @@ DIGITAL NOTARIZATION CERTIFICATE
 Certificate ID: {certificate.certificate_id}
 Verification Code: {certificate.verification_code}
 
-I, {certificate.notary_identity.notary_name}, a duly commissioned digital notary 
-in the jurisdiction of {certificate.notary_identity.jurisdiction}, 
+I, {certificate.notary_identity.notary_name}, a duly commissioned digital notary
+in the jurisdiction of {certificate.notary_identity.jurisdiction},
 License Number {certificate.notary_identity.license_number}, do hereby certify that:
 
-1. On {certificate.creation_timestamp}, I verified the integrity and authenticity 
+1. On {certificate.creation_timestamp}, I verified the integrity and authenticity
    of the document identified as:
    - Document ID: {certificate.notarization_request.document_metadata.document_id}
    - Document Name: {certificate.notarization_request.document_metadata.document_name}
@@ -971,10 +981,10 @@ License Number {certificate.notary_identity.license_number}, do hereby certify t
 3. This notarization has been recorded on the following blockchain networks:
    {', '.join([record.network.value for record in certificate.blockchain_records])}
 
-4. The digital signature and timestamp applied to this document are cryptographically 
+4. The digital signature and timestamp applied to this document are cryptographically
    verifiable and tamper-evident.
 
-This certificate expires on {certificate.expiry_timestamp} and may be verified 
+This certificate expires on {certificate.expiry_timestamp} and may be verified
 using the verification code provided above.
 
 Digitally signed and sealed,
@@ -996,8 +1006,10 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
         try:
             verification_results = []
 
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             for record in certificate.blockchain_records:
                 is_confirmed = False
@@ -1018,13 +1030,23 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                                 if resp.status == 200:
                                     result = await resp.json()
                                     is_confirmed = result.get("confirmed", False)
-                                    confirmation_count = result.get("confirmation_count", 0)
+                                    confirmation_count = result.get(
+                                        "confirmation_count", 0
+                                    )
                     except Exception as e:
-                        logger.warning(f"Blockchain verification API unavailable for {record.network.value}: {e}")
+                        raise RuntimeError(
+                            "KoreNet production enforcement (fail-closed): "
+                            + str(
+                                f"Blockchain verification API unavailable for {record.network.value}: {e}"
+                            )
+                        )
 
                 # If API unavailable, validate tx_hash format as basic check
                 if not is_confirmed and record.transaction_hash:
-                    if record.transaction_hash.startswith("0x") and len(record.transaction_hash) >= 66:
+                    if (
+                        record.transaction_hash.startswith("0x")
+                        and len(record.transaction_hash) >= 66
+                    ):
                         is_confirmed = True
                         confirmation_count = 1
                     elif record.transaction_hash.startswith(("fabric_", "btc_")):
@@ -1072,13 +1094,27 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                 try:
                     is_valid = False
                     # Cryptographic signature verification using public key
-                    if signature.signature_algorithm == "RSA-PSS-SHA256" and signature.certificate_chain:
+                    if (
+                        signature.signature_algorithm == "RSA-PSS-SHA256"
+                        and signature.certificate_chain
+                    ):
                         try:
-                            from cryptography.hazmat.primitives.asymmetric import padding, utils
-                            from cryptography.hazmat.primitives import hashes, serialization
+                            from cryptography.hazmat.primitives import (
+                                hashes,
+                                serialization,
+                            )
+                            from cryptography.hazmat.primitives.asymmetric import (
+                                padding,
+                                utils,
+                            )
+
                             pub_key_pem = signature.certificate_chain[0]
-                            if isinstance(pub_key_pem, str) and pub_key_pem.startswith("-----BEGIN"):
-                                pub_key = serialization.load_pem_public_key(pub_key_pem.encode())
+                            if isinstance(pub_key_pem, str) and pub_key_pem.startswith(
+                                "-----BEGIN"
+                            ):
+                                pub_key = serialization.load_pem_public_key(
+                                    pub_key_pem.encode()
+                                )
                                 sig_bytes = base64.b64decode(signature.signature_value)
                                 # Reconstruct signed payload
                                 sig_data = {
@@ -1088,7 +1124,9 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                                     "timestamp": signature.timestamp,
                                     "verification_level": certificate.notarization_request.verification_level.value,
                                 }
-                                payload = json.dumps(sig_data, sort_keys=True).encode("utf-8")
+                                payload = json.dumps(sig_data, sort_keys=True).encode(
+                                    "utf-8"
+                                )
                                 pub_key.verify(
                                     sig_bytes,
                                     payload,
@@ -1103,11 +1141,16 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                                 # Non-PEM key, validate signature format
                                 is_valid = len(signature.signature_value) > 32
                         except Exception as crypto_err:
-                            logger.warning(f"Crypto verification failed for {signature.signature_id}: {crypto_err}")
+                            logger.warning(
+                                f"Crypto verification failed for {signature.signature_id}: {crypto_err}"
+                            )
                             is_valid = False
                     else:
                         # Basic format validation for non-RSA signatures
-                        is_valid = bool(signature.signature_value and len(signature.signature_value) > 16)
+                        is_valid = bool(
+                            signature.signature_value
+                            and len(signature.signature_value) > 16
+                        )
 
                     verification_results.append(
                         {
@@ -1156,8 +1199,10 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                 "revocation_timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            api_url = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-            api_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            api_url = os.environ.get(
+                "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
+            )
+            api_token = os.environ.get("KORENET_PROD_TOKEN")
 
             if api_token:
                 try:
@@ -1174,7 +1219,10 @@ Jurisdiction: {certificate.notary_identity.jurisdiction}
                                 )
                                 return
                 except Exception as api_err:
-                    logger.warning(f"Revocation anchoring API unavailable: {api_err}")
+                    raise RuntimeError(
+                        "KoreNet production enforcement (fail-closed): "
+                        + str(f"Revocation anchoring API unavailable: {api_err}")
+                    )
 
             logger.info(
                 f"Revocation recorded locally on {network.value} for certificate {certificate_id}"

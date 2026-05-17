@@ -233,7 +233,7 @@ if __name__ == "__main__":
 
     result = execute_3m_gbp_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL £3M GBP SETTLEMENT TO ZAHEER AT TRANSFERWISE LONDON COMPLETE")
 
@@ -501,7 +501,7 @@ if __name__ == "__main__":
 
     result = execute_3m_gbp_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
 
         print("\n🎯 REAL £3M GBP SETTLEMENT TO ZAHEER AT TRANSFERWISE LONDON COMPLETE")
 

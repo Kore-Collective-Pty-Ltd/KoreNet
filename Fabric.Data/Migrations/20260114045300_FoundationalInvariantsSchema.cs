@@ -8,7 +8,7 @@ namespace Fabric.Data.Migrations
 {
     /// <summary>
     /// Migration for Foundational Invariants Layer (FIL) entities.
-    /// Version 77.7.7 - KoreNet Totality Execution Phase 4 Seal
+    /// Version 7.7.7 - KoreNet Totality Execution Phase 4 Seal
     /// 
     /// Creates the 'invariants' schema with tables:
     /// - foundational_invariants: Core axiom definitions

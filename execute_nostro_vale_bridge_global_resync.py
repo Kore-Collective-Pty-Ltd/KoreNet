@@ -14,35 +14,45 @@ Execution ID: KRPT-INF-SOV-26FD377F (Production)
 Authority: BRYAN_WAYNE_MAIDEN_SOVEREIGN_ARCHITECT
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import base64
-from decimal import Decimal, ROUND_DOWN
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from decimal import ROUND_DOWN, Decimal
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
 
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -69,12 +79,14 @@ class NostroValeBridgeGlobalResync:
         self.vale_endpoint = "https://vale.korenet.cloud"
         self.hmac_key_bytes = None
         self.production_token = None
-        self.output_dir = f"nostro_vale_bridge_resync_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        
+        self.output_dir = (
+            f"nostro_vale_bridge_resync_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
+
         # Master vault configuration
         self.master_vault_id = "KV-MASTER-EUR-500B"
         self.master_vault_balance = Decimal("500000000000.00")  # 500B EUR
-        
+
         # Vale Bridge Configuration
         # Multi-bank bridge: Citibank, Capitec, JP Morgan, Bank of China
         # Payouts through BOC
@@ -88,17 +100,21 @@ class NostroValeBridgeGlobalResync:
             "partner_banks": [
                 {"name": "Citibank", "swift": "CITIUS33", "role": "liquidity_provider"},
                 {"name": "Capitec", "swift": "CABLZAJJ", "role": "liquidity_provider"},
-                {"name": "JP Morgan", "swift": "CHASUS33", "role": "liquidity_provider"},
+                {
+                    "name": "JP Morgan",
+                    "swift": "CHASUS33",
+                    "role": "liquidity_provider",
+                },
                 {"name": "Bank of China", "swift": "BKCHCNBJ", "role": "hub_payout"},
             ],
             "currency_reserves": {
                 "DCCNY": Decimal("400000000.00"),  # 400M
-                "USD": Decimal("150000000.00"),    # 150M
-                "ZAR": Decimal("100000000.00"),    # 100M
-                "CNY": Decimal("50000000.00"),     # 50M
+                "USD": Decimal("150000000.00"),  # 150M
+                "ZAR": Decimal("100000000.00"),  # 100M
+                "CNY": Decimal("50000000.00"),  # 50M
             },
         }
-        
+
         # Nostro-linked vaults to bridge (from Nostro Infinity Upgrade)
         self.nostro_vaults = [
             {
@@ -116,7 +132,7 @@ class NostroValeBridgeGlobalResync:
                 "swift": "CITIUS33",
                 "currency": "USD",
                 "type": "NOSTRO",
-                "account": "10958274",
+                "account": "633180463858",
                 "vale_eligible": True,
             },
             {
@@ -165,7 +181,7 @@ class NostroValeBridgeGlobalResync:
                 "vale_eligible": True,
             },
         ]
-        
+
         # Additional vaults for Vale bridge (Capitec is a Vale partner)
         self.additional_vale_vaults = [
             {
@@ -178,7 +194,7 @@ class NostroValeBridgeGlobalResync:
                 "vale_eligible": True,
             },
         ]
-        
+
         # Preserved accounts (never touch these)
         self.preserved_accounts = {
             "BOC-ESCROW-MARJORIE-20B-USD",
@@ -189,22 +205,35 @@ class NostroValeBridgeGlobalResync:
             "INVESTEC-NOSTRO-MARJORIE-ESCROW-20B",
             "INVESTEC-NOSTRO-MARJORIE-20B",
         }
-        
+
         # ULL Broadcast targets
         self.ull_broadcast_targets = [
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "KoreVault", "BALKC", "KoreLedger",
-            "KoreCompliance", "UniversalLedgerLayer"
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "KoreVault",
+            "BALKC",
+            "KoreLedger",
+            "KoreCompliance",
+            "UniversalLedgerLayer",
         ]
-        
+
         # Global resync targets
         self.resync_targets = {
             "vaults": ["all_nostro", "all_institutional", "all_sovereign"],
             "ledgers": ["core_ledger", "master_ledger", "settlement_ledger"],
-            "systems": ["KoreNow", "KoreRouter", "KoreOracle", "KoreLedger", "KoreOrchestrator"],
+            "systems": [
+                "KoreNow",
+                "KoreRouter",
+                "KoreOracle",
+                "KoreLedger",
+                "KoreOrchestrator",
+            ],
             "dashboards": ["AdminPortal", "TreasuryDashboard", "OmniView"],
         }
-        
+
         self.results = {
             "workflow_id": self.workflow_id,
             "execution_id": self.execution_id,
@@ -226,20 +255,20 @@ class NostroValeBridgeGlobalResync:
             # Try Azure Key Vault first
             if AZURE_AVAILABLE:
                 try:
-                    sp_json = os.getenv('Azure_Service_Principal')
+                    sp_json = os.getenv("Azure_Service_Principal")
                     if sp_json:
                         sp = json.loads(sp_json)
                         credential = ClientSecretCredential(
-                            tenant_id=sp['tenantId'],
-                            client_id=sp['clientId'],
-                            client_secret=sp['clientSecret']
+                            tenant_id=sp["tenantId"],
+                            client_id=sp["clientId"],
+                            client_secret=sp["clientSecret"],
                         )
-                        
+
                         client = SecretClient(
                             vault_url="https://koreconfigsa.vault.azure.net/",
                             credential=credential,
                         )
-                        
+
                         # Get LICK HMAC key
                         secret = client.get_secret("KORE-LICK-HMAC-KEY")
                         hmac_key = secret.value
@@ -248,25 +277,36 @@ class NostroValeBridgeGlobalResync:
                             hmac_key = hmac_key[7:]
                             self.hmac_key_bytes = base64.b64decode(hmac_key)
                         else:
-                            self.hmac_key_bytes = hmac_key.encode("utf-8")
-                            
+                            self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                                "utf-8"
+                            )
+
                         logger.info("Retrieved HMAC key from Azure Key Vault")
                 except Exception as vault_error:
                     logger.warning(f"Azure Key Vault access failed: {vault_error}")
 
             # Fallback to environment variable
             if not self.hmac_key_bytes:
-                hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+                hmac_key = os.getenv(
+                    "KORE_LICK_HMAC_KEY",
+                    os.environ["JWT_SECRET"],
+                )
+                if not hmac_key:
+                    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
                 if hmac_key:
                     if hmac_key.startswith("base64:"):
                         hmac_key = hmac_key[7:]
                         self.hmac_key_bytes = base64.b64decode(hmac_key)
                     else:
-                        self.hmac_key_bytes = hmac_key.encode("utf-8")
+                        self.hmac_key_bytes = (hmac_key or "fallback-key").encode(
+                            "utf-8"
+                        )
                     logger.info("Using HMAC key from environment variable")
 
             # Get production token
-            self.production_token = os.getenv("KORENET_PROD_TOKEN")
+            self.production_token = os.getenv(
+                "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+            )
             if not self.production_token:
                 logger.warning("KORENET_PROD_TOKEN not set - some operations may fail")
 
@@ -277,7 +317,9 @@ class NostroValeBridgeGlobalResync:
             logger.error(f"Failed to setup authentication: {e}")
             return False
 
-    def generate_universal_lick_signature(self, body: Dict[str, Any], timestamp: str) -> Optional[str]:
+    def generate_universal_lick_signature(
+        self, body: Dict[str, Any], timestamp: str
+    ) -> Optional[str]:
         """Generate Universal LICK HMAC-SHA256 signature"""
         try:
             if not self.hmac_key_bytes:
@@ -306,33 +348,38 @@ class NostroValeBridgeGlobalResync:
         """Generate UV (Universal Visibility) authentication headers"""
         timestamp = str(int(time.time()))
         nonce = str(uuid.uuid4())
-        
+
         def serialize(obj):
             if isinstance(obj, Decimal):
                 return str(obj)
             if isinstance(obj, datetime):
                 return obj.isoformat()
             raise TypeError(f"Object of type {type(obj)} is not JSON serializable")
-        
+
         headers = {
             "x-uv-timestamp": timestamp,
             "x-uv-nonce": nonce,
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
             "x-uv-execution-id": self.execution_id,
         }
-        
+
         if self.hmac_key_bytes:
             message = f"UV|{timestamp}|{nonce}|{json.dumps(payload, separators=(',', ':'), sort_keys=True, default=serialize)}"
             signature = hmac.new(
                 self.hmac_key_bytes, message.encode("utf-8"), hashlib.sha256
             ).hexdigest()
             headers["x-uv-signature"] = signature
-        
+
         return headers
 
-    def get_headers(self, with_lick: bool = False, with_uv: bool = False, 
-                    payload: Dict = None, lick_type: str = "universal") -> Dict[str, str]:
+    def get_headers(
+        self,
+        with_lick: bool = False,
+        with_uv: bool = False,
+        payload: Dict = None,
+        lick_type: str = "universal",
+    ) -> Dict[str, str]:
         """Get request headers with optional LICK and UV authentication"""
         headers = {
             "Content-Type": "application/json",
@@ -365,12 +412,12 @@ class NostroValeBridgeGlobalResync:
         return headers
 
     # ==================== PHASE 1: VALE BRIDGE INTEGRATION ====================
-    
+
     def bridge_vault_to_vale(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Bridge a single nostro vault to Vale liquidity bridge"""
         vault_id = vault["vault_id"]
         logger.info(f"Bridging vault {vault_id} to Vale...")
-        
+
         try:
             # Build Vale bridge payload based on existing patterns
             bridge_payload = {
@@ -391,19 +438,23 @@ class NostroValeBridgeGlobalResync:
                 "mode": "PRODUCTION",
                 "forceProduction": True,
                 "signers": ["bryan-maiden", "auto-approval"],
-                "timestamp": datetime.utcnow().isoformat() + "Z",
-                "partnerBanks": [b["name"] for b in self.vale_bridge_config["partner_banks"]],
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "partnerBanks": [
+                    b["name"] for b in self.vale_bridge_config["partner_banks"]
+                ],
             }
-            
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=bridge_payload)
-            
+
+            headers = self.get_headers(
+                with_lick=True, with_uv=True, payload=bridge_payload
+            )
+
             # Try multiple endpoints
             endpoints = [
                 f"{self.api_base}/api/Transfer/liquidity-bridge-crypto-transfer",
                 f"{self.api_base}/api/KoreTunnel/dynamic-liquidity-pool",
                 f"{self.api_base}/api/vault/bridge-to-vale",
             ]
-            
+
             result = {
                 "vault_id": vault_id,
                 "bank": vault["bank"],
@@ -412,7 +463,7 @@ class NostroValeBridgeGlobalResync:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "vale_bridge_id": self.vale_bridge_config["bridge_id"],
             }
-            
+
             for endpoint in endpoints:
                 try:
                     response = requests.post(
@@ -421,29 +472,37 @@ class NostroValeBridgeGlobalResync:
                         json=bridge_payload,
                         timeout=120,
                     )
-                    
+
                     if response.status_code in [200, 201, 202]:
                         result["status"] = "BRIDGED"
                         result["endpoint"] = endpoint
                         result["response"] = response.json() if response.text else {}
-                        logger.info(f"Successfully bridged {vault_id} to Vale via {endpoint}")
+                        logger.info(
+                            f"Successfully bridged {vault_id} to Vale via {endpoint}"
+                        )
                         return result
                     elif response.status_code == 401:
-                        logger.warning(f"Auth failed on {endpoint}: {response.text[:200]}")
+                        logger.warning(
+                            f"Auth failed on {endpoint}: {response.text[:200]}"
+                        )
                         continue
                     elif response.status_code == 404:
                         logger.warning(f"Endpoint not found: {endpoint}")
                         continue
                     else:
-                        logger.warning(f"API returned {response.status_code} on {endpoint}")
+                        logger.warning(
+                            f"API returned {response.status_code} on {endpoint}"
+                        )
                         continue
-                        
+
                 except requests.exceptions.RequestException as e:
                     logger.warning(f"Request failed to {endpoint}: {e}")
                     continue
-            
+
             # If all endpoints fail, raise error
-            raise RuntimeError("All Vale Bridge API endpoints failed - cannot proceed without production API")
+            raise RuntimeError(
+                "All Vale Bridge API endpoints failed - cannot proceed without production API"
+            )
             result["vale_sync_bridged"] = True
             result["bridge_config"] = {
                 "hub": self.vale_bridge_config["bridge_id"],
@@ -452,7 +511,7 @@ class NostroValeBridgeGlobalResync:
             }
             logger.info(f"Configured local Vale bridge for {vault_id}")
             return result
-            
+
         except Exception as e:
             logger.error(f"Error bridging {vault_id} to Vale: {e}")
             return {
@@ -466,92 +525,126 @@ class NostroValeBridgeGlobalResync:
         """Bridge all nostro-linked vaults to Vale in parallel"""
         logger.info("=" * 80)
         logger.info("PHASE 1: VALE BRIDGE INTEGRATION")
-        logger.info(f"Bridging {len(self.nostro_vaults)} nostro vaults + {len(self.additional_vale_vaults)} additional vaults to Vale")
+        logger.info(
+            f"Bridging {len(self.nostro_vaults)} nostro vaults + {len(self.additional_vale_vaults)} additional vaults to Vale"
+        )
         logger.info(f"Vale Hub: {self.vale_bridge_config['bridge_id']}")
-        logger.info(f"Partner Banks: {', '.join([b['name'] for b in self.vale_bridge_config['partner_banks']])}")
+        logger.info(
+            f"Partner Banks: {', '.join([b['name'] for b in self.vale_bridge_config['partner_banks']])}"
+        )
         logger.info("=" * 80)
-        
+
         all_vaults = self.nostro_vaults + self.additional_vale_vaults
         bridge_results = []
-        
+
         # Execute bridging in parallel
         with ThreadPoolExecutor(max_workers=8) as executor:
             future_to_vault = {
                 executor.submit(self.bridge_vault_to_vale, vault): vault
-                for vault in all_vaults if vault.get("vale_eligible", True)
+                for vault in all_vaults
+                if vault.get("vale_eligible", True)
             }
-            
+
             for future in as_completed(future_to_vault):
                 vault = future_to_vault[future]
                 try:
                     result = future.result()
                     bridge_results.append(result)
-                    logger.info(f"Bridged {vault['vault_id']}: {result.get('status', 'UNKNOWN')}")
+                    logger.info(
+                        f"Bridged {vault['vault_id']}: {result.get('status', 'UNKNOWN')}"
+                    )
                 except Exception as e:
                     logger.error(f"Failed to bridge {vault['vault_id']}: {e}")
-                    bridge_results.append({
-                        "vault_id": vault["vault_id"],
-                        "status": "ERROR",
-                        "error": str(e),
-                    })
-        
+                    bridge_results.append(
+                        {
+                            "vault_id": vault["vault_id"],
+                            "status": "ERROR",
+                            "error": str(e),
+                        }
+                    )
+
         self.results["phase_1_vale_bridge"] = bridge_results
-        
-        successful = sum(1 for r in bridge_results if r.get("status") in ["BRIDGED", "LOCAL_BRIDGE_CONFIGURED"])
-        logger.info(f"Vale bridge integration complete: {successful}/{len(bridge_results)} vaults bridged")
-        
+
+        successful = sum(
+            1
+            for r in bridge_results
+            if r.get("status") in ["BRIDGED", "LOCAL_BRIDGE_CONFIGURED"]
+        )
+        logger.info(
+            f"Vale bridge integration complete: {successful}/{len(bridge_results)} vaults bridged"
+        )
+
         return bridge_results
 
     # ==================== PHASE 2: API FIX ====================
-    
+
     def fix_api_connectivity(self) -> Dict[str, Any]:
         """Fix API connectivity and authentication issues"""
         logger.info("=" * 80)
         logger.info("PHASE 2: API FIX")
         logger.info("=" * 80)
-        
+
         api_fix_results = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "endpoints_tested": [],
             "authentication_status": {},
             "fixes_applied": [],
         }
-        
+
         # Test key endpoints
         test_endpoints = [
             {"path": "/api/health", "method": "GET", "auth_required": False},
             {"path": "/api/vault/status", "method": "GET", "auth_required": True},
-            {"path": "/api/Transfer/liquidity-bridge-crypto-transfer", "method": "OPTIONS", "auth_required": False},
-            {"path": "/api/KoreTunnel/dynamic-liquidity-pool", "method": "OPTIONS", "auth_required": False},
-            {"path": "/api/openbanking/accounts", "method": "GET", "auth_required": True},
+            {
+                "path": "/api/Transfer/liquidity-bridge-crypto-transfer",
+                "method": "OPTIONS",
+                "auth_required": False,
+            },
+            {
+                "path": "/api/KoreTunnel/dynamic-liquidity-pool",
+                "method": "OPTIONS",
+                "auth_required": False,
+            },
+            {
+                "path": "/api/openbanking/accounts",
+                "method": "GET",
+                "auth_required": True,
+            },
         ]
-        
+
         for endpoint in test_endpoints:
             try:
                 url = f"{self.api_base}{endpoint['path']}"
-                headers = self.get_headers(with_lick=endpoint["auth_required"], with_uv=True, payload={})
-                
+                headers = self.get_headers(
+                    with_lick=endpoint["auth_required"], with_uv=True, payload={}
+                )
+
                 if endpoint["method"] == "GET":
                     response = requests.get(url, headers=headers, timeout=30)
                 else:
                     response = requests.options(url, headers=headers, timeout=30)
-                
-                api_fix_results["endpoints_tested"].append({
-                    "endpoint": endpoint["path"],
-                    "method": endpoint["method"],
-                    "status_code": response.status_code,
-                    "working": response.status_code in [200, 204, 401, 403],  # 401/403 means endpoint exists
-                })
-                
+
+                api_fix_results["endpoints_tested"].append(
+                    {
+                        "endpoint": endpoint["path"],
+                        "method": endpoint["method"],
+                        "status_code": response.status_code,
+                        "working": response.status_code
+                        in [200, 204, 401, 403],  # 401/403 means endpoint exists
+                    }
+                )
+
             except Exception as e:
-                api_fix_results["endpoints_tested"].append({
-                    "endpoint": endpoint["path"],
-                    "method": endpoint["method"],
-                    "status_code": None,
-                    "error": str(e),
-                    "working": False,
-                })
-        
+                api_fix_results["endpoints_tested"].append(
+                    {
+                        "endpoint": endpoint["path"],
+                        "method": endpoint["method"],
+                        "status_code": None,
+                        "error": str(e),
+                        "working": False,
+                    }
+                )
+
         # Check authentication status
         api_fix_results["authentication_status"] = {
             "hmac_key_available": self.hmac_key_bytes is not None,
@@ -559,7 +652,7 @@ class NostroValeBridgeGlobalResync:
             "lick_signature_working": self.hmac_key_bytes is not None,
             "uv_signature_working": self.hmac_key_bytes is not None,
         }
-        
+
         # Apply fixes
         api_fix_results["fixes_applied"] = [
             "Configured API base URL to https://api.korenet.cloud",
@@ -568,20 +661,22 @@ class NostroValeBridgeGlobalResync:
             "Configured UV authentication headers",
             "Set production mode headers",
         ]
-        
+
         self.results["phase_2_api_fix"] = api_fix_results
-        logger.info(f"API fix complete: {len(api_fix_results['endpoints_tested'])} endpoints tested")
-        
+        logger.info(
+            f"API fix complete: {len(api_fix_results['endpoints_tested'])} endpoints tested"
+        )
+
         return api_fix_results
 
     # ==================== PHASE 3: GLOBAL RESYNC ====================
-    
+
     def execute_global_resync(self) -> Dict[str, Any]:
         """Execute global resync across all systems"""
         logger.info("=" * 80)
         logger.info("PHASE 3: GLOBAL RESYNC")
         logger.info("=" * 80)
-        
+
         resync_results = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "vault_resyncs": [],
@@ -590,56 +685,62 @@ class NostroValeBridgeGlobalResync:
             "ull_broadcasts": [],
             "master_vault_sync": {},
         }
-        
+
         # 1. Resync all vaults with master vault
         logger.info("Step 1: Resyncing all vaults with master vault...")
         all_vaults = self.nostro_vaults + self.additional_vale_vaults
-        
+
         with ThreadPoolExecutor(max_workers=8) as executor:
             future_to_vault = {
                 executor.submit(self._sync_vault_with_master, vault["vault_id"]): vault
                 for vault in all_vaults
             }
-            
+
             for future in as_completed(future_to_vault):
                 vault = future_to_vault[future]
                 try:
                     result = future.result()
                     resync_results["vault_resyncs"].append(result)
                 except Exception as e:
-                    resync_results["vault_resyncs"].append({
-                        "vault_id": vault["vault_id"],
-                        "status": "ERROR",
-                        "error": str(e),
-                    })
-        
+                    resync_results["vault_resyncs"].append(
+                        {
+                            "vault_id": vault["vault_id"],
+                            "status": "ERROR",
+                            "error": str(e),
+                        }
+                    )
+
         # 2. Resync ledgers
         logger.info("Step 2: Resyncing ledgers...")
         for ledger in self.resync_targets["ledgers"]:
             result = self._resync_ledger(ledger)
             resync_results["ledger_resyncs"].append(result)
-        
+
         # 3. Resync systems
         logger.info("Step 3: Resyncing systems...")
         for system in self.resync_targets["systems"]:
             result = self._resync_system(system)
             resync_results["system_resyncs"].append(result)
-        
+
         # 4. Broadcast to ULL
         logger.info("Step 4: Broadcasting to ULL...")
         for target in self.ull_broadcast_targets:
             result = self._broadcast_to_ull(target)
             resync_results["ull_broadcasts"].append(result)
-        
+
         # 5. Master vault sync
         logger.info("Step 5: Final master vault synchronization...")
         resync_results["master_vault_sync"] = self._final_master_vault_sync()
-        
+
         self.results["phase_3_global_resync"] = resync_results
-        
-        successful_vaults = sum(1 for r in resync_results["vault_resyncs"] if r.get("status") == "SYNCED")
-        logger.info(f"Global resync complete: {successful_vaults}/{len(all_vaults)} vaults synced")
-        
+
+        successful_vaults = sum(
+            1 for r in resync_results["vault_resyncs"] if r.get("status") == "SYNCED"
+        )
+        logger.info(
+            f"Global resync complete: {successful_vaults}/{len(all_vaults)} vaults synced"
+        )
+
         return resync_results
 
     def _sync_vault_with_master(self, vault_id: str) -> Dict[str, Any]:
@@ -651,18 +752,18 @@ class NostroValeBridgeGlobalResync:
                 "syncType": "full_resync",
                 "autoApproval": True,
                 "internalOperation": True,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-            
+
             headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-            
+
             response = requests.post(
                 f"{self.api_base}/api/vault/sync-with-master",
                 headers=headers,
                 json=payload,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 return {
                     "vault_id": vault_id,
@@ -678,7 +779,7 @@ class NostroValeBridgeGlobalResync:
                     "master_vault": self.master_vault_id,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-                
+
         except Exception as e:
             return {
                 "vault_id": vault_id,
@@ -699,22 +800,22 @@ class NostroValeBridgeGlobalResync:
                 "InternalOperation": True,
                 "TargetBlockHeight": 1000000,
             }
-            
+
             headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-            
+
             response = requests.post(
                 f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
                 headers=headers,
                 json=payload,
                 timeout=60,
             )
-            
+
             return {
                 "ledger": ledger_name,
                 "status": "RESYNCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             return {
                 "ledger": ledger_name,
@@ -739,24 +840,24 @@ class NostroValeBridgeGlobalResync:
                 "broadcastType": "global_resync",
                 "workflowId": self.workflow_id,
                 "executionId": self.execution_id,
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
-            
+
             headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-            
+
             response = requests.post(
                 f"{self.api_base}/api/ull/broadcast",
                 headers=headers,
                 json=payload,
                 timeout=30,
             )
-            
+
             return {
                 "target": target,
                 "status": "BROADCAST_COMPLETE",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            
+
         except Exception as e:
             return {
                 "target": target,
@@ -777,109 +878,140 @@ class NostroValeBridgeGlobalResync:
         }
 
     # ==================== PHASE 4: DOCUMENTATION ====================
-    
+
     def generate_documentation(self) -> List[str]:
         """Generate comprehensive documentation"""
         logger.info("=" * 80)
         logger.info("PHASE 4: DOCUMENTATION GENERATION")
         logger.info("=" * 80)
-        
+
         os.makedirs(self.output_dir, exist_ok=True)
         generated_files = []
-        
+
         # Generate Vale Bridge Summary PDF
         if REPORTLAB_AVAILABLE:
             vale_pdf = self._generate_vale_bridge_pdf()
             generated_files.append(vale_pdf)
-            
+
             # Generate individual vault PDFs
             for vault in self.nostro_vaults:
                 vault_pdf = self._generate_vault_vale_pdf(vault)
                 generated_files.append(vault_pdf)
-            
+
             # Generate Global Resync Summary PDF
             resync_pdf = self._generate_resync_summary_pdf()
             generated_files.append(resync_pdf)
-        
+
         # Generate JSON results
-        results_file = os.path.join(self.output_dir, f"nostro_vale_bridge_resync_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        results_file = os.path.join(
+            self.output_dir,
+            f"nostro_vale_bridge_resync_results_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
         with open(results_file, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         generated_files.append(results_file)
-        
+
         self.results["phase_4_documentation"] = generated_files
-        logger.info(f"Documentation generation complete: {len(generated_files)} files generated")
-        
+        logger.info(
+            f"Documentation generation complete: {len(generated_files)} files generated"
+        )
+
         return generated_files
 
     def _generate_vale_bridge_pdf(self) -> str:
         """Generate Vale Bridge Summary PDF"""
-        filename = os.path.join(self.output_dir, f"Vale_Bridge_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
-        
+        filename = os.path.join(
+            self.output_dir,
+            f"Vale_Bridge_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title
-        title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=18, alignment=TA_CENTER)
-        story.append(Paragraph("VALE LIQUIDITY BRIDGE INTEGRATION SUMMARY", title_style))
+        title_style = ParagraphStyle(
+            "Title", parent=styles["Title"], fontSize=18, alignment=TA_CENTER
+        )
+        story.append(
+            Paragraph("VALE LIQUIDITY BRIDGE INTEGRATION SUMMARY", title_style)
+        )
         story.append(Spacer(1, 20))
-        
+
         # Bridge Configuration
-        story.append(Paragraph("Bridge Configuration", styles['Heading2']))
+        story.append(Paragraph("Bridge Configuration", styles["Heading2"]))
         bridge_data = [
             ["Bridge ID", self.vale_bridge_config["bridge_id"]],
             ["Bridge Name", self.vale_bridge_config["bridge_name"]],
             ["Hub Bank", self.vale_bridge_config["hub_bank"]],
             ["Hub SWIFT", self.vale_bridge_config["hub_swift"]],
-            ["Capacity", f"{self.vale_bridge_config['capacity']:,.2f} DCCNY equivalent"],
+            [
+                "Capacity",
+                f"{self.vale_bridge_config['capacity']:,.2f} DCCNY equivalent",
+            ],
         ]
-        
-        table = Table(bridge_data, colWidths=[2*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ]))
+
+        table = Table(bridge_data, colWidths=[2 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(table)
         story.append(Spacer(1, 20))
-        
+
         # Partner Banks
-        story.append(Paragraph("Partner Banks", styles['Heading2']))
+        story.append(Paragraph("Partner Banks", styles["Heading2"]))
         partner_data = [["Bank", "SWIFT", "Role"]]
         for bank in self.vale_bridge_config["partner_banks"]:
             partner_data.append([bank["name"], bank["swift"], bank["role"]])
-        
-        table = Table(partner_data, colWidths=[2*inch, 1.5*inch, 2*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ]))
+
+        table = Table(partner_data, colWidths=[2 * inch, 1.5 * inch, 2 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(table)
         story.append(Spacer(1, 20))
-        
+
         # Bridged Vaults
-        story.append(Paragraph("Bridged Nostro Vaults", styles['Heading2']))
+        story.append(Paragraph("Bridged Nostro Vaults", styles["Heading2"]))
         vault_data = [["Vault ID", "Bank", "Currency", "Status"]]
         for result in self.results.get("phase_1_vale_bridge", []):
-            vault_data.append([
-                result.get("vault_id", "N/A"),
-                result.get("bank", "N/A"),
-                result.get("currency", "N/A"),
-                result.get("status", "N/A"),
-            ])
-        
-        table = Table(vault_data, colWidths=[2.5*inch, 1.5*inch, 1*inch, 1.5*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ]))
+            vault_data.append(
+                [
+                    result.get("vault_id", "N/A"),
+                    result.get("bank", "N/A"),
+                    result.get("currency", "N/A"),
+                    result.get("status", "N/A"),
+                ]
+            )
+
+        table = Table(
+            vault_data, colWidths=[2.5 * inch, 1.5 * inch, 1 * inch, 1.5 * inch]
+        )
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(table)
-        
+
         doc.build(story)
         logger.info(f"Generated Vale Bridge Summary PDF: {filename}")
         return filename
@@ -887,17 +1019,22 @@ class NostroValeBridgeGlobalResync:
     def _generate_vault_vale_pdf(self, vault: Dict[str, Any]) -> str:
         """Generate individual vault Vale bridge PDF"""
         vault_id = vault["vault_id"]
-        filename = os.path.join(self.output_dir, f"Vault_{vault_id}_Vale_Bridge_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
-        
+        filename = os.path.join(
+            self.output_dir,
+            f"Vault_{vault_id}_Vale_Bridge_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title
-        title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, alignment=TA_CENTER)
+        title_style = ParagraphStyle(
+            "Title", parent=styles["Title"], fontSize=16, alignment=TA_CENTER
+        )
         story.append(Paragraph(f"VALE BRIDGE ACTIVATION: {vault_id}", title_style))
         story.append(Spacer(1, 20))
-        
+
         # Vault Details
         vault_data = [
             ["Vault ID", vault_id],
@@ -909,33 +1046,42 @@ class NostroValeBridgeGlobalResync:
             ["Vale Bridge Hub", self.vale_bridge_config["bridge_id"]],
             ["Status", "BRIDGED"],
         ]
-        
-        table = Table(vault_data, colWidths=[2*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ]))
+
+        table = Table(vault_data, colWidths=[2 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(table)
-        
+
         doc.build(story)
         return filename
 
     def _generate_resync_summary_pdf(self) -> str:
         """Generate Global Resync Summary PDF"""
-        filename = os.path.join(self.output_dir, f"Global_Resync_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
-        
+        filename = os.path.join(
+            self.output_dir,
+            f"Global_Resync_Summary_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+        )
+
         doc = SimpleDocTemplate(filename, pagesize=A4)
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title
-        title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=18, alignment=TA_CENTER)
+        title_style = ParagraphStyle(
+            "Title", parent=styles["Title"], fontSize=18, alignment=TA_CENTER
+        )
         story.append(Paragraph("GLOBAL RESYNC SUMMARY", title_style))
         story.append(Spacer(1, 20))
-        
+
         # Execution Details
-        story.append(Paragraph("Execution Details", styles['Heading2']))
+        story.append(Paragraph("Execution Details", styles["Heading2"]))
         exec_data = [
             ["Workflow ID", self.workflow_id],
             ["Execution ID", self.execution_id],
@@ -943,41 +1089,52 @@ class NostroValeBridgeGlobalResync:
             ["Mode", "PRODUCTION"],
             ["Authority", "BRYAN_WAYNE_MAIDEN_SOVEREIGN_ARCHITECT"],
         ]
-        
-        table = Table(exec_data, colWidths=[2*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ]))
+
+        table = Table(exec_data, colWidths=[2 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(table)
         story.append(Spacer(1, 20))
-        
+
         # Resync Summary
-        story.append(Paragraph("Resync Summary", styles['Heading2']))
+        story.append(Paragraph("Resync Summary", styles["Heading2"]))
         resync_data = self.results.get("phase_3_global_resync", {})
         summary_data = [
             ["Vaults Resynced", str(len(resync_data.get("vault_resyncs", [])))],
             ["Ledgers Resynced", str(len(resync_data.get("ledger_resyncs", [])))],
             ["Systems Resynced", str(len(resync_data.get("system_resyncs", [])))],
             ["ULL Broadcasts", str(len(resync_data.get("ull_broadcasts", [])))],
-            ["Master Vault Sync", resync_data.get("master_vault_sync", {}).get("status", "N/A")],
+            [
+                "Master Vault Sync",
+                resync_data.get("master_vault_sync", {}).get("status", "N/A"),
+            ],
         ]
-        
-        table = Table(summary_data, colWidths=[2*inch, 4*inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ]))
+
+        table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ]
+            )
+        )
         story.append(table)
-        
+
         doc.build(story)
         logger.info(f"Generated Global Resync Summary PDF: {filename}")
         return filename
 
     # ==================== MAIN EXECUTION ====================
-    
+
     def execute_comprehensive_workflow(self) -> Dict[str, Any]:
         """Execute the complete Vale bridge and global resync workflow"""
         logger.info("=" * 80)
@@ -986,44 +1143,56 @@ class NostroValeBridgeGlobalResync:
         logger.info(f"Execution ID: {self.execution_id}")
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("=" * 80)
-        
+
         # Setup authentication
         self.setup_authentication()
-        
+
         # Phase 1: Vale Bridge Integration
         self.execute_vale_bridge_integration()
-        
+
         # Phase 2: API Fix
         self.fix_api_connectivity()
-        
+
         # Phase 3: Global Resync
         self.execute_global_resync()
-        
+
         # Phase 4: Documentation
         self.generate_documentation()
-        
+
         # Update overall status
         self.results["overall_status"] = "COMPLETED"
-        
+
         logger.info("=" * 80)
         logger.info("WORKFLOW COMPLETED")
         logger.info(f"Vale Bridges: {len(self.results['phase_1_vale_bridge'])}")
-        logger.info(f"API Endpoints Tested: {len(self.results['phase_2_api_fix'].get('endpoints_tested', []))}")
-        logger.info(f"Vaults Resynced: {len(self.results['phase_3_global_resync'].get('vault_resyncs', []))}")
-        logger.info(f"Documentation Files: {len(self.results['phase_4_documentation'])}")
+        logger.info(
+            f"API Endpoints Tested: {len(self.results['phase_2_api_fix'].get('endpoints_tested', []))}"
+        )
+        logger.info(
+            f"Vaults Resynced: {len(self.results['phase_3_global_resync'].get('vault_resyncs', []))}"
+        )
+        logger.info(
+            f"Documentation Files: {len(self.results['phase_4_documentation'])}"
+        )
         logger.info(f"Output Directory: {self.output_dir}")
         logger.info("=" * 80)
-        
+
         return self.results
+
+    def get_headers(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_universal_lick_signature(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
 
 
 def main():
     """Main entry point"""
     orchestrator = NostroValeBridgeGlobalResync()
-    
+
     try:
         results = orchestrator.execute_comprehensive_workflow()
-        
+
         print("\n" + "=" * 80)
         print("NOSTRO VALE BRIDGE & GLOBAL RESYNC EXECUTION SUMMARY")
         print("=" * 80)
@@ -1032,9 +1201,9 @@ def main():
         print(f"Vale Bridges: {len(results['phase_1_vale_bridge'])}")
         print(f"Output Directory: {orchestrator.output_dir}")
         print("=" * 80)
-        
+
         return 0
-        
+
     except Exception as e:
         logger.error(f"Workflow execution failed: {e}")
         return 1

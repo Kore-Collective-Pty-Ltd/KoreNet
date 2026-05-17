@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pay Pack v77.7.7 PDF Generator for Joel Cox Advocates 2M USD Payment"""
+"""Pay Pack v7.7.7 PDF Generator for Joel Cox Advocates 2M USD Payment"""
 import hashlib, json, uuid, sys, os
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -73,18 +73,18 @@ TX_JOEL_COX = {
 
 if __name__ == "__main__":
     print("=" * 80)
-    print("PAY PACK V77.7.7 - JOEL COX ADVOCATES 2M USD PAYMENT")
+    print("PAY PACK V7.7.7 - JOEL COX ADVOCATES 2M USD PAYMENT")
     print("Citibank Sender Branding - Locked In")
     print("=" * 80)
     
     output_path = generate_final_pack_for_transaction(TX_JOEL_COX, str(EXEC_DIR))
     
-    # Rename to Pay Pack v77.7.7 format
+    # Rename to Pay Pack v7.7.7 format
     new_name = f"PAY_PACK_V777_2M_USD_Joel_Cox_Advocates_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
     new_path = EXEC_DIR / new_name
     os.rename(output_path, new_path)
     
-    print(f"\nPay Pack v77.7.7 Generated: {new_path}")
+    print(f"\nPay Pack v7.7.7 Generated: {new_path}")
     print(f"Pages: 22 (Locked-In Template)")
     print(f"Sender Branding: Citibank N.A. (#003087)")
     print(f"KoreID: {TX_JOEL_COX['kore_id']}")

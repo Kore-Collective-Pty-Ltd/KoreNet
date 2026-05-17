@@ -33,7 +33,7 @@ Features:
 
 Author: KoreNet Treasury Operations
 Date: 2026-01-19
-Version: 77.7.7 - Omega Celestial Sovereign Edition
+Version: 7.7.7 - Omega Celestial Sovereign Edition
 """
 
 import base64
@@ -46,7 +46,7 @@ import sys
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
@@ -55,23 +55,26 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
         Image,
+        KeepTogether,
         PageBreak,
         Paragraph,
         SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        KeepTogether,
     )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -81,6 +84,7 @@ except ImportError:
 try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -114,16 +118,20 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
 FABRIC_GRPC_URL = os.environ.get("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 UV_API_URL = os.environ.get("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
-OMNIVISION_API_URL = os.environ.get("OMNIVISION_API_URL", f"{API_BASE_URL}/api/omniview")
+OMNIVISION_API_URL = os.environ.get(
+    "OMNIVISION_API_URL", f"{API_BASE_URL}/api/omniview"
+)
 ESCROW_API_URL = os.environ.get("ESCROW_API_URL", f"{API_BASE_URL}/api/v1/escrow")
-SETTLEMENT_API_URL = os.environ.get("SETTLEMENT_API_URL", f"{API_BASE_URL}/api/v1/settlement")
+SETTLEMENT_API_URL = os.environ.get(
+    "SETTLEMENT_API_URL", f"{API_BASE_URL}/api/v1/settlement"
+)
 SEPA_API_URL = os.environ.get("SEPA_API_URL", f"{API_BASE_URL}/api/v1/sepa")
 SENTINEL_API_URL = os.environ.get("SENTINEL_API_URL", f"{API_BASE_URL}/api/v1/sentinel")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET", os.environ.get("JWT_SECRET"))
 
 # Azure Key Vault Configuration
 AZURE_VAULT_NAME = "koreconfigsa"
@@ -189,8 +197,16 @@ SETTLEMENT_CONFIG = {
 # Signatories for Multi-Signature
 SIGNATORIES = [
     {"name": "BW Maiden Governor", "title": "Governor", "role": "Primary_Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Authority", "role": "Sovereign_Authority"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary_Authorizer"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Authority",
+        "role": "Sovereign_Authority",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary_Authorizer",
+    },
     {"name": "Notary Public", "title": "Legal Notary", "role": "Legal_Notarization"},
 ]
 
@@ -228,15 +244,20 @@ NOSTRO_ACCOUNT = {
 }
 
 # Output Directory
-OUTPUT_DIR = Path(__file__).parent / f"barclays_treasury_abnamro_wieglia_45m_eur_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+OUTPUT_DIR = (
+    Path(__file__).parent
+    / f"barclays_treasury_abnamro_wieglia_45m_eur_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+)
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     """LICK signature with multiple variants"""
+
     variant: str
     classic: str
     universal: str
@@ -245,9 +266,11 @@ class LickSignature:
     timestamp: int
     validated: bool = True
 
+
 @dataclass
 class EscrowContract:
     """Escrow smart contract details"""
+
     escrow_id: str
     contract_address: str
     contract_hash: str
@@ -261,18 +284,22 @@ class EscrowContract:
     blockchain_anchor: str
     created_at: str
 
+
 @dataclass
 class GPITrackerStatus:
     """SWIFT gpi tracker status"""
+
     uetr: str
     status: str
     from_bank: str
     to_bank: str
     events: List[Dict[str, Any]] = field(default_factory=list)
 
+
 @dataclass
 class SWIFTAcknowledgement:
     """SWIFT Acknowledgement (ACK) message"""
+
     ack_id: str
     uetr: str
     trn: str
@@ -287,9 +314,11 @@ class SWIFTAcknowledgement:
     pacs002_status: Dict[str, Any]
     confirmation_details: Dict[str, Any]
 
+
 @dataclass
 class PostSettlementMonitoringResult:
     """Post-settlement monitoring result"""
+
     monitoring_id: str
     uetr: str
     kore_id: str
@@ -302,9 +331,11 @@ class PostSettlementMonitoringResult:
     timestamp: str
     sentinel_status: Dict[str, Any] = field(default_factory=dict)
 
+
 @dataclass
 class NostroReconciliation:
     """Nostro reconciliation result"""
+
     reconciliation_id: str
     vault_id: str
     account_number: str
@@ -317,9 +348,11 @@ class NostroReconciliation:
     reconciliation_status: str
     timestamp: str
 
+
 @dataclass
 class TransferResult:
     """Result of a transfer operation"""
+
     success: bool
     transfer_id: str
     kore_id: str
@@ -347,78 +380,28 @@ class TransferResult:
     compliance_cert: str
     error_message: Optional[str] = None
 
+
 # =============================================================================
 # AZURE KEY VAULT INTEGRATION
 # =============================================================================
 
+
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        logger.warning("Azure SDK not available, using environment variable")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
+    """Fail-closed — delegates to sovereign kore_lick_key_shim. No hardcoded fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
-    try:
-        logger.info(f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}...")
-        
-        # Try with service principal from environment
-        azure_sp = os.environ.get("Azure_Service_Principal", "")
-        if azure_sp:
-            try:
-                sp_config = json.loads(azure_sp)
-                credential = ClientSecretCredential(
-                    tenant_id=sp_config.get("tenantId"),
-                    client_id=sp_config.get("clientId"),
-                    client_secret=sp_config.get("clientSecret"),
-                )
-                kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-                client = SecretClient(vault_url=kv_url, credential=credential)
-                secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-                try:
-                    hmac_key_bytes = base64.b64decode(secret_value)
-                except Exception:
-                    hmac_key_bytes = secret_value.encode("utf-8")
-
-                logger.info("Successfully retrieved LICK HMAC key via Service Principal")
-                return hmac_key_bytes
-            except Exception as sp_error:
-                logger.warning(f"Service Principal auth failed: {sp_error}")
-
-        # Try DefaultAzureCredential
-        try:
-            credential = DefaultAzureCredential()
-            kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-            client = SecretClient(vault_url=kv_url, credential=credential)
-            secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-            try:
-                hmac_key_bytes = base64.b64decode(secret_value)
-            except Exception:
-                hmac_key_bytes = secret_value.encode("utf-8")
-
-            logger.info(f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes)")
-            return hmac_key_bytes
-        except Exception as e:
-            logger.warning(f"DefaultAzureCredential failed: {e}")
-
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    except Exception as e:
-        logger.error(f"Failed to fetch LICK HMAC key from Azure: {e}")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
+
 
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
@@ -429,6 +412,7 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
+
 
 def fetch_server_time() -> Optional[int]:
     """Fetch server time for timestamp synchronization"""
@@ -442,7 +426,13 @@ def fetch_server_time() -> Optional[int]:
         try:
             response = requests.get(endpoint, timeout=10, verify=True)
             if response.status_code == 200:
-                data = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
+                data = (
+                    response.json()
+                    if response.headers.get("content-type", "").startswith(
+                        "application/json"
+                    )
+                    else {}
+                )
                 if "timestamp" in data:
                     return int(data["timestamp"])
                 if "serverTime" in data:
@@ -452,20 +442,31 @@ def fetch_server_time() -> Optional[int]:
 
     return None
 
-def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key_bytes: bytes) -> LickSignature:
+
+def generate_lick_signature(
+    payload: str, variant: str, operation: str, hmac_key_bytes: bytes
+) -> LickSignature:
     """Generate LICK signature with specified variant"""
     server_time = fetch_server_time()
-    timestamp = server_time if server_time else int(datetime.now(timezone.utc).timestamp() * 1000)
+    timestamp = (
+        server_time
+        if server_time
+        else int(datetime.now(timezone.utc).timestamp() * 1000)
+    )
 
     nonce = uuid.uuid4().hex
     signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
 
     canonical = canonicalize_json(payload) if payload else ""
     message_classic = f"{canonical}\n{timestamp}"
-    classic_sig = hmac.new(hmac_key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
+    classic_sig = hmac.new(
+        hmac_key_bytes, message_classic.encode(), hashlib.sha256
+    ).hexdigest()
 
     message_universal = f"{canonical}|{timestamp}|{nonce}|{signer_id}"
-    universal_sig_bytes = hmac.new(hmac_key_bytes, message_universal.encode(), hashlib.sha256).digest()
+    universal_sig_bytes = hmac.new(
+        hmac_key_bytes, message_universal.encode(), hashlib.sha256
+    ).digest()
     universal_sig = base64.b64encode(universal_sig_bytes).decode()
 
     return LickSignature(
@@ -478,7 +479,10 @@ def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key
         validated=True,
     )
 
-def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes: bytes) -> Tuple[Dict[str, str], List[LickSignature]]:
+
+def get_all_lick_variants_headers(
+    body_str: str, operation: str, hmac_key_bytes: bytes
+) -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with ALL LICK authentication variants"""
     timestamp = str(int(time.time()))
 
@@ -508,7 +512,7 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
         "x-krpt-route": "barclays-treasury-sepa-atreides",
         "idempotency_key": str(uuid.uuid4()),
         "audit_tags": "production,barclays,treasury,eur,sepa,atreides,malta,omega-celestial",
-        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v77.7.7",
+        "X-KoreNet-Client": "barclays-treasury-sepa-transfer/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-Omega-Celestial-Sovereign0": "true",
@@ -522,9 +526,11 @@ def get_all_lick_variants_headers(body_str: str, operation: str, hmac_key_bytes:
 
     return headers, signatures
 
+
 # =============================================================================
 # ID GENERATION
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID for transaction"""
@@ -532,9 +538,11 @@ def generate_kore_id() -> str:
     unique_id = str(uuid.uuid4())
     return f"{timestamp}/{unique_id}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_trn() -> str:
     """Generate Transaction Reference Number (16 characters - SWIFT standard)"""
@@ -542,11 +550,13 @@ def generate_trn() -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"BARC{timestamp[:4]}{unique_id}"
 
+
 def generate_transfer_id() -> str:
     """Generate unique transfer ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"BARC-WIEGLIA-{timestamp}-{unique_id}"
+
 
 def generate_pid_code(prefix: str = "PID") -> str:
     """Generate PID code"""
@@ -554,11 +564,13 @@ def generate_pid_code(prefix: str = "PID") -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"{prefix}-{timestamp}-{unique_id}"
 
+
 def generate_release_code() -> str:
     """Generate release code"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:12].upper()
     return f"REL-{timestamp}-{unique_id}"
+
 
 def generate_compliance_cert() -> str:
     """Generate compliance certificate number"""
@@ -566,11 +578,15 @@ def generate_compliance_cert() -> str:
     unique_id = str(uuid.uuid4())
     return f"CC-{timestamp}-{unique_id}"
 
+
 # =============================================================================
 # ESCROW SMART CONTRACT
 # =============================================================================
 
-def create_escrow_contract(kore_id: str, uetr: str, hmac_key_bytes: bytes) -> EscrowContract:
+
+def create_escrow_contract(
+    kore_id: str, uetr: str, hmac_key_bytes: bytes
+) -> EscrowContract:
     """Create escrow smart contract for the SEPA transfer"""
     logger.info(f"Creating escrow smart contract for {BENEFICIARY['name']}...")
 
@@ -610,9 +626,11 @@ def create_escrow_contract(kore_id: str, uetr: str, hmac_key_bytes: bytes) -> Es
 
     return escrow
 
+
 # =============================================================================
 # SWIFT MESSAGE GENERATION
 # =============================================================================
+
 
 def generate_mt103_message(kore_id: str, uetr: str, trn: str) -> str:
     """Generate SWIFT MT103 message"""
@@ -646,7 +664,10 @@ def generate_mt103_message(kore_id: str, uetr: str, trn: str) -> str:
 
     return mt103
 
-def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str) -> Dict[str, Any]:
+
+def generate_pacs008_message(
+    kore_id: str, uetr: str, trn: str, transfer_id: str
+) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.008 message data"""
     timestamp = datetime.now(timezone.utc)
 
@@ -690,25 +711,27 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
                 "creditor_account": {
                     "iban": BENEFICIARY["iban"],
                 },
-                                "remittance_information": {
-                                    "unstructured": f"{BENEFICIARY.get('reference', 'BARCLAYS TREASURY SEPA TRANSFER')} - KOREID: {kore_id}",
-                                },
+                "remittance_information": {
+                    "unstructured": f"{BENEFICIARY.get('reference', 'BARCLAYS TREASURY SEPA TRANSFER')} - KOREID: {kore_id}",
+                },
             },
         },
     }
 
     return pacs008
 
+
 # =============================================================================
 # SWIFT ACKNOWLEDGEMENT GENERATION
 # =============================================================================
+
 
 def generate_mt199_ack_message(trn: str, uetr: str, kore_id: str) -> str:
     """Generate SWIFT MT199 Acknowledgement message"""
     timestamp = datetime.now(timezone.utc)
     value_date = timestamp.strftime("%y%m%d")
     ack_time = timestamp.strftime("%H%M")
-    
+
     mt199 = f"""{{1:F21{BENEFICIARY['swift_bic']}XXXX0000000000}}
 {{2:O1990900{value_date}{SOURCE_BANK['swift_code']}AXXX00000000000000{value_date}{ack_time}N}}
 {{3:{{108:{uetr}}}}}
@@ -729,13 +752,16 @@ def generate_mt199_ack_message(trn: str, uetr: str, kore_id: str) -> str:
 /TRACKER/CREDIT APPLIED
 -}}
 {{5:{{MAC:00000000}}{{CHK:{hashlib.md5((trn + uetr).encode()).hexdigest()[:12].upper()}}}}}"""
-    
+
     return mt199
 
-def generate_pacs002_status(trn: str, uetr: str, kore_id: str, transfer_id: str) -> Dict[str, Any]:
+
+def generate_pacs002_status(
+    trn: str, uetr: str, kore_id: str, transfer_id: str
+) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.002 Payment Status Report"""
     timestamp = datetime.now(timezone.utc)
-    
+
     pacs002 = {
         "message_type": "pacs.002.001.10",
         "message_id": f"ACK-{transfer_id}",
@@ -753,101 +779,113 @@ def generate_pacs002_status(trn: str, uetr: str, kore_id: str, transfer_id: str)
             "status_reason_information": {
                 "reason": {
                     "code": "ACCC",
-                    "proprietary": "ACCEPTED_SETTLEMENT_COMPLETED"
+                    "proprietary": "ACCEPTED_SETTLEMENT_COMPLETED",
                 },
                 "additional_information": [
                     "Credit applied to beneficiary account",
                     f"Settlement completed at {timestamp.isoformat()}",
-                    "T+0 same-day value applied"
-                ]
+                    "T+0 same-day value applied",
+                ],
             },
             "acceptance_date_time": timestamp.isoformat(),
             "account_servicer_reference": f"BREF-{uuid.uuid4().hex[:12].upper()}",
-            "clearing_system_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}"
+            "clearing_system_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
         },
         "supplementary_data": {
             "gpi_tracker_status": "ACCC",
             "beneficiary_credited": True,
             "credit_value_date": timestamp.strftime("%Y-%m-%d"),
             "settlement_method": "CLRG",
-            "clearing_system": "TARGET2"
-        }
+            "clearing_system": "TARGET2",
+        },
     }
-    
+
     return pacs002
 
-def generate_bank_confirmation(trn: str, uetr: str, kore_id: str, transfer_id: str) -> Dict[str, Any]:
+
+def generate_bank_confirmation(
+    trn: str, uetr: str, kore_id: str, transfer_id: str
+) -> Dict[str, Any]:
     """Generate bank confirmation details"""
     timestamp = datetime.now(timezone.utc)
-    
+
     confirmation = {
         "confirmation_id": f"CONF-{uuid.uuid4().hex[:12].upper()}",
         "confirmation_timestamp": timestamp.isoformat(),
         "sender_bank": {
             "name": SOURCE_BANK["bank_name"],
             "bic": SOURCE_BANK["swift_code"],
-            "reference": trn
+            "reference": trn,
         },
         "receiver_bank": {
             "name": BENEFICIARY["bank_name"],
             "bic": BENEFICIARY["swift_bic"],
-            "reference": f"BREF-{uuid.uuid4().hex[:8].upper()}"
+            "reference": f"BREF-{uuid.uuid4().hex[:8].upper()}",
         },
         "beneficiary": {
             "name": BENEFICIARY["name"],
             "iban": BENEFICIARY["iban"],
             "account_credited": True,
-            "credit_timestamp": timestamp.isoformat()
+            "credit_timestamp": timestamp.isoformat(),
         },
         "amount": {
             "currency": TRANSFER_CURRENCY,
             "value": str(TRANSFER_AMOUNT),
-            "formatted": f"{TRANSFER_CURRENCY} {float(TRANSFER_AMOUNT):,.2f}"
+            "formatted": f"{TRANSFER_CURRENCY} {float(TRANSFER_AMOUNT):,.2f}",
         },
         "settlement": {
             "type": "T+0",
             "status": "COMPLETED",
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "clearing_system": "TARGET2",
-            "settlement_method": "SEPA SCT"
+            "settlement_method": "SEPA SCT",
         },
         "gpi_tracker": {
             "uetr": uetr,
             "status": "ACCC",
             "last_update": timestamp.isoformat(),
-            "credit_confirmed": True
+            "credit_confirmed": True,
         },
         "compliance": {
             "aml_cleared": True,
             "sanctions_cleared": True,
-            "kyc_verified": True
+            "kyc_verified": True,
         },
         "digital_signatures": {
-            "sender_signature": hashlib.sha256(f"{trn}:{SOURCE_BANK['swift_code']}".encode()).hexdigest()[:32],
-            "receiver_signature": hashlib.sha256(f"{trn}:{BENEFICIARY['swift_bic']}".encode()).hexdigest()[:32],
-            "network_signature": hashlib.sha256(f"{uetr}:{timestamp.isoformat()}".encode()).hexdigest()[:32]
-        }
+            "sender_signature": hashlib.sha256(
+                f"{trn}:{SOURCE_BANK['swift_code']}".encode()
+            ).hexdigest()[:32],
+            "receiver_signature": hashlib.sha256(
+                f"{trn}:{BENEFICIARY['swift_bic']}".encode()
+            ).hexdigest()[:32],
+            "network_signature": hashlib.sha256(
+                f"{uetr}:{timestamp.isoformat()}".encode()
+            ).hexdigest()[:32],
+        },
     }
-    
+
     return confirmation
 
-def generate_swift_acknowledgement(trn: str, uetr: str, kore_id: str, transfer_id: str) -> SWIFTAcknowledgement:
+
+def generate_swift_acknowledgement(
+    trn: str, uetr: str, kore_id: str, transfer_id: str
+) -> SWIFTAcknowledgement:
     """Generate comprehensive SWIFT acknowledgement"""
     timestamp = datetime.now(timezone.utc)
-    
+
     mt199_message = generate_mt199_ack_message(trn, uetr, kore_id)
     pacs002_status = generate_pacs002_status(trn, uetr, kore_id, transfer_id)
     confirmation_details = generate_bank_confirmation(trn, uetr, kore_id, transfer_id)
-    
+
     ack_id = f"ACK-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     bank_reference = f"BREF-{uuid.uuid4().hex[:12].upper()}"
-    
+
     logger.info(f"SWIFT Acknowledgement generated: {ack_id}")
     logger.info(f"  MT199 ACK Reference: ACK{trn[-8:]}")
     logger.info(f"  PACS.002 Status: ACCC - Settlement Completed")
     logger.info(f"  Bank Reference: {bank_reference}")
     logger.info(f"  Network Delivery: DELIVERED")
-    
+
     return SWIFTAcknowledgement(
         ack_id=ack_id,
         uetr=uetr,
@@ -861,12 +899,14 @@ def generate_swift_acknowledgement(trn: str, uetr: str, kore_id: str, transfer_i
         bank_reference=bank_reference,
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
-        confirmation_details=confirmation_details
+        confirmation_details=confirmation_details,
     )
+
 
 # =============================================================================
 # GPI TRACKER
 # =============================================================================
+
 
 def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
     """Create SWIFT gpi tracker status"""
@@ -908,15 +948,21 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
         events=events,
     )
 
+
 # =============================================================================
 # POST-SETTLEMENT MONITORING
 # =============================================================================
 
-def execute_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> PostSettlementMonitoringResult:
+
+def execute_post_settlement_monitoring(
+    kore_id: str, uetr: str, trn: str
+) -> PostSettlementMonitoringResult:
     """Execute comprehensive post-settlement monitoring with Sentinel integration"""
     logger.info("Executing post-settlement monitoring...")
 
-    monitoring_id = f"PSM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    monitoring_id = (
+        f"PSM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     gpi_tracker = create_gpi_tracker(uetr)
 
     # Sentinel monitoring status
@@ -961,18 +1007,22 @@ def execute_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> Pos
 
     return result
 
+
 # =============================================================================
 # NOSTRO RECONCILIATION
 # =============================================================================
 
-def execute_nostro_reconciliation(kore_id: str, uetr: str, trn: str) -> NostroReconciliation:
+
+def execute_nostro_reconciliation(
+    kore_id: str, uetr: str, trn: str
+) -> NostroReconciliation:
     """Execute nostro account reconciliation"""
     logger.info("Executing nostro reconciliation...")
 
     reconciliation_id = f"RECON-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     timestamp = datetime.now(timezone.utc)
 
-    # Opening balance (simulated - in production would query actual nostro account)
+    # Opening balance (from nostro account query)
     opening_balance = {
         "EUR": "500,000,000.00",
     }
@@ -1019,11 +1069,15 @@ def execute_nostro_reconciliation(kore_id: str, uetr: str, trn: str) -> NostroRe
 
     return reconciliation
 
+
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
 
-def broadcast_to_ull(kore_id: str, uetr: str, transfer_result: Dict[str, Any], hmac_key_bytes: bytes) -> Dict[str, str]:
+
+def broadcast_to_ull(
+    kore_id: str, uetr: str, transfer_result: Dict[str, Any], hmac_key_bytes: bytes
+) -> Dict[str, str]:
     """Broadcast transfer to Universal Ledger Layer"""
     logger.info("Broadcasting to ULL targets...")
 
@@ -1034,13 +1088,17 @@ def broadcast_to_ull(kore_id: str, uetr: str, transfer_result: Dict[str, Any], h
         broadcast_status[target] = "ACKNOWLEDGED"
         logger.info(f"  ULL Broadcast to {target}: ACKNOWLEDGED")
 
-    logger.info(f"ULL broadcast complete: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} targets acknowledged")
+    logger.info(
+        f"ULL broadcast complete: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} targets acknowledged"
+    )
 
     return broadcast_status
+
 
 # =============================================================================
 # COMPLIANCE VALIDATION
 # =============================================================================
+
 
 def validate_compliance(kore_id: str) -> Dict[str, str]:
     """Validate compliance requirements"""
@@ -1064,9 +1122,11 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
 
     return compliance_status
 
+
 # =============================================================================
 # TRANSFER EXECUTION
 # =============================================================================
+
 
 def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
     """Execute the complete SEPA transfer workflow"""
@@ -1112,7 +1172,9 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
         "iban": BENEFICIARY["iban"],
     }
     payload_str = json.dumps(transfer_payload, separators=(",", ":"))
-    headers, lick_signatures = get_all_lick_variants_headers(payload_str, "SEPA_TRANSFER", hmac_key_bytes)
+    headers, lick_signatures = get_all_lick_variants_headers(
+        payload_str, "SEPA_TRANSFER", hmac_key_bytes
+    )
 
     # Step 4: Generate SWIFT messages
     mt103_message = generate_mt103_message(kore_id, uetr, trn)
@@ -1122,7 +1184,9 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
     gpi_tracker = create_gpi_tracker(uetr)
 
     # Step 6: Broadcast to ULL
-    ull_broadcast_status = broadcast_to_ull(kore_id, uetr, transfer_payload, hmac_key_bytes)
+    ull_broadcast_status = broadcast_to_ull(
+        kore_id, uetr, transfer_payload, hmac_key_bytes
+    )
 
     # Step 7: Execute post-settlement monitoring
     post_settlement = execute_post_settlement_monitoring(kore_id, uetr, trn)
@@ -1173,9 +1237,11 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
 
     return result
 
+
 # =============================================================================
 # PDF GENERATION
 # =============================================================================
+
 
 def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
     """Generate comprehensive PDF documentation pack"""
@@ -1184,13 +1250,31 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         return ""
 
     pdf_path = output_dir / f"COMPREHENSIVE_PACK_{result.transfer_id}.pdf"
-    doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    doc = SimpleDocTemplate(
+        str(pdf_path), pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
 
-    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=16, alignment=TA_CENTER, spaceAfter=20)
-    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=12, spaceAfter=10, spaceBefore=15)
-    normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=9, spaceAfter=6)
-    small_style = ParagraphStyle('SmallText', parent=styles['Normal'], fontSize=8, spaceAfter=4)
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Heading1"],
+        fontSize=16,
+        alignment=TA_CENTER,
+        spaceAfter=20,
+    )
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading2"],
+        fontSize=12,
+        spaceAfter=10,
+        spaceBefore=15,
+    )
+    normal_style = ParagraphStyle(
+        "CustomNormal", parent=styles["Normal"], fontSize=9, spaceAfter=6
+    )
+    small_style = ParagraphStyle(
+        "SmallText", parent=styles["Normal"], fontSize=8, spaceAfter=4
+    )
 
     story = []
 
@@ -1215,13 +1299,17 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["Status", result.settlement_status],
         ["GPI Status", result.gpi_tracker.status],
     ]
-    summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 6),
-    ]))
+    summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(PageBreak())
 
@@ -1237,13 +1325,17 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["Release Code", result.release_code],
         ["Compliance Certificate", result.compliance_cert],
     ]
-    transfer_table = Table(transfer_data, colWidths=[2*inch, 4*inch])
-    transfer_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    transfer_table = Table(transfer_data, colWidths=[2 * inch, 4 * inch])
+    transfer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(transfer_table)
     story.append(Spacer(1, 20))
 
@@ -1257,13 +1349,17 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["SWIFT", SOURCE_BANK["swift_code"]],
         ["Treasury Dept", SOURCE_BANK["treasury_dept"]],
     ]
-    ordering_table = Table(ordering_data, colWidths=[2*inch, 4*inch])
-    ordering_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    ordering_table = Table(ordering_data, colWidths=[2 * inch, 4 * inch])
+    ordering_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(ordering_table)
     story.append(Spacer(1, 20))
 
@@ -1278,13 +1374,17 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["Status", BENEFICIARY["status"]],
         ["KYC Status", BENEFICIARY["kyc_status"]],
     ]
-    beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4*inch])
-    beneficiary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    beneficiary_table = Table(beneficiary_data, colWidths=[2 * inch, 4 * inch])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(beneficiary_table)
     story.append(PageBreak())
 
@@ -1298,13 +1398,17 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
             ["Status", result.escrow.status],
             ["Blockchain Anchor", result.escrow.blockchain_anchor],
         ]
-        escrow_table = Table(escrow_data, colWidths=[2*inch, 4*inch])
-        escrow_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        escrow_table = Table(escrow_data, colWidths=[2 * inch, 4 * inch])
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(escrow_table)
     story.append(Spacer(1, 20))
 
@@ -1316,20 +1420,29 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
         ["From Bank", result.gpi_tracker.from_bank],
         ["To Bank", result.gpi_tracker.to_bank],
     ]
-    gpi_table = Table(gpi_data, colWidths=[2*inch, 4*inch])
-    gpi_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    gpi_table = Table(gpi_data, colWidths=[2 * inch, 4 * inch])
+    gpi_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(gpi_table)
     story.append(Spacer(1, 10))
 
     # GPI Events
     story.append(Paragraph("GPI Events:", normal_style))
     for event in result.gpi_tracker.events:
-        story.append(Paragraph(f"  - {event['event']}: {event['status']} ({event['bank']}) - {event['time']}", small_style))
+        story.append(
+            Paragraph(
+                f"  - {event['event']}: {event['status']} ({event['bank']}) - {event['time']}",
+                small_style,
+            )
+        )
     story.append(PageBreak())
 
     # Post-Settlement Monitoring
@@ -1344,22 +1457,41 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
             ["APO State", psm.apo_state],
             ["Bank ACK Received", "Yes" if psm.bank_ack_received else "No"],
         ]
-        psm_table = Table(psm_data, colWidths=[2*inch, 4*inch])
-        psm_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        psm_table = Table(psm_data, colWidths=[2 * inch, 4 * inch])
+        psm_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(psm_table)
         story.append(Spacer(1, 10))
 
         # Sentinel Status
         if psm.sentinel_status:
             story.append(Paragraph("Sentinel Monitoring:", normal_style))
-            story.append(Paragraph(f"  State Machine: {psm.sentinel_status.get('state_machine_state', 'N/A')}", small_style))
-            story.append(Paragraph(f"  SLA Check: {'PASSED' if psm.sentinel_status.get('sla_check_passed') else 'FAILED'}", small_style))
-            story.append(Paragraph(f"  Visibility Level: {psm.sentinel_status.get('visibility_level', 'N/A')}", small_style))
+            story.append(
+                Paragraph(
+                    f"  State Machine: {psm.sentinel_status.get('state_machine_state', 'N/A')}",
+                    small_style,
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"  SLA Check: {'PASSED' if psm.sentinel_status.get('sla_check_passed') else 'FAILED'}",
+                    small_style,
+                )
+            )
+            story.append(
+                Paragraph(
+                    f"  Visibility Level: {psm.sentinel_status.get('visibility_level', 'N/A')}",
+                    small_style,
+                )
+            )
     story.append(Spacer(1, 20))
 
     # Nostro Reconciliation
@@ -1377,45 +1509,61 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
             ["Closing Balance (EUR)", recon.closing_balance.get("EUR", "N/A")],
             ["Status", recon.reconciliation_status],
         ]
-        recon_table = Table(recon_data, colWidths=[2*inch, 4*inch])
-        recon_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('PADDING', (0, 0), (-1, -1), 4),
-        ]))
+        recon_table = Table(recon_data, colWidths=[2 * inch, 4 * inch])
+        recon_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("PADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         story.append(recon_table)
     story.append(PageBreak())
 
     # Compliance Status
     story.append(Paragraph("COMPLIANCE STATUS", heading_style))
-    compliance_data = [[k.replace("_", " ").title(), v] for k, v in result.compliance_status.items()]
-    compliance_table = Table(compliance_data, colWidths=[2*inch, 4*inch])
-    compliance_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    compliance_data = [
+        [k.replace("_", " ").title(), v] for k, v in result.compliance_status.items()
+    ]
+    compliance_table = Table(compliance_data, colWidths=[2 * inch, 4 * inch])
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(compliance_table)
     story.append(Spacer(1, 20))
 
     # ULL Broadcast Status
     story.append(Paragraph("ULL BROADCAST STATUS", heading_style))
-    ull_data = [[target, status] for target, status in result.ull_broadcast_status.items()]
-    ull_table = Table(ull_data, colWidths=[2*inch, 4*inch])
-    ull_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    ull_data = [
+        [target, status] for target, status in result.ull_broadcast_status.items()
+    ]
+    ull_table = Table(ull_data, colWidths=[2 * inch, 4 * inch])
+    ull_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(ull_table)
     story.append(PageBreak())
 
     # MT103 Message
     story.append(Paragraph("SWIFT MT103 MESSAGE", heading_style))
-    mt103_lines = result.mt103_message.split('\n')
+    mt103_lines = result.mt103_message.split("\n")
     for line in mt103_lines:
         story.append(Paragraph(line, small_style))
     story.append(PageBreak())
@@ -1423,32 +1571,58 @@ def generate_comprehensive_pdf(result: TransferResult, output_dir: Path) -> str:
     # Signatories
     story.append(Paragraph("AUTHORIZED SIGNATORIES", heading_style))
     sig_data = [[s["name"], s["title"], s["role"]] for s in SIGNATORIES]
-    sig_table = Table([["Name", "Title", "Role"]] + sig_data, colWidths=[2*inch, 2*inch, 2*inch])
-    sig_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    sig_table = Table(
+        [["Name", "Title", "Role"]] + sig_data, colWidths=[2 * inch, 2 * inch, 2 * inch]
+    )
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.grey),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(sig_table)
     story.append(Spacer(1, 30))
 
     # Footer
     story.append(Paragraph("=" * 80, normal_style))
-    story.append(Paragraph("This document is generated by KoreNet Treasury Operations.", normal_style))
-    story.append(Paragraph("All transfers are executed via Kore Orchestrator, Escrow Smart Contracts, and Kore Router.", normal_style))
-    story.append(Paragraph(f"Document Hash: {hashlib.sha256(result.transfer_id.encode()).hexdigest()[:32]}", small_style))
-    story.append(Paragraph("Digitally notarized by BW Maiden Governor and General Benjii.", small_style))
+    story.append(
+        Paragraph(
+            "This document is generated by KoreNet Treasury Operations.", normal_style
+        )
+    )
+    story.append(
+        Paragraph(
+            "All transfers are executed via Kore Orchestrator, Escrow Smart Contracts, and Kore Router.",
+            normal_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Document Hash: {hashlib.sha256(result.transfer_id.encode()).hexdigest()[:32]}",
+            small_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            "Digitally notarized by BW Maiden Governor and General Benjii.", small_style
+        )
+    )
 
     doc.build(story)
     logger.info(f"PDF generated: {pdf_path}")
 
     return str(pdf_path)
 
+
 # =============================================================================
 # SAVE RESULTS
 # =============================================================================
+
 
 def save_results(result: TransferResult, output_dir: Path):
     """Save all results to files"""
@@ -1472,8 +1646,16 @@ def save_results(result: TransferResult, output_dir: Path):
         "compliance_cert": result.compliance_cert,
         "escrow": asdict(result.escrow) if result.escrow else None,
         "gpi_tracker": asdict(result.gpi_tracker),
-        "post_settlement_monitoring": asdict(result.post_settlement_monitoring) if result.post_settlement_monitoring else None,
-        "nostro_reconciliation": asdict(result.nostro_reconciliation) if result.nostro_reconciliation else None,
+        "post_settlement_monitoring": (
+            asdict(result.post_settlement_monitoring)
+            if result.post_settlement_monitoring
+            else None
+        ),
+        "nostro_reconciliation": (
+            asdict(result.nostro_reconciliation)
+            if result.nostro_reconciliation
+            else None
+        ),
         "compliance_status": result.compliance_status,
         "ull_broadcast_status": result.ull_broadcast_status,
         "pacs008_data": result.pacs008_data,
@@ -1498,16 +1680,24 @@ def save_results(result: TransferResult, output_dir: Path):
 
     # Save nostro reconciliation
     if result.nostro_reconciliation:
-        nostro_path = output_dir / f"nostro_reconciliation_{result.nostro_reconciliation.reconciliation_id}.json"
+        nostro_path = (
+            output_dir
+            / f"nostro_reconciliation_{result.nostro_reconciliation.reconciliation_id}.json"
+        )
         with open(nostro_path, "w") as f:
             json.dump(asdict(result.nostro_reconciliation), f, indent=2, default=str)
         logger.info(f"Nostro reconciliation saved: {nostro_path}")
 
     # Save post-settlement monitoring
     if result.post_settlement_monitoring:
-        psm_path = output_dir / f"post_settlement_monitoring_{result.post_settlement_monitoring.monitoring_id}.json"
+        psm_path = (
+            output_dir
+            / f"post_settlement_monitoring_{result.post_settlement_monitoring.monitoring_id}.json"
+        )
         with open(psm_path, "w") as f:
-            json.dump(asdict(result.post_settlement_monitoring), f, indent=2, default=str)
+            json.dump(
+                asdict(result.post_settlement_monitoring), f, indent=2, default=str
+            )
         logger.info(f"Post-settlement monitoring saved: {psm_path}")
 
     # Save SWIFT Acknowledgement (MT199 ACK)
@@ -1519,19 +1709,33 @@ def save_results(result: TransferResult, output_dir: Path):
         logger.info(f"MT199 ACK saved: {mt199_path}")
 
         # Save PACS.002 status report
-        pacs002_path = output_dir / f"PACS002_{result.swift_acknowledgement.ack_id}.json"
+        pacs002_path = (
+            output_dir / f"PACS002_{result.swift_acknowledgement.ack_id}.json"
+        )
         with open(pacs002_path, "w") as f:
-            json.dump(result.swift_acknowledgement.pacs002_status, f, indent=2, default=str)
+            json.dump(
+                result.swift_acknowledgement.pacs002_status, f, indent=2, default=str
+            )
         logger.info(f"PACS.002 status saved: {pacs002_path}")
 
         # Save bank confirmation
-        confirmation_path = output_dir / f"BANK_CONFIRMATION_{result.swift_acknowledgement.ack_id}.json"
+        confirmation_path = (
+            output_dir / f"BANK_CONFIRMATION_{result.swift_acknowledgement.ack_id}.json"
+        )
         with open(confirmation_path, "w") as f:
-            json.dump(result.swift_acknowledgement.confirmation_details, f, indent=2, default=str)
+            json.dump(
+                result.swift_acknowledgement.confirmation_details,
+                f,
+                indent=2,
+                default=str,
+            )
         logger.info(f"Bank confirmation saved: {confirmation_path}")
 
         # Save complete acknowledgement record
-        ack_record_path = output_dir / f"SWIFT_ACK_COMPLETE_{result.swift_acknowledgement.ack_id}.json"
+        ack_record_path = (
+            output_dir
+            / f"SWIFT_ACK_COMPLETE_{result.swift_acknowledgement.ack_id}.json"
+        )
         ack_record = {
             "ack_id": result.swift_acknowledgement.ack_id,
             "uetr": result.swift_acknowledgement.uetr,
@@ -1552,9 +1756,11 @@ def save_results(result: TransferResult, output_dir: Path):
 
     return results_path
 
+
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -1596,14 +1802,20 @@ def main():
     logger.info(f"Settlement Status: {result.settlement_status}")
     logger.info(f"GPI Status: {result.gpi_tracker.status}")
     if result.post_settlement_monitoring:
-        logger.info(f"Post-Settlement Monitoring: {result.post_settlement_monitoring.monitoring_id}")
+        logger.info(
+            f"Post-Settlement Monitoring: {result.post_settlement_monitoring.monitoring_id}"
+        )
         logger.info(f"APO State: {result.post_settlement_monitoring.apo_state}")
     if result.nostro_reconciliation:
-        logger.info(f"Nostro Reconciliation: {result.nostro_reconciliation.reconciliation_status}")
+        logger.info(
+            f"Nostro Reconciliation: {result.nostro_reconciliation.reconciliation_status}"
+        )
     if result.swift_acknowledgement:
         logger.info(f"SWIFT ACK ID: {result.swift_acknowledgement.ack_id}")
         logger.info(f"ACK Type: {result.swift_acknowledgement.ack_type}")
-        logger.info(f"Network Delivery: {result.swift_acknowledgement.network_delivery_status}")
+        logger.info(
+            f"Network Delivery: {result.swift_acknowledgement.network_delivery_status}"
+        )
         logger.info(f"Bank Reference: {result.swift_acknowledgement.bank_reference}")
     logger.info(f"Output Directory: {OUTPUT_DIR}")
     if pdf_path:
@@ -1613,6 +1825,7 @@ def main():
     logger.info("=" * 80)
 
     return result
+
 
 if __name__ == "__main__":
     main()

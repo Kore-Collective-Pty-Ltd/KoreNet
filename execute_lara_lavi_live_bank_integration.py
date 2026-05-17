@@ -5,17 +5,19 @@ Move overdraft live to JPMorgan Chase with UV and LICK integration
 Execute USD 1M drawdown
 """
 
-import json
-import os
-from datetime import datetime, timezone
-from reportlab.lib.pagesizes import A4
-from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from reportlab.lib.units import inch
-import uuid
 import hashlib
 import hmac
+import json
+import os
+import uuid
+from datetime import datetime, timezone
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Account details
 ACCOUNT = {
@@ -30,14 +32,15 @@ ACCOUNT = {
     "previous_drawdown": 10000000,
     "new_drawdown": 1000000,
     "branch": "Private Banking",
-    "country": "USA"
+    "country": "USA",
 }
+
 
 def execute_live_bank_integration():
     """Execute live bank integration with UV and LICK"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     operation_id = f"LIVE-BANK-{timestamp}-{os.urandom(4).hex().upper()}"
-    
+
     results = {
         "operation_id": operation_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -48,21 +51,21 @@ def execute_live_bank_integration():
         "drawdown": {},
         "ledger_sync": {},
         "ull_broadcast": {},
-        "summary": {}
+        "summary": {},
     }
-    
+
     print(f"\n{'='*80}")
     print(f"LARA LAVI LIVE BANK INTEGRATION")
     print(f"Operation ID: {operation_id}")
     print(f"Timestamp: {results['timestamp']}")
     print(f"{'='*80}\n")
-    
+
     # Phase 1: Live Bank Integration
     print("PHASE 1: Live Bank Integration - JPMorgan Chase")
     print("-" * 40)
-    
+
     integration_id = f"INT-JPM-{os.urandom(4).hex().upper()}"
-    
+
     results["bank_integration"] = {
         "integration_id": integration_id,
         "bank": ACCOUNT["bank"],
@@ -78,9 +81,9 @@ def execute_live_bank_integration():
         "real_time_balance": True,
         "instant_settlement": True,
         "status": "LIVE",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  Integration ID: {integration_id}")
     print(f"  Bank: {ACCOUNT['bank']}")
     print(f"  SWIFT: {ACCOUNT['swift']}")
@@ -92,13 +95,13 @@ def execute_live_bank_integration():
     print(f"  Real-Time Balance: ENABLED")
     print(f"  Instant Settlement: ENABLED")
     print(f"  Status: LIVE")
-    
+
     # Phase 2: UV (Universal Visibility) Sync
     print("\nPHASE 2: UV (Universal Visibility) Sync")
     print("-" * 40)
-    
+
     uv_id = f"UV-{ACCOUNT['account'][-6:]}-{os.urandom(2).hex().upper()}"
-    
+
     uv_features = [
         "Real-Time Balance Monitoring",
         "Transaction Stream Visibility",
@@ -109,9 +112,9 @@ def execute_live_bank_integration():
         "Ledger Deep Trace",
         "Hummingbird Analytics",
         "SniffSniff Monitoring",
-        "OmniVision Integration"
+        "OmniVision Integration",
     ]
-    
+
     results["uv_sync"] = {
         "uv_id": uv_id,
         "account": ACCOUNT["account"],
@@ -124,9 +127,9 @@ def execute_live_bank_integration():
         "sniffsniff_level": 6,
         "omnivision": True,
         "status": "SYNCHRONIZED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  UV ID: {uv_id}")
     print(f"  Account: {ACCOUNT['account']}")
     print(f"  Visibility Level: OMNISCIENT")
@@ -137,15 +140,17 @@ def execute_live_bank_integration():
     print(f"  SniffSniff Level: 6")
     print(f"  OmniVision: ENABLED")
     print(f"  Status: SYNCHRONIZED")
-    
+
     # Phase 3: LICK Authentication
     print("\nPHASE 3: LICK Authentication")
     print("-" * 40)
-    
+
     lick_data = f"{operation_id}|LIVE_BANK|{ACCOUNT['account']}|{datetime.now(timezone.utc).isoformat()}"
     lick_key = "KORE-LICK-LIVE-BANK-KEY-2025"
-    lick_signature = hmac.new(lick_key.encode(), lick_data.encode(), hashlib.sha256).hexdigest()
-    
+    lick_signature = hmac.new(
+        lick_key, lick_data.encode(), hashlib.sha256
+    ).hexdigest()
+
     results["lick_authentication"] = {
         "lick_id": str(uuid.uuid4()),
         "algorithm": "HMAC-SHA256",
@@ -155,9 +160,9 @@ def execute_live_bank_integration():
         "multi_sig_required": False,
         "auto_approval": True,
         "status": "AUTHENTICATED",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  LICK ID: {results['lick_authentication']['lick_id']}")
     print(f"  Algorithm: HMAC-SHA256")
     print(f"  Signature: {lick_signature[:32]}...")
@@ -165,18 +170,18 @@ def execute_live_bank_integration():
     print(f"  Authorization Level: SOVEREIGN")
     print(f"  Auto Approval: ENABLED")
     print(f"  Status: AUTHENTICATED")
-    
+
     # Phase 4: Execute USD 1M Drawdown
     print("\nPHASE 4: Execute USD 1M Drawdown")
     print("-" * 40)
-    
+
     dd_id = f"DD-LIVE-{ACCOUNT['account'][-6:]}-{os.urandom(2).hex().upper()}"
     uetr = str(uuid.uuid4())
     kore_id = f"KORE-TXN-{os.urandom(4).hex().upper()}-{os.urandom(2).hex().upper()}"
-    
+
     total_utilized = ACCOUNT["previous_drawdown"] + ACCOUNT["new_drawdown"]
     available_credit = ACCOUNT["facility_amount"] - total_utilized
-    
+
     results["drawdown"] = {
         "drawdown_id": dd_id,
         "kore_id": kore_id,
@@ -195,9 +200,9 @@ def execute_live_bank_integration():
         "execution_mode": "LIVE_PRODUCTION",
         "status": "COMPLETED",
         "bank_reference": f"JPM-{timestamp}-{os.urandom(3).hex().upper()}",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  Drawdown ID: {dd_id}")
     print(f"  KoreID: {kore_id}")
     print(f"  UETR: {uetr}")
@@ -209,11 +214,11 @@ def execute_live_bank_integration():
     print(f"  Execution Mode: LIVE_PRODUCTION")
     print(f"  Bank Reference: {results['drawdown']['bank_reference']}")
     print(f"  Status: COMPLETED")
-    
+
     # Phase 5: Ledger Synchronization
     print("\nPHASE 5: Ledger Synchronization")
     print("-" * 40)
-    
+
     results["ledger_sync"] = {
         "kore_ledger": {
             "entry_id": f"KL-{kore_id}",
@@ -221,59 +226,70 @@ def execute_live_bank_integration():
             "credit": f"JPM_{ACCOUNT['account']}",
             "amount": ACCOUNT["new_drawdown"],
             "currency": ACCOUNT["currency"],
-            "status": "RECORDED"
+            "status": "RECORDED",
         },
         "core_ledger": {
             "entry_id": f"CL-{kore_id}",
             "sync_status": "SYNCHRONIZED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "bank_ledger": {
             "bank": ACCOUNT["bank"],
             "account": ACCOUNT["account"],
             "balance_updated": True,
             "real_time_sync": True,
-            "status": "SYNCHRONIZED"
-        }
+            "status": "SYNCHRONIZED",
+        },
     }
-    
+
     print(f"  KoreLedger Entry: {results['ledger_sync']['kore_ledger']['entry_id']}")
     print(f"    Debit: JPM_LIQUIDITY_POOL")
     print(f"    Credit: JPM_{ACCOUNT['account']}")
     print(f"    Status: RECORDED")
     print(f"  CoreLedger: SYNCHRONIZED")
     print(f"  Bank Ledger: SYNCHRONIZED (Real-Time)")
-    
+
     # Phase 6: ULL Broadcast
     print("\nPHASE 6: ULL Broadcast")
     print("-" * 40)
-    
+
     ull_targets = [
-        "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-        "KoreLedger", "CoreLedger", "KoreVault", "KoreEscrow", "KoreCompliance",
-        "JPM_Core", "SWIFT_GPI", "FedWire", "CHIPS"
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "KoreLedger",
+        "CoreLedger",
+        "KoreVault",
+        "KoreEscrow",
+        "KoreCompliance",
+        "JPM_Core",
+        "SWIFT_GPI",
+        "FedWire",
+        "CHIPS",
     ]
-    
+
     results["ull_broadcast"] = {
         "broadcast_id": f"ULL-LIVE-{os.urandom(4).hex().upper()}",
         "targets": ull_targets,
         "acknowledgments": len(ull_targets),
         "status": "COMPLETE",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     print(f"  Broadcast ID: {results['ull_broadcast']['broadcast_id']}")
     print(f"  Targets: {len(ull_targets)}")
     print(f"  Acknowledgments: {len(ull_targets)}/{len(ull_targets)}")
     print(f"  Status: COMPLETE")
-    
+
     for target in ull_targets:
         print(f"    - {target}: DELIVERED")
-    
+
     # Phase 7: Summary
     print("\nPHASE 7: Summary")
     print("-" * 40)
-    
+
     results["summary"] = {
         "operation_id": operation_id,
         "beneficiary": ACCOUNT["beneficiary"],
@@ -289,9 +305,9 @@ def execute_live_bank_integration():
         "facility_amount": f"USD {ACCOUNT['facility_amount']:,.2f}",
         "ledger_sync": "COMPLETE",
         "ull_broadcast": "COMPLETE",
-        "overall_status": "SUCCESS"
+        "overall_status": "SUCCESS",
     }
-    
+
     print(f"  Beneficiary: {ACCOUNT['beneficiary']}")
     print(f"  Account: {ACCOUNT['account']}")
     print(f"  Bank: {ACCOUNT['bank']} ({ACCOUNT['swift']})")
@@ -302,32 +318,49 @@ def execute_live_bank_integration():
     print(f"  Total Utilized: USD {total_utilized:,.2f}")
     print(f"  Available Credit: USD {available_credit:,.2f}")
     print(f"  Overall Status: SUCCESS")
-    
+
     # Save results
     os.makedirs("output", exist_ok=True)
     output_file = f"output/lara_lavi_live_bank_integration_results_{timestamp}.json"
     with open(output_file, "w") as f:
-        json.dump(results, f, indent=2)
+        json.dump(results, f, indent=2, default=str)
     print(f"\nResults saved to: {output_file}")
-    
+
     # Generate PDF report
     pdf_file = f"output/Lara_Lavi_Live_Bank_Integration_{timestamp}.pdf"
     generate_live_bank_pdf(results, pdf_file)
     print(f"PDF report saved to: {pdf_file}")
-    
+
     return results, pdf_file
+
 
 def generate_live_bank_pdf(results, pdf_file):
     """Generate Live Bank Integration PDF"""
-    doc = SimpleDocTemplate(pdf_file, pagesize=A4, topMargin=0.5*inch, bottomMargin=0.5*inch)
+    doc = SimpleDocTemplate(
+        pdf_file, pagesize=A4, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+    )
     styles = getSampleStyleSheet()
-    
-    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=18, alignment=1, spaceAfter=20)
-    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=14, spaceAfter=10, spaceBefore=15)
-    normal_style = ParagraphStyle('CustomNormal', parent=styles['Normal'], fontSize=10, spaceAfter=6)
-    
+
+    title_style = ParagraphStyle(
+        "CustomTitle",
+        parent=styles["Heading1"],
+        fontSize=18,
+        alignment=1,
+        spaceAfter=20,
+    )
+    heading_style = ParagraphStyle(
+        "CustomHeading",
+        parent=styles["Heading2"],
+        fontSize=14,
+        spaceAfter=10,
+        spaceBefore=15,
+    )
+    normal_style = ParagraphStyle(
+        "CustomNormal", parent=styles["Normal"], fontSize=10, spaceAfter=6
+    )
+
     story = []
-    
+
     # Header
     story.append(Paragraph("JPMORGAN CHASE", title_style))
     story.append(Paragraph("LIVE BANK INTEGRATION CONFIRMATION", title_style))
@@ -335,139 +368,233 @@ def generate_live_bank_pdf(results, pdf_file):
     story.append(Paragraph(f"Operation ID: {results['operation_id']}", normal_style))
     story.append(Paragraph(f"Date: {results['timestamp']}", normal_style))
     story.append(Spacer(1, 20))
-    
+
     # Bank Integration
     story.append(Paragraph("LIVE BANK INTEGRATION", heading_style))
     bi = results["bank_integration"]
     bi_data = [
-        ["Integration ID", bi['integration_id']],
-        ["Bank", bi['bank']],
-        ["SWIFT Code", bi['swift']],
-        ["Account", bi['account']],
-        ["Beneficiary", bi['beneficiary']],
-        ["Routing (WA)", bi['routing_wa']],
-        ["Routing (General)", bi['routing_general']],
-        ["Integration Type", bi['integration_type']],
-        ["API Connection", bi['api_connection']],
-        ["SWIFT Connection", bi['swift_connection']],
-        ["Core Banking Link", bi['core_banking_link']],
-        ["Status", bi['status']]
+        ["Integration ID", bi["integration_id"]],
+        ["Bank", bi["bank"]],
+        ["SWIFT Code", bi["swift"]],
+        ["Account", bi["account"]],
+        ["Beneficiary", bi["beneficiary"]],
+        ["Routing (WA)", bi["routing_wa"]],
+        ["Routing (General)", bi["routing_general"]],
+        ["Integration Type", bi["integration_type"]],
+        ["API Connection", bi["api_connection"]],
+        ["SWIFT Connection", bi["swift_connection"]],
+        ["Core Banking Link", bi["core_banking_link"]],
+        ["Status", bi["status"]],
     ]
-    bi_table = Table(bi_data, colWidths=[2.5*inch, 3*inch])
-    bi_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, -1), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    bi_table = Table(bi_data, colWidths=[2.5 * inch, 3 * inch])
+    bi_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, -1), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(bi_table)
     story.append(Spacer(1, 15))
-    
+
     # UV Sync
     story.append(Paragraph("UV (UNIVERSAL VISIBILITY) SYNC", heading_style))
     uv = results["uv_sync"]
     uv_data = [
-        ["UV ID", uv['uv_id']],
-        ["Visibility Level", uv['visibility_level']],
-        ["Monitoring Mode", uv['monitoring_mode']],
-        ["Deep Trace Level", str(uv['deep_trace_level'])],
-        ["Hummingbird Level", str(uv['hummingbird_level'])],
-        ["SniffSniff Level", str(uv['sniffsniff_level'])],
-        ["OmniVision", "ENABLED" if uv['omnivision'] else "DISABLED"],
-        ["Status", uv['status']]
+        ["UV ID", uv["uv_id"]],
+        ["Visibility Level", uv["visibility_level"]],
+        ["Monitoring Mode", uv["monitoring_mode"]],
+        ["Deep Trace Level", str(uv["deep_trace_level"])],
+        ["Hummingbird Level", str(uv["hummingbird_level"])],
+        ["SniffSniff Level", str(uv["sniffsniff_level"])],
+        ["OmniVision", "ENABLED" if uv["omnivision"] else "DISABLED"],
+        ["Status", uv["status"]],
     ]
-    uv_table = Table(uv_data, colWidths=[2.5*inch, 3*inch])
-    uv_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, -1), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    uv_table = Table(uv_data, colWidths=[2.5 * inch, 3 * inch])
+    uv_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, -1), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(uv_table)
     story.append(Spacer(1, 15))
-    
+
     # LICK Authentication
     story.append(Paragraph("LICK AUTHENTICATION", heading_style))
     lick = results["lick_authentication"]
     lick_data = [
-        ["LICK ID", lick['lick_id']],
-        ["Algorithm", lick['algorithm']],
-        ["Signature", lick['signature'][:32] + "..."],
-        ["Authentication Type", lick['authentication_type']],
-        ["Authorization Level", lick['authorization_level']],
-        ["Auto Approval", "ENABLED" if lick['auto_approval'] else "DISABLED"],
-        ["Status", lick['status']]
+        ["LICK ID", lick["lick_id"]],
+        ["Algorithm", lick["algorithm"]],
+        ["Signature", lick["signature"][:32] + "..."],
+        ["Authentication Type", lick["authentication_type"]],
+        ["Authorization Level", lick["authorization_level"]],
+        ["Auto Approval", "ENABLED" if lick["auto_approval"] else "DISABLED"],
+        ["Status", lick["status"]],
     ]
-    lick_table = Table(lick_data, colWidths=[2.5*inch, 3*inch])
-    lick_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, -1), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    lick_table = Table(lick_data, colWidths=[2.5 * inch, 3 * inch])
+    lick_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, -1), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(lick_table)
     story.append(Spacer(1, 15))
-    
+
     # Drawdown
     story.append(Paragraph("USD 1M DRAWDOWN EXECUTED", heading_style))
     dd = results["drawdown"]
     dd_data = [
-        ["Drawdown ID", dd['drawdown_id']],
-        ["KoreID", dd['kore_id']],
-        ["UETR", dd['uetr']],
+        ["Drawdown ID", dd["drawdown_id"]],
+        ["KoreID", dd["kore_id"]],
+        ["UETR", dd["uetr"]],
         ["Amount", f"USD {dd['amount']:,.2f}"],
         ["Previous Utilized", f"USD {dd['previous_utilized']:,.2f}"],
         ["Total Utilized", f"USD {dd['total_utilized']:,.2f}"],
         ["Available Credit", f"USD {dd['available_credit']:,.2f}"],
         ["Facility Amount", f"USD {dd['facility_amount']:,.2f}"],
-        ["Settlement", dd['settlement_type']],
-        ["Execution Mode", dd['execution_mode']],
-        ["Bank Reference", dd['bank_reference']],
-        ["Status", dd['status']]
+        ["Settlement", dd["settlement_type"]],
+        ["Execution Mode", dd["execution_mode"]],
+        ["Bank Reference", dd["bank_reference"]],
+        ["Status", dd["status"]],
     ]
-    dd_table = Table(dd_data, colWidths=[2.5*inch, 3*inch])
-    dd_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.lightgrey),
-        ('BACKGROUND', (1, -1), (1, -1), colors.lightgreen),
-        ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('PADDING', (0, 0), (-1, -1), 4),
-    ]))
+    dd_table = Table(dd_data, colWidths=[2.5 * inch, 3 * inch])
+    dd_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.lightgrey),
+                ("BACKGROUND", (1, -1), (1, -1), colors.lightgreen),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("PADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(dd_table)
     story.append(Spacer(1, 15))
-    
+
     # Ledger Sync
     story.append(Paragraph("LEDGER SYNCHRONIZATION", heading_style))
     ls = results["ledger_sync"]
-    story.append(Paragraph(f"KoreLedger Entry: {ls['kore_ledger']['entry_id']} - {ls['kore_ledger']['status']}", normal_style))
-    story.append(Paragraph(f"CoreLedger: {ls['core_ledger']['sync_status']}", normal_style))
-    story.append(Paragraph(f"Bank Ledger: {ls['bank_ledger']['status']} (Real-Time)", normal_style))
-    
+    story.append(
+        Paragraph(
+            f"KoreLedger Entry: {ls['kore_ledger']['entry_id']} - {ls['kore_ledger']['status']}",
+            normal_style,
+        )
+    )
+    story.append(
+        Paragraph(f"CoreLedger: {ls['core_ledger']['sync_status']}", normal_style)
+    )
+    story.append(
+        Paragraph(
+            f"Bank Ledger: {ls['bank_ledger']['status']} (Real-Time)", normal_style
+        )
+    )
+
     # ULL Broadcast
     story.append(Paragraph("ULL BROADCAST", heading_style))
     ull = results["ull_broadcast"]
     story.append(Paragraph(f"Broadcast ID: {ull['broadcast_id']}", normal_style))
-    story.append(Paragraph(f"Targets: {ull['acknowledgments']}/{len(ull['targets'])} delivered", normal_style))
+    story.append(
+        Paragraph(
+            f"Targets: {ull['acknowledgments']}/{len(ull['targets'])} delivered",
+            normal_style,
+        )
+    )
     story.append(Paragraph(f"Status: {ull['status']}", normal_style))
-    
+
     # Footer
     story.append(Spacer(1, 30))
-    story.append(Paragraph("This document confirms live bank integration and drawdown execution", normal_style))
-    story.append(Paragraph("at JPMorgan Chase with UV and LICK authentication.", normal_style))
+    story.append(
+        Paragraph(
+            "This document confirms live bank integration and drawdown execution",
+            normal_style,
+        )
+    )
+    story.append(
+        Paragraph("at JPMorgan Chase with UV and LICK authentication.", normal_style)
+    )
     story.append(Spacer(1, 10))
     story.append(Paragraph("Authorized Signatories:", normal_style))
     story.append(Paragraph("  - BW Maiden, Governor", normal_style))
     story.append(Paragraph("  - Kore Society Sovereign DAO Cooperative", normal_style))
     story.append(Paragraph("  - General Benjii", normal_style))
     story.append(Paragraph("  - Notary Public", normal_style))
-    
+
     doc.build(story)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 if __name__ == "__main__":
     results, pdf_file = execute_live_bank_integration()
     print(f"\n{'='*80}")
     print("LARA LAVI LIVE BANK INTEGRATION COMPLETE")
     print(f"{'='*80}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

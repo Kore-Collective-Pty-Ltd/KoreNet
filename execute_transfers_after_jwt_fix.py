@@ -11,9 +11,9 @@ import json
 import hashlib
 import base64
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 API_BASE_URL = "https://api.korenet.cloud"
 
@@ -272,7 +272,7 @@ def execute_blackstone_transfer():
 def main():
     print("🎯 EXECUTING TRANSFERS AFTER JWT DUAL VALIDATION FIX")
     print("=" * 70)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     if not check_api_health():
@@ -329,7 +329,7 @@ def main():
         print("\n💥 SOME TRANSFERS FAILED!")
         print("❌ Additional investigation may be needed")
 
-    print(f"\n⏰ Completed at: {datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.now(timezone.utc).isoformat()}Z")
 
 
 if __name__ == "__main__":

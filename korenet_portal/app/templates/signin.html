@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign In · KoreNet{% endblock %}
+{% block content %}
+<div style="max-width: 520px; margin: 40px auto;">
+  <div class="card">
+    <h2>Tenant Sign In</h2>
+    <p style="font-size: 13px;">
+      Use your OAuth 2.0 <code>client_id</code> and <code>client_secret</code>
+      from the welcome pack <code>CREDENTIALS.txt</code>.
+    </p>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/signin">
+      <label>client_id
+        <input name="client_id" required autocomplete="username">
+      </label>
+      <label>client_secret
+        <input name="client_secret" type="password" required autocomplete="current-password">
+      </label>
+      <div style="margin-top: 16px;">
+        <button type="submit">Sign In</button>
+      </div>
+    </form>
+    <p style="font-size: 11px; color: var(--navy); margin-top: 18px; line-height: 1.5;">
+      In production, this endpoint is fronted by mTLS. The portal enforces
+      cert ↔ client binding, Sentinel Tier-{{ 'A/B' }} monitoring, and LICK
+      signature on every state change.
+    </p>
+  </div>
+
+  <div class="card" style="font-size: 12px; line-height: 1.6;">
+    <h3>Don't have a pack yet?</h3>
+    Browse <a href="/packs">Welcome Packs</a> for Vector Zulu, SARB, Absa, and
+    Investec. Every credential inside is already provisioned server-side and
+    ready for use.
+  </div>
+</div>
+{% endblock %}

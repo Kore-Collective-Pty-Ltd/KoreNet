@@ -154,7 +154,19 @@ public class SwiftNetController : ControllerBase
     {
         _logger.LogInformation("Tracing transaction: {Uetr}", uetr);
 
-        return Ok(new { uetr, status = "tracing_not_implemented" });
+        try
+        {
+            var traceResult = await _swiftNetService.TraceTransactionAsync(uetr);
+            if (traceResult == null)
+                return NotFound(new { uetr, status = "not_found", message = $"No transaction found for UETR {uetr}" });
+
+            return Ok(traceResult);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to trace transaction {Uetr}", uetr);
+            return StatusCode(500, new { uetr, status = "error", message = "An internal error occurred while tracing the transaction." });
+        }
     }
 
     /// <summary>
@@ -173,7 +185,7 @@ public class SwiftNetController : ControllerBase
         {
             status = "healthy",
             service = "KoreSwiftNet.Module",
-            version = "77.7.7",
+            version = "7.7.7",
             timestamp = DateTime.UtcNow
         });
     }

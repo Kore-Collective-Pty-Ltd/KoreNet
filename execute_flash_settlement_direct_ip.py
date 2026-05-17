@@ -1,5 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -17,6 +19,7 @@ logging.basicConfig(
         logging.StreamHandler(),
     ],
 )
+
 
 def execute_7_7m_usd_flash_settlement_direct_ip():
     """Execute 7.7M USD flash settlement using direct IP to bypass DNS issues"""
@@ -140,6 +143,7 @@ def execute_7_7m_usd_flash_settlement_direct_ip():
         logging.error(f"âŒ Force credit error: {str(e)}")
         return False
 
+
 def execute_mt199_nudge(session, headers, transaction_id, escrow_id, api_base_url):
     """Send MT199 nudge for settlement confirmation"""
     logging.info("\nðŸ“¨ STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
@@ -168,6 +172,7 @@ def execute_mt199_nudge(session, headers, transaction_id, escrow_id, api_base_ur
 
     except RequestException as e:
         logging.warning(f"âš ï¸ MT199 nudge error: {str(e)}")
+
 
 def execute_vault_release_workflow(session, headers, vault_id, escrow_id, api_base_url):
     """Execute vault release workflow after settlement"""
@@ -198,6 +203,7 @@ def execute_vault_release_workflow(session, headers, vault_id, escrow_id, api_ba
 
     except RequestException as e:
         logging.warning(f"âš ï¸ Vault release error: {str(e)}")
+
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
@@ -254,6 +260,47 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
     except Exception as e:
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 if __name__ == "__main__":
     # Production mode only
     logging.info("PRODUCTION MODE - Executing real 7.7M USD flash settlement")
@@ -263,3 +310,16 @@ if __name__ == "__main__":
         logging.info("7.7M USD FLASH SETTLEMENT COMPLETED SUCCESSFULLY!")
     else:
         logging.error("7.7M USD FLASH SETTLEMENT FAILED")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

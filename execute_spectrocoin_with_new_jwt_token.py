@@ -4,14 +4,15 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using the new JWT token prov
 Final execution attempt with fresh authentication token
 """
 
-import requests
-import json
 import datetime
+import json
 import os
 import time
+
+import requests
 from requests.exceptions import RequestException
 
-NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+NEW_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 SPECTROCOIN_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"
 SPECTROCOIN_API_KEY = (
@@ -107,7 +108,7 @@ def execute_spectrocoin_transfer(amount, currency, transfer_type):
         if response.status_code == 200:
             result = response.json()
             print(f"✅ {transfer_type} SUCCESSFUL!")
-            print(f"📋 Full Response: {json.dumps(result, indent=2)}")
+            print(f"📋 Full Response: {json.dumps(result, indent=2, default=str)}")
             print(
                 f"🆔 Transaction ID: {result.get('transaction_id', result.get('transactionId', 'N/A'))}"
             )
@@ -139,7 +140,7 @@ def execute_spectrocoin_transfer(amount, currency, transfer_type):
             with open(
                 f"spectrocoin_{currency.lower()}_transfer_final_success_audit.json", "w"
             ) as f:
-                json.dump(audit_entry, f, indent=2)
+                json.dump(audit_entry, f, indent=2, default=str)
 
             print(
                 f"📄 Audit log saved: spectrocoin_{currency.lower()}_transfer_final_success_audit.json"

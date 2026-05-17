@@ -5,17 +5,18 @@ Includes: 0 test payment, KIP resync, 7-step release workflow, final settlement,
 """
 
 import asyncio
+import base64
+import hashlib
+import hmac
 import json
-import time
 import os
 import sys
-import hmac
-import hashlib
-import base64
+import time
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 sys.path.append("/home/ubuntu/repos/ConotrolCenter/backend")
 sys.path.append("/home/ubuntu/repos/KoreNet")
@@ -47,7 +48,7 @@ EMIRATES_TRANSFER_DETAILS = {
 
 
 def get_superadmin_token() -> str:
-    jwt_secret = os.getenv("JWT_SECRET")
+    jwt_secret = os.environ["JWT_SECRET"]
     if not jwt_secret:
         raise ValueError("JWT_SECRET not found in environment")
 

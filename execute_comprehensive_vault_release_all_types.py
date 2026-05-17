@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Comprehensive Vault Release Operations - All Types
 Release all crypto and fiat funds from ALL vault types everywhere:
@@ -16,13 +16,14 @@ import os
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timezone
 from typing import Any, Dict, List
 
 import jwt
 import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -31,13 +32,14 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 def generate_production_jwt_token():
     """Generate production JWT token with comprehensive vault permissions"""
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -63,6 +65,7 @@ def generate_production_jwt_token():
 
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
+
 def get_api_endpoints():
     """Get list of API endpoints to try - PRODUCTION ONLY"""
     return [
@@ -70,6 +73,7 @@ def get_api_endpoints():
         ("4.236.240.87", "api.korenet.cloud"),
         ("korenet.cloud", "korenet.cloud"),
     ]
+
 
 def make_api_request(endpoint, path, method="GET", data=None):
     """Make API request with production authentication - REAL EXECUTION ONLY"""
@@ -118,6 +122,7 @@ def make_api_request(endpoint, path, method="GET", data=None):
         )
         return None
 
+
 def is_critical_escrow_vault(vault):
     """Check if vault is critical escrow that should be preserved"""
     vault_id = vault.get("vaultId", "").lower()
@@ -143,6 +148,7 @@ def is_critical_escrow_vault(vault):
             return True
 
     return False
+
 
 def identify_all_vaults_comprehensive():
     """Identify ALL vault types for comprehensive release"""
@@ -239,6 +245,7 @@ def identify_all_vaults_comprehensive():
 
     return all_vaults
 
+
 def dissolve_all_vault_pairings():
     """Dissolve ALL vault pairings (preserving critical escrow only)"""
     logger.info("ðŸ”— DISSOLVING ALL VAULT PAIRINGS")
@@ -308,8 +315,9 @@ def dissolve_all_vault_pairings():
     return {
         "status": "SUCCESS",
         "dissolved_pairings": dissolved_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
+
 
 def release_vault_funds_comprehensive(vault, endpoint):
     """Release funds from a specific vault (all types)"""
@@ -352,7 +360,7 @@ def release_vault_funds_comprehensive(vault, endpoint):
                 "vault_category": vault_category,
                 "release_id": release_id,
                 "status": "REAL_EXECUTION",
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
             logger.error(f"âŒ Failed to parse release response for {vault_id}: {e}")
@@ -368,6 +376,7 @@ def release_vault_funds_comprehensive(vault, endpoint):
         )
 
     return None
+
 
 def execute_comprehensive_vault_releases(all_vaults, endpoint):
     """Execute fund releases in parallel for ALL vault types"""
@@ -403,6 +412,7 @@ def execute_comprehensive_vault_releases(all_vaults, endpoint):
 
     logger.info(f"âœ… Completed {len(release_results)} comprehensive fund releases")
     return release_results
+
 
 def sync_with_master_vault_comprehensive(endpoint):
     """Sync with master vault after comprehensive release"""
@@ -444,6 +454,7 @@ def sync_with_master_vault_comprehensive(endpoint):
         raise Exception("Real master vault sync failed - production API required")
 
     return None
+
 
 def re_add_all_vault_pairings(dissolved_pairings, endpoint):
     """Re-add all vault pairings after master sync"""
@@ -495,8 +506,9 @@ def re_add_all_vault_pairings(dissolved_pairings, endpoint):
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
+
 
 def broadcast_to_all_systems(endpoint):
     """Broadcast completion to all systems"""
@@ -508,7 +520,7 @@ def broadcast_to_all_systems(endpoint):
         "operation": "ALL_VAULT_TYPES_FUND_RELEASE",
         "status": "COMPLETED",
         "serverSideExecution": True,
-        "timestamp": datetime.datetime.utcnow().isoformat(),
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         "broadcastTargets": [
             "KoreNetwork",
             "KorePulse",
@@ -547,13 +559,14 @@ def broadcast_to_all_systems(endpoint):
         )
         raise Exception("Real broadcasting failed - production API required")
 
+
 def generate_comprehensive_documentation(
     all_vaults, release_results, pairing_operations, sync_id, broadcast_success
 ):
     """Generate comprehensive documentation for all operations"""
     logger.info("ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION")
 
-    timestamp = datetime.datetime.utcnow()
+    timestamp = datetime.datetime.now(timezone.utc)
 
     documentation = {
         "document_id": f"COMPREHENSIVE-VAULT-RELEASE-{timestamp.strftime('%Y%m%d%H%M%S')}",
@@ -621,11 +634,12 @@ def generate_comprehensive_documentation(
     logger.info(f"ðŸ“„ Documentation saved to: {doc_filename}")
     return documentation, doc_filename
 
+
 def main():
     """Main execution function for comprehensive vault release"""
     print("ðŸš€ COMPREHENSIVE VAULT RELEASE OPERATIONS - ALL TYPES (PRODUCTION MODE)")
     print("=" * 100)
-    print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print("Method: REAL production execution - NO PRODUCTION")
     print("Target: ALL vault types everywhere (infinity, exchange, mirror, standard)")
     print(
@@ -717,6 +731,7 @@ def main():
     except Exception as e:
         logger.error(f"âŒ Fatal error during comprehensive vault release: {str(e)}")
         return False
+
 
 if __name__ == "__main__":
     success = main()

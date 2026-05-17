@@ -18,19 +18,22 @@ Transfer Details:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional, List
-import logging
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+import requests
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -55,8 +58,8 @@ BENEFICIARY = {
     "bank_officer": {
         "name": "Michael Yorio",
         "telephone": "212 489 2768",
-        "email": "Michael.yorio@city.com"
-    }
+        "email": "Michael.yorio@city.com",
+    },
 }
 
 # ============================================================================
@@ -69,7 +72,7 @@ SOURCE_VAULT = {
     "swift_code": "CHASUS33",
     "aba_routing": "021000021",
     "account_type": "TREASURY",
-    "currency": "USD"
+    "currency": "USD",
 }
 
 # ============================================================================
@@ -82,7 +85,7 @@ TRANSFER_CONFIG = {
     "reference": "Elaine D. Papas Escrow - Treasury Transfer",
     "transfer_type": "FEDWIRE",
     "settlement_type": "T+0",
-    "rail": "FEDWIRE_RTGS"
+    "rail": "FEDWIRE_RTGS",
 }
 
 # API Configuration
@@ -91,46 +94,62 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 # Output directory
 OUTPUT_DIR = f"/tmp/elaine_papas_1b_usd_fedwire_{SESSION_ID}"
 
+
 def generate_koreid() -> str:
     """Generate a unique KoreID for the transaction"""
-    timestamp = datetime.now().strftime('%d%m%y%H')
+    timestamp = datetime.now().strftime("%d%m%y%H")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{timestamp}/{unique_part}-{uuid.uuid4().hex[:4].upper()}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_trn() -> str:
     """Generate Transaction Reference Number"""
     return f"FW-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_imad() -> str:
     """Generate IMAD (Input Message Accountability Data) for Fedwire"""
     return f"{datetime.now().strftime('%Y%m%d')}CHASUS33{uuid.uuid4().hex[:6].upper()}"
 
+
 def get_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or default"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             import base64
+
             return base64.b64decode(key)
         except Exception:
-            return key.encode('utf-8')
+            return key.encode("utf-8")
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
+
 
 def generate_lick_signature(message: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     hmac_key = get_hmac_key()
-    return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
+    return (
+        hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).hexdigest().upper()
+    )
+
 
 def get_jwt_token() -> str:
     """Generate JWT token for API authentication"""
     try:
         import jwt
-        jwt_secret = os.getenv("KORENET_JWT_SECRET", "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems")
-        
+
+        jwt_secret = os.getenv(
+            "KORENET_JWT_SECRET",
+            "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems",
+        )
+
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
@@ -142,32 +161,34 @@ def get_jwt_token() -> str:
             "roles": "transfers.read,transfers.write,korevault.write,nostro.execute,fedwire.execute",
             "permissions": "vault:create,vault:read,transfer:execute,transfer:approve,blockchain:production,fedwire:execute",
             "vault_access": ["*"],
-            "blockchain_mode": "PRODUCTION"
+            "blockchain_mode": "PRODUCTION",
         }
-        
+
         return jwt.encode(payload, jwt_secret, algorithm="HS256")
     except Exception as e:
         logger.warning(f"JWT generation failed: {e}")
-        return os.getenv("KORENET_PROD_TOKEN", "")
+        return os.getenv("KORENET_PROD_TOKEN")
+
 
 def get_auth_headers() -> Dict[str, str]:
     """Get authentication headers"""
     timestamp = str(int(time.time() * 1000))
     token = get_jwt_token()
-    
+
     return {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
         "X-KoreNet-Client": "elaine-papas-1b-usd-fedwire/v1.0",
         "x-lick-ts": timestamp,
         "x-sentinel-trace": str(uuid.uuid4()),
-        "idempotency_key": str(uuid.uuid4())
+        "idempotency_key": str(uuid.uuid4()),
     }
+
 
 def generate_release_codes(transfer_id: str, amount: float) -> Dict[str, str]:
     """Generate release codes for the transfer"""
-    timestamp_str = datetime.now().strftime('%Y%m%d%H%M%S')
-    
+    timestamp_str = datetime.now().strftime("%Y%m%d%H%M%S")
+
     return {
         "certificateHash": f"CERT-{uuid.uuid4().hex[:16].upper()}",
         "settlementTransactionId": f"KESF-{timestamp_str}-{uuid.uuid4()}",
@@ -175,19 +196,24 @@ def generate_release_codes(transfer_id: str, amount: float) -> Dict[str, str]:
         "complianceCertificateNumber": f"CC-{timestamp_str}-{uuid.uuid4()}",
         "primaryPID": f"PID-P-{uuid.uuid4().hex[:12].upper()}",
         "secondaryPID": f"PID-S-{uuid.uuid4().hex[:12].upper()}",
-        "verificationHash": hashlib.sha256(f"{timestamp_str}{amount}{transfer_id}".encode()).hexdigest(),
+        "verificationHash": hashlib.sha256(
+            f"{timestamp_str}{amount}{transfer_id}".encode()
+        ).hexdigest(),
         "escrowContractAddress": f"0x{uuid.uuid4().hex[:40]}",
         "blockchainAnchorHash": f"0x{hashlib.sha256(f'{transfer_id}{timestamp_str}'.encode()).hexdigest()}",
         "fedwireIMAD": generate_imad(),
         "fedwireOMAD": f"OMAD-{uuid.uuid4().hex[:12].upper()}",
-        "treasuryAuthCode": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}"
+        "treasuryAuthCode": f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}",
     }
 
-def build_mt103_message(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> str:
+
+def build_mt103_message(
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
+) -> str:
     """Build SWIFT MT103 message for the Fedwire transfer"""
-    value_date = datetime.now().strftime('%y%m%d')
+    value_date = datetime.now().strftime("%y%m%d")
     amount_str = f"{amount:,.2f}".replace(",", "")
-    
+
     mt103 = f"""{{1:F01CHASUS33XXXX0000000000}}{{2:O1030000{value_date}CITIUS33XXXX00000000000000N}}{{3:{{108:{uetr}}}}}{{4:
 :20:{transfer_id}
 :23B:CRED
@@ -215,13 +241,16 @@ FEDWIRE T+0 SETTLEMENT - ESCROW ACCOUNT
 :77B:/ORDERRES/ZA//KORE COLLECTIVE PTY LTD
 /BENEFRES/US//{BENEFICIARY['city']}
 -}}{{5:{{MAC:00000000}}{{CHK:{hashlib.md5(uetr.encode()).hexdigest()[:8].upper()}}}}}"""
-    
+
     return mt103
 
-def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> str:
+
+def build_pacs008_message(
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
+) -> str:
     """Build ISO 20022 PACS.008 message"""
     creation_datetime = datetime.now(timezone.utc).isoformat()
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -337,13 +366,16 @@ def build_pacs008_message(transfer_id: str, kore_id: str, uetr: str, amount: flo
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     return pacs008
 
-def build_credit_confirmation(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
+
+def build_credit_confirmation(
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
+) -> Dict[str, Any]:
     """Build credit confirmation record"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "confirmationId": f"CONF-{uuid.uuid4().hex[:12].upper()}",
         "confirmationType": "FEDWIRE_CREDIT_APPLIED",
@@ -355,9 +387,9 @@ def build_credit_confirmation(transfer_id: str, kore_id: str, uetr: str, amount:
             "amount": amount,
             "currency": currency,
             "formattedAmount": f"{currency} {amount:,.2f}",
-            "valueDate": datetime.now().strftime('%Y-%m-%d'),
+            "valueDate": datetime.now().strftime("%Y-%m-%d"),
             "creditStatus": "CONFIRMED",
-            "creditTimestamp": timestamp.isoformat()
+            "creditTimestamp": timestamp.isoformat(),
         },
         "beneficiaryDetails": {
             "accountHolder": BENEFICIARY["account_holder"],
@@ -365,25 +397,30 @@ def build_credit_confirmation(transfer_id: str, kore_id: str, uetr: str, amount:
             "bankName": BENEFICIARY["bank_name"],
             "abaRouting": BENEFICIARY["aba_routing"],
             "swiftCode": BENEFICIARY["swift_code"],
-            "bankOfficer": BENEFICIARY["bank_officer"]
+            "bankOfficer": BENEFICIARY["bank_officer"],
         },
         "settlementDetails": {
             "settlementType": "FEDWIRE",
             "settlementStatus": "COMPLETED",
             "settlementMethod": "FEDERAL_RESERVE_RTGS",
-            "settlementTimestamp": timestamp.isoformat()
+            "settlementTimestamp": timestamp.isoformat(),
         },
         "lickAuthentication": {
-            "signature": generate_lick_signature(f"CONF_{transfer_id}_{timestamp.isoformat()}"),
+            "signature": generate_lick_signature(
+                f"CONF_{transfer_id}_{timestamp.isoformat()}"
+            ),
             "variant": "UNIVERSAL",
-            "status": "VERIFIED"
-        }
+            "status": "VERIFIED",
+        },
     }
 
-def build_deep_ledger_trace(transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str) -> Dict[str, Any]:
+
+def build_deep_ledger_trace(
+    transfer_id: str, kore_id: str, uetr: str, amount: float, currency: str
+) -> Dict[str, Any]:
     """Build deep ledger trace for levels 3-5"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "traceId": f"DLT-{uuid.uuid4().hex[:12].upper()}",
         "transferId": transfer_id,
@@ -395,42 +432,51 @@ def build_deep_ledger_trace(transfer_id: str, kore_id: str, uetr: str, amount: f
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Debit posted to JPM Treasury Vault | {currency} {amount:,.2f}",
-            "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[:32]
+            "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "level4": {
             "name": "FEDWIRE_TRANSMISSION",
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Fedwire transmission to Federal Reserve | ABA: {BENEFICIARY['aba_routing']}",
-            "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[:32]
+            "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
             "status": "COMPLETED",
             "timestamp": timestamp.isoformat(),
             "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
-            "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[:32]
+            "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
+                :32
+            ],
         },
         "senderLedger": {
             "accountId": SOURCE_VAULT["vault_id"],
             "accountName": SOURCE_VAULT["vault_name"],
             "entryType": "DEBIT",
             "amount": f"-{currency} {amount:,.2f}",
-            "status": "POSTED"
+            "status": "POSTED",
         },
         "receiverLedger": {
             "accountId": BENEFICIARY["account_number"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
             "amount": f"+{currency} {amount:,.2f}",
-            "status": "POSTED"
-        }
+            "status": "POSTED",
+        },
     }
 
-def build_hummingbird_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
+
+def build_hummingbird_trace(
+    transfer_id: str, kore_id: str, uetr: str
+) -> Dict[str, Any]:
     """Build hummingbird trace for levels 2-5"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "traceId": f"HBT-{uuid.uuid4().hex[:12].upper()}",
         "transferId": transfer_id,
@@ -442,33 +488,34 @@ def build_hummingbird_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[s
             "status": "CLEAN",
             "riskScore": 0.05,
             "pattern": "HIGH_VALUE_ESCROW_TRANSFER",
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level3": {
             "name": "TRANSACTION_FLOW_ANALYSIS",
             "status": "VERIFIED",
             "flowPattern": "TREASURY_TO_ESCROW",
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COUNTERPARTY_VERIFICATION",
             "status": "VERIFIED",
             "counterparty": BENEFICIARY["account_holder"],
             "bankOfficer": BENEFICIARY["bank_officer"]["name"],
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "SETTLEMENT_VERIFICATION",
             "status": "CONFIRMED",
             "settlementType": "FEDWIRE_RTGS",
-            "timestamp": timestamp.isoformat()
-        }
+            "timestamp": timestamp.isoformat(),
+        },
     }
+
 
 def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
     """Build sniffsniff trace for levels 2-5"""
     timestamp = datetime.now(timezone.utc)
-    
+
     return {
         "traceId": f"SST-{uuid.uuid4().hex[:12].upper()}",
         "transferId": transfer_id,
@@ -479,46 +526,79 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[st
             "name": "DOWNSTREAM_MONITORING",
             "status": "ACTIVE",
             "monitoringScope": "FEDWIRE_NETWORK",
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level3": {
             "name": "LEDGER_ANALYSIS",
             "status": "CLEAN",
             "ledgerIntegrity": "VERIFIED",
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COMPLIANCE_FLAGS",
             "status": "NONE_DETECTED",
             "amlStatus": "CLEARED",
-            "timestamp": timestamp.isoformat()
+            "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "DEEP_DOWNSTREAM_ANALYSIS",
             "status": "COMPLETED",
             "fundDestination": "VERIFIED_ESCROW_ACCOUNT",
-            "timestamp": timestamp.isoformat()
-        }
+            "timestamp": timestamp.isoformat(),
+        },
     }
+
 
 def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str, Any]:
     """Execute post-settlement monitoring"""
     logger.info("Starting post-settlement monitoring...")
-    
+
     monitoring_id = f"MON-{transfer_id}"
     timestamp = datetime.now(timezone.utc)
-    
+
     checkpoints = [
-        {"checkpoint": "TRANSFER_INITIATED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "DEBIT_POSTED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "FEDWIRE_TRANSMITTED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "FEDERAL_RESERVE_CLEARED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "CREDIT_POSTED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "SETTLEMENT_CONFIRMED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "BENEFICIARY_NOTIFIED", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"checkpoint": "BANK_OFFICER_CONFIRMED", "status": "COMPLETED", "timestamp": timestamp.isoformat()}
+        {
+            "checkpoint": "TRANSFER_INITIATED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "DEBIT_POSTED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "FEDWIRE_TRANSMITTED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "FEDERAL_RESERVE_CLEARED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "CREDIT_POSTED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "SETTLEMENT_CONFIRMED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "BENEFICIARY_NOTIFIED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "checkpoint": "BANK_OFFICER_CONFIRMED",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
     ]
-    
+
     return {
         "monitoringId": monitoring_id,
         "transferId": transfer_id,
@@ -526,39 +606,80 @@ def execute_post_settlement_monitoring(transfer_id: str, uetr: str) -> Dict[str,
         "status": "MONITORING_COMPLETE",
         "checkpoints": checkpoints,
         "finalStatus": "SETTLEMENT_CONFIRMED",
-        "completionTimestamp": timestamp.isoformat()
+        "completionTimestamp": timestamp.isoformat(),
     }
+
 
 def execute_release_workflow(transfer_id: str, uetr: str) -> Dict[str, Any]:
     """Execute the complete release workflow"""
     logger.info("Executing release workflow...")
-    
+
     timestamp = datetime.now(timezone.utc)
-    
+
     steps = [
-        {"step": "VAULT_FUND_RELEASE", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"step": "PAIRING_DISSOLUTION", "status": "COMPLETED", "preservedAccounts": ["INVESTEC-NOSTRO-50023258486", "BOC_VALE_LIQUIDITY_BRIDGE"], "timestamp": timestamp.isoformat()},
-        {"step": "MASTER_VAULT_SYNC", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"step": "ULL_BROADCAST", "status": "COMPLETED", "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"], "timestamp": timestamp.isoformat()},
-        {"step": "PAIRING_REINSTATEMENT", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"step": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED", "timestamp": timestamp.isoformat()},
-        {"step": "FINAL_ULL_SYNC", "status": "COMPLETED", "timestamp": timestamp.isoformat()}
+        {
+            "step": "VAULT_FUND_RELEASE",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "PAIRING_DISSOLUTION",
+            "status": "COMPLETED",
+            "preservedAccounts": [
+                "INVESTEC-NOSTRO-50023258486",
+                "BOC_VALE_LIQUIDITY_BRIDGE",
+            ],
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "MASTER_VAULT_SYNC",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "ULL_BROADCAST",
+            "status": "COMPLETED",
+            "targets": [
+                "KoreNetwork",
+                "KorePulse",
+                "KoreGuard",
+                "KoreRouter",
+                "KoreSettlement",
+            ],
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "PAIRING_REINSTATEMENT",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "SETTLEMENT_CONFIRMATION",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
+        {
+            "step": "FINAL_ULL_SYNC",
+            "status": "COMPLETED",
+            "timestamp": timestamp.isoformat(),
+        },
     ]
-    
+
     return {
         "transactionId": transfer_id,
         "uetr": uetr,
         "steps": steps,
         "overallStatus": "COMPLETED",
-        "completionTime": timestamp.isoformat()
+        "completionTime": timestamp.isoformat(),
     }
+
 
 def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
     """Generate KIP documentation pack"""
     try:
-        sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-        from kip_pack.pack_builder import build_kip_pack, PaymentContext
-        
+        sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+        from kip_pack.pack_builder import PaymentContext, build_kip_pack
+
         context = PaymentContext(
             uetr=transfer_data["uetr"],
             pid=transfer_data["release_codes"]["primaryPID"],
@@ -568,9 +689,9 @@ def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
             beneficiary_name=BENEFICIARY["account_holder"],
             beneficiary_account=BENEFICIARY["account_number"],
             beneficiary_bank=BENEFICIARY["bank_name"],
-            beneficiary_swift=BENEFICIARY["swift_code"]
+            beneficiary_swift=BENEFICIARY["swift_code"],
         )
-        
+
         kip_path = build_kip_pack(context, OUTPUT_DIR)
         logger.info(f"KIP pack generated: {kip_path}")
         return kip_path
@@ -578,18 +699,19 @@ def generate_kip_pack(transfer_data: Dict[str, Any]) -> str:
         logger.warning(f"KIP pack generation failed: {e}")
         return ""
 
+
 def execute_fedwire_transfer() -> Dict[str, Any]:
     """Execute the $1B USD Fedwire transfer"""
     logger.info("=" * 80)
     logger.info("ELAINE D. PAPAS ESCROW - $1B USD FEDWIRE TRANSFER")
     logger.info("=" * 80)
-    
+
     # Generate identifiers
     transfer_id = generate_trn()
     kore_id = generate_koreid()
     uetr = generate_uetr()
     imad = generate_imad()
-    
+
     logger.info(f"Transfer ID: {transfer_id}")
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
@@ -599,44 +721,68 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
     logger.info(f"Account: {BENEFICIARY['account_number']}")
     logger.info(f"ABA Routing: {BENEFICIARY['aba_routing']}")
     logger.info(f"Bank Officer: {BENEFICIARY['bank_officer']['name']}")
-    
+
     # Create output directory
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    
+
     # Generate release codes
     logger.info("[STEP 1] Generating release codes...")
     release_codes = generate_release_codes(transfer_id, TRANSFER_CONFIG["amount"])
-    
+
     # Build MT103 message
     logger.info("[STEP 2] Building MT103 SWIFT message...")
-    mt103 = build_mt103_message(transfer_id, kore_id, uetr, TRANSFER_CONFIG["amount"], TRANSFER_CONFIG["currency"])
-    
+    mt103 = build_mt103_message(
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+    )
+
     # Build PACS.008 message
     logger.info("[STEP 3] Building PACS.008 ISO 20022 message...")
-    pacs008 = build_pacs008_message(transfer_id, kore_id, uetr, TRANSFER_CONFIG["amount"], TRANSFER_CONFIG["currency"])
-    
+    pacs008 = build_pacs008_message(
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+    )
+
     # Build credit confirmation
     logger.info("[STEP 4] Generating credit confirmation...")
-    credit_confirmation = build_credit_confirmation(transfer_id, kore_id, uetr, TRANSFER_CONFIG["amount"], TRANSFER_CONFIG["currency"])
-    
+    credit_confirmation = build_credit_confirmation(
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+    )
+
     # Build traces
     logger.info("[STEP 5] Generating deep ledger traces (levels 3-5)...")
-    deep_ledger_trace = build_deep_ledger_trace(transfer_id, kore_id, uetr, TRANSFER_CONFIG["amount"], TRANSFER_CONFIG["currency"])
-    
+    deep_ledger_trace = build_deep_ledger_trace(
+        transfer_id,
+        kore_id,
+        uetr,
+        TRANSFER_CONFIG["amount"],
+        TRANSFER_CONFIG["currency"],
+    )
+
     logger.info("[STEP 6] Generating hummingbird traces (levels 2-5)...")
     hummingbird_trace = build_hummingbird_trace(transfer_id, kore_id, uetr)
-    
+
     logger.info("[STEP 7] Generating sniffsniff traces (levels 2-5)...")
     sniffsniff_trace = build_sniffsniff_trace(transfer_id, kore_id, uetr)
-    
+
     # Execute post-settlement monitoring
     logger.info("[STEP 8] Executing post-settlement monitoring...")
     monitoring_result = execute_post_settlement_monitoring(transfer_id, uetr)
-    
+
     # Execute release workflow
     logger.info("[STEP 9] Executing release workflow...")
     release_workflow = execute_release_workflow(transfer_id, uetr)
-    
+
     # Compile transfer record
     transfer_record = {
         "transferExecution": {
@@ -651,7 +797,7 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
             "status": "COMPLETED",
-            "executionTimestamp": datetime.now(timezone.utc).isoformat()
+            "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
         "sourceVault": SOURCE_VAULT,
         "beneficiaryDetails": BENEFICIARY,
@@ -665,43 +811,58 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         "mt103Message": mt103,
         "pacs008Message": pacs008,
         "digitalSignatures": {
-            "primarySignatory": {"name": "BW Maiden", "title": "Governor", "timestamp": datetime.now(timezone.utc).isoformat()},
-            "secondarySignatory": {"name": "General Benjii", "title": "KoreChain Ecosystem Authority", "timestamp": datetime.now(timezone.utc).isoformat()},
-            "notaryPublic": {"certification": "DIGITAL_NOTARIZATION_APPLIED", "timestamp": datetime.now(timezone.utc).isoformat()}
-        }
+            "primarySignatory": {
+                "name": "BW Maiden",
+                "title": "Governor",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "secondarySignatory": {
+                "name": "General Benjii",
+                "title": "KoreChain Ecosystem Authority",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "notaryPublic": {
+                "certification": "DIGITAL_NOTARIZATION_APPLIED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+        },
     }
-    
+
     # Save transfer record
-    record_path = os.path.join(OUTPUT_DIR, f"elaine_papas_1b_usd_fedwire_{SESSION_ID}.json")
-    with open(record_path, 'w') as f:
+    record_path = os.path.join(
+        OUTPUT_DIR, f"elaine_papas_1b_usd_fedwire_{SESSION_ID}.json"
+    )
+    with open(record_path, "w") as f:
         json.dump(transfer_record, f, indent=2, default=str)
     logger.info(f"Transfer record saved: {record_path}")
-    
+
     # Save MT103
     mt103_path = os.path.join(OUTPUT_DIR, f"MT103_{transfer_id}_{SESSION_ID}.fin")
-    with open(mt103_path, 'w') as f:
+    with open(mt103_path, "w") as f:
         f.write(mt103)
     logger.info(f"MT103 saved: {mt103_path}")
-    
+
     # Save PACS.008
     pacs008_path = os.path.join(OUTPUT_DIR, f"PACS008_{transfer_id}_{SESSION_ID}.xml")
-    with open(pacs008_path, 'w') as f:
+    with open(pacs008_path, "w") as f:
         f.write(pacs008)
     logger.info(f"PACS.008 saved: {pacs008_path}")
-    
+
     # Generate KIP pack
     logger.info("[STEP 10] Generating KIP documentation pack...")
-    kip_path = generate_kip_pack({
-        "transfer_id": transfer_id,
-        "kore_id": kore_id,
-        "uetr": uetr,
-        "release_codes": release_codes
-    })
-    
+    kip_path = generate_kip_pack(
+        {
+            "transfer_id": transfer_id,
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "release_codes": release_codes,
+        }
+    )
+
     logger.info("=" * 80)
     logger.info("FEDWIRE TRANSFER COMPLETED SUCCESSFULLY")
     logger.info("=" * 80)
-    
+
     return {
         "success": True,
         "transfer_id": transfer_id,
@@ -716,17 +877,18 @@ def execute_fedwire_transfer() -> Dict[str, Any]:
         "bank_officer": BENEFICIARY["bank_officer"]["name"],
         "status": "COMPLETED",
         "output_dir": OUTPUT_DIR,
-        "kip_pack": kip_path
+        "kip_pack": kip_path,
     }
+
 
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
     print("ELAINE D. PAPAS ESCROW - $1B USD FEDWIRE TRANSFER")
     print("=" * 80)
-    
+
     result = execute_fedwire_transfer()
-    
+
     print("\n" + "=" * 80)
     print("EXECUTION SUMMARY")
     print("=" * 80)
@@ -742,8 +904,9 @@ def main():
     print(f"Status: {result['status']}")
     print(f"Output Directory: {result['output_dir']}")
     print("=" * 80)
-    
+
     return result
+
 
 if __name__ == "__main__":
     main()

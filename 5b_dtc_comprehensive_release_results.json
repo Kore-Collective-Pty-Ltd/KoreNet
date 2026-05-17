@@ -2678,12 +2678,12 @@
     "status": "NOTARIZATION_COMPLETE",
     "signers_count": 4
   },
-  "final_pack_pdf": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260320_170132/5B_DTC_StandardBank_HamiltonReserve_NCD_FinalPack_v77.7.7_20260320_170132.pdf",
+  "final_pack_pdf": "/home/ubuntu/repos/KoreNet/5b_dtc_jpmorgan_hamilton_reserve_release_20260320_170132/5B_DTC_StandardBank_HamiltonReserve_NCD_FinalPack_v7.7.7_20260320_170132.pdf",
   "summary": {
     "total_workflows": 13,
     "workflows_completed": 13,
     "deep_downstream_root_trace": true,
-    "pay_pack_version": "77.7.7",
+    "pay_pack_version": "7.7.7",
     "amount_released": 5000000000.0,
     "currency": "USD",
     "source_bank": "Standard Bank Treasury",
