@@ -130,7 +130,7 @@ env:
     value: "acbliquidityops@korenet.cloud"
   - name: MicrosoftGraph__BankOpsMailbox
     value: "acbops@korenet.cloud"
-  # KoreOps PNR — fail-closed until sovereign arming ceremony (arm-pnr-go-live.ps1 / POST /api/v1/campaigns/arm)
+  # KoreOps PNR — fail-closed until sovereign arming ceremony (arm-pnr-go-live.ps1 / POST /api/v1/pnr/go-live/arm)
   - name: PNR_GO_LIVE_ARMED
     value: "false"
   - name: PNR_KILL_SWITCH_ARMED
