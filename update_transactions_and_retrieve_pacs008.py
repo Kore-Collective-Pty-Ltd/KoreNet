@@ -29,8 +29,10 @@ from typing import Dict, Any
 # KoreNet API Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER")
-LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Standard Bank South Africa Operational Account (USD)
 STANDARD_BANK_SA_SOURCE = {
     "account_holder": "KORE COLLECTIVE PTY LTD",

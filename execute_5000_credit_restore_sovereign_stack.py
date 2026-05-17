@@ -1458,7 +1458,7 @@ def submit_to_production_rail(payload):
         jwt_token = os.getenv("JWT_SECRET", "")
     lick_key = os.getenv("KORE_LICK_HMAC_KEY", "") or os.getenv("LICK_HMAC_SECRET", "")
     if not lick_key:
-        lick_key = os.environ.get("JWT_SECRET", "")
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not jwt_token or not lick_key:
         raise RuntimeError(
             "Production enforcement: JWT_BEARER/KORENET_PROD_TOKEN/JWT_SECRET "
@@ -1469,7 +1469,7 @@ def submit_to_production_rail(payload):
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

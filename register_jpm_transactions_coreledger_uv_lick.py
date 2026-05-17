@@ -80,7 +80,7 @@ CORELEDGER_API_URL = os.getenv(
 )
 
 # Authentication - LICK HMAC key from environment or secrets
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 # LICK Variants (8 total)
 LICK_VARIANTS = [
@@ -288,7 +288,7 @@ class CoreLedgerUVLICKService:
         timestamp = int(time.time())
         nonce = uuid.uuid4().hex
 
-        key = self.lick_key.encode()
+        key = self.lick_key
 
         # Classic LICK: body + newline + timestamp
         classic_msg = f"{body}\n{timestamp}"

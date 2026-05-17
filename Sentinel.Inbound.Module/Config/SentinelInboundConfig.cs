@@ -232,9 +232,9 @@ public class SentinelConfigService : ISentinelConfigService
             config.Submission.InternalOpsEmailTo = await GetSecretSafeAsync("Sentinel_Submit_InternalOpsEmail_To");
             config.Submission.InternalComplianceEmailTo = await GetSecretSafeAsync("Sentinel_Submit_InternalComplianceEmail_To");
 
-            config.Email.TenantId = await GetSecretSafeAsync("M365_TenantId");
-            config.Email.ClientId = await GetSecretSafeAsync("M365_ClientId");
-            config.Email.ClientSecret = await GetSecretSafeAsync("M365_ClientSecret");
+            config.Email.TenantId = await GetSecretSafeFirstAsync("MicrosoftGraph-TenantId", "M365_TenantId");
+            config.Email.ClientId = await GetSecretSafeFirstAsync("MicrosoftGraph-ClientId", "M365_ClientId");
+            config.Email.ClientSecret = await GetSecretSafeFirstAsync("MicrosoftGraph-ClientSecret", "M365_ClientSecret");
 
             _currentConfig = config;
             _lastRefresh = DateTime.UtcNow;
@@ -274,6 +274,18 @@ public class SentinelConfigService : ISentinelConfigService
             _logger.LogDebug(ex, "Secret {SecretName} not found or inaccessible", secretName);
             return string.Empty;
         }
+    }
+
+    private async Task<string> GetSecretSafeFirstAsync(params string[] secretNames)
+    {
+        foreach (var secretName in secretNames)
+        {
+            var value = await GetSecretSafeAsync(secretName);
+            if (!string.IsNullOrWhiteSpace(value))
+                return value;
+        }
+
+        return string.Empty;
     }
 
     private async Task<string> GetConnectionStringSecretAsync()

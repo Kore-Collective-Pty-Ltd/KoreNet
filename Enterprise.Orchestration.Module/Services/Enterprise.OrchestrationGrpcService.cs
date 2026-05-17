@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using Enterprise.Orchestration.Module;
 
 namespace Enterprise.Orchestration.Module.Services;
@@ -6,10 +7,12 @@ namespace Enterprise.Orchestration.Module.Services;
 public class EnterpriseOrchestrationGrpcService : EnterpriseOrchestrationService.EnterpriseOrchestrationServiceBase
 {
     private readonly IEnterpriseOrchestrationService _service;
+    private readonly ILogger<EnterpriseOrchestrationGrpcService> _logger;
 
-    public EnterpriseOrchestrationGrpcService(IEnterpriseOrchestrationService service)
+    public EnterpriseOrchestrationGrpcService(IEnterpriseOrchestrationService service, ILogger<EnterpriseOrchestrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

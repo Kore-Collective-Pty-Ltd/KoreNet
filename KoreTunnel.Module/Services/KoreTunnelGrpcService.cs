@@ -1,10 +1,12 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace KoreTunnel.Module.Services;
 
 public class KoreTunnelGrpcService : KoreTunnelService.KoreTunnelServiceBase
 {
     private readonly IKoreTunnelService _service;
+    private readonly ILogger<KoreTunnelGrpcService>? _logger;
 
     public KoreTunnelGrpcService(IKoreTunnelService service)
     {

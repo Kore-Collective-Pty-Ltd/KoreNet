@@ -22,51 +22,35 @@ public record SessionCreateRequest(
     string UserId, string Purpose, Dictionary<string, string>? Context);
 
 public record SessionInfo(
-    string SessionId, string UserId, string Status,
-    DateTime CreatedAt, DateTime? EndedAt, int MessageCount,
-    string Purpose, Dictionary<string, string> Context);
+    string SessionId, string Purpose, string Status,
+    DateTime CreatedAt, DateTime? EndedAt);
 
 public record MessageRequest(string Content, string? Role, Dictionary<string, object>? Attachments);
 
-public record MessageResponse(
-    string MessageId, string Content, string Role,
-    DateTime Timestamp, Dictionary<string, object>? Metadata);
+public record MessageResponse(string MessageId, string Content, DateTime Timestamp);
 
-public record Message(
-    string MessageId, string Content, string Role,
-    DateTime Timestamp, Dictionary<string, object>? Metadata);
+public record Message(string MessageId, string Role, string Content, DateTime Timestamp);
 
 public record TaskExecutionRequest(
     string TaskType, string Description,
     Dictionary<string, object> Parameters, int? Priority);
 
-public record TaskResult(
-    string TaskId, string Status, object? Result,
-    DateTime StartedAt, DateTime? CompletedAt,
-    string? ErrorMessage, Dictionary<string, object>? Artifacts);
+public record TaskResult(bool Success, string TaskId, string Message, Dictionary<string, object>? Artifacts, DateTime CompletedAt);
 
-public record TaskStatus(
-    string TaskId, string Status, double Progress,
-    string CurrentStep, DateTime StartedAt, DateTime? CompletedAt);
+public record TaskStatus(string TaskId, string TaskType, string Status, int Progress, DateTime StartedAt, DateTime? CompletedAt, string? ErrorMessage = null);
 
-public record TaskSummary(
-    string TaskId, string TaskType, string Status,
-    DateTime StartedAt, DateTime? CompletedAt, TimeSpan Duration);
+public record TaskSummary(string TaskId, string TaskType, string Status, DateTime StartedAt, DateTime? CompletedAt);
 
 public record CodeGenerationRequest(
     string Language, string Description,
     string? Framework, Dictionary<string, string>? Requirements);
 
-public record CodeGenerationResult(
-    string Code, string Language, string[] Files,
-    string Explanation, double Confidence);
+public record CodeGenerationResult(bool Success, string GenerationId, string Code, string Language, DateTime GeneratedAt, string? ErrorMessage = null);
 
 public record CodeReviewRequest(
     string Code, string Language, string[] ReviewCriteria);
 
-public record CodeReviewResult(
-    string Summary, IEnumerable<CodeIssue> Issues,
-    IEnumerable<CodeSuggestion> Suggestions, double QualityScore);
+public record CodeReviewResult(bool Success, string ReviewId, IEnumerable<ReviewComment> Comments, int Score, string Summary, DateTime ReviewedAt);
 
 public record CodeIssue(
     string Severity, string Category, string Description,
@@ -75,15 +59,8 @@ public record CodeIssue(
 public record CodeSuggestion(
     string Category, string Description, string? CodeSnippet);
 
-public record DevinAIHealth(
-    string Status, int ActiveSessions, int QueuedTasks,
-    double AverageResponseTimeMs, DateTime LastCheck);
+public record DevinAIHealth(bool IsHealthy, string Version, int ActiveSessions, int QueuedTasks, DateTime Timestamp);
 
-public record UsageReport(
-    DateTime FromDate, DateTime ToDate,
-    int TotalSessions, int TotalMessages, int TotalTasks,
-    double AverageSessionDuration, Dictionary<string, int> TasksByType);
+public record UsageReport(DateTime From, DateTime To, int TotalSessions, int TotalTasks, int TotalMessages, decimal TotalCost);
 
-public record IntegrationConfig(
-    string ApiEndpoint, string ApiKey, int MaxConcurrentSessions,
-    int SessionTimeoutMinutes, bool EnableLogging);
+public record IntegrationConfig(string IntegrationName, string? ApiEndpoint = null, string? ApiKey = null, int MaxConcurrentSessions = 10, int SessionTimeoutMinutes = 60, bool EnableLogging = true);

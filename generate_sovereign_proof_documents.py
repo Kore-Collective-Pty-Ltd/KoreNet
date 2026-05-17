@@ -108,7 +108,7 @@ def generate_sovereign_lick_signature(payload: str, variant: str = "sovereign") 
     
     message = f"{payload}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(),
+        lick_key,
         message.encode(),
         hashlib.sha256
     ).hexdigest()

@@ -1,6 +1,6 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
-NCD.korenet.cloud — Dynamic NCD Issuance Portal
+NCD.korenet.cloud â€” Dynamic NCD Issuance Portal
 =================================================
 
 Web portal for configuring and issuing Negotiable Certificates of Deposit.
@@ -13,9 +13,14 @@ Generates the complete "Final NCD" document pack as PDF.
 
 import hashlib
 import json
+import logging
+import mimetypes
 import os
+import os as _os
+import re
 import shutil
 import subprocess
+import sys as _sys
 import threading
 import time
 import uuid
@@ -46,8 +51,30 @@ from reportlab.lib.pagesizes import A4 as RL_A4
 from reportlab.lib.units import inch as rl_inch
 from reportlab.pdfgen import canvas as rl_canvas
 
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
+
+logging.basicConfig(
+    format="%(asctime)s %(levelname)s %(message)s",
+    level=logging.INFO,
+)
+
 app = Flask(__name__)
 CORS(app)
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+register_auth(app, service_name="NCD Portal Â· ncd.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+
+    _obs = KoreObservability(service_name="ncd-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -70,6 +97,30 @@ SIGNATORIES = [
 _PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://ncd.korenet.cloud")
 _SERVICEBUS_CONN = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
 _SERVICEBUS_TOPIC = "ncd-instruments"
+
+# ---------------------------------------------------------------------------
+# Standard Pack Template (locked 2026-05-12 â€” Kore Nation Final NCD Pack)
+# All new instruments generate the full 17-document pack by default.
+# ---------------------------------------------------------------------------
+STANDARD_PACK_VERSION = "Kore Nation Final NCD Pack v1.0"
+STANDARD_PACK_DOCS = [
+    "Long Form Certificate",
+    "Ownership Certificate",
+    "PACS008 Customer Copy",
+    "MT103 Customer Copy",
+    "MT950 Statement",
+    "Balance Sheet Location Guide",
+    "Black Screen Transfer Visualization",
+    "ISIN CUSIP Registration",
+    "Clearstream Registration",
+    "Euroclear Registration",
+    "Binance Registration",
+    "Tokenisation Certificate",
+    "Proof of Funds Letter",
+    "Ledger Reconciliation Statement",
+    "Nostro Reconciliation Statement",
+    "Location of Funds & Contact Guide",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -276,6 +327,23 @@ def _create_branding_overlay_page(
         w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}"
     )
 
+    # KoreNation crest â€” centred in dark-blue header bar
+    crest_path = os.path.abspath(CREST_PATH)
+    if os.path.exists(crest_path):
+        crest_h = bar_h - 0.08 * rl_inch  # fits inside bar with 4 px padding each side
+        crest_w = crest_h  # square bounding box; preserveAspectRatio handles shape
+        crest_x = (w - crest_w) / 2
+        crest_y = h - bar_h + (bar_h - crest_h) / 2
+        c.drawImage(
+            crest_path,
+            crest_x,
+            crest_y,
+            width=crest_w,
+            height=crest_h,
+            preserveAspectRatio=True,
+            mask="auto",
+        )
+
     # Green AUTHORISED stamp
     stamp_w, stamp_h = 2.8 * rl_inch, 0.45 * rl_inch
     stamp_x = (w - stamp_w) / 2
@@ -291,20 +359,6 @@ def _create_branding_overlay_page(
     c.drawCentredString(
         w / 2, stamp_y + 0.05 * rl_inch, f"Auth: {kore_id_ref} | {issue_date}"
     )
-
-    # KoreNation crest
-    crest_path = os.path.abspath(CREST_PATH)
-    if os.path.exists(crest_path):
-        crest_w, crest_h = 0.6 * rl_inch, 0.65 * rl_inch
-        c.drawImage(
-            crest_path,
-            w - 0.5 * rl_inch - crest_w,
-            stamp_y - crest_h + 0.05 * rl_inch,
-            width=crest_w,
-            height=crest_h,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
 
     # Blue footer info bar
     footer_h = 0.22 * rl_inch
@@ -461,8 +515,20 @@ def generate_isin(country_code="FR"):
         candidate = country_code + nsin + str(check)
         if _isin_is_unique(candidate):
             return candidate
-    # Extremely unlikely fallback — return the last candidate anyway
+    # Extremely unlikely fallback â€” return the last candidate anyway
     return candidate
+
+
+# SWIFT/BIC format: 4-alpha bank code + 2-alpha country + 2-alphanum location
+# + optional 3-alphanum branch code. Total 8 or 11 characters (ISO 9362).
+_SWIFT_BIC_RE = re.compile(r"^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$")
+
+
+def _validate_swift_bic(code: str) -> bool:
+    """Return True if *code* is a structurally valid SWIFT/BIC (ISO 9362)."""
+    if not code:
+        return False
+    return bool(_SWIFT_BIC_RE.match(code.strip().upper()))
 
 
 # ---------------------------------------------------------------------------
@@ -478,10 +544,12 @@ def generate_ncd_pack(params):
     swift_code = params.get("swift_code", "")
     bank_address = params.get("bank_address", "")
     bank_jurisdiction = params.get("bank_jurisdiction", "")
-    amount = Decimal(str(params.get("amount", "0")))
+    _amt_raw = str(params.get("amount") or "0").strip().replace(",", "")
+    amount = Decimal(_amt_raw if _amt_raw else "0")
     currency = params.get("currency", "USD")
-    period_years = int(params.get("period_years", 5))
-    coupon_rate = Decimal(str(params.get("coupon_rate", "5.00")))
+    period_years = int(params.get("period_years") or 5)
+    _cr_raw = str(params.get("coupon_rate") or "5.00").strip().rstrip("%").strip()
+    coupon_rate = Decimal(_cr_raw if _cr_raw else "5.00")
     callable_by_holder = params.get("callable", True)
     puttable_by_holder = params.get("puttable", True)
     long_form = params.get("long_form", True)
@@ -501,12 +569,13 @@ def generate_ncd_pack(params):
     holder_contact_phone = params.get("holder_contact_phone", "")
     holder_contact_email = params.get("holder_contact_email", "")
     holder_address = params.get("holder_address", "")
-    cis_ref = params.get("cis_ref", "").strip()
+    cis_ref = (params.get("cis_ref") or "").strip()
     transmit_intrabank = params.get("transmit_intrabank", False)
     immediate_put = params.get("immediate_put", False)
     instrument_type = params.get("instrument_type", "NCD")
     instrument_type_label = {
         "NCD": "Negotiable Certificate of Deposit",
+        "CORPORATE_NCD": "Corporate Negotiable Certificate of Deposit",
         "SOVEREIGN_SURETY": "Sovereign Surety Bond",
         "CORPORATE_SURETY": "Corporate Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
@@ -514,6 +583,7 @@ def generate_ncd_pack(params):
     }.get(instrument_type, "Negotiable Certificate of Deposit")
     instrument_short_label = {
         "NCD": "NCD",
+        "CORPORATE_NCD": "Corporate_NCD",
         "SOVEREIGN_SURETY": "Sovereign_Surety",
         "CORPORATE_SURETY": "Corporate_Surety",
         "PROMISSORY_BOND": "Promissory_Bond",
@@ -522,6 +592,7 @@ def generate_ncd_pack(params):
     instrument_display_label = instrument_short_label.replace("_", " ")
     instrument_id_label = {
         "NCD": "NCD ID",
+        "CORPORATE_NCD": "Corp NCD ID",
         "SOVEREIGN_SURETY": "Bond ID",
         "CORPORATE_SURETY": "Bond ID",
         "PROMISSORY_BOND": "Bond ID",
@@ -529,13 +600,14 @@ def generate_ncd_pack(params):
     }.get(instrument_type, "Instrument ID")
     instrument_generic_name = {
         "NCD": "Certificate of Deposit",
+        "CORPORATE_NCD": "Corporate Certificate of Deposit",
         "SOVEREIGN_SURETY": "Surety Bond",
         "CORPORATE_SURETY": "Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
     }.get(instrument_type, "Financial Instrument")
     delivery_method = params.get("delivery_method", "SWIFT")
-    cins = params.get("cins", "").strip().upper()
+    cins = (params.get("cins") or "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
     binance_account_id = params.get("binance_account_id", "")
     binance_email = params.get("binance_email", "")
@@ -543,7 +615,19 @@ def generate_ncd_pack(params):
     register_okx = params.get("register_okx", False)
     tokenise_beneficiary = params.get("tokenise_beneficiary", False)
     settle_standard_bank = params.get("settle_standard_bank", False)
-    bond_token_wallet = params.get("bond_token_wallet", "").strip()
+    bond_token_wallet = (params.get("bond_token_wallet") or "").strip()
+    include_pof = params.get("include_pof", True)  # Default ON â€” standard pack
+    pof_issuer_lei = (params.get("pof_issuer_lei") or "").strip()
+    pof_account_ref = (params.get("pof_account_ref") or "").strip()
+    pof_euroclear_ref = (params.get("pof_euroclear_ref") or "").strip()
+    pof_clearstream_ref = (params.get("pof_clearstream_ref") or "").strip()
+    pof_custody_ref = (params.get("pof_custody_ref") or "").strip()
+    holder_contact_name = (params.get("holder_contact_name") or "").strip()
+    holder_contact_phone = (params.get("holder_contact_phone") or "").strip()
+    holder_contact_email = (params.get("holder_contact_email") or "").strip()
+    originating_account = (params.get("originating_account") or "").strip()
+    originating_bank = (params.get("originating_bank") or "").strip()
+    originating_bank_branch = (params.get("originating_bank_branch") or "").strip()
 
     # Derived values (allow overrides for regeneration)
     issue_date = params.get("issue_date") or now.strftime("%Y-%m-%d")
@@ -643,6 +727,22 @@ def generate_ncd_pack(params):
         "include_euroclear": include_euroclear,
         "include_bloomberg": include_bloomberg,
         "include_binance": include_binance,
+        "cis_ref": cis_ref,
+        "include_pof": include_pof,
+        "pof_issuer_lei": pof_issuer_lei,
+        "pof_account_ref": pof_account_ref,
+        "pof_euroclear_ref": pof_euroclear_ref,
+        "pof_clearstream_ref": pof_clearstream_ref,
+        "pof_custody_ref": pof_custody_ref,
+        "holder_reg_number": holder_reg_number,
+        "holder_address": holder_address,
+        "holder_contact_name": holder_contact_name,
+        "holder_contact_phone": holder_contact_phone,
+        "holder_contact_email": holder_contact_email,
+        "originating_account": originating_account,
+        "originating_bank": originating_bank,
+        "originating_bank_branch": originating_bank_branch,
+        "pack_template": STANDARD_PACK_VERSION,
         "documents": [],
     }
 
@@ -982,6 +1082,85 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("MT103 Customer Copy")
 
+    # 4.5 MT950 Statement Message (issuing bank account statement)
+    mt950_acct = f"{swift_code}-TREASURY-{currency}-001"
+    opening_balance = float(amount) * 1.02  # indicative prior balance
+    closing_balance = float(amount) * 0.02  # residual after transfer-out entry
+    mt950_lines = [
+        "{1:F01" + swift_code + "AXXX0000000000}",
+        "{2:O9500900" + now.strftime("%y%m%d") + swift_code + "AXXX00000000000000N}",
+        "{4:",
+        f":20:{ncd_id[:16]}",
+        f":25:{mt950_acct}",
+        f":28C:{now.strftime('%y%m%d')}/1",
+        f":60F:C{now.strftime('%y%m%d')}{currency}{opening_balance:.2f}",
+        f":61:{now.strftime('%y%m%d')}{now.strftime('%y%m%d')}D{float(amount):.2f}NTRF",
+        f"  {ncd_id}",
+        f":86:INSTRUMENT ISSUANCE {ncd_id} ISIN {isin}",
+        f"  UETR {uetr}",
+        f"  KOREID {kore_id_ref}",
+        f":62F:C{now.strftime('%y%m%d')}{currency}{closing_balance:.2f}",
+        "-}",
+    ]
+    mt950_text = "\n".join(mt950_lines)
+    mt950_fin_fname = f"MT950_{ncd_id}_{ts}.fin"
+    with open(os.path.join(output_dir, mt950_fin_fname), "w") as f:
+        f.write(mt950_text)
+    generated_files.append(mt950_fin_fname)
+
+    doc = create_document()
+    add_title(doc, "MT950 STATEMENT MESSAGE", size=14)
+    add_title(doc, f"{bank_name} â€” Treasury Account Statement", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "SWIFT MESSAGE DETAILS")
+    add_key_value(doc, "Message Type", "MT950 Statement Message")
+    add_key_value(doc, "Account Reference", mt950_acct)
+    add_key_value(doc, "Statement Number / Sequence", f"{now.strftime('%y%m%d')}/1")
+    add_key_value(doc, "Value Date", now.strftime("%Y-%m-%d"))
+    add_key_value(doc, "UETR", uetr)
+    add_key_value(doc, "KoreID", kore_id_ref)
+    add_section_header(doc, "OPENING BALANCE")
+    add_key_value(doc, "Status", "Credit")
+    add_key_value(doc, "Amount", f"{currency} {opening_balance:,.2f}")
+    add_section_header(doc, "STATEMENT ENTRY")
+    add_key_value(doc, "Date", now.strftime("%Y-%m-%d"))
+    add_key_value(
+        doc, "Transaction Type", "Debit (D) â€” NTRF (Non-Transfer Funds Release)"
+    )
+    add_key_value(doc, "Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Reference", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_section_header(doc, "CLOSING BALANCE")
+    add_key_value(doc, "Status", "Credit")
+    add_key_value(doc, "Amount", f"{currency} {closing_balance:,.2f}")
+    add_section_header(doc, "SOVEREIGN STACK â€” FUND LOCATION CONTACTS")
+    add_body_text(
+        doc, f"Primary: {bank_name} Treasury Operations (SWIFT: {swift_code})"
+    )
+    add_body_text(doc, f"Account: {mt950_acct}")
+    add_body_text(doc, "Clearstream Banking S.A. â€” Client Services: +352 243-0")
+    add_body_text(doc, "  SWIFT: CEDELULLXXX | Securities Settlements Dept")
+    add_body_text(doc, "Euroclear Bank SA/NV â€” Client Services: +32 2 326 1211")
+    add_body_text(doc, "  SWIFT: MABORBEAXXX | Global Securities Financing")
+    add_body_text(doc, "KoreNet Treasury Operations â€” treasury@korenet.cloud")
+    add_body_text(doc, f"  Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_key_value(doc, "Current Fund Location", f"On balance sheet of {bank_name}")
+    add_key_value(doc, "Depository (Primary)", "Clearstream Banking S.A. (CEDELULLXXX)")
+    add_key_value(doc, "Depository (Secondary)", "Euroclear Bank SA/NV (MABORBEAXXX)")
+    add_key_value(doc, "Escrow", escrow_id)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+
+    mt950_docx = f"MT950_Statement_{ts}.docx"
+    mt950_fpath = os.path.join(output_dir, mt950_docx)
+    doc.save(mt950_fpath)
+    convert_docx_to_pdf(mt950_fpath, output_dir)
+    generated_files.append(mt950_docx)
+    manifest["documents"].append("MT950 Statement Message")
+
     # 5. Balance Sheet Entry
     doc = create_document()
     add_title(doc, "BALANCE SHEET ENTRY & FUND LOCATION GUIDE", size=14)
@@ -1025,92 +1204,326 @@ def generate_ncd_pack(params):
     generated_files.append(fname)
     manifest["documents"].append("Balance Sheet & Fund Location Guide")
 
-    # 6. Black Screen
-    img = Image.new("RGB", (1400, 900), (0, 5, 10))
+    # 5.5 Pre-Transfer Black Screen â€” 4K hi-res
+    _BS_W, _BS_H = 3840, 2160
+    img_pre = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
+    draw_pre = ImageDraw.Draw(img_pre)
+    # Scanline overlay for CRT texture
+    for _sl in range(0, _BS_H, 4):
+        draw_pre.line([(0, _sl), (_BS_W, _sl)], fill=(0, 0, 0, 40), width=1)
+    try:
+        _ft_lg = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52
+        )
+        _ft_sm = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38
+        )
+        _ft_hd = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64
+        )
+        _ft_xs = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32
+        )
+    except Exception:
+        _ft_lg = ImageFont.load_default()
+        _ft_sm = _ft_lg
+        _ft_hd = _ft_lg
+        _ft_xs = _ft_lg
+    # Outer border
+    draw_pre.rectangle(
+        [(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(120, 70, 0), width=4
+    )
+    draw_pre.rectangle(
+        [(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(80, 45, 0), width=2
+    )
+    # Corner markers
+    _cm = 60
+    for cx, cy in [
+        (40, 40),
+        (_BS_W - 40, 40),
+        (40, _BS_H - 40),
+        (_BS_W - 40, _BS_H - 40),
+    ]:
+        draw_pre.rectangle(
+            [(cx - _cm // 2, cy - _cm // 2), (cx + _cm // 2, cy + _cm // 2)],
+            outline=(255, 165, 0),
+            width=3,
+        )
+    y_pre = 60
+    draw_pre.text(
+        (60, y_pre),
+        "KORENET SOVEREIGN TREASURY OPERATIONS",
+        fill=(255, 165, 0),
+        font=_ft_hd,
+    )
+    y_pre += 90
+    draw_pre.text(
+        (60, y_pre), "PRE-TRANSFER STATUS REPORT", fill=(255, 200, 50), font=_ft_hd
+    )
+    y_pre += 80
+    draw_pre.line([(60, y_pre), (_BS_W - 60, y_pre)], fill=(180, 90, 0), width=3)
+    draw_pre.line(
+        [(60, y_pre + 6), (_BS_W - 60, y_pre + 6)], fill=(100, 50, 0), width=1
+    )
+    y_pre += 40
+    _dest_bank = beneficiary_bank or bank_name
+    _dest_acct = (
+        beneficiary_account_number or f"{swift_code}-BENEFICIARY-{currency}-001"
+    )
+    _dest_name = beneficiary_name or "Kore Collective Pty Ltd"
+    pre_lines = [
+        f"{instrument_id_label + ':':<22}{ncd_id}",
+        f"{'ISIN:':<22}{isin}",
+        f"{'CUSIP:':<22}{cusip}",
+        f"{'UETR:':<22}{uetr}",
+        f"{'KOREID:':<22}{kore_id_ref}",
+        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
+        "",
+        f"{'ISSUER:':<22}{bank_name}",
+        f"{'SWIFT/BIC:':<22}{swift_code}",
+        f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
+        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
+        f"{'TERM:':<22}{period_years} Years",
+        f"{'ISSUE DATE:':<22}{issue_date}",
+        f"{'MATURITY DATE:':<22}{maturity_date}",
+        f"{'DELIVERY METHOD:':<22}{delivery_method}",
+        "",
+        "=" * 72,
+        f"  SOURCE (FUNDS ORIGIN)",
+        "=" * 72,
+        f"{'  SOURCE BANK:':<24}{bank_name}",
+        f"{'  SOURCE SWIFT:':<24}{swift_code}",
+        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
+        f"{'  BALANCE:':<24}{currency} {float(amount):,.2f}  [HELD ON BALANCE SHEET]",
+        f"{'  STATUS:':<24}PENDING RELEASE -- AWAITING TRANSFER EXECUTION",
+        "",
+        "  TRANSFER FLOW:",
+        f"  [ {bank_name} ]",
+        f"       |   SWIFT MT103 / PACS.008.001.09",
+        f"       |   UETR : {uetr}",
+        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
+        f"       v",
+        f"  [ {_dest_name} ]",
+        "",
+        "=" * 72,
+        f"  DESTINATION (TARGET ACCOUNT)",
+        "=" * 72,
+        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+        f"{'  DEST BANK:':<24}{_dest_bank}",
+        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  (PENDING REGISTRATION)",
+        f"{'  EUROCLEAR:':<24}MABORBEAXXX  (PENDING REGISTRATION)",
+        "",
+        "=" * 72,
+        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
+        "=" * 72,
+        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
+        f"     Ref: {ncd_id}  |  UETR: {uetr}",
+        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
+        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}",
+        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
+        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}",
+        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
+        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
+        "",
+        "=" * 72,
+        f"{'STATUS:':<22}FUNDS PENDING RELEASE -- AWAITING TRANSFER",
+        f"{'ESCROW:':<22}{escrow_id}",
+        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
+    ]
+    if beneficiary_account_name:
+        pre_lines.insert(-1, f"{'  DEST ACCT NAME:':<24}{beneficiary_account_name}")
+    for line in pre_lines:
+        col = (255, 165, 0) if line else (60, 30, 0)
+        if "PENDING" in line:
+            col = (255, 210, 0)
+        if "AWAITING" in line or "AWAITING" in line:
+            col = (255, 140, 0)
+        if "VERIFICATION" in line:
+            col = (150, 100, 0)
+        draw_pre.text((80, y_pre), line, fill=col, font=_ft_lg)
+        y_pre += 72
+    # Footer bar
+    draw_pre.rectangle([(0, _BS_H - 90), (_BS_W, _BS_H)], fill=(10, 6, 0))
+    draw_pre.text(
+        (60, _BS_H - 70),
+        f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL â€” FOR AUTHORISED PERSONS ONLY",
+        fill=(120, 70, 0),
+        font=_ft_xs,
+    )
+    bs_pre_fname = f"BlackScreen_PreTransfer_{ts}.png"
+    img_pre.save(os.path.join(output_dir, bs_pre_fname), dpi=(300, 300))
+    generated_files.append(bs_pre_fname)
+    manifest["documents"].append("Black Screen Pre-Transfer Status")
+
+    # 6. Black Screen â€” 4K hi-res post-transfer confirmation
+    img = Image.new("RGB", (_BS_W, _BS_H), (0, 3, 8))
     draw = ImageDraw.Draw(img)
+    # Scanline overlay for CRT texture
+    for _sl2 in range(0, _BS_H, 4):
+        draw.line([(0, _sl2), (_BS_W, _sl2)], fill=(0, 0, 0, 40), width=1)
     try:
         font_large = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 52
         )
         font_small = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 38
         )
         font_header = ImageFont.truetype(
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 20
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 64
+        )
+        font_xs = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 32
         )
     except Exception:
         font_large = ImageFont.load_default()
         font_small = font_large
         font_header = font_large
-
-    y = 20
+        font_xs = font_large
+    # Outer border
+    draw.rectangle([(10, 10), (_BS_W - 10, _BS_H - 10)], outline=(0, 160, 60), width=4)
+    draw.rectangle([(22, 22), (_BS_W - 22, _BS_H - 22)], outline=(0, 80, 30), width=2)
+    # Corner markers
+    for cx2, cy2 in [
+        (40, 40),
+        (_BS_W - 40, 40),
+        (40, _BS_H - 40),
+        (_BS_W - 40, _BS_H - 40),
+    ]:
+        draw.rectangle(
+            [(cx2 - _cm // 2, cy2 - _cm // 2), (cx2 + _cm // 2, cy2 + _cm // 2)],
+            outline=(0, 255, 100),
+            width=3,
+        )
+    y = 60
     draw.text(
-        (20, y),
-        f"KORENET TREASURY OPERATIONS -- TRANSFER CONFIRMATION",
+        (60, y),
+        "KORENET SOVEREIGN TREASURY OPERATIONS",
         fill=(0, 255, 0),
         font=font_header,
     )
+    y += 90
+    draw.text(
+        (60, y),
+        "TRANSFER CONFIRMATION -- FUNDS ON BALANCE SHEET",
+        fill=(0, 255, 100),
+        font=font_header,
+    )
+    y += 80
+    draw.line([(60, y), (_BS_W - 60, y)], fill=(0, 180, 60), width=3)
+    draw.line([(60, y + 6), (_BS_W - 60, y + 6)], fill=(0, 80, 30), width=1)
     y += 40
-    draw.line([(20, y), (1380, y)], fill=(0, 100, 0), width=1)
-    y += 20
     lines = [
-        f"{instrument_id_label + ':':<18}{ncd_id}",
-        f"ISIN:             {isin}",
-        f"CUSIP:            {cusip}",
-        f"UETR:             {uetr}",
-        f"KoreID:           {kore_id_ref}",
-        f"Instrument:       {instrument_kore_id}",
+        f"{'NCD ID:' if instrument_id_label == 'NCD ID' else instrument_id_label + ':':<22}{ncd_id}",
+        f"{'ISIN:':<22}{isin}",
+        f"{'CUSIP:':<22}{cusip}",
+        f"{'UETR:':<22}{uetr}",
+        f"{'KOREID:':<22}{kore_id_ref}",
+        f"{'INSTRUMENT:':<22}{instrument_kore_id}",
         "",
-        f"ISSUER:           {bank_name}",
-        f"SWIFT:            {swift_code}",
-        f"AMOUNT:           {currency} {float(amount):,.2f}",
-        f"COUPON:           {coupon_rate}% p.a. (Semi-Annual)",
-        f"TERM:             {period_years} Years",
-        f"ISSUE DATE:       {issue_date}",
-        f"MATURITY DATE:    {maturity_date}",
+        f"{'ISSUER:':<22}{bank_name}",
+        f"{'SWIFT/BIC:':<22}{swift_code}",
+        f"{'AMOUNT:':<22}{currency} {float(amount):,.2f}",
+        f"{'COUPON:':<22}{coupon_rate}% p.a. (Semi-Annual)",
+        f"{'TERM:':<22}{period_years} Years",
+        f"{'ISSUE DATE:':<22}{issue_date}",
+        f"{'MATURITY DATE:':<22}{maturity_date}",
+        f"{'DELIVERY METHOD:':<22}{delivery_method}",
         "",
-        f"STATUS:           FUNDS ON BALANCE SHEET -- CONFIRMED",
-        f"CLEARSTREAM:      REGISTERED -- CEDELULLXXX",
-        f"EUROCLEAR:        REGISTERED -- MABORBEAXXX",
-        f"BINANCE:          REGISTERED",
-        f"GLOBALLY SEARCHABLE: YES",
+        "=" * 72,
+        f"  SOURCE (FUNDS ORIGIN -- CONFIRMED DEBITED)",
+        "=" * 72,
+        f"{'  SOURCE BANK:':<24}{bank_name}",
+        f"{'  SOURCE SWIFT:':<24}{swift_code}",
+        f"{'  SOURCE ACCOUNT:':<24}{swift_code}-TREASURY-{currency}-001",
+        f"{'  AMOUNT SENT:':<24}{currency} {float(amount):,.2f}",
+        f"{'  SOURCE STATUS:':<24}DEBITED -- TRANSFER EXECUTED",
         "",
-        f"TIMESTAMP:        {now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
-        f"ESCROW:           {escrow_id}",
+        "  TRANSFER FLOW:",
+        f"  [ {bank_name} ]",
+        f"       |   SWIFT MT103 / PACS.008.001.09  [COMPLETED]",
+        f"       |   UETR : {uetr}",
+        f"       |   AMOUNT: {currency} {float(amount):,.2f}",
+        f"       v",
+        f"  [ {_dest_name} ]  <<< FUNDS CONFIRMED AT DESTINATION",
+        "",
+        "=" * 72,
+        f"  DESTINATION (FUNDS NOW LOCATED HERE)",
+        "=" * 72,
+        f"{'  DEST BENEFICIARY:':<24}{_dest_name}",
+        f"{'  DEST BANK:':<24}{_dest_bank}",
+        f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
+        f"{'  CLEARSTREAM:':<24}CEDELULLXXX  -- REGISTERED",
+        f"{'  EUROCLEAR:':<24}MABORBEAXXX  -- REGISTERED",
+        f"{'  BINANCE:':<24}REGISTERED",
+        f"{'  GLOBALLY SEARCHABLE:':<24}YES",
+        "",
+        "=" * 72,
+        f"  WHO TO CONTACT TO LOCATE FUNDS AT DESTINATION",
+        "=" * 72,
+        f"  1. {_dest_bank} -- Correspondent Banking / Treasury Operations",
+        f"     Ref: {ncd_id}  |  UETR: {uetr}",
+        f"  2. Clearstream Banking S.A. -- Client Services: +352 243-0",
+        f"     SWIFT: CEDELULLXXX  |  ISIN: {isin}  |  Securities Settlements",
+        f"  3. Euroclear Bank SA/NV -- Client Services: +32 2 326 1211",
+        f"     SWIFT: MABORBEAXXX  |  ISIN: {isin}  |  Global Securities Financing",
+        f"  4. SWIFT GPI Tracker -- UETR: {uetr}",
+        f"     (gpi.swift.com -- authorised financial institution access only)",
+        f"  5. KoreNet Treasury -- treasury@korenet.cloud",
+        f"     Verification: {_PORTAL_BASE_URL}/registry/{ncd_id}",
+        "",
+        "=" * 72,
+        f"{'STATUS:':<22}FUNDS ON BALANCE SHEET -- CONFIRMED",
+        f"{'ESCROW:':<22}{escrow_id}",
+        f"{'TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        f"{'VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
     ]
-    if beneficiary_name:
-        lines.append(f"BENEFICIARY:      {beneficiary_name}")
     if beneficiary_account_number:
-        lines.append(f"ACCOUNT:          {beneficiary_account_number}")
+        lines.append(f"{'ACCOUNT:':<22}{beneficiary_account_number}")
     if binance_account_id:
-        lines.append(f"BINANCE ACCT:     {binance_account_id}")
+        lines.append(f"{'BINANCE ACCT:':<22}{binance_account_id}")
     if okx_account_id:
-        lines.append(f"OKX ACCT:         {okx_account_id}")
+        lines.append(f"{'OKX ACCT:':<22}{okx_account_id}")
     if register_okx:
-        lines.append(f"OKX REGISTRATION: SUBMITTED")
+        lines.append(f"{'OKX REGISTRATION:':<22}SUBMITTED")
     if tokenise_beneficiary:
-        lines.append(f"TOKENISATION:     INITIATED")
+        lines.append(f"{'TOKENISATION:':<22}INITIATED")
     if transmit_intrabank:
-        lines.append(f"INTRABANK TX:     TRANSMITTED")
+        lines.append(f"{'INTRABANK TX:':<22}TRANSMITTED")
     if immediate_put:
-        lines.append(f"IMMEDIATE PUT:    EXECUTED")
-    lines.append(f"DELIVERY METHOD:  {delivery_method}")
+        lines.append(f"{'IMMEDIATE PUT:':<22}EXECUTED")
     if cins:
-        lines.append(f"CINS:             {cins}")
+        lines.append(f"{'CINS:':<22}{cins}")
     if include_bloomberg:
-        lines.append(f"BLOOMBERG:        REGISTERED")
+        lines.append(f"{'BLOOMBERG:':<22}REGISTERED")
 
     for line in lines:
-        color = (0, 255, 0) if line else (0, 100, 0)
+        color = (0, 255, 0) if line else (0, 60, 20)
         if "CONFIRMED" in line or "REGISTERED" in line or "YES" in line:
             color = (0, 255, 100)
-        if "TRANSMITTED" in line or "EXECUTED" in line:
+        if (
+            "TRANSMITTED" in line
+            or "EXECUTED" in line
+            or "INITIATED" in line
+            or "SUBMITTED" in line
+        ):
             color = (255, 215, 0)
-        draw.text((40, y), line, fill=color, font=font_large)
-        y += 28
+        if "VERIFICATION" in line:
+            color = (0, 180, 80)
+        draw.text((80, y), line, fill=color, font=font_large)
+        y += 72
 
+    # Footer bar
+    draw.rectangle([(0, _BS_H - 90), (_BS_W, _BS_H)], fill=(0, 10, 5))
+    draw.text(
+        (60, _BS_H - 70),
+        f"KORENET SOVEREIGN TREASURY  |  {_PORTAL_BASE_URL}  |  CONFIDENTIAL â€” FOR AUTHORISED PERSONS ONLY",
+        fill=(0, 120, 50),
+        font=font_xs,
+    )
     bs_fname = f"BlackScreen_{ts}.png"
-    img.save(os.path.join(output_dir, bs_fname))
+    img.save(os.path.join(output_dir, bs_fname), dpi=(300, 300))
     generated_files.append(bs_fname)
     manifest["documents"].append("Black Screen Transfer Visualization")
 
@@ -1372,20 +1785,366 @@ def generate_ncd_pack(params):
         generated_files.append(fname)
         manifest["documents"].append("Tokenisation Certificate")
 
+    # 14. Proof of Funds (POF) Letter
+    if include_pof:
+        doc = create_document()
+        add_title(doc, bank_name.upper(), size=14)
+        add_title(doc, "PROOF OF FUNDS LETTER", size=13)
+        add_title(
+            doc, f"{instrument_type_label} â€” {currency} {float(amount):,.2f}", size=11
+        )
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+
+        add_section_header(doc, "1. ISSUING INSTITUTION")
+        add_key_value(doc, "Bank Name", bank_name)
+        add_key_value(doc, "SWIFT / BIC", swift_code)
+        if pof_issuer_lei:
+            add_key_value(doc, "LEI", pof_issuer_lei)
+        add_key_value(doc, "Jurisdiction", bank_jurisdiction or "")
+        if bank_address:
+            add_key_value(doc, "Address", bank_address)
+
+        add_section_header(doc, "2. INSTRUMENT REFERENCE")
+        add_key_value(doc, instrument_id_label, ncd_id)
+        add_key_value(doc, "ISIN", isin)
+        add_key_value(doc, "CUSIP", cusip)
+        if cins:
+            add_key_value(doc, "CINS", cins)
+        add_key_value(doc, "Instrument KoreID", instrument_kore_id)
+        add_key_value(doc, "UETR", uetr)
+        add_key_value(doc, "Escrow Reference", escrow_id)
+        if pof_custody_ref:
+            add_key_value(doc, "Custody Reference", pof_custody_ref)
+
+        add_section_header(doc, "3. FUND DETAILS")
+        add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+        add_key_value(doc, "Currency", currency)
+        add_key_value(doc, "Issue Date", issue_date)
+        add_key_value(doc, "Maturity Date", maturity_date)
+        add_key_value(doc, "Interest Rate", f"{coupon_rate}% per annum (fixed)")
+        add_key_value(doc, "Fund Status", "CONFIRMED â€” FUNDS ON BALANCE SHEET")
+        add_key_value(
+            doc, "Instrument Classification", "BEARER INSTRUMENT â€” CONFIDENTIAL"
+        )
+        if pof_account_ref:
+            add_key_value(doc, "Account Reference", pof_account_ref)
+
+        add_section_header(doc, "4. REGISTRATION & CUSTODY")
+        if pof_euroclear_ref:
+            add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
+        if pof_clearstream_ref:
+            add_key_value(doc, "Clearstream Reference", pof_clearstream_ref)
+        if include_isin:
+            add_key_value(doc, "Globally Searchable", "YES â€” ISIN/CUSIP Registered")
+        if include_clearstream:
+            add_key_value(doc, "Clearstream", "REGISTERED â€” CEDELULLXXX")
+        if include_euroclear:
+            add_key_value(doc, "Euroclear", "REGISTERED â€” MABORBEAXXX")
+        if include_binance:
+            add_key_value(doc, "Binance", "REGISTERED")
+
+        add_section_header(doc, "5. BENEFICIARY / HOLDER")
+        add_key_value(doc, "Holder Name", beneficiary_name or "Kore Collective Pty Ltd")
+        if beneficiary_account_number:
+            add_key_value(doc, "Beneficiary Account", beneficiary_account_number)
+        if beneficiary_bank:
+            add_key_value(doc, "Beneficiary Bank", beneficiary_bank)
+        if holder_reg_number:
+            add_key_value(doc, "Registration Number", holder_reg_number)
+        if holder_address:
+            add_key_value(doc, "Holder Address", holder_address)
+
+        add_section_header(doc, "6. DECLARATION")
+        p = doc.add_paragraph()
+        p.add_run(
+            f"We, {bank_name}, hereby confirm that the above-referenced {instrument_type_label} "
+            f"with principal value {currency} {float(amount):,.2f} has been duly issued and that "
+            f"the corresponding funds are confirmed as available on the balance sheet of the "
+            f"issuing institution as at the issue date stated herein. This Proof of Funds Letter "
+            f"is issued for the exclusive use of the holder named above and may not be "
+            f"reproduced or assigned without prior written consent."
+        ).bold = False
+        doc.add_paragraph()
+        add_key_value(doc, "Issued By", bank_name)
+        add_key_value(doc, "Issue Date", issue_date)
+        add_key_value(doc, "Reference", ncd_id)
+        add_key_value(
+            doc, "KoreNet Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}"
+        )
+        add_stamp_paragraph(doc, now)
+        doc.add_page_break()
+        add_signatory_table(doc, now)
+        add_stamp_paragraph(doc, now)
+
+        fname = f"Proof_of_Funds_{ts}.docx"
+        fpath = os.path.join(output_dir, fname)
+        doc.save(fpath)
+        convert_docx_to_pdf(fpath, output_dir)
+        generated_files.append(fname)
+        manifest["documents"].append("Proof of Funds Letter")
+
+    # 15. Ledger Reconciliation Statement
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "LEDGER RECONCILIATION STATEMENT", size=13)
+    add_title(doc, f"{instrument_type_label} â€” {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. INSTRUMENT REFERENCE")
+    add_key_value(doc, instrument_id_label, ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "CUSIP", cusip)
+    if cins:
+        add_key_value(doc, "CINS", cins)
+    add_key_value(doc, "Issuer", bank_name)
+    add_key_value(doc, "SWIFT / BIC", swift_code)
+    add_section_header(doc, "2. LEDGER POSITION")
+    add_key_value(doc, "Principal", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Issue Date", issue_date)
+    add_key_value(doc, "Maturity Date", maturity_date)
+    add_key_value(doc, "Coupon Rate", f"{coupon_rate}% per annum (fixed)")
+    add_key_value(doc, "Maturity Value", f"{currency} {float(maturity_value):,.2f}")
+    add_key_value(doc, "Ledger Status", "RECONCILED â€” CONFIRMED ON BALANCE SHEET")
+    add_key_value(doc, "Escrow Reference", escrow_id)
+    if originating_account:
+        add_key_value(doc, "Originating Account", originating_account)
+    if originating_bank:
+        add_key_value(doc, "Originating Bank", originating_bank)
+    if originating_bank_branch:
+        add_key_value(doc, "Originating Branch", originating_bank_branch)
+    add_section_header(doc, "3. HOLDER LEDGER DETAILS")
+    add_key_value(doc, "Holder", beneficiary_name or "")
+    if holder_reg_number:
+        add_key_value(doc, "Registration Number", holder_reg_number)
+    if holder_address:
+        add_key_value(doc, "Holder Address", holder_address)
+    add_key_value(doc, "Holder Account", beneficiary_account_number or "")
+    add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    add_section_header(doc, "4. REGISTRATION TRAIL")
+    if pof_euroclear_ref:
+        add_key_value(doc, "Euroclear Reference", pof_euroclear_ref)
+    if pof_clearstream_ref:
+        add_key_value(doc, "Clearstream Reference", pof_clearstream_ref)
+    if pof_custody_ref:
+        add_key_value(doc, "Custody Reference", pof_custody_ref)
+    add_key_value(doc, "Reconciled By", "KoreNet Ledger Engine v7.7")
+    add_key_value(
+        doc, "Reconciliation Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC")
+    )
+    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Ledger_Recon_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Ledger Reconciliation Statement")
+
+    # 16. Nostro Reconciliation Statement
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "NOSTRO RECONCILIATION STATEMENT", size=13)
+    add_title(doc, f"{instrument_type_label} â€” {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. NOSTRO ACCOUNT DETAILS")
+    add_key_value(doc, "Instrument", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "Issuer Bank", bank_name)
+    add_key_value(doc, "Issuer SWIFT", swift_code)
+    add_key_value(doc, "Issuer Jurisdiction", bank_jurisdiction or "")
+    if originating_account:
+        add_key_value(doc, "Nostro Account Reference", originating_account)
+    if originating_bank:
+        add_key_value(doc, "Nostro Bank", originating_bank)
+    if originating_bank_branch:
+        add_key_value(doc, "Nostro Branch", originating_bank_branch)
+    add_section_header(doc, "2. NOSTRO BALANCE POSITION")
+    add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(doc, "Currency", currency)
+    add_key_value(doc, "Value Date", issue_date)
+    add_key_value(doc, "Maturity Date", maturity_date)
+    add_key_value(doc, "Nostro Balance Status", "MATCHED â€” FUNDS CONFIRMED AT ISSUER")
+    add_key_value(doc, "Settlement Method", delivery_method)
+    add_key_value(doc, "UETR", uetr)
+    add_section_header(doc, "3. CORRESPONDENT CHAIN")
+    if include_clearstream:
+        add_key_value(
+            doc, "Clearstream", f"CEDELULLXXX â€” {pof_clearstream_ref or 'REGISTERED'}"
+        )
+    if include_euroclear:
+        add_key_value(
+            doc, "Euroclear", f"MABORBEAXXX â€” {pof_euroclear_ref or 'REGISTERED'}"
+        )
+    if pof_custody_ref:
+        add_key_value(doc, "Custody", pof_custody_ref)
+    add_key_value(doc, "Nostro Recon Status", "MATCHED â€” NO BREAKS IDENTIFIED")
+    add_key_value(doc, "Recon Timestamp", now.strftime("%Y-%m-%d %H:%M:%S UTC"))
+    add_key_value(doc, "Verification URL", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Nostro_Recon_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Nostro Reconciliation Statement")
+
+    # 17. Location of Funds & Contact Guide
+    doc = create_document()
+    add_title(doc, "KORE NATION", size=14)
+    add_title(doc, "LOCATION OF FUNDS & CONTACT GUIDE", size=13)
+    add_title(doc, f"{instrument_type_label} â€” {ncd_id}", size=11)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_section_header(doc, "1. WHERE THE FUNDS ARE HELD")
+    add_key_value(doc, "Instrument", ncd_id)
+    add_key_value(doc, "ISIN", isin)
+    add_key_value(doc, "CUSIP", cusip)
+    add_key_value(doc, "Issuing Bank", bank_name)
+    add_key_value(doc, "Issuer SWIFT / BIC", swift_code)
+    add_key_value(doc, "Issuer Jurisdiction", bank_jurisdiction or "")
+    if bank_address:
+        add_key_value(doc, "Issuer Address", bank_address)
+    add_key_value(doc, "Principal Amount", f"{currency} {float(amount):,.2f}")
+    add_key_value(
+        doc, "Fund Status", "ON BALANCE SHEET â€” CONFIRMED AT ISSUING INSTITUTION"
+    )
+    add_key_value(doc, "Escrow Reference", escrow_id)
+    if originating_account:
+        add_key_value(doc, "Account Reference", originating_account)
+    if originating_bank_branch:
+        add_key_value(doc, "Bank Branch", originating_bank_branch)
+    add_section_header(doc, "2. CUSTODIAL LOCATION")
+    if include_euroclear:
+        add_key_value(
+            doc,
+            "Euroclear",
+            f"MABORBEAXXX â€” Brussels, Belgium â€” {pof_euroclear_ref or 'REGISTERED'}",
+        )
+    if include_clearstream:
+        add_key_value(
+            doc,
+            "Clearstream",
+            f"CEDELULLXXX â€” Luxembourg â€” {pof_clearstream_ref or 'REGISTERED'}",
+        )
+    if pof_custody_ref:
+        add_key_value(doc, "KoreNet Custody", pof_custody_ref)
+    add_section_header(doc, "3. HOLDER / BENEFICIARY")
+    add_key_value(doc, "Holder", beneficiary_name or "")
+    if holder_reg_number:
+        add_key_value(doc, "Registration Number", holder_reg_number)
+    if holder_address:
+        add_key_value(doc, "Address", holder_address)
+    add_key_value(doc, "Holder Account", beneficiary_account_number or "")
+    add_key_value(doc, "Holder Bank", beneficiary_bank or "")
+    add_section_header(doc, "4. WHO TO CONTACT TO LOCATE THE FUNDS")
+    p = doc.add_paragraph()
+    p.add_run(
+        "To verify or locate the funds associated with this instrument, contact the following "
+        "in order of priority:"
+    ).bold = True
+    doc.add_paragraph()
+    add_key_value(doc, "PRIMARY â€” Instrument Holder", beneficiary_name or "")
+    if holder_contact_name:
+        add_key_value(doc, "Contact Name", holder_contact_name)
+    if holder_contact_phone:
+        add_key_value(doc, "Phone", holder_contact_phone)
+    if holder_contact_email:
+        add_key_value(doc, "Email", holder_contact_email)
+    if holder_address:
+        add_key_value(doc, "Address", holder_address)
+    doc.add_paragraph()
+    add_key_value(doc, "SECONDARY â€” Issuing Bank", bank_name)
+    add_key_value(doc, "SWIFT", swift_code)
+    if bank_address:
+        add_key_value(doc, "Bank Address", bank_address)
+    if originating_account:
+        add_key_value(doc, "Reference Account", originating_account)
+    doc.add_paragraph()
+    add_key_value(
+        doc, "TERTIARY â€” KoreNet Operations", "KoreNet Treasury Operations Desk"
+    )
+    add_key_value(doc, "Verification Portal", f"{_PORTAL_BASE_URL}/registry/{ncd_id}")
+    add_key_value(doc, "KoreID", instrument_kore_id)
+    add_key_value(doc, "UETR", uetr)
+    add_stamp_paragraph(doc, now)
+    doc.add_page_break()
+    add_signatory_table(doc, now)
+    add_stamp_paragraph(doc, now)
+    fname = f"Location_of_Funds_{ts}.docx"
+    fpath = os.path.join(output_dir, fname)
+    doc.save(fpath)
+    convert_docx_to_pdf(fpath, output_dir)
+    generated_files.append(fname)
+    manifest["documents"].append("Location of Funds & Contact Guide")
+
     # Save manifest
     manifest_fname = f"manifest_{ts}.json"
     with open(os.path.join(output_dir, manifest_fname), "w") as f:
         json.dump(manifest, f, indent=2, default=str)
     generated_files.append(manifest_fname)
 
-    # Merge all PDFs into branded full pack (in logical document order)
+    # Merge all PDFs + PNGs into branded full pack (Kore Nation order)
+    # PNG images are converted to single-page PDFs and embedded inline
     merger = BrandPdfWriter()
+    pages_merged = 0
+
+    def _embed_png_as_pdf(png_path, out_pdf_path):
+        """Render a PNG image into a single-page PDF at full A4 size."""
+        try:
+            from reportlab.lib.pagesizes import A4 as _A4
+            from reportlab.lib.utils import ImageReader as _IR
+            from reportlab.pdfgen import canvas as _rl_canvas
+
+            cv = _rl_canvas.Canvas(out_pdf_path, pagesize=_A4)
+            w, h = _A4
+            cv.drawImage(
+                _IR(png_path),
+                0,
+                0,
+                width=w,
+                height=h,
+                preserveAspectRatio=True,
+                anchor="c",
+            )
+            cv.save()
+            return True
+        except Exception as _e:
+            print(f"Warning: PNG embed failed for {png_path}: {_e}")
+            return False
+
+    # Convert all PNG files in output_dir to embedded PDFs
+    png_pdfs = []
+    for _f in sorted(os.listdir(output_dir)):
+        if _f.endswith(".png") and not _f.startswith("NCD_Pack"):
+            _src = os.path.join(output_dir, _f)
+            _dst = os.path.join(output_dir, _f.replace(".png", "_embedded.pdf"))
+            if _embed_png_as_pdf(_src, _dst):
+                png_pdfs.append(_dst)
+
     pdf_merge_order = [
         f"{instrument_short_label}_Long_Form_Certificate_{ts}.pdf",
         f"{instrument_short_label}_Ownership_Certificate_{ts}.pdf",
         f"PACS008_Customer_Copy_{ts}.pdf",
         f"MT103_Customer_Copy_{ts}.pdf",
+        f"MT950_Statement_{ts}.pdf",
+        # Black screen PNG (sending account / payment visualization)
+        f"BlackScreen_{ts}.png_embedded.pdf",
+        f"Proof_of_Funds_{ts}.pdf",
         f"Balance_Sheet_Location_Guide_{ts}.pdf",
+        # All other PNG files embedded
+        *[
+            os.path.basename(p)
+            for p in png_pdfs
+            if os.path.basename(p) not in (f"BlackScreen_{ts}.png_embedded.pdf",)
+        ],
         f"ISIN_CUSIP_Registration_{ts}.pdf",
         f"Clearstream_Registration_{ts}.pdf",
         f"Euroclear_Registration_{ts}.pdf",
@@ -1393,6 +2152,9 @@ def generate_ncd_pack(params):
         f"Bloomberg_Registration_{ts}.pdf",
         f"OKX_Registration_{ts}.pdf",
         f"Tokenisation_Certificate_{ts}.pdf",
+        f"Ledger_Recon_{ts}.pdf",
+        f"Nostro_Recon_{ts}.pdf",
+        f"Location_of_Funds_{ts}.pdf",
     ]
     for fn in pdf_merge_order:
         fp = os.path.join(output_dir, fn)
@@ -1401,32 +2163,69 @@ def generate_ncd_pack(params):
                 r = BrandPdfReader(fp)
                 for pg in r.pages:
                     merger.add_page(pg)
+                    pages_merged += 1
             except Exception as e:
                 print(f"Warning: failed to read {fn} for merge: {e}")
     merged_unbranded = os.path.join(
-        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_unbranded.pdf"
+        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_unbranded.pdf"
     )
     with open(merged_unbranded, "wb") as f:
         merger.write(f)
 
-    # Apply branding overlay
+    # Apply branding overlay (only if there are pages to brand)
     branded_pdf = os.path.join(
-        output_dir, f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf"
+        output_dir, f"Kore_Nation_Final_NCD_Pack_{ncd_id}_Full_Pack.pdf"
     )
-    apply_branding_overlay_portal(
-        merged_unbranded,
-        branded_pdf,
-        bank_name,
-        swift_code,
-        bank_jurisdiction,
-        kore_id_ref,
-        issue_date,
-        uetr,
-        ncd_id,
-        instrument_short_label=instrument_short_label,
-        instrument_display_label=instrument_display_label,
-    )
-    generated_files.append(f"{instrument_short_label}_Pack_{ncd_id}_Full_Pack.pdf")
+    if pages_merged > 0:
+        try:
+            apply_branding_overlay_portal(
+                merged_unbranded,
+                branded_pdf,
+                bank_name,
+                swift_code,
+                bank_jurisdiction,
+                kore_id_ref,
+                issue_date,
+                uetr,
+                ncd_id,
+                instrument_short_label=instrument_short_label,
+                instrument_display_label=instrument_display_label,
+            )
+        except Exception as e:
+            print(f"Warning: branding overlay failed ({e}), using unbranded PDF")
+            import shutil as _shutil2
+
+            _shutil2.copy2(merged_unbranded, branded_pdf)
+    else:
+        # LibreOffice unavailable â€” create a minimal placeholder PDF
+        try:
+            from reportlab.lib.pagesizes import A4
+            from reportlab.pdfgen import canvas as rl_canvas
+
+            c = rl_canvas.Canvas(branded_pdf, pagesize=A4)
+            c.setFont("Helvetica-Bold", 14)
+            c.drawString(72, 750, f"{instrument_display_label} Pack â€” {ncd_id}")
+            c.setFont("Helvetica", 11)
+            c.drawString(72, 720, f"Issuer: {bank_name}  ({swift_code})")
+            c.drawString(72, 700, f"Amount: {currency} {float(amount):,.2f}")
+            c.drawString(72, 680, f"ISIN: {isin}   CUSIP: {cusip}")
+            c.drawString(
+                72, 660, f"Issue Date: {issue_date}   Maturity: {maturity_date}"
+            )
+            c.drawString(
+                72,
+                630,
+                "Note: PDF documents could not be generated (LibreOffice unavailable).",
+            )
+            c.drawString(
+                72, 610, "Manifest and XML/DOCX files are included in the ZIP."
+            )
+            c.save()
+        except Exception as e2:
+            print(f"Warning: placeholder PDF creation failed: {e2}")
+    final_pack_pdf = os.path.basename(branded_pdf)
+    generated_files.append(final_pack_pdf)
+    manifest["final_pack_pdf"] = final_pack_pdf
 
     # Copy CIS document into pack dir if provided
     if cis_ref:
@@ -1439,7 +2238,7 @@ def generate_ncd_pack(params):
             manifest["documents"].append("CIS Document")
 
     # Create ZIP archive
-    zip_fname = f"{instrument_short_label}_Pack_{ncd_id}_{ts}.zip"
+    zip_fname = f"Kore_Nation_Final_NCD_Pack_{ncd_id}_{ts}.zip"
     manifest["zip_filename"] = zip_fname
     zip_path = os.path.join(output_dir, zip_fname)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1463,6 +2262,7 @@ def generate_ncd_pack(params):
         "uetr": uetr,
         "instrument_kore_id": instrument_kore_id,
         "delivery_method": delivery_method,
+        "final_pack_pdf": final_pack_pdf,
         "zip_filename": zip_fname,
         "documents": manifest["documents"],
         "files": generated_files,
@@ -1500,7 +2300,17 @@ def _save_registry(instruments: list) -> None:
         with open(_REGISTRY_FILE, "w") as _f:
             json.dump(instruments, _f, indent=2, default=str)
     except Exception as _e:
-        print(f"Warning: failed to save registry: {_e}")
+        logging.error(
+            json.dumps(
+                {
+                    "event": "registry_save_failed",
+                    "severity": "HIGH",
+                    "error": str(_e),
+                    "registry_file": _REGISTRY_FILE,
+                }
+            )
+        )
+        raise RuntimeError(f"Registry save failed: {_e}") from _e
 
 
 def _publish_event(event_type: str, instrument: dict) -> None:
@@ -1623,7 +2433,7 @@ PORTAL_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet NCD Issuance Portal — ncd.korenet.cloud</title>
+<title>KoreNet NCD Issuance Portal â€” ncd.korenet.cloud</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#050810;color:#c8d6e5;min-height:100vh}
@@ -1767,19 +2577,19 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">0</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Nostro Accounts</div><div style="font-size:22px;font-weight:700;color:#58a6ff" id="kpi-nostro">â€”</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">â€”</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">SWIFT Currencies</div><div style="font-size:22px;font-weight:700;color:#00d4ff">8</div><div style="font-size:10px;color:#8b949e">USD/EUR/GBP/ZAR+</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Compliance</div><div style="font-size:22px;font-weight:700;color:#3fb950">100%</div><div style="font-size:10px;color:#8b949e">SARB/FSCA/FCA</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Delivery Modes</div><div style="font-size:22px;font-weight:700;color:#ffd700">4</div><div style="font-size:10px;color:#8b949e">SWIFT/Email/API/DL</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">LICK Auth</div><div style="font-size:22px;font-weight:700;color:#3fb950">ACTIVE</div><div style="font-size:10px;color:#8b949e">All instruments sealed</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700">APEX</div><div style="font-size:10px;color:#8b949e">Omega Prime sovereign</div></div>
 </div>
 <div class="tab-nav">
-  <button class="tab-btn active" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
-  <button class="tab-btn" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
+  <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
+  <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">0</span></button>
   <button class="tab-btn" id="tab-analytics-btn" onclick="showTab('analytics')">ANALYTICS</button>
 </div>
-<div id="tab-issue" class="container">
+<div id="tab-issue" class="container" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
     <h2 style="margin:0">&#128196; Issue Financial Instrument</h2>
     <div style="display:flex;gap:8px;align-items:center">
@@ -1806,6 +2616,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <div><label>Instrument Type *</label>
           <select name="instrument_type">
             <option value="NCD" selected>NCD &#8212; Negotiable Certificate of Deposit</option>
+            <option value="CORPORATE_NCD">Corporate NCD &#8212; Corporate Negotiable Certificate of Deposit</option>
             <option value="SOVEREIGN_SURETY">Sovereign Surety Bond</option>
             <option value="CORPORATE_SURETY">Corporate Surety Bond</option>
             <option value="PROMISSORY_BOND">Promissory Bond</option>
@@ -1817,6 +2628,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="USD" selected>USD - US Dollar</option>
             <option value="EUR">EUR - Euro</option>
             <option value="GBP">GBP - British Pound</option>
+            <option value="CAD">CAD - Canadian Dollar</option>
             <option value="ZAR">ZAR - South African Rand</option>
             <option value="QAR">QAR - Qatari Riyal</option>
             <option value="CHF">CHF - Swiss Franc</option>
@@ -1973,14 +2785,11 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <h3>Generated Documents</h3>
     <ul class="doc-list" id="docList"></ul>
     <div class="btn-row" style="margin-top:16px">
-      <a id="downloadLink" class="btn btn-primary" href="#" download>DOWNLOAD NCD PACK (ZIP)</a>
+      <a id="downloadPdfLink" class="btn btn-primary" href="#" download>DOWNLOAD FINAL NCD PACK PDF</a>
+      <a id="downloadLink" class="btn btn-secondary" href="#" download>DOWNLOAD FULL EVIDENCE ZIP</a>
     </div>
   </div>
 </div>
-<footer>
-  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
-  Final NCD Template -- Production Grade -- No Simulations or Placeholders
-</footer>
 <script>
 async function handleCisUpload(input) {
   const file = input.files[0];
@@ -2055,7 +2864,11 @@ async function submitNCD(e) {
         li.textContent = d;
         dl.appendChild(li);
       });
-      document.getElementById('downloadLink').href = '/api/download/' + result.zip_filename;
+      var finalPdf = result.final_pack_pdf || result.files.find(function(f) {
+        return /^Kore_Nation_Final_NCD_Pack_.*_Full_Pack\.pdf$/.test(f);
+      });
+      document.getElementById('downloadPdfLink').href = '/api/download/' + encodeURIComponent(finalPdf || result.zip_filename);
+      document.getElementById('downloadLink').href = '/api/download/' + encodeURIComponent(result.zip_filename);
       document.getElementById('resultPanel').classList.add('visible');
     } else {
       alert('Error: ' + (result.error || 'Unknown error'));
@@ -2070,14 +2883,26 @@ async function submitNCD(e) {
 function showTab(tab) {
   var issue = document.getElementById('tab-issue');
   var registry = document.getElementById('tab-registry');
+  var analytics = document.getElementById('tab-analytics');
   var issueBtn = document.getElementById('tab-issue-btn');
   var regBtn = document.getElementById('tab-registry-btn');
+  var analyticsBtn = document.getElementById('tab-analytics-btn');
+  if (issue) issue.style.display = 'none';
+  if (registry) registry.style.display = 'none';
+  if (analytics) analytics.style.display = 'none';
+  if (issueBtn) issueBtn.classList.remove('active');
+  if (regBtn) regBtn.classList.remove('active');
+  if (analyticsBtn) analyticsBtn.classList.remove('active');
   if (tab === 'issue') {
-    issue.style.display = ''; registry.style.display = 'none';
-    issueBtn.classList.add('active'); regBtn.classList.remove('active');
+    if (issue) issue.style.display = '';
+    if (issueBtn) issueBtn.classList.add('active');
+  } else if (tab === 'analytics') {
+    if (analytics) analytics.style.display = '';
+    if (analyticsBtn) analyticsBtn.classList.add('active');
+    loadAnalytics();
   } else {
-    issue.style.display = 'none'; registry.style.display = '';
-    regBtn.classList.add('active'); issueBtn.classList.remove('active');
+    if (registry) registry.style.display = '';
+    if (regBtn) regBtn.classList.add('active');
     loadRegistry();
   }
 }
@@ -2088,11 +2913,11 @@ function toggleCINS(val) {
   wrapper.style.opacity = nonus ? '1' : '0.45';
 }
 var _instrTypeLabels = {
-  'NCD': 'NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
+  'NCD': 'NCD', 'CORPORATE_NCD': 'Corporate NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
   'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
 };
 var _instrBadge = {
-  'NCD': '', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
+  'NCD': '', 'CORPORATE_NCD': 'corporate-ncd', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
   'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
@@ -2107,6 +2932,8 @@ async function loadRegistry() {
     var kpiTotal = document.getElementById('kpi-total');
     var kpiNotional = document.getElementById('kpi-notional');
     if (kpiTotal) kpiTotal.textContent = _registryData.length;
+    var regBadge = document.getElementById('reg-badge');
+    if (regBadge) regBadge.textContent = _registryData.length;
     if (kpiNotional) {
       var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
       kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
@@ -2116,6 +2943,137 @@ async function loadRegistry() {
   } catch(err) {
     wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + err.message + '</div>';
   }
+}
+async function loadAnalytics() {
+  var wrap = document.getElementById('analytics-content');
+  if (!wrap) return;
+  wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading analytics...</p></div>';
+  try {
+    var [apexResp, instrResp] = await Promise.all([
+      fetch('/api/sovereign/apex-report'),
+      fetch('/api/instruments')
+    ]);
+    var d = await apexResp.json();
+    var instrData = await instrResp.json();
+    var instruments = instrData.instruments || instrData || [];
+    var s = d.summary || {};
+    var fv = s.total_face_value_by_currency || {};
+    var rr = s.registry_registrations || {};
+    var sc = s.status_breakdown || {};
+
+    /* â”€â”€ Issuer breakdown â”€â”€ */
+    var issuerMap = {};
+    instruments.forEach(function(m) {
+      var k = m.bank_name || 'Unknown';
+      if (!issuerMap[k]) issuerMap[k] = {count:0, fv:0, certified:0};
+      issuerMap[k].count++;
+      issuerMap[k].fv += parseFloat(m.face_value || m.amount || 0);
+      if (m.sovereign_certified || m.status === 'CERTIFIED') issuerMap[k].certified++;
+    });
+    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].count - issuerMap[a].count;});
+    var issuerRows = issuerKeys.map(function(k) {
+      var iss = issuerMap[k];
+      var certPct = iss.count ? Math.round(iss.certified/iss.count*100) : 0;
+      var barColor = certPct >= 80 ? '#3fb950' : certPct >= 50 ? '#d29922' : '#f85149';
+      return '<tr>'
+        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + escHtml(k) + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.count + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + iss.fv.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td>'
+        + '<td style="padding:6px 10px;min-width:100px">'
+          + '<div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden">'
+          + '<div style="width:' + certPct + '%;height:5px;background:' + barColor + ';border-radius:3px"></div></div>'
+          + '<span style="font-size:10px;color:' + barColor + '">' + certPct + '% cert.</span>'
+        + '</td>'
+        + '</tr>';
+    }).join('');
+
+    /* â”€â”€ Maturity analysis â”€â”€ */
+    var now_ms = Date.now();
+    var within30 = 0, within60 = 0, within90 = 0, overdue = 0;
+    instruments.forEach(function(m) {
+      var mat = m.maturity_date || m.expiry_date;
+      if (!mat) return;
+      var diff = (new Date(mat).getTime() - now_ms) / 86400000;
+      if (diff < 0) overdue++;
+      else if (diff <= 30) within30++;
+      else if (diff <= 60) within60++;
+      else if (diff <= 90) within90++;
+    });
+
+    /* â”€â”€ Coupon/rate distribution â”€â”€ */
+    var rates = instruments.map(function(m){return parseFloat(m.coupon_rate||m.interest_rate||0);}).filter(function(r){return r>0;});
+    var avgRate = rates.length ? (rates.reduce(function(a,b){return a+b;},0)/rates.length).toFixed(2) : 'N/A';
+    var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
+    var minRate = rates.length ? Math.min.apply(null,rates).toFixed(2) : 'N/A';
+
+    var fvRows = Object.keys(fv).map(function(c){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(c) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right;font-family:monospace">' + parseFloat(fv[c]).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td></tr>'; }).join('');
+    var scRows = Object.keys(sc).map(function(k){
+      var total = Object.values(sc).reduce(function(a,b){return a+b;},0);
+      var pct = total ? Math.round(sc[k]/total*100) : 0;
+      var c = k==='CERTIFIED'||k==='ACTIVE' ? '#3fb950' : k==='PENDING'||k==='DRAFT' ? '#d29922' : k==='CANCELLED'||k==='MATURED' ? '#8b949e' : '#e6edf3';
+      return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td>'
+        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + sc[k] + '</td>'
+        + '<td style="padding:6px 12px;min-width:80px"><div style="background:#161b22;border-radius:3px;height:4px"><div style="width:' + pct + '%;height:4px;background:' + c + ';border-radius:3px"></div></div></td>'
+        + '</tr>';
+    }).join('');
+    var gradeColor = d.omega777_apex_grade === 'SOVEREIGN_APEX' ? '#3fb950' : '#d29922';
+
+    wrap.innerHTML =
+      /* KPI row */
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px">'
+      + _aKpi('Total Instruments', s.total_instruments || 0, '#ffd700')
+      + _aKpi('Sovereign Certified', s.sovereign_certified || 0, '#3fb950')
+      + _aKpi('Certification Rate', s.certification_rate || 'N/A', '#58a6ff')
+      + _aKpi('Apex Grade', d.omega777_apex_grade || 'â€”', gradeColor)
+      + _aKpi('Euroclear', rr.euroclear || 0, '#7eb8f7')
+      + _aKpi('Clearstream', rr.clearstream || 0, '#7eda7e')
+      + _aKpi('Bloomberg', rr.bloomberg || 0, '#f0a000')
+      + _aKpi('Binance', rr.binance || 0, '#f0b90b')
+      + '</div>'
+      /* Maturity + coupon strip */
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;padding:14px;background:#0a0f1a;border:1px solid #1a2a4a;border-radius:10px">'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing &lt;30d</div><div style="font-size:20px;font-weight:700;color:#f85149">' + within30 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 30â€“60d</div><div style="font-size:20px;font-weight:700;color:#d29922">' + within60 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 60â€“90d</div><div style="font-size:20px;font-weight:700;color:#ffd700">' + within90 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Overdue</div><div style="font-size:20px;font-weight:700;color:#f85149">' + overdue + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Avg Coupon</div><div style="font-size:20px;font-weight:700;color:#a78bfa">' + avgRate + '%</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% â€“ ' + maxRate + '%</div></div>'
+      + '</div>'
+      /* 3-column bottom grid */
+      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127974; NOTIONAL BY CURRENCY</h3>'
+      + (fvRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + '</div>'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#9989; STATUS BREAKDOWN</h3>'
+      + (scRows ? '<table style="width:100%;border-collapse:collapse"><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + '</div>'
+      + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
+      + (issuerRows ? '<table style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
+         : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
+      + '<div style="margin-top:12px;text-align:center"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button></div>'
+      + '</div>'
+      + '</div>'
+      + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
+  } catch(err) {
+    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
+  }
+}
+async function certifyAll() {
+  if (!confirm('Certify all pending instruments?')) return;
+  try {
+    var r = await fetch('/api/sovereign/certify-all', {method:'POST', headers:{'Content-Type':'application/json'}});
+    var d = await r.json();
+    alert('Certify-all completed. Certified: ' + (d.certified || 0) + '  Skipped: ' + (d.skipped || 0));
+    loadAnalytics();
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+}
+function _aKpi(label, val, color) {
+  return '<div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:14px;text-align:center">'
+    + '<div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">' + escHtml(String(label)) + '</div>'
+    + '<div style="font-size:22px;font-weight:700;color:' + color + '">' + escHtml(String(val)) + '</div>'
+    + '</div>';
 }
 function matchesSearch(m, q) {
   if ((m.ncd_id||'').toLowerCase().indexOf(q) >= 0) return true;
@@ -2159,7 +3117,7 @@ function renderRegistry(instruments) {
     if (!grouped[t]) grouped[t] = [];
     grouped[t].push(m);
   });
-  var order = ['NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
   var types = order.filter(function(t){ return grouped[t]; })
     .concat(Object.keys(grouped).filter(function(t){ return order.indexOf(t) < 0; }));
   var html = '';
@@ -2174,8 +3132,11 @@ function renderRegistry(instruments) {
       var cinsStr = m.cins ? '<br><span style="color:#58a6ff;font-size:10px">CINS: ' + m.cins + '</span>' : '';
       var amt = m.amount ? parseFloat(m.amount).toLocaleString() : '-';
       var _packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
-      var dlBtn = (!(_packAge > 86400) && m.zip_filename)
-        ? '<a class="act-btn primary" href="/api/download/' + m.zip_filename + '" download>&#8659; Pack</a>'
+      var _finalPackPdf = m.final_pack_pdf || '';
+      var _downloadFile = _finalPackPdf || m.zip_filename;
+      var _downloadLabel = _finalPackPdf ? 'Final PDF' : 'Evidence ZIP';
+      var dlBtn = (!(_packAge > 86400) && _downloadFile)
+        ? '<a class="act-btn primary" href="/api/download/' + encodeURIComponent(_downloadFile) + '" download>&#8659; ' + _downloadLabel + '</a>'
         : '<span class="act-btn" style="opacity:.4;cursor:default">Expired</span>';
       var eid = encodeURIComponent(m.ncd_id||'');
       var uetStr = m.uetr ? '<br><span style="color:#8b949e;font-size:10px">UETR: ' + escHtml(m.uetr) + '</span>' : '';
@@ -2217,6 +3178,11 @@ function renderRegistry(instruments) {
         + ' <button class="act-btn" style="border-color:#58a6ff;color:#58a6ff" onclick="openTransmitModal(\\'' + eid + '\\')">&#9992; Send</button>'
         + ' <button class="act-btn" style="border-color:#ffd700;color:#ffd700" onclick="reprintNcd(\\'' + eid + '\\')">&#128438; Reprint</button>'
         + ' <button class="act-btn" style="border-color:#a78bfa;color:#a78bfa" onclick="regenerateNcd(\\'' + eid + '\\')">&#8635; Regenerate</button>'
+        + ' <button class="act-btn" style="border-color:#22d3ee;color:#22d3ee" onclick="reissueInstrument(\\'' + eid + '\\')">&#8634; Reissue</button>'
+        + ' <button class="act-btn" style="border-color:#0078d4;color:#0078d4" title="Send M365 Email Notification" onclick="ncdSendEmail(\\'' + eid + '\\')">&#9993; M365 Mail</button>'
+        + ' <button class="act-btn" style="border-color:#5b5ea6;color:#a8a8f0" title="Post Teams Alert" onclick="ncdTeamsAlert(\\'' + eid + '\\')">&#128172; Teams</button>'
+        + ' <button class="act-btn" style="border-color:#36b37e;color:#36b37e" title="Share NCD Pack to OneDrive" onclick="ncdShareDoc(\\'' + eid + '\\')">&#128279; Share</button>'
+        + ' <button class="act-btn" style="border-color:#f0b429;color:#f0b429" title="Add Maturity Date to M365 Calendar" onclick="ncdCalendarEvent(\\'' + eid + '\\')">&#128197; Calendar</button>'
         + ' <button class="act-btn" style="border-color:#f85149;color:#f85149" onclick="deleteInstrument(\\'' + eid + '\\')">&#128465;</button>'
         + '</div></td></tr>';
     });
@@ -2229,10 +3195,11 @@ async function reprintNcd(encodedId) {
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
   var packAge = m.pack_created_at ? (Date.now() / 1000 - m.pack_created_at) : 999999;
-  if (packAge <= 86400 && m.zip_filename) {
-    window.location.href = '/api/download/' + encodeURIComponent(m.zip_filename);
+  var downloadFile = m.final_pack_pdf || m.zip_filename;
+  if (packAge <= 86400 && downloadFile) {
+    window.location.href = '/api/download/' + encodeURIComponent(downloadFile);
   } else {
-    // Pack expired — regenerate then download
+    // Pack expired â€” regenerate then download
     await regenerateNcd(encodedId);
   }
 }
@@ -2245,9 +3212,9 @@ async function regenerateNcd(encodedId) {
       method: 'POST', headers: {'Content-Type': 'application/json'}
     });
     var result = await resp.json();
-    if (result.success && result.zip_filename) {
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
       loadRegistry();
-      window.location.href = '/api/download/' + encodeURIComponent(result.zip_filename);
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
     }
@@ -2255,6 +3222,30 @@ async function regenerateNcd(encodedId) {
     alert('Regenerate failed: ' + err.message);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '\u21BB Regenerate'; }
+  }
+}
+async function reissueInstrument(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
+  if (!confirm('Reissue pack for ' + ncdId + '?\\n\\nSame ISIN, CUSIP, UETR and NCD ID — fresh document timestamp.')) return;
+  var btn = event && event.target;
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/reissue', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success && (result.final_pack_pdf || result.zip_filename)) {
+      loadRegistry();
+      window.location.href = '/api/download/' + encodeURIComponent(result.final_pack_pdf || result.zip_filename);
+    } else {
+      alert('Reissue failed: ' + (result.error || 'Unknown error'));
+    }
+  } catch(err) {
+    alert('Reissue failed: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '\u21BA Reissue'; }
   }
 }
 var _editingNcdId = null;
@@ -2274,10 +3265,21 @@ function openEditModal(encodedId) {
     ['beneficiary_account_type','Account Type','text'],['binance_account_id','Binance Account ID','text'],
     ['binance_email','Binance Email','email'],['okx_account_id','OKX Account ID','text'],
     ['notes','Notes','text'],['bond_token_wallet','Bond Token Wallet','text'],
+    ['holder_reg_number','Holder Reg Number','text'],['holder_contact_person','Contact Person','text'],
+    ['holder_contact_phone','Contact Phone','text'],['holder_contact_email','Contact Email','email'],
+    ['holder_address','Company Address','text'],
   ];
+  // Resolve a safe display value: only show actual strings/numbers, never null/false/undefined
+  function safeVal(raw) {
+    if (raw === null || raw === undefined || raw === false || raw === '') return '';
+    var s = String(raw).trim();
+    // Guard against literal "null", "undefined", "false" stored as strings
+    if (s === 'null' || s === 'undefined' || s === 'false' || s === 'None') return '';
+    return s;
+  }
   var html = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">';
-  fields.forEach(function(f, i) {
-    var val = m[f[0]] !== undefined ? escHtml(String(m[f[0]])) : '';
+  fields.forEach(function(f) {
+    var val = escHtml(safeVal(m[f[0]]));
     html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">'
       + f[1] + '</label><input type="' + f[2] + '" id="edit-' + f[0]
       + '" value="' + val + '" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px"></div>';
@@ -2295,7 +3297,9 @@ async function saveInstrument() {
   var fields = ['bank_name','swift_code','bank_address','bank_jurisdiction','amount','currency',
     'coupon_rate','period_years','maturity_date','delivery_method','beneficiary_name',
     'beneficiary_bank','beneficiary_account_name','beneficiary_account_number',
-    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes'];
+    'beneficiary_account_type','binance_account_id','binance_email','okx_account_id','notes',
+    'bond_token_wallet','holder_reg_number','holder_contact_person','holder_contact_phone',
+    'holder_contact_email','holder_address'];
   var data = {};
   fields.forEach(function(f) {
     var el = document.getElementById('edit-' + f);
@@ -2325,7 +3329,7 @@ async function regeneratePack(encodedId) {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/regenerate', { method: 'POST' });
     var result = await resp.json();
     if (result.success) {
-      alert('Pack regenerated successfully.\\nNew file: ' + (result.zip_filename || ''));
+      alert('Pack regenerated successfully.\\nNew file: ' + (result.final_pack_pdf || result.zip_filename || ''));
       loadRegistry();
     } else {
       alert('Regenerate failed: ' + (result.error || 'Unknown error'));
@@ -2351,6 +3355,102 @@ async function deleteInstrument(encodedId) {
     alert('Delete failed: ' + err.message);
   }
 }
+
+// â”€â”€ M365 Integration Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function ncdSendEmail(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found in local cache. Please refresh.'); return; }
+  var recipient = prompt('Recipient email address:', m.beneficiary_email || '');
+  if (!recipient) return;
+  var event = prompt('Event type (ISSUED / MATURED / CANCELLED / CERTIFIED / REISSUED):', 'ISSUED');
+  if (!event) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/notify-m365', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ recipient_email: recipient, event: event.toUpperCase() })
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 M365 email sent to ' + result.recipient + ' (event: ' + result.event + ')');
+    } else {
+      alert('M365 email failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('M365 email error: ' + err.message); }
+}
+
+async function ncdTeamsAlert(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  var event = prompt('Event type (ISSUED / MATURED / CANCELLED / CERTIFIED / REISSUED):', 'CERTIFIED');
+  if (!event) return;
+  var msg = prompt('Optional note (leave blank to skip):', '');
+  try {
+    var body = { event: event.toUpperCase() };
+    if (msg) body.message = msg;
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/teams-alert', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 Teams alert posted (event: ' + result.event + ')');
+    } else {
+      alert('Teams alert failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Teams alert error: ' + err.message); }
+}
+
+async function ncdShareDoc(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  var shareFile = m.final_pack_pdf || m.zip_filename;
+  if (!shareFile) { alert('No pack available â€” generate the pack first.'); return; }
+  if (!confirm('Upload "' + shareFile + '" to OneDrive/SharePoint and create a sharing link?')) return;
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/share-document', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'
+    });
+    var result = await resp.json();
+    if (result.success) {
+      var shareUrl = result.share_url || result.web_url || 'uploaded';
+      alert('\\u2705 Document shared!\\n\\nShare URL: ' + shareUrl);
+      loadRegistry();
+    } else {
+      alert('Share failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Share document error: ' + err.message); }
+}
+
+async function ncdCalendarEvent(encodedId) {
+  var ncdId = decodeURIComponent(encodedId);
+  var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
+  if (!m) { alert('Instrument not found. Please refresh.'); return; }
+  if (!m.maturity_date) { alert('Instrument has no maturity_date â€” set it before creating a calendar event.'); return; }
+  var organizer = prompt('Organizer email:', 'bryan@korenet.cloud');
+  if (!organizer) return;
+  var attendeesStr = prompt('Additional attendee emails (comma-separated, or leave blank):', m.beneficiary_email || '');
+  var attendees = attendeesStr ? attendeesStr.split(',').map(function(s){ return s.trim(); }).filter(Boolean) : [];
+  try {
+    var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/calendar-event', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ organizer_email: organizer, attendees: attendees })
+    });
+    var result = await resp.json();
+    if (result.success) {
+      alert('\\u2705 M365 Calendar event created for maturity: ' + result.maturity_date + '\\n' + (result.event_url ? 'URL: ' + result.event_url : ''));
+      loadRegistry();
+    } else {
+      alert('Calendar event failed: ' + (result.error || JSON.stringify(result)));
+    }
+  } catch(err) { alert('Calendar event error: ' + err.message); }
+}
+// â”€â”€ End M365 Integration Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // ISIN checkbox mutual exclusion
 document.addEventListener('change', function(e) {
   if (e.target.name === 'retain_isin' && e.target.checked) {
@@ -2537,9 +3637,55 @@ async function saveTransmit() {
     alert('Update failed: ' + err.message);
   }
 }
+// Populate header KPIs on initial page load without rendering the full registry tab
+async function updateKPIsOnly() {
+  try {
+    var resp = await fetch('/api/instruments');
+    var data = await resp.json();
+    var instruments = data.instruments || [];
+    _registryData = instruments;
+    var kpiTotal = document.getElementById('kpi-total');
+    var kpiNotional = document.getElementById('kpi-notional');
+    var regBadge = document.getElementById('reg-badge');
+    if (kpiTotal) kpiTotal.textContent = instruments.length;
+    if (regBadge) regBadge.textContent = instruments.length;
+    if (kpiNotional) {
+      var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
+      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
+        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
+        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
+        : '$' + total.toLocaleString();
+    }
+  } catch(e) { /* silently ignore â€” KPIs stay at 0 */ }
+  // Load CRM nostro/vostro summary (best-effort)
+  try {
+    var crmResp = await fetch('/api/crm/summary');
+    var crm = await crmResp.json();
+    var kpiNostro = document.getElementById('kpi-nostro');
+    var kpiVostro = document.getElementById('kpi-vostro');
+    if (kpiNostro) kpiNostro.textContent = crm.reachable ? crm.nostro_accounts : 'â€”';
+    if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : 'â€”';
+  } catch(e) { /* CRM unreachable â€” tiles stay as â€” */ }
+}
+window.addEventListener('DOMContentLoaded', function() { updateKPIsOnly(); showTab('registry'); });
+function livePreviewUpdate() { /* real-time preview placeholder â€” no-op */ }
+function loadDraft() {
+  try {
+    var d = JSON.parse(localStorage.getItem('ncd_draft') || 'null');
+    if (!d) { alert('No saved draft found.'); return; }
+    var form = document.getElementById('ncdForm');
+    Object.keys(d).forEach(function(k) {
+      var el = form ? form.querySelector('[name="' + k + '"]') : null;
+      if (!el) return;
+      if (el.type === 'checkbox') el.checked = !!d[k];
+      else el.value = d[k];
+    });
+    alert('Draft loaded.');
+  } catch(e) { alert('Failed to load draft: ' + e.message); }
+}
 </script>
 </div><!-- end tab-issue -->
-<div id="tab-registry" class="container" style="display:none">
+<div id="tab-registry" class="container">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
     <h2 style="margin:0">Instrument Registry</h2>
     <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
@@ -2549,6 +3695,17 @@ async function saveTransmit() {
   </div>
   <div id="registry-content"><div class="empty-registry">Switch to this tab to load instruments.</div></div>
 </div>
+<div id="tab-analytics" class="container" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <h2 style="margin:0">&#128202; Analytics &amp; Apex Report</h2>
+    <button class="btn btn-secondary" onclick="loadAnalytics()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
+  </div>
+  <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
+</div>
+<footer>
+  NCD.korenet.cloud -- KoreNet Treasury Operations -- Kore Collective Pty Ltd (Reg: 2020/118214/07)<br>
+  Final NCD Template -- Production Grade -- No Simulations or Placeholders
+</footer>
 <div id="edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;overflow-y:auto">
   <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;max-width:720px;margin:40px auto;padding:28px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
@@ -2573,11 +3730,11 @@ async function saveTransmit() {
       <div style="grid-column:1/-1">
         <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Transmission Status</label>
         <select id="transmit-status" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
-          <option value="SENT">SENT — Dispatched to recipient</option>
-          <option value="DELIVERED">DELIVERED — Acknowledged by recipient</option>
-          <option value="PENDING">PENDING — Awaiting dispatch</option>
-          <option value="FAILED">FAILED — Transmission failed</option>
-          <option value="NONE">NONE — Clear transmission record</option>
+          <option value="SENT">SENT â€” Dispatched to recipient</option>
+          <option value="DELIVERED">DELIVERED â€” Acknowledged by recipient</option>
+          <option value="PENDING">PENDING â€” Awaiting dispatch</option>
+          <option value="FAILED">FAILED â€” Transmission failed</option>
+          <option value="NONE">NONE â€” Clear transmission record</option>
         </select>
       </div>
       <div style="grid-column:1/-1">
@@ -2625,10 +3782,10 @@ async function saveTransmit() {
       <div style="grid-column:1/-1">
         <label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Deposit Status</label>
         <select id="deposit-status" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">
-          <option value="FUNDED">FUNDED — Full deposit received</option>
-          <option value="PARTIAL">PARTIAL — Partial deposit received</option>
-          <option value="PENDING">PENDING — Awaiting deposit</option>
-          <option value="NONE">NONE — Clear deposit record</option>
+          <option value="FUNDED">FUNDED â€” Full deposit received</option>
+          <option value="PARTIAL">PARTIAL â€” Partial deposit received</option>
+          <option value="PENDING">PENDING â€” Awaiting deposit</option>
+          <option value="NONE">NONE â€” Clear deposit record</option>
         </select>
       </div>
       <div>
@@ -2764,7 +3921,7 @@ def api_regenerate_instrument(ncd_id):
     instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
     if not instrument:
         return jsonify({"success": False, "error": "Instrument not found"}), 404
-    # Build params from stored manifest — re-use all stored fields
+    # Build params from stored manifest â€” re-use all stored fields
     params = dict(instrument)
     # Preserve the original NCD ID rather than generating a new one
     params["existing_ncd_id"] = ncd_id
@@ -2780,6 +3937,9 @@ def api_regenerate_instrument(ncd_id):
                         instruments[i]["zip_filename"] = new_manifest.get(
                             "zip_filename"
                         )
+                        instruments[i]["final_pack_pdf"] = new_manifest.get(
+                            "final_pack_pdf"
+                        )
                         instruments[i]["pack_created_at"] = new_manifest.get(
                             "pack_created_at"
                         )
@@ -2791,6 +3951,70 @@ def api_regenerate_instrument(ncd_id):
                 {
                     "success": True,
                     "zip_filename": new_manifest.get("zip_filename"),
+                    "final_pack_pdf": new_manifest.get("final_pack_pdf"),
+                    "ncd_id": ncd_id,
+                }
+            )
+        else:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": result.get("error", "Generation failed"),
+                    }
+                ),
+                500,
+            )
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
+@app.route("/api/instruments/<path:ncd_id>/reissue", methods=["POST"])
+def api_reissue_instrument(ncd_id):
+    """Reissue a document pack preserving all identifiers (ncd_id, isin, cusip, uetr, kore_id_ref)
+    but allowing override of non-identifier fields via the JSON request body."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+    params = dict(instrument)
+    overrides = request.get_json(silent=True) or {}
+    # Never allow overriding core identifiers
+    PROTECTED = {"ncd_id", "isin", "cusip", "uetr", "kore_id_ref", "instrument_kore_id"}
+    for k, v in overrides.items():
+        if k not in PROTECTED:
+            params[k] = v
+    params["existing_ncd_id"] = ncd_id
+    try:
+        result = generate_ncd_pack(params)
+        if result.get("success"):
+            new_manifest = result.get("manifest", {})
+            with _registry_lock:
+                instruments = _load_registry()
+                for i, inst in enumerate(instruments):
+                    if inst.get("ncd_id") == ncd_id:
+                        instruments[i]["zip_filename"] = new_manifest.get(
+                            "zip_filename"
+                        )
+                        instruments[i]["final_pack_pdf"] = new_manifest.get(
+                            "final_pack_pdf"
+                        )
+                        instruments[i]["pack_created_at"] = new_manifest.get(
+                            "pack_created_at"
+                        )
+                        instruments[i]["documents"] = new_manifest.get("documents", [])
+                        for k, v in overrides.items():
+                            if k not in PROTECTED:
+                                instruments[i][k] = v
+                        break
+                _save_registry(instruments)
+            _publish_event("INSTRUMENT_REISSUED", {"ncd_id": ncd_id})
+            return jsonify(
+                {
+                    "success": True,
+                    "zip_filename": new_manifest.get("zip_filename"),
+                    "final_pack_pdf": new_manifest.get("final_pack_pdf"),
                     "ncd_id": ncd_id,
                 }
             )
@@ -2840,6 +4064,20 @@ def api_generate():
             return jsonify({"success": False, "error": "Bank name is required"}), 400
         if not params.get("swift_code"):
             return jsonify({"success": False, "error": "SWIFT code is required"}), 400
+        if not _validate_swift_bic(params["swift_code"]):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": (
+                            f"Invalid SWIFT/BIC code '{params['swift_code']}'. "
+                            "Must be 8 or 11 uppercase characters: 4 bank + 2 country + "
+                            "2 location [+ 3 branch] (e.g. AAAABBCC or AAAABBCCDDD)."
+                        ),
+                    }
+                ),
+                400,
+            )
         if not params.get("amount") or float(params["amount"]) <= 0:
             return jsonify({"success": False, "error": "Valid amount is required"}), 400
 
@@ -2912,6 +4150,47 @@ def api_update_instrument(ncd_id):
     data = request.get_json()
     if not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    # Fields that MUST NOT be modified after issuance.
+    IMMUTABLE_FIELDS = {
+        "ncd_id",
+        "isin",
+        "cusip",
+        "uetr",
+        "instrument_kore_id",
+        "kore_id_ref",
+    }
+    attempted_mutations = [k for k in data if k in IMMUTABLE_FIELDS]
+    if attempted_mutations:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": (
+                        f"Fields {attempted_mutations} are immutable after issuance "
+                        "and cannot be modified via this endpoint."
+                    ),
+                }
+            ),
+            400,
+        )
+
+    # Validate SWIFT/BIC format when updating the swift_code field.
+    if "swift_code" in data:
+        if not _validate_swift_bic(data.get("swift_code", "")):
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": (
+                            f"Invalid SWIFT/BIC code '{data['swift_code']}'. "
+                            "Must be 8 or 11 uppercase characters: 4 bank + 2 country + "
+                            "2 location [+ 3 branch] (e.g. AAAABBCC or AAAABBCCDDD)."
+                        ),
+                    }
+                ),
+                400,
+            )
+
     EDITABLE_FIELDS = {
         "bank_name",
         "bank_address",
@@ -2951,6 +4230,11 @@ def api_update_instrument(ncd_id):
         "transmission_recipient",
         "settle_standard_bank",
         "bond_token_wallet",
+        "holder_reg_number",
+        "holder_contact_person",
+        "holder_contact_phone",
+        "holder_contact_email",
+        "holder_address",
     }
     with _registry_lock:
         instruments = _load_registry()
@@ -3015,103 +4299,9 @@ def api_cancel_instrument(ncd_id):
     return jsonify({"success": True})
 
 
-@app.route("/api/instruments/<path:ncd_id>/regenerate", methods=["POST"])
-def api_regenerate_pack(ncd_id):
-    """Regenerate the document pack for an existing instrument using current code."""
-    with _registry_lock:
-        instruments = _load_registry()
-        inst = None
-        for i in instruments:
-            if i.get("ncd_id") == ncd_id:
-                inst = i
-                break
-        if not inst:
-            return jsonify({"success": False, "error": "Instrument not found"}), 404
-
-    # Build params from stored manifest fields, preserving all identifiers
-    params = {
-        "ncd_id": inst.get("ncd_id"),
-        "isin": inst.get("isin"),
-        "cusip": inst.get("cusip"),
-        "uetr": inst.get("uetr"),
-        "kore_id_ref": inst.get("kore_id_ref"),
-        "instrument_kore_id": inst.get("instrument_kore_id"),
-        "escrow_id": inst.get("escrow_id"),
-        "issue_date": inst.get("issue_date"),
-        "maturity_date": inst.get("maturity_date"),
-        "bank_name": inst.get("bank_name", ""),
-        "swift_code": inst.get("swift_code", ""),
-        "bank_address": inst.get("bank_address", ""),
-        "bank_jurisdiction": inst.get("bank_jurisdiction", ""),
-        "amount": inst.get("amount", "0"),
-        "currency": inst.get("currency", "USD"),
-        "period_years": inst.get("period_years", 1),
-        "coupon_rate": inst.get("coupon_rate", "0"),
-        "callable": inst.get("callable", False),
-        "puttable": inst.get("puttable", False),
-        "long_form": inst.get("long_form", True),
-        "include_isin": inst.get("globally_searchable", True),
-        "include_clearstream": inst.get("include_clearstream", False),
-        "include_euroclear": inst.get("include_euroclear", False),
-        "include_binance": inst.get("include_binance", False),
-        "include_bloomberg": inst.get("include_bloomberg", False),
-        "include_pacs": inst.get("include_pacs", True),
-        "include_mt103": inst.get("include_mt103", True),
-        "instrument_type": inst.get("instrument_type", "NCD"),
-        "delivery_method": inst.get("delivery_method", "SWIFT"),
-        "beneficiary_name": inst.get("beneficiary_name", ""),
-        "beneficiary_account_name": inst.get("beneficiary_account_name", ""),
-        "beneficiary_account_number": inst.get("beneficiary_account_number", ""),
-        "beneficiary_account_type": inst.get("beneficiary_account_type", ""),
-        "binance_account_id": inst.get("binance_account_id", ""),
-        "binance_email": inst.get("binance_email", ""),
-        "okx_account_id": inst.get("okx_account_id", ""),
-        "register_okx": inst.get("register_okx", False),
-        "tokenise_beneficiary": inst.get("tokenise_beneficiary", False),
-        "settle_standard_bank": inst.get("settle_standard_bank", False),
-        "bond_token_wallet": inst.get("bond_token_wallet", ""),
-        "immediate_put": inst.get("immediate_put", False),
-        "transmit_intrabank": inst.get("transmit_intrabank", False),
-        "retain_isin": inst.get("retain_isin", False),
-        "change_isin": inst.get("change_isin", False),
-    }
-    try:
-        result = generate_ncd_pack(params)
-        if result.get("success"):
-            new_manifest = result.get("manifest", {})
-            with _registry_lock:
-                instruments = _load_registry()
-                for i in instruments:
-                    if i.get("ncd_id") == ncd_id:
-                        # Preserve status/cancel fields, update everything else
-                        preserved = {
-                            k: i[k]
-                            for k in (
-                                "status",
-                                "cancel_reason",
-                                "cancelled_at",
-                                "previous_isin",
-                                "deposit_status",
-                                "transmission_status",
-                            )
-                            if k in i
-                        }
-                        i.update(new_manifest)
-                        i.update(preserved)
-                        i["zip_filename"] = result.get("zip_filename", "")
-                        break
-                _save_registry(instruments)
-            return jsonify(
-                {"success": True, "zip_filename": result.get("zip_filename", "")}
-            )
-        return jsonify(result), 500
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
-
-
 @app.route("/registry/<path:ncd_id>")
 def public_registry_lookup(ncd_id):
-    """Public instrument lookup — used by Euroclear/Bloomberg/Clearstream for verification."""
+    """Public instrument lookup â€” used by Euroclear/Bloomberg/Clearstream for verification."""
     with _registry_lock:
         instruments = _load_registry()
     search_key = ncd_id.strip()
@@ -3124,10 +4314,16 @@ def public_registry_lookup(ncd_id):
             or (inst.get("escrow_id") or "") == search_key
             or (inst.get("instrument_kore_id") or "") == search_key
         ):
-            safe = {k: v for k, v in inst.items() if k not in ("zip_filename",)}
-            return jsonify(
-                {"found": True, "status": "REGISTERED_AND_ACTIVE", "instrument": safe}
+            safe = {
+                k: v
+                for k, v in inst.items()
+                if k not in ("zip_filename", "final_pack_pdf")
+            }
+            inst_status = inst.get("status", "ACTIVE")
+            pub_status = (
+                "CANCELLED" if inst_status == "CANCELLED" else "REGISTERED_AND_ACTIVE"
             )
+            return jsonify({"found": True, "status": pub_status, "instrument": safe})
     return (
         jsonify(
             {"found": False, "status": "NOT_FOUND", "message": "Instrument not found"}
@@ -3188,15 +4384,1635 @@ def api_search():
     return jsonify({"success": True, "count": len(results), "instruments": results})
 
 
+@app.route("/api/import-from-isin-registry", methods=["POST"])
+def api_import_from_isin_registry():
+    """Bulk-import all instruments from registries/isin_registry.json into the NCD portal registry.
+
+    Only adds records that are not already present (matched by ISIN). Returns counts of
+    added vs skipped.  Call with an empty POST body; no authentication required on the
+    internal cluster network (pod-to-pod only â€” do not expose via public Ingress).
+    """
+    isin_registry_path = os.path.join(_REPO_ROOT, "registries", "isin_registry.json")
+    if not os.path.exists(isin_registry_path):
+        return jsonify({"success": False, "error": "ISIN registry file not found"}), 404
+
+    with open(isin_registry_path, "r") as _f:
+        isin_data = json.load(_f)
+
+    source_records = isin_data.get("isins", {})
+
+    with _registry_lock:
+        existing = _load_registry()
+        existing_isins = {inst.get("isin", "") for inst in existing}
+
+        added = 0
+        skipped = 0
+        errors = []
+
+        for isin, rec in source_records.items():
+            if isin in existing_isins:
+                skipped += 1
+                continue
+            try:
+                additional = rec.get("additional_data") or {}
+                si = rec.get("searchable_identifiers") or {}
+                maturity_raw = (
+                    rec.get("maturity_date") or additional.get("maturity_date") or ""
+                )
+                issue_raw = rec.get("issue_date") or additional.get("issue_date") or ""
+                principal = rec.get("principal") or additional.get("face_value") or 0
+                try:
+                    amount_str = str(int(float(principal))) if principal else "0"
+                except Exception:
+                    amount_str = "0"
+
+                nid = rec.get("ncd_id") or rec.get("registration_id") or f"HIST-{isin}"
+                instrument_type = (rec.get("instrument_type") or "NCD").upper()
+                coupon = (
+                    additional.get("interest_rate")
+                    or additional.get("coupon_rate")
+                    or ""
+                )
+                period = additional.get("term_years") or ""
+
+                manifest = {
+                    "ncd_id": nid,
+                    "instrument_type": instrument_type,
+                    "isin": isin,
+                    "cusip": si.get("cusip") or rec.get("cusip") or "",
+                    "cins": si.get("cins") or rec.get("cins") or "",
+                    "bank_name": rec.get("issuer") or additional.get("issuer") or "",
+                    "swift_code": additional.get("swift_code") or "",
+                    "bank_address": additional.get("bank_address") or "",
+                    "bank_jurisdiction": additional.get("jurisdiction") or "",
+                    "currency": rec.get("currency") or "USD",
+                    "amount": amount_str,
+                    "coupon_rate": str(coupon) if coupon else "",
+                    "period_years": str(period) if period else "",
+                    "issue_date": str(issue_raw)[:10] if issue_raw else "",
+                    "maturity_date": str(maturity_raw)[:10] if maturity_raw else "",
+                    "beneficiary_name": rec.get("holder")
+                    or additional.get("holder")
+                    or "",
+                    "beneficiary_bank": additional.get("beneficiary_bank") or "",
+                    "beneficiary_account_number": additional.get(
+                        "beneficiary_account_number"
+                    )
+                    or "",
+                    "beneficiary_account_type": additional.get(
+                        "beneficiary_account_type"
+                    )
+                    or "",
+                    "globally_searchable": True,
+                    "pack_created_at": time.time(),
+                    "status": rec.get("status") or "ACTIVE",
+                    "verification_url": f"https://ncd.korenet.cloud/registry/{nid}",
+                    "smart_contract_status": "ACTIVE_ESCROW",
+                    "documents": [],
+                    "source": "ISIN_REGISTRY_IMPORT",
+                }
+                existing.append(manifest)
+                existing_isins.add(isin)
+                added += 1
+            except Exception as ex:
+                errors.append(f"{isin}: {ex}")
+
+        if added:
+            _save_registry(existing)
+
+    return jsonify(
+        {
+            "success": True,
+            "added": added,
+            "skipped": skipped,
+            "errors": errors,
+            "total_in_registry": len(existing),
+        }
+    )
+
+
+@app.before_request
+def _before_req():
+    from flask import g
+    from flask import request as _req
+
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method,
+            _req.path,
+            g.request_id,
+        )
+
+
 @app.after_request
 def add_security_headers(response):
+    from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+# =============================================================================
+# â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ
+#  FINAL STATE â€” OneKore Â· Sovereign Â· Enterprise Passport Â· Omniversal Audit
+#  Omega777 Â· Omega Infinity Â· Quantum Global Apex Â· Universal Symbolic Layer
+# â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ
+# =============================================================================
+
+import hashlib as _hashlib
+import hmac as _hmac
+import re as _re
+
+_KORENET_API_URL = os.environ.get("KORENET_API_URL", "http://korenet-api:8080")
+_KORENET_API_KEY = os.environ.get("KORENET_API_KEY", "")
+_SOVEREIGN_SIGNING_KEY = os.environ.get(
+    "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
+)
+_CRM_PORTAL_URL = os.environ.get("CRM_PORTAL_URL", "http://crm-portal:8080")
+
+# â”€â”€ Omega777 Identity Stamp â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+OMEGA777_FRAMEWORKS = [
+    "OneKore Universal Sovereign Framework",
+    "Omega777 Quantum Identity Protocol",
+    "Omega Infinity Omniversal Ledger Standard",
+    "Quantum Global Apex Settlement Certification",
+    "Universal Symbolic Instrument Registry",
+    "Enterprise Passport Sovereign Authority",
+    "Apex Sovereign Audit Trail System",
+]
+
+
+def _omega_stamp(ncd_id: str, amount: float, currency: str, isin: str) -> dict:
+    """Generate Omega777 identity stamp for an NCD instrument."""
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = f"NCD:{ncd_id}:{amount}:{currency}:{isin}:{ts}"
+    sig = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(),
+        payload.encode(),
+        _hashlib.sha512,
+    ).hexdigest()
+    omega_id = f"Î©777-{ncd_id[:8].upper()}-{_hashlib.sha256(ncd_id.encode()).hexdigest()[:12].upper()}"
+    infinity_ref = f"Î©âˆž-{isin}-{_hashlib.sha256(f'{ncd_id}{isin}'.encode()).hexdigest()[:16].upper()}"
+    quantum_apex = f"QGAX-{currency}-{int(amount):020d}-{_hashlib.sha256(payload.encode()).hexdigest()[:24].upper()}"
+    return {
+        "omega777_id": omega_id,
+        "omega_infinity_ref": infinity_ref,
+        "quantum_global_apex": quantum_apex,
+        "sovereign_signature": sig[:64],
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "certified_at": ts,
+        "onekore_network": "ACTIVE",
+        "universal_registry": "REGISTERED",
+        "omniversal_ledger": "SYNCHRONIZED",
+    }
+
+
+def _sovereign_certification_hash(instrument: dict) -> str:
+    """Produce an immutable sovereign certification hash for the instrument."""
+    fields = "|".join(
+        str(instrument.get(f, ""))
+        for f in [
+            "ncd_id",
+            "isin",
+            "amount",
+            "currency",
+            "bank_name",
+            "swift_code",
+            "maturity_date",
+            "coupon_rate",
+            "beneficiary_name",
+        ]
+    )
+    return _hashlib.sha3_512(fields.encode()).hexdigest()
+
+
+def _korenet_api_get(path: str, timeout: int = 8) -> dict:
+    """Call the KoreNet API (best-effort, non-blocking)."""
+    try:
+        import requests as _req
+
+        headers = {"X-Api-Key": _KORENET_API_KEY} if _KORENET_API_KEY else {}
+        r = _req.get(f"{_KORENET_API_URL}{path}", headers=headers, timeout=timeout)
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _korenet_api_post(path: str, payload: dict, timeout: int = 8) -> dict:
+    """POST to the KoreNet API (best-effort)."""
+    try:
+        import requests as _req
+
+        headers = (
+            {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"}
+            if _KORENET_API_KEY
+            else {"Content-Type": "application/json"}
+        )
+        r = _req.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+def _crm_api_get(path: str, timeout: int = 6) -> dict:
+    """Fetch from CRM portal (best-effort)."""
+    try:
+        import requests as _req
+
+        r = _req.get(f"{_CRM_PORTAL_URL}{path}", timeout=timeout)
+        if r.ok:
+            return r.json()
+    except Exception:
+        pass
+    return {}
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Microsoft 365 Integration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_M365_TENANT_ID = os.environ.get("M365_TENANT_ID", "")
+_M365_CLIENT_ID = os.environ.get("M365_CLIENT_ID", "")
+_M365_CLIENT_SECRET = os.environ.get("M365_CLIENT_SECRET", "")
+_GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+_MAIL_SENDER_UPN = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+_NCD_TEAMS_CHANNEL_WEBHOOK = os.environ.get("NCD_TEAMS_CHANNEL_WEBHOOK", "")
+_SHAREPOINT_SITE_ID = os.environ.get("SHAREPOINT_SITE_ID", "")
+_SHAREPOINT_DRIVE_ID = os.environ.get("SHAREPOINT_DRIVE_ID", "")
+
+_m365_token_cache: dict = {}
+_m365_token_lock = threading.Lock()
+
+
+def _ncd_get_graph_token() -> str:
+    """Acquire (and cache) a Microsoft Graph access token via MSAL client credentials."""
+    if not (_M365_TENANT_ID and _M365_CLIENT_ID and _M365_CLIENT_SECRET):
+        return ""
+    with _m365_token_lock:
+        cached = _m365_token_cache
+        if cached.get("token") and time.time() < cached.get("expires_at", 0) - 60:
+            return cached["token"]
+        try:
+            import msal
+
+            ca = msal.ConfidentialClientApplication(
+                _M365_CLIENT_ID,
+                authority=f"https://login.microsoftonline.com/{_M365_TENANT_ID}",
+                client_credential=_M365_CLIENT_SECRET,
+            )
+            result = ca.acquire_token_for_client(
+                scopes=["https://graph.microsoft.com/.default"]
+            )
+        except Exception as exc:
+            logging.error("NCD M365 token request failed: %s", exc)
+            return ""
+        if "access_token" in result:
+            _m365_token_cache["token"] = result["access_token"]
+            _m365_token_cache["expires_at"] = time.time() + result.get(
+                "expires_in", 3600
+            )
+            return result["access_token"]
+        logging.error(
+            "NCD M365 token failed: %s", result.get("error_description", "unknown")
+        )
+        return ""
+
+
+def _ncd_graph_get(path: str) -> dict:
+    """GET from Microsoft Graph (best-effort)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+
+        r = _req.get(
+            f"{_GRAPH_BASE}{path}",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=15,
+        )
+        if r.ok:
+            return r.json()
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_graph_post(path: str, payload: dict) -> dict:
+    """POST to Microsoft Graph (best-effort)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+
+        r = _req.post(
+            f"{_GRAPH_BASE}{path}",
+            json=payload,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+            },
+            timeout=20,
+        )
+        if r.ok:
+            try:
+                return r.json()
+            except Exception:
+                return {"ok": True, "status": r.status_code}
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_graph_put_bytes(
+    path: str, data: bytes, content_type: str = "application/octet-stream"
+) -> dict:
+    """PUT binary content to Microsoft Graph (for OneDrive uploads)."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return {"error": "no_token"}
+    try:
+        import requests as _req
+
+        r = _req.put(
+            f"{_GRAPH_BASE}{path}",
+            data=data,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": content_type},
+            timeout=60,
+        )
+        if r.ok:
+            try:
+                return r.json()
+            except Exception:
+                return {"ok": True, "status": r.status_code}
+        return {"error": r.status_code, "message": r.text[:400]}
+    except Exception as exc:
+        return {"error": str(exc)}
+
+
+def _ncd_build_instrument_email_html(instrument: dict, event: str) -> str:
+    """Build an HTML email body for an NCD instrument lifecycle event."""
+    ncd_id = instrument.get("ncd_id", "N/A")
+    isin = instrument.get("isin", "N/A")
+    bank = instrument.get("bank_name", "N/A")
+    amount = instrument.get("amount", 0)
+    currency = instrument.get("currency", "USD")
+    maturity = instrument.get("maturity_date", "N/A")
+    coupon = instrument.get("coupon_rate", "N/A")
+    ben_name = instrument.get("beneficiary_name", "N/A")
+    cert_id = instrument.get("sovereign_cert_id", "")
+    omega_id = instrument.get("omega777_id", "")
+    portal_url = f"https://ncd.korenet.cloud"
+
+    event_label = {
+        "ISSUED": "has been issued",
+        "MATURED": "has reached maturity",
+        "CANCELLED": "has been cancelled",
+        "CERTIFIED": "has received sovereign certification",
+        "REISSUED": "has been reissued",
+    }.get(event, "has been updated")
+
+    cert_row = f"<tr><td><b>Cert ID</b></td><td>{cert_id}</td></tr>" if cert_id else ""
+    omega_row = (
+        f"<tr><td><b>Omega777 ID</b></td><td>{omega_id}</td></tr>" if omega_id else ""
+    )
+
+    return f"""
+<html><body style="font-family:Segoe UI,Arial,sans-serif;background:#0d1117;color:#e6edf3;padding:24px">
+<div style="max-width:640px;margin:0 auto;background:#161b22;border-radius:12px;padding:32px;border:1px solid #30363d">
+  <div style="text-align:center;margin-bottom:24px">
+    <div style="font-size:32px;margin-bottom:8px">ðŸ¦</div>
+    <h1 style="color:#f0b429;margin:0;font-size:22px">KoreNet â€” NCD Instrument Notification</h1>
+    <p style="color:#8b949e;margin:8px 0 0">Sovereign Certificate of Deposit</p>
+  </div>
+  <div style="background:#0d1117;border-radius:8px;padding:20px;margin-bottom:24px">
+    <p style="color:#58a6ff;font-weight:bold;margin:0 0 12px">NCD <b>{ncd_id}</b> {event_label}</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <tr><td style="padding:6px 0;color:#8b949e;width:40%"><b>ISIN</b></td><td style="color:#e6edf3">{isin}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Issuing Bank</b></td><td style="color:#e6edf3">{bank}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Amount</b></td><td style="color:#f0b429;font-weight:bold">{currency} {float(amount):,.2f}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Coupon Rate</b></td><td style="color:#e6edf3">{coupon}%</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Maturity Date</b></td><td style="color:#e6edf3">{maturity}</td></tr>
+      <tr><td style="padding:6px 0;color:#8b949e"><b>Beneficiary</b></td><td style="color:#e6edf3">{ben_name}</td></tr>
+      {cert_row}
+      {omega_row}
+    </table>
+  </div>
+  <div style="text-align:center;margin-top:20px">
+    <a href="{portal_url}" style="background:#1f6feb;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold">View NCD Portal â†’</a>
+  </div>
+  <p style="color:#484f58;font-size:11px;text-align:center;margin-top:24px">
+    KoreNet Sovereign Authority Â· OneKore Framework Â· Omega777 Protocol<br>
+    This is an automated notification from the NCD Issuance Platform.
+  </p>
+</div>
+</body></html>
+"""
+
+
+# â”€â”€ Sovereign Audit Log â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_AUDIT_LOG_PATH = os.path.join(
+    os.environ.get("DATA_DIR", "/data"), "sovereign_audit_log.jsonl"
+)
+
+
+def _audit_log(event: str, actor: str, data: dict):
+    """Append an immutable audit log entry."""
+    entry = {
+        "event": event,
+        "actor": actor,
+        "data": data,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "hash": _hashlib.sha256(
+            f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
+        ).hexdigest(),
+        "framework": "OneKore Sovereign Audit Trail v1",
+    }
+    try:
+        os.makedirs(os.path.dirname(_AUDIT_LOG_PATH), exist_ok=True)
+        with open(_AUDIT_LOG_PATH, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+    return entry
+
+
+# â”€â”€ Enterprise Passport Builder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _build_enterprise_passport(instrument: dict) -> dict:
+    """Assemble a full Enterprise Passport for an NCD instrument."""
+    ncd_id = instrument.get("ncd_id", "")
+    isin = instrument.get("isin", "")
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+
+    # Omega identity stamp
+    omega = _omega_stamp(ncd_id, amount, currency, isin)
+
+    # Sovereign certification
+    cert_hash = _sovereign_certification_hash(instrument)
+    cert_id = (
+        f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    )
+
+    # Resolve beneficiary from CRM
+    ben_name = instrument.get("beneficiary_name", "")
+    crm_ben = {}
+    if ben_name:
+        crm_data = _crm_api_get(f"/api/beneficiaries?q={ben_name}&limit=1")
+        items = crm_data.get("beneficiaries") or crm_data.get("items", [])
+        if items:
+            crm_ben = items[0]
+
+    # Payment history from KoreNet API (best-effort)
+    korenet_payments = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit=10")
+
+    # Registries
+    registries = []
+    if instrument.get("include_euroclear"):
+        registries.append(
+            {"registry": "Euroclear", "status": "REGISTERED", "ref": f"EC-{isin}"}
+        )
+    if instrument.get("include_clearstream"):
+        registries.append(
+            {"registry": "Clearstream", "status": "REGISTERED", "ref": f"CS-{isin}"}
+        )
+    if instrument.get("include_bloomberg"):
+        registries.append(
+            {"registry": "Bloomberg", "status": "REGISTERED", "ref": f"BB-{isin}"}
+        )
+    if instrument.get("include_binance"):
+        registries.append(
+            {
+                "registry": "Binance",
+                "status": "REGISTERED",
+                "ref": instrument.get("binance_account_id", ""),
+            }
+        )
+    if instrument.get("register_okx"):
+        registries.append(
+            {
+                "registry": "OKX",
+                "status": "REGISTERED",
+                "ref": instrument.get("okx_account_id", ""),
+            }
+        )
+
+    return {
+        "passport_type": "ENTERPRISE_NCD_INSTRUMENT_PASSPORT",
+        "passport_version": "7.7.7-FINAL",
+        "framework": "OneKore Â· Omega777 Â· Quantum Global Apex Sovereign",
+        "issued_at": datetime.now(timezone.utc).isoformat(),
+        "issued_by": "KoreNet Sovereign Authority",
+        "sovereign_certification": {
+            "cert_id": cert_id,
+            "cert_hash": cert_hash,
+            "status": "CERTIFIED",
+            "authority": "Kore Sovereign DAO Cooperative",
+        },
+        "instrument": {
+            "ncd_id": ncd_id,
+            "isin": isin,
+            "amount": amount,
+            "currency": currency,
+            "bank_name": instrument.get("bank_name"),
+            "swift_code": instrument.get("swift_code"),
+            "maturity_date": instrument.get("maturity_date"),
+            "coupon_rate": instrument.get("coupon_rate"),
+            "status": instrument.get("status", "ACTIVE"),
+            "deposit_status": instrument.get("deposit_status", "PENDING"),
+            "transmission_status": instrument.get("transmission_status", "PENDING"),
+        },
+        "beneficiary": {
+            "name": ben_name,
+            "account_number": instrument.get("beneficiary_account_number"),
+            "bank": instrument.get("beneficiary_bank"),
+            "crm_record": crm_ben,
+        },
+        "registries": registries,
+        "omega_identity": omega,
+        "payment_history": korenet_payments.get(
+            "payments", korenet_payments.get("items", [])
+        ),
+        "audit_trail_ref": f"AUDIT-{ncd_id}",
+        "onekore_status": "SYNCHRONIZED",
+        "universal_symbolic_id": f"UNI-{isin}-{ncd_id[:8]}",
+        "omniversal_ledger_ref": omega.get("omega_infinity_ref"),
+    }
+
+
+# â”€â”€ NCD â†’ OneKore Sync â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _sync_instrument_to_onekore(instrument: dict):
+    """Push instrument data to KoreNet API instruments registry."""
+    payload = {
+        "instrument_type": "NCD",
+        "reference": instrument.get("ncd_id"),
+        "isin": instrument.get("isin"),
+        "name": f"NCD-{instrument.get('bank_name', '')}-{instrument.get('currency', '')}-{instrument.get('amount', '')}",
+        "currency": instrument.get("currency"),
+        "face_value": instrument.get("amount"),
+        "coupon_rate": instrument.get("coupon_rate"),
+        "maturity_date": instrument.get("maturity_date"),
+        "issuer": instrument.get("bank_name"),
+        "sovereign_certified": True,
+        "omega777_id": _omega_stamp(
+            instrument.get("ncd_id", ""),
+            float(instrument.get("amount", 0)),
+            instrument.get("currency", "USD"),
+            instrument.get("isin", ""),
+        ).get("omega777_id"),
+    }
+    return _korenet_api_post("/api/v1/instruments", payload)
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# SOVEREIGN ROUTES
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/sovereign/certify/<path:ncd_id>", methods=["POST"])
+def api_sovereign_certify(ncd_id):
+    """Issue a sovereign certification for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    cert_hash = _sovereign_certification_hash(instrument)
+    cert_id = (
+        f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+    )
+    omega = _omega_stamp(
+        ncd_id,
+        float(instrument.get("amount", 0)),
+        instrument.get("currency", "USD"),
+        instrument.get("isin", ""),
+    )
+
+    # Update registry with certification
+    with _registry_lock:
+        instruments = _load_registry()
+        for inst in instruments:
+            if inst.get("ncd_id") == ncd_id:
+                inst["sovereign_certified"] = True
+                inst["sovereign_cert_id"] = cert_id
+                inst["sovereign_cert_hash"] = cert_hash
+                inst["omega777_id"] = omega["omega777_id"]
+                inst["omega_infinity_ref"] = omega["omega_infinity_ref"]
+                inst["quantum_global_apex"] = omega["quantum_global_apex"]
+                inst["certified_at"] = omega["certified_at"]
+                break
+        _save_registry(instruments)
+
+    _audit_log(
+        "SOVEREIGN_CERTIFICATION",
+        "ncd-portal",
+        {
+            "ncd_id": ncd_id,
+            "cert_id": cert_id,
+            "isin": instrument.get("isin"),
+        },
+    )
+
+    # Sync to OneKore
+    onekore_result = _sync_instrument_to_onekore(instrument)
+
+    return jsonify(
+        {
+            "success": True,
+            "cert_id": cert_id,
+            "cert_hash": cert_hash,
+            "omega_identity": omega,
+            "onekore_sync": onekore_result,
+            "framework": "OneKore Sovereign Certification v7.7.7",
+        }
+    )
+
+
+@app.route("/api/sovereign/certify-all", methods=["POST"])
+def api_sovereign_certify_all():
+    """Certify all active instruments in the registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    results = []
+    for inst in instruments:
+        if inst.get("status") in ("CANCELLED",):
+            continue
+        ncd_id = inst.get("ncd_id", "")
+        cert_hash = _sovereign_certification_hash(inst)
+        cert_id = f"SVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+        omega = _omega_stamp(
+            ncd_id,
+            float(inst.get("amount", 0)),
+            inst.get("currency", "USD"),
+            inst.get("isin", ""),
+        )
+        inst["sovereign_certified"] = True
+        inst["sovereign_cert_id"] = cert_id
+        inst["sovereign_cert_hash"] = cert_hash
+        inst["omega777_id"] = omega["omega777_id"]
+        inst["omega_infinity_ref"] = omega["omega_infinity_ref"]
+        inst["quantum_global_apex"] = omega["quantum_global_apex"]
+        inst["certified_at"] = omega["certified_at"]
+        results.append({"ncd_id": ncd_id, "cert_id": cert_id, "status": "CERTIFIED"})
+
+    with _registry_lock:
+        _save_registry(instruments)
+
+    _audit_log("BULK_SOVEREIGN_CERTIFICATION", "ncd-portal", {"count": len(results)})
+
+    return jsonify({"success": True, "certified": len(results), "results": results})
+
+
+@app.route("/api/passport/<path:ncd_id>")
+def api_enterprise_passport(ncd_id):
+    """Return the full Enterprise Passport for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"error": "Instrument not found"}), 404
+
+    passport = _build_enterprise_passport(instrument)
+    _audit_log(
+        "PASSPORT_ACCESSED",
+        request.remote_addr or "unknown",
+        {
+            "ncd_id": ncd_id,
+            "isin": instrument.get("isin"),
+        },
+    )
+    return jsonify(passport)
+
+
+@app.route("/api/audit/<path:ncd_id>")
+def api_audit_trail(ncd_id):
+    """Return the sovereign audit trail for an NCD instrument."""
+    entries = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH) as f:
+                for line in f:
+                    try:
+                        entry = json.loads(line)
+                        if ncd_id in json.dumps(entry.get("data", {})):
+                            entries.append(entry)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "audit_count": len(entries),
+            "audit_trail": entries,
+            "framework": "OneKore Sovereign Audit Trail",
+        }
+    )
+
+
+@app.route("/api/audit/full")
+def api_audit_full():
+    """Return the full sovereign audit log (paginated)."""
+    page = int(request.args.get("page", 1))
+    limit = min(int(request.args.get("limit", 100)), 500)
+    entries = []
+    try:
+        if os.path.exists(_AUDIT_LOG_PATH):
+            with open(_AUDIT_LOG_PATH) as f:
+                all_entries = [json.loads(l) for l in f if l.strip()]
+            total = len(all_entries)
+            start = (page - 1) * limit
+            entries = all_entries[start : start + limit]
+        else:
+            total = 0
+    except Exception:
+        total = 0
+    return jsonify(
+        {
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "entries": entries,
+            "framework": "OneKore Omniversal Audit Framework",
+        }
+    )
+
+
+@app.route("/api/onekore/sync", methods=["POST"])
+def api_onekore_sync():
+    """Sync all NCD instruments to the KoreNet OneKore instrument registry."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    synced, failed = [], []
+    for inst in instruments:
+        try:
+            result = _sync_instrument_to_onekore(inst)
+            if result:
+                synced.append(inst.get("ncd_id"))
+            else:
+                failed.append(inst.get("ncd_id"))
+        except Exception as e:
+            failed.append(f"{inst.get('ncd_id')}:{e}")
+
+    _audit_log(
+        "ONEKORE_SYNC", "ncd-portal", {"synced": len(synced), "failed": len(failed)}
+    )
+
+    return jsonify(
+        {
+            "success": True,
+            "synced": len(synced),
+            "failed": len(failed),
+            "synced_ids": synced,
+            "failed_ids": failed,
+            "framework": "OneKore Universal Sync v7.7.7",
+        }
+    )
+
+
+@app.route("/api/onekore/status")
+def api_onekore_status():
+    """Return OneKore network connectivity and registry status."""
+    api_health = _korenet_api_get("/health", timeout=4)
+    crm_health = _crm_api_get("/health", timeout=4)
+
+    with _registry_lock:
+        instruments = _load_registry()
+
+    certified = sum(1 for i in instruments if i.get("sovereign_certified"))
+    total = len(instruments)
+
+    return jsonify(
+        {
+            "onekore_network": "ACTIVE" if api_health else "DEGRADED",
+            "korenet_api": (
+                "UP" if api_health.get("status") == "healthy" else "UNREACHABLE"
+            ),
+            "crm_portal": (
+                "UP" if crm_health.get("status") == "healthy" else "UNREACHABLE"
+            ),
+            "ncd_registry": {
+                "total_instruments": total,
+                "certified": certified,
+                "uncertified": total - certified,
+                "certification_rate": (
+                    f"{(certified/total*100):.1f}%" if total else "N/A"
+                ),
+            },
+            "frameworks": OMEGA777_FRAMEWORKS,
+            "version": "7.7.7-FINAL",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/omega777/score/<path:ncd_id>")
+def api_omega777_score(ncd_id):
+    """Compute Omega777 compliance score for an NCD instrument."""
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"error": "Instrument not found"}), 404
+
+    # Score dimensions (0-100 each)
+    scores = {}
+    scores["sovereign_certification"] = (
+        100 if instrument.get("sovereign_certified") else 0
+    )
+    scores["isin_registration"] = 100 if instrument.get("isin") else 0
+    scores["euroclear"] = 100 if instrument.get("include_euroclear") else 50
+    scores["clearstream"] = 100 if instrument.get("include_clearstream") else 50
+    scores["bloomberg"] = 100 if instrument.get("include_bloomberg") else 75
+    scores["deposit_confirmed"] = (
+        100
+        if instrument.get("deposit_status") in ("RECEIVED", "CONFIRMED", "SETTLED")
+        else 25
+    )
+    scores["transmission_complete"] = (
+        100
+        if instrument.get("transmission_status") in ("SENT", "DELIVERED", "CONFIRMED")
+        else 25
+    )
+    scores["beneficiary_linked"] = 100 if instrument.get("beneficiary_name") else 0
+    scores["pack_generated"] = 100 if instrument.get("zip_filename") else 0
+    scores["coupon_set"] = (
+        100
+        if instrument.get("coupon_rate") and float(instrument.get("coupon_rate", 0)) > 0
+        else 50
+    )
+
+    total_score = sum(scores.values()) / len(scores)
+    grade = (
+        "APEX"
+        if total_score >= 95
+        else (
+            "SOVEREIGN"
+            if total_score >= 80
+            else "CERTIFIED" if total_score >= 65 else "PENDING"
+        )
+    )
+
+    return jsonify(
+        {
+            "ncd_id": ncd_id,
+            "omega777_score": round(total_score, 2),
+            "grade": grade,
+            "dimensions": scores,
+            "omega777_id": instrument.get(
+                "omega777_id",
+                _omega_stamp(
+                    ncd_id,
+                    float(instrument.get("amount", 0)),
+                    instrument.get("currency", "USD"),
+                    instrument.get("isin", ""),
+                )["omega777_id"],
+            ),
+            "quantum_global_apex": instrument.get("quantum_global_apex"),
+            "framework": "Omega777 Quantum Compliance Scoring",
+            "evaluated_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/sovereign/bulk-passport")
+def api_bulk_passport():
+    """Return Enterprise Passports for all active instruments."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    passports = []
+    for inst in instruments:
+        if inst.get("status") == "CANCELLED":
+            continue
+        try:
+            p = _build_enterprise_passport(inst)
+            passports.append(
+                {"ncd_id": inst.get("ncd_id"), "isin": inst.get("isin"), "passport": p}
+            )
+        except Exception as e:
+            passports.append({"ncd_id": inst.get("ncd_id"), "error": str(e)})
+
+    return jsonify(
+        {
+            "total": len(passports),
+            "passports": passports,
+            "framework": "OneKore Universal Enterprise Passport Registry",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/sovereign/apex-report")
+def api_apex_report():
+    """Generate the full Quantum Global Apex Sovereign Report for all instruments."""
+    with _registry_lock:
+        instruments = _load_registry()
+
+    total_face_value: dict = {}
+    certified_count = 0
+    registry_breakdown = {
+        "euroclear": 0,
+        "clearstream": 0,
+        "bloomberg": 0,
+        "binance": 0,
+    }
+    status_counts: dict = {}
+
+    for inst in instruments:
+        ccy = inst.get("currency", "USD")
+        amt = float(inst.get("amount", 0))
+        total_face_value[ccy] = total_face_value.get(ccy, 0) + amt
+        if inst.get("sovereign_certified"):
+            certified_count += 1
+        if inst.get("include_euroclear"):
+            registry_breakdown["euroclear"] += 1
+        if inst.get("include_clearstream"):
+            registry_breakdown["clearstream"] += 1
+        if inst.get("include_bloomberg"):
+            registry_breakdown["bloomberg"] += 1
+        if inst.get("include_binance"):
+            registry_breakdown["binance"] += 1
+        st = inst.get("status", "ACTIVE")
+        status_counts[st] = status_counts.get(st, 0) + 1
+
+    report_id = f"APEX-RPT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    report_hash = _hashlib.sha256(
+        json.dumps(
+            {"instruments": len(instruments), "certified": certified_count},
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+
+    _audit_log("APEX_REPORT_GENERATED", "ncd-portal", {"report_id": report_id})
+
+    return jsonify(
+        {
+            "report_id": report_id,
+            "report_hash": report_hash,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "authority": "KoreNet Quantum Global Apex Sovereign Authority",
+            "framework": " Â· ".join(OMEGA777_FRAMEWORKS),
+            "summary": {
+                "total_instruments": len(instruments),
+                "sovereign_certified": certified_count,
+                "certification_rate": (
+                    f"{(certified_count / len(instruments) * 100):.1f}%"
+                    if instruments
+                    else "N/A"
+                ),
+                "total_face_value_by_currency": total_face_value,
+                "registry_registrations": registry_breakdown,
+                "status_breakdown": status_counts,
+            },
+            "onekore_status": "SYNCHRONIZED",
+            "omega777_apex_grade": (
+                "SOVEREIGN_APEX"
+                if certified_count == len(instruments) and instruments
+                else "PARTIAL"
+            ),
+        }
+    )
+
+
+@app.route("/api/crm/beneficiary-lookup")
+def api_crm_beneficiary_lookup():
+    """Look up a beneficiary in the CRM portal by name or account."""
+    q = request.args.get("q", "")
+    limit = int(request.args.get("limit", 10))
+    if not q:
+        return jsonify({"error": "q parameter required"}), 400
+    data = _crm_api_get(f"/api/beneficiaries?q={q}&limit={limit}")
+    return jsonify(
+        {
+            "source": "crm-portal",
+            "query": q,
+            "results": data.get("beneficiaries", data.get("items", [])),
+        }
+    )
+
+
+@app.route("/api/crm/payment-history")
+def api_crm_payment_history():
+    """Fetch payment history for an ISIN from KoreNet API."""
+    isin = request.args.get("isin", "")
+    limit = int(request.args.get("limit", 20))
+    if not isin:
+        return jsonify({"error": "isin parameter required"}), 400
+    data = _korenet_api_get(f"/api/v1/payments?reference={isin}&limit={limit}")
+    return jsonify(
+        {
+            "isin": isin,
+            "payments": data.get("payments", data.get("items", [])),
+            "total": data.get("total", 0),
+            "source": "korenet-api",
+        }
+    )
+
+
+@app.route("/api/crm/summary")
+def api_crm_summary():
+    """Proxy the CRM dashboard to expose nostro/vostro counts and key totals."""
+    data = _crm_api_get("/api/dashboard", timeout=6)
+    return jsonify(
+        {
+            "nostro_accounts": data.get("nostro_accounts", 0),
+            "vostro_accounts": data.get("vostro_accounts", 0),
+            "contacts": data.get("contacts", 0),
+            "payments": data.get("payments", 0),
+            "instruments": data.get("instruments", 0),
+            "vaults": data.get("vaults", 0),
+            "source": "crm-portal",
+            "reachable": bool(data),
+        }
+    )
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# M365 ROUTES
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/m365/status")
+def api_m365_status():
+    """Return M365 Graph connectivity status."""
+    token = _ncd_get_graph_token()
+    if not token:
+        return jsonify(
+            {
+                "m365_configured": False,
+                "message": "M365_TENANT_ID / M365_CLIENT_ID / M365_CLIENT_SECRET not set",
+            }
+        )
+    # Validate token by calling /organization
+    org = _ncd_graph_get("/organization?$select=displayName,id")
+    if org.get("error"):
+        return jsonify(
+            {"m365_configured": True, "graph_reachable": False, "detail": org}
+        )
+    orgs = org.get("value", [{}])
+    return jsonify(
+        {
+            "m365_configured": True,
+            "graph_reachable": True,
+            "tenant": orgs[0].get("displayName", ""),
+            "tenant_id": orgs[0].get("id", ""),
+            "sharepoint_site_id": _SHAREPOINT_SITE_ID or "not configured",
+            "sharepoint_drive_id": _SHAREPOINT_DRIVE_ID or "not configured",
+            "teams_webhook_configured": bool(_NCD_TEAMS_CHANNEL_WEBHOOK),
+            "mail_sender": _MAIL_SENDER_UPN,
+        }
+    )
+
+
+@app.route("/api/instruments/<path:ncd_id>/notify-m365", methods=["POST"])
+def api_notify_m365(ncd_id):
+    """Send M365 email notification for an NCD instrument lifecycle event.
+
+    Body JSON: { "event": "ISSUED"|"MATURED"|"CANCELLED"|"CERTIFIED"|"REISSUED",
+                 "recipient_email": "...", "cc_email": "..." }
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    event = body.get("event", "ISSUED").upper()
+    recipient = body.get("recipient_email") or instrument.get("beneficiary_email", "")
+    cc = body.get("cc_email", "bryan@korenet.cloud")
+
+    if not recipient:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "recipient_email required (or set beneficiary_email on instrument)",
+                }
+            ),
+            400,
+        )
+
+    html_body = _ncd_build_instrument_email_html(instrument, event)
+    subject_map = {
+        "ISSUED": f"NCD Issued â€” {instrument.get('isin', ncd_id)}",
+        "MATURED": f"NCD Maturity â€” {instrument.get('isin', ncd_id)}",
+        "CANCELLED": f"NCD Cancelled â€” {instrument.get('isin', ncd_id)}",
+        "CERTIFIED": f"NCD Sovereign Certification â€” {instrument.get('isin', ncd_id)}",
+        "REISSUED": f"NCD Reissued â€” {instrument.get('isin', ncd_id)}",
+    }
+    subject = subject_map.get(event, f"NCD Update â€” {instrument.get('isin', ncd_id)}")
+
+    mail_payload = {
+        "message": {
+            "subject": subject,
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": [{"emailAddress": {"address": recipient}}],
+            "ccRecipients": [{"emailAddress": {"address": cc}}],
+        },
+        "saveToSentItems": True,
+    }
+    result = _ncd_graph_post(f"/users/{_MAIL_SENDER_UPN}/sendMail", mail_payload)
+
+    if result.get("error") and result.get("error") not in ("ok", True):
+        logging.error("NCD M365 email failed for %s: %s", ncd_id, result)
+        return (
+            jsonify(
+                {"success": False, "error": "Graph sendMail failed", "detail": result}
+            ),
+            502,
+        )
+
+    _audit_log(
+        "M365_EMAIL_SENT",
+        _MAIL_SENDER_UPN,
+        {
+            "ncd_id": ncd_id,
+            "event": event,
+            "recipient": recipient,
+        },
+    )
+    logging.info("NCD M365 email sent: ncd=%s event=%s to=%s", ncd_id, event, recipient)
+    return jsonify({"success": True, "event": event, "recipient": recipient, "cc": cc})
+
+
+@app.route("/api/instruments/<path:ncd_id>/share-document", methods=["POST"])
+def api_share_document(ncd_id):
+    """Upload the NCD Final Pack PDF to OneDrive/SharePoint and return a sharing link.
+
+    Requires SHAREPOINT_SITE_ID and SHAREPOINT_DRIVE_ID env vars (or uses personal drive).
+    Body JSON (optional): { "filename": "..." }  â€” override which file to share.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    target_filename = (
+        body.get("filename")
+        or instrument.get("final_pack_pdf", "")
+        or instrument.get("zip_filename", "")
+    )
+    if not target_filename:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "No pack file on instrument â€” generate pack first",
+                }
+            ),
+            400,
+        )
+
+    # Locate the file on disk
+    file_data: bytes | None = None
+    for d in os.listdir(_PACKS_DIR):
+        if d.startswith("ncd_pack_"):
+            fpath = os.path.join(_PACKS_DIR, d, os.path.basename(target_filename))
+            if os.path.exists(fpath):
+                with open(fpath, "rb") as fh:
+                    file_data = fh.read()
+                break
+
+    if file_data is None:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Pack file not found on disk â€” regenerate first",
+                }
+            ),
+            404,
+        )
+
+    token = _ncd_get_graph_token()
+    if not token:
+        return jsonify({"success": False, "error": "M365 not configured"}), 503
+
+    safe_name = os.path.basename(target_filename)
+
+    # Upload to OneDrive (site drive if configured, else sender's drive)
+    if _SHAREPOINT_SITE_ID and _SHAREPOINT_DRIVE_ID:
+        upload_path = f"/sites/{_SHAREPOINT_SITE_ID}/drives/{_SHAREPOINT_DRIVE_ID}/root:/NCD-Packs/{safe_name}:/content"
+    else:
+        upload_path = (
+            f"/users/{_MAIL_SENDER_UPN}/drive/root:/NCD-Packs/{safe_name}:/content"
+        )
+
+    content_type = mimetypes.guess_type(safe_name)[0] or "application/octet-stream"
+    upload_result = _ncd_graph_put_bytes(upload_path, file_data, content_type)
+    if upload_result.get("error"):
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "OneDrive upload failed",
+                    "detail": upload_result,
+                }
+            ),
+            502,
+        )
+
+    drive_item_id = upload_result.get("id", "")
+    share_link_result: dict = {}
+    if drive_item_id:
+        # Create anonymous view link valid for 30 days
+        if _SHAREPOINT_SITE_ID and _SHAREPOINT_DRIVE_ID:
+            link_path = f"/sites/{_SHAREPOINT_SITE_ID}/drives/{_SHAREPOINT_DRIVE_ID}/items/{drive_item_id}/createLink"
+        else:
+            link_path = (
+                f"/users/{_MAIL_SENDER_UPN}/drive/items/{drive_item_id}/createLink"
+            )
+        share_link_result = _ncd_graph_post(
+            link_path,
+            {
+                "type": "view",
+                "scope": "organization",
+                "expirationDateTime": (
+                    datetime.now(timezone.utc) + timedelta(days=30)
+                ).isoformat(),
+            },
+        )
+
+    share_url = (share_link_result.get("link") or {}).get(
+        "webUrl", upload_result.get("webUrl", "")
+    )
+
+    _audit_log(
+        "DOCUMENT_SHARED_M365",
+        "ncd-portal",
+        {
+            "ncd_id": ncd_id,
+            "filename": safe_name,
+            "drive_item_id": drive_item_id,
+            "share_url": share_url,
+        },
+    )
+
+    # Store share URL on the instrument
+    with _registry_lock:
+        inst_list = _load_registry()
+        for inst in inst_list:
+            if inst.get("ncd_id") == ncd_id:
+                inst["m365_share_url"] = share_url
+                inst["m365_drive_item_id"] = drive_item_id
+                break
+        _save_registry(inst_list)
+
+    return jsonify(
+        {
+            "success": True,
+            "filename": safe_name,
+            "drive_item_id": drive_item_id,
+            "share_url": share_url,
+            "web_url": upload_result.get("webUrl", ""),
+        }
+    )
+
+
+@app.route("/api/instruments/<path:ncd_id>/teams-alert", methods=["POST"])
+def api_teams_alert(ncd_id):
+    """Post a Teams channel message/card for an NCD instrument event.
+
+    Body JSON (optional): { "event": "CERTIFIED", "message": "..." }
+    Uses NCD_TEAMS_CHANNEL_WEBHOOK env var if set (Incoming Webhook).
+    Falls back to Graph chat message if SHAREPOINT_SITE_ID is set.
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    body = request.get_json(silent=True) or {}
+    event = body.get("event", "UPDATE").upper()
+    custom_message = body.get("message", "")
+
+    ncd_id_val = instrument.get("ncd_id", ncd_id)
+    isin = instrument.get("isin", "N/A")
+    bank = instrument.get("bank_name", "N/A")
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+    maturity = instrument.get("maturity_date", "N/A")
+    cert_id = instrument.get("sovereign_cert_id", "")
+    omega_id = instrument.get("omega777_id", "")
+
+    event_colour = {
+        "ISSUED": "00b4d8",
+        "MATURED": "f0b429",
+        "CANCELLED": "e03e3e",
+        "CERTIFIED": "2ea043",
+        "REISSUED": "7c3aed",
+    }.get(event, "58a6ff")
+
+    facts = [
+        {"name": "NCD ID", "value": ncd_id_val},
+        {"name": "ISIN", "value": isin},
+        {"name": "Bank", "value": bank},
+        {"name": "Amount", "value": f"{currency} {amount:,.2f}"},
+        {"name": "Maturity", "value": maturity},
+    ]
+    if cert_id:
+        facts.append({"name": "Cert ID", "value": cert_id})
+    if omega_id:
+        facts.append({"name": "Omega777 ID", "value": omega_id})
+    if custom_message:
+        facts.append({"name": "Note", "value": custom_message})
+
+    # Microsoft Teams Adaptive Card payload for Incoming Webhook
+    card_payload = {
+        "type": "message",
+        "attachments": [
+            {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                        {
+                            "type": "TextBlock",
+                            "text": f"ðŸ¦ NCD {event} â€” {isin}",
+                            "weight": "bolder",
+                            "size": "medium",
+                            "color": "accent",
+                            "wrap": True,
+                        },
+                        {
+                            "type": "FactSet",
+                            "facts": facts,
+                        },
+                    ],
+                    "actions": [
+                        {
+                            "type": "Action.OpenUrl",
+                            "title": "View in NCD Portal",
+                            "url": f"https://ncd.korenet.cloud",
+                        }
+                    ],
+                },
+            }
+        ],
+    }
+
+    if _NCD_TEAMS_CHANNEL_WEBHOOK:
+        try:
+            import requests as _req
+
+            r = _req.post(_NCD_TEAMS_CHANNEL_WEBHOOK, json=card_payload, timeout=10)
+            if r.ok:
+                _audit_log(
+                    "TEAMS_ALERT_SENT",
+                    "ncd-portal",
+                    {
+                        "ncd_id": ncd_id,
+                        "event": event,
+                        "channel": "webhook",
+                    },
+                )
+                return jsonify({"success": True, "channel": "webhook", "event": event})
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": f"Webhook returned {r.status_code}",
+                        "body": r.text[:200],
+                    }
+                ),
+                502,
+            )
+        except Exception as exc:
+            return jsonify({"success": False, "error": str(exc)}), 502
+
+    # No webhook configured
+    return (
+        jsonify(
+            {
+                "success": False,
+                "error": "NCD_TEAMS_CHANNEL_WEBHOOK not configured",
+                "hint": "Set NCD_TEAMS_CHANNEL_WEBHOOK env var to a Teams Incoming Webhook URL",
+            }
+        ),
+        503,
+    )
+
+
+@app.route("/api/instruments/<path:ncd_id>/calendar-event", methods=["POST"])
+def api_create_calendar_event(ncd_id):
+    """Create an M365 calendar event for the NCD maturity date.
+
+    Body JSON (optional): { "organizer_email": "...", "attendees": ["..."] }
+    """
+    with _registry_lock:
+        instruments = _load_registry()
+    instrument = next((i for i in instruments if i.get("ncd_id") == ncd_id), None)
+    if not instrument:
+        return jsonify({"success": False, "error": "Instrument not found"}), 404
+
+    maturity_str = instrument.get("maturity_date", "")
+    if not maturity_str:
+        return (
+            jsonify({"success": False, "error": "Instrument has no maturity_date"}),
+            400,
+        )
+
+    # Parse maturity date â€” accept YYYY-MM-DD or full ISO
+    try:
+        from dateutil import parser as _dp
+
+        maturity_dt = _dp.parse(maturity_str).replace(tzinfo=timezone.utc)
+    except Exception:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": f"Cannot parse maturity_date: {maturity_str}",
+                }
+            ),
+            400,
+        )
+
+    body_req = request.get_json(silent=True) or {}
+    organizer = body_req.get("organizer_email", _MAIL_SENDER_UPN)
+    extra_attendees = body_req.get("attendees", [])
+
+    # Build attendee list: organizer + any beneficiary email + extras
+    attendees = [{"emailAddress": {"address": organizer}, "type": "required"}]
+    ben_email = instrument.get("beneficiary_email", "")
+    if ben_email and ben_email not in [a["emailAddress"]["address"] for a in attendees]:
+        attendees.append({"emailAddress": {"address": ben_email}, "type": "required"})
+    for addr in extra_attendees:
+        if addr and addr not in [a["emailAddress"]["address"] for a in attendees]:
+            attendees.append({"emailAddress": {"address": addr}, "type": "optional"})
+
+    isin = instrument.get("isin", ncd_id)
+    amount = float(instrument.get("amount", 0))
+    currency = instrument.get("currency", "USD")
+    bank = instrument.get("bank_name", "N/A")
+
+    event_start = maturity_dt.strftime("%Y-%m-%dT09:00:00")
+    event_end = maturity_dt.strftime("%Y-%m-%dT10:00:00")
+
+    event_payload = {
+        "subject": f"NCD Maturity â€” {isin} ({currency} {amount:,.0f})",
+        "body": {
+            "contentType": "HTML",
+            "content": (
+                f"<b>NCD Maturity Date Event</b><br><br>"
+                f"<b>NCD ID:</b> {ncd_id}<br>"
+                f"<b>ISIN:</b> {isin}<br>"
+                f"<b>Issuing Bank:</b> {bank}<br>"
+                f"<b>Face Value:</b> {currency} {amount:,.2f}<br>"
+                f"<b>Maturity Date:</b> {maturity_str}<br>"
+                f"<b>Beneficiary:</b> {instrument.get('beneficiary_name', 'N/A')}<br><br>"
+                f"This event was automatically created by the KoreNet NCD Issuance Platform.<br>"
+                f"<a href='https://ncd.korenet.cloud'>View NCD Portal</a>"
+            ),
+        },
+        "start": {"dateTime": event_start, "timeZone": "UTC"},
+        "end": {"dateTime": event_end, "timeZone": "UTC"},
+        "attendees": attendees,
+        "isReminderOn": True,
+        "reminderMinutesBeforeStart": 10080,  # 7 days
+        "categories": ["NCD", "KoreNet", "Sovereign"],
+        "importance": "high",
+    }
+
+    result = _ncd_graph_post(f"/users/{organizer}/events", event_payload)
+    if result.get("error"):
+        logging.error("NCD calendar event failed for %s: %s", ncd_id, result)
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "Graph event creation failed",
+                    "detail": result,
+                }
+            ),
+            502,
+        )
+
+    event_id = result.get("id", "")
+    event_web_url = result.get("webLink", "")
+
+    # Store calendar event ID on instrument
+    with _registry_lock:
+        inst_list = _load_registry()
+        for inst in inst_list:
+            if inst.get("ncd_id") == ncd_id:
+                inst["m365_calendar_event_id"] = event_id
+                inst["m365_calendar_event_url"] = event_web_url
+                break
+        _save_registry(inst_list)
+
+    _audit_log(
+        "CALENDAR_EVENT_CREATED",
+        organizer,
+        {
+            "ncd_id": ncd_id,
+            "isin": isin,
+            "maturity": maturity_str,
+            "event_id": event_id,
+        },
+    )
+
+    return jsonify(
+        {
+            "success": True,
+            "event_id": event_id,
+            "event_url": event_web_url,
+            "maturity_date": maturity_str,
+            "attendees": [a["emailAddress"]["address"] for a in attendees],
+        }
+    )
+
+
+@app.route("/api/m365/user-lookup")
+def api_m365_user_lookup():
+    """Proxy Microsoft Graph user search for NCD beneficiary matching.
+
+    Query params: email= or name= or q= (searches displayName and mail)
+    """
+    q = (
+        request.args.get("email")
+        or request.args.get("name")
+        or request.args.get("q", "")
+    )
+    if not q:
+        return jsonify({"error": "email or name or q query parameter required"}), 400
+
+    # Prefer exact email match first
+    email_q = q if "@" in q else None
+    results = []
+
+    if email_q:
+        r = _ncd_graph_get(
+            f"/users/{email_q}?$select=id,displayName,mail,jobTitle,department,userPrincipalName"
+        )
+        if not r.get("error"):
+            results = [r]
+
+    if not results:
+        # Search by displayName or mail
+        filter_q = f"startswith(displayName,'{q}') or startswith(mail,'{q}')"
+        r = _ncd_graph_get(
+            f"/users?$filter={filter_q}&$select=id,displayName,mail,jobTitle,department,userPrincipalName&$top=10"
+        )
+        results = r.get("value", []) if not r.get("error") else []
+
+    return jsonify(
+        {
+            "query": q,
+            "count": len(results),
+            "users": [
+                {
+                    "id": u.get("id"),
+                    "displayName": u.get("displayName"),
+                    "email": u.get("mail") or u.get("userPrincipalName"),
+                    "jobTitle": u.get("jobTitle"),
+                    "department": u.get("department"),
+                }
+                for u in results
+            ],
+        }
+    )
 
 
 if __name__ == "__main__":

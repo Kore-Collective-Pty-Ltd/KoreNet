@@ -119,10 +119,7 @@ FX_API_URL = f"{API_BASE_URL}/api/v1/fx"
 LEDGER_SYNC_API_URL = f"{API_BASE_URL}/api/v1/ledger-sync"
 UNIFIED_ACCOUNTS_API_URL = f"{API_BASE_URL}/api/UnifiedAccounts"
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "") or os.getenv("JWT_SECRET", "")
 MTLS_CERT_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_CERT", "")
 MTLS_KEY_PATH = os.getenv("KORENET_SUPERADMIN_MTLS_KEY", "")
@@ -957,11 +954,14 @@ def submit_to_production_rail(p: Dict[str, Any]) -> Dict[str, Any]:
     if requests is None:
         return {"status": "LOCAL_FALLBACK", "reason": "requests_unavailable"}
     jwt_token = os.getenv("JWT_BEARER", "")
-    lick_key = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload["transferId"] + "\n" + lick_ts
     lick_sig = hmac_mod.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}" if jwt_token else "",

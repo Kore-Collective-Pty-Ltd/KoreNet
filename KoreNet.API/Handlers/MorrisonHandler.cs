@@ -1,3 +1,5 @@
+extern alias FabricDataRef;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +14,7 @@ using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using Microsoft.EntityFrameworkCore;
-using static Fabric.Data.Protos.FabricData;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
 
 namespace KoreNet.API.Handlers
 {
@@ -38,13 +40,13 @@ namespace KoreNet.API.Handlers
 
     public class MorrisonHandler : IMorrisonHandler
     {
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDataClient _client;
         private readonly FabricDbContext _dbContext;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
 
         public MorrisonHandler(
-            Fabric.Data.Protos.FabricData.FabricDataClient client,
+            FabricDataClient client,
             FabricDbContext dbContext,
             IEncryptionService encryption,
             IAuditTrail auditTrail)

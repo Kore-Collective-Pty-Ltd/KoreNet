@@ -3208,3 +3208,164 @@ korenext:
 
 kesf:
   enabled: true
+
+kore-praetor:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: praetor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - praetor.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-aegis:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: aegis.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - aegis.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-diplomat:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: diplomat.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - diplomat.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-veritas:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: veritas.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - veritas.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+

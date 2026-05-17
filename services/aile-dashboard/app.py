@@ -1,16 +1,41 @@
-from flask import Flask, jsonify
+﻿from flask import Flask, jsonify
 from flask_cors import CORS
 from datetime import datetime, timezone
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="AILE Dashboard · aile.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="aile-dashboard", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet AILE — AI Liquidity Engine</title>
+<title>KoreNet AILE â€” AI Liquidity Engine</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#050810;color:#e6edf3;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
@@ -85,7 +110,7 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> · AILE</div>
+    <div class="logo">KORE<span>NET</span> Â· AILE</div>
     <span class="badge badge-live">LIVE</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
@@ -127,6 +152,35 @@ tr:hover td{background:#0a0f1a}
   <a href="https://benjii.korenet.cloud" target="_blank">Benjii AI</a>
   <a href="https://dex.korenet.cloud" target="_blank">KoreDEX</a>
   <a href="https://overdraft.korenet.cloud" target="_blank">Overdraft</a>
+
+<div class="section" style="border-top:1px solid #1a3a6a;margin-top:10px;padding-top:4px">Ecosystem</div>
+<a href="https://superadmin.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">SuperAdmin</a>
+<a href="https://command-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Command</a>
+<a href="https://payments.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Payments</a>
+<a href="https://settlements.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Settlements</a>
+<a href="https://treasury.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Treasury</a>
+<a href="https://ledger.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Ledger</a>
+<a href="https://exchange.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Exchange</a>
+<a href="https://dex.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">DEX</a>
+<a href="https://swift.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">SWIFT</a>
+<a href="https://gbcc-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">GBCC</a>
+<a href="https://sentinel.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Sentinel</a>
+<a href="https://compliance-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Compliance</a>
+<a href="https://governance-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Governance</a>
+<a href="https://bank.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Bank Rails</a>
+<a href="https://lick.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">LICK</a>
+<a href="https://crm.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">CRM</a>
+<a href="https://ncd.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">NCD</a>
+<a href="https://benjii.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Benjii AI</a>
+<a href="https://one.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">KoreOne</a>
+<a href="https://auth-dashboard.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Auth</a>
+<a href="https://irr.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">IRR</a>
+<a href="https://vault.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Vault</a>
+<a href="https://portal.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Portal</a>
+<a href="https://kip.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">KIP</a>
+<a href="https://aile.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">AILE</a>
+<a href="https://elite.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Elite Bank</a>
+<a href="https://overdraft.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Overdraft</a>
 </div>
 <div class="main">
 <div style="background:linear-gradient(90deg,#0ea5e9,#38bdf8,#a78bfa,#00d4ff,#00ff88,#0ea5e9);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
@@ -146,8 +200,8 @@ tr:hover td{background:#0a0f1a}
   <select id="risk-filter" onchange="filterAILE()" style="background:#001628;border:1px solid #0a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
     <option value="">All Risk Levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option>
   </select>
-  <button onclick="runOptimization()" style="background:#0ea5e9;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">▶ Optimize Now</button>
-  <button onclick="exportAILECSV()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  <button onclick="runOptimization()" style="background:#0ea5e9;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â–¶ Optimize Now</button>
+  <button onclick="exportAILECSV()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
 </div>
 
 <div class="grid">
@@ -175,12 +229,12 @@ tr:hover td{background:#0a0f1a}
 <table>
 <thead><tr><th>Rec ID</th><th>Action</th><th>Pool</th><th>Impact</th><th>AI Confidence</th><th>Priority</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7241</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-C482</td><td style="color:#3fb950">+$84M yield</td><td><span style="color:#0ea5e9;font-weight:700">97%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Pending</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7242</td><td style="font-weight:700;color:#f85149">↓ Reduce exposure</td><td>POOL-D714</td><td style="color:#ffd700">-$24M risk</td><td><span style="color:#0ea5e9;font-weight:700">84%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7243</td><td style="font-weight:700;color:#0ea5e9">⇄ Rebalance</td><td>POOL-A841</td><td style="color:#3fb950">+$12M opt</td><td><span style="color:#0ea5e9;font-weight:700">91%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7244</td><td style="font-weight:700;color:#a78bfa">★ New pool open</td><td>POOL-I (new)</td><td style="color:#a78bfa">+$48M est.</td><td><span style="color:#ffd700;font-weight:700">72%</span></td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7245</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-G542</td><td style="color:#3fb950">+$124M cap</td><td><span style="color:#0ea5e9;font-weight:700">99%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7246</td><td style="font-weight:700;color:#f85149">⚠ Hedge FX risk</td><td>POOL-E921</td><td style="color:#ffd700">-$18M VaR</td><td><span style="color:#ffd700;font-weight:700">78%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Pending</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7241</td><td style="font-weight:700;color:#3fb950">â†‘ Increase allocation</td><td>POOL-C482</td><td style="color:#3fb950">+$84M yield</td><td><span style="color:#0ea5e9;font-weight:700">97%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Pending</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7242</td><td style="font-weight:700;color:#f85149">â†“ Reduce exposure</td><td>POOL-D714</td><td style="color:#ffd700">-$24M risk</td><td><span style="color:#0ea5e9;font-weight:700">84%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7243</td><td style="font-weight:700;color:#0ea5e9">â‡„ Rebalance</td><td>POOL-A841</td><td style="color:#3fb950">+$12M opt</td><td><span style="color:#0ea5e9;font-weight:700">91%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7244</td><td style="font-weight:700;color:#a78bfa">â˜… New pool open</td><td>POOL-I (new)</td><td style="color:#a78bfa">+$48M est.</td><td><span style="color:#ffd700;font-weight:700">72%</span></td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7245</td><td style="font-weight:700;color:#3fb950">â†‘ Increase allocation</td><td>POOL-G542</td><td style="color:#3fb950">+$124M cap</td><td><span style="color:#0ea5e9;font-weight:700">99%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
+<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7246</td><td style="font-weight:700;color:#f85149">âš  Hedge FX risk</td><td>POOL-E921</td><td style="color:#ffd700">-$18M VaR</td><td><span style="color:#ffd700;font-weight:700">78%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Pending</td></tr>
 </tbody>
 </table>
 </div>
@@ -256,13 +310,13 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card">
 <h3>AI ENGINE METRICS <span class="badge-quantum">QUANTUM</span></h3>
 <div class="q-metric"><span class="q-label">Neural Architecture</span><span class="q-val q-blue">Quantum-Transformer Hybrid</span></div>
-<div class="q-metric"><span class="q-label">Active Models</span><span class="q-val q-blue">8 models — all healthy</span></div>
+<div class="q-metric"><span class="q-label">Active Models</span><span class="q-val q-blue">8 models â€” all healthy</span></div>
 <div class="q-metric"><span class="q-label">Training Frequency</span><span class="q-val q-green">Continuous online learning</span></div>
 <div class="q-metric"><span class="q-label">Avg Inference</span><span class="q-val q-cyan">1.2ms per allocation</span></div>
 <div class="q-metric"><span class="q-label">Optimization Cycles</span><span class="q-val q-blue">48,291 (24h)</span></div>
 <div class="q-metric"><span class="q-label">Ensemble Accuracy</span><span class="q-val q-green">99.1% Ensemble-v6</span></div>
-<div class="q-metric"><span class="q-label">GPU Cluster</span><span class="q-val q-cyan">NVIDIA A100 × 8 active</span></div>
-<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS OPTIMAL — __TIMESTAMP__</span></div>
+<div class="q-metric"><span class="q-label">GPU Cluster</span><span class="q-val q-cyan">NVIDIA A100 Ã— 8 active</span></div>
+<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS OPTIMAL â€” __TIMESTAMP__</span></div>
 </div>
 <div class="quantum-card">
 <h3>SOVEREIGN ALLOCATION MATRIX <span class="badge-apex">APEX</span></h3>
@@ -278,7 +332,7 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card">
 <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
 <div class="q-metric"><span class="q-label">Model Encryption</span><span class="q-val q-green">AES-256-GCM at rest</span></div>
-<div class="q-metric"><span class="q-label">Inference Channel</span><span class="q-val q-green">mTLS — all endpoints</span></div>
+<div class="q-metric"><span class="q-label">Inference Channel</span><span class="q-val q-green">mTLS â€” all endpoints</span></div>
 <div class="q-metric"><span class="q-label">Model Integrity</span><span class="q-val q-green">SHA3-512 signed weights</span></div>
 <div class="q-metric"><span class="q-label">RBAC</span><span class="q-val q-green">Role-based access enforced</span></div>
 <div class="q-metric"><span class="q-label">Adversarial Shield</span><span class="q-val q-green">Input validation active</span></div>
@@ -290,14 +344,14 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card" style="grid-column:1/-1">
 <h3>AI LIQUIDITY ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
 <div class="orchestration-flow">
-<span class="flow-step">MARKET DATA</span><span class="flow-arrow">→</span>
-<span class="flow-step">FEATURE ENG.</span><span class="flow-arrow">→</span>
-<span class="flow-step">INFERENCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">RISK CHECK</span><span class="flow-arrow">→</span>
-<span class="flow-step">OPTIMISE</span><span class="flow-arrow">→</span>
-<span class="flow-step">ALLOCATE</span><span class="flow-arrow">→</span>
-<span class="flow-step">REBALANCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">LICK SETTLE</span><span class="flow-arrow">→</span>
+<span class="flow-step">MARKET DATA</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">FEATURE ENG.</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">INFERENCE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">RISK CHECK</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">OPTIMISE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">ALLOCATE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">REBALANCE</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">LICK SETTLE</span><span class="flow-arrow">â†’</span>
 <span class="flow-step" style="color:#3fb950;border-color:#1b4332">LEDGER COMMIT</span>
 </div>
 </div>
@@ -306,7 +360,7 @@ tr:hover td{background:#0a0f1a}
 </div>
 </div>
 <div class="page-footer">
-  <span>KoreNet AILE — AI Liquidity Engine v7.7.8 — Sovereign Production</span>
+  <span>KoreNet AILE â€” AI Liquidity Engine v7.7.8 â€” Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#001628;color:#0ea5e9;border:1px solid #0a2a4a">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -322,10 +376,65 @@ function updateClock(){const n=new Date();document.getElementById('live-clock').
 setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterAILE(){const s=document.getElementById('aile-search').value.toLowerCase();document.querySelectorAll('.aile-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
-function runOptimization(){toast('AI Optimization cycle triggered — Ensemble-v6 running...','warn');}
+function runOptimization(){toast('AI Optimization cycle triggered â€” Ensemble-v6 running...','warn');}
 function exportAILECSV(){toast('Exporting AI allocation data CSV...','ok');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('AILE online — 284 pools AI-managed, 8 models active','ok'),800);setTimeout(()=>toast('REC-7241: Increase POOL-C482 — 97% AI confidence','warn'),2000);});
+window.addEventListener('load',()=>{setTimeout(()=>toast('AILE online â€” 284 pools AI-managed, 8 models active','ok'),800);setTimeout(()=>toast('REC-7241: Increase POOL-C482 â€” 97% AI confidence','warn'),2000);});
 </script>
+<style>
+.kore-fab{position:fixed;bottom:24px;right:24px;z-index:9999;background:linear-gradient(135deg,#0a1628,#0d1f3c);border:1px solid #00d4ff50;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px #00d4ff15;transition:all .2s;color:#00d4ff;font-size:18px;text-decoration:none;font-weight:700}
+.kore-fab:hover{transform:scale(1.12);box-shadow:0 6px 28px #00d4ff35;border-color:#00d4ff}
+.kore-eo{display:none;position:fixed;inset:0;z-index:10000;background:#060a10ee;backdrop-filter:blur(6px);overflow-y:auto;padding:28px}
+.kore-eo.open{display:block}
+.kore-eo-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #1a3a6a}
+.kore-eo-hd h2{font-size:18px;font-weight:700;color:#00d4ff;letter-spacing:2px;margin:0}
+.kore-eo-x{background:none;border:1px solid #1a3a6a;color:#8b949e;padding:5px 14px;cursor:pointer;border-radius:4px;font-size:13px}
+.kore-eo-x:hover{color:#fff;border-color:#00d4ff}
+.kore-eo-sec{color:#2a4a6a;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;grid-column:1/-1}
+.kore-eo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kore-eo-card{background:#0a1628;border:1px solid #1a3a6a;border-radius:8px;padding:12px 14px;text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .15s}
+.kore-eo-card:hover{background:#0d1f3c;border-color:#00d4ff60;transform:translateY(-2px)}
+.kore-eo-card b{color:#c8d6e5;font-size:13px;font-weight:600}
+.kore-eo-card span{color:#5a7a9e;font-size:11px}
+</style>
+<button class="kore-fab" onclick="document.getElementById('koreEo').classList.toggle('open')" title="KoreNet Ecosystem Grid">&#9783;</button>
+<div class="kore-eo" id="koreEo">
+<div class="kore-eo-hd"><h2>&#11042; KORENET ECOSYSTEM</h2><button class="kore-eo-x" onclick="document.getElementById('koreEo').classList.remove('open')">X Close</button></div>
+<div class="kore-eo-grid">
+<div class="kore-eo-sec">Command &amp; Control</div>
+<a class="kore-eo-card" href="https://superadmin.korenet.cloud" target="_blank"><b>SuperAdmin</b><span>Platform admin</span></a>
+<a class="kore-eo-card" href="https://command-dashboard.korenet.cloud" target="_blank"><b>Command</b><span>Ops command center</span></a>
+<a class="kore-eo-card" href="https://auth-dashboard.korenet.cloud" target="_blank"><b>Auth</b><span>Identity &amp; access</span></a>
+<a class="kore-eo-card" href="https://benjii.korenet.cloud" target="_blank"><b>Benjii AI</b><span>AI orchestration</span></a>
+<div class="kore-eo-sec">Finance &amp; Payments</div>
+<a class="kore-eo-card" href="https://payments.korenet.cloud" target="_blank"><b>Payments</b><span>Payment execution</span></a>
+<a class="kore-eo-card" href="https://settlements.korenet.cloud" target="_blank"><b>Settlements</b><span>Settlement processing</span></a>
+<a class="kore-eo-card" href="https://treasury.korenet.cloud" target="_blank"><b>Treasury</b><span>Treasury management</span></a>
+<a class="kore-eo-card" href="https://ledger.korenet.cloud" target="_blank"><b>Ledger</b><span>General ledger</span></a>
+<a class="kore-eo-card" href="https://bank.korenet.cloud" target="_blank"><b>Bank Rails</b><span>Banking infrastructure</span></a>
+<a class="kore-eo-card" href="https://swift.korenet.cloud" target="_blank"><b>SWIFT</b><span>SWIFT messaging</span></a>
+<a class="kore-eo-card" href="https://gbcc-dashboard.korenet.cloud" target="_blank"><b>GBCC</b><span>Global banking clearing</span></a>
+<a class="kore-eo-card" href="https://overdraft.korenet.cloud" target="_blank"><b>Overdraft</b><span>Overdraft facility</span></a>
+<div class="kore-eo-sec">Trading &amp; Markets</div>
+<a class="kore-eo-card" href="https://exchange.korenet.cloud" target="_blank"><b>Exchange</b><span>FX &amp; asset exchange</span></a>
+<a class="kore-eo-card" href="https://dex.korenet.cloud" target="_blank"><b>DEX</b><span>Decentralised exchange</span></a>
+<a class="kore-eo-card" href="https://irr.korenet.cloud" target="_blank"><b>IRR</b><span>Interest rate risk</span></a>
+<a class="kore-eo-card" href="https://kip.korenet.cloud" target="_blank"><b>KIP</b><span>KoreNet index protocol</span></a>
+<div class="kore-eo-sec">Security &amp; Compliance</div>
+<a class="kore-eo-card" href="https://sentinel.korenet.cloud" target="_blank"><b>Sentinel</b><span>Security monitoring</span></a>
+<a class="kore-eo-card" href="https://compliance-dashboard.korenet.cloud" target="_blank"><b>Compliance</b><span>AML / KYC / Sanctions</span></a>
+<a class="kore-eo-card" href="https://governance-dashboard.korenet.cloud" target="_blank"><b>Governance</b><span>DAO governance</span></a>
+<a class="kore-eo-card" href="https://lick.korenet.cloud" target="_blank"><b>LICK</b><span>Ledger integrity kernel</span></a>
+<div class="kore-eo-sec">Products &amp; Portals</div>
+<a class="kore-eo-card" href="https://crm.korenet.cloud" target="_blank"><b>CRM</b><span>Employee &amp; customer CRM</span></a>
+<a class="kore-eo-card" href="https://ncd.korenet.cloud" target="_blank"><b>NCD</b><span>Negotiable credit instruments</span></a>
+<a class="kore-eo-card" href="https://portal.korenet.cloud" target="_blank"><b>Customer Portal</b><span>Self-service portal</span></a>
+<a class="kore-eo-card" href="https://elite.korenet.cloud" target="_blank"><b>Elite Bank</b><span>Premium banking</span></a>
+<a class="kore-eo-card" href="https://vault.korenet.cloud" target="_blank"><b>Vault</b><span>Sovereign vault</span></a>
+<a class="kore-eo-card" href="https://aile.korenet.cloud" target="_blank"><b>AILE</b><span>African intelligence engine</span></a>
+<a class="kore-eo-card" href="https://bank-onboarding.korenet.cloud" target="_blank"><b>Onboarding</b><span>Bank onboarding</span></a>
+<a class="kore-eo-card" href="https://one.korenet.cloud" target="_blank"><b>KoreOne</b><span>Platform hub</span></a>
+</div>
+</div>
 </body>
 </html>"""
 
@@ -347,15 +456,42 @@ def ready():
     return jsonify({"status": "ready", "service": "aile-dashboard"})
 
 
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
 @app.after_request
 def add_security_headers(response):
+    from flask import g
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
 
 
 

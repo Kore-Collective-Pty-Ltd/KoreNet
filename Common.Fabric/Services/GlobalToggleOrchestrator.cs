@@ -81,13 +81,13 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
 
     private static readonly Dictionary<string, string> ToggleBroadcastEndpoints = new()
     {
-        { "api", "http://korenet-api.default.svc.cluster.local" },
-        { "payments", "http://korenet-payments.default.svc.cluster.local" },
-        { "settlement", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "treasury", "http://korenet-treasury.default.svc.cluster.local" },
-        { "compliance", "http://korenet-certifications.default.svc.cluster.local" },
-        { "ledger", "http://korenet-korevault-ledger.default.svc.cluster.local" },
-        { "blockchain", "http://korenet-blockchain-server.default.svc.cluster.local" }
+        { "api", "http://korenet-api.korenet.svc.cluster.local" },
+        { "payments", "http://korenet-payments.korenet.svc.cluster.local" },
+        { "settlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "treasury", "http://korenet-treasury.korenet.svc.cluster.local" },
+        { "compliance", "http://korenet-certifications.korenet.svc.cluster.local" },
+        { "ledger", "http://korenet-korevault-ledger.korenet.svc.cluster.local" },
+        { "blockchain", "http://korenet-blockchain-server.korenet.svc.cluster.local" }
     };
 
     private readonly ILickSigner _lickSigner;
@@ -267,7 +267,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -278,7 +278,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GlobalToggleOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalToggleOrchestrator] UV EventHub publish failed"); }
@@ -337,7 +337,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -362,7 +362,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GlobalToggleOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalToggleOrchestrator] Quantum EventHub publish failed"); }
@@ -375,7 +375,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -404,7 +404,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GlobalToggleOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -483,7 +483,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GlobalToggleOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -598,7 +598,7 @@ public class GlobalToggleOrchestrator : IGlobalToggleOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalToggleOrchestrator", timestamp = DateTime.UtcNow }, ct);

@@ -1,47 +1,168 @@
 ---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: ncd-portal
   namespace: default
   labels:
     app: ncd-portal
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: ncd
+    korenet.io/layer: layer3
 spec:
-  replicas: 1
+  serviceName: ncd-portal-headless
+  replicas: 2
   selector:
     matchLabels:
       app: ncd-portal
+  updateStrategy:
+    type: RollingUpdate
   template:
     metadata:
       labels:
         app: ncd-portal
+        app.kubernetes.io/name: ncd-portal
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
     spec:
+      serviceAccountName: ncd-portal-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1002
+        runAsGroup: 1002
+        fsGroup: 1002
+        seccompProfile:
+          type: RuntimeDefault
       containers:
-        - name: ncd-portal
-          image: korenetsacr.azurecr.io/ncd-portal:latest
+        - name: african-ai-sidecar
+          image: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.4
           imagePullPolicy: IfNotPresent
+          ports:
+            - name: african-ai
+              containerPort: 8090
+              protocol: TCP
+          env:
+            - name: AFRICAN_AI_TIER
+              value: sovereign_apex
+            - name: UBUNTU_MODE
+              value: enabled
+            - name: AGENT_NAME
+              value: ncd-portal
+            - name: PORT
+              value: "8090"
+            - name: AFRICAN_AI_URL
+              value: http://african-ai-engine:8090
+          volumeMounts:
+            - name: ncd-data
+              mountPath: /data
+        - name: ncd-portal
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:1.0.1-tabfix
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           resources:
             requests:
-              cpu: "50m"
-              memory: "128Mi"
-            limits:
-              cpu: "500m"
+              cpu: "200m"
               memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"
           envFrom:
             - secretRef:
                 name: korenet-secrets
                 optional: true
+          env:
+            - name: KORENET_API_URL
+              value: "http://korenet-api.default.svc.cluster.local:8080"
+            - name: AUTH_BYPASS_PATHS
+              value: "/,/api"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 3
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 10
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 10
           volumeMounts:
             - name: ncd-data
               mountPath: /data
+            - name: tmp-dir
+              mountPath: /tmp
       volumes:
-        - name: ncd-data
-          persistentVolumeClaim:
-            claimName: ncd-portal-data
+        - name: tmp-dir
+          emptyDir: {}
+  volumeClaimTemplates:
+    - metadata:
+        name: ncd-data
+        labels:
+          app: ncd-portal
+          app.kubernetes.io/name: ncd-portal
+          app.kubernetes.io/part-of: korenet
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: managed-csi-premium
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ncd-portal-headless
+  namespace: default
+  labels:
+    app: ncd-portal
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
+spec:
+  clusterIP: None
+  selector:
+    app: ncd-portal
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ncd-portal-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
 apiVersion: v1
 kind: Service
@@ -50,6 +171,8 @@ metadata:
   namespace: default
   labels:
     app: ncd-portal
+    app.kubernetes.io/name: ncd-portal
+    app.kubernetes.io/part-of: korenet
 spec:
   selector:
     app: ncd-portal
@@ -74,6 +197,13 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   rules:

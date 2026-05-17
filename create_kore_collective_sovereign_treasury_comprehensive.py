@@ -467,8 +467,10 @@ def get_auth_headers(
         or get_azure_secret("JWT-API-KEY")
     )
     lick_key = (
-        os.getenv("JWT_SECRET") or get_azure_secret("KORE-LICK-HMAC-KEY") or JWT_SECRET
+        __import__('kore_lick_key_shim').fetch_lick_hmac_key_from_azure()
     )
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
 
     headers = {
         "Content-Type": "application/json",

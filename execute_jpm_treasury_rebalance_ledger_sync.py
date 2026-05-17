@@ -47,10 +47,7 @@ CORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/coreledger"
 KORELEDGER_API_URL = f"{API_BASE_URL}/api/v1/koreledger"
 UV_API_URL = f"{API_BASE_URL}/api/v1/universal-visibility"
 
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()JWT_SECRET = os.getenv("JWT_SECRET", "")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 KORE_COLLECTIVE = {
@@ -578,13 +575,14 @@ def submit_to_production_rail(self, payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

@@ -60,7 +60,7 @@ class SWIFTMessageType(Enum):
 
 
 class SWIFTFailureMode(Enum):
-    """SWIFT failure simulation modes for integration testing."""
+    """SWIFT rail-level payment outcome codes (rejected/timeout/intermediary-rejected)."""
 
     NONE = "NONE"
     REJECTION = "REJECTION"  # Payment rejected by beneficiary bank
@@ -231,8 +231,6 @@ class SWIFTConnector(BankingRailConnector):
         bank_name: str = "KoreNet SWIFT Gateway",
         bic: str = "KOREZAJJ",
         rail_type: BankingRailType = BankingRailType.SWIFT_GPI,
-        failure_rate: float = 0.0,
-        failure_mode: SWIFTFailureMode = SWIFTFailureMode.NONE,
     ) -> None:
         super().__init__(bank_name=bank_name, bic=bic, rail_type=rail_type)
         self._api_key: str = ""
@@ -250,15 +248,10 @@ class SWIFTConnector(BankingRailConnector):
             SWIFTMessageType.PACS_009_COV,
             SWIFTMessageType.PACS_002,
         ]
-        # SWIFT failure simulation for integration testing
-        env_rate = os.environ.get("KORENET_SWIFT_FAILURE_RATE")
-        self._failure_rate = float(env_rate) if env_rate else failure_rate
-        self._failure_mode = failure_mode
         logger.info(
-            "SWIFTConnector initialized: %s (%s) failure_rate=%.2f",
+            "SWIFTConnector initialized: %s (%s)",
             bank_name,
             bic,
-            self._failure_rate,
         )
 
     def connect(self, credentials: Dict[str, Any]) -> bool:
@@ -290,28 +283,12 @@ class SWIFTConnector(BankingRailConnector):
 
         return self._connected
 
-    def _should_inject_failure(self) -> SWIFTFailureMode:
-        """Production: always returns NONE — real SWIFT network failure modes only."""
-        return SWIFTFailureMode.NONE
-
-    def _should_simulate_failure(self) -> SWIFTFailureMode:
-        """Alias for _should_inject_failure — always returns NONE (production de-simulated mode)."""
-        return SWIFTFailureMode.NONE
-
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
         Initiate an international payment via SWIFT.
 
         Generates the appropriate message (MT103 or pacs.008)
         and creates a gpi tracker for the UETR.
-
-        Supports failure simulation for integration testing:
-        - REJECTION: Beneficiary bank rejects the payment
-        - TIMEOUT: Network timeout, payment stuck in processing
-        - INTERMEDIARY_REJECTION: Intermediary bank rejects the payment
-
-        Configure via KORENET_SWIFT_FAILURE_RATE env var (0.0-1.0)
-        or pass failure_rate/failure_mode to constructor.
         """
         now = datetime.now(timezone.utc).isoformat()
 
@@ -375,97 +352,7 @@ class SWIFTConnector(BankingRailConnector):
         rail_payment_id = f"SWIFT-{message.message_id[:12]}"
         self._rail_id_to_uetr[rail_payment_id] = request.uetr
 
-        # ── Failure path simulation ───────────────────────────────
-        failure = self._should_inject_failure()
-
-        if failure == SWIFTFailureMode.REJECTION:
-            tracker.update_status(
-                SWIFTGPIStatus.RJCT,
-                "Payment rejected by beneficiary institution",
-            )
-            logger.warning("SWIFT payment REJECTED (simulation): UETR=%s", request.uetr)
-            return PaymentResponse(
-                kore_id=request.kore_id,
-                uetr=request.uetr,
-                rail_payment_id=rail_payment_id,
-                rail_reference=message.message_id,
-                status=PaymentStatus.REJECTED,
-                rail_status="RJCT",
-                status_message="SWIFT gpi payment rejected by beneficiary institution",
-                rail_type=request.rail_type,
-                error_code="SWIFT_REJECTION",
-                error_message="Beneficiary institution rejected the payment",
-                submitted_at=now,
-                raw_response={
-                    "message_type": message.message_type.value,
-                    "message_id": message.message_id,
-                    "gpi_status": tracker.status.value,
-                    "failure_mode": "REJECTION",
-                    "correspondent_chain": [
-                        b.to_dict() for b in tracker.correspondent_chain
-                    ],
-                },
-            )
-
-        if failure == SWIFTFailureMode.TIMEOUT:
-            # Payment stays in ACSP (processing) — no settlement
-            logger.warning("SWIFT payment TIMEOUT (simulation): UETR=%s", request.uetr)
-            return PaymentResponse(
-                kore_id=request.kore_id,
-                uetr=request.uetr,
-                rail_payment_id=rail_payment_id,
-                rail_reference=message.message_id,
-                status=PaymentStatus.PROCESSING,
-                rail_status="ACSP",
-                status_message="SWIFT gpi payment timed out — stuck in processing",
-                rail_type=request.rail_type,
-                error_code="SWIFT_TIMEOUT",
-                error_message="Payment processing timeout — no settlement confirmation",
-                submitted_at=now,
-                raw_response={
-                    "message_type": message.message_type.value,
-                    "message_id": message.message_id,
-                    "gpi_status": tracker.status.value,
-                    "failure_mode": "TIMEOUT",
-                    "correspondent_chain": [
-                        b.to_dict() for b in tracker.correspondent_chain
-                    ],
-                },
-            )
-
-        if failure == SWIFTFailureMode.INTERMEDIARY_REJECTION:
-            tracker.update_status(
-                SWIFTGPIStatus.RJCT,
-                "Payment rejected by intermediary bank",
-            )
-            logger.warning(
-                "SWIFT payment INTERMEDIARY_REJECTION (simulation): UETR=%s",
-                request.uetr,
-            )
-            return PaymentResponse(
-                kore_id=request.kore_id,
-                uetr=request.uetr,
-                rail_payment_id=rail_payment_id,
-                rail_reference=message.message_id,
-                status=PaymentStatus.REJECTED,
-                rail_status="RJCT",
-                status_message="SWIFT gpi payment rejected by intermediary bank",
-                rail_type=request.rail_type,
-                error_code="SWIFT_INTERMEDIARY_REJECTION",
-                error_message="Intermediary bank in correspondent chain rejected the payment",
-                submitted_at=now,
-                raw_response={
-                    "message_type": message.message_type.value,
-                    "message_id": message.message_id,
-                    "gpi_status": tracker.status.value,
-                    "failure_mode": "INTERMEDIARY_REJECTION",
-                    "correspondent_chain": [
-                        b.to_dict() for b in tracker.correspondent_chain
-                    ],
-                },
-            )
-
-        # ── Success path (default) ────────────────────────────────
+        # ── Settlement path ───────────────────────────────────────
         tracker.update_status(
             SWIFTGPIStatus.ACSC, "Settlement completed at debtor account"
         )

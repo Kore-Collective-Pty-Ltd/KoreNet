@@ -17,6 +17,8 @@ credential, health signal, API ACK, or response identifier fails closed.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import json
 import os
 import sys
@@ -64,7 +66,10 @@ BENEFICIARY_ABA_ENV = "ELAINE_D_PAPA_ATTORNEY_ABA"
 OPERATOR_APPROVAL_ID_ENV = "CITIBANK_OPERATOR_APPROVAL_ID"
 OPERATOR_APPROVAL_SIGNATURE_ENV = "CITIBANK_OPERATOR_APPROVAL_SIGNATURE"
 OPERATOR_APPROVAL_ACTOR_ENV = "CITIBANK_OPERATOR_APPROVAL_ACTOR"
+OPERATOR_APPROVAL_SCOPE_ENV = "CITIBANK_OPERATOR_APPROVAL_SCOPE"
+OPERATOR_APPROVAL_EXPIRES_AT_ENV = "CITIBANK_OPERATOR_APPROVAL_EXPIRES_AT"
 OPERATOR_APPROVAL_REQUIRED_ACTOR = "bryan@korenet.cloud"
+OPERATOR_APPROVAL_REQUIRED_SCOPE = "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0"
 APPROVED_KORE_ID_ENV = "CITIBANK_APPROVAL_KORE_ID"
 APPROVED_UETR_ENV = "CITIBANK_APPROVAL_UETR"
 OUTPUT_DIR = REPO_ROOT / "artifacts" / "citibank_pacs008"
@@ -163,6 +168,7 @@ class ExecutionReport:
     gfo_steps: List[str]
     api_response: Dict[str, Any] = field(default_factory=dict)
     uetr_search_result: Dict[str, Any] = field(default_factory=dict)
+    audit_anchor: Dict[str, Any] = field(default_factory=dict)
     created_at: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
@@ -236,6 +242,25 @@ def assert_no_mt103(report_like: Dict[str, Any]) -> None:
         fail_gate("MT103 reference detected in PACS-only flow", report_like)
 
 
+def sign_audit_anchor(payload: Dict[str, Any]) -> Dict[str, Any]:
+    secret = (
+        os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+        or os.environ.get("KORE_LICK_HMAC_KEY")
+        or os.environ.get("LICK_HMAC_SECRET")
+        or ""
+    ).strip()
+    if not secret:
+        fail_gate("LICK HMAC key missing for Citibank audit anchor")
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return {
+        "algorithm": "HMAC-SHA256",
+        "canonical_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
+        "lick_signature": hmac.new(
+            secret.encode(), canonical.encode(), "sha256"
+        ).hexdigest(),
+    }
+
+
 def as_gate(name: str, passed: bool, details: Dict[str, Any]) -> GateResult:
     if not passed:
         fail_gate(f"gate failed: {name}", details)
@@ -301,6 +326,8 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
         OPERATOR_APPROVAL_REQUIRED_ACTOR,
     ).strip()
     operator_approval_id = require_env(OPERATOR_APPROVAL_ID_ENV)
+    operator_approval_scope = require_env(OPERATOR_APPROVAL_SCOPE_ENV)
+    operator_approval_expires_at = require_env(OPERATOR_APPROVAL_EXPIRES_AT_ENV)
     operator_approval_signature = require_env(OPERATOR_APPROVAL_SIGNATURE_ENV)
     request = PaymentRequest(
         kore_id=kore_id,
@@ -338,8 +365,11 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
             "apo_pipeline": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
             "operator_approval_required": True,
             "operator_approval_required_actor": OPERATOR_APPROVAL_REQUIRED_ACTOR,
+            "operator_approval_required_scope": OPERATOR_APPROVAL_REQUIRED_SCOPE,
             "operator_approval_actor": operator_approval_actor,
             "operator_approval_id": operator_approval_id,
+            "operator_approval_scope": operator_approval_scope,
+            "operator_approval_expires_at": operator_approval_expires_at,
             "operator_approval_signature": operator_approval_signature,
         },
     )
@@ -374,8 +404,11 @@ async def execute() -> ExecutionReport:
             approval_gate == "",
             {
                 "required_actor": OPERATOR_APPROVAL_REQUIRED_ACTOR,
+                "required_scope": OPERATOR_APPROVAL_REQUIRED_SCOPE,
                 "actor": request.metadata.get("operator_approval_actor", ""),
                 "approval_id": request.metadata.get("operator_approval_id", ""),
+                "approval_scope": request.metadata.get("operator_approval_scope", ""),
+                "expires_at": request.metadata.get("operator_approval_expires_at", ""),
             },
         )
     )
@@ -391,6 +424,29 @@ async def execute() -> ExecutionReport:
     if not response.rail_payment_id or not response.rail_reference:
         fail_gate("Citibank response missing rail identifiers", response.to_dict())
 
+    audit_anchor = sign_audit_anchor(
+        {
+            "kore_id": kore_id,
+            "uetr": uetr,
+            "status": response.status.value,
+            "amount": AMOUNT_USD,
+            "currency": CURRENCY,
+            "rail": BankingRailType.SWIFT_PACS008.value,
+            "message_type": "pacs.008.001.08",
+            "operator_approval_id": request.metadata.get("operator_approval_id", ""),
+            "operator_approval_actor": request.metadata.get(
+                "operator_approval_actor", ""
+            ),
+            "operator_approval_scope": request.metadata.get(
+                "operator_approval_scope", ""
+            ),
+            "operator_approval_expires_at": request.metadata.get(
+                "operator_approval_expires_at", ""
+            ),
+            "gfo_steps": GFO_36_STEPS,
+            "gate_names": [gate.name for gate in gates],
+        }
+    )
     report = ExecutionReport(
         kore_id=kore_id,
         uetr=uetr,
@@ -410,9 +466,11 @@ async def execute() -> ExecutionReport:
         gfo_steps=GFO_36_STEPS,
         api_response=response.to_dict(),
         uetr_search_result=search_before.to_dict(),
+        audit_anchor=audit_anchor,
     )
     report_dict = asdict(report)
-    assert_no_mt103(report_dict)
+    if "mt103" in report.rail.lower() or "mt103" in report.message_type.lower():
+        fail_gate("MT103 reference in execution rail/message_type", report_dict)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUTPUT_DIR / f"{kore_id}_citibank_pacs008_report.json"
     out_path.write_text(

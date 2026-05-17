@@ -54,7 +54,7 @@ def get_production_jwt_token():
 
 def generate_lick_signature(body_str, timestamp):
     """Generate LICK HMAC signature"""
-    lick_secret = (os.environ.get("JWT_SECRET") or "").encode()
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     message = (body_str + str(timestamp)).encode()
     signature = hmac.new(lick_secret, message, hashlib.sha256).digest()
     return base64.b64encode(signature).decode()

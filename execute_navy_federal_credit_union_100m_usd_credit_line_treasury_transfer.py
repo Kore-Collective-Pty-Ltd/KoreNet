@@ -85,10 +85,13 @@ logger = logging.getLogger(__name__)
 # Configuration
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
-    os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]),
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
 )
 if not LICK_HMAC_SECRET:
-    LICK_HMAC_SECRET = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TRANSFER_AMOUNT = Decimal("100000000.00")
 TRANSFER_CURRENCY = "USD"
 CREDIT_LINE_AMOUNT = Decimal("100000000.00")
@@ -471,19 +474,15 @@ class NavyFederalCreditLineOrchestrator:
                         logger.warning(
                             "Azure Service Principal not available, using fallback"
                         )
-                        self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
-                            "utf-8"
-                        )
+                        self.hmac_key_bytes = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
                 except Exception as vault_error:
                     logger.warning(
                         f"Azure Key Vault access failed: {vault_error}, using fallback"
                     )
-                    self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode(
-                        "utf-8"
-                    )
+                    self.hmac_key_bytes = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
             else:
-                self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode("utf-8")
+                self.hmac_key_bytes = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
             self.production_token = os.getenv(
                 "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
@@ -508,7 +507,7 @@ class NavyFederalCreditLineOrchestrator:
         """Generate LICK HMAC-SHA256 signature for specified variant"""
         try:
             if not self.hmac_key_bytes:
-                self.hmac_key_bytes = (os.environ["JWT_SECRET"] or "").encode("utf-8")
+                self.hmac_key_bytes = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
             timestamp = self._get_synchronized_timestamp()
 
@@ -1659,13 +1658,14 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

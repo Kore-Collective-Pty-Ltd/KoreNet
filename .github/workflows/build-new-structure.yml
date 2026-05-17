@@ -4,9 +4,16 @@ on:
   push:
     branches: [ main, feature/iso20022-migration ]
     paths:
+      - '**/*.sln'
+      - '**/*.csproj'
+      - '**/*.cs'
       - 'src/**'
       - 'Common.Fabric/**'
+      - 'SovereignEnvelope/**'
+      - 'ControlPlaneEvents/**'
+      - 'FleetToolsClient/**'
       - 'KoreNet.API/**'
+      - 'Kore*.Module/**'
       - 'Fabric.Data/**'
       - 'KoreChain.Validators/**'
       - 'Business Modules/**'

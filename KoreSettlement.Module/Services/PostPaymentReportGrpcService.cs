@@ -1,8 +1,14 @@
 using Grpc.Core;
-using KoreSettlement.Module.Protos;
-using static KoreSettlement.Module.Protos.PostPaymentReportService;
+using KoreSettlement.Proto;
+using Microsoft.Extensions.Logging;
+using static KoreSettlement.Proto.PostPaymentReportService;
 
 namespace KoreSettlement.Module.Services;
+
+public interface IPostPaymentReportService
+{
+    Task<GeneratePostPaymentReportResponse> GeneratePostPaymentReportAsync(string uetr, string pid, bool forceComplete);
+}
 
 /// <summary>
 /// gRPC adapter for PostPaymentReportService.
@@ -20,51 +26,29 @@ public sealed class PostPaymentReportGrpcService : PostPaymentReportServiceBase
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public override async Task<GenerateReportResponse> GenerateReport(GenerateReportRequest request, ServerCallContext context)
+    public override async Task<GeneratePostPaymentReportResponse> GeneratePostPaymentReport(
+        GeneratePostPaymentReportRequest request,
+        ServerCallContext context)
     {
         if (request is null)
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
-        if (string.IsNullOrWhiteSpace(request.PaymentId))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "PaymentId is required."));
+        if (string.IsNullOrWhiteSpace(request.Uetr))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "UETR is required."));
 
         try
         {
-            var result = await _service.GenerateReportAsync(request.PaymentId, request.ReportType);
-            return new GenerateReportResponse
-            {
-                ReportId = result.ReportId,
-                Status = result.Status,
-                ReportUrl = result.ReportUrl ?? string.Empty,
-                GeneratedAt = result.GeneratedAt.ToString("O")
-            };
-        }
-        catch (RpcException) { throw; }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "GenerateReport failed for payment {PaymentId}", request.PaymentId);
-            throw new RpcException(new Status(StatusCode.Internal, $"GenerateReport failed: {ex.Message}"));
-        }
-    }
+            _logger.LogInformation(
+                "GeneratePostPaymentReport called for uetr={Uetr}, pid={Pid}, forceComplete={ForceComplete}",
+                request.Uetr, request.Pid, request.ForceComplete);
 
-    public override async Task<GetReportResponse> GetReport(GetReportRequest request, ServerCallContext context)
-    {
-        if (request is null)
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "Request must not be null."));
-        if (string.IsNullOrWhiteSpace(request.ReportId))
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "ReportId is required."));
-
-        try
-        {
-            var result = await _service.GetReportAsync(request.ReportId);
-            if (result is null)
-                throw new RpcException(new Status(StatusCode.NotFound, $"Report '{request.ReportId}' not found."));
+            var result = await _service.GeneratePostPaymentReportAsync(request.Uetr, request.Pid, request.ForceComplete);
             return result;
         }
         catch (RpcException) { throw; }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "GetReport failed for {ReportId}", request.ReportId);
-            throw new RpcException(new Status(StatusCode.Internal, $"GetReport failed: {ex.Message}"));
+            _logger.LogError(ex, "GeneratePostPaymentReport failed for UETR {Uetr}", request.Uetr);
+            throw new RpcException(new Status(StatusCode.Internal, $"GeneratePostPaymentReport failed: {ex.Message}"));
         }
     }
 }

@@ -16,15 +16,15 @@
 # upstream address in this order:
 #   1. appsettings:ReverseProxy:Clusters:fastapi:Destinations:fastapi/destination1:Address
 #   2. env KORENET_FASTAPI_UPSTREAM
-#   3. http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
-# so this Service must either live in the `default` namespace (below) or
-# have its upstream overridden via (1) or (2).
+#   3. http://korenet-infrastructure-fastapi.korenet.svc.cluster.local:8000
+# so this Service lives in the `korenet` namespace matching the hardcoded
+# default in Program.cs. Override via (1) or (2) if needed.
 
 apiVersion: v1
 kind: Service
 metadata:
   name: korenet-infrastructure-fastapi
-  namespace: default
+  namespace: korenet
   labels:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
@@ -43,7 +43,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: korenet-infrastructure-fastapi
-  namespace: default
+  namespace: korenet
   labels:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
@@ -80,6 +80,16 @@ spec:
           value: "2"
         - name: KORE_ENVIRONMENT
           value: "production"
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: superadmin-credentials
+              key: SUPERADMIN_PASSWORD
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kore-security-secrets
+              key: ENCRYPTION_KEY
         resources:
           requests:
             memory: "512Mi"
@@ -119,3 +129,21 @@ spec:
           capabilities:
             drop:
             - ALL
+---
+# PodDisruptionBudget — failgate: at least 1 replica must remain available
+# during voluntary disruptions (node drains, rolling updates, etc.) so the
+# YARP upstream is never fully down.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi

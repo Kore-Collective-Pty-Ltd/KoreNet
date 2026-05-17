@@ -60,6 +60,24 @@ interface OrchestratorStatus {
   path: string;
 }
 
+interface LifeTopologyDriftData {
+  system: string;
+  blueprintVersion: string;
+  generatedAt: string;
+  report: {
+    driftSeverity: 'nominal' | 'watch' | 'degraded' | 'critical' | 'unknown';
+    observableTypeCoverage: number;
+    missingObservableTypes: string[];
+    liveNodeTypeCounts?: Record<string, number>;
+    notes: string[];
+  };
+  blueprint: {
+    nodeCount: number;
+    edgeCount: number;
+    laneCount: number;
+  };
+}
+
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   'Finance': <ArrowUpDown size={14} />,
   'Blockchain': <Layers size={14} />,
@@ -96,6 +114,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [signalRConnected, setSignalRConnected] = useState(false);
+  const [lifeTopology, setLifeTopology] = useState<LifeTopologyDriftData | null>(null);
 
   const loadMetrics = useCallback(async () => {
     const apiBase = API_BASE_URL;
@@ -181,12 +200,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
     }
   }, []);
 
+  const loadLifeTopology = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/v1/topology/life/drift`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+
+      if (res.ok) {
+        const data: LifeTopologyDriftData = await res.json();
+        setLifeTopology(data);
+      }
+    } catch {
+      // Keep last known topology snapshot
+    }
+  }, []);
+
   const refreshAll = useCallback(async () => {
     setIsRefreshing(true);
-    await Promise.all([loadMetrics(), loadClusters(), loadActivities(), loadOrchestrationStatus()]);
+    await Promise.all([loadMetrics(), loadClusters(), loadActivities(), loadOrchestrationStatus(), loadLifeTopology()]);
     setLastRefresh(new Date());
     setIsRefreshing(false);
-  }, [loadMetrics, loadClusters, loadActivities, loadOrchestrationStatus]);
+  }, [loadMetrics, loadClusters, loadActivities, loadOrchestrationStatus, loadLifeTopology]);
 
   useEffect(() => {
     onUserAction('Viewing admin dashboard');
@@ -234,6 +270,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
 
   const onlineCount = orchStatus.filter(s => s.status === 'online').length;
   const totalCount = orchStatus.length;
+  const topologySeverityClass = lifeTopology?.report.driftSeverity || 'unknown';
+  const topologyNotes = lifeTopology?.report.notes ?? [];
 
   return (
     <div className="admin-dashboard">
@@ -352,6 +390,60 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
 
       {/* Main Content Row */}
       <div className="dashboard-content">
+        <div className="content-section">
+          <h3>🧭 L.I.F.E. Blueprint Drift</h3>
+          {lifeTopology ? (
+            <div className="alerts-list">
+              <div className={`alert-item ${topologySeverityClass === 'nominal' ? 'success' : topologySeverityClass === 'watch' ? 'info' : 'warning'}`}>
+                <Layers className="alert-icon" />
+                <div className="alert-content">
+                  <h4>
+                    {lifeTopology.system} blueprint {lifeTopology.blueprintVersion} · {lifeTopology.report.observableTypeCoverage}% observable coverage
+                  </h4>
+                  <p>
+                    {lifeTopology.blueprint.laneCount} lanes · {lifeTopology.blueprint.nodeCount} blueprint nodes · {lifeTopology.blueprint.edgeCount} blueprint edges
+                  </p>
+                </div>
+                <button className="alert-action-btn" onClick={() => handleQuickAction('Review LIFE topology drift')}>
+                  Review →
+                </button>
+              </div>
+              <div className="activity-list">
+                <div className="activity-item severity-info">
+                  <div className="activity-info">
+                    <h4>Missing observable categories</h4>
+                    <p>
+                      {lifeTopology.report.missingObservableTypes.length > 0
+                        ? lifeTopology.report.missingObservableTypes.join(', ')
+                        : 'No observable topology categories are currently missing.'}
+                    </p>
+                  </div>
+                  <div className="activity-timestamp">{new Date(lifeTopology.generatedAt).toLocaleTimeString()}</div>
+                </div>
+                {Object.entries(lifeTopology.report.liveNodeTypeCounts || {}).slice(0, 6).map(([nodeType, count]) => (
+                  <div key={nodeType} className="activity-item severity-success">
+                    <div className="activity-info">
+                      <h4>{nodeType}</h4>
+                      <p>Live discovered nodes in observable runtime topology</p>
+                    </div>
+                    <div className="activity-timestamp">{count}</div>
+                  </div>
+                ))}
+                {topologyNotes.map(note => (
+                  <div key={note} className="activity-item severity-warning">
+                    <div className="activity-info">
+                      <h4>Note</h4>
+                      <p>{note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="activity-empty">Topology drift snapshot unavailable</div>
+          )}
+        </div>
+
         {/* Quick Actions */}
         <div className="content-section">
           <h3>🚀 Quick Actions</h3>

@@ -86,7 +86,10 @@ class GlobalWorkflowExecutor:
                 "Production enforcement: jwt_token is required. "
                 "No fallback or silent skip allowed in production."
             )
-        lick_key = os.getenv("JWT_SECRET", "")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         if not lick_key:
             raise RuntimeError(
                 "Production enforcement: lick_key is required. "
@@ -95,7 +98,7 @@ class GlobalWorkflowExecutor:
         lick_ts = str(int(_time.time()))
         canonical = payload.get("transferId", "") + "\n" + lick_ts
         lick_sig = hmac.new(
-            lick_key.encode(), canonical.encode(), hashlib.sha256
+            lick_key, canonical.encode(), hashlib.sha256
         ).hexdigest()
         headers = {
             "Authorization": f"Bearer {jwt_token}",

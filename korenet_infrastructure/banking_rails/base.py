@@ -458,17 +458,25 @@ class BankingRailConnector(ABC):
     # Production HTTP helpers — all subclasses inherit these
     # ------------------------------------------------------------------
 
-    def _lick_sign(self, payload: Dict[str, Any]) -> str:
-        """HMAC-SHA256 LICK signature over sorted JSON payload."""
+    def _lick_sign(self, payload: Dict[str, Any], timestamp: Optional[int] = None) -> str:
+        """HMAC-SHA256 LICK signature.
+
+        Canonical string: compact sorted JSON + "\\n" + unix timestamp (integer seconds).
+        Key resolution order: UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET.
+        Key encoding: base64 bytes tried first; falls back to raw UTF-8 string.
+        Returns the hex-encoded HMAC-SHA256 digest.
+        """
+        import base64 as _b64
         import hmac as _hmac
         import json as _json
         import os as _os
-        key = (
+        import time as _time
+        key_str = (
             _os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
             or _os.environ.get("KORE_LICK_HMAC_KEY")
             or _os.environ.get("LICK_HMAC_SECRET")
         )
-        if not key:
+        if not key_str:
             logger.critical(
                 "FAIL-GATE [BankingRailConnector._lick_sign]: no LICK HMAC key in env "
                 "(UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET unset). "
@@ -488,8 +496,19 @@ class BankingRailConnector(ABC):
                 f"BankingRailConnector._lick_sign ({self._bank_name}): LICK HMAC key not configured. "
                 "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
             )
+        # Canonical payload: compact JSON with sorted keys for determinism
         sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return _hmac.new(key.encode(), sorted_body.encode(), "sha256").hexdigest()
+        # Include timestamp in canonical string so the server can validate clock skew
+        ts = timestamp if timestamp is not None else int(_time.time())
+        canonical = sorted_body + "\n" + str(ts)
+        # Accept key as raw UTF-8 string or base64-encoded bytes
+        try:
+            key_bytes = _b64.b64decode(key_str, validate=True)
+            if len(key_bytes) < 16:
+                raise ValueError("Decoded key too short; treating as raw string")
+        except Exception:
+            key_bytes = key_str.encode("utf-8")
+        return _hmac.new(key_bytes, canonical.encode("utf-8"), "sha256").hexdigest()
 
     def _http_post(
         self,
@@ -513,23 +532,37 @@ class BankingRailConnector(ABC):
         """
         import json as _json
         import os as _os
+        import time as _time
         import uuid as _uuid
         headers: Dict[str, str] = {
             "Content-Type": "application/json",
             "X-Sovereign-Version": "7.7.7",
             "X-Request-Id": str(_uuid.uuid4()),
         }
-        lick_sig = self._lick_sign(payload)
+        ts = int(_time.time())
+        lick_sig = self._lick_sign(payload, ts)
         if lick_sig:
             headers["X-Lick-Sig"] = lick_sig
+            headers["X-Lick-Ts"] = str(ts)
         bearer = token or _os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
         if extra_headers:
             headers.update(extra_headers)
+        # Pre-compute canonical hash for safe auth-failure logging (no key/sig leakage)
+        import hashlib as _hashlib
+        _sorted_body = _json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        _canonical_hash = _hashlib.sha256((_sorted_body + "\n" + str(ts)).encode()).hexdigest()
         try:
             import requests as _req
             r = _req.post(url, json=payload, headers=headers, timeout=timeout, verify=False)
+            if r.status_code == 401:
+                logger.warning(
+                    "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
+                    "canonical_payload_hash=%s ts=%s "
+                    "(signature and key not logged for security).",
+                    self._bank_name, url, _canonical_hash, ts,
+                )
             return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
         except Exception as _req_exc:
             logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
@@ -542,10 +575,19 @@ class BankingRailConnector(ABC):
             _ctx.check_hostname = False
             _ctx.verify_mode = _ssl.CERT_NONE
             with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+                _status = r.status
+                _body = r.read().decode()
+                if _status == 401:
+                    logger.warning(
+                        "LICK_AUTH_FAILED [%s] %s: HTTP 401 Unauthorized. "
+                        "canonical_payload_hash=%s ts=%s "
+                        "(signature and key not logged for security).",
+                        self._bank_name, url, _canonical_hash, ts,
+                    )
                 return {
-                    "status_code": r.status,
-                    "ok": r.status < 400,
-                    "body": r.read().decode(),
+                    "status_code": _status,
+                    "ok": _status < 400,
+                    "body": _body,
                 }
         except Exception as exc:
             return {"status_code": 0, "ok": False, "body": str(exc)}

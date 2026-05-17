@@ -47,7 +47,7 @@ spec:
   
       containers:
       - name: api
-        image: korenetsacr.azurecr.io/korenet/api:7.7.7
+        image: korenetsacr.azurecr.io/korenet/api:77.7.7
         ports:
           - containerPort: 8080
             name: http
@@ -93,6 +93,37 @@ spec:
                 name: korenet-api-secrets
                 key: GRAPH_CLIENT_ID
           - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_SECRET
+          # M365 SSO login (AzureAd) — same Key Vault secrets as Microsoft Graph
+          - name: AzureAd__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_TENANT_ID
+          - name: AzureAd__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_ID
+          - name: AzureAd__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_SECRET
+          - name: AZURE_AD_TENANT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_TENANT_ID
+          - name: AZURE_AD_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: korenet-api-secrets
+                key: GRAPH_CLIENT_ID
+          - name: AZURE_AD_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: korenet-api-secrets

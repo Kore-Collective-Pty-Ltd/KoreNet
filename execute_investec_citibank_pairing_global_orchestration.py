@@ -94,9 +94,7 @@ class LICKAuthenticator:
     ]
 
     def __init__(self):
-        self.hmac_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        ) or os.getenv("LICK_HMAC_SECRET")
+        self.hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.hmac_key:
             self = os.environ["JWT_SECRET"]
 

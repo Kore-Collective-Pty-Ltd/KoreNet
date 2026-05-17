@@ -23,10 +23,7 @@ import requests
 # Configuration — production endpoints only
 # ---------------------------------------------------------------------------
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 OPERATIONAL_VAULT_ID = "00000000-0000-0000-0000-000000000001"
 RECIPIENT_ADDRESS = "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5"

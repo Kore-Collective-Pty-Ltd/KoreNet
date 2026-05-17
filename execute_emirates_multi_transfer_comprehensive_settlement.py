@@ -43,8 +43,7 @@ logging.basicConfig(
 # self.timestamp = datetime.datetime.now(datetime.timezone.utc)
 # self.api_base_url = "https://api.korenet.cloud"
 # self.jwt_token = os.getenv("JWT_BEARER", "")
-# self.lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-# self.output_dir = "emirates_comprehensive_settlement_output"
+# self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()# self.output_dir = "emirates_comprehensive_settlement_output"
 
 # os.makedirs(self.output_dir, exist_ok=True)
 
@@ -122,7 +121,7 @@ self = os.environ["JWT_SECRET"]
 # return signature
 # except Exception as e:
 # logger.error(f"Failed to generate LICK signature: {e}")
-pass  # KORE_LICK_HMAC_KEY not required - using JWT_SECRET fallback
+pass  # placeholder — LICK key is loaded from sovereign shim at init time
 
 # def get_auth_headers(self, transfer_data: Dict[str, Any]) -> Dict[str, str]:
 # timestamp = str(int(datetime.datetime.now().timestamp()))
@@ -822,13 +821,14 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

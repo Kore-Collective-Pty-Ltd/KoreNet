@@ -34,7 +34,7 @@ spec:
         - name: acr-secret
       containers:
         - name: arming-control-plane
-          image: korenetsacr.azurecr.io/arming-control-plane:7.7.7
+          image: korenetsacr.azurecr.io/arming-control-plane:7.7.7@sha256:cea0f2dba213c54c755e1e30b4e2991a1ca98d917b6cee6b5f9ddb3360dbf0de
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -43,6 +43,26 @@ spec:
           env:
             - name: PYTHONUNBUFFERED
               value: "1"
+            - name: ARMING_PG_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: host
+            - name: ARMING_PG_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: arming-control-plane-secrets
+                  key: ARMING_PG_DATABASE
+            - name: ARMING_PG_USER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: username
+            - name: ARMING_PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: password
           envFrom:
             - secretRef:
                 name: arming-control-plane-secrets

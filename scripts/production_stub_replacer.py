@@ -173,7 +173,12 @@ def fix_setup_fallback_credentials(content: str, filepath: str) -> Tuple[str, in
         new_body = (
             "    def _generate_fallback_jwt(self) -> str:\n"
             '        """PRODUCTION ENFORCEMENT: No fallback JWT generation allowed."""\n'
-        raise RuntimeError(
-            "Production enforcement: JWT_SECRET env var is required. "
-            "No fallback JWT generation allowed in production."
+            '        raise RuntimeError(\n'
+            '            "Production enforcement: JWT_SECRET env var is required. "\n'
+            '            "No fallback JWT generation allowed in production."\n'
+            '        )\n'
         )
+        content = content.replace(old_body, new_body, 1)
+        count += 1
+
+    return content, count

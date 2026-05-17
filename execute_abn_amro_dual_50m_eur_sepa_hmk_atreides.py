@@ -204,23 +204,21 @@ def generate_trn(payment_id: str):
 
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
-    lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-    if not lick_key:
+    lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_key:
         raise RuntimeError(
             "Production enforcement: lick_key is required. "
             "No fallback or silent skip allowed in production."
         )
     canonical = f"{body_json}\n{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     return signature
 
 
 def generate_all_lick_signatures(body_str: str, timestamp: str) -> dict:
     """Generate all LICK signature variants"""
-    _lick_key = os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-    if not _lick_key:
+    _lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not _lick_key:
         raise RuntimeError(
             "Production enforcement: _lick_key is required. "
             "No fallback or silent skip allowed in production."

@@ -229,10 +229,8 @@ class DumRug50MUSDMetbankPASARailsWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.jwt_token = os.getenv("JWT_BEARER", "")
-        self.lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not self.lick_key:
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.lick_key:
             self = os.environ["JWT_SECRET"]
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
