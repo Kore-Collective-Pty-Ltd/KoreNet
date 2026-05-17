@@ -222,7 +222,102 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("ncd-tracking")]
-        public async Task<IActionResult> GetNCDTracking() => Ok(new { success = true, activeNCDs = 0, maturedNCDs = 0, totalFaceValue = 0m, averageInterestRate = 0m, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetNCDTracking()
+        {
+            var now = DateTime.UtcNow;
+            var ncdBonds = await _dbContext.BondRecords
+                .AsNoTracking()
+                .Where(b => b.BondType.Contains("NCD", StringComparison.OrdinalIgnoreCase)
+                    || b.BondId.Contains("NCD", StringComparison.OrdinalIgnoreCase))
+                .ToListAsync();
+
+            if (ncdBonds.Count > 0)
+            {
+                var active = ncdBonds.Where(b => b.IsActive && b.MaturityDate >= now).ToList();
+                var matured = ncdBonds.Where(b => b.MaturityDate < now).ToList();
+                return Ok(new
+                {
+                    success = true,
+                    source = "bond_records",
+                    activeNCDs = active.Count,
+                    maturedNCDs = matured.Count,
+                    totalFaceValue = active.Sum(b => b.FaceValue),
+                    averageInterestRate = 0m,
+                    timestamp = now.ToString("O")
+                });
+            }
+
+            var registryPath = Environment.GetEnvironmentVariable("NCD_ISIN_REGISTRY_PATH")
+                ?? Path.Combine(Directory.GetCurrentDirectory(), "registries", "isin_registry.json");
+            if (!System.IO.File.Exists(registryPath))
+                registryPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "registries", "isin_registry.json"));
+
+            if (System.IO.File.Exists(registryPath))
+            {
+                await using var stream = System.IO.File.OpenRead(registryPath);
+                using var doc = await JsonDocument.ParseAsync(stream);
+                if (doc.RootElement.TryGetProperty("isins", out var isins))
+                {
+                    var activeCount = 0;
+                    var maturedCount = 0;
+                    decimal totalFace = 0m;
+                    var rateSum = 0m;
+                    var rateCount = 0;
+
+                    foreach (var entry in isins.EnumerateObject())
+                    {
+                        var item = entry.Value;
+                        if (!item.TryGetProperty("instrument_type", out var type) ||
+                            !string.Equals(type.GetString(), "NCD", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        var maturity = item.TryGetProperty("maturity_date", out var matEl) &&
+                                       DateTime.TryParse(matEl.GetString(), out var mat)
+                            ? mat
+                            : now.AddYears(5);
+
+                        if (maturity < now)
+                            maturedCount++;
+                        else
+                        {
+                            activeCount++;
+                            if (item.TryGetProperty("principal", out var principal))
+                                totalFace += principal.GetDecimal();
+                            if (item.TryGetProperty("additional_data", out var add) &&
+                                add.TryGetProperty("interest_rate", out var rate))
+                            {
+                                rateSum += rate.GetDecimal();
+                                rateCount++;
+                            }
+                        }
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        source = "isin_registry",
+                        activeNCDs = activeCount,
+                        maturedNCDs = maturedCount,
+                        totalFaceValue = totalFace,
+                        averageInterestRate = rateCount > 0 ? rateSum / rateCount : 0m,
+                        timestamp = now.ToString("O")
+                    });
+                }
+            }
+
+            return Ok(new
+            {
+                success = true,
+                source = "none",
+                activeNCDs = 0,
+                maturedNCDs = 0,
+                totalFaceValue = 0m,
+                averageInterestRate = 0m,
+                timestamp = now.ToString("O")
+            });
+        }
 
 
         /// <summary>
