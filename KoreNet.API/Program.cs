@@ -24,6 +24,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using KoreOps.PNR.Module;
 using KoreOrchestrator.Module;
 using KoreNet.GenesisFinalization.Application;
 using Common.Fabric.Genesis;
@@ -268,6 +269,9 @@ builder.Services.AddScoped<KoreNet.API.Services.IIbanParcelService, KoreNet.API.
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalLickService, global::Common.Fabric.Services.UniversalLickService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalVisibilityService, global::Common.Fabric.Services.UniversalVisibilityService>();
+builder.Services.AddScoped<KoreNet.API.Services.IAuthServiceHealthProbe, KoreNet.API.Services.AuthServiceHealthProbe>();
+builder.Services.AddScoped<KoreNet.API.Services.IAzureAdSsoService, KoreNet.API.Services.AzureAdSsoService>();
+builder.Services.AddScoped<KoreNet.API.Services.ISsoAuditLogService, KoreNet.API.Services.SsoAuditLogService>();
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorGatewayResolver, global::Common.Fabric.SettlementTruth.KoreDoctorGatewayResolver>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IKoreDoctorService, global::Common.Fabric.SettlementTruth.KoreDoctorService>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
@@ -648,6 +652,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKorsGoLive();
+builder.Services.AddKoreOpsPnrControlPlane();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // GENESIS SERVICES — Phase 1-5 lifecycle:
@@ -880,7 +885,8 @@ builder.Services.AddRailSyncModule();
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
-    .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly);
+    .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
+    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.CampaignsController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
@@ -2541,7 +2547,9 @@ app.UseWhen(
                !context.Request.Path.StartsWithSegments("/api/gbcc/authority") &&
                !context.Request.Path.StartsWithSegments("/api/treasury-ops") &&
                !context.Request.Path.StartsWithSegments("/api/open-banking") &&
-               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach"),
+               !context.Request.Path.StartsWithSegments("/api/wells-fargo-ach") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/campaigns") &&
+               !context.Request.Path.StartsWithSegments("/api/v1/pnr"),
     builder => builder.UseMiddleware<global::Common.Fabric.Security.ZeroTrustMiddleware>()
 );
 
