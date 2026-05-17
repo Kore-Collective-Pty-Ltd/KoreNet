@@ -200,6 +200,31 @@ const GovernanceDashboard: React.FC<GovernanceDashboardProps> = ({ user }) => {
             <div className="gov-stat"><span className="gov-stat-label">Integrity Status</span><span className="gov-stat-value active">Valid</span></div>
           </div>
         </div>
+        <div className="gov-card wide emergency-payroll-governance">
+          <div className="gov-card-header">KORS.GoLive Emergency Payroll Gate</div>
+          <div className="gov-card-body">
+            <div className="gov-stat"><span className="gov-stat-label">State</span><span className="gov-stat-value active">ARMED – NON-EXECUTING</span></div>
+            <div className="gov-stat"><span className="gov-stat-label">Execution</span><span className="gov-stat-value failed">Disabled</span></div>
+            <div className="gov-stat"><span className="gov-stat-label">Runbooks</span><span className="gov-stat-value">2 registered, disabled</span></div>
+            <div className="gov-stat"><span className="gov-stat-label">Envelope Use</span><span className="gov-stat-value">Single-use, intent only</span></div>
+          </div>
+        </div>
+        <div className="gov-card emergency-payroll-governance">
+          <div className="gov-card-header">Required Human Gate</div>
+          <div className="gov-card-body">
+            <div className="gov-check"><span className="gov-check-icon passed">✓</span><span>Human Ops authority required</span></div>
+            <div className="gov-check"><span className="gov-check-icon passed">✓</span><span>CFO approval required</span></div>
+            <div className="gov-check"><span className="gov-check-icon passed">✓</span><span>CEO approval required</span></div>
+          </div>
+        </div>
+        <div className="gov-card emergency-payroll-governance">
+          <div className="gov-card-header">Fail-Closed Evidence</div>
+          <div className="gov-card-body">
+            <div className="gov-stat"><span className="gov-stat-label">Pay Pack</span><span className="gov-stat-value active">v7.7.7 required</span></div>
+            <div className="gov-stat"><span className="gov-stat-label">Evidence Hash</span><span className="gov-stat-value active">Audit anchored</span></div>
+            <div className="gov-stat"><span className="gov-stat-label">Ops Queue</span><span className="gov-stat-value pending">Observe only</span></div>
+          </div>
+        </div>
       </div>
     </div>
   );

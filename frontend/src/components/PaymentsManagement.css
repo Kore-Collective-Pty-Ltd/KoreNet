@@ -614,6 +614,106 @@
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 
+.emergency-payroll-section {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 2rem;
+}
+
+.emergency-payroll-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.emergency-payroll-header h2 {
+  margin: 0 0 0.5rem 0;
+  color: #1a1a1a;
+}
+
+.emergency-payroll-header p {
+  margin: 0;
+  color: #666;
+}
+
+.emergency-payroll-state {
+  border-radius: 999px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0.9rem;
+  white-space: nowrap;
+}
+
+.emergency-payroll-state.armed {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #34d399;
+}
+
+.emergency-payroll-state.readiness {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fbbf24;
+}
+
+.emergency-payroll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.emergency-payroll-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #f9fafb;
+}
+
+.emergency-payroll-card h3 {
+  margin: 0 0 1rem 0;
+  color: #111827;
+}
+
+.emergency-payroll-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #374151;
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+
+.emergency-payroll-safety {
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #7f1d1d;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.btn-bind-intent {
+  align-self: flex-start;
+  background: #1f2937;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.8rem 1.2rem;
+}
+
+.btn-bind-intent:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
   .payments-management-container {
     padding: 1rem;
