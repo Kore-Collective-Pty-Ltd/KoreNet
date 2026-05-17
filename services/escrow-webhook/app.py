@@ -4,14 +4,15 @@ KoreNet Escrow Webhook Service
 Handles escrow smart contract callbacks and events
 """
 
-from flask import Flask, request, jsonify
-import logging
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
+
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
@@ -21,12 +22,15 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 WEBHOOK_SECRET = os.environ.get("ESCROW_WEBHOOK_SECRET")
-if not WEBHOOK_SECRET:
-    raise RuntimeError("ESCROW_WEBHOOK_SECRET environment variable must be set — no insecure default permitted.")
 
 
 def verify_signature(payload: bytes, signature: str) -> bool:
     """Verify HMAC signature of webhook payload"""
+    if not WEBHOOK_SECRET:
+        logger.error(
+            "ESCROW_WEBHOOK_SECRET environment variable must be set — no insecure default permitted."
+        )
+        return False
     try:
         expected_signature = hmac.new(
             WEBHOOK_SECRET.encode(), payload, hashlib.sha256
@@ -192,21 +196,25 @@ def escrow_status():
         return jsonify({"error": str(e)}), 500
 
 
-
 @app.before_request
 def _before_req():
-    from flask import g, request as _req
+    from flask import g
+    from flask import request as _req
+
     g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
     if not _req.path.startswith("/health"):
         app.logger.info(
             "request method=%s path=%s rid=%s",
-            _req.method, _req.path, g.request_id,
+            _req.method,
+            _req.path,
+            g.request_id,
         )
 
 
 @app.after_request
 def add_security_headers(response):
     from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -227,7 +235,6 @@ def add_security_headers(response):
     if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
-
 
 
 if __name__ == "__main__":
