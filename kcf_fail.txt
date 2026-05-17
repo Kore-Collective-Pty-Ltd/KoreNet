@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 Infrastructure/helm/korenet-umbrella
 Infrastructure/helm/korenet-umbrella/charts/admin
 Infrastructure/helm/korenet-umbrella/charts/atomicswap
@@ -34,32 +33,3 @@ Infrastructure/helm/korenet-umbrella/charts/security
 Infrastructure/helm/korenet-umbrella/charts/stablecoin
 Infrastructure/helm/korenet-umbrella/charts/stripe-webhook
 Infrastructure/helm/korenet-umbrella/charts/treasury
-||||||| 4984e1371
-=======
-Infrastructure/helm/korenet-umbrella
-Infrastructure/helm/korenet-umbrella/charts/atomicswap
-Infrastructure/helm/korenet-umbrella/charts/admin
-Infrastructure/helm/korenet-umbrella/charts/bitcoin-service
-Infrastructure/helm/korenet-umbrella/charts/bitcoin-node
-Infrastructure/helm/korenet-umbrella/charts/common-fabric
-Infrastructure/helm/korenet-umbrella/charts/controlcenter
-Infrastructure/helm/korenet-umbrella/charts/cryptohost
-Infrastructure/helm/korenet-umbrella/charts/fabric-data
-Infrastructure/helm/korenet-umbrella/charts/isdo
-Infrastructure/helm/korenet-umbrella/charts/koredoctor
-Infrastructure/helm/korenet-umbrella/charts/korehq
-Infrastructure/helm/korenet-umbrella/charts/koreledger
-Infrastructure/helm/korenet-umbrella/charts/korenet-v13-api
-Infrastructure/helm/korenet-umbrella/charts/korenet-api
-Infrastructure/helm/korenet-umbrella/charts/korenow
-Infrastructure/helm/korenet-umbrella/charts/korerouter
-Infrastructure/helm/korenet-umbrella/charts/korevault
-Infrastructure/helm/korenet-umbrella/charts/lick
-Infrastructure/helm/korenet-umbrella/charts/korevault-master
-Infrastructure/helm/korenet-umbrella/charts/mesh
-Infrastructure/helm/korenet-umbrella/charts/onekore
-Infrastructure/helm/korenet-umbrella/charts/quest
-Infrastructure/helm/korenet-umbrella/charts/security
-Infrastructure/helm/korenet-umbrella/charts/stablecoin
-Infrastructure/helm/korenet-umbrella/charts/treasury
->>>>>>> origin/release/7.7.7-20250921015126
