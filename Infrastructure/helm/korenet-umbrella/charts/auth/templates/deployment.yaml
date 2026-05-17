@@ -68,6 +68,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: SuperAdmin__Email
+              value: "bryan@korenet.cloud"
+            - name: SuperAdmin__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
