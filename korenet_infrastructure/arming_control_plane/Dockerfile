@@ -25,9 +25,13 @@ RUN pip install --no-cache-dir \
         "pydantic>=2.5,<3" \
         "psycopg[binary]>=3.1,<4"
 
-# Copy only the arming control plane package; the app needs nothing else.
+# Copy the arming control plane and the minimal fail-closed evidence dependencies.
 COPY korenet_infrastructure/arming_control_plane /app/korenet_infrastructure/arming_control_plane
-RUN touch /app/korenet_infrastructure/__init__.py
+RUN mkdir -p /app/korenet_infrastructure/arming /app/korenet_infrastructure/sovereign
+COPY korenet_infrastructure/arming/__init__.py /app/korenet_infrastructure/arming/__init__.py
+COPY korenet_infrastructure/arming/sentinel_gbcc_arming_orchestrator.py /app/korenet_infrastructure/arming/sentinel_gbcc_arming_orchestrator.py
+COPY korenet_infrastructure/sovereign/_evidence.py /app/korenet_infrastructure/sovereign/_evidence.py
+RUN touch /app/korenet_infrastructure/__init__.py /app/korenet_infrastructure/sovereign/__init__.py
 
 USER korenet
 
