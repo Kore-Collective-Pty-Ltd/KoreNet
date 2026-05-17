@@ -84,7 +84,6 @@
     <ProjectReference Include="../src/modules/KoreNet.Channel.SA/KoreNet.Channel.SA.Application/KoreNet.Channel.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Application/KoreNet.Compliance.SA.Application.csproj" />
     <ProjectReference Include="../src/modules/KoreNet.Compliance.SA/KoreNet.Compliance.SA.Core/KoreNet.Compliance.SA.Core.csproj" />
-    <ProjectReference Include="../KoreNet.Governance/KoreNet.Governance.csproj" />
     <ProjectReference Include="../KoreNet.BankingLayers/KoreNet.BankingLayers.csproj" />
     <ProjectReference Include="../KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj" />
     <ProjectReference Include="../KoreNet.TransactionGate/KoreNet.TransactionGate.csproj" />
