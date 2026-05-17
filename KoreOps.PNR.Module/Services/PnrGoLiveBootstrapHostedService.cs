@@ -36,7 +36,7 @@ public sealed class PnrGoLiveBootstrapHostedService : IHostedService
         {
             _logger.LogWarning(
                 "PNR_GO_LIVE_ARMED is set in environment/config but runtime is NOT armed. " +
-                "Execute sovereign arming: POST /api/v1/pnr/go-live/arm or .\\Scripts\\arm-pnr-go-live.ps1");
+                "Execute sovereign arming: POST /api/v1/campaigns/arm or .\\Scripts\\arm-pnr-go-live.ps1");
         }
 
         return Task.CompletedTask;

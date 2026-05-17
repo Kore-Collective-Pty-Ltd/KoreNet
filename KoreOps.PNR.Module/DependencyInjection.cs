@@ -15,6 +15,9 @@ public static class DependencyInjection
         services.AddScoped<IPnrEventBusPublisher, PnrEventBusPublisher>();
         services.AddScoped<IPnrExecutionGateService, PnrExecutionGateService>();
         services.AddScoped<IPnrGoLiveArmingService, PnrGoLiveArmingService>();
+        services.AddScoped<IPnrKillSwitchService, PnrKillSwitchService>();
+        services.AddScoped<IPnrDay1AttestationService, PnrDay1AttestationService>();
+        services.AddHttpClient<IPnrCrmGoLiveAnchoringClient, PnrCrmGoLiveAnchoringClient>();
         services.AddScoped<IEmergencyPayrollRosterLoader, EmergencyPayrollRosterLoader>();
         services.AddScoped<IPnrEmergencyPayrollOrchestrator, PnrEmergencyPayrollOrchestrator>();
         services.AddHttpClient<IPnrEmergencyPayrollCrmClient, PnrEmergencyPayrollCrmClient>();

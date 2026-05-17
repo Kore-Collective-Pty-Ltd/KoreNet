@@ -11,7 +11,7 @@ $topics = @(
     "pnr.approval.requested", "pnr.approval.approved", "pnr.approval.rejected",
     "pnr.executed", "pnr.verified", "pnr.audit.complete", "pnr.sla.warning", "pnr.sla.breached",
     "pnr.policy.violation", "pnr.go_live.armed", "pnr.go_live.revoked",
-    "pnr.kill.armed", "pnr.kill.revoked", "pnr.ready", "pnr.not.ready"
+    "pnr.kill.armed", "pnr.kill.revoked", "pnr.day1.attested", "pnr.ready", "pnr.not.ready"
 )
 
 $conn = $env:SERVICEBUS_CONNECTION_STRING
