@@ -1,6 +1,6 @@
 using KoreOps.PNR.Module.Models;
+using KoreOps.PNR.Module.Security;
 using KoreOps.PNR.Module.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -11,7 +11,7 @@ namespace KoreOps.PNR.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/day1")]
-[Authorize]
+[PnrSentinelAuth]
 public class PnrDay1Controller : ControllerBase
 {
     private readonly IPnrDay1AttestationService _attestation;
@@ -24,7 +24,6 @@ public class PnrDay1Controller : ControllerBase
     }
 
     [HttpPost("attest")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Attest([FromBody] PnrDay1AttestationRequest request, CancellationToken ct)
     {
         _logger.LogInformation("PNR Day-1 attestation requested by {User}", User.Identity?.Name ?? "unknown");

@@ -1,17 +1,17 @@
 using KoreOps.PNR.Module.Models;
+using KoreOps.PNR.Module.Security;
 using KoreOps.PNR.Module.Services;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace KoreOps.PNR.Module.Controllers;
 
 /// <summary>
-/// PNR global kill-switch ó halts execution corridors; intake continues (Day-0/Day-1 runbook).
+/// PNR global kill-switch ù halts execution corridors; intake continues (Day-0/Day-1 runbook).
 /// </summary>
 [ApiController]
 [Route("api/v1/pnr/kill")]
-[Authorize]
+[PnrSentinelAuth]
 public class PnrKillSwitchController : ControllerBase
 {
     private readonly IPnrKillSwitchService _killSwitch;
@@ -29,7 +29,6 @@ public class PnrKillSwitchController : ControllerBase
     }
 
     [HttpPost("arm")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Arm([FromBody] PnrKillSwitchArmRequest request, CancellationToken ct)
     {
         _logger.LogCritical("PNR kill-switch arm requested by {User}", User.Identity?.Name ?? "unknown");
@@ -38,7 +37,6 @@ public class PnrKillSwitchController : ControllerBase
     }
 
     [HttpPost("revoke")]
-    [Authorize(Policy = "SentinelAdmin")]
     public async Task<IActionResult> Revoke([FromBody] PnrKillSwitchRevokeRequest request, CancellationToken ct)
     {
         var result = await _killSwitch.RevokeAsync(request, ct);
