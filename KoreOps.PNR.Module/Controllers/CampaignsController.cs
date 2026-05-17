@@ -79,4 +79,16 @@ public sealed class CampaignsController : ControllerBase
   [HttpGet("status")]
   [ProducesResponseType(typeof(PnrGoLiveStatus), StatusCodes.Status200OK)]
   public IActionResult Status() => Ok(_gates.GetStatus());
+
+  /// <summary>
+  /// Evaluate domain execution gate (alias of POST /api/v1/pnr/go-live/gates/evaluate).
+  /// </summary>
+  [HttpPost("gates/evaluate")]
+  [ProducesResponseType(typeof(PnrExecutionGateResult), StatusCodes.Status200OK)]
+  public IActionResult EvaluateGate([FromBody] PnrGateEvaluateRequest request)
+  {
+    if (!Enum.TryParse<PnrDomain>(request.Domain, true, out var domain))
+      return BadRequest(new { error = "Invalid domain" });
+    return Ok(_gates.Evaluate(domain, request.HasExplicitApproval, request.HasVerification));
+  }
 }

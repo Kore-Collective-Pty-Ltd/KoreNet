@@ -886,7 +886,8 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(RailSync.Module.Controllers.SyncController).Assembly)
     // Expose GAPA ops + SCC/SIR controllers from Common.Fabric assembly
     .AddApplicationPart(typeof(Common.Fabric.GAPA.GapaOperationsController).Assembly)
-    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.CampaignsController).Assembly);
+    // KoreOps PNR control plane: PnrGoLive, Campaigns, KillSwitch, Day1, EmergencyPayroll
+    .AddApplicationPart(typeof(KoreOps.PNR.Module.Controllers.PnrGoLiveController).Assembly);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AZURE SERVICE BUS — PRODUCTION MESSAGING INFRASTRUCTURE
