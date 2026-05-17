@@ -19,9 +19,10 @@ import json
 import os
 import threading
 import uuid
+from collections.abc import Mapping as MappingABC
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -66,6 +67,169 @@ class ComponentState:
         }
 
 
+EMERGENCY_PAYROLL_READINESS = "READINESS"
+EMERGENCY_PAYROLL_ARMED_NON_EXECUTING = "ARMED – NON-EXECUTING"
+EMERGENCY_PAYROLL_COMPONENT = "emergency_payroll"
+EMERGENCY_PAYROLL_MODE = "KORS.GoLive Emergency Payroll"
+PAY_PACK_V777 = "7.7.7"
+
+
+@dataclass(frozen=True)
+class EmergencyPayrollRunbookRegistration:
+    runbook_id: str
+    title: str
+    registered: bool = True
+    disabled_for_execution: bool = True
+    eligible_only_after_arming: bool = True
+    execution_intent_required: bool = True
+
+    def snapshot(self) -> Dict[str, Any]:
+        return {
+            "runbook_id": self.runbook_id,
+            "title": self.title,
+            "registered": self.registered,
+            "disabled_for_execution": self.disabled_for_execution,
+            "eligible_only_after_arming": self.eligible_only_after_arming,
+            "execution_intent_required": self.execution_intent_required,
+        }
+
+
+@dataclass(frozen=True)
+class EmergencyPayrollEnvelope:
+    envelope_id: str
+    envelope_type: str
+    intent_id: str
+    runbook_id: str
+    single_use: bool
+    non_executing: bool
+    human_ops_authority: str
+    cfo_approval: str
+    ceo_approval: str
+    signed_arming_resolution_ref: str
+    evidence_hash: str
+    pay_pack_version: str
+    created_at: str
+
+    def snapshot(self) -> Dict[str, Any]:
+        return {
+            "envelope_id": self.envelope_id,
+            "envelope_type": self.envelope_type,
+            "intent_id": self.intent_id,
+            "runbook_id": self.runbook_id,
+            "single_use": self.single_use,
+            "non_executing": self.non_executing,
+            "human_ops_authority": self.human_ops_authority,
+            "cfo_approval": self.cfo_approval,
+            "ceo_approval": self.ceo_approval,
+            "signed_arming_resolution_ref": self.signed_arming_resolution_ref,
+            "evidence_hash": self.evidence_hash,
+            "pay_pack_version": self.pay_pack_version,
+            "created_at": self.created_at,
+        }
+
+
+EMERGENCY_PAYROLL_RUNBOOKS: Tuple[EmergencyPayrollRunbookRegistration, ...] = (
+    EmergencyPayrollRunbookRegistration(
+        runbook_id="RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+        title="Emergency Payroll - New Run (T+0)",
+    ),
+    EmergencyPayrollRunbookRegistration(
+        runbook_id="RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH",
+        title="Emergency Payroll - Override Existing Batch",
+    ),
+)
+
+EMERGENCY_PAYROLL_ENVELOPE_TYPES = {
+    "RB-EMERGENCY-PAYROLL-NEW-RUN-T0": "Emergency Payroll - Execution Envelope",
+    "RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH": "Emergency Payroll - Override Envelope",
+}
+
+_FORBIDDEN_EXECUTION_KEYS = {
+    "execute",
+    "execution_job",
+    "payroll_execution",
+    "payment_instruction",
+    "bank_instruction",
+    "fund_movement",
+    "move_funds",
+    "schedule_payroll",
+    "cron",
+    "retry_policy",
+    "payment_rail",
+    "rail_instruction",
+}
+
+
+def _mapping_or_empty(value: object) -> Mapping[str, object]:
+    if isinstance(value, MappingABC):
+        return value
+    return {}
+
+
+def _string_value(payload: Mapping[str, object], key: str) -> str:
+    value = payload.get(key)
+    if isinstance(value, str):
+        return value.strip()
+    return ""
+
+
+def _approval_reference(entry: object) -> str:
+    if entry is True:
+        return "APPROVED"
+    details = _mapping_or_empty(entry)
+    approved = details.get("approved") is True or details.get("present") is True
+    reference = details.get("reference") or details.get("approval_ref")
+    if approved and isinstance(reference, str) and reference.strip():
+        return reference.strip()
+    if approved:
+        return "APPROVED"
+    return ""
+
+
+def _role_approval_reference(approvals: object, role: str) -> str:
+    role_key = role.lower().replace(" ", "_")
+    if isinstance(approvals, MappingABC):
+        for key in (role, role.upper(), role.lower(), role_key):
+            reference = _approval_reference(approvals.get(key))
+            if reference:
+                return reference
+    if isinstance(approvals, list):
+        for entry in approvals:
+            details = _mapping_or_empty(entry)
+            entry_role = details.get("role")
+            if (
+                isinstance(entry_role, str)
+                and entry_role.strip().lower() == role.lower()
+            ):
+                return _approval_reference(entry)
+    return ""
+
+
+def _contains_forbidden_execution_key(value: object) -> Optional[str]:
+    if isinstance(value, MappingABC):
+        for key, nested in value.items():
+            key_text = str(key).strip().lower()
+            if key_text in _FORBIDDEN_EXECUTION_KEYS:
+                return key_text
+            found = _contains_forbidden_execution_key(nested)
+            if found:
+                return found
+    if isinstance(value, list):
+        for nested in value:
+            found = _contains_forbidden_execution_key(nested)
+            if found:
+                return found
+    return None
+
+
+def _evidence_hash(payload: Mapping[str, object]) -> str:
+    evidence = _mapping_or_empty(payload.get("evidence"))
+    explicit = payload.get("evidence_hash") or evidence.get("evidence_hash")
+    if isinstance(explicit, str) and explicit.strip():
+        return explicit.strip()
+    return hashlib.sha256(_canonical_bytes({"evidence": dict(evidence)})).hexdigest()
+
+
 class ArmingStateStore:
     """Thread-safe LICK-anchored state store with PG persistence."""
 
@@ -100,7 +264,7 @@ class ArmingStateStore:
         ON arming_history (component, created_at DESC);
     """
 
-    _COMPONENTS = ("sentinel", "gbcc", "kors")
+    _COMPONENTS = ("sentinel", "gbcc", "kors", EMERGENCY_PAYROLL_COMPONENT)
 
     def __init__(self, *, dsn: str, hmac_key: bytes) -> None:
         if not dsn:
@@ -122,6 +286,9 @@ class ArmingStateStore:
         self._components: Dict[str, ComponentState] = {
             name: ComponentState(name=name) for name in self._COMPONENTS
         }
+        self._components[EMERGENCY_PAYROLL_COMPONENT].state = (
+            EMERGENCY_PAYROLL_READINESS
+        )
         self._init_schema()
         self._reload_from_pg()
 
@@ -166,6 +333,292 @@ class ArmingStateStore:
     def all_states(self) -> Dict[str, Dict[str, Any]]:
         with self._lock:
             return {name: comp.snapshot() for name, comp in self._components.items()}
+
+    def emergency_payroll_runbooks(self) -> Dict[str, Any]:
+        return {
+            "runbooks": [runbook.snapshot() for runbook in EMERGENCY_PAYROLL_RUNBOOKS],
+            "count": len(EMERGENCY_PAYROLL_RUNBOOKS),
+            "execution_disabled": True,
+        }
+
+    def arm_emergency_payroll(
+        self,
+        *,
+        payload: Mapping[str, object],
+        request_signature: str,
+        actor: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        component = EMERGENCY_PAYROLL_COMPONENT
+        with self._write_locks[component]:
+            with self._lock:
+                comp = self._components[component]
+                previous_state = comp.state
+                existing_metadata = dict(comp.metadata)
+
+            evidence_hash = _evidence_hash(payload)
+            failures = self._emergency_payroll_failures(payload, existing_metadata)
+            history_id = str(uuid.uuid4()).lower()
+            decided_at = _utcnow_iso()
+            payload_sha = hashlib.sha256(_canonical_bytes(payload)).hexdigest()
+            used_envelopes = set(existing_metadata.get("used_envelope_ids") or [])
+            envelope_id = _string_value(payload, "envelope_id")
+            accepted = not failures
+            new_state = (
+                EMERGENCY_PAYROLL_ARMED_NON_EXECUTING
+                if accepted
+                else EMERGENCY_PAYROLL_READINESS
+            )
+            decision_type = "ARMED_NON_EXECUTING" if accepted else "ARMING_REJECTED"
+            envelope_payload: Dict[str, Any] = {
+                "history_id": history_id,
+                "component": component,
+                "action": decision_type,
+                "previous_state": previous_state,
+                "new_state": new_state,
+                "timestamp": decided_at,
+                "actor": actor,
+                "decision_type": decision_type,
+                "evidence_hash": evidence_hash,
+                "payload_sha256": payload_sha,
+                "request_signature": request_signature,
+                "failures": failures,
+            }
+            metadata: Dict[str, Any] = {
+                "actor": actor,
+                "decision_type": decision_type,
+                "evidence_hash": evidence_hash,
+                "request_signature": request_signature,
+                "failures": failures,
+                "used_envelope_ids": sorted(used_envelopes),
+            }
+            if accepted:
+                used_envelopes.add(envelope_id)
+                runbook_id = _string_value(payload, "runbook_id")
+                emergency_envelope = EmergencyPayrollEnvelope(
+                    envelope_id=envelope_id,
+                    envelope_type=EMERGENCY_PAYROLL_ENVELOPE_TYPES[runbook_id],
+                    intent_id=_string_value(payload, "intent_id"),
+                    runbook_id=runbook_id,
+                    single_use=True,
+                    non_executing=True,
+                    human_ops_authority=_approval_reference(
+                        payload.get("human_ops_authority")
+                    ),
+                    cfo_approval=_role_approval_reference(
+                        payload.get("approvals"), "CFO"
+                    ),
+                    ceo_approval=_role_approval_reference(
+                        payload.get("approvals"), "CEO"
+                    ),
+                    signed_arming_resolution_ref=_string_value(
+                        payload, "signed_arming_resolution_ref"
+                    ),
+                    evidence_hash=evidence_hash,
+                    pay_pack_version=PAY_PACK_V777,
+                    created_at=decided_at,
+                ).snapshot()
+                envelope_payload["governance_envelope"] = emergency_envelope
+                metadata.update(
+                    {
+                        "current_envelope": emergency_envelope,
+                        "runbooks": [
+                            runbook.snapshot() for runbook in EMERGENCY_PAYROLL_RUNBOOKS
+                        ],
+                        "used_envelope_ids": sorted(used_envelopes),
+                    }
+                )
+
+            envelope_canonical = _canonical_bytes(envelope_payload)
+            envelope_sha = hashlib.sha256(envelope_canonical).hexdigest()
+            envelope_sig = hmac.new(
+                self._hmac_key, envelope_canonical, hashlib.sha256
+            ).hexdigest()
+            self._persist_transition(
+                component=component,
+                action=decision_type,
+                previous_state=previous_state,
+                new_state=new_state,
+                mode=EMERGENCY_PAYROLL_MODE,
+                payload_sha256=evidence_hash,
+                history_id=history_id,
+                envelope=envelope_payload,
+                envelope_sha=envelope_sha,
+                envelope_sig=envelope_sig,
+                armed_at=decided_at,
+                metadata=metadata,
+            )
+            with self._lock:
+                comp = self._components[component]
+                comp.state = new_state
+                comp.mode = EMERGENCY_PAYROLL_MODE
+                comp.armed_at = decided_at if accepted else None
+                comp.last_payload_sha256 = evidence_hash
+                comp.history_id = history_id
+                comp.metadata = metadata
+                snapshot = comp.snapshot()
+            return {
+                "component": component,
+                "state": snapshot["state"],
+                "accepted": accepted,
+                "failures": failures,
+                "history_id": history_id,
+                "evidence_hash": evidence_hash,
+                "envelope_sha256": envelope_sha,
+                "envelope_signature": envelope_sig,
+                "signature_algo": "HMAC-SHA256",
+                "runbooks": [
+                    runbook.snapshot() for runbook in EMERGENCY_PAYROLL_RUNBOOKS
+                ],
+            }
+
+    def revoke_emergency_payroll(
+        self,
+        *,
+        payload: Mapping[str, object],
+        request_signature: str,
+        actor: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        component = EMERGENCY_PAYROLL_COMPONENT
+        reason = _string_value(payload, "revocation_reason")
+        if not reason:
+            raise ValueError("revocation_reason is required")
+        with self._write_locks[component]:
+            with self._lock:
+                comp = self._components[component]
+                previous_state = comp.state
+                existing_metadata = dict(comp.metadata)
+            evidence_hash = _evidence_hash(payload)
+            history_id = str(uuid.uuid4()).lower()
+            decided_at = _utcnow_iso()
+            payload_sha = hashlib.sha256(_canonical_bytes(payload)).hexdigest()
+            envelope_payload = {
+                "history_id": history_id,
+                "component": component,
+                "action": "REVOKE_ARMING",
+                "previous_state": previous_state,
+                "new_state": EMERGENCY_PAYROLL_READINESS,
+                "timestamp": decided_at,
+                "actor": actor,
+                "decision_type": "REVOCATION",
+                "evidence_hash": evidence_hash,
+                "payload_sha256": payload_sha,
+                "request_signature": request_signature,
+                "revocation_reason": reason,
+            }
+            envelope_canonical = _canonical_bytes(envelope_payload)
+            envelope_sha = hashlib.sha256(envelope_canonical).hexdigest()
+            envelope_sig = hmac.new(
+                self._hmac_key, envelope_canonical, hashlib.sha256
+            ).hexdigest()
+            metadata = {
+                "actor": actor,
+                "decision_type": "REVOCATION",
+                "evidence_hash": evidence_hash,
+                "request_signature": request_signature,
+                "revocation_reason": reason,
+                "used_envelope_ids": list(
+                    existing_metadata.get("used_envelope_ids") or []
+                ),
+            }
+            self._persist_transition(
+                component=component,
+                action="REVOKE_ARMING",
+                previous_state=previous_state,
+                new_state=EMERGENCY_PAYROLL_READINESS,
+                mode=EMERGENCY_PAYROLL_MODE,
+                payload_sha256=evidence_hash,
+                history_id=history_id,
+                envelope=envelope_payload,
+                envelope_sha=envelope_sha,
+                envelope_sig=envelope_sig,
+                armed_at=decided_at,
+                metadata=metadata,
+            )
+            with self._lock:
+                comp = self._components[component]
+                comp.state = EMERGENCY_PAYROLL_READINESS
+                comp.mode = EMERGENCY_PAYROLL_MODE
+                comp.armed_at = None
+                comp.last_payload_sha256 = evidence_hash
+                comp.history_id = history_id
+                comp.metadata = metadata
+                snapshot = comp.snapshot()
+            return {
+                "component": component,
+                "state": snapshot["state"],
+                "history_id": history_id,
+                "evidence_hash": evidence_hash,
+                "envelope_sha256": envelope_sha,
+                "envelope_signature": envelope_sig,
+                "signature_algo": "HMAC-SHA256",
+            }
+
+    def _emergency_payroll_failures(
+        self, payload: Mapping[str, object], existing_metadata: Mapping[str, object]
+    ) -> list[str]:
+        failures: list[str] = []
+        runbook_id = _string_value(payload, "runbook_id")
+        registered_runbooks = {
+            runbook.runbook_id for runbook in EMERGENCY_PAYROLL_RUNBOOKS
+        }
+        if runbook_id not in registered_runbooks:
+            failures.append(
+                "runbook_id must be one of the registered emergency payroll runbooks"
+            )
+        envelope_type = _string_value(payload, "envelope_type")
+        expected_envelope_type = EMERGENCY_PAYROLL_ENVELOPE_TYPES.get(runbook_id)
+        if not expected_envelope_type or envelope_type != expected_envelope_type:
+            failures.append(
+                "envelope_type must match the selected emergency payroll runbook"
+            )
+        intent_id = _string_value(payload, "intent_id")
+        if not intent_id:
+            failures.append("intent_id is required")
+        envelope_id = _string_value(payload, "envelope_id")
+        if not envelope_id:
+            failures.append("envelope_id is required")
+        used_envelopes = set(existing_metadata.get("used_envelope_ids") or [])
+        if envelope_id and envelope_id in used_envelopes:
+            failures.append("envelope_id is single-use and has already been consumed")
+        if not _string_value(payload, "signed_arming_resolution_ref"):
+            failures.append("signed_arming_resolution_ref is required")
+        human_ops_ref = _approval_reference(payload.get("human_ops_authority"))
+        if not human_ops_ref:
+            failures.append("Human Ops authority is required")
+        approvals = payload.get("approvals")
+        if not _role_approval_reference(approvals, "CFO"):
+            failures.append("CFO approval is required")
+        if not _role_approval_reference(approvals, "CEO"):
+            failures.append("CEO approval is required")
+        evidence = _mapping_or_empty(payload.get("evidence"))
+        pay_pack_version = evidence.get("pay_pack_version") or evidence.get("version")
+        if pay_pack_version != PAY_PACK_V777:
+            failures.append("Pay Pack v7.7.7 presence is required")
+        pay_pack_ref = evidence.get("pay_pack_reference") or evidence.get(
+            "pay_pack_sha256"
+        )
+        if not isinstance(pay_pack_ref, str) or not pay_pack_ref.strip():
+            failures.append("Pay Pack v7.7.7 reference or hash is required")
+        if (
+            evidence.get("complete") is not True
+            and payload.get("evidence_complete") is not True
+        ):
+            failures.append("evidence completeness check must pass")
+        if (
+            evidence.get("framework_intact") is not True
+            and payload.get("evidence_framework_intact") is not True
+        ):
+            failures.append("evidence framework must be intact")
+        if payload.get("execution_flag") is True:
+            if not isinstance(payload.get("execution_intent_object"), MappingABC):
+                failures.append(
+                    "execution_flag requires a separate execution_intent_object"
+                )
+            failures.append("execution flags are outside READINESS to ARMING scope")
+        forbidden_key = _contains_forbidden_execution_key(payload)
+        if forbidden_key:
+            failures.append(f"executable instruction key is forbidden: {forbidden_key}")
+        return failures
 
     def arm_component(
         self,
@@ -264,6 +717,7 @@ class ArmingStateStore:
             sentinel = self._components["sentinel"]
             gbcc = self._components["gbcc"]
             kors = self._components["kors"]
+            emergency_payroll = self._components[EMERGENCY_PAYROLL_COMPONENT]
 
             sentinel_active = sentinel.state == "ARMED"
             gbcc_active = gbcc.state == "ARMED"
@@ -276,11 +730,13 @@ class ArmingStateStore:
                 "sentinel": "ACTIVE" if sentinel_active else sentinel.state,
                 "gbcc": "ACTIVE" if gbcc_active else gbcc.state,
                 "kors": "ACTIVE" if kors_active else "INACTIVE",
+                "emergency_payroll": emergency_payroll.state,
                 "global_autonomy_state": "ACTIVE" if global_active else "INACTIVE",
                 "components": {
                     "sentinel": sentinel.snapshot(),
                     "gbcc": gbcc.snapshot(),
                     "kors": kors.snapshot(),
+                    "emergency_payroll": emergency_payroll.snapshot(),
                 },
                 "as_of": _utcnow_iso(),
             }
