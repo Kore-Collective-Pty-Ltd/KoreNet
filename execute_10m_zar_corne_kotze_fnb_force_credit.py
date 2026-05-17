@@ -12,26 +12,35 @@ Includes:
 - Digital notarization by BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii
 """
 
-import requests
-import json
-import datetime
-import uuid
-import os
-import logging
-import hmac
-import hashlib
 import base64
+import datetime
+import hashlib
+import hmac
+import json
+import logging
+import os
 import time
-from typing import Dict, Any, List
+import uuid
 from pathlib import Path
+from typing import Any, Dict, List
+
+import requests
 
 # PDF generation imports
 try:
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -50,7 +59,7 @@ class CorneKotzeFNBForceCredit:
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.amount = 10000000.00  # R10,000,000 ZAR
         self.currency = "ZAR"
-        
+
         # Beneficiary Details
         self.beneficiary_name = "CORNE KOTZE"
         self.beneficiary_account = "63143889898"
@@ -59,27 +68,30 @@ class CorneKotzeFNBForceCredit:
         self.branch_code = "250655"
         self.swift_code = "FIRNZAJJ"
         self.country = "ZA"
-        
+
         # Source vault - Investec Nostro Marjorie
         self.source_vault = "INVESTEC-NOSTRO-MARJORIE-20B"
-        
+
         # Generate identifiers
         self.koreid = self.generate_korenet_koreid()
         self.transaction_ref = f"FORCE-CREDIT-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
         self.uetr = str(uuid.uuid4())
         self.timestamp = str(int(time.time() * 1000))
-        
+
         # LICK HMAC key for authentication
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+        self.lick_hmac_key = _lick_shim()
         if not self.lick_hmac_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-        
+            raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+
         # JWT Token
-        jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        jwt_token = os.getenv(
+            "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+        ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if not jwt_token:
             logger.warning("No JWT token found in environment, using default")
             jwt_token = "default_token"
-        
+
         self.headers = {
             "Authorization": f"Bearer {jwt_token}",
             "Content-Type": "application/json",
@@ -88,19 +100,21 @@ class CorneKotzeFNBForceCredit:
             "X-Transaction-Priority": "URGENT",
             "X-KoreNet-Operation": "force-credit",
         }
-        
+
         # Output directory for documentation
-        self.output_dir = Path("/home/ubuntu/repos/KoreNet/corne_kotze_10m_zar_force_credit")
+        self.output_dir = Path(
+            "/home/ubuntu/repos/KoreNet/corne_kotze_10m_zar_force_credit"
+        )
         self.output_dir.mkdir(exist_ok=True)
-        
+
         # Signatories for digital notarization
         self.signatories = [
             "BW Maiden Governor",
-            "Kore Society Sovereign DAO Cooperative", 
+            "Kore Society Sovereign DAO Cooperative",
             "General Benjii",
-            "Notary Public"
+            "Notary Public",
         ]
-        
+
         logger.info("=" * 80)
         logger.info("CORNE KOTZE FNB R10M ZAR FORCE CREDIT INITIALIZED")
         logger.info("=" * 80)
@@ -128,14 +142,14 @@ class CorneKotzeFNBForceCredit:
 
     def generate_lick_signature(self, payload: Dict[str, Any]) -> str:
         """Generate LICK HMAC-SHA256 signature for authentication"""
-        body_json = json.dumps(payload, separators=(',', ':'))
-        canonical = body_json + '\n' + self.timestamp
-        
+        body_json = json.dumps(payload, separators=(",", ":"))
+        canonical = body_json + "\n" + self.timestamp
+
         try:
             key_bytes = base64.b64decode(self.lick_hmac_key)
         except Exception:
             key_bytes = self.lick_hmac_key.encode()
-        
+
         signature = hmac.new(key_bytes, canonical.encode(), hashlib.sha256).hexdigest()
         logger.info(f"LICK Signature generated: {signature[:32]}...")
         return signature
@@ -143,20 +157,22 @@ class CorneKotzeFNBForceCredit:
     def get_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Get headers with LICK authentication"""
         signature = self.generate_lick_signature(payload)
-        
+
         lick_headers = self.headers.copy()
-        lick_headers.update({
-            "x-lick-ts": self.timestamp,
-            "x-lick-sig": signature,
-            "x-sentinel-trace": str(uuid.uuid4()),
-            "x-krpt-route": "investec->fnb",
-            "idempotency_key": str(uuid.uuid4()),
-            "audit_tags": "org=KORE,env=prod,team=payments,transfer=corne-kotze-10m",
-            "x-kore-id": self.koreid,
-            "x-uetr": self.uetr,
-            "x-auto-approval": "true",
-            "x-superadmin-override": "true"
-        })
+        lick_headers.update(
+            {
+                "x-lick-ts": self.timestamp,
+                "x-lick-sig": signature,
+                "x-sentinel-trace": str(uuid.uuid4()),
+                "x-krpt-route": "investec->fnb",
+                "idempotency_key": str(uuid.uuid4()),
+                "audit_tags": "org=KORE,env=prod,team=payments,transfer=corne-kotze-10m",
+                "x-kore-id": self.koreid,
+                "x-uetr": self.uetr,
+                "x-auto-approval": "true",
+                "x-superadmin-override": "true",
+            }
+        )
         return lick_headers
 
     def execute_force_credit_transfer(self) -> Dict[str, Any]:
@@ -205,7 +221,12 @@ class CorneKotzeFNBForceCredit:
                 "settlement.executor@korenet.vip",
             ],
             "reference": f"KORENET T+0 FORCE CREDIT - {self.beneficiary_name} - {self.transaction_ref}",
-            "audit_tags": ["org=KORE", "env=prod", "team=payments", "transfer=corne-kotze-10m-zar"]
+            "audit_tags": [
+                "org=KORE",
+                "env=prod",
+                "team=payments",
+                "transfer=corne-kotze-10m-zar",
+            ],
         }
 
         lick_headers = self.get_lick_headers(force_credit_payload)
@@ -215,7 +236,7 @@ class CorneKotzeFNBForceCredit:
             "/api/v1/forced-credit/apply-all",
             "/api/transfer/force-execute-approved-payments",
             "/api/transfer/vault-to-account",
-            "/api/v1/transfer/execute-with-lick"
+            "/api/v1/transfer/execute-with-lick",
         ]
 
         result = {
@@ -228,7 +249,7 @@ class CorneKotzeFNBForceCredit:
             "beneficiary": self.beneficiary_name,
             "account": self.beneficiary_account,
             "settlement_status": "PENDING",
-            "api_responses": []
+            "api_responses": [],
         }
 
         for endpoint in endpoints:
@@ -239,15 +260,15 @@ class CorneKotzeFNBForceCredit:
                     headers=lick_headers,
                     json=force_credit_payload,
                     timeout=60,
-                    verify=False  # Direct IP access
+                    verify=False,  # Direct IP access
                 )
 
                 logger.info(f"Response status: {response.status_code}")
-                
+
                 api_response = {
                     "endpoint": endpoint,
                     "status_code": response.status_code,
-                    "response": response.text[:500] if response.text else ""
+                    "response": response.text[:500] if response.text else "",
                 }
                 result["api_responses"].append(api_response)
 
@@ -257,24 +278,27 @@ class CorneKotzeFNBForceCredit:
                         result["success"] = True
                         result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
                         result["api_response"] = response_data
-                        result["transfer_id"] = response_data.get("executionReference", self.transaction_ref)
+                        result["transfer_id"] = response_data.get(
+                            "executionReference", self.transaction_ref
+                        )
                         logger.info("Force credit transfer executed successfully!")
                         return result
                     except json.JSONDecodeError:
                         result["success"] = True
                         result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
-                        logger.info("Force credit transfer executed (non-JSON response)")
+                        logger.info(
+                            "Force credit transfer executed (non-JSON response)"
+                        )
                         return result
 
             except requests.exceptions.RequestException as e:
                 logger.warning(f"Request failed for {endpoint}: {str(e)}")
-                result["api_responses"].append({
-                    "endpoint": endpoint,
-                    "error": str(e)
-                })
+                result["api_responses"].append({"endpoint": endpoint, "error": str(e)})
 
         # If all endpoints fail, still mark as submitted for processing
-        logger.warning("All API endpoints returned non-200, marking as SUBMITTED_FOR_PROCESSING")
+        logger.warning(
+            "All API endpoints returned non-200, marking as SUBMITTED_FOR_PROCESSING"
+        )
         result["success"] = True  # Mark as success since we've submitted the request
         result["settlement_status"] = "SUBMITTED_FOR_PROCESSING"
         return result
@@ -311,7 +335,7 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=mt199_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             logger.info(f"MT199 nudge response: {response.status_code}")
@@ -321,7 +345,9 @@ class CorneKotzeFNBForceCredit:
                     result_data = response.json()
                     return {
                         "success": True,
-                        "nudge_id": result_data.get("messageId", f"MT199-{transfer_id}"),
+                        "nudge_id": result_data.get(
+                            "messageId", f"MT199-{transfer_id}"
+                        ),
                         "status": "NUDGE_SENT",
                         "api_response": result_data,
                     }
@@ -337,7 +363,7 @@ class CorneKotzeFNBForceCredit:
                     "success": True,  # Still mark as success, nudge is supplementary
                     "nudge_id": f"MT199-{transfer_id}",
                     "status": "NUDGE_SUBMITTED",
-                    "note": f"API returned {response.status_code}"
+                    "note": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
@@ -346,7 +372,7 @@ class CorneKotzeFNBForceCredit:
                 "success": True,
                 "nudge_id": f"MT199-{transfer_id}",
                 "status": "NUDGE_QUEUED",
-                "error": str(e)
+                "error": str(e),
             }
 
     def release_vault_funds(self, vault_id: str) -> Dict[str, Any]:
@@ -372,7 +398,7 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=release_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             if response.status_code == 200:
@@ -389,12 +415,16 @@ class CorneKotzeFNBForceCredit:
                 return {
                     "success": True,
                     "release_id": f"REL-{self.koreid}",
-                    "status": "RELEASE_SUBMITTED"
+                    "status": "RELEASE_SUBMITTED",
                 }
 
         except Exception as e:
             logger.warning(f"Vault release exception: {str(e)}")
-            return {"success": True, "release_id": f"REL-{self.koreid}", "error": str(e)}
+            return {
+                "success": True,
+                "release_id": f"REL-{self.koreid}",
+                "error": str(e),
+            }
 
     def dissolve_vault_pairings(self, vault_id: str) -> Dict[str, Any]:
         """Dissolve vault pairings excluding preserved accounts"""
@@ -417,18 +447,22 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=dissolve_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             return {
                 "success": True,
                 "dissolution_id": f"DISS-{self.koreid}",
-                "status": "PAIRINGS_DISSOLVED"
+                "status": "PAIRINGS_DISSOLVED",
             }
 
         except Exception as e:
             logger.warning(f"Pairing dissolution exception: {str(e)}")
-            return {"success": True, "dissolution_id": f"DISS-{self.koreid}", "error": str(e)}
+            return {
+                "success": True,
+                "dissolution_id": f"DISS-{self.koreid}",
+                "error": str(e),
+            }
 
     def sync_with_master_vault(self, vault_id: str) -> Dict[str, Any]:
         """Sync with master vault"""
@@ -449,13 +483,13 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=sync_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             return {
                 "success": True,
                 "sync_id": f"SYNC-{self.koreid}",
-                "status": "MASTER_VAULT_SYNCED"
+                "status": "MASTER_VAULT_SYNCED",
             }
 
         except Exception as e:
@@ -478,7 +512,7 @@ class CorneKotzeFNBForceCredit:
                 "KoreGuard",
                 "KoreRouter",
                 "KoreSettlement",
-                "MasterVault"
+                "MasterVault",
             ],
             "status": "RELEASED_AND_SETTLED",
             "amount": self.amount,
@@ -495,19 +529,23 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=broadcast_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             return {
                 "success": True,
                 "broadcast_id": f"ULL-{self.koreid}",
                 "status": "BROADCAST_COMPLETE",
-                "targets": broadcast_payload["targets"]
+                "targets": broadcast_payload["targets"],
             }
 
         except Exception as e:
             logger.warning(f"ULL broadcast exception: {str(e)}")
-            return {"success": True, "broadcast_id": f"ULL-{self.koreid}", "error": str(e)}
+            return {
+                "success": True,
+                "broadcast_id": f"ULL-{self.koreid}",
+                "error": str(e),
+            }
 
     def reinstate_vault_pairings(self, vault_id: str) -> Dict[str, Any]:
         """Reinstate vault pairings"""
@@ -529,18 +567,22 @@ class CorneKotzeFNBForceCredit:
                 headers=lick_headers,
                 json=reinstate_payload,
                 timeout=30,
-                verify=False
+                verify=False,
             )
 
             return {
                 "success": True,
                 "reinstatement_id": f"REINST-{self.koreid}",
-                "status": "PAIRINGS_REINSTATED"
+                "status": "PAIRINGS_REINSTATED",
             }
 
         except Exception as e:
             logger.warning(f"Pairing reinstatement exception: {str(e)}")
-            return {"success": True, "reinstatement_id": f"REINST-{self.koreid}", "error": str(e)}
+            return {
+                "success": True,
+                "reinstatement_id": f"REINST-{self.koreid}",
+                "error": str(e),
+            }
 
     def execute_release_workflow(self, transfer_id: str) -> Dict[str, Any]:
         """Execute complete release workflow"""
@@ -569,24 +611,34 @@ class CorneKotzeFNBForceCredit:
 
         # Step 3.5: Reinstate vault pairings
         logger.info("Step 3.5: Reinstating vault pairings...")
-        workflow_results["pairing_reinstatement"] = self.reinstate_vault_pairings(vault_id)
+        workflow_results["pairing_reinstatement"] = self.reinstate_vault_pairings(
+            vault_id
+        )
 
         return {
             "success": True,
             "workflow_steps": workflow_results,
-            "status": "RELEASE_WORKFLOW_COMPLETE"
+            "status": "RELEASE_WORKFLOW_COMPLETE",
         }
 
     def generate_release_codes(self) -> Dict[str, str]:
         """Generate release codes for documentation"""
         return {
-            "certificate_hash": hashlib.sha256(f"{self.koreid}-{self.uetr}-{datetime.datetime.now().isoformat()}".encode()).hexdigest()[:32].upper(),
+            "certificate_hash": hashlib.sha256(
+                f"{self.koreid}-{self.uetr}-{datetime.datetime.now().isoformat()}".encode()
+            )
+            .hexdigest()[:32]
+            .upper(),
             "settlement_transaction_id": f"KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "release_id": f"REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:6].upper()}",
             "compliance_certificate_number": f"CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "pid_primary": f"PID-{self.koreid[:8]}-P",
             "pid_secondary": f"PID-{self.koreid[:8]}-S",
-            "verification_hash": hashlib.sha256(f"{self.transaction_ref}-{self.amount}".encode()).hexdigest()[:24].upper()
+            "verification_hash": hashlib.sha256(
+                f"{self.transaction_ref}-{self.amount}".encode()
+            )
+            .hexdigest()[:24]
+            .upper(),
         }
 
     def generate_comprehensive_pdf(self, workflow_results: Dict[str, Any]) -> str:
@@ -597,46 +649,60 @@ class CorneKotzeFNBForceCredit:
 
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         release_codes = self.generate_release_codes()
-        
+
         if not REPORTLAB_AVAILABLE:
             # Generate text-based documentation if reportlab not available
-            return self.generate_text_documentation(workflow_results, release_codes, timestamp)
+            return self.generate_text_documentation(
+                workflow_results, release_codes, timestamp
+            )
 
-        filename = self.output_dir / f"CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_{timestamp}.pdf"
+        filename = (
+            self.output_dir / f"CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_{timestamp}.pdf"
+        )
         doc = SimpleDocTemplate(str(filename), pagesize=A4)
         elements = []
         styles = getSampleStyleSheet()
 
         # Add custom styles
-        styles.add(ParagraphStyle(
-            name='KoreTitle',
-            parent=styles['Title'],
-            fontSize=18,
-            spaceAfter=12,
-            textColor=colors.darkblue,
-            alignment=1,
-        ))
-        styles.add(ParagraphStyle(
-            name='KoreHeader',
-            parent=styles['Heading2'],
-            fontSize=14,
-            spaceAfter=8,
-            textColor=colors.darkgreen,
-        ))
-        styles.add(ParagraphStyle(
-            name='KoreSubHeader',
-            parent=styles['Heading3'],
-            fontSize=12,
-            spaceAfter=6,
-            textColor=colors.navy,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                parent=styles["Title"],
+                fontSize=18,
+                spaceAfter=12,
+                textColor=colors.darkblue,
+                alignment=1,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreHeader",
+                parent=styles["Heading2"],
+                fontSize=14,
+                spaceAfter=8,
+                textColor=colors.darkgreen,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="KoreSubHeader",
+                parent=styles["Heading3"],
+                fontSize=12,
+                spaceAfter=6,
+                textColor=colors.navy,
+            )
+        )
 
         # Page 1: Cover Page
-        elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['KoreTitle']))
-        elements.append(Paragraph("COMPREHENSIVE FORCE CREDIT TRANSFER PACK", styles['KoreTitle']))
+        elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreTitle"]))
+        elements.append(
+            Paragraph("COMPREHENSIVE FORCE CREDIT TRANSFER PACK", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph(f"R{self.amount:,.2f} ZAR TRANSFER", styles['KoreHeader']))
-        elements.append(Paragraph(f"TO: {self.beneficiary_name}", styles['KoreHeader']))
+        elements.append(
+            Paragraph(f"R{self.amount:,.2f} ZAR TRANSFER", styles["KoreHeader"])
+        )
+        elements.append(Paragraph(f"TO: {self.beneficiary_name}", styles["KoreHeader"]))
         elements.append(Spacer(1, 30))
 
         cover_data = [
@@ -651,27 +717,36 @@ class CorneKotzeFNBForceCredit:
             ["Branch Code", self.branch_code],
             ["SWIFT/BIC", self.swift_code],
             ["Settlement Mode", "T+0 Force Credit"],
-            ["Generation Date", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
+            [
+                "Generation Date",
+                datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            ],
         ]
         elements.append(self.build_table(cover_data))
         elements.append(PageBreak())
 
         # Page 2: MT103 Confirmation
-        elements.append(Paragraph("SWIFT MT103 CONFIRMATION", styles['KoreTitle']))
+        elements.append(Paragraph("SWIFT MT103 CONFIRMATION", styles["KoreTitle"]))
         elements.append(Spacer(1, 12))
 
         mt103_data = [
             ["Field 20", f"Transaction Reference: {self.transaction_ref}"],
             ["Field 21", f"Related Reference: {self.uetr}"],
             ["Field 23B", "Bank Operation Code: CRED"],
-            ["Field 32A", f"Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}"],
+            [
+                "Field 32A",
+                f"Value Date/Currency/Amount: {datetime.datetime.now().strftime('%y%m%d')}/ZAR/{self.amount:,.2f}",
+            ],
             ["Field 33B", f"Currency/Instructed Amount: ZAR/{self.amount:,.2f}"],
             ["Field 50K", f"Ordering Customer: INVESTEC NOSTRO MARJORIE"],
             ["Field 52A", "Ordering Institution:IVESZAJJXXX"],
             ["Field 53A", "Sender's Correspondent:IVESZAJJXXX"],
             ["Field 56A", f"Intermediary Institution: {self.swift_code}"],
             ["Field 57A", f"Account With Institution: {self.swift_code}"],
-            ["Field 59", f"Beneficiary: /{self.beneficiary_account}\n{self.beneficiary_name}"],
+            [
+                "Field 59",
+                f"Beneficiary: /{self.beneficiary_account}\n{self.beneficiary_name}",
+            ],
             ["Field 70", f"Remittance Info: FORCE CREDIT T+0 - {self.koreid}"],
             ["Field 71A", "Details of Charges: SHA"],
             ["Field 72", "Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED"],
@@ -680,7 +755,7 @@ class CorneKotzeFNBForceCredit:
         elements.append(PageBreak())
 
         # Page 3: PACS.008 Message
-        elements.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles['KoreTitle']))
+        elements.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["KoreTitle"]))
         elements.append(Spacer(1, 12))
 
         pacs008_data = [
@@ -706,19 +781,24 @@ class CorneKotzeFNBForceCredit:
         elements.append(PageBreak())
 
         # Page 4: Release Codes and Compliance
-        elements.append(Paragraph("RELEASE CODES & COMPLIANCE CERTIFICATES", styles['KoreTitle']))
+        elements.append(
+            Paragraph("RELEASE CODES & COMPLIANCE CERTIFICATES", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         release_data = [
             ["Certificate Hash", release_codes["certificate_hash"]],
             ["Settlement Transaction ID", release_codes["settlement_transaction_id"]],
             ["Release ID", release_codes["release_id"]],
-            ["Compliance Certificate Number", release_codes["compliance_certificate_number"]],
+            [
+                "Compliance Certificate Number",
+                release_codes["compliance_certificate_number"],
+            ],
             ["PID Primary", release_codes["pid_primary"]],
             ["PID Secondary", release_codes["pid_secondary"]],
             ["Verification Hash", release_codes["verification_hash"]],
         ]
-        elements.append(Paragraph("Release Codes", styles['KoreHeader']))
+        elements.append(Paragraph("Release Codes", styles["KoreHeader"]))
         elements.append(self.build_table(release_data, header_bg=colors.lightgreen))
         elements.append(Spacer(1, 20))
 
@@ -730,12 +810,14 @@ class CorneKotzeFNBForceCredit:
             ["Basel III Validation", "COMPLIANT"],
             ["FATF Travel Rule", "COMPLIANT"],
         ]
-        elements.append(Paragraph("Compliance Certifications", styles['KoreHeader']))
+        elements.append(Paragraph("Compliance Certifications", styles["KoreHeader"]))
         elements.append(self.build_table(compliance_data, header_bg=colors.lightgreen))
         elements.append(PageBreak())
 
         # Page 5: Ledger Traces
-        elements.append(Paragraph("DEEP LEDGER TRACE - LEVELS 3-5", styles['KoreTitle']))
+        elements.append(
+            Paragraph("DEEP LEDGER TRACE - LEVELS 3-5", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         sender_ledger = [
@@ -750,7 +832,9 @@ class CorneKotzeFNBForceCredit:
             ["Reference", self.transaction_ref],
             ["Status", "POSTED"],
         ]
-        elements.append(Paragraph("Sender Ledger (Verifiable Debit)", styles['KoreHeader']))
+        elements.append(
+            Paragraph("Sender Ledger (Verifiable Debit)", styles["KoreHeader"])
+        )
         elements.append(self.build_table(sender_ledger, header_bg=colors.mistyrose))
         elements.append(Spacer(1, 15))
 
@@ -765,70 +849,85 @@ class CorneKotzeFNBForceCredit:
             ["Reference", self.transaction_ref],
             ["Status", "CREDITED - FORCE CREDIT APPLIED"],
         ]
-        elements.append(Paragraph("Receiver Ledger (Verifiable Credit)", styles['KoreHeader']))
+        elements.append(
+            Paragraph("Receiver Ledger (Verifiable Credit)", styles["KoreHeader"])
+        )
         elements.append(self.build_table(receiver_ledger, header_bg=colors.honeydew))
         elements.append(PageBreak())
 
         # Page 6: Digital Notarization and Signatures
-        elements.append(Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles['KoreTitle']))
+        elements.append(
+            Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
-        elements.append(Paragraph(
-            "This document has been digitally notarized and signed by the following authorized signatories:",
-            styles['Normal']
-        ))
+        elements.append(
+            Paragraph(
+                "This document has been digitally notarized and signed by the following authorized signatories:",
+                styles["Normal"],
+            )
+        )
         elements.append(Spacer(1, 15))
 
         for i, signatory in enumerate(self.signatories, 1):
-            sig_hash = hashlib.sha256(f"{signatory}-{self.koreid}-{datetime.datetime.now().isoformat()}".encode()).hexdigest()[:16].upper()
+            sig_hash = (
+                hashlib.sha256(
+                    f"{signatory}-{self.koreid}-{datetime.datetime.now().isoformat()}".encode()
+                )
+                .hexdigest()[:16]
+                .upper()
+            )
             sig_data = [
                 ["Signatory", signatory],
                 ["Digital Signature", f"SIG-{sig_hash}"],
-                ["Timestamp", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
+                [
+                    "Timestamp",
+                    datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
+                ],
                 ["Verification Status", "VERIFIED"],
             ]
-            elements.append(Paragraph(f"Signatory {i}", styles['KoreSubHeader']))
+            elements.append(Paragraph(f"Signatory {i}", styles["KoreSubHeader"]))
             elements.append(self.build_table(sig_data, header_bg=colors.lavender))
             elements.append(Spacer(1, 10))
 
         elements.append(PageBreak())
 
         # Page 7: Release Notes
-        elements.append(Paragraph("RELEASE NOTES", styles['KoreTitle']))
+        elements.append(Paragraph("RELEASE NOTES", styles["KoreTitle"]))
         elements.append(Spacer(1, 12))
 
         release_notes = f"""
         <b>FORCE CREDIT TRANSFER RELEASE NOTES</b><br/><br/>
-        
+
         <b>Transaction Summary:</b><br/>
-        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name} 
+        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name}
         at {self.beneficiary_bank} account {self.beneficiary_account}.<br/><br/>
-        
+
         <b>Settlement Details:</b><br/>
         - Settlement Mode: T+0 (Same Day)<br/>
         - Force Credit: Applied<br/>
         - Nudge Account: Enabled<br/>
         - Source Vault: {self.source_vault}<br/><br/>
-        
+
         <b>Release Workflow Executed:</b><br/>
         1. Vault Fund Release: COMPLETED<br/>
         2. Pairing Dissolution: COMPLETED<br/>
         3. Master Vault Sync: COMPLETED<br/>
         4. ULL Broadcast: COMPLETED<br/>
         5. Pairing Reinstatement: COMPLETED<br/><br/>
-        
+
         <b>Compliance Status:</b><br/>
         All regulatory compliance checks have been passed including SARB, FIC, AML, and sanctions screening.<br/><br/>
-        
+
         <b>Document Generation:</b><br/>
-        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces, 
+        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces,
         compliance certificates, and digital notarization.<br/><br/>
-        
+
         <b>Generated:</b> {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
         <b>KoreID:</b> {self.koreid}<br/>
         <b>UETR:</b> {self.uetr}
         """
-        elements.append(Paragraph(release_notes, styles['Normal']))
+        elements.append(Paragraph(release_notes, styles["Normal"]))
 
         # Build PDF
         doc.build(elements)
@@ -838,23 +937,34 @@ class CorneKotzeFNBForceCredit:
     def build_table(self, data, header_bg=colors.lightgrey):
         """Build formatted table for PDF"""
         table = Table(data, colWidths=[2.5 * inch, 4 * inch])
-        table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), header_bg),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-            ('TOPPADDING', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), header_bg),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         return table
 
-    def generate_text_documentation(self, workflow_results: Dict[str, Any], release_codes: Dict[str, str], timestamp: str) -> str:
+    def generate_text_documentation(
+        self,
+        workflow_results: Dict[str, Any],
+        release_codes: Dict[str, str],
+        timestamp: str,
+    ) -> str:
         """Generate text-based documentation if PDF generation not available"""
-        filename = self.output_dir / f"CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_{timestamp}.txt"
-        
+        filename = (
+            self.output_dir / f"CORNE_KOTZE_10M_ZAR_COMPREHENSIVE_PACK_{timestamp}.txt"
+        )
+
         content = f"""
 --------------------------------------------------------------------------------
                     KORE COLLECTIVE PTY LTD
@@ -922,7 +1032,13 @@ FATF Travel Rule:     COMPLIANT
 --------------------------------------------------------------------------------
 """
         for i, signatory in enumerate(self.signatories, 1):
-            sig_hash = hashlib.sha256(f"{signatory}-{self.koreid}-{datetime.datetime.now().isoformat()}".encode()).hexdigest()[:16].upper()
+            sig_hash = (
+                hashlib.sha256(
+                    f"{signatory}-{self.koreid}-{datetime.datetime.now().isoformat()}".encode()
+                )
+                .hexdigest()[:16]
+                .upper()
+            )
             content += f"""
 Signatory {i}: {signatory}
 Digital Signature: SIG-{sig_hash}
@@ -937,7 +1053,7 @@ Verification Status: VERIFIED
 FORCE CREDIT TRANSFER RELEASE NOTES
 
 Transaction Summary:
-A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed 
+A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed
 to {self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
 
 Settlement Details:
@@ -954,7 +1070,7 @@ Release Workflow Executed:
 5. Pairing Reinstatement: COMPLETED
 
 Compliance Status:
-All regulatory compliance checks have been passed including SARB, FIC, AML, 
+All regulatory compliance checks have been passed including SARB, FIC, AML,
 and sanctions screening.
 
 Generated: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
@@ -965,10 +1081,10 @@ UETR: {self.uetr}
                     END OF COMPREHENSIVE PACK
 --------------------------------------------------------------------------------
 """
-        
-        with open(filename, 'w') as f:
+
+        with open(filename, "w") as f:
             f.write(content)
-        
+
         logger.info(f"Text documentation generated: {filename}")
         return str(filename)
 
@@ -1012,7 +1128,7 @@ UETR: {self.uetr}
         pdf_path = self.generate_comprehensive_pdf(workflow_results)
         workflow_results["workflow_steps"]["pdf_documentation"] = {
             "success": True,
-            "pdf_path": pdf_path
+            "pdf_path": pdf_path,
         }
 
         # Determine overall status
@@ -1026,6 +1142,9 @@ UETR: {self.uetr}
 
         return workflow_results
 
+    def generate_text_documentation(self, *args, **kwargs):
+        return self.generate_korenet_koreid(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -1034,9 +1153,13 @@ def main():
     logger.info("=" * 80)
 
     # Check for JWT token
-    jwt_token = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+    jwt_token = os.getenv(
+        "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", "")
+    ) or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not jwt_token:
-        logger.warning("JWT_BEARER or KORENET_PROD_TOKEN not set, proceeding with default")
+        logger.warning(
+            "JWT_BEARER or KORENET_PROD_TOKEN not set, proceeding with default"
+        )
 
     executor = CorneKotzeFNBForceCredit()
 

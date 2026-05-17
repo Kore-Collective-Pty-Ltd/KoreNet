@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Execute Comprehensive Release Workflow with Blackscreen Capture
@@ -5,8 +7,8 @@ Enhanced version with master vault blackscreen capture for source/proof of funds
 Follows sequence: release → dissolve → sync+blackscreen → broadcast+blackscreen → reinstate → document
 """
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,7 +27,7 @@ def sync_with_master_vault_enhanced(auth_token, vault_id):
     }
 
     logger.info(f"Syncing vault {vault_id} with master vault...")
-    
+
     logger.info(f"Capturing blackscreen for master vault sync...")
     blackscreen_result = integrate_blackscreen_with_master_vault_sync(
         auth_token, vault_id, "MASTER_VAULT_SYNC"
@@ -135,9 +137,15 @@ def execute_single_transfer_release_workflow_enhanced(
     dissolve_result = dissolve_vault_pairings(auth_token, vault_id)
 
     sync_result = sync_with_master_vault_enhanced(auth_token, vault_id)
-    blackscreen_data = sync_result.get("result", {}).get("blackscreen_capture", {}).get("blackscreen_data")
+    blackscreen_data = (
+        sync_result.get("result", {})
+        .get("blackscreen_capture", {})
+        .get("blackscreen_data")
+    )
 
-    broadcast_result = broadcast_to_ull_enhanced(auth_token, transfer_id, vault_id, blackscreen_data)
+    broadcast_result = broadcast_to_ull_enhanced(
+        auth_token, transfer_id, vault_id, blackscreen_data
+    )
 
     reinstate_result = reinstate_vault_pairings(auth_token, vault_id)
 
@@ -195,7 +203,7 @@ def main_enhanced():
     for transfer in test_transfers:
         result = execute_single_transfer_release_workflow_enhanced(
             auth_token,
-            transfer["transfer_id"],
+            transfer.get("transfer_id", None),
             transfer["vault_id"],
             transfer["details"],
         )

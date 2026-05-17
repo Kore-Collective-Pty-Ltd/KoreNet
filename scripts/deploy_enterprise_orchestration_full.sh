@@ -2,7 +2,7 @@
 set -e
 
 
-VERSION="77.7.7"
+VERSION="7.7.7"
 REGISTRY="korenetsacr.azurecr.io"
 NAMESPACE="default"
 CONCURRENCY=20

@@ -2,8 +2,9 @@
   "global_searchability_manifest": {
     "isin": "ZAKN3TBILL64",
     "cusip": "KN3TBILL6",
+    "cins": "SKN3TBIL5",
     "batch_id": "KORE-TBILL-RBC-20260325-5B",
-    "total_databases": 21,
+    "total_databases": 22,
     "all_registered": true,
     "all_searchable": true,
     "all_claimable": true,
@@ -162,6 +163,14 @@
       "status": "REGISTERED",
       "searchable": true,
       "identifier_used": "FIGI"
+    },
+    {
+      "name": "S&P CINS Master File",
+      "provider": "Standard & Poor's CUSIP Service Bureau",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "CINS",
+      "cins_id": "SKN3TBIL5"
     }
   ]
 }

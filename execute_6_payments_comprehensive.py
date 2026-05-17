@@ -12,21 +12,22 @@ Payments:
 6. Victor (FNB): R90m ZAR
 """
 
+import datetime
+import json
 import os
 import sys
-import json
-import requests
-import datetime
 import uuid
-from typing import Dict, Any, List
 from decimal import Decimal
+from typing import Any, Dict, List
+
+import requests
 
 KORENET_API_BASE = os.getenv(
     "KORENET_API_URL", "http://korenet-api.korenet-prod.svc.cluster.local:8080/api"
 )
 VAULT_TO_BANK_ENDPOINT = f"{KORENET_API_BASE}/Transfer/vault-to-bank"
 
-JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN", ""))
+JWT_TOKEN = os.getenv("UNIVERSAL_SETTLEMENT_TOKEN", os.getenv("KORENET_API_TOKEN"))
 
 HEADERS = {"Content-Type": "application/json", "Authorization": f"Bearer {JWT_TOKEN}"}
 
@@ -93,7 +94,7 @@ PAYMENTS = [
         "swift_code": "CABLZAJJ",
         "account_number": "1051447178",
         "account_type": "Capitec Business Account",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "reference": "Payment to Nkeza Trading",
@@ -145,7 +146,7 @@ def create_vault_to_bank_request(payment: Dict[str, Any]) -> Dict[str, Any]:
         "bankAccountId": payment["account_number"],
         "amount": payment["amount"],
         "currency": payment["currency"],
-        "reference": payment["reference"],
+        "reference": payment.get("reference", None),
         "signers": ["settlement.executor@korenet.vip", "General Benjii", "BW Maiden"],
         "swiftCode": payment["swift_code"],
         "beneficiaryName": payment["beneficiary_name"],
@@ -166,7 +167,7 @@ def execute_payment(payment: Dict[str, Any]) -> Dict[str, Any]:
     if "iban" in payment:
         print(f"IBAN: {payment['iban']}")
     print(f"Amount: {payment['currency']} {payment['amount']:,.2f}")
-    print(f"Reference: {payment['reference']}")
+    print(f"Reference: {payment.get('reference', '')}")
     print(f"{'-'*80}")
 
     try:
@@ -256,7 +257,7 @@ def execute_all_payments() -> Dict[str, Any]:
         result = execute_payment(payment)
         results.append(result)
 
-        if result["status"] == "SUCCESS":
+        if result.get("status", None) == "SUCCESS":
             successful += 1
         else:
             failed += 1
@@ -286,7 +287,7 @@ def execute_all_payments() -> Dict[str, Any]:
 
     output_file = f"payment_execution_results_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(output_file, "w") as f:
-        json.dump(summary, f, indent=2)
+        json.dump(summary, f, indent=2, default=str)
 
     print(f"📄 Results saved to: {output_file}")
 

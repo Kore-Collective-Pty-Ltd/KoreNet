@@ -4,7 +4,7 @@
 """
 
 
-Test Hamilton Reserve 150M EUR payment to Denzil Thomas Hamilton
+Test Hamilton Reserve 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 
 
 Validates the approved payment execution using existing transfer infrastructure
@@ -27,7 +27,7 @@ def test_hamilton_reserve_payment_validation():
 
     print("=" * 70)
 
-    print("Target: Denzil Thomas Hamilton")
+    print("Target: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
 
     print("Amount: 150,000,000 EUR")
 
@@ -41,7 +41,7 @@ def test_hamilton_reserve_payment_validation():
         "VaultId": hamilton_vault_id,
         "Amount": 150000000.0,  # 150M EUR
         "Currency": "EUR",
-        "Purpose": "Approved payment to Denzil Thomas Hamilton - Hamilton Reserve",
+        "Purpose": "Approved payment to Kore Collective Pty Ltd - Hamilton Reserve",
         "Signers": [
             "bryan-maiden",
             "general-benjii",
@@ -106,7 +106,7 @@ def test_hamilton_reserve_payment_validation():
 
     print("5. Routing to New York Mellon")
 
-    print("6. Final delivery to Denzil Thomas Hamilton EUR 8033128801")
+    print("6. Final delivery to Kore Collective Pty Ltd EUR 8033128801")
 
     print("\n✅ VALIDATION COMPLETE: Payment structure is correct")
 
@@ -167,7 +167,9 @@ def main():
 
     print("🚀 HAMILTON RESERVE PAYMENT VALIDATION SUITE")
 
-    print("Testing 150M EUR payment to Denzil Thomas Hamilton")
+    print(
+        "Testing 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"
+    )
 
     print("=" * 70)
 
@@ -211,7 +213,7 @@ def main():
 
         print("\n💰 PAYMENT DETAILS:")
 
-        print("- Beneficiary: Denzil Thomas Hamilton")
+        print("- Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
 
         print("- Account: EUR 8033128801 (Hamilton Reserve)")
 
@@ -243,7 +245,7 @@ if __name__ == "__main__":
 """
 
 
-Test Hamilton Reserve 150M EUR payment to Denzil Thomas Hamilton
+Test Hamilton Reserve 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 
 
 Validates the approved payment execution using existing transfer infrastructure
@@ -267,7 +269,7 @@ def test_hamilton_reserve_payment_validation():
 
     print("=" * 70)
 
-    print("Target: Denzil Thomas Hamilton")
+    print("Target: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
 
     print("Amount: 150,000,000 EUR")
 
@@ -281,7 +283,7 @@ def test_hamilton_reserve_payment_validation():
         "VaultId": hamilton_vault_id,
         "Amount": 150000000.0,  # 150M EUR
         "Currency": "EUR",
-        "Purpose": "Approved payment to Denzil Thomas Hamilton - Hamilton Reserve",
+        "Purpose": "Approved payment to Kore Collective Pty Ltd - Hamilton Reserve",
         "Signers": [
             "bryan-maiden",
             "general-benjii",
@@ -346,7 +348,7 @@ def test_hamilton_reserve_payment_validation():
 
     print("5. Routing to New York Mellon")
 
-    print("6. Final delivery to Denzil Thomas Hamilton EUR 8033128801")
+    print("6. Final delivery to Kore Collective Pty Ltd EUR 8033128801")
 
     print("\n✅ VALIDATION COMPLETE: Payment structure is correct")
 
@@ -409,7 +411,9 @@ def main():
 
     print("🚀 HAMILTON RESERVE PAYMENT VALIDATION SUITE")
 
-    print("Testing 150M EUR payment to Denzil Thomas Hamilton")
+    print(
+        "Testing 150M EUR payment to Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)"
+    )
 
     print("=" * 70)
 
@@ -453,7 +457,7 @@ def main():
 
         print("\n💰 PAYMENT DETAILS:")
 
-        print("- Beneficiary: Denzil Thomas Hamilton")
+        print("- Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
 
         print("- Account: EUR 8033128801 (Hamilton Reserve)")
 

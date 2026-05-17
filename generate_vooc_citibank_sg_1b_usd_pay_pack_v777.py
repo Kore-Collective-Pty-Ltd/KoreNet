@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF v77.7.7 Generator - VOOC Educational Services / Citibank Singapore
+Pay Pack PDF v7.7.7 Generator - VOOC Educational Services / Citibank Singapore
 1 Billion USD Common Account Payment - Deutsche Bank Source - T+0 Settlement
 
 Uses the LOCKED-IN Final Pack PDF Template with:
@@ -8,7 +8,7 @@ Uses the LOCKED-IN Final Pack PDF Template with:
 - Originator/beneficiary tables
 - Stamp on every page, signed stamp on last page
 - Digital signatures by 4 signatories
-- All v77.7.7 required sections including MT103, PACS.008, MT199, traces, AML, OTT, etc.
+- All v7.7.7 required sections including MT103, PACS.008, MT199, traces, AML, OTT, etc.
 
 References execution artifacts from session 1770554597.
 """
@@ -352,13 +352,13 @@ class PayPackV777Generator:
         story += self._page_compliance_signatures()
 
         doc.build(story, onFirstPage=self._draw_header_footer, onLaterPages=self._draw_header_footer)
-        print(f"Generated PAY PACK v77.7.7: {filepath}")
+        print(f"Generated PAY PACK v7.7.7: {filepath}")
         return filepath
 
     def _page_cover(self):
         s = self.styles
         elements = []
-        elements.append(Paragraph("PAY PACK DOCUMENTATION v77.7.7", s['SectionTitle']))
+        elements.append(Paragraph("PAY PACK DOCUMENTATION v7.7.7", s['SectionTitle']))
         elements.append(Paragraph("VOOC EDUCATIONAL SERVICES PVT LTD - CITIBANK SINGAPORE", s['SubsectionTitle']))
         elements.append(Paragraph("USD 1,000,000,000.00 - T+0 COMMON ACCOUNT PAYMENT", s['SubsectionTitle']))
         elements.append(Spacer(1, 0.2*inch))
@@ -464,7 +464,7 @@ class PayPackV777Generator:
         for inst in [
             "- The funds are credited to the common account and available per common account terms.",
             "- Signatory PRADEEP KUMAR SAMANTARAY has authorized access.",
-            "- Present this Pay Pack PDF v77.7.7 as proof of payment if requested.",
+            "- Present this Pay Pack PDF v7.7.7 as proof of payment if requested.",
         ]:
             elements.append(Paragraph(inst, s['InstructionText']))
         elements.append(Spacer(1, 0.15*inch))
@@ -1220,7 +1220,7 @@ class PayPackV777Generator:
 
 def main():
     print("=" * 70)
-    print("PAY PACK PDF v77.7.7 GENERATOR")
+    print("PAY PACK PDF v7.7.7 GENERATOR")
     print("VOOC EDUCATIONAL SERVICES - CITIBANK SINGAPORE - 1B USD")
     print("=" * 70)
 
@@ -1228,7 +1228,7 @@ def main():
     filepath = gen.generate()
 
     print("=" * 70)
-    print(f"PAY PACK v77.7.7 GENERATED: {filepath}")
+    print(f"PAY PACK v7.7.7 GENERATED: {filepath}")
     print(f"Transfer ID: {TRANSFER_ID}")
     print(f"KoreID: {KORE_ID}")
     print(f"UETR: {UETR}")

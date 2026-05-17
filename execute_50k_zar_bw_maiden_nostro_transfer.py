@@ -16,7 +16,7 @@ import requests
 
 def generate_production_jwt():
     """Generate JWT using production secret from running pod"""
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     payload = {
         "iss": "korenet.cloud",
@@ -77,7 +77,7 @@ def execute_nostro_transfer():
     print(f"   Beneficiary: {nostro_data['beneficiaryName']}")
     print(f"   Account: {nostro_data['beneficiaryAccount']}")
     print(f"   Bank: {nostro_data['beneficiaryBank']} ({nostro_data['swiftCode']})")
-    print(f"   Reference: {nostro_data['reference']}")
+    print(f"   Reference: {nostro_data.get('reference', '')}")
 
     headers = {
         "Content-Type": "application/json",
@@ -103,7 +103,7 @@ def execute_nostro_transfer():
             try:
                 result = response.json()
                 print(f"✅ Nostro transfer executed successfully!")
-                print(f"📄 Response: {json.dumps(result, indent=2)}")
+                print(f"📄 Response: {json.dumps(result, indent=2, default=str)}")
 
                 generate_comprehensive_documentation(nostro_data, result)
                 return True
@@ -146,7 +146,7 @@ def try_alternative_endpoints(headers, nostro_data):
         "beneficiary_account": nostro_data["beneficiaryAccount"],
         "bank": nostro_data["beneficiaryBank"],
         "swift_code": nostro_data["swiftCode"],
-        "reference": nostro_data["reference"],
+        "reference": nostro_data.get("reference", None),
         "vault_id": nostro_data["sourceVaultId"],
         "settlement_mode": nostro_data["settlementMode"],
         "auto_approve": True,
@@ -174,7 +174,7 @@ def try_alternative_endpoints(headers, nostro_data):
                 print(f"✅ Transfer successful via {endpoint}")
                 try:
                     result = response.json()
-                    print(f"📄 Response: {json.dumps(result, indent=2)}")
+                    print(f"📄 Response: {json.dumps(result, indent=2, default=str)}")
                 except:
                     print(f"📄 Response: {response.text}")
 
@@ -213,7 +213,7 @@ def generate_comprehensive_documentation(transfer_data, response_data):
                 "currency": transfer_data["currency"],
                 "beneficiary": transfer_data["beneficiaryName"],
                 "account": transfer_data["beneficiaryAccount"],
-                "reference": transfer_data["reference"],
+                "reference": transfer_data.get("reference", None),
                 "generated": True,
             },
             "pacs008_message": {
@@ -260,7 +260,7 @@ def generate_comprehensive_documentation(transfer_data, response_data):
 
     doc_filename = f"/tmp/kip_comprehensive_package_50k_zar_bw_maiden_{timestamp}.json"
     with open(doc_filename, "w") as f:
-        json.dump(documentation, f, indent=2)
+        json.dump(documentation, f, indent=2, default=str)
 
     print(f"✅ Comprehensive KIP Package generated: {doc_filename}")
 

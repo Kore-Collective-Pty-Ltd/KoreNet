@@ -11,7 +11,7 @@ namespace Common.Fabric.Interceptors
 {
     /// <summary>
     /// KoreID gRPC Interceptor - Propagates KoreID across gRPC calls
-    /// Version: 77.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
+    /// Version: 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
     /// 
     /// Features:
     /// - Extracts KoreID from incoming gRPC metadata

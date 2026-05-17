@@ -7,13 +7,13 @@ import time
 from pathlib import Path
 
 FABRIC_HOST = os.getenv("FABRIC_HOST", "fabric.korenet.cloud:443")
-FABRIC_TOKEN = os.getenv("FABRIC_TOKEN", "")
+FABRIC_TOKEN = os.getenv("FABRIC_TOKEN")
 if not FABRIC_TOKEN:
     print("FABRIC_TOKEN is required", file=sys.stderr)
     sys.exit(1)
 
-VAULT_ID = os.getenv("VAULT_ID", "")
-AMOUNT = os.getenv("AMOUNT", "")
+VAULT_ID = os.getenv("VAULT_ID")
+AMOUNT = os.getenv("AMOUNT")
 CURRENCY = os.getenv("CURRENCY", "ZAR")
 PURPOSE = os.getenv("PURPOSE", "loan")
 

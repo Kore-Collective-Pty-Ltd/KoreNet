@@ -86,12 +86,25 @@ public static class DependencyInjection
         services.AddScoped<IGoLiveCrossValidationService, GoLiveCrossValidationService>();
 
         // Global BIC bank deployment + entity merge + orchestration
-        services.AddScoped<IGlobalBankDeploymentService, GlobalBankDeploymentService>();
-        services.AddScoped<IGlobalEntityMergeService, GlobalEntityMergeService>();
-        services.AddScoped<IGlobalOrchestrationService, GlobalOrchestrationService>();
+        services.AddHttpClient<GlobalBankDeploymentService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
+        services.AddScoped<IGlobalBankDeploymentService>(sp => sp.GetRequiredService<GlobalBankDeploymentService>());
+
+        services.AddHttpClient<GlobalEntityMergeService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
+        services.AddScoped<IGlobalEntityMergeService>(sp => sp.GetRequiredService<GlobalEntityMergeService>());
+
+        services.AddHttpClient<GlobalOrchestrationService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
+        services.AddScoped<IGlobalOrchestrationService>(sp => sp.GetRequiredService<GlobalOrchestrationService>());
 
         // Master orchestrator
         services.AddScoped<IGoLiveOrchestrator, GoLiveOrchestrator>();
+
+        // KORS UETR Search — wired to EventBus, Graph API, Transaction Store, and cross-service adapters
+        services.AddHttpClient<KORSUetrSearchService>()
+            .AddHttpMessageHandler<ServiceJwtDelegatingHandler>();
+        services.AddScoped<KoreNet.Messaging.Abstractions.IKORSUetrSearchService>(sp => sp.GetRequiredService<KORSUetrSearchService>());
 
         return services;
     }

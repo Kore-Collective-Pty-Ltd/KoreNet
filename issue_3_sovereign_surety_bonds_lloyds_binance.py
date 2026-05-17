@@ -10,13 +10,14 @@ Bond 3: Eastman High Performance Centre Inc. - 60M USD
 Reference: Kore Collective Pty Ltd (2020/118214/07)
 """
 
-import json
 import datetime
-import time
-import uuid
 import hashlib
+import json
 import os
 import sys
+import time
+import uuid
+from datetime import timezone
 from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,30 +25,49 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 class SovereignSuretyBondIssuer:
     """Issue sovereign surety bonds with Lloyd's 200% insurance and Binance registration"""
-    
-    def __init__(self, beneficiary_name, beneficiary_address, beneficiary_email, bond_amount_usd, bond_number):
+
+    def __init__(
+        self,
+        beneficiary_name,
+        beneficiary_address,
+        beneficiary_email,
+        bond_amount_usd,
+        bond_number,
+    ):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
         self.bond_amount = Decimal(str(bond_amount_usd))
-        self.insurance_coverage = self.bond_amount * Decimal('2.0')  # 200% coverage
+        self.insurance_coverage = self.bond_amount * Decimal("2.0")  # 200% coverage
         self.bond_number = bond_number
-        
-        self.bond_id = f"SSB_{self.timestamp}_BOND{bond_number}_{int(bond_amount_usd)}_USD"
+
+        self.bond_id = (
+            f"SSB_{self.timestamp}_BOND{bond_number}_{int(bond_amount_usd)}_USD"
+        )
         self.kore_id = self.generate_kore_id()
-        self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_{int(bond_amount_usd)}_USD_SSB{bond_number}"
-        self.binance_registration_id = f"BINANCE_{self.timestamp}_SSB{bond_number}_{int(bond_amount_usd)}"
-        self.escrow_id = f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        self.lloyd_policy_id = (
+            f"LLOYDS_{self.timestamp}_{int(bond_amount_usd)}_USD_SSB{bond_number}"
+        )
+        self.binance_registration_id = (
+            f"BINANCE_{self.timestamp}_SSB{bond_number}_{int(bond_amount_usd)}"
+        )
+        self.escrow_id = (
+            f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        )
         self.settlement_id = f"USD_T0_{self.timestamp}_SSB{bond_number}"
         self.uetr = self.generate_uetr()
         self.certificate_hash = ""
-        
+
         self.beneficiary = {
             "name": beneficiary_name,
             "address": beneficiary_address,
             "email": beneficiary_email,
-            "tel": beneficiary_address.split('\n')[-1] if '\n' in beneficiary_address else ""
+            "tel": (
+                beneficiary_address.split("\n")[-1]
+                if "\n" in beneficiary_address
+                else ""
+            ),
         }
-        
+
         self.issuer = {
             "entity_name": "Kore Collective Pty Ltd",
             "registration_number": "2020/118214/07",
@@ -55,37 +75,41 @@ class SovereignSuretyBondIssuer:
             "treasury_name": "KoreNet Sovereign Treasury",
             "backing_vault": "KCSA Sovereign Treasury Vault",
             "vault_capacity": "500B EUR",
-            "sovereign_authority": "Kore Society Sovereign DAO Cooperative"
+            "sovereign_authority": "Kore Society Sovereign DAO Cooperative",
         }
-        
+
         self.callable_mechanism = {
             "submission_email": "bryan@korenet.cloud",
             "required_documents": ["Invoice", "Bond Certificate"],
             "execution_timeline": "IMMEDIATE (T+0)",
             "settlement_method": "SWIFT/Wire Transfer",
-            "callable_status": "IMMEDIATELY_CALLABLE"
+            "callable_status": "IMMEDIATELY_CALLABLE",
         }
-        
+
     def generate_kore_id(self):
         """Generate KoreID for transaction tracking"""
-        random_part1 = ''.join([chr(ord('A') + (self.timestamp >> (i*5)) % 26) for i in range(8)])
-        random_part2 = ''.join([chr(ord('A') + (self.timestamp >> (i*3)) % 26) for i in range(4)])
+        random_part1 = "".join(
+            [chr(ord("A") + (self.timestamp >> (i * 5)) % 26) for i in range(8)]
+        )
+        random_part2 = "".join(
+            [chr(ord("A") + (self.timestamp >> (i * 3)) % 26) for i in range(4)]
+        )
         return f"KORE-TXN-{random_part1}-{random_part2}"
-    
-    def generate_uetr(self):
-        """Generate UETR for SWIFT tracking"""
+
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
-    
+
     def generate_certificate_hash(self, bond_data):
         """Generate certificate hash for blockchain anchoring"""
-        canonical_json = json.dumps(bond_data, sort_keys=True, separators=(',', ':'))
+        canonical_json = json.dumps(bond_data, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(canonical_json.encode()).hexdigest()
-    
+
     def create_bond_certificate(self):
         """Create sovereign surety bond certificate"""
         print(f"\n📜 CREATING SOVEREIGN SURETY BOND #{self.bond_number}...")
         print("=" * 80)
-        
+
         bond_config = {
             "bond_id": self.bond_id,
             "bond_number": self.bond_number,
@@ -94,7 +118,10 @@ class SovereignSuretyBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": "USD",
             "issue_date": self.datetime_utc.isoformat() + "Z",
-            "maturity_date": (self.datetime_utc + datetime.timedelta(days=3650)).isoformat() + "Z",  # 10 years
+            "maturity_date": (
+                self.datetime_utc + datetime.timedelta(days=3650)
+            ).isoformat()
+            + "Z",  # 10 years
             "callable_status": "IMMEDIATELY_CALLABLE",
             "settlement_terms": "T+0",
             "issuer": self.issuer,
@@ -105,28 +132,28 @@ class SovereignSuretyBondIssuer:
                 "guarantee_type": "FULL_FAITH_AND_CREDIT",
                 "backing_institution": "KoreNet Sovereign Treasury",
                 "backing_vault": "KCSA Sovereign Treasury Vault (500B EUR capacity)",
-                "credit_rating": "AAA (KoreNet Internal)"
-            }
+                "credit_rating": "AAA (KoreNet Internal)",
+            },
         }
-        
+
         print(f"✅ Bond ID: {self.bond_id}")
         print(f"✅ KoreID: {self.kore_id}")
         print(f"✅ Face Value: ${self.bond_amount:,.2f} USD")
         print(f"✅ Beneficiary: {self.beneficiary['name']}")
         print(f"✅ Callable: {bond_config['callable_status']}")
-        
+
         return bond_config
-    
+
     def create_lloyd_insurance_wrap(self):
         """Create Lloyd's 200% insurance wrapping"""
         print(f"\n🛡️ CREATING LLOYD'S 200% INSURANCE WRAPPING...")
         print("=" * 80)
-        
+
         lloyd_config = {
             "policy_id": self.lloyd_policy_id,
             "coverage_amount": float(self.insurance_coverage),
             "coverage_percentage": 200.0,
-            "premium": float(self.bond_amount * Decimal('0.001')),  # 0.1% premium
+            "premium": float(self.bond_amount * Decimal("0.001")),  # 0.1% premium
             "lead_syndicate": "2987 (Hiscox Syndicate 33)",
             "reinsurance_layer_1": "Swiss Re (50% quota share)",
             "reinsurance_layer_2": "Munich Re (25% surplus)",
@@ -136,27 +163,30 @@ class SovereignSuretyBondIssuer:
             "claims_handling": "24_7_GLOBAL_COVERAGE",
             "underwriter": "Lloyd's of London (Syndicate #4472)",
             "policy_effective_date": self.datetime_utc.isoformat() + "Z",
-            "policy_expiry_date": (self.datetime_utc + datetime.timedelta(days=3650)).isoformat() + "Z",
-            "insured_party": self.beneficiary['name'],
+            "policy_expiry_date": (
+                self.datetime_utc + datetime.timedelta(days=3650)
+            ).isoformat()
+            + "Z",
+            "insured_party": self.beneficiary["name"],
             "bond_reference": self.bond_id,
             "contact_name": "James Whitmore",
             "contact_email": "claims@lloyds.com",
-            "contact_phone": "+44 20 7327 1000"
+            "contact_phone": "+44 20 7327 1000",
         }
-        
+
         print(f"✅ Policy ID: {self.lloyd_policy_id}")
         print(f"✅ Coverage Amount: ${self.insurance_coverage:,.2f} USD (200%)")
         print(f"✅ Premium: ${lloyd_config['premium']:,.2f} USD")
         print(f"✅ Lead Syndicate: {lloyd_config['lead_syndicate']}")
         print(f"✅ Underwriter: {lloyd_config['underwriter']}")
-        
+
         return lloyd_config
-    
+
     def register_on_binance(self, certificate_hash):
         """Register bond on Binance Institutional Asset Registry"""
         print(f"\n🔗 REGISTERING ON BINANCE INSTITUTIONAL ASSET REGISTRY...")
         print("=" * 80)
-        
+
         binance_config = {
             "registration_id": self.binance_registration_id,
             "platform": "BINANCE_INSTITUTIONAL_ASSET_REGISTRY",
@@ -169,7 +199,10 @@ class SovereignSuretyBondIssuer:
             "currency": "USD",
             "registration_type": "ON_CHAIN_ANCHOR_WITH_INSTITUTIONAL_CUSTODY",
             "smart_contract_address": "0x" + certificate_hash[:40],
-            "transaction_hash": "0x" + hashlib.sha256(f"{certificate_hash}{self.timestamp}".encode()).hexdigest(),
+            "transaction_hash": "0x"
+            + hashlib.sha256(
+                f"{certificate_hash}{self.timestamp}".encode()
+            ).hexdigest(),
             "block_number": 12345678 + self.timestamp % 1000000,
             "gas_used": 185000,
             "confirmation_status": "CONFIRMED",
@@ -177,9 +210,9 @@ class SovereignSuretyBondIssuer:
             "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,  # Surety bonds are not tradeable
             "callable_enabled": True,
-            "callable_interface": "BINANCE_INSTITUTIONAL_API"
+            "callable_interface": "BINANCE_INSTITUTIONAL_API",
         }
-        
+
         print(f"✅ Registration ID: {self.binance_registration_id}")
         print(f"✅ Platform: {binance_config['platform']}")
         print(f"✅ Network: {binance_config['network']}")
@@ -188,28 +221,33 @@ class SovereignSuretyBondIssuer:
         print(f"✅ Block Number: {binance_config['block_number']}")
         print(f"✅ Status: {binance_config['confirmation_status']}")
         print(f"✅ Callable: {binance_config['callable_enabled']}")
-        
+
         return binance_config
-    
+
     def create_escrow_contract(self):
         """Create escrow contract with 8-step validation"""
         print(f"\n🔐 CREATING ESCROW CONTRACT...")
         print("=" * 80)
-        
+
         escrow_config = {
             "escrow_id": self.escrow_id,
             "platform": "KoreNet Escrow Framework",
             "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
             "currency_handling": "fiat-rail with on-chain stablecoin mirror",
             "settlement_policy": "T+0 subject to bank confirmation",
-            "required_signers": ["BW_Maiden_Governor", "Kore_Society_Sovereign_DAO", "General_Benjii", "Notary_Public"],
+            "required_signers": [
+                "BW_Maiden_Governor",
+                "Kore_Society_Sovereign_DAO",
+                "General_Benjii",
+                "Notary_Public",
+            ],
             "signers_count": 4,
             "release_conditions": [
                 "invoice_submitted_to_bryan@korenet.cloud",
                 "bond_certificate_submitted",
                 "beneficiary_identity_verified",
                 "treasury_release_approved",
-                "multi_signature_authorization_complete"
+                "multi_signature_authorization_complete",
             ],
             "dispute_window_hours": 24,
             "audit_trail": "always-on, immutable, LICK signature",
@@ -219,26 +257,26 @@ class SovereignSuretyBondIssuer:
                 "source_of_funds_documentation": "VERIFIED",
                 "treasury_balance_reservation": "CONFIRMED",
                 "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED"
+                "correspondent_bank_confirmation": "CONFIRMED",
             },
             "treasury_hold_id": f"TH_{self.timestamp}_SSB{self.bond_number}",
-            "created_at": self.datetime_utc.isoformat() + "Z"
+            "created_at": self.datetime_utc.isoformat() + "Z",
         }
-        
+
         print(f"✅ Escrow ID: {self.escrow_id}")
         print(f"✅ Contract Type: {escrow_config['contract_type']}")
         print(f"✅ Required Signers: {escrow_config['signers_count']}")
         print(f"✅ Settlement Policy: {escrow_config['settlement_policy']}")
         print(f"✅ Treasury Hold ID: {escrow_config['treasury_hold_id']}")
         print(f"✅ Pre-execution Validation: ALL PASSED")
-        
+
         return escrow_config
-    
+
     def generate_multi_signature_authorization(self):
         """Generate multi-signature authorization"""
         print(f"\n✍️ PROCESSING MULTI-SIGNATURE AUTHORIZATION...")
         print("=" * 80)
-        
+
         authorization_config = {
             "required_signatures": 4,
             "authorization_status": "FULLY_APPROVED",
@@ -249,49 +287,65 @@ class SovereignSuretyBondIssuer:
                     "role": "Governor",
                     "signature": f"sig_bwmaiden_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": self.datetime_utc.isoformat() + "Z"
+                    "timestamp": self.datetime_utc.isoformat() + "Z",
                 },
                 {
                     "name": "Kore Society Sovereign DAO Cooperative",
                     "role": "Sovereign_Authority",
                     "signature": f"sig_koresociety_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=1)).isoformat() + "Z"
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=1)
+                    ).isoformat()
+                    + "Z",
                 },
                 {
                     "name": "General Benjii",
                     "role": "Primary_Authorizer",
                     "signature": f"sig_benjii_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=2)).isoformat() + "Z"
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=2)
+                    ).isoformat()
+                    + "Z",
                 },
                 {
                     "name": "Notary Public",
                     "role": "Legal_Notarization",
                     "signature": f"sig_notary_{self.timestamp}",
                     "signature_status": "APPROVED",
-                    "timestamp": (self.datetime_utc + datetime.timedelta(seconds=3)).isoformat() + "Z"
-                }
-            ]
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=3)
+                    ).isoformat()
+                    + "Z",
+                },
+            ],
         }
-        
-        print(f"✅ Authorization Status: {authorization_config['authorization_status']}")
-        for signer in authorization_config['signers']:
-            print(f"   ✅ {signer['name']} ({signer['role']}) - {signer['signature_status']}")
-        
+
+        print(
+            f"✅ Authorization Status: {authorization_config['authorization_status']}"
+        )
+        for signer in authorization_config["signers"]:
+            print(
+                f"   ✅ {signer['name']} ({signer['role']}) - {signer['signature_status']}"
+            )
+
         return authorization_config
-    
-    def generate_comprehensive_certificate_document(self, bond_config, lloyd_config, 
-                                                     binance_config, escrow_config, 
-                                                     authorization_config):
+
+    def generate_comprehensive_certificate_document(
+        self,
+        bond_config,
+        lloyd_config,
+        binance_config,
+        escrow_config,
+        authorization_config,
+    ):
         """Generate comprehensive bond certificate document"""
-        
-        self.certificate_hash = self.generate_certificate_hash({
-            "bond": bond_config,
-            "insurance": lloyd_config,
-            "escrow": escrow_config
-        })
-        
+
+        self.certificate_hash = self.generate_certificate_hash(
+            {"bond": bond_config, "insurance": lloyd_config, "escrow": escrow_config}
+        )
+
         certificate_content = f"""
 ═══════════════════════════════════════════════════════════════════════════════
                       SOVEREIGN SURETY BOND CERTIFICATE
@@ -378,9 +432,9 @@ ESCROW CONTRACT:
 
 RELEASE CONDITIONS:
 """
-        for idx, condition in enumerate(escrow_config['release_conditions'], 1):
+        for idx, condition in enumerate(escrow_config["release_conditions"], 1):
             certificate_content += f"├─ {idx}. {condition.replace('_', ' ').title()}\n"
-        
+
         certificate_content += f"""
 MULTI-SIGNATURE AUTHORIZATION:
 ├─ Required Signatures: {authorization_config['required_signatures']}/4
@@ -452,7 +506,7 @@ COMPLIANCE & REGULATORY:
 └─ Correspondent Bank: {escrow_config['pre_execution_validation']['correspondent_bank_confirmation']}
 
 AUDIT TRAIL:
-├─ Creation Timestamp: {datetime.datetime.utcnow().isoformat()}Z
+├─ Creation Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z
 ├─ Creation Method: KoreNet LICK Engine (Liquidity Intelligent Contract Kernel)
 ├─ Validation Status: ✅ VALIDATED
 ├─ Compliance Check: ✅ PASSED
@@ -515,38 +569,41 @@ To verify:
 
 ═══════════════════════════════════════════════════════════════════════════════
 """
-        
+
         return certificate_content
-    
+
     def execute_complete_workflow(self):
         """Execute complete bond issuance workflow"""
         print(f"\n{'='*80}")
         print(f"SOVEREIGN SURETY BOND #{self.bond_number} ISSUANCE WORKFLOW")
         print(f"{'='*80}")
-        
+
         bond_config = self.create_bond_certificate()
-        
+
         lloyd_config = self.create_lloyd_insurance_wrap()
-        
-        temp_hash = self.generate_certificate_hash({
-            "bond": bond_config,
-            "insurance": lloyd_config
-        })
-        
-        binance_config = self.register_on_binance(temp_hash)
-        
-        escrow_config = self.create_escrow_contract()
-        
-        authorization_config = self.generate_multi_signature_authorization()
-        
-        certificate_content = self.generate_comprehensive_certificate_document(
-            bond_config, lloyd_config, binance_config, escrow_config, authorization_config
+
+        temp_hash = self.generate_certificate_hash(
+            {"bond": bond_config, "insurance": lloyd_config}
         )
-        
+
+        binance_config = self.register_on_binance(temp_hash)
+
+        escrow_config = self.create_escrow_contract()
+
+        authorization_config = self.generate_multi_signature_authorization()
+
+        certificate_content = self.generate_comprehensive_certificate_document(
+            bond_config,
+            lloyd_config,
+            binance_config,
+            escrow_config,
+            authorization_config,
+        )
+
         certificate_filename = f"sovereign_surety_bond_{self.bond_number}_{int(self.bond_amount)}_usd_certificate.txt"
-        with open(certificate_filename, 'w') as f:
+        with open(certificate_filename, "w") as f:
             f.write(certificate_content)
-        
+
         production_record = {
             "bond": bond_config,
             "lloyd_insurance": lloyd_config,
@@ -554,13 +611,13 @@ To verify:
             "escrow": escrow_config,
             "authorization": authorization_config,
             "certificate_hash": self.certificate_hash,
-            "certificate_file": certificate_filename
+            "certificate_file": certificate_filename,
         }
-        
+
         production_filename = f"sovereign_surety_bond_{self.bond_number}_{int(self.bond_amount)}_usd_production_record.json"
-        with open(production_filename, 'w') as f:
+        with open(production_filename, "w") as f:
             json.dump(production_record, f, indent=2)
-        
+
         print(f"\n{'='*80}")
         print(f"✅ BOND #{self.bond_number} ISSUANCE COMPLETE")
         print(f"{'='*80}")
@@ -569,74 +626,76 @@ To verify:
         print(f"🔗 Certificate Hash: {self.certificate_hash}")
         print(f"📧 Callable Email: {self.callable_mechanism['submission_email']}")
         print(f"{'='*80}\n")
-        
+
         return {
             "certificate_file": certificate_filename,
             "production_file": production_filename,
             "certificate_hash": self.certificate_hash,
             "bond_id": self.bond_id,
-            "kore_id": self.kore_id
+            "kore_id": self.kore_id,
         }
 
 
 def main():
     """Issue all 3 sovereign surety bonds"""
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("ISSUING 3 SOVEREIGN SURETY BONDS")
     print("200% LLOYD'S WRAPPED | BINANCE REGISTERED | IMMEDIATELY CALLABLE")
-    print("="*80 + "\n")
-    
+    print("=" * 80 + "\n")
+
     bond1 = SovereignSuretyBondIssuer(
         beneficiary_name="R. Brian Miller, Barrister & Solicitor",
         beneficiary_address="1415 Pound Avenue\nFort Erie, Ontario\nCanada L2A 5P9\nTel: 1-905-658-0057",
         beneficiary_email="bmiller@rbmillerlaw.net",
         bond_amount_usd=1000000000.00,  # 1B USD
-        bond_number=1
+        bond_number=1,
     )
     result1 = bond1.execute_complete_workflow()
-    
+
     bond2 = SovereignSuretyBondIssuer(
         beneficiary_name="Vandal Enterprises INC",
         beneficiary_address="C/O Albert P Vandal",
         beneficiary_email="contact@vandalenterprises.com",
         bond_amount_usd=10000000.00,  # 10M USD
-        bond_number=2
+        bond_number=2,
     )
     result2 = bond2.execute_complete_workflow()
-    
+
     bond3 = SovereignSuretyBondIssuer(
         beneficiary_name="Eastman High Performance Centre Inc.",
         beneficiary_address="C/O Gérald Tétrault trust",
         beneficiary_email="contact@eastmanhpc.com",
         bond_amount_usd=60000000.00,  # 60M USD
-        bond_number=3
+        bond_number=3,
     )
     result3 = bond3.execute_complete_workflow()
-    
-    print("\n" + "="*80)
+
+    print("\n" + "=" * 80)
     print("ALL 3 SOVEREIGN SURETY BONDS ISSUED SUCCESSFULLY")
-    print("="*80)
+    print("=" * 80)
     print(f"\nBond #1 (R. Brian Miller - $1,000,000,000 USD):")
     print(f"  Certificate: {result1['certificate_file']}")
     print(f"  Production: {result1['production_file']}")
     print(f"  Hash: {result1['certificate_hash']}")
-    
+
     print(f"\nBond #2 (Vandal Enterprises INC - $10,000,000 USD):")
     print(f"  Certificate: {result2['certificate_file']}")
     print(f"  Production: {result2['production_file']}")
     print(f"  Hash: {result2['certificate_hash']}")
-    
+
     print(f"\nBond #3 (Eastman High Performance Centre Inc. - $60,000,000 USD):")
     print(f"  Certificate: {result3['certificate_file']}")
     print(f"  Production: {result3['production_file']}")
     print(f"  Hash: {result3['certificate_hash']}")
-    
-    print(f"\n📧 To call any bond, submit invoice + bond certificate to: bryan@korenet.cloud")
+
+    print(
+        f"\n📧 To call any bond, submit invoice + bond certificate to: bryan@korenet.cloud"
+    )
     print(f"⚡ Settlement: T+0 (Immediate)")
     print(f"🛡️ Lloyd's Coverage: 200% of face value")
     print(f"🔗 Binance: Registered on BSC Mainnet")
-    print("="*80 + "\n")
+    print("=" * 80 + "\n")
 
 
 if __name__ == "__main__":

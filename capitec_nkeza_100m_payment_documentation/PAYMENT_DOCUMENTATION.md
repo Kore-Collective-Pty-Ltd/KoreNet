@@ -24,7 +24,7 @@
 - **Account:** 1051447178
 - **Account Holder:** Nkeza Trading and Projects Pty Ltd
 - **SWIFT:** CABLZAJJ
-- **Branch:** 450105
+- **Branch:** 470010
 - **Entity Type:** Business
 
 ---

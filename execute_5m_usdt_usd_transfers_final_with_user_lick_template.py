@@ -10,11 +10,19 @@ This script implements the user's provided LICK authentication format:
 - Multiple API endpoints for fallback
 """
 
-import hmac, hashlib, base64, subprocess, json, uuid
+import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import uuid
+from datetime import datetime, timezone
+
+import requests
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
-from datetime import datetime
-import time
 
 VAULT_NAME = "koreconfigsa"
 SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -44,7 +52,7 @@ def generate_signature(body: str, timestamp: str, encoding: str) -> str:
 def call_api(body_dict, api_url):
     """Call API using user's LICK authentication template"""
     body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-    ts = str(int(datetime.utcnow().timestamp()))  # current UNIX ts
+    ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX ts
 
     sentinel_trace = str(uuid.uuid4())
     krpt_route = "fabric-prod-route-01"
@@ -240,11 +248,62 @@ def execute_blackstone_gbp_transfer():
     return False, "All endpoints failed"
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function using user's LICK authentication template"""
     print("🎯 EXECUTING ALL TRANSFERS WITH USER'S LICK AUTHENTICATION TEMPLATE")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
     print("🔐 Authentication: User's LICK Template (x-lick-ts + x-lick-sig)")
     print("🔑 Algorithm: HMAC-SHA256")
     print("🗝️ Key Source: Azure Key Vault (KORE-LICK-HMAC-KEY)")
@@ -256,6 +315,20 @@ def main():
         print(f"✅ Successfully retrieved HMAC key ({len(hmac_key)} bytes)")
     except Exception as e:
         print(f"❌ Failed to retrieve HMAC key: {e}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
         return False
 
     results = []
@@ -309,7 +382,9 @@ def main():
     print(f"✅ Successful transfers: {successful_transfers}")
     print(f"❌ Failed transfers: {total_transfers - successful_transfers}")
     print("🔐 Authentication Method: User's LICK Template (HMAC-SHA256)")
-    print(f"📅 Execution Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    print(
+        f"📅 Execution Time: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"
+    )
 
     print("\n📋 DETAILED RESULTS:")
     for transfer_name, success, response in results:

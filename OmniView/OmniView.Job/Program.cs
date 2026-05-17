@@ -24,7 +24,7 @@ namespace OmniView.Job
 
             try
             {
-                Log.Information("Starting OmniView Universal Visibility Job v77.7.77.7");
+                Log.Information("Starting OmniView Universal Visibility Job v7.7.77.7");
 
                 var host = CreateHostBuilder(args).Build();
 

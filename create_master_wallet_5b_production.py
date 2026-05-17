@@ -304,7 +304,7 @@ class MasterWalletProduction:
                 "emergency_contacts": [
                     "General Benjii - +1-XXX-XXX-XXXX",
                     "BW Maiden - +1-XXX-XXX-XXXX",
-                    "Security Team - security@korenet.com",
+                    "Security Team - security@korenet.cloud",
                 ],
                 "incident_response": "24_7_MONITORING",
                 "recovery_procedures": "DOCUMENTED_AND_TESTED",

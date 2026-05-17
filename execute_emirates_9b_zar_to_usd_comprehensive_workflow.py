@@ -5,28 +5,36 @@ T+0 Processing with Complete Release Workflow, LICK Authentication, and KIP Repo
 Source: FNB Account 63172234460 (19B ZAR remaining balance)
 """
 
-import os
-import json
-import uuid
 import datetime
-import logging
 import hashlib
 import hmac
-from typing import Dict, Any
+import json
+import logging
+import os
+import uuid
+from typing import Any, Dict
+
+import requests
+
+results = {}
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class Emirates9BZARtoUSDWorkflow:
     def __init__(self):
         self.api_base_url = "https://api.korenet.cloud"
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.lick_key:
+            self = os.environ["JWT_SECRET"]
         self.user_email = os.getenv("KORENET_USER_EMAIL", "system@korenet.cloud")
 
         if not self.jwt_token:
-
+            logger.warning("JWT_BEARER not set")
         if not self.lick_key:
+            logger.warning("KORE_LICK_HMAC_KEY not set")
 
         self.exchange_rate = 18.50
         self.zar_amount = 9000000000.00  # 9B ZAR
@@ -70,14 +78,16 @@ class Emirates9BZARtoUSDWorkflow:
         return f"KORE-TXN-{timestamp}/{random_part[:4]}-{random_part[4:8]}"
 
     def generate_uetr(self) -> str:
-        """Generate UETR for SWIFT tracking"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         """Generate LICK HMAC signature"""
         try:
             if not self.lick_key:
-                return "FALLBACK_SIGNATURE"
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
             canonical_string = f"{body}\n{timestamp}"
             signature = hmac.new(
                 self.lick_key.encode("utf-8"),
@@ -87,7 +97,9 @@ class Emirates9BZARtoUSDWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self) -> Dict[str, str]:
         """Get authentication headers with JWT and LICK"""
@@ -151,6 +163,65 @@ class Emirates9BZARtoUSDWorkflow:
                 "depositSlip": workflow_results["step10"]["filename"],
                 "paymentConfirmation": workflow_results["step11"]["filename"],
             },
+        }
+
+    def save_results(self, results):
+        """Save execution results to file."""
+        import json as _json
+
+        filename = f"{self.__class__.__name__}_results.json"
+        with open(filename, "w") as f:
+            _json.dump(
+                (
+                    results
+                    if isinstance(results, (dict, list))
+                    else {"result": str(results)}
+                ),
+                f,
+                indent=2,
+                default=str,
+            )
+        print(f"Results saved to {filename}")
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
     def execute_all_steps(self, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -309,6 +380,25 @@ class Emirates9BZARtoUSDWorkflow:
         workflow_results["step10"] = self.generate_deposit_slip_pdf(data)
 
         workflow_results["step11"] = self.generate_payment_confirmation_pdf(data)
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
 
         return workflow_results
 
@@ -739,6 +829,7 @@ Support: bryan@korenet.cloud
 
         logger.info(f"Results saved to: {filename}")
 
+
 def main():
     """Main execution function"""
     workflow = Emirates9BZARtoUSDWorkflow()
@@ -750,7 +841,7 @@ def main():
         result = workflow.execute_comprehensive_workflow()
         workflow.save_results(result)
 
-        if result["status"] == "SUCCESS":
+        if result.get("status", None) == "SUCCESS":
             logger.info(
                 "✅ EMIRATES 9B ZAR-TO-USD COMPREHENSIVE WORKFLOW COMPLETED SUCCESSFULLY"
             )
@@ -786,6 +877,7 @@ def main():
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
         }
         workflow.save_results(result)
+
 
 if __name__ == "__main__":
     main()

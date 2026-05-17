@@ -1,7 +1,7 @@
 omniversal_bridge:
   mode: production
   name: "Stargate Omniversal Bridge"
-  version: "77.7.7"
+  version: "7.7.7"
   
   api_port: 8082
   ws_port: 8083

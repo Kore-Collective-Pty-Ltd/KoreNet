@@ -11,7 +11,7 @@ import hmac
 import json
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -40,7 +40,7 @@ TO_ACCOUNT = f"{BENEFICIARY_BANK}:{BENEFICIARY_ACCOUNT}"
 
 def generate_superadmin_jwt(secret_key: str) -> str:
     """Generate superadmin JWT token with enhanced permissions"""
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": "superadmin",
         "name": "KoreNet Superadmin",
@@ -84,8 +84,8 @@ def execute_quantum_postman_escrow():
     """Execute escrow settlement via Quantum Postman API"""
 
     jwt_secret = os.getenv("JWT_API_KEY")
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
-
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_secret:
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not jwt_secret or not lick_secret:
         print(
             "✗ Error: JWT_API_KEY and KORE_LICK_HMAC_KEY environment variables must be set"
@@ -124,7 +124,7 @@ def execute_quantum_postman_escrow():
     print(f"✓ Request prepared: {len(body_json)} bytes")
 
     print("\n[3/5] Generating LICK HMAC-SHA256 signature...")
-    timestamp = int(datetime.utcnow().timestamp())
+    timestamp = int(datetime.now(timezone.utc).timestamp())
     lick_signature = generate_lick_signature(lick_secret, body_json, timestamp)
     print(f"✓ Timestamp: {timestamp}")
     print(f"✓ LICK Signature: {lick_signature[:32]}...")

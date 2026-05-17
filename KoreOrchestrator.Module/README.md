@@ -142,8 +142,8 @@ Configure in `appsettings.json`:
 
 ### Docker
 ```bash
-docker build -t korenetsacr.azurecr.io/koreorchestrator:77.7.7 .
-docker push korenetsacr.azurecr.io/koreorchestrator:77.7.7
+docker build -t korenetsacr.azurecr.io/koreorchestrator:7.7.7 .
+docker push korenetsacr.azurecr.io/koreorchestrator:7.7.7
 ```
 
 ### Kubernetes/Helm
@@ -190,7 +190,7 @@ helm upgrade --install koreorchestrator ./Infrastructure/helm/korenet-umbrella/c
 - Quantum supremacy
 
 ## Version
-**77.7.7** - Production
+**7.7.7** - Production
 
 ## Maintainer
 Bryan Maiden (bryan@korenet.cloud)

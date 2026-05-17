@@ -160,8 +160,8 @@ else
 Updated environment variable name from `ConnectionStrings__DefaultConnection` to `ConnectionStrings__FabricDb` to match the expected configuration key.
 
 **Container Images:**
-- Built new images: `korenetsacr.azurecr.io/fabric-data:77.7.7-staging`
-- Built new images: `korenetsacr.azurecr.io/korenet/api:77.7.7-staging`
+- Built new images: `korenetsacr.azurecr.io/fabric-data:7.7.7-staging`
+- Built new images: `korenetsacr.azurecr.io/korenet/api:7.7.7-staging`
 
 **Benefits:**
 - Proper 12-factor app compliance
@@ -200,7 +200,7 @@ Document all findings, root causes, and solutions for future reference and produ
 ### Application Configuration
 
 **Fabric.Data:**
-- Image: `korenetsacr.azurecr.io/fabric-data:77.7.7-staging`
+- Image: `korenetsacr.azurecr.io/fabric-data:7.7.7-staging`
 - Ports:
   - HTTP: 8081 (application port)
   - gRPC: 50051 (gRPC endpoint)
@@ -209,7 +209,7 @@ Document all findings, root causes, and solutions for future reference and produ
 - Dependencies: PostgreSQL (optional), Redis (optional)
 
 **KoreNet.API:**
-- Image: `korenetsacr.azurecr.io/korenet/api:77.7.7-staging`
+- Image: `korenetsacr.azurecr.io/korenet/api:7.7.7-staging`
 - Ports:
   - HTTP: 8080 (application port)
   - Service: 80 → 8080

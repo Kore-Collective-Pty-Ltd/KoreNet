@@ -2,6 +2,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using KORS.GoLive.Module.Models;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace KORS.GoLive.Module.Services;
 
@@ -24,15 +25,21 @@ public class GlobalOrchestrationService : IGlobalOrchestrationService
     private readonly ILickSigner _lickSigner;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<GlobalOrchestrationService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly Microsoft.Extensions.Configuration.IConfiguration _config;
 
     public GlobalOrchestrationService(
         ILickSigner lickSigner,
         IAuditTrail auditTrail,
-        ILogger<GlobalOrchestrationService> logger)
+        ILogger<GlobalOrchestrationService> logger,
+        HttpClient httpClient,
+        Microsoft.Extensions.Configuration.IConfiguration config)
     {
         _lickSigner = lickSigner;
         _auditTrail = auditTrail;
         _logger = logger;
+        _httpClient = httpClient;
+        _config = config;
     }
 
     public async Task<OrchestrationRunResult> RunAllOrchestrationsAsync(
@@ -134,10 +141,13 @@ public class GlobalOrchestrationService : IGlobalOrchestrationService
             LickSignature = _lickSigner.Sign($"ORCHESTRATION:{details.Count}:{now:O}", ts)
         };
 
+        result.VerificationEvidence = await VerifyOrchestrationEvidenceAsync(result, ct);
+
         await _auditTrail.LogAsync("GlobalOrchestrationComplete", new
         {
             result.OrchestrationId,
             result.Success,
+            Verified = result.VerificationEvidence.IsVerified,
             result.TotalOrchestrations,
             result.VaultOrchestrations,
             result.AccountOrchestrations,
@@ -158,5 +168,72 @@ public class GlobalOrchestrationService : IGlobalOrchestrationService
             result.EventBusOrchestrations);
 
         return result;
+    }
+
+    private async Task<GlobalOrchestrationEvidence> VerifyOrchestrationEvidenceAsync(
+        OrchestrationRunResult result,
+        CancellationToken ct)
+    {
+        var orchestratorUrl = _config["GoLiveEndpoints:KoreOrchestrator"]
+            ?? _config["SystemEndpoints:KoreOrchestrator"]
+            ?? _config["GoLive:OrchestratorBaseUrl"]
+            ?? Environment.GetEnvironmentVariable("KORE_ORCHESTRATOR_URL")
+            ?? "http://kore-orchestrator:5010";
+
+        var request = new GlobalOrchestrationVerificationRequest
+        {
+            TotalOrchestrations = result.TotalOrchestrations,
+            VaultOrchestrations = result.VaultOrchestrations,
+            AccountOrchestrations = result.AccountOrchestrations,
+            LedgerOrchestrations = result.LedgerOrchestrations,
+            CorridorOrchestrations = result.CorridorOrchestrations,
+            ReconOrchestrations = result.ReconOrchestrations,
+            RailOrchestrations = result.RailOrchestrations,
+            ConnectorOrchestrations = result.ConnectorOrchestrations,
+            TreasuryOrchestrations = result.TreasuryOrchestrations,
+            ProfileOrchestrations = result.ProfileOrchestrations,
+            EventBusOrchestrations = result.EventBusOrchestrations,
+            Success = result.Success
+        };
+
+        var response = await _httpClient.PostAsync(
+            $"{orchestratorUrl}/api/v1/golive/global-orchestration/evidence",
+            new StringContent(JsonSerializer.Serialize(request), System.Text.Encoding.UTF8, "application/json"),
+            ct);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Global orchestration evidence returned HTTP {response.StatusCode}.");
+        }
+
+        var content = await response.Content.ReadAsStringAsync(ct);
+        var evidence = JsonSerializer.Deserialize<GlobalOrchestrationEvidence>(content,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidOperationException("Global orchestration evidence response could not be parsed.");
+
+        if (!evidence.IsVerified)
+        {
+            throw new InvalidOperationException(
+                $"Global orchestration evidence rejected the orchestration: {evidence.FailureReason}");
+        }
+
+        if (evidence.VerifiedTotalOrchestrations != result.TotalOrchestrations
+            || evidence.VerifiedVaultOrchestrations != result.VaultOrchestrations
+            || evidence.VerifiedAccountOrchestrations != result.AccountOrchestrations
+            || evidence.VerifiedLedgerOrchestrations != result.LedgerOrchestrations
+            || evidence.VerifiedCorridorOrchestrations != result.CorridorOrchestrations
+            || evidence.VerifiedReconOrchestrations != result.ReconOrchestrations
+            || evidence.VerifiedRailOrchestrations != result.RailOrchestrations
+            || evidence.VerifiedConnectorOrchestrations != result.ConnectorOrchestrations
+            || evidence.VerifiedTreasuryOrchestrations != result.TreasuryOrchestrations
+            || evidence.VerifiedProfileOrchestrations != result.ProfileOrchestrations
+            || evidence.VerifiedEventBusOrchestrations != result.EventBusOrchestrations
+            || evidence.Success != result.Success)
+        {
+            throw new InvalidOperationException("Global orchestration evidence does not reconcile with computed orchestration totals.");
+        }
+
+        return evidence;
     }
 }

@@ -4,9 +4,9 @@ global:
 
   environment: "production"
 
-  region: "australiaeast"
+  region: "eastus"
 
-  imageTag: "77.7.7"
+  imageTag: "20260429-live1"
 
 
 
@@ -24,31 +24,31 @@ ingress:
 
   hosts:
 
-    api: "api-australiaeast.korenet.cloud"
+    api: "api.korenet.cloud"
 
-    command: "command-australiaeast.korenet.cloud"
+    command: "command.korenet.cloud"
 
-    treasury: "treasury-australiaeast.korenet.cloud"
+    treasury: "treasury.korenet.cloud"
 
-    vault: "vault-australiaeast.korenet.cloud"
+    vault: "vault.korenet.cloud"
 
-    settlement: "settlement-australiaeast.korenet.cloud"
+    settlement: "settlement.korenet.cloud"
 
-    openbanking: "openbanking-australiaeast.korenet.cloud"
+    openbanking: "openbanking.korenet.cloud"
 
-    bond: "bond-australiaeast.korenet.cloud"
+    bond: "bond.korenet.cloud"
 
-    crypto: "crypto-australiaeast.korenet.cloud"
+    crypto: "crypto.korenet.cloud"
 
-    one: "one-australiaeast.korenet.cloud"
+    one: "one.korenet.cloud"
 
-    globalmesh: "globalmesh-australiaeast.korenet.cloud"
+    globalmesh: "globalmesh.korenet.cloud"
 
-    governance: "governance-australiaeast.korenet.cloud"
+    governance: "governance.korenet.cloud"
 
-    compliance: "compliance-australiaeast.korenet.cloud"
+    compliance: "compliance.korenet.cloud"
 
-    security: "security-australiaeast.korenet.cloud"
+    security: "security.korenet.cloud"
 
 
 
@@ -58,9 +58,9 @@ bitcoin-node:
 
   image:
 
-    repository: bitcoin/bitcoin
+    repository: korenetsacr.azurecr.io/korebtc-node
 
-    tag: "25.0"
+    tag: "27.0-1.0.0"
 
   persistence:
 
@@ -120,7 +120,7 @@ globalmeshDashboard:
 
     hosts:
 
-      - host: "globalmesh-australiaeast.korenet.cloud"
+      - host: "globalmesh.korenet.cloud"
 
         paths:
 
@@ -156,7 +156,7 @@ mesh:
 
     - name: REGION
 
-      value: "australiaeast"
+      value: "eastus"
 
     - name: INVESTEC_HUB_ENABLED
 
@@ -240,9 +240,22 @@ storageClasses:
 
 
 
+ingress-nginx:
+
+  controller:
+
+    service:
+
+      loadBalancerIP: "172.191.98.135"
+
+      annotations:
+
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
+
+
 networking:
 
-  loadBalancerIP: ""
+  loadBalancerIP: "172.191.98.135"
 
   serviceType: "LoadBalancer"
 
@@ -254,11 +267,13 @@ replication:
 
   regions:
 
+    - "southafricanorth"
+
     - "australiaeast"
 
-    - "westeurope" 
+    - "australiasoutheast"
 
-    - "southafricanorth"
+    - "westeurope"
 
     - "westus"
 

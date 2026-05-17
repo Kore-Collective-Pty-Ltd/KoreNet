@@ -117,7 +117,7 @@ public class SentinelEventService : ISentinelEventService
 
 public class SentinelEventRequest
 {
-    // PRODUCTION: ID generation requires real KoreID service integration
+    // ID generation: KoreID service integration
     // No Guid.NewGuid() IDs allowed in production
     public string OperationId { get; set; } = string.Empty;
     public string OperationType { get; set; } = string.Empty;

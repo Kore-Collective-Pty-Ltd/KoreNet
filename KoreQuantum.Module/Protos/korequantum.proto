@@ -5,7 +5,7 @@ option csharp_namespace = "KoreQuantum.Module.Protos";
 package korequantum;
 
 service KoreQuantumService {
-  rpc Convert (ConvertRequest) returns (ConvertResponse);
+  rpc ConvertValuation (ConvertRequest) returns (ConvertResponse);
   rpc GetValuation (GetValuationRequest) returns (GetValuationResponse);
   rpc GetLiquidityToken (GetLiquidityTokenRequest) returns (GetLiquidityTokenResponse);
 }

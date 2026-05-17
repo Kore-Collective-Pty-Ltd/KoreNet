@@ -4,26 +4,27 @@ FNB Awanprop 1B ZAR Payment Executor - REST API Cluster Edition
 Executes via KoreNet REST API from inside the Kubernetes cluster
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
-import requests
-import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+
+import jwt
+import requests
 
 
 def get_production_jwt_token():
     """Get the production JWT token from environment (injected from K8s secret)"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
         raise ValueError("JWT_SECRET environment variable is not set")
 
-    key_bytes = jwt_secret.encode("utf-8")
+    key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
 
@@ -43,8 +44,8 @@ def get_production_jwt_token():
         "wise_integration": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=2),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
     }
 
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -53,7 +54,7 @@ def get_production_jwt_token():
 
 def generate_lick_signature(body_str, timestamp):
     """Generate LICK HMAC signature"""
-    lick_secret = os.environ.get("JWT_SECRET", "").encode()
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     message = (body_str + str(timestamp)).encode()
     signature = hmac.new(lick_secret, message, hashlib.sha256).digest()
     return base64.b64encode(signature).decode()
@@ -66,7 +67,7 @@ def execute_payment():
     print("FNB AWANPROP 1 BILLION ZAR PAYMENT EXECUTION")
     print("REST API Cluster-based Execution")
     print("=" * 80)
-    print(f"Execution Time: {datetime.utcnow().isoformat()}Z")
+    print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}Z")
     print("=" * 80)
 
     print("\n🔐 Getting production JWT token...")
@@ -240,7 +241,7 @@ def main():
         json.dump(
             {
                 "settlement": settlement_result,
-                "execution_timestamp": datetime.utcnow().isoformat(),
+                "execution_timestamp": datetime.now(timezone.utc).isoformat(),
                 "payment_details": {
                     "beneficiary": "Awanprop",
                     "account_number": "63099748130",

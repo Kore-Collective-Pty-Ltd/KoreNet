@@ -25,7 +25,7 @@ import hashlib
 import base64
 import requests
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional, List, Tuple
 from decimal import Decimal
 from PIL import Image, ImageDraw, ImageFont
@@ -42,7 +42,6 @@ import io
 
 # API Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LOCAL_API_URL = "http://korenet-fabric-data:5001"
 
 # Vault Configuration
 VAULT_OWNER = "LOS REYES GROUP, INC."
@@ -74,7 +73,7 @@ class LosReyesSovereignVaultOrchestrator:
     
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.utcnow()
+        self.datetime_utc = datetime.now(timezone.utc)
         
         # Vault identifiers
         self.vault_id = f"LRG-SOVEREIGN-VAULT-{uuid.uuid4().hex[:8].upper()}"
@@ -150,8 +149,8 @@ class LosReyesSovereignVaultOrchestrator:
                     "transfers.read", "transfers.write", "vault_admin:access",
                     "bond:issue", "bond:register", "escrow:create"
                 ],
-                "iat": datetime.utcnow(),
-                "exp": datetime.utcnow() + timedelta(hours=24)
+                "iat": datetime.now(timezone.utc),
+                "exp": datetime.now(timezone.utc) + timedelta(hours=24)
             }
             
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
@@ -307,12 +306,8 @@ class LosReyesSovereignVaultOrchestrator:
             self.vault_id = result.get("vaultId", self.vault_id)
             return True
         
-        # Continue with local generation if API unavailable
-        print("\n📝 Generating vault configuration locally...")
-        print(f"✅ Vault ID: {self.vault_id}")
-        print(f"✅ KoreID: {self.kore_id}")
-        print(f"✅ Local Bank ID: {self.local_bank_id}")
-        return True
+        print("\n❌ Sovereign vault creation failed: production API did not accept the request")
+        return False
     
     # =========================================================================
     # SURETY BOND CREATION
@@ -872,7 +867,7 @@ class LosReyesSovereignVaultOrchestrator:
                     "PASSPORT",
                     "SYMBOLIC"
                 ],
-                "version": "77.7.7"
+                "version": "7.7.7"
             },
             "military_passport": {
                 "enabled": True,
@@ -1087,7 +1082,7 @@ class LosReyesSovereignVaultOrchestrator:
         <b>Kore Orchestrator:</b> ENABLED (Full Automation)<br/>
         <b>KoreNow:</b> ENABLED (Instant Settlement)<br/>
         <b>Kore Oracle:</b> ENABLED (Real-Time Price Feeds)<br/>
-        <b>Omega777:</b> ENABLED (Ultra Prime World Expert v77.7.7)<br/>
+        <b>Omega777:</b> ENABLED (Ultra Prime World Expert v7.7.7)<br/>
         <b>Military Passport:</b> ENABLED (Omniversal Symbolic Universal)
         """
         story.append(Paragraph(integration_text, styles['Normal']))
@@ -1901,7 +1896,7 @@ class LosReyesSovereignVaultOrchestrator:
             print(f"   - OmniVision, ULL, Kore Router, Kore Orchestrator")
             print(f"   - KoreNow, Kore Oracle, Omega777 Ultra Prime")
             print(f"   - Omniversal Military Passport Symbolic Universal")
-            print(f"\nCompleted: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}")
+            print(f"\nCompleted: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
             print("="*80)
             
             return True

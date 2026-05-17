@@ -9,7 +9,7 @@ import os
 import requests
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 BASE_URL = "http://korenet-fabric-data:5001"
 PRODUCTION_API_URL = "https://api.korenet.cloud"
@@ -17,7 +17,7 @@ PRODUCTION_API_URL = "https://api.korenet.cloud"
 
 def get_auth_token():
     """Get production JWT token for Bryan"""
-    token = os.getenv("KORENET_PROD_TOKEN", "")
+    token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
         raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
     return token
@@ -215,7 +215,7 @@ def main():
     print("⚠️  Using KoreChain validators for REAL blockchain transactions")
     print("⚠️  All hashes will be verifiable on blockchain explorers")
     print("=" * 70)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     results = {}
 

@@ -4,14 +4,16 @@ Execute 500k GBP Transfer via Vale-Wise Bridge with T+0 Settlement
 Production transfer using Vale liquidity bridge to Wise GBP
 """
 
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
+from datetime import timezone
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -27,8 +29,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "bryan@korenet.cloud",
         "role": "superadmin",
         "permissions": [
@@ -102,11 +104,11 @@ def execute_vale_wise_transfer():
         "approvedExecution": True,
         "signers": ["bryan-maiden", "general-benjii"],
         "priority": "HIGH",
-        "executionTime": datetime.datetime.utcnow().isoformat() + "Z",
+        "executionTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
     print("🚀 Initiating transfer...")
-    print(f"Payload: {json.dumps(transfer_payload, indent=2)}")
+    print(f"Payload: {json.dumps(transfer_payload, indent=2, default=str)}")
 
     try:
         response = requests.post(

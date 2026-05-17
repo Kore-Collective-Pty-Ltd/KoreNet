@@ -6,11 +6,11 @@ api:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet:77.7.7-api
+    repository: korenetsacr.azurecr.io/korenet:7.7.7-api
 
     pullPolicy: Always
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
   service:
 
@@ -44,11 +44,11 @@ worker:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korenet:77.7.7-api
+    repository: korenetsacr.azurecr.io/korenet:7.7.7-api
 
     pullPolicy: Always
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
   service:
 
@@ -80,17 +80,17 @@ migration:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korevault:77.7.7-services
+    repository: korenetsacr.azurecr.io/korevault:7.7.7-services
 
     pullPolicy: Always
 
     tag: "2.0.0"
 
-    repository: korenetsacr.azurecr.io/korenet:77.7.7-api
+    repository: korenetsacr.azurecr.io/korenet:7.7.7-api
 
     pullPolicy: Always
 
-    tag: "77.7.7"
+    tag: "7.7.7"
 
 
 

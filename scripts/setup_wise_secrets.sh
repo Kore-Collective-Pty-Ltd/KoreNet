@@ -5,6 +5,7 @@ set -euo pipefail
 VAULT_NAME="koreconfigsa"
 WISE_API_TOKEN="${WISE_API:-}"
 WISE_PROFILE_ID="${WISE_PROFILEID:-}"
+WISE_EURO_ACCOUNT_ID="${WISE_EURO_ACCOUNT_ID:-}"
 
 echo "=========================================="
 echo "Wise Business Secrets Setup"
@@ -23,8 +24,15 @@ if [ -z "$WISE_PROFILE_ID" ]; then
     exit 1
 fi
 
+if [ -z "$WISE_EURO_ACCOUNT_ID" ]; then
+    echo "❌ Error: WISE_EURO_ACCOUNT_ID environment variable not set"
+    echo "   Please set it with: export WISE_EURO_ACCOUNT_ID='your-wise-euro-account-id'"
+    exit 1
+fi
+
 echo "✓ WISE_API token found (length: ${#WISE_API_TOKEN} characters)"
 echo "✓ WISE_PROFILEID found: $WISE_PROFILE_ID"
+echo "✓ WISE_EURO_ACCOUNT_ID found: $WISE_EURO_ACCOUNT_ID"
 echo ""
 
 echo "Step 1: Storing secrets in Azure Key Vault (koreconfigsa)"
@@ -45,6 +53,14 @@ az keyvault secret set \
     --description "Wise Business Profile ID for KoreNet integrations"
 
 echo "✓ Stored WISE-PROFILE-ID in Azure Key Vault"
+
+az keyvault secret set \
+    --vault-name "$VAULT_NAME" \
+    --name "WISE-EURO-ACCOUNT-ID" \
+    --value "$WISE_EURO_ACCOUNT_ID" \
+    --description "Wise Business Euro Account ID for KoreNet integrations"
+
+echo "✓ Stored WISE-EURO-ACCOUNT-ID in Azure Key Vault"
 echo ""
 
 echo "Step 2: GitHub Secrets Configuration"
@@ -55,6 +71,7 @@ echo ""
 echo "Add the following secrets:"
 echo "  - WISE_BUSINESS_API_TOKEN = $WISE_API_TOKEN"
 echo "  - WISE_BUSINESS_PROFILE_ID = $WISE_PROFILE_ID"
+echo "  - WISE_BUSINESS_EURO_ACCOUNT_ID = $WISE_EURO_ACCOUNT_ID"
 echo ""
 
 echo "Step 3: Verify Kubernetes Secret (if cluster access available)"
@@ -65,6 +82,7 @@ echo ""
 echo "The secret should contain:"
 echo "  - wise-api-token (from WISE_BUSINESS_API_TOKEN)"
 echo "  - wise-profile-id (from WISE_BUSINESS_PROFILE_ID)"
+echo "  - wise-euro-account-id (from WISE_BUSINESS_EURO_ACCOUNT_ID)"
 echo ""
 
 echo "=========================================="

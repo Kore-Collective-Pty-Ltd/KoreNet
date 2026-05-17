@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t.display }} · Rotation{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Credential Rotation</h2>
+  <p style="font-size: 13px;">
+    Every rotation is LICK-signed and anchored to the tenant audit bundle.
+    Old credentials remain valid for a 60s overlap window; new credentials
+    propagate to the rails edge instantly.
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Rotate OAuth client_secret</h3>
+    <p style="font-size: 12px;">Current: <code>{{ t.client_secret | redact }}</code></p>
+    <form method="post" action="/rotation/client-secret">
+      <button type="submit">Rotate client_secret</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Rotate JWT signing secret</h3>
+    <p style="font-size: 12px;">Current fingerprint: <code>{{ t.jwt_secret | redact(6,4) }}</code></p>
+    <form method="post" action="/rotation/jwt-secret">
+      <button type="submit">Rotate JWT secret</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>mTLS Certificate Rotation</h3>
+  <p style="font-size: 13px;">
+    To rotate your client certificate, submit a new CSR via
+    <code>POST /api/v1/certificates/csr</code> (mTLS + Bearer JWT required).
+    The new cert is signed by the KoreNet Issuing CA G1 and propagated to
+    the rails edge within 30s; the old cert is revoked within 1h.
+  </p>
+  <pre style="font-size: 12px;">openssl req -new -newkey rsa:4096 -nodes \
+  -keyout new-client.key \
+  -subj "/C=ZA/O=KoreNet Rails/OU={{ t.display }}/CN={{ t.subdomain }}" \
+  -out new-client.csr
+
+curl -X POST "{{ t.rails_url }}/api/v1/certificates/csr" \
+     --cert client.crt --key client.key --cacert korenet-issuing-ca.crt \
+     -H "Authorization: Bearer $JWT" \
+     -H "Content-Type: application/x-pem-file" \
+     --data-binary @new-client.csr</pre>
+</div>
+{% endblock %}

@@ -4,15 +4,16 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using vault-to-vault transfe
 Based on user's conversation mentioning vault transfer operations with different authentication
 """
 
-import requests
-import json
-import jwt
 import datetime
+import json
 import os
 import time
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
-USER_PROVIDED_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+USER_PROVIDED_JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 SPECTROCOIN_BTC_ADDRESS = "bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya"
 SPECTROCOIN_ETH_ADDRESS = "0x742d35Cc6634C0532925a3b8D4C9db96590c6C87"

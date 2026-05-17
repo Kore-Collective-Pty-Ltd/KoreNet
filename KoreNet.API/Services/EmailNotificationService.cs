@@ -39,7 +39,39 @@ namespace KoreNet.API.Services
         public async Task SendAccountActivationEmailAsync(string email, string fullName, string activationUrl, string[] linkedAccounts)
         {
             _logger.LogInformation("Sending account activation email to {Email} for {FullName}", email, fullName);
-            await Task.CompletedTask;
+
+            var linkedAccountsList = linkedAccounts.Length > 0
+                ? string.Join("\n", linkedAccounts.Select((a, i) => $"  {i + 1}. {a}"))
+                : "  None linked yet";
+
+            var emailContent = $@"
+Dear {fullName},
+
+Welcome to KoreNet! Your account has been created and is ready for activation.
+
+Activation Link: {activationUrl}
+
+Linked Accounts:
+{linkedAccountsList}
+
+Please click the activation link above to complete your account setup.
+This link expires in 24 hours.
+
+If you did not request this account, please contact support immediately.
+
+Best regards,
+KoreNet Team
+";
+
+            await SendEmailAsync(email, "Activate Your KoreNet Account", emailContent, CancellationToken.None);
+
+            await _auditTrail.LogAsync("ACTIVATION_EMAIL_SENT", new
+            {
+                recipient = email,
+                fullName,
+                linkedAccountsCount = linkedAccounts.Length,
+                timestamp = DateTime.UtcNow
+            });
         }
 
 

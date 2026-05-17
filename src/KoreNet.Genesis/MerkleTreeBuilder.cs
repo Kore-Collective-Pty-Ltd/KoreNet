@@ -6,7 +6,7 @@ namespace KoreNet.Genesis;
 /// <summary>
 /// Merkle Tree Builder for Genesis Anchoring.
 /// Provides cryptographic proof of data integrity through Merkle root computation.
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public class MerkleTreeBuilder
 {

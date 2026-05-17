@@ -3,9 +3,9 @@
 
 ---
 
-**KORE COLLECTIVE (PTY) LTD**  
-Registration Number: 2020/118214/07  
-GBCC Authority: Global Banking Command Centre  
+**KORE COLLECTIVE (PTY) LTD**
+Registration Number: 2020/118214/07
+GBCC Authority: Global Banking Command Centre
 
 ---
 
@@ -273,7 +273,7 @@ This GBCC pack has been digitally signed by all four required signatories:
 - **Signature Timestamp**: 2025-12-31T13:44:14.300000Z
 - **Signature Status**: VALID
 
-**Multi-Signature Threshold**: 4/4  
+**Multi-Signature Threshold**: 4/4
 **Signature Verification**: PASSED
 
 ---
@@ -360,6 +360,6 @@ This GBCC pack has been digitally signed by all four required signatories:
 
 *This GBCC Settlement Pack is digitally signed and tamper-protected. Any unauthorized modification will invalidate the pack.*
 
-**KORE COLLECTIVE (PTY) LTD**  
-Registration Number: 2020/118214/07  
-**Global Banking Command Centre (GBCC)**  
+**KORE COLLECTIVE (PTY) LTD**
+Registration Number: 2020/118214/07
+**Global Banking Command Centre (GBCC)**

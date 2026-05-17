@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using KoreVault.CreditReconciliation.Infrastructure;
 using KoreVault.CreditReconciliation.Services;
+using Npgsql;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,9 +29,29 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
+var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
-    ?? "Host=postgres;Port=5432;Database=koreops;Username=kore_user;Password=secure_pass";
+    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
+
+var connectionString = envConnectionString ?? builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Credit reconciliation database connection string is required.");
+}
+
+if (builder.Environment.IsProduction() &&
+    connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException("Production credit reconciliation must not use the local postgres fallback connection string.");
+}
+
+// Force the resolved runtime database target back into configuration so every
+// consumer (DbContext, health checks, and hosted services) sees the same value.
+builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
+builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 
 builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -97,6 +118,12 @@ catch (Exception ex)
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-Log.Information("Database: {ConnectionString}", connectionString.Replace(builder.Configuration["DB_PASS"] ?? "secure_pass", "***"));
+var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
+Log.Information(
+    "Database target: Host={Host};Port={Port};Database={Database};Username={Username}",
+    dbTarget.Host,
+    dbTarget.Port,
+    dbTarget.Database,
+    dbTarget.Username);
 
 app.Run();

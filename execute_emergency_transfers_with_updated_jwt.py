@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import os
-import jwt
-import uuid
 import base64
 import hashlib
+import json
+import os
+import uuid
 from datetime import datetime, timedelta, timezone
-from azure.keyvault.secrets import SecretClient
+
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 
 def process_jwt_secret_server_style(jwt_secret):
@@ -36,7 +37,7 @@ def process_jwt_secret_server_style(jwt_secret):
         except Exception as e:
             print(f"  ❌ Method 2 (single base64): Failed - {str(e)}")
 
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(
                 f"  ✅ Method 3 (UTF8 encode): Success, key length: {len(key_bytes)} bytes"
             )
@@ -228,7 +229,7 @@ def execute_emergency_transfers_with_updated_jwt():
                     "status": result.get("status", "UNKNOWN"),
                     "amount": result.get("amount", 0),
                     "currency": payload["currency"],
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "endpoint_used": "nostro-transfer",
                     "auth_method": "Updated JWT Secret (44 chars)",
                     "jwt_secret_used": jwt_secret_to_use[:20] + "...",
@@ -238,7 +239,7 @@ def execute_emergency_transfers_with_updated_jwt():
 
                 filename = f'{transfer_name.lower().replace(" ", "_")}_updated_jwt_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"✅ {transfer_name} transfer successful!")
                 print(

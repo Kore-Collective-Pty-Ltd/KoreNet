@@ -3,15 +3,16 @@
 Execute 100K ZAR FNB Payment - Final Attempt After PR #1521 Merge
 """
 
-import os
-import requests
-import json
-import uuid
+import base64
 import hashlib
 import hmac
+import json
+import os
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
@@ -26,10 +27,12 @@ SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 NOSTRO_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"
 
 # LICK HMAC Key from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Generate identifiers
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{timestamp[-4:]}"
@@ -48,12 +51,16 @@ print(f"Bank: {BANK_NAME} ({SWIFT_CODE})")
 print(f"Source Vault: {SOURCE_VAULT}")
 print(f"=" * 80)
 
+
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     key_bytes = base64.b64decode(LICK_HMAC_KEY)
     canonical = body_json + "\n" + timestamp
-    signature = hmac.new(key_bytes, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        key_bytes, canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
     return signature
+
 
 results = {
     "kore_id": kore_id,
@@ -66,7 +73,7 @@ results = {
     "bank": BANK_NAME,
     "source_vault": SOURCE_VAULT,
     "endpoints_tried": [],
-    "success": False
+    "success": False,
 }
 
 # Try fnb-from-vault endpoint (AllowAnonymous - should work after migration)
@@ -82,29 +89,27 @@ fnb_payload = {
     "swiftCode": SWIFT_CODE,
     "reference": kore_id,
     "uetr": uetr,
-    "settlementMode": "T+0"
+    "settlementMode": "T+0",
 }
 
-headers = {
-    "Content-Type": "application/json",
-    "X-KoreID": kore_id,
-    "X-UETR": uetr
-}
+headers = {"Content-Type": "application/json", "X-KoreID": kore_id, "X-UETR": uetr}
 
 try:
     response = requests.post(
         f"{API_BASE}/api/transfer/fnb-from-vault",
         json=fnb_payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "fnb-from-vault",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "fnb-from-vault",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
     if response.status_code in [200, 201]:
         try:
             resp_json = response.json()
@@ -130,10 +135,10 @@ vault_payload = {
     "reference": kore_id,
     "uetr": uetr,
     "settlementMode": "T+0",
-    "generatePdf": True
+    "generatePdf": True,
 }
 
-body_json = json.dumps(vault_payload, separators=(',', ':'), sort_keys=True)
+body_json = json.dumps(vault_payload, separators=(",", ":"), sort_keys=True)
 lick_sig = generate_lick_signature(body_json, unix_ts)
 
 lick_headers = {
@@ -143,7 +148,7 @@ lick_headers = {
     "x-lick-ts": unix_ts,
     "x-lick-sig": lick_sig,
     "x-lick-authorization": "General Benjii",
-    "x-sentinel-trace": str(uuid.uuid4())
+    "x-sentinel-trace": str(uuid.uuid4()),
 }
 
 try:
@@ -151,15 +156,17 @@ try:
         f"{API_BASE}/api/transfer/vault-to-account",
         json=vault_payload,
         headers=lick_headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "vault-to-account",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "vault-to-account",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
     if response.status_code in [200, 201]:
         try:
             resp_json = response.json()
@@ -184,7 +191,7 @@ bank_payload = {
     "currency": CURRENCY,
     "reference": kore_id,
     "uetr": uetr,
-    "settlementMode": "T+0"
+    "settlementMode": "T+0",
 }
 
 try:
@@ -192,15 +199,17 @@ try:
         f"{API_BASE}/api/transfer/straight-bank-transfer",
         json=bank_payload,
         headers=lick_headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "straight-bank-transfer",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "straight-bank-transfer",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
     if response.status_code in [200, 201]:
         try:
             resp_json = response.json()
@@ -211,7 +220,9 @@ try:
             pass
 except Exception as e:
     print(f"    Error: {str(e)}")
-    results["endpoints_tried"].append({"endpoint": "straight-bank-transfer", "error": str(e)})
+    results["endpoints_tried"].append(
+        {"endpoint": "straight-bank-transfer", "error": str(e)}
+    )
 
 # Save results
 output_file = f"fnb_100k_final_execution_{timestamp}.json"

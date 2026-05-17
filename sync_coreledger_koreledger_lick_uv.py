@@ -54,7 +54,7 @@ KRPT_EVENT = {
     "event_type": "KRPT.SOVEREIGN.VISIBILITY.12MONTH.GODMODE",
     "event_id": "KRPT-SOV-50CB39E6A1254D55",
     "generated_at": "2025-12-01T18:13:00.626608",
-    "version": "77.7.7",
+    "version": "7.7.7",
     "tier": "OMNIVIEW_LV_GOD_MODE",
     "authority": "SOVEREIGN",
     "issuer": "Bryan Maiden - KoreNet Operations Director",
@@ -255,7 +255,7 @@ def create_header(canvas, doc):
     canvas.rect(0, 0, A4[0], 30, fill=1)
     canvas.setFillColor(colors.white)
     canvas.setFont("Helvetica", 8)
-    canvas.drawCentredString(A4[0]/2, 12, "CONFIDENTIAL - KoreNet Sovereign Operations | corporate@korecollective.com")
+    canvas.drawCentredString(A4[0]/2, 12, "CONFIDENTIAL - KoreNet Sovereign Operations | corporate@korecollective.korenet.cloud")
     
     canvas.restoreState()
 

@@ -1,0 +1,41 @@
+{
+  "master_lick_algorithm": "HMAC-SHA256",
+  "master_lick_signature": "adbea4ccd027af46202611db9e06e2daf6ed9501ed00b25e8dc4dd471d3b0eaa",
+  "mode": "RECONCILE",
+  "phases": [
+    {
+      "error": null,
+      "evidence_sha256": "7ed1985b066c4b6b5ca6641184b9f6e8488dc517110f02d1caf43a8f53f90a35",
+      "finished_at": "2026-04-23T08:24:41.184128+00:00",
+      "name": "swift_banking_genesis",
+      "started_at": "2026-04-23T08:24:41.184089+00:00",
+      "status": "COMPLETED",
+      "tier": "A"
+    },
+    {
+      "error": null,
+      "evidence_sha256": "ca19cb154c2bdfde5cd49f1de88e3e6e147ab10c316beb2a26b96dcc5b7d39ab",
+      "finished_at": "2026-04-23T08:24:41.184164+00:00",
+      "name": "sovereign_treasury_genesis",
+      "started_at": "2026-04-23T08:24:41.184157+00:00",
+      "status": "COMPLETED",
+      "tier": "B"
+    },
+    {
+      "error": "KOREBTC_FEDERATION_PUBKEYS is required \u2014 KoreBTC is a sovereign federated signet; it will not bootstrap without a federation.",
+      "evidence_sha256": null,
+      "finished_at": "2026-04-23T08:24:41.209535+00:00",
+      "name": "korebtc_genesis",
+      "started_at": "2026-04-23T08:24:41.184183+00:00",
+      "status": "FAILED",
+      "tier": "A"
+    }
+  ],
+  "preconditions": {
+    "hydration_complete": false,
+    "krpt_listening_only": false,
+    "lick_validation_only": false,
+    "sentinel_armed": false
+  },
+  "timestamp_utc": "2026-04-23T08:24:41.209732+00:00"
+}

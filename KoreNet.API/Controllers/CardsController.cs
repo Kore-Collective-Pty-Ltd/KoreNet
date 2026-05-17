@@ -1,4 +1,4 @@
-﻿using Common.Fabric.Services;
+﻿using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -28,6 +28,18 @@ namespace KoreNet.API.Controllers
 
             _cardsOrchestrationService = cardsOrchestrationService;
             _logger = logger;
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning("Cards endpoint {Operation} is not backed by a live production implementation; refusing synthetic response", operation);
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live cards operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -128,20 +140,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("{cardId}/status")]
         public async Task<IActionResult> GetCardStatus(string cardId)
         {
-            try
-            {
-                return Ok(new
-                {
-                    cardId,
-                    status = "ACTIVE",
-                    lastUpdated = DateTime.UtcNow
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to get card status for {CardId}", cardId);
-                return StatusCode(500, new { error = ex.Message });
-            }
+            return ProductionEndpointUnavailable("status");
         }
     
 
@@ -157,8 +156,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("lick/authenticate")]
         public IActionResult LickAuthenticate([FromBody] object request)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Cards", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("lick/authenticate");
         }
 
         /// <summary>
@@ -173,8 +171,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("uv/visibility")]
         public IActionResult UvVisibility([FromBody] object request)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Cards", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("uv/visibility");
         }
 
         /// <summary>
@@ -189,8 +186,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public IActionResult GfoExecute([FromBody] object request)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Cards", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("gfo/execute");
         }
 
         /// <summary>
@@ -205,7 +201,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public IActionResult CrossIntegrationSync([FromBody] object request)
         {
-        return Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "Cards", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("cross-integration/sync");
         }
 
         /// <summary>
@@ -220,7 +216,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public IActionResult OrchestratorExecute([FromBody] object request)
         {
-        return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "Cards", timestamp = DateTime.UtcNow });
+        return ProductionEndpointUnavailable("orchestrator/execute");
         }
 
         /// <summary>
@@ -235,9 +231,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/production-mode")]
         public async Task<IActionResult> SetProductionMode([FromBody] CardProductionModeRequest request)
         {
-            _logger.LogInformation("Setting card {CardId} to production mode", request.CardId);
             if (string.IsNullOrEmpty(request.CardId)) return BadRequest(new { error = "CardId is required" });
-            return Ok(new { success = true, cardId = request.CardId, mode = "PRODUCTION", activatedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/production-mode");
         }
 
         /// <summary>
@@ -252,9 +247,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/reload")]
         public async Task<IActionResult> ReloadCard([FromBody] CardReloadRequest request)
         {
-            _logger.LogInformation("Reloading card {CardId} with {Amount}", request.CardId, request.Amount);
             if (string.IsNullOrEmpty(request.CardId) || request.Amount <= 0) return BadRequest(new { error = "CardId and positive Amount required" });
-            return Ok(new { success = true, cardId = request.CardId, amount = request.Amount, currency = request.Currency ?? "GBP", reloadId = $"RLD-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "RELOADED", reloadedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/reload");
         }
 
         /// <summary>
@@ -269,9 +263,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/release")]
         public async Task<IActionResult> ReleaseCard([FromBody] CardReleaseRequest request)
         {
-            _logger.LogInformation("Releasing card {CardId}", request.CardId);
             if (string.IsNullOrEmpty(request.CardId)) return BadRequest(new { error = "CardId is required" });
-            return Ok(new { success = true, cardId = request.CardId, releaseId = $"CRL-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "RELEASED", releasedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/release");
         }
 
         /// <summary>
@@ -286,9 +279,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/pair")]
         public async Task<IActionResult> PairCard([FromBody] CardPairRequest request)
         {
-            _logger.LogInformation("Pairing card {CardId} with vault {VaultId}", request.CardId, request.VaultId);
             if (string.IsNullOrEmpty(request.CardId) || string.IsNullOrEmpty(request.VaultId)) return BadRequest(new { error = "CardId and VaultId required" });
-            return Ok(new { success = true, cardId = request.CardId, vaultId = request.VaultId, pairingId = $"CPR-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "PAIRED", pairedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/pair");
         }
 
         /// <summary>
@@ -303,9 +295,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/sync")]
         public async Task<IActionResult> SyncCard([FromBody] CardSyncRequest request)
         {
-            _logger.LogInformation("Syncing card {CardId}", request.CardId);
             if (string.IsNullOrEmpty(request.CardId)) return BadRequest(new { error = "CardId is required" });
-            return Ok(new { success = true, cardId = request.CardId, syncId = $"CSY-{Guid.NewGuid().ToString()[..8].ToUpper()}", targets = new[] { "KoreNetwork", "KorePulse", "ULL", "MasterVault" }, status = "SYNCED", syncedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/sync");
         }
 
         /// <summary>
@@ -320,9 +311,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrate/initialize")]
         public async Task<IActionResult> InitializeCard([FromBody] CardInitRequest request)
         {
-            _logger.LogInformation("Initializing card {CardId} with all features", request.CardId);
             if (string.IsNullOrEmpty(request.CardId)) return BadRequest(new { error = "CardId is required" });
-            return Ok(new { success = true, cardId = request.CardId, initId = $"CIN-{Guid.NewGuid().ToString()[..8].ToUpper()}", features = new { contactless = true, onlinePurchases = true, atmWithdrawals = true, internationalPayments = true, recurringPayments = true, dcvv = true }, status = "INITIALIZED", initializedAt = DateTime.UtcNow.ToString("O") });
+            return ProductionEndpointUnavailable("orchestrate/initialize");
         }
 
         /// <summary>
@@ -335,7 +325,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/freeze")]
-        public async Task<IActionResult> FreezeCard(string cardId) => Ok(new { success = true, cardId, status = "FROZEN", frozenAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> FreezeCard(string cardId) => ProductionEndpointUnavailable("freeze");
 
         /// <summary>
         /// Unfreeze Card.
@@ -347,7 +337,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/unfreeze")]
-        public async Task<IActionResult> UnfreezeCard(string cardId) => Ok(new { success = true, cardId, status = "ACTIVE", unfrozenAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> UnfreezeCard(string cardId) => ProductionEndpointUnavailable("unfreeze");
 
         /// <summary>
         /// Deactivate Card.
@@ -359,7 +349,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/deactivate")]
-        public async Task<IActionResult> DeactivateCard(string cardId) => Ok(new { success = true, cardId, status = "DEACTIVATED", deactivatedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> DeactivateCard(string cardId) => ProductionEndpointUnavailable("deactivate");
 
         /// <summary>
         /// Replace Card.
@@ -371,7 +361,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/replace")]
-        public async Task<IActionResult> ReplaceCard(string cardId) => Ok(new { success = true, oldCardId = cardId, newCardId = $"CARD-{Guid.NewGuid().ToString()[..8].ToUpper()}", status = "REPLACEMENT_ISSUED", issuedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ReplaceCard(string cardId) => ProductionEndpointUnavailable("replace");
 
         /// <summary>
         /// Set Card Limits.
@@ -384,7 +374,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{cardId}/set-limits")]
-        public async Task<IActionResult> SetCardLimits(string cardId, [FromBody] CardLimitsRequest request) => Ok(new { success = true, cardId, dailyLimit = request.DailyLimit, monthlyLimit = request.MonthlyLimit, transactionLimit = request.TransactionLimit, currency = request.Currency ?? "GBP", updatedAt = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> SetCardLimits(string cardId, [FromBody] CardLimitsRequest request) => ProductionEndpointUnavailable("set-limits");
 
         /// <summary>
         /// Get Card Transactions.
@@ -396,7 +386,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{cardId}/transactions")]
-        public async Task<IActionResult> GetCardTransactions(string cardId, [FromQuery] int limit = 50) => Ok(new { success = true, cardId, transactions = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetCardTransactions(string cardId, [FromQuery] int limit = 50) => ProductionEndpointUnavailable("transactions");
 
         /// <summary>
         /// List Cards.
@@ -408,7 +398,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("list")]
-        public async Task<IActionResult> ListCards([FromQuery] string? vaultId = null) => Ok(new { success = true, cards = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ListCards([FromQuery] string? vaultId = null) => ProductionEndpointUnavailable("list");
 
         /// <summary>
         /// Health.
@@ -420,7 +410,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { status = "healthy", service = "Cards", timestamp = DateTime.UtcNow, version = "77.7.7" });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -432,7 +422,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Cards", checks = new[] { "database", "cache", "messaging" } });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

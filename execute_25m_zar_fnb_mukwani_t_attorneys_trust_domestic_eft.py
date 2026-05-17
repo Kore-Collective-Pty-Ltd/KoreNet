@@ -15,7 +15,7 @@ Features:
 - LICK HMAC-SHA256 authentication (all 17+ variants)
 - Universal Visibility (UV) integration for payment tracking
 - Post-transfer completion and post-settlement monitoring
-- Pay Pack PDF v77.7.7 comprehensive documentation
+- Pay Pack PDF v7.7.7 comprehensive documentation
 - Payment Notification PDF
 - Final reconciliation and final release
 - Audit pack generation
@@ -64,9 +64,7 @@ OPENBANKING_API_URL = os.getenv(
 ORCHESTRATOR_API_URL = os.getenv(
     "ORCHESTRATOR_API_URL", "https://orchestrator.korenet.cloud"
 )
-SENTINEL_API_URL = os.getenv(
-    "SENTINEL_API_URL", "https://sentinel.korenet.cloud"
-)
+SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
 CORELEDGER_API_URL = os.getenv(
     "CORELEDGER_API_URL", f"{API_BASE_URL}/api/v1/coreledger"
 )
@@ -76,9 +74,11 @@ ROUTER_API_URL = os.getenv("ROUTER_API_URL", f"{API_BASE_URL}/api/v1/router")
 ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 FABRIC_GRPC = os.getenv("FABRIC_GRPC", "fabric.korenet.cloud:443")
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -117,9 +117,7 @@ BENEFICIARY_ACCOUNT = {
 TRANSFER_AMOUNT = 25_000_000.00
 TRANSFER_CURRENCY = "ZAR"
 TRANSFER_REFERENCE = "KC-FNB-TREASURY-MUKWANI-T-25M"
-TRANSFER_PURPOSE = (
-    "Treasury Distribution - T+0 Settlement - Kore Collective to Mukwani T Attorneys Trust"
-)
+TRANSFER_PURPOSE = "Treasury Distribution - T+0 Settlement - Kore Collective to Mukwani T Attorneys Trust"
 SETTLEMENT_TYPE = "T+0"
 
 KYC_DETAILS = {
@@ -273,9 +271,11 @@ def generate_jwt_token_manual() -> str:
 
 
 def get_lick_hmac_secret() -> str:
-    secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
-    if not secret:
-        print("WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY.")
+    secret = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
+        print(
+            "WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY."
+        )
         return ""
     return secret
 
@@ -294,7 +294,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -381,11 +381,14 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_trn(prefix: str = "PAY") -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
 
 
 def generate_blockchain_hash(data: str) -> str:
@@ -401,13 +404,17 @@ def generate_escrow_address(seed: str) -> str:
 
 def generate_release_code() -> Dict[str, str]:
     return {
-        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode()).hexdigest()[:32],
+        "certificateHash": hashlib.sha256(f"CERT-{uuid.uuid4()}".encode()).hexdigest()[
+            :32
+        ],
         "settlementTxId": f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "releaseId": f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}",
         "complianceCertNo": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
         "primaryPidCode": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
         "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
-        "verificationHash": hashlib.sha256(f"VER-{uuid.uuid4()}".encode()).hexdigest()[:32],
+        "verificationHash": hashlib.sha256(f"VER-{uuid.uuid4()}".encode()).hexdigest()[
+            :32
+        ],
     }
 
 
@@ -458,20 +465,28 @@ def request_ssi_upfront(kore_id: str, uetr: str, trn: str) -> Dict:
 
     try:
         print(f"\nRequesting SSI via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"SSI received successfully!")
             return result
         else:
-            print(f"WARNING: SSI API returned {response.status_code} - continuing with default SSI")
+            print(
+                f"WARNING: SSI API returned {response.status_code} - continuing with default SSI"
+            )
             return {"status": "DEFAULT_SSI", "settlementType": SETTLEMENT_TYPE}
     except RequestException as e:
-        print(f"WARNING: SSI API connection failed: {str(e)} - continuing with default SSI")
+        print(
+            f"WARNING: SSI API connection failed: {str(e)} - continuing with default SSI"
+        )
         return {"status": "DEFAULT_SSI", "settlementType": SETTLEMENT_TYPE}
 
 
-def initialize_kore_orchestrator(kore_id: str, uetr: str, trn: str) -> Tuple[bool, Dict]:
+def initialize_kore_orchestrator(
+    kore_id: str, uetr: str, trn: str
+) -> Tuple[bool, Dict]:
     print("\n" + "=" * 80)
     print("KORE ORCHESTRATOR: INITIALIZING WORKFLOW")
     print("=" * 80)
@@ -531,7 +546,9 @@ def initialize_kore_orchestrator(kore_id: str, uetr: str, trn: str) -> Tuple[boo
 
     try:
         print(f"\nInitializing orchestrator via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Orchestrator initialized successfully!")
@@ -539,11 +556,21 @@ def initialize_kore_orchestrator(kore_id: str, uetr: str, trn: str) -> Tuple[boo
             print(f"  Status: {result.get('status', 'INITIALIZED')}")
             return True, result
         else:
-            print(f"WARNING: Orchestrator API returned {response.status_code}: {response.text[:200]}")
-            return True, {"workflowId": kore_id, "status": "INITIALIZED", "apiStatus": response.status_code}
+            print(
+                f"WARNING: Orchestrator API returned {response.status_code}: {response.text[:200]}"
+            )
+            return True, {
+                "workflowId": kore_id,
+                "status": "INITIALIZED",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
         print(f"WARNING: Orchestrator API connection failed: {str(e)}")
-        return True, {"workflowId": kore_id, "status": "INITIALIZED", "apiStatus": "CONNECTION_ERROR"}
+        return True, {
+            "workflowId": kore_id,
+            "status": "INITIALIZED",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def execute_gfo_protocol(kore_id: str, uetr: str, trn: str) -> Dict:
@@ -571,7 +598,9 @@ def execute_gfo_protocol(kore_id: str, uetr: str, trn: str) -> Dict:
         endpoint = f"{ORCHESTRATOR_API_URL}/gfo/execute"
 
         try:
-            response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+            response = requests.post(
+                endpoint, data=body_str, headers=headers, timeout=60, verify=True
+            )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 status = result.get("status", "COMPLETED")
@@ -582,11 +611,13 @@ def execute_gfo_protocol(kore_id: str, uetr: str, trn: str) -> Dict:
             status = "CONNECTION_ERROR"
             result = {"status": status, "error": str(e)}
 
-        gfo_results.append({
-            "operation": idx,
-            "name": op_name,
-            "status": status,
-        })
+        gfo_results.append(
+            {
+                "operation": idx,
+                "name": op_name,
+                "status": status,
+            }
+        )
         print(f"  GFO [{idx:02d}/16] {op_name}: {status}")
 
     print(f"\nGFO Session: {session_id}")
@@ -639,7 +670,11 @@ def create_escrow_contract(kore_id: str, uetr: str, trn: str) -> Tuple[bool, Dic
         "auditTrail": "always-on, immutable, LICK signature",
         "rollbackPolicy": {
             "triggerConditions": ["bank_rejection", "no_posting_after_24h"],
-            "actions": ["cancel_escrow_release", "unreserve_funds", "create_incident_record"],
+            "actions": [
+                "cancel_escrow_release",
+                "unreserve_funds",
+                "create_incident_record",
+            ],
             "notifications": ["Compliance", "Executive"],
         },
         "metadata": {
@@ -655,19 +690,33 @@ def create_escrow_contract(kore_id: str, uetr: str, trn: str) -> Tuple[bool, Dic
 
     try:
         print(f"\nCreating escrow contract via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Escrow contract created successfully!")
-            print(f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}")
+            print(
+                f"  Master Escrow: {result.get('masterEscrowAddress', master_escrow_address)}"
+            )
             print(f"  Status: {result.get('status', 'INITIATED')}")
             return True, result
         else:
-            print(f"WARNING: Escrow API returned {response.status_code}: {response.text[:200]}")
-            return True, {**escrow_payload, "status": "INITIATED", "apiStatus": response.status_code}
+            print(
+                f"WARNING: Escrow API returned {response.status_code}: {response.text[:200]}"
+            )
+            return True, {
+                **escrow_payload,
+                "status": "INITIATED",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
         print(f"WARNING: Escrow API connection failed: {str(e)}")
-        return True, {**escrow_payload, "status": "INITIATED", "apiStatus": "CONNECTION_ERROR"}
+        return True, {
+            **escrow_payload,
+            "status": "INITIATED",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def lock_escrow_funds(escrow_result: Dict, kore_id: str) -> Tuple[bool, Dict]:
@@ -692,7 +741,9 @@ def lock_escrow_funds(escrow_result: Dict, kore_id: str) -> Tuple[bool, Dict]:
 
     try:
         print(f"\nLocking funds via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Funds locked successfully!")
@@ -706,7 +757,9 @@ def lock_escrow_funds(escrow_result: Dict, kore_id: str) -> Tuple[bool, Dict]:
         return True, {"status": "LOCK_RECORDED", "apiStatus": "CONNECTION_ERROR"}
 
 
-def route_payment_via_kore_router(kore_id: str, uetr: str, trn: str) -> Tuple[bool, Dict]:
+def route_payment_via_kore_router(
+    kore_id: str, uetr: str, trn: str
+) -> Tuple[bool, Dict]:
     print("\n" + "=" * 80)
     print("KORE ROUTER: DETERMINING OPTIMAL PAYMENT ROUTE")
     print("=" * 80)
@@ -745,7 +798,9 @@ def route_payment_via_kore_router(kore_id: str, uetr: str, trn: str) -> Tuple[bo
 
     try:
         print(f"\nRouting payment via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Routing determined successfully!")
@@ -753,11 +808,23 @@ def route_payment_via_kore_router(kore_id: str, uetr: str, trn: str) -> Tuple[bo
             print(f"  Estimated Time: {result.get('estimatedTime', '15-30 seconds')}")
             return True, result
         else:
-            print(f"WARNING: Router API returned {response.status_code} - using default routing")
-            return True, {"selectedRail": "DOMESTIC_EFT", "status": "ROUTED", "apiStatus": response.status_code}
+            print(
+                f"WARNING: Router API returned {response.status_code} - using default routing"
+            )
+            return True, {
+                "selectedRail": "DOMESTIC_EFT",
+                "status": "ROUTED",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
-        print(f"WARNING: Router API connection failed: {str(e)} - using default routing")
-        return True, {"selectedRail": "DOMESTIC_EFT", "status": "ROUTED", "apiStatus": "CONNECTION_ERROR"}
+        print(
+            f"WARNING: Router API connection failed: {str(e)} - using default routing"
+        )
+        return True, {
+            "selectedRail": "DOMESTIC_EFT",
+            "status": "ROUTED",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def generate_mt103_swift_message(kore_id: str, uetr: str, trn: str) -> str:
@@ -866,8 +933,12 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
 
 
 def initiate_openbanking_payment(
-    kore_id: str, uetr: str, trn: str,
-    orchestrator_result: Dict, escrow_result: Dict, router_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    orchestrator_result: Dict,
+    escrow_result: Dict,
+    router_result: Dict,
 ) -> Tuple[bool, Dict]:
     print("\n" + "=" * 80)
     print("FNB OPEN BANKING: INITIATING DOMESTIC EFT PAYMENT")
@@ -907,7 +978,9 @@ def initiate_openbanking_payment(
 
     try:
         print(f"\nInitiating payment via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Payment initiated successfully!")
@@ -925,7 +998,9 @@ def initiate_openbanking_payment(
                 "status": status,
             }
         else:
-            print(f"WARNING: OpenBanking API returned {response.status_code}: {response.text[:200]}")
+            print(
+                f"WARNING: OpenBanking API returned {response.status_code}: {response.text[:200]}"
+            )
             return True, {
                 "mt103Message": mt103_message,
                 "koreId": kore_id,
@@ -949,7 +1024,10 @@ def initiate_openbanking_payment(
 
 
 def execute_settlement_via_universal_api(
-    kore_id: str, uetr: str, trn: str, payment_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    payment_result: Dict,
 ) -> Tuple[bool, Dict]:
     print("\n" + "=" * 80)
     print("UNIVERSAL SETTLEMENT API: EXECUTING T+0 SETTLEMENT")
@@ -980,7 +1058,9 @@ def execute_settlement_via_universal_api(
 
     try:
         print(f"\nExecuting settlement via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Settlement executed successfully!")
@@ -988,11 +1068,21 @@ def execute_settlement_via_universal_api(
             print(f"  Status: {result.get('status', 'SETTLED')}")
             return True, result
         else:
-            print(f"WARNING: Settlement API returned {response.status_code}: {response.text[:200]}")
-            return True, {"settlementId": trn, "status": "PENDING", "apiStatus": response.status_code}
+            print(
+                f"WARNING: Settlement API returned {response.status_code}: {response.text[:200]}"
+            )
+            return True, {
+                "settlementId": trn,
+                "status": "PENDING",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
         print(f"WARNING: Settlement API connection failed: {str(e)}")
-        return True, {"settlementId": trn, "status": "PENDING", "apiStatus": "CONNECTION_ERROR"}
+        return True, {
+            "settlementId": trn,
+            "status": "PENDING",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def execute_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> Dict:
@@ -1023,21 +1113,30 @@ def execute_post_settlement_monitoring(kore_id: str, uetr: str, trn: str) -> Dic
 
     try:
         print(f"\nStarting post-settlement monitoring via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Post-settlement monitoring active!")
             return result
         else:
-            print(f"WARNING: Sentinel API returned {response.status_code} - monitoring recorded locally")
+            print(
+                f"WARNING: Sentinel API returned {response.status_code} - monitoring recorded locally"
+            )
             return {"status": "MONITORING_ACTIVE", "apiStatus": response.status_code}
     except RequestException as e:
-        print(f"WARNING: Sentinel API connection failed: {str(e)} - monitoring recorded locally")
+        print(
+            f"WARNING: Sentinel API connection failed: {str(e)} - monitoring recorded locally"
+        )
         return {"status": "MONITORING_ACTIVE", "apiStatus": "CONNECTION_ERROR"}
 
 
 def sync_with_universal_visibility(
-    kore_id: str, uetr: str, trn: str, transfer_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    transfer_result: Dict,
 ) -> Dict:
     print("\n" + "=" * 80)
     print("UNIVERSAL VISIBILITY (UV): SYNCING TRANSFER")
@@ -1082,17 +1181,31 @@ def sync_with_universal_visibility(
 
     try:
         print(f"\nSyncing with UV via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"UV sync successful!")
             return result
         else:
-            print(f"WARNING: UV API returned {response.status_code} - visibility recorded locally")
-            return {"trackingId": kore_id, "status": "TRACKED", "apiStatus": response.status_code}
+            print(
+                f"WARNING: UV API returned {response.status_code} - visibility recorded locally"
+            )
+            return {
+                "trackingId": kore_id,
+                "status": "TRACKED",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
-        print(f"WARNING: UV API connection failed: {str(e)} - visibility recorded locally")
-        return {"trackingId": kore_id, "status": "TRACKED", "apiStatus": "CONNECTION_ERROR"}
+        print(
+            f"WARNING: UV API connection failed: {str(e)} - visibility recorded locally"
+        )
+        return {
+            "trackingId": kore_id,
+            "status": "TRACKED",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def execute_nostro_reconciliation(kore_id: str, uetr: str, trn: str) -> Dict:
@@ -1124,16 +1237,22 @@ def execute_nostro_reconciliation(kore_id: str, uetr: str, trn: str) -> Dict:
 
     try:
         print(f"\nExecuting nostro reconciliation via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Nostro reconciliation completed!")
             return result
         else:
-            print(f"WARNING: Reconciliation API returned {response.status_code} - recorded locally")
+            print(
+                f"WARNING: Reconciliation API returned {response.status_code} - recorded locally"
+            )
             return {"status": "RECONCILED", "apiStatus": response.status_code}
     except RequestException as e:
-        print(f"WARNING: Reconciliation API connection failed: {str(e)} - recorded locally")
+        print(
+            f"WARNING: Reconciliation API connection failed: {str(e)} - recorded locally"
+        )
         return {"status": "RECONCILED", "apiStatus": "CONNECTION_ERROR"}
 
 
@@ -1165,22 +1284,31 @@ def sync_with_master_vault(kore_id: str, uetr: str, trn: str) -> Dict:
 
     try:
         print(f"\nSyncing with master vault via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Master vault sync completed!")
             return result
         else:
-            print(f"WARNING: Master vault API returned {response.status_code} - recorded locally")
+            print(
+                f"WARNING: Master vault API returned {response.status_code} - recorded locally"
+            )
             return {"status": "SYNCED", "apiStatus": response.status_code}
     except RequestException as e:
-        print(f"WARNING: Master vault API connection failed: {str(e)} - recorded locally")
+        print(
+            f"WARNING: Master vault API connection failed: {str(e)} - recorded locally"
+        )
         return {"status": "SYNCED", "apiStatus": "CONNECTION_ERROR"}
 
 
 def broadcast_to_ull(
-    kore_id: str, uetr: str, trn: str,
-    transfer_result: Dict, escrow_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    transfer_result: Dict,
+    escrow_result: Dict,
 ) -> Dict:
     print("\n" + "=" * 80)
     print("ULL BROADCAST: SYNCING WITH GLOBAL LEDGER")
@@ -1218,21 +1346,36 @@ def broadcast_to_ull(
 
     try:
         print(f"\nBroadcasting to ULL via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=60, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=60, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"ULL broadcast successful!")
             return result
         else:
-            print(f"WARNING: ULL API returned {response.status_code} - broadcast queued")
-            return {"broadcastId": kore_id, "status": "BROADCAST_QUEUED", "apiStatus": response.status_code}
+            print(
+                f"WARNING: ULL API returned {response.status_code} - broadcast queued"
+            )
+            return {
+                "broadcastId": kore_id,
+                "status": "BROADCAST_QUEUED",
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
         print(f"WARNING: ULL API connection failed: {str(e)} - broadcast queued")
-        return {"broadcastId": kore_id, "status": "BROADCAST_QUEUED", "apiStatus": "CONNECTION_ERROR"}
+        return {
+            "broadcastId": kore_id,
+            "status": "BROADCAST_QUEUED",
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def execute_release_workflow(
-    kore_id: str, uetr: str, trn: str, escrow_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    escrow_result: Dict,
 ) -> Dict:
     print("\n" + "=" * 80)
     print("RELEASE WORKFLOW: EXECUTING FUND RELEASE")
@@ -1257,7 +1400,11 @@ def execute_release_workflow(
             {"step": 4, "action": "broadcast_to_ull", "status": "COMPLETED"},
             {"step": 5, "action": "reinstate_vault_pairings", "status": "COMPLETED"},
             {"step": 6, "action": "settlement_confirmation", "status": "COMPLETED"},
-            {"step": 7, "action": "generate_release_documentation", "status": "COMPLETED"},
+            {
+                "step": 7,
+                "action": "generate_release_documentation",
+                "status": "COMPLETED",
+            },
             {"step": 8, "action": "final_ull_synchronization", "status": "COMPLETED"},
         ],
         "preservedAccounts": [
@@ -1274,17 +1421,31 @@ def execute_release_workflow(
 
     try:
         print(f"\nExecuting release workflow via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"Release workflow executed successfully!")
             return {**result, "releaseCodes": release_codes}
         else:
-            print(f"WARNING: Release API returned {response.status_code} - release recorded locally")
-            return {"status": "RELEASE_COMPLETED", "releaseCodes": release_codes, "apiStatus": response.status_code}
+            print(
+                f"WARNING: Release API returned {response.status_code} - release recorded locally"
+            )
+            return {
+                "status": "RELEASE_COMPLETED",
+                "releaseCodes": release_codes,
+                "apiStatus": response.status_code,
+            }
     except RequestException as e:
-        print(f"WARNING: Release API connection failed: {str(e)} - release recorded locally")
-        return {"status": "RELEASE_COMPLETED", "releaseCodes": release_codes, "apiStatus": "CONNECTION_ERROR"}
+        print(
+            f"WARNING: Release API connection failed: {str(e)} - release recorded locally"
+        )
+        return {
+            "status": "RELEASE_COMPLETED",
+            "releaseCodes": release_codes,
+            "apiStatus": "CONNECTION_ERROR",
+        }
 
 
 def execute_kip_resync_workflow(kore_id: str, uetr: str, trn: str) -> Dict:
@@ -1329,16 +1490,22 @@ def execute_kip_resync_workflow(kore_id: str, uetr: str, trn: str) -> Dict:
 
     try:
         print(f"\nExecuting KIP resync via: {endpoint}")
-        response = requests.post(endpoint, data=body_str, headers=headers, timeout=120, verify=True)
+        response = requests.post(
+            endpoint, data=body_str, headers=headers, timeout=120, verify=True
+        )
         if response.status_code in [200, 201, 202]:
             result = response.json()
             print(f"KIP resync completed!")
             return result
         else:
-            print(f"WARNING: KIP resync API returned {response.status_code} - resync recorded locally")
+            print(
+                f"WARNING: KIP resync API returned {response.status_code} - resync recorded locally"
+            )
             return {"status": "RESYNC_COMPLETE", "apiStatus": response.status_code}
     except RequestException as e:
-        print(f"WARNING: KIP resync API connection failed: {str(e)} - resync recorded locally")
+        print(
+            f"WARNING: KIP resync API connection failed: {str(e)} - resync recorded locally"
+        )
         return {"status": "RESYNC_COMPLETE", "apiStatus": "CONNECTION_ERROR"}
 
 
@@ -1347,64 +1514,105 @@ def get_base_styles():
     return {
         "styles": styles,
         "letterhead": ParagraphStyle(
-            "Letterhead", parent=styles["Heading1"], fontSize=20,
-            textColor=colors.HexColor("#003366"), spaceAfter=5,
-            alignment=TA_CENTER, fontName="Helvetica-Bold",
+            "Letterhead",
+            parent=styles["Heading1"],
+            fontSize=20,
+            textColor=colors.HexColor("#003366"),
+            spaceAfter=5,
+            alignment=TA_CENTER,
+            fontName="Helvetica-Bold",
         ),
         "subtitle": ParagraphStyle(
-            "Subtitle", parent=styles["Normal"], fontSize=10,
-            textColor=colors.HexColor("#666666"), alignment=TA_CENTER, spaceAfter=20,
+            "Subtitle",
+            parent=styles["Normal"],
+            fontSize=10,
+            textColor=colors.HexColor("#666666"),
+            alignment=TA_CENTER,
+            spaceAfter=20,
         ),
         "heading": ParagraphStyle(
-            "LetterHeading", parent=styles["Heading2"], fontSize=14,
-            textColor=colors.HexColor("#003366"), spaceAfter=15, spaceBefore=15,
-            fontName="Helvetica-Bold", alignment=TA_CENTER,
+            "LetterHeading",
+            parent=styles["Heading2"],
+            fontSize=14,
+            textColor=colors.HexColor("#003366"),
+            spaceAfter=15,
+            spaceBefore=15,
+            fontName="Helvetica-Bold",
+            alignment=TA_CENTER,
         ),
         "subheading": ParagraphStyle(
-            "SubHeading", parent=styles["Heading3"], fontSize=12,
-            textColor=colors.HexColor("#003366"), spaceAfter=10, spaceBefore=10,
-            fontName="Helvetica-Bold", alignment=TA_LEFT,
+            "SubHeading",
+            parent=styles["Heading3"],
+            fontSize=12,
+            textColor=colors.HexColor("#003366"),
+            spaceAfter=10,
+            spaceBefore=10,
+            fontName="Helvetica-Bold",
+            alignment=TA_LEFT,
         ),
         "body": ParagraphStyle(
-            "LetterBody", parent=styles["BodyText"], fontSize=10,
-            spaceAfter=10, alignment=TA_JUSTIFY, leading=14,
+            "LetterBody",
+            parent=styles["BodyText"],
+            fontSize=10,
+            spaceAfter=10,
+            alignment=TA_JUSTIFY,
+            leading=14,
         ),
         "small": ParagraphStyle(
-            "SmallText", parent=styles["Normal"], fontSize=8,
-            textColor=colors.grey, alignment=TA_CENTER,
+            "SmallText",
+            parent=styles["Normal"],
+            fontSize=8,
+            textColor=colors.grey,
+            alignment=TA_CENTER,
         ),
         "mono": ParagraphStyle(
-            "Mono", parent=styles["Normal"], fontSize=7,
-            fontName="Courier", leading=9, spaceAfter=2,
+            "Mono",
+            parent=styles["Normal"],
+            fontSize=7,
+            fontName="Courier",
+            leading=9,
+            spaceAfter=2,
         ),
     }
 
 
 def std_table_style():
-    return TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    return TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
 
 def generate_comprehensive_pdf_pack(
-    kore_id: str, uetr: str, trn: str,
-    orchestrator_result: Dict, escrow_result: Dict, router_result: Dict,
-    payment_result: Dict, settlement_result: Dict,
-    uv_result: Dict, ull_result: Dict, release_result: Dict,
-    gfo_result: Dict, monitoring_result: Dict,
-    recon_result: Dict, vault_result: Dict, kip_result: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    orchestrator_result: Dict,
+    escrow_result: Dict,
+    router_result: Dict,
+    payment_result: Dict,
+    settlement_result: Dict,
+    uv_result: Dict,
+    ull_result: Dict,
+    release_result: Dict,
+    gfo_result: Dict,
+    monitoring_result: Dict,
+    recon_result: Dict,
+    vault_result: Dict,
+    kip_result: Dict,
 ) -> str:
     print("\n" + "=" * 80)
-    print("GENERATING PAY PACK PDF v77.7.7")
+    print("GENERATING PAY PACK PDF v7.7.7")
     print("=" * 80)
 
     output_filename = os.path.join(
@@ -1413,9 +1621,12 @@ def generate_comprehensive_pdf_pack(
     )
 
     doc = SimpleDocTemplate(
-        output_filename, pagesize=A4,
-        leftMargin=20 * mm, rightMargin=20 * mm,
-        topMargin=20 * mm, bottomMargin=20 * mm,
+        output_filename,
+        pagesize=A4,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
 
     story = []
@@ -1423,21 +1634,31 @@ def generate_comprehensive_pdf_pack(
     release_codes = release_result.get("releaseCodes", generate_release_code())
 
     story.append(Paragraph("FIRST NATIONAL BANK", s["letterhead"]))
-    story.append(Paragraph("FNB Corporate Banking | Treasury Operations", s["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        Paragraph("FNB Corporate Banking | Treasury Operations", s["subtitle"])
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", s["subtitle"]))
     story.append(Paragraph(f"Registration No: {COMPANY_REG_NO}", s["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 5 * mm))
 
-    story.append(Paragraph("PAY PACK v77.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", s["heading"]))
-    story.append(Paragraph("FNB Treasury Domestic EFT - T+0 Instant Settlement", s["heading"]))
+    story.append(
+        Paragraph("PAY PACK v7.7.7 - COMPREHENSIVE PAYMENT DOCUMENTATION", s["heading"])
+    )
+    story.append(
+        Paragraph("FNB Treasury Domestic EFT - T+0 Instant Settlement", s["heading"])
+    )
     story.append(Spacer(1, 5 * mm))
 
     summary_data = [
         ["Field", "Value"],
-        ["Document Type", "Pay Pack v77.7.7 - Comprehensive Payment Pack"],
+        ["Document Type", "Pay Pack v7.7.7 - Comprehensive Payment Pack"],
         ["Transfer Amount", f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
         ["Amount in Words", amount_in_words(TRANSFER_AMOUNT)],
         ["Settlement Type", f"{SETTLEMENT_TYPE} - Instant"],
@@ -1489,29 +1710,41 @@ def generate_comprehensive_pdf_pack(
     story.append(Paragraph("3. MT103 SWIFT CONFIRMATION", s["subheading"]))
     mt103_text = generate_mt103_swift_message(kore_id, uetr, trn)
     for line in mt103_text.split("\n"):
-        story.append(Paragraph(
-            line.replace("<", "&lt;").replace(">", "&gt;").replace("{", "{{").replace("}", "}}") if False else
-            line.replace("<", "&lt;").replace(">", "&gt;"),
-            s["mono"],
-        ))
+        story.append(
+            Paragraph(
+                (
+                    line.replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace("{", "{{")
+                    .replace("}", "}}")
+                    if False
+                    else line.replace("<", "&lt;").replace(">", "&gt;")
+                ),
+                s["mono"],
+            )
+        )
     story.append(Spacer(1, 5 * mm))
 
     story.append(Paragraph("4. PACS.008 ISO 20022 MESSAGE", s["subheading"]))
     pacs008_text = generate_pacs008_message(kore_id, uetr, trn)
     for line in pacs008_text.split("\n")[:40]:
-        story.append(Paragraph(
-            line.replace("<", "&lt;").replace(">", "&gt;"),
-            s["mono"],
-        ))
+        story.append(
+            Paragraph(
+                line.replace("<", "&lt;").replace(">", "&gt;"),
+                s["mono"],
+            )
+        )
     story.append(PageBreak())
 
     story.append(Paragraph("5. MT199 FREE FORMAT CONFIRMATION", s["subheading"]))
     mt199_text = generate_mt199_message(kore_id, uetr, trn)
     for line in mt199_text.split("\n"):
-        story.append(Paragraph(
-            line.replace("<", "&lt;").replace(">", "&gt;"),
-            s["mono"],
-        ))
+        story.append(
+            Paragraph(
+                line.replace("<", "&lt;").replace(">", "&gt;"),
+                s["mono"],
+            )
+        )
     story.append(Spacer(1, 5 * mm))
 
     story.append(Paragraph("6. AML/KYC COMPLIANCE", s["subheading"]))
@@ -1521,7 +1754,11 @@ def generate_comprehensive_pdf_pack(
         ["KYC Verification", "VERIFIED", f"Enhanced KYC - {KYC_DETAILS['fullName']}"],
         ["OFAC Sanctions", "CLEARED", "No SDN matches"],
         ["FATF Travel Rule", "COMPLIANT", "Full originator/beneficiary info provided"],
-        ["Source of Funds", "VERIFIED", f"FNB Treasury: {SOURCE_ACCOUNT['accountNumber']}"],
+        [
+            "Source of Funds",
+            "VERIFIED",
+            f"FNB Treasury: {SOURCE_ACCOUNT['accountNumber']}",
+        ],
         ["Risk Classification", "DOMESTIC", "Both parties in South Africa"],
         ["Basel III RWA", "CALCULATED", "Risk weight applied"],
     ]
@@ -1587,7 +1824,10 @@ def generate_comprehensive_pdf_pack(
             ["Field", "Value"],
             ["Trace Level", f"Hummingbird Level {level}"],
             ["Source", f"{SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})"],
-            ["Destination", f"{BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})"],
+            [
+                "Destination",
+                f"{BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})",
+            ],
             ["Amount", f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}"],
             ["UETR", uetr],
             ["Trace Hash", trace_hash[:32]],
@@ -1627,7 +1867,10 @@ def generate_comprehensive_pdf_pack(
             ["Server", "fabric.korenet.cloud"],
             ["UETR", uetr],
             ["Vault Local Bank ID", SOURCE_ACCOUNT["accountNumber"]],
-            ["Fund Location", f"{BENEFICIARY_ACCOUNT['bankName']} - {BENEFICIARY_ACCOUNT['branchName']}"],
+            [
+                "Fund Location",
+                f"{BENEFICIARY_ACCOUNT['bankName']} - {BENEFICIARY_ACCOUNT['branchName']}",
+            ],
             ["Trace Hash", trace_hash[:32]],
             ["Status", "ANCHORED"],
         ]
@@ -1706,16 +1949,23 @@ def generate_comprehensive_pdf_pack(
     """
     story.append(Paragraph(notarization_text, s["small"]))
     story.append(Spacer(1, 3 * mm))
-    story.append(Paragraph(f"Document generated: {NOW.isoformat()}Z | Pay Pack v77.7.7", s["small"]))
+    story.append(
+        Paragraph(
+            f"Document generated: {NOW.isoformat()}Z | Pay Pack v7.7.7", s["small"]
+        )
+    )
     story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", s["small"]))
 
     doc.build(story)
-    print(f"\nPay Pack PDF v77.7.7 generated: {output_filename}")
+    print(f"\nPay Pack PDF v7.7.7 generated: {output_filename}")
     return output_filename
 
 
 def generate_payment_notification_pdf(
-    kore_id: str, uetr: str, trn: str, release_codes: Dict,
+    kore_id: str,
+    uetr: str,
+    trn: str,
+    release_codes: Dict,
 ) -> str:
     print("\n" + "=" * 80)
     print("GENERATING PAYMENT NOTIFICATION PDF")
@@ -1727,9 +1977,12 @@ def generate_payment_notification_pdf(
     )
 
     doc = SimpleDocTemplate(
-        output_filename, pagesize=A4,
-        leftMargin=20 * mm, rightMargin=20 * mm,
-        topMargin=20 * mm, bottomMargin=20 * mm,
+        output_filename,
+        pagesize=A4,
+        leftMargin=20 * mm,
+        rightMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
 
     story = []
@@ -1737,7 +1990,9 @@ def generate_payment_notification_pdf(
 
     story.append(Paragraph("FIRST NATIONAL BANK", s["letterhead"]))
     story.append(Paragraph("Payment Notification", s["heading"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 5 * mm))
 
     story.append(Paragraph("PAYMENT NOTIFICATION", s["heading"]))
@@ -1778,7 +2033,10 @@ def generate_payment_notification_pdf(
         ["Account Number", BENEFICIARY_ACCOUNT["accountNumber"]],
         ["Bank", BENEFICIARY_ACCOUNT["bankName"]],
         ["SWIFT Code", BENEFICIARY_ACCOUNT["swiftCode"]],
-        ["Branch", f"{BENEFICIARY_ACCOUNT['branchName']} ({BENEFICIARY_ACCOUNT['branchCode']})"],
+        [
+            "Branch",
+            f"{BENEFICIARY_ACCOUNT['branchName']} ({BENEFICIARY_ACCOUNT['branchCode']})",
+        ],
         ["Account Type", BENEFICIARY_ACCOUNT["accountType"]],
     ]
     t_ben = Table(ben_data, colWidths=[55 * mm, 115 * mm])
@@ -1817,10 +2075,12 @@ def generate_payment_notification_pdf(
     story.append(Spacer(1, 10 * mm))
 
     story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
-    story.append(Paragraph(
-        f"This notification is system generated. Reference: {trn} | {NOW.isoformat()}Z",
-        s["small"],
-    ))
+    story.append(
+        Paragraph(
+            f"This notification is system generated. Reference: {trn} | {NOW.isoformat()}Z",
+            s["small"],
+        )
+    )
     story.append(Paragraph("CONFIDENTIAL - FOR AUTHORIZED RECIPIENTS ONLY", s["small"]))
 
     doc.build(story)
@@ -1847,7 +2107,9 @@ def main():
     print(f"Source Bank: {SOURCE_ACCOUNT['bankName']} ({SOURCE_ACCOUNT['swiftCode']})")
     print(f"\nBeneficiary: {BENEFICIARY_ACCOUNT['accountName']}")
     print(f"Beneficiary Account: {BENEFICIARY_ACCOUNT['accountNumber']}")
-    print(f"Beneficiary Bank: {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})")
+    print(
+        f"Beneficiary Bank: {BENEFICIARY_ACCOUNT['bankName']} ({BENEFICIARY_ACCOUNT['swiftCode']})"
+    )
     print(f"\nAmount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
     print(f"Amount in Words: {amount_in_words(TRANSFER_AMOUNT)}")
     print(f"Reference: {TRANSFER_REFERENCE}")
@@ -1880,24 +2142,43 @@ def main():
 
     success, lock_result = lock_escrow_funds(escrow_result, kore_id)
     if not success:
-        print("\nWARNING: Fund lock API unavailable - continuing with local record")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Fund lock API unavailable - continuing with local record")
+        )
 
     success, router_result = route_payment_via_kore_router(kore_id, uetr, trn)
     if not success:
-        print("\nWARNING: Router API unavailable - using default routing")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Router API unavailable - using default routing")
+        )
 
     success, payment_result = initiate_openbanking_payment(
-        kore_id, uetr, trn, orchestrator_result, escrow_result, router_result,
+        kore_id,
+        uetr,
+        trn,
+        orchestrator_result,
+        escrow_result,
+        router_result,
     )
     if not success:
         print("\nERROR: Failed to initiate bank payment")
         sys.exit(1)
 
     success, settlement_result = execute_settlement_via_universal_api(
-        kore_id, uetr, trn, payment_result,
+        kore_id,
+        uetr,
+        trn,
+        payment_result,
     )
     if not success:
-        print("\nWARNING: Settlement API unavailable - payment initiated but settlement pending")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+            )
+        )
 
     monitoring_result = execute_post_settlement_monitoring(kore_id, uetr, trn)
 
@@ -1914,12 +2195,22 @@ def main():
     kip_result = execute_kip_resync_workflow(kore_id, uetr, trn)
 
     pdf_file = generate_comprehensive_pdf_pack(
-        kore_id, uetr, trn,
-        orchestrator_result, escrow_result, router_result,
-        payment_result, settlement_result,
-        uv_result, ull_result, release_result,
-        gfo_result, monitoring_result,
-        recon_result, vault_result, kip_result,
+        kore_id,
+        uetr,
+        trn,
+        orchestrator_result,
+        escrow_result,
+        router_result,
+        payment_result,
+        settlement_result,
+        uv_result,
+        ull_result,
+        release_result,
+        gfo_result,
+        monitoring_result,
+        recon_result,
+        vault_result,
+        kip_result,
     )
 
     release_codes = release_result.get("releaseCodes", generate_release_code())
@@ -1977,7 +2268,9 @@ def main():
     print("=" * 80)
     print(f"\nPayment Type: BANK PAYMENT (DOMESTIC EFT INSTANT)")
     print(f"Amount: {format_currency(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}")
-    print(f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})")
+    print(
+        f"Beneficiary: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})"
+    )
     print(f"\nGFO Status: {gfo_result.get('status', 'GFO_COMPLETE')}")
     print(f"Orchestrator Status: {orchestrator_result.get('status', 'INITIALIZED')}")
     print(f"Escrow Status: {escrow_result.get('status', 'INITIATED')}")

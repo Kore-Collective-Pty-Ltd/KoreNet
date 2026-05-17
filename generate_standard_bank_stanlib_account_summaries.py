@@ -26,7 +26,7 @@ NO SIMULATION - PRODUCTION MODE ONLY
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-09
-Version: 77.7.7
+Version: 7.7.7
 """
 
 import hashlib
@@ -80,9 +80,17 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "role": "Primary Authority"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "role": "Institutional Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "role": "Institutional Authority",
+    },
     {"name": "General Benjii", "title": "General", "role": "Secondary Authority"},
-    {"name": "Notary Public", "title": "Notary Public", "role": "Notarization Authority"},
+    {
+        "name": "Notary Public",
+        "title": "Notary Public",
+        "role": "Notarization Authority",
+    },
 ]
 
 # Standard Bank corporate colors
@@ -330,9 +338,12 @@ ALL_ACCOUNTS = STANDARD_BANK_ACCOUNTS + STANLIB_ACCOUNTS
 # LICK AUTHENTICATION
 # ============================================================================
 
+
 def get_hmac_key() -> bytes:
     """Get HMAC key from environment or fallback"""
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if key:
         try:
             return bytes.fromhex(key)
@@ -351,10 +362,22 @@ def generate_lick_signature(variant: str, payload: str) -> str:
 def generate_all_lick_variants(account_id: str) -> dict:
     """Generate all LICK authentication variants for an account"""
     variants = [
-        "UNIVERSAL_LICK", "SOVEREIGN_LICK", "GENESIS_LICK", "APEX_LICK",
-        "OMNIVISION_LICK", "TIER_A_LICK", "TIER_B_LICK", "TIER_C_LICK",
-        "UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_GENESIS",
-        "UV_SOVEREIGN", "UV_APEX", "UV_FULL_SPECTRUM", "UV_DEEP_SCAN",
+        "UNIVERSAL_LICK",
+        "SOVEREIGN_LICK",
+        "GENESIS_LICK",
+        "APEX_LICK",
+        "OMNIVISION_LICK",
+        "TIER_A_LICK",
+        "TIER_B_LICK",
+        "TIER_C_LICK",
+        "UV_STANDARD",
+        "UV_ENHANCED",
+        "UV_OMNIVISION",
+        "UV_GENESIS",
+        "UV_SOVEREIGN",
+        "UV_APEX",
+        "UV_FULL_SPECTRUM",
+        "UV_DEEP_SCAN",
     ]
     return {v: generate_lick_signature(v, account_id) for v in variants}
 
@@ -363,7 +386,10 @@ def generate_all_lick_variants(account_id: str) -> dict:
 # PDF GENERATION
 # ============================================================================
 
-def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, brand_name: str) -> str:
+
+def generate_account_summary_pdf(
+    accounts: list, title: str, brand_color: str, brand_name: str
+) -> str:
     """Generate a comprehensive account summary PDF for a set of accounts"""
     if not REPORTLAB_AVAILABLE:
         print(f"[PDF] reportlab not available, skipping PDF generation for {title}")
@@ -385,35 +411,78 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
     )
 
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle("Title2", parent=styles["Heading1"], fontSize=18, alignment=TA_CENTER, spaceAfter=20, textColor=colors.HexColor(brand_color)))
-    styles.add(ParagraphStyle("SectionTitle", parent=styles["Heading2"], fontSize=13, spaceAfter=8, spaceBefore=12, textColor=colors.HexColor(brand_color)))
-    styles.add(ParagraphStyle("SubSection", parent=styles["Heading3"], fontSize=10, spaceAfter=6, spaceBefore=8))
-    styles.add(ParagraphStyle("Body", parent=styles["Normal"], fontSize=9, spaceAfter=5))
-    styles.add(ParagraphStyle("BodySmall", parent=styles["Normal"], fontSize=7.5, spaceAfter=4))
-    styles.add(ParagraphStyle("Footer", parent=styles["Normal"], fontSize=7, alignment=TA_CENTER))
+    styles.add(
+        ParagraphStyle(
+            "Title2",
+            parent=styles["Heading1"],
+            fontSize=18,
+            alignment=TA_CENTER,
+            spaceAfter=20,
+            textColor=colors.HexColor(brand_color),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "SectionTitle",
+            parent=styles["Heading2"],
+            fontSize=13,
+            spaceAfter=8,
+            spaceBefore=12,
+            textColor=colors.HexColor(brand_color),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            "SubSection",
+            parent=styles["Heading3"],
+            fontSize=10,
+            spaceAfter=6,
+            spaceBefore=8,
+        )
+    )
+    styles.add(
+        ParagraphStyle("Body", parent=styles["Normal"], fontSize=9, spaceAfter=5)
+    )
+    styles.add(
+        ParagraphStyle("BodySmall", parent=styles["Normal"], fontSize=7.5, spaceAfter=4)
+    )
+    styles.add(
+        ParagraphStyle(
+            "Footer", parent=styles["Normal"], fontSize=7, alignment=TA_CENTER
+        )
+    )
 
-    ts_main = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), bank_color),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.Color(0.95, 0.95, 0.98)]),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("WORDWRAP", (0, 0), (-1, -1), True),
-    ])
+    ts_main = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, 0), bank_color),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            (
+                "ROWBACKGROUNDS",
+                (0, 1),
+                (-1, -1),
+                [colors.white, colors.Color(0.95, 0.95, 0.98)],
+            ),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("WORDWRAP", (0, 0), (-1, -1), True),
+        ]
+    )
 
-    ts_detail = TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.96)),
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ])
+    ts_detail = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (0, -1), colors.Color(0.92, 0.92, 0.96)),
+            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ]
+    )
 
     def page_template(canvas_obj, doc_obj):
         canvas_obj.saveState()
@@ -422,19 +491,41 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
         canvas_obj.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica-Bold", 11)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.4 * inch, A4[1] - 0.35 * inch, f"{brand_name.upper()} - ACCOUNT SUMMARY")
+        canvas_obj.drawString(
+            0.4 * inch, A4[1] - 0.35 * inch, f"{brand_name.upper()} - ACCOUNT SUMMARY"
+        )
         canvas_obj.setFont("Helvetica", 8)
-        canvas_obj.drawRightString(A4[0] - 0.4 * inch, A4[1] - 0.25 * inch, f"Kore Collective Pty Ltd | Reg: {KORE_COLLECTIVE['registration']}")
-        canvas_obj.drawRightString(A4[0] - 0.4 * inch, A4[1] - 0.4 * inch, f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        canvas_obj.drawRightString(
+            A4[0] - 0.4 * inch,
+            A4[1] - 0.25 * inch,
+            f"Kore Collective Pty Ltd | Reg: {KORE_COLLECTIVE['registration']}",
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.4 * inch,
+            A4[1] - 0.4 * inch,
+            f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        )
 
         # Branded footer bar
         canvas_obj.setFillColor(bank_color)
         canvas_obj.rect(0, 0, A4[0], 0.4 * inch, fill=1, stroke=0)
         canvas_obj.setFont("Helvetica", 6)
         canvas_obj.setFillColor(colors.white)
-        canvas_obj.drawString(0.3 * inch, 0.2 * inch, f"CONFIDENTIAL - {brand_name} Account Summary - Kore Collective Pty Ltd")
-        canvas_obj.drawRightString(A4[0] - 0.3 * inch, 0.2 * inch, f"Session: {SESSION_ID} | Page {doc_obj.page}")
-        canvas_obj.drawCentredString(A4[0] / 2, 0.08 * inch, "Digitally authenticated with Universal Visibility (UV) and LICK Authentication")
+        canvas_obj.drawString(
+            0.3 * inch,
+            0.2 * inch,
+            f"CONFIDENTIAL - {brand_name} Account Summary - Kore Collective Pty Ltd",
+        )
+        canvas_obj.drawRightString(
+            A4[0] - 0.3 * inch,
+            0.2 * inch,
+            f"Session: {SESSION_ID} | Page {doc_obj.page}",
+        )
+        canvas_obj.drawCentredString(
+            A4[0] / 2,
+            0.08 * inch,
+            "Digitally authenticated with Universal Visibility (UV) and LICK Authentication",
+        )
         canvas_obj.restoreState()
 
     story = []
@@ -443,8 +534,18 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
     # PAGE 1: Cover / Summary
     # =========================================================================
     story.append(Paragraph(f"{brand_name.upper()} ACCOUNT SUMMARY", styles["Title2"]))
-    story.append(Paragraph("Comprehensive Account Confirmation Pack", ParagraphStyle(
-        "Subtitle", parent=styles["Normal"], fontSize=11, alignment=TA_CENTER, spaceAfter=20)))
+    story.append(
+        Paragraph(
+            "Comprehensive Account Confirmation Pack",
+            ParagraphStyle(
+                "Subtitle",
+                parent=styles["Normal"],
+                fontSize=11,
+                alignment=TA_CENTER,
+                spaceAfter=20,
+            ),
+        )
+    )
     story.append(Spacer(1, 0.1 * inch))
 
     cover_data = [
@@ -465,19 +566,43 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
 
     # Account overview table
     story.append(Paragraph("ACCOUNT OVERVIEW", styles["SectionTitle"]))
-    overview_header = ["#", "Account Name", "Account Number", "Type", "Currency", "SWIFT", "Status"]
+    overview_header = [
+        "#",
+        "Account Name",
+        "Account Number",
+        "Type",
+        "Currency",
+        "SWIFT",
+        "Status",
+    ]
     overview_rows = [overview_header]
     for i, acct in enumerate(accounts, 1):
-        overview_rows.append([
-            str(i),
-            acct["account_name"][:30],
-            acct["account_number"][:20],
-            acct["account_type"][:20],
-            acct["currency"],
-            acct["swift_code"],
-            acct.get("sync_status", "SYNCED"),
-        ])
-    story.append(Table(overview_rows, colWidths=[0.3 * inch, 1.8 * inch, 1.2 * inch, 1.2 * inch, 0.5 * inch, 0.8 * inch, 0.7 * inch], style=ts_main))
+        overview_rows.append(
+            [
+                str(i),
+                acct["account_name"][:30],
+                acct["account_number"][:20],
+                acct["account_type"][:20],
+                acct["currency"],
+                acct["swift_code"],
+                acct.get("sync_status", "SYNCED"),
+            ]
+        )
+    story.append(
+        Table(
+            overview_rows,
+            colWidths=[
+                0.3 * inch,
+                1.8 * inch,
+                1.2 * inch,
+                1.2 * inch,
+                0.5 * inch,
+                0.8 * inch,
+                0.7 * inch,
+            ],
+            style=ts_main,
+        )
+    )
     story.append(PageBreak())
 
     # =========================================================================
@@ -486,7 +611,9 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
     for i, acct in enumerate(accounts, 1):
         lick_sigs = generate_all_lick_variants(acct["account_number"])
 
-        story.append(Paragraph(f"ACCOUNT {i}: {acct['account_name']}", styles["SectionTitle"]))
+        story.append(
+            Paragraph(f"ACCOUNT {i}: {acct['account_name']}", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.05 * inch))
 
         # Account details
@@ -507,7 +634,9 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
         ]
         if "fund_code" in acct:
             acct_data.insert(4, ["Fund Code", acct["fund_code"]])
-        story.append(Table(acct_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail))
+        story.append(
+            Table(acct_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
+        )
         story.append(Spacer(1, 0.1 * inch))
 
         # Relationship manager
@@ -534,7 +663,9 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
                 ["Email", officer.get("email", "N/A")],
                 ["Phone", officer.get("phone", "N/A")],
             ]
-            story.append(Table(off_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail))
+            story.append(
+                Table(off_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
+            )
             story.append(Spacer(1, 0.1 * inch))
 
         # Compliance
@@ -549,47 +680,71 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
             ["Jurisdiction", "South Africa (SARB)"],
             ["FICA Status", "COMPLIANT"],
         ]
-        story.append(Table(compliance_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail))
+        story.append(
+            Table(compliance_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
+        )
         story.append(Spacer(1, 0.1 * inch))
 
         # UV & LICK Authentication
         story.append(Paragraph("UV & LICK Authentication", styles["SubSection"]))
         auth_data = [
-            ["Universal LICK", f"AUTHENTICATED - {lick_sigs['UNIVERSAL_LICK'][:16]}..."],
-            ["Sovereign LICK", f"AUTHENTICATED - {lick_sigs['SOVEREIGN_LICK'][:16]}..."],
+            [
+                "Universal LICK",
+                f"AUTHENTICATED - {lick_sigs['UNIVERSAL_LICK'][:16]}...",
+            ],
+            [
+                "Sovereign LICK",
+                f"AUTHENTICATED - {lick_sigs['SOVEREIGN_LICK'][:16]}...",
+            ],
             ["Genesis LICK", f"AUTHENTICATED - {lick_sigs['GENESIS_LICK'][:16]}..."],
             ["Apex LICK", f"AUTHENTICATED - {lick_sigs['APEX_LICK'][:16]}..."],
-            ["OmniVision LICK", f"AUTHENTICATED - {lick_sigs['OMNIVISION_LICK'][:16]}..."],
+            [
+                "OmniVision LICK",
+                f"AUTHENTICATED - {lick_sigs['OMNIVISION_LICK'][:16]}...",
+            ],
             ["UV Full Spectrum", f"ACTIVE - {lick_sigs['UV_FULL_SPECTRUM'][:16]}..."],
             ["UV Deep Scan", f"ACTIVE - {lick_sigs['UV_DEEP_SCAN'][:16]}..."],
             ["Total Variants", f"{len(lick_sigs)} / 16 - ALL AUTHENTICATED"],
         ]
-        story.append(Table(auth_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail))
+        story.append(
+            Table(auth_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
+        )
         story.append(Spacer(1, 0.1 * inch))
 
         # Account features
         story.append(Paragraph("Account Features", styles["SubSection"]))
         features_data = [
             ["Multicurrency", "EUR, USD, ZAR, USDT, USDC, BTC, ETH, BNB, SOL"],
-            ["Internet Banking", f"{KORE_COLLECTIVE['internet_banking_profile']} - ACTIVE"],
+            [
+                "Internet Banking",
+                f"{KORE_COLLECTIVE['internet_banking_profile']} - ACTIVE",
+            ],
             ["Kore Orchestrator", "ENABLED"],
             ["Escrow Smart Contracts", "ENABLED"],
             ["Kore Router", "ENABLED"],
             ["ULL Integration", "ACTIVE - ALL TARGETS"],
             ["Master Vault Sync", "SYNCED"],
         ]
-        story.append(Table(features_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail))
+        story.append(
+            Table(features_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
+        )
 
         story.append(PageBreak())
 
     # =========================================================================
     # DIGITAL SIGNATURES & CERTIFICATION PAGE
     # =========================================================================
-    story.append(Paragraph("DIGITAL SIGNATURES & CERTIFICATION", styles["SectionTitle"]))
+    story.append(
+        Paragraph("DIGITAL SIGNATURES & CERTIFICATION", styles["SectionTitle"])
+    )
     story.append(Spacer(1, 0.1 * inch))
 
-    cert_hash = hashlib.sha256(f"CERT-{SESSION_ID}-{TIMESTAMP_ISO}-{brand_name}".encode()).hexdigest()
-    blockchain_hash = hashlib.sha256(f"ULL-ANCHOR-{SESSION_ID}-{cert_hash}".encode()).hexdigest()
+    cert_hash = hashlib.sha256(
+        f"CERT-{SESSION_ID}-{TIMESTAMP_ISO}-{brand_name}".encode()
+    ).hexdigest()
+    blockchain_hash = hashlib.sha256(
+        f"ULL-ANCHOR-{SESSION_ID}-{cert_hash}".encode()
+    ).hexdigest()
 
     cert_data = [
         ["CERTIFICATION", ""],
@@ -601,26 +756,33 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
         ["SIGNATORIES", ""],
     ]
     for sig in SIGNATORIES:
-        sig_hash = hashlib.sha256(f"SIG-{sig['name']}-{cert_hash}".encode()).hexdigest()[:16]
+        sig_hash = hashlib.sha256(
+            f"SIG-{sig['name']}-{cert_hash}".encode()
+        ).hexdigest()[:16]
         cert_data.append([f"{sig['name']} ({sig['title']})", f"SIGNED - {sig_hash}..."])
 
-    cert_data.extend([
-        ["", ""],
-        ["VERIFICATION", ""],
-        ["Tamper Protection", "ENABLED - Any modification invalidates signatures"],
-        ["Diversion Protection", "ENABLED - Document locked to session"],
-        ["QR Verification", f"korenet.cloud/verify/{cert_hash[:16]}"],
-    ])
+    cert_data.extend(
+        [
+            ["", ""],
+            ["VERIFICATION", ""],
+            ["Tamper Protection", "ENABLED - Any modification invalidates signatures"],
+            ["Diversion Protection", "ENABLED - Document locked to session"],
+            ["QR Verification", f"korenet.cloud/verify/{cert_hash[:16]}"],
+        ]
+    )
 
     story.append(Table(cert_data, colWidths=[2.5 * inch, 4 * inch], style=ts_detail))
     story.append(Spacer(1, 0.3 * inch))
 
-    story.append(Paragraph(
-        f"This document certifies that all {brand_name} accounts listed herein are held by "
-        f"Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE['registration']}) and have been verified through "
-        f"Universal Visibility (UV) and LICK Authentication protocols. All accounts are in good standing "
-        f"and fully compliant with SARB, FATF, and Basel III requirements.",
-        styles["Body"]))
+    story.append(
+        Paragraph(
+            f"This document certifies that all {brand_name} accounts listed herein are held by "
+            f"Kore Collective Pty Ltd (Reg: {KORE_COLLECTIVE['registration']}) and have been verified through "
+            f"Universal Visibility (UV) and LICK Authentication protocols. All accounts are in good standing "
+            f"and fully compliant with SARB, FATF, and Basel III requirements.",
+            styles["Body"],
+        )
+    )
 
     # Build PDF
     doc.build(story, onFirstPage=page_template, onLaterPages=page_template)
@@ -631,6 +793,7 @@ def generate_account_summary_pdf(accounts: list, title: str, brand_color: str, b
 # ============================================================================
 # MAIN EXECUTION
 # ============================================================================
+
 
 def main():
     print("=" * 80)
@@ -649,7 +812,9 @@ def main():
     print("STANDARD BANK ACCOUNTS")
     print(f"{'=' * 80}")
     for i, acct in enumerate(STANDARD_BANK_ACCOUNTS, 1):
-        print(f"  {i}. {acct['account_name']} ({acct['account_number']}) - {acct['currency']}")
+        print(
+            f"  {i}. {acct['account_name']} ({acct['account_number']}) - {acct['currency']}"
+        )
 
     std_bank_pdf = generate_account_summary_pdf(
         accounts=STANDARD_BANK_ACCOUNTS,
@@ -665,7 +830,9 @@ def main():
     print("STANLIB ACCOUNTS")
     print(f"{'=' * 80}")
     for i, acct in enumerate(STANLIB_ACCOUNTS, 1):
-        print(f"  {i}. {acct['account_name']} ({acct['account_number']}) - {acct['currency']}")
+        print(
+            f"  {i}. {acct['account_name']} ({acct['account_number']}) - {acct['currency']}"
+        )
 
     stanlib_pdf = generate_account_summary_pdf(
         accounts=STANLIB_ACCOUNTS,

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 
-import requests
-import json
-import jwt
-import time
-import subprocess
 import base64
 import hashlib
-from datetime import datetime, timedelta
+import json
+import subprocess
+import time
+from datetime import datetime, timedelta, timezone
+
+import jwt
+import requests
 
 
 def fetch_jwt_secret_from_azure():
@@ -57,7 +58,7 @@ def process_jwt_secret_like_program_cs(jwt_secret):
             )
         except Exception as ex2:
             print(f"❌ Failed to decode base64, using UTF8: {ex2}")
-            key_bytes = jwt_secret.encode("utf-8")
+            key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
             print(f"✅ Using UTF8 secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) not in [16, 24, 32]:
@@ -71,7 +72,7 @@ def process_jwt_secret_like_program_cs(jwt_secret):
 def generate_jwt_token_with_program_cs_logic():
     """Generate JWT token using the exact same secret processing as Program.cs"""
 
-    jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = process_jwt_secret_like_program_cs(jwt_secret)
 
@@ -175,7 +176,7 @@ def test_api_endpoints(token):
 def main():
     print("🎯 EXECUTING TRANSFERS WITH PROGRAM.CS JWT LOGIC")
     print("=" * 80)
-    print(f"⏰ Started at: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.now(timezone.utc).isoformat()}Z")
 
     token = generate_jwt_token_with_program_cs_logic()
 

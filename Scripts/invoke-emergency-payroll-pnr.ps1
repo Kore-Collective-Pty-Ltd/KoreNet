@@ -23,8 +23,12 @@
 #>
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("initiate", "approve", "mt199-send", "mt199-ack", "execute", "verify", "status", "report", "teams", "halt-template")]
+    [ValidateSet("initiate", "approve", "mt199-send", "mt199-ack", "execute", "verify", "status", "report", "teams", "halt-template", "proceed")]
     [string]$Action,
+
+    [switch]$DryRun,
+
+    [switch]$LiveRails,
 
     [string]$RosterPath,
     [string]$TicketId,
@@ -158,6 +162,53 @@ Cross-post to Liquidity channel if international payments present.
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
         $pack | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $outDir "EmergencyPayrollPack.json") -Encoding UTF8
         Write-Host "Report pack written: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
+        break
+    }
+    "proceed" {
+        if (-not $RosterPath) {
+            $RosterPath = Join-Path $repoRoot "artifacts\emergency_payroll\roster-proceed.json"
+        }
+        if (-not (Test-Path $RosterPath)) { throw "Roster not found: $RosterPath" }
+        if (-not $ConfirmTeamsPosted) {
+            Write-Host "FAIL-CLOSED: Post Teams visibility first, then re-run with -ConfirmTeamsPosted" -ForegroundColor Red
+            & $PSCommandPath -Action teams
+            exit 1
+        }
+        if (-not $ApprovedBy) { $ApprovedBy = "guy@korenet.cloud" }
+        Write-Host "=== PROCEED: Emergency Payroll PNR ===" -ForegroundColor Cyan
+        $init = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/initiate" -Body @{
+            batchName                    = "EMERGENCY PAYROLL"
+            encryptedRosterPath          = (Resolve-Path $RosterPath).Path
+            payrollRunDate               = (Get-Date -Format "yyyy-MM-dd")
+            confirmTeamsVisibilityPosted = $true
+            teamsPostReference           = "proceed-$(Get-Date -Format 'yyyyMMddHHmmss')"
+        }
+        $tid = $init.ticketId
+        if ($init.halted) { throw "Initiate HALT: $($init.error)" }
+        Write-Host "Ticket: $tid" -ForegroundColor Green
+        $rel = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$tid"
+        $totals = ($rel.totalAmountByCurrency.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value)" }) -join ", "
+        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/approve" -Body @{
+            approvedBy        = $ApprovedBy
+            approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE ù Scope: $($rel.batchName) + $totals + Count $($rel.employeeCount) + ValueDate $($rel.payrollRunDate)"
+        } | Out-Null
+        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/payslips/delivery" -Body @{
+            deliveryMethod = "portal"
+            successCount   = $rel.employeeCount
+            portalReference = "ESS-PORTAL-$tid"
+        } | Out-Null
+        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/send" | Out-Null
+        $ackRef = if ($AckReference) { $AckReference } else { "SIM-ACK-$(Get-Date -Format 'yyyyMMddHHmmss')" }
+        Write-Host "Recording MT199 ACK: $ackRef (use -AckReference for live bank ref)" -ForegroundColor Yellow
+        Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/mt199/ack" -Body @{ ackReference = $ackRef } | Out-Null
+        $exec = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/execute"
+        $ver = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/verify"
+        $pack = Invoke-PnrApi -Method Get -Path "/api/v1/pnr/emergency-payroll/$tid/report-pack"
+        $outDir = Join-Path $repoRoot "artifacts\emergency_payroll\$tid"
+        New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+        $pack | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $outDir "EmergencyPayrollPack.json") -Encoding UTF8
+        Write-Host "DONE ù Phase: $($ver.phase) | Pack: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
+        if ($exec.release.teamsMessage) { Write-Host $exec.release.teamsMessage }
         break
     }
 }

@@ -23,6 +23,8 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
     private ServiceBusClient? _serviceBusClient;
     private ServiceBusProcessor? _eventProcessor;
     private ServiceBusProcessor? _caseProcessor;
+    private ServiceBusSender? _errorSender;
+    private ServiceBusSender? _agentCommandSender;
 
     public TeamsIntegrationHostedService(
         IOptions<TeamsOptions> options,
@@ -106,6 +108,10 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         };
 
         _serviceBusClient = new ServiceBusClient(_options.ServiceBus.ConnectionString, clientOptions);
+
+        // Outbound senders: error telemetry and agent-fleet return path
+        _errorSender = _serviceBusClient.CreateSender("korenet-infrastructure-errors");
+        _agentCommandSender = _serviceBusClient.CreateSender("agent-fleet-events");
 
         // Initialize event processor
         var eventProcessorOptions = new ServiceBusProcessorOptions
@@ -297,6 +303,10 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
                     break;
             }
 
+            // Inbound Teams bot command → agent-fleet return path
+            if (string.Equals(caseAction.Action, "AGENT_COMMAND", StringComparison.OrdinalIgnoreCase))
+                await RouteToAgentFleetAsync(caseAction, correlationId);
+
             await auditWriter.WriteSystemActionAsync(
                 $"CASE_ACTION_{caseAction.Action}",
                 new { MessageId = args.Message.MessageId, CaseId = caseAction.CaseId },
@@ -323,11 +333,67 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         }
     }
 
+    private async Task RouteToAgentFleetAsync(CaseActionMessage command, Guid correlationId)
+    {
+        if (_agentCommandSender is null) return;
+        try
+        {
+            var json = JsonSerializer.Serialize(new
+            {
+                event_type = "TEAMS_AGENT_COMMAND",
+                severity = "INFO",
+                command = command.Action,
+                case_id = command.CaseId,
+                summary = command.Summary,
+                new_state = command.NewState,
+                correlation_id = correlationId,
+                source = "teams-bot",
+                timestamp = DateTimeOffset.UtcNow.ToString("O"),
+            });
+            await _agentCommandSender.SendMessageAsync(new ServiceBusMessage(json)
+            {
+                CorrelationId = correlationId.ToString(),
+                ApplicationProperties = { ["event_type"] = "TEAMS_AGENT_COMMAND" },
+            });
+            _logger.LogInformation(
+                "RouteToAgentFleet: command '{Command}' published to agent-fleet-events (correlation {CorrelationId})",
+                command.Action, correlationId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "RouteToAgentFleet: failed to route to agent-fleet-events (correlation {CorrelationId})", correlationId);
+            if (_errorSender is not null)
+                _ = _errorSender.SendMessageAsync(new ServiceBusMessage(JsonSerializer.Serialize(new
+                {
+                    event_type = "TEAMS_AGENT_ROUTE_FAILED",
+                    severity = "ERROR",
+                    error = ex.Message,
+                    correlation_id = correlationId,
+                    timestamp = DateTimeOffset.UtcNow.ToString("O"),
+                })));
+        }
+    }
+
     private Task ProcessErrorAsync(ProcessErrorEventArgs args)
     {
         _logger.LogError(args.Exception,
             "Service Bus error in {Source}, entity {EntityPath}, namespace {Namespace}",
             args.ErrorSource, args.EntityPath, args.FullyQualifiedNamespace);
+
+        if (_errorSender is not null)
+        {
+            var errPayload = JsonSerializer.Serialize(new
+            {
+                event_type = "TEAMS_SERVICEBUS_ERROR",
+                severity = "ERROR",
+                source = args.ErrorSource.ToString(),
+                entity = args.EntityPath,
+                ns = args.FullyQualifiedNamespace,
+                error = args.Exception?.Message,
+                timestamp = DateTimeOffset.UtcNow.ToString("O"),
+            });
+            _ = _errorSender.SendMessageAsync(new ServiceBusMessage(errPayload));
+        }
 
         return Task.CompletedTask;
     }
@@ -346,6 +412,16 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         {
             await _caseProcessor.StopProcessingAsync(cancellationToken);
             await _caseProcessor.DisposeAsync();
+        }
+
+        if (_errorSender != null)
+        {
+            await _errorSender.DisposeAsync();
+        }
+
+        if (_agentCommandSender != null)
+        {
+            await _agentCommandSender.DisposeAsync();
         }
 
         if (_serviceBusClient != null)

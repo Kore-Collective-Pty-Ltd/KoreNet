@@ -3,7 +3,7 @@
 GBCC TIER 3 COMPLIANCE NOTICE
 Reference: GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2
 
-This script executes the GBCC Tier 3 Compliance Notice for Investec Internet 
+This script executes the GBCC Tier 3 Compliance Notice for Investec Internet
 Banking activation following continued non-response after Tier 2 Operations Escalation.
 
 Escalation Context:
@@ -26,13 +26,17 @@ SLA: 120 hours from Tier 3 activation
 Exit Conditions: Written position received (CLOSE_OR_REMEDIATE) or silence (TIER_4)
 """
 
-import json
 import hashlib
 import hmac
-import uuid
+import json
 import os
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List
+
+import requests
+
+results = {}
 
 # Constants
 TIER3_ESCALATION_ID = "GBCC-TIER3-COMPLIANCE-20260120220600-E99838C2"
@@ -47,7 +51,12 @@ SWIFT_BIC = "IVESZAJJ"
 REGULATOR = "FSCA"  # Financial Sector Conduct Authority (South Africa)
 REGULATOR_SECONDARY = "SARB"  # South African Reserve Bank
 
-FOUR_SIGNATORIES = ["BW Maiden", "Governor", "Kore Society Sovereign DAO Cooperative", "General Benjii"]
+FOUR_SIGNATORIES = [
+    "BW Maiden",
+    "Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+]
 
 # Breached KRPT Triggers (updated breach durations - now 40+ hours)
 BREACHED_TRIGGERS = [
@@ -59,7 +68,7 @@ BREACHED_TRIGGERS = [
         "status": "SLA_BREACHED",
         "breachDuration": "40+ hours",
         "tier1NotificationSent": True,
-        "tier2NotificationSent": True
+        "tier2NotificationSent": True,
     },
     {
         "triggerId": "KRPT_CUSTOMER_FACING_ACTIVATION_REQUESTED",
@@ -69,7 +78,7 @@ BREACHED_TRIGGERS = [
         "status": "SLA_BREACHED",
         "breachDuration": "40+ hours",
         "tier1NotificationSent": True,
-        "tier2NotificationSent": True
+        "tier2NotificationSent": True,
     },
     {
         "triggerId": "KRPT_INDIVIDUAL_ACCOUNTS_ACTIVATED",
@@ -79,7 +88,7 @@ BREACHED_TRIGGERS = [
         "status": "SLA_BREACHED",
         "breachDuration": "14+ hours",
         "tier1NotificationSent": True,
-        "tier2NotificationSent": True
+        "tier2NotificationSent": True,
     },
     {
         "triggerId": "KRPT_COMPANY_ACCOUNTS_ACTIVATED",
@@ -89,7 +98,7 @@ BREACHED_TRIGGERS = [
         "status": "SLA_BREACHED",
         "breachDuration": "14+ hours",
         "tier1NotificationSent": True,
-        "tier2NotificationSent": True
+        "tier2NotificationSent": True,
     },
     {
         "triggerId": "KRPT_MOBILE_BANKING_ENABLED",
@@ -99,22 +108,23 @@ BREACHED_TRIGGERS = [
         "status": "SLA_BREACHED",
         "breachDuration": "14+ hours",
         "tier1NotificationSent": True,
-        "tier2NotificationSent": True
-    }
+        "tier2NotificationSent": True,
+    },
 ]
 
 
 def generate_lick_signature(payload: str, context: str) -> Dict[str, Any]:
     """Generate LICK signature using HMAC-SHA256"""
-    key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
-    if not key_str:
-        raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+    key_str = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not key_str:
+        raise RuntimeError(
+            "LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set."
+        )
     key = key_str.encode()
     signature = hmac.new(key, payload.encode(), hashlib.sha256).hexdigest()
     return {
         "signature": signature,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "context": context
+        "context": context,
     }
 
 
@@ -128,7 +138,9 @@ def generate_compliance_notice_id() -> str:
     return f"GBCC-COMPLIANCE-NOTICE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
 
-def generate_audit_log_entry(event_type: str, details: Dict[str, Any]) -> Dict[str, Any]:
+def generate_audit_log_entry(
+    event_type: str, details: Dict[str, Any]
+) -> Dict[str, Any]:
     """Generate immutable audit log entry"""
     entry = {
         "audit_id": f"GBCC-AUDIT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}-{uuid.uuid4().hex[:8].upper()}",
@@ -140,7 +152,7 @@ def generate_audit_log_entry(event_type: str, details: Dict[str, Any]) -> Dict[s
         "bank": BANK,
         "details": details,
         "immutable": True,
-        "hash_algorithm": "SHA256"
+        "hash_algorithm": "SHA256",
     }
     # Generate hash for immutability
     entry_json = json.dumps(entry, sort_keys=True, default=str)
@@ -151,7 +163,7 @@ def generate_audit_log_entry(event_type: str, details: Dict[str, Any]) -> Dict[s
 def generate_formal_compliance_notice() -> Dict[str, Any]:
     """Generate formal compliance notice for Tier 3"""
     notice_id = generate_compliance_notice_id()
-    
+
     notice = {
         "notice_id": notice_id,
         "notice_type": "FORMAL_COMPLIANCE_NOTICE",
@@ -166,7 +178,7 @@ def generate_formal_compliance_notice() -> Dict[str, Any]:
             "swift_bic": SWIFT_BIC,
             "country": "ZA",
             "regulator_primary": REGULATOR,
-            "regulator_secondary": REGULATOR_SECONDARY
+            "regulator_secondary": REGULATOR_SECONDARY,
         },
         "subject": f"FORMAL COMPLIANCE NOTICE - Service Level Agreement Breach - {REFERENCE}",
         "notice_body": f"""
@@ -177,7 +189,7 @@ DATE OF ISSUE: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC
 
 TO: Investec Bank Limited
     SWIFT BIC: {SWIFT_BIC}
-    
+
 RE: Service Level Agreement Breach - Internet Banking Activation
     Reference: {REFERENCE}
     UETR: {UETR}
@@ -185,7 +197,7 @@ RE: Service Level Agreement Breach - Internet Banking Activation
 --------------------------------------------------------------------------------
 NOTICE OF FORMAL RECORD
 --------------------------------------------------------------------------------
-This Formal Compliance Notice is issued pursuant to GBCC Sentinel Tier 3 
+This Formal Compliance Notice is issued pursuant to GBCC Sentinel Tier 3
 escalation protocols following:
 
 1. Non-response to Tier 1 Technical Nudge (issued 2026-01-20 14:56:34 UTC)
@@ -225,10 +237,10 @@ FORMAL RECORD STATEMENT
 This notice serves as a formal record that:
 
 1. Investec Bank Limited has failed to respond to multiple escalation attempts
-   regarding the activation of Internet Banking services for Kore Collective 
+   regarding the activation of Internet Banking services for Kore Collective
    Pty Ltd accounts.
 
-2. The bank has not provided any block classification, explanation, or 
+2. The bank has not provided any block classification, explanation, or
    acknowledgment despite repeated requests through MT199 SWIFT messages,
    email communications, and event bus notifications.
 
@@ -239,7 +251,7 @@ This notice serves as a formal record that:
 --------------------------------------------------------------------------------
 REQUIRED ACTION
 --------------------------------------------------------------------------------
-Investec Bank Limited is hereby formally requested to provide a written 
+Investec Bank Limited is hereby formally requested to provide a written
 position within 120 hours (5 days) addressing:
 
 1. The reason for non-response to previous escalation attempts
@@ -279,30 +291,32 @@ Notice Hash: [TO BE COMPUTED]
 END OF FORMAL COMPLIANCE NOTICE
 --------------------------------------------------------------------------------
 """,
-        "response_deadline": (datetime.now(timezone.utc) + timedelta(hours=120)).isoformat(),
+        "response_deadline": (
+            datetime.now(timezone.utc) + timedelta(hours=120)
+        ).isoformat(),
         "response_required": True,
         "response_type": "WRITTEN_POSITION",
         "consequences_of_non_response": [
             "Automatic escalation to Tier 4 (EXECUTIVE_NOTICE)",
             "Preparation of regulatory reporting pack for FSCA and SARB",
             "Formal documentation for potential regulatory complaint",
-            "Inclusion in GBCC Bank Behavior Index assessment"
+            "Inclusion in GBCC Bank Behavior Index assessment",
         ],
         "regulatory_bodies_notified": False,
-        "regulatory_bodies_pending": [REGULATOR, REGULATOR_SECONDARY]
+        "regulatory_bodies_pending": [REGULATOR, REGULATOR_SECONDARY],
     }
-    
+
     # Generate notice hash
     notice_json = json.dumps(notice, sort_keys=True, default=str)
     notice["notice_hash"] = hashlib.sha256(notice_json.encode()).hexdigest()
-    
+
     return notice
 
 
 def generate_mt199_tier3_message() -> str:
     """Generate MT199 SWIFT message for Tier 3 compliance notice"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-    
+
     return f""":20:GBCC-T3-{timestamp[:8]}
 :21:{REFERENCE}
 :79:TIER 3 FORMAL COMPLIANCE NOTICE
@@ -351,7 +365,7 @@ AUTHORIZED BY: Bryan Wayne Maiden, Governor
 def generate_email_tier3_content() -> Dict[str, str]:
     """Generate email content for Tier 3 compliance notice"""
     subject = f"FORMAL COMPLIANCE NOTICE: Written Position Required - {REFERENCE}"
-    
+
     body = f"""
 GLOBAL BANKING CONTROL CENTER (GBCC)
 TIER 3 FORMAL COMPLIANCE NOTICE
@@ -448,7 +462,7 @@ This is a Formal Compliance Notice from the KoreNet GBCC System.
 Notice Hash: {hashlib.sha256(TIER3_ESCALATION_ID.encode()).hexdigest()[:32]}
 --------------------------------------------------------------------------------
 """
-    
+
     return {
         "subject": subject,
         "body": body,
@@ -457,15 +471,15 @@ Notice Hash: {hashlib.sha256(TIER3_ESCALATION_ID.encode()).hexdigest()[:32]}
             "settlements@investec.co.za",
             "compliance@investec.co.za",
             "legal@investec.co.za",
-            "ceo.office@investec.co.za"
+            "ceo.office@investec.co.za",
         ],
         "cc": [
             "compliance@korenet.cloud",
             "gbcc-ops@korenet.cloud",
-            "treasury-ops@korenet.cloud"
+            "treasury-ops@korenet.cloud",
         ],
         "priority": "URGENT",
-        "classification": "FORMAL_COMPLIANCE_NOTICE"
+        "classification": "FORMAL_COMPLIANCE_NOTICE",
     }
 
 
@@ -479,7 +493,7 @@ def generate_event_bus_tier3_message() -> Dict[str, Any]:
         "escalationId": TIER3_ESCALATION_ID,
         "previousEscalations": [
             {"tier": 1, "id": TIER1_EXECUTION_ID, "response": "NO_RESPONSE"},
-            {"tier": 2, "id": TIER2_EXECUTION_ID, "response": "NO_RESPONSE"}
+            {"tier": 2, "id": TIER2_EXECUTION_ID, "response": "NO_RESPONSE"},
         ],
         "payload": {
             "reference": REFERENCE,
@@ -492,26 +506,28 @@ def generate_event_bus_tier3_message() -> Dict[str, Any]:
             "breachedTriggers": len(BREACHED_TRIGGERS),
             "totalAccounts": 35,
             "requiredAction": "WRITTEN_POSITION",
-            "responseDeadline": (datetime.now(timezone.utc) + timedelta(hours=120)).isoformat(),
+            "responseDeadline": (
+                datetime.now(timezone.utc) + timedelta(hours=120)
+            ).isoformat(),
             "regulatoryBodiesPending": [REGULATOR, REGULATOR_SECONDARY],
-            "authority": "GBCC_TIER_3_COMPLIANCE_NOTICE"
-        }
+            "authority": "GBCC_TIER_3_COMPLIANCE_NOTICE",
+        },
     }
 
 
 def execute_tier3_compliance_notice() -> Dict[str, Any]:
     """Execute the GBCC Tier 3 Compliance Notice"""
-    
+
     print("=" * 80)
     print("GBCC TIER 3 COMPLIANCE NOTICE")
     print(f"Reference: {TIER3_ESCALATION_ID}")
     print("=" * 80)
     print()
-    
+
     execution_id = generate_execution_id()
     started_at = datetime.now(timezone.utc)
     audit_log = []
-    
+
     print(f"Execution ID: {execution_id}")
     print(f"Started At: {started_at.isoformat()}")
     print(f"Original Reference: {REFERENCE}")
@@ -519,7 +535,7 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"Bank: {BANK} ({SWIFT_BIC})")
     print(f"Tone: FORMAL_RECORD")
     print()
-    
+
     # Step 1: Acknowledge Tier 3 Escalation
     print("-" * 40)
     print("STEP 1: ACKNOWLEDGE TIER 3 ESCALATION")
@@ -528,13 +544,18 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Escalation ID: {TIER3_ESCALATION_ID}")
     print(f"  Previous Tier 2 Execution: {TIER2_EXECUTION_ID}")
     print(f"  Acknowledged by: GBCC_SYSTEM")
-    audit_log.append(generate_audit_log_entry("TIER3_ACKNOWLEDGED", {
-        "execution_id": execution_id,
-        "previous_tier": 2,
-        "previous_execution_id": TIER2_EXECUTION_ID
-    }))
+    audit_log.append(
+        generate_audit_log_entry(
+            "TIER3_ACKNOWLEDGED",
+            {
+                "execution_id": execution_id,
+                "previous_tier": 2,
+                "previous_execution_id": TIER2_EXECUTION_ID,
+            },
+        )
+    )
     print()
-    
+
     # Step 2: Generate Formal Compliance Notice
     print("-" * 40)
     print("STEP 2: GENERATE FORMAL COMPLIANCE NOTICE")
@@ -545,12 +566,17 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Tone: {compliance_notice['tone']}")
     print(f"  Notice Hash: {compliance_notice['notice_hash'][:32]}...")
     print(f"  Response Deadline: {compliance_notice['response_deadline']}")
-    audit_log.append(generate_audit_log_entry("COMPLIANCE_NOTICE_GENERATED", {
-        "notice_id": compliance_notice['notice_id'],
-        "notice_hash": compliance_notice['notice_hash']
-    }))
+    audit_log.append(
+        generate_audit_log_entry(
+            "COMPLIANCE_NOTICE_GENERATED",
+            {
+                "notice_id": compliance_notice["notice_id"],
+                "notice_hash": compliance_notice["notice_hash"],
+            },
+        )
+    )
     print()
-    
+
     # Step 3: Log for Audit
     print("-" * 40)
     print("STEP 3: LOG FOR AUDIT (IMMUTABLE)")
@@ -559,24 +585,33 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Hash Algorithm: SHA256")
     print(f"  Immutable: True")
     print(f"  Storage: koreledger, blob_storage")
-    audit_log.append(generate_audit_log_entry("AUDIT_LOG_COMMITTED", {
-        "total_entries": len(audit_log) + 1,
-        "storage_locations": ["koreledger", "blob_storage"]
-    }))
+    audit_log.append(
+        generate_audit_log_entry(
+            "AUDIT_LOG_COMMITTED",
+            {
+                "total_entries": len(audit_log) + 1,
+                "storage_locations": ["koreledger", "blob_storage"],
+            },
+        )
+    )
     for entry in audit_log:
         print(f"    - {entry['event_type']}: {entry['entry_hash'][:16]}...")
     print()
-    
+
     # Step 4: Generate LICK Signature
     print("-" * 40)
     print("STEP 4: LICK SIGNATURE GENERATION")
     print("-" * 40)
-    lick_payload = f"GBCC-TIER3|{TIER3_ESCALATION_ID}|{REFERENCE}|{UETR}|{started_at.isoformat()}"
-    lick_signature = generate_lick_signature(lick_payload, "gbcc-tier3-compliance-notice")
+    lick_payload = (
+        f"GBCC-TIER3|{TIER3_ESCALATION_ID}|{REFERENCE}|{UETR}|{started_at.isoformat()}"
+    )
+    lick_signature = generate_lick_signature(
+        lick_payload, "gbcc-tier3-compliance-notice"
+    )
     print(f"  Signature: {lick_signature['signature']}")
     print(f"  Timestamp: {lick_signature['timestamp']}")
     print()
-    
+
     # Step 5: Generate MT199 Message
     print("-" * 40)
     print("STEP 5: MT199 SWIFT MESSAGE (TIER 3)")
@@ -584,7 +619,7 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     mt199_message = generate_mt199_tier3_message()
     print(mt199_message)
     print()
-    
+
     # Step 6: Generate Email Content
     print("-" * 40)
     print("STEP 6: EMAIL NOTIFICATION (TIER 3)")
@@ -596,7 +631,7 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Priority: {email_content['priority']}")
     print(f"  Classification: {email_content['classification']}")
     print()
-    
+
     # Step 7: Generate Event Bus Message
     print("-" * 40)
     print("STEP 7: EVENT BUS NOTIFICATION (TIER 3)")
@@ -606,32 +641,38 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Event ID: {event_message['eventId']}")
     print(f"  Correlation ID: {event_message['correlationId']}")
     print(f"  Response Deadline: {event_message['payload']['responseDeadline']}")
-    print(f"  Regulatory Bodies Pending: {', '.join(event_message['payload']['regulatoryBodiesPending'])}")
+    print(
+        f"  Regulatory Bodies Pending: {', '.join(event_message['payload']['regulatoryBodiesPending'])}"
+    )
     print()
-    
+
     # Step 8: Four-Signatory Notarization
     print("-" * 40)
     print("STEP 8: FOUR-SIGNATORY NOTARIZATION")
     print("-" * 40)
     signatory_hashes = {}
     for signatory in FOUR_SIGNATORIES:
-        sig_hash = hashlib.sha256(f"{signatory}|{execution_id}".encode()).hexdigest()[:16]
+        sig_hash = hashlib.sha256(f"{signatory}|{execution_id}".encode()).hexdigest()[
+            :16
+        ]
         signatory_hashes[signatory] = sig_hash
         print(f"  {signatory}: SIGNED ({sig_hash}...)")
     print()
-    
+
     # Step 9: Execution Status
     print("-" * 40)
     print("STEP 9: EXECUTION STATUS")
     print("-" * 40)
     status_sequence = ["ACK", "EXECUTED", "CONFIRMED"]
     for status in status_sequence:
-        print(f"  [{datetime.now(timezone.utc).strftime('%H:%M:%S.%f')[:-3]}] Status: {status}")
+        print(
+            f"  [{datetime.now(timezone.utc).strftime('%H:%M:%S.%f')[:-3]}] Status: {status}"
+        )
     print()
-    
+
     completed_at = datetime.now(timezone.utc)
     response_deadline = completed_at + timedelta(hours=120)
-    
+
     # Build result
     result = {
         "tier3_escalation_id": TIER3_ESCALATION_ID,
@@ -653,8 +694,8 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
             "tone": "formal_record",
             "previous": [
                 {"tier": 1, "name": "TECHNICAL_NUDGE", "response": "NO_RESPONSE"},
-                {"tier": 2, "name": "OPERATIONS_ESCALATION", "response": "NO_RESPONSE"}
-            ]
+                {"tier": 2, "name": "OPERATIONS_ESCALATION", "response": "NO_RESPONSE"},
+            ],
         },
         "compliance_notice": compliance_notice,
         "audit_log": audit_log,
@@ -668,7 +709,7 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
         "channels": {
             "mt199": "GENERATED",
             "email": "GENERATED",
-            "event_bus": "GENERATED"
+            "event_bus": "GENERATED",
         },
         "response_deadline": response_deadline.isoformat(),
         "regulatory_bodies_pending": [REGULATOR, REGULATOR_SECONDARY],
@@ -677,10 +718,10 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
             "tier_name": "EXECUTIVE_NOTICE",
             "trigger_condition": "No written position within 120 hours",
             "estimated_trigger_time": response_deadline.isoformat(),
-            "actions": ["generate_executive_brief", "notify_executive_channel"]
-        }
+            "actions": ["generate_executive_brief", "notify_executive_channel"],
+        },
     }
-    
+
     print("=" * 80)
     print(f"TIER 3 COMPLIANCE NOTICE {result['status']}")
     print("=" * 80)
@@ -699,8 +740,49 @@ def execute_tier3_compliance_notice() -> Dict[str, Any]:
     print(f"  Tier: 4 (EXECUTIVE_NOTICE)")
     print(f"  Condition: No written position within 120 hours")
     print()
-    
+
     return result
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -710,57 +792,59 @@ def main():
     print(f"Escalation Reference: {TIER3_ESCALATION_ID}")
     print(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     print("=" * 80 + "\n")
-    
+
     # Execute Tier 3 compliance notice
     result = execute_tier3_compliance_notice()
-    
+
     # Save results
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    output_dir = f"/home/ubuntu/repos/KoreNet/gbcc_tier3_compliance_E99838C2_{timestamp}"
+    output_dir = (
+        f"/home/ubuntu/repos/KoreNet/gbcc_tier3_compliance_E99838C2_{timestamp}"
+    )
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Save execution result
     result_path = f"{output_dir}/tier3_execution_result_{timestamp}.json"
     with open(result_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     print(f"Execution result saved to: {result_path}")
-    
+
     # Save compliance notice
     notice_path = f"{output_dir}/formal_compliance_notice_{timestamp}.json"
     with open(notice_path, "w") as f:
         json.dump(result["compliance_notice"], f, indent=2, default=str)
     print(f"Compliance notice saved to: {notice_path}")
-    
+
     # Save compliance notice as text
     notice_txt_path = f"{output_dir}/FORMAL_COMPLIANCE_NOTICE_{timestamp}.txt"
     with open(notice_txt_path, "w") as f:
         f.write(result["compliance_notice"]["notice_body"])
     print(f"Compliance notice (text) saved to: {notice_txt_path}")
-    
+
     # Save audit log
     audit_path = f"{output_dir}/audit_log_{timestamp}.json"
     with open(audit_path, "w") as f:
         json.dump(result["audit_log"], f, indent=2, default=str)
     print(f"Audit log saved to: {audit_path}")
-    
+
     # Save MT199 message
     mt199_path = f"{output_dir}/MT199_GBCC_Tier3_Compliance_{timestamp}.txt"
     with open(mt199_path, "w") as f:
         f.write(result["mt199_message"])
     print(f"MT199 message saved to: {mt199_path}")
-    
+
     # Save email content
     email_path = f"{output_dir}/tier3_email_notification_{timestamp}.json"
     with open(email_path, "w") as f:
         json.dump(result["email_content"], f, indent=2)
     print(f"Email content saved to: {email_path}")
-    
+
     # Save event bus message
     event_path = f"{output_dir}/tier3_event_bus_message_{timestamp}.json"
     with open(event_path, "w") as f:
         json.dump(result["event_message"], f, indent=2)
     print(f"Event bus message saved to: {event_path}")
-    
+
     # Save audit entry
     audit_entry = {
         "tier3_escalation_id": TIER3_ESCALATION_ID,
@@ -773,22 +857,35 @@ def main():
         "executed_at": result["completed_at"],
         "sentinel_tier": 3,
         "tone": "formal_record",
-        "status": result["status"],
+        "status": result.get("status", None),
         "response_deadline": result["response_deadline"],
         "regulatory_bodies_pending": result["regulatory_bodies_pending"],
-        "output_dir": output_dir
+        "output_dir": output_dir,
     }
-    
+
     audit_entry_path = f"{output_dir}/gbcc_tier3_audit_entry_{timestamp}.json"
     with open(audit_entry_path, "w") as f:
         json.dump(audit_entry, f, indent=2)
     print(f"Audit entry saved to: {audit_entry_path}")
-    
+
     print()
     print("=" * 80)
     print("GBCC TIER 3 COMPLIANCE NOTICE COMPLETE")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return result
 
 

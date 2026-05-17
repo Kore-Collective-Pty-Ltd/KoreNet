@@ -30,7 +30,7 @@ public class KoreNetTelemetry : IKoreNetTelemetry
     {
         _telemetryClient = telemetryClient;
         _serviceName = configuration["Observability:ServiceName"] ?? "KoreNet";
-        _serviceVersion = configuration["Observability:ServiceVersion"] ?? "77.7.7";
+        _serviceVersion = configuration["Observability:ServiceVersion"] ?? "7.7.7";
         _activitySource = new ActivitySource(_serviceName, _serviceVersion);
     }
 

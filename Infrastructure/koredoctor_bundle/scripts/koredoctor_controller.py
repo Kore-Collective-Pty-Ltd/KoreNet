@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from datetime import datetime, timezone
 """
 KoreDoctor - Enterprise automated cluster healer with rollback mechanisms
 Features:
@@ -26,14 +27,14 @@ AUTO_CONVERT_PVC_TO_RWX = (
     os.environ.get("KOREDOCTOR_AUTO_CONVERT_PVC_TO_RWX", "false").lower() == "true"
 )
 CLOUD_PROVIDER = os.environ.get("KOREDOCTOR_CLOUD", "azure")  # azure/gcp/aws/none
-AKS_RESOURCE_GROUP = os.environ.get("AKS_RESOURCE_GROUP", "")
-AKS_CLUSTER_NAME = os.environ.get("AKS_CLUSTER_NAME", "")
+AKS_RESOURCE_GROUP = os.environ.get("AKS_RESOURCE_GROUP")
+AKS_CLUSTER_NAME = os.environ.get("AKS_CLUSTER_NAME")
 NODEPOOL_VM_SIZE = os.environ.get("KOREDOCTOR_NODE_VM_SIZE", "Standard_D4s_v3")
 NODEPOOL_COUNT = int(os.environ.get("KOREDOCTOR_NODEPOOL_COUNT", "1"))
 
 
 def now_iso():
-    return datetime.datetime.utcnow().isoformat() + "Z"
+    return datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
 
 def log(action, namespace, target, status, message=""):

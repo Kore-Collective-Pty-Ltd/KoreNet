@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "payment-diagnostics.fullname" . }}
-  labels:
-    {{- include "payment-diagnostics.labels" . | nindent 4 }}
+  labels: {{ include "payment-diagnostics.labels" . | nindent 4 }}
   annotations:
     service.beta.kubernetes.io/azure-load-balancer-internal: "true"
 spec:
@@ -17,5 +16,4 @@ spec:
     targetPort: grpc
     protocol: TCP
     name: grpc
-  selector:
-    {{- include "payment-diagnostics.selectorLabels" . | nindent 4 }}
+  selector: {{ include "payment-diagnostics.selectorLabels" . | nindent 4 }}

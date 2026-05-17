@@ -12,15 +12,22 @@ metadata:
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/ssl-passthrough: "false"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: webapprouting.kubernetes.azure.com
+{{- $saharadomains := .Values.global.domains | default dict }}
   tls:
   - hosts:
-    - {{ .Values.global.domains.sahara }}
-    - {{ .Values.global.domains.rrr }}
-    secretName: korenetcloud
+    - {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
+    - {{ $saharadomains.rrr | default "rrr.korenet.cloud" }}
+    secretName: wildcardcloudcert
   rules:
-  - host: {{ .Values.global.domains.sahara }}
+  - host: {{ $saharadomains.sahara | default "sahara.korenet.cloud" }}
     http:
       paths:
       - path: /
@@ -30,7 +37,7 @@ spec:
             name: sahara-sands-korenet-api
             port:
               number: 80
-  - host: {{ .Values.global.domains.rrr }}
+  - host: {{ $saharadomains.rrr | default "rrr.korenet.cloud" }}
     http:
       paths:
       - path: /

@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Real implementation of Customer Portal Service.
     /// Manages fund visibility and eligibility in customer-facing systems.
     /// 
-    /// Version 77.7.7 - Production Ready
+    /// Version 7.7.7 - Production Ready
     
     /// 
     /// Critical for Economic Finality Gate:

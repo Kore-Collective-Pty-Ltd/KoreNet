@@ -93,8 +93,8 @@ class CelestialPrimeInfinityDeployer:
         
         if not AZURE_AVAILABLE:
             print("  Azure SDK not available, using environment variables")
-            self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
-            self.jwt_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
+            self.jwt_token = os.environ.get("KORENET_PROD_TOKEN")
             return bool(self.hmac_key or self.jwt_token)
         
         try:
@@ -108,7 +108,7 @@ class CelestialPrimeInfinityDeployer:
                 print("  HMAC key retrieved successfully")
             except Exception as e:
                 print(f"  Warning: Could not fetch HMAC key: {e}")
-                self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
+                self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
             
             try:
                 jwt_secret = client.get_secret("JWT-API-KEY")
@@ -121,13 +121,13 @@ class CelestialPrimeInfinityDeployer:
                     print("  JWT secret retrieved successfully")
                 except Exception as e:
                     print(f"  Warning: Could not fetch JWT secret: {e}")
-                    self.jwt_token = os.environ.get("KORENET_PROD_TOKEN", "")
+                    self.jwt_token = os.environ.get("KORENET_PROD_TOKEN")
             
             return True
         except Exception as e:
             print(f"  Azure Key Vault access failed: {e}")
-            self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY", "")
-            self.jwt_token = os.environ.get("KORENET_PROD_TOKEN", "")
+            self.hmac_key = os.environ.get("KORE_LICK_HMAC_KEY")
+            self.jwt_token = os.environ.get("KORENET_PROD_TOKEN")
             return bool(self.hmac_key or self.jwt_token)
     
     def generate_lick_signature(self, payload: str, signature_type: str = "SovereignPrime+++") -> Dict[str, Any]:

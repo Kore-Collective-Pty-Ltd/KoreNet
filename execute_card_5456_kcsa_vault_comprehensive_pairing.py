@@ -10,12 +10,13 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
 
 requests.packages.urllib3.disable_warnings()
+
 
 class Card5456KCSAVaultComprehensive:
     def __init__(self):
@@ -44,7 +45,7 @@ class Card5456KCSAVaultComprehensive:
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment"""
-        lick_hmac = os.getenv("JWT_BEARER")
+        lick_hmac = os.getenv("JWT_BEARER", "")
         if not lick_hmac:
             raise Exception("JWT_BEARER environment variable not set")
         self.lick_hmac_key = lick_hmac
@@ -69,10 +70,10 @@ class Card5456KCSAVaultComprehensive:
         signature = self.generate_lick_signature(payload)
 
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-LICK-Signature": signature,
-            "X-LICK-Timestamp": str(int(datetime.utcnow().timestamp())),
+            "X-LICK-Timestamp": str(int(datetime.now(timezone.utc).timestamp())),
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
             "Host": "api.korenet.cloud",
@@ -81,7 +82,7 @@ class Card5456KCSAVaultComprehensive:
     def get_auth_headers(self) -> Dict[str, str]:
         """Get basic authentication headers"""
         return {
-            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN')}",
+            "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', os.getenv('JWT_BEARER', ''))}",
             "Content-Type": "application/json",
             "X-Production-Mode": "true",
             "X-Disable-Simulation": "true",
@@ -95,7 +96,7 @@ class Card5456KCSAVaultComprehensive:
                 "operation": operation,
                 "status": status,
                 "details": details,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
 
@@ -113,7 +114,7 @@ class Card5456KCSAVaultComprehensive:
             "dissolveBankPairings": True,
             "preserveCard": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -165,7 +166,10 @@ class Card5456KCSAVaultComprehensive:
                     "dissolved_bank_pairings": result.get("dissolvedBankPairings", 0),
                 }
             else:
-                print(f"⚠️ No current pairings to dissolve or API unavailable")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"⚠️ No current pairings to dissolve or API unavailable")
+                )
                 self.log_operation(
                     "DISSOLVE_CURRENT_PAIRINGS",
                     "SKIPPED",
@@ -223,7 +227,7 @@ class Card5456KCSAVaultComprehensive:
                 "cardDetails": card_details,
                 "pairingType": "PRIMARY_FUNDING_SOURCE_UNLIMITED",
                 "authorization": "bryan-maiden",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             response = requests.post(
@@ -288,7 +292,7 @@ class Card5456KCSAVaultComprehensive:
             "initializeAllFeatures": True,
             "enableProductionMode": True,
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -362,7 +366,7 @@ class Card5456KCSAVaultComprehensive:
             "autoApprove": True,
             "authorization": "bryan-maiden",
             "signers": ["bryan-maiden"],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -434,7 +438,7 @@ class Card5456KCSAVaultComprehensive:
             "enableNetworkTokenization": True,
             "networkTokenProvider": "VISA",
             "authorization": "bryan-maiden",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -499,7 +503,7 @@ class Card5456KCSAVaultComprehensive:
             "cardNumber": self.card_number,
             "cardLastFour": self.card_last_four,
             "operation": "VERIFY_CARD_VAULT_PAIRING",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -565,7 +569,7 @@ class Card5456KCSAVaultComprehensive:
 
         documentation = {
             "document_type": "CARD_KCSA_VAULT_PAIRING_COMPREHENSIVE",
-            "generated_at": datetime.utcnow().isoformat(),
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "card_information": {
                 "card_number_masked": f"****{self.card_last_four}",
                 "cardholder_name": self.cardholder_name,
@@ -587,11 +591,11 @@ class Card5456KCSAVaultComprehensive:
             },
             "authorization": {
                 "authorized_by": "bryan-maiden",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
 
-        doc_filename = f"card_5456_kcsa_vault_pairing_documentation_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        doc_filename = f"card_5456_kcsa_vault_pairing_documentation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
 
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
@@ -671,6 +675,7 @@ class Card5456KCSAVaultComprehensive:
                 "partial_results": workflow_results,
             }
 
+
 def main():
     """Main execution function"""
     print("\n" + "=" * 80)
@@ -690,6 +695,7 @@ def main():
     except Exception as e:
         print(f"\n❌ EXECUTION FAILED: {str(e)}")
         return {"success": False, "error": str(e)}
+
 
 if __name__ == "__main__":
     main()

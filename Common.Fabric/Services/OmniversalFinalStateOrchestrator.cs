@@ -13,6 +13,7 @@ using Common.Fabric.Models;
 using Common.Fabric.Security;
 using Common.Fabric.ULL;
 using Common.Fabric.SettlementTruth;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -78,6 +79,7 @@ namespace Common.Fabric.Services
     public class OmniversalFinalStateOrchestrator : IOmniversalFinalStateOrchestrator
     {
         private readonly ILogger<OmniversalFinalStateOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILickSigner _lickSigner;
         private readonly ILickKeyService _lickKeyService;
@@ -88,7 +90,7 @@ namespace Common.Fabric.Services
         private readonly IMilitaryGradeSecurity _militaryGradeSecurity;
 
         private const string VERSION = "9.0.0-OMNIVERSAL-FINAL-STATE";
-        private const int DEFAULT_PARALLEL_CONCURRENCY = 80;
+        private const int DEFAULT_PARALLEL_CONCURRENCY = 10;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
 
         #region All Component Definitions
@@ -248,9 +250,11 @@ namespace Common.Fabric.Services
             IPasaRailExecutionService pasaRailExecution,
             INodeDeskVerificationService nodeDeskVerification,
             IULLComplianceBroadcastService ullBroadcastService,
-            IMilitaryGradeSecurity militaryGradeSecurity)
+            IMilitaryGradeSecurity militaryGradeSecurity,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _lickKeyService = lickKeyService;

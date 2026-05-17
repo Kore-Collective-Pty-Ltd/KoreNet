@@ -1,15 +1,18 @@
+import requests
+
 #!/usr/bin/env python3
 """
 2500 BTC Transfer via Fabric gRPC
 Production execution using KoreNet Fabric microservice
 """
-import grpc
-import json
-import sys
-import hmac
 import hashlib
-from datetime import datetime
+import hmac
+import json
 import secrets
+import sys
+from datetime import datetime, timezone
+
+import grpc
 
 # Fabric gRPC endpoint (internal cluster service)
 FABRIC_GRPC_URL = "korenet-microsoftfabric-integration.korenet.svc:50051"
@@ -20,7 +23,7 @@ LICK_KEY = "jxE9d4jkcblx1DHgQ3myWOzGSIgvikn1"
 
 def generate_kore_id():
     """Generate KoreID for transaction"""
-    timestamp = datetime.utcnow().strftime("%y%m%d")
+    timestamp = datetime.now(timezone.utc).strftime("%y%m%d")
     random_part = secrets.token_hex(4).upper()
     return f"KORE-TXN-{timestamp}-{random_part}"
 
@@ -55,7 +58,7 @@ def execute_btc_transfer_grpc():
     amount = 2500.0
     cryptocurrency = "BTC"
     destination = "bc1qsmeaxecyfhg07rqseaf764vrtn63uzu6gsmck5"
-    timestamp_ms = int(datetime.utcnow().timestamp() * 1000)
+    timestamp_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
 
     print(f"Transaction ID: {transaction_id}")
     print(f"Vault: {vault_id}")
@@ -145,7 +148,7 @@ def execute_btc_transfer_grpc():
                         "amount": amount,
                         "cryptocurrency": cryptocurrency,
                         "destination": destination,
-                        "timestamp": datetime.utcnow().isoformat(),
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
                         "status": result.get("status", "broadcast"),
                         "response": result,
                     },

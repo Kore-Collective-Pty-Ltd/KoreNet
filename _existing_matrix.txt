@@ -1,0 +1,275 @@
+﻿          - service: crm-portal
+            context: services/crm-portal
+            dockerfile: services/crm-portal/Dockerfile
+            image: crm-portal
+          - service: ncd-portal
+            context: services/ncd-portal
+            dockerfile: services/ncd-portal/Dockerfile
+            image: ncd-portal
+          - service: korenet-api
+            context: .
+            dockerfile: KoreNet.API/Dockerfile
+            image: korenet-api
+          - service: lick-module
+            context: .
+            dockerfile: LICK.Module/Dockerfile
+            image: lick-module
+          - service: aile-dashboard
+            context: services/aile-dashboard
+            dockerfile: services/aile-dashboard/Dockerfile
+            image: aile-dashboard
+          - service: dex-dashboard
+            context: services/dex-dashboard
+            dockerfile: services/dex-dashboard/Dockerfile
+            image: dex-dashboard
+          - service: irr-dashboard
+            context: services/irr-dashboard
+            dockerfile: services/irr-dashboard/Dockerfile
+            image: irr-dashboard
+          - service: kip-dashboard
+            context: services/kip-dashboard
+            dockerfile: services/kip-dashboard/Dockerfile
+            image: kip-dashboard
+          - service: lick-dashboard
+            context: services/lick-dashboard
+            dockerfile: services/lick-dashboard/Dockerfile
+            image: lick-dashboard
+          - service: overdraft-dashboard
+            context: services/overdraft-dashboard
+            dockerfile: services/overdraft-dashboard/Dockerfile
+            image: overdraft-dashboard
+          - service: superadmin-dashboard
+            context: services/superadmin-dashboard
+            dockerfile: services/superadmin-dashboard/Dockerfile
+            image: superadmin-dashboard
+          - service: treasury-dashboard
+            context: services/treasury-dashboard
+            dockerfile: services/treasury-dashboard/Dockerfile
+            image: treasury-dashboard
+          - service: vault-dashboard
+            context: services/vault-dashboard
+            dockerfile: services/vault-dashboard/Dockerfile
+            image: vault-dashboard
+          - service: ecostress-lab
+            context: services/ecostress-lab
+            dockerfile: services/ecostress-lab/Dockerfile
+            image: ecostress-lab
+          - service: admin-portal
+            context: services/admin-portal
+            dockerfile: services/admin-portal/Dockerfile
+            image: admin-portal
+          - service: african-ai-engine
+            context: services/african-ai-engine
+            dockerfile: services/african-ai-engine/Dockerfile
+            image: african-ai-engine
+          - service: auth-dashboard
+            context: services/auth-dashboard
+            dockerfile: services/auth-dashboard/Dockerfile
+            image: auth-dashboard
+          - service: bank-dashboard
+            context: services/bank-dashboard
+            dockerfile: services/bank-dashboard/Dockerfile
+            image: bank-dashboard
+          - service: banking-portal
+            context: services/banking-portal
+            dockerfile: services/banking-portal/Dockerfile
+            image: banking-portal
+          - service: benjii-dashboard
+            context: services/benjii-dashboard
+            dockerfile: services/benjii-dashboard/Dockerfile
+            image: benjii-dashboard
+          - service: command-dashboard
+            context: services/command-dashboard
+            dockerfile: services/command-dashboard/Dockerfile
+            image: command-dashboard
+          - service: compliance-dashboard
+            context: services/compliance-dashboard
+            dockerfile: services/compliance-dashboard/Dockerfile
+            image: compliance-dashboard
+          - service: customer-portal
+            context: services/customer-portal
+            dockerfile: services/customer-portal/Dockerfile
+            image: customer-portal
+          - service: elite-bank
+            context: services/elite-bank
+            dockerfile: services/elite-bank/Dockerfile
+            image: elite-bank
+          - service: escrow-webhook
+            context: services/escrow-webhook
+            dockerfile: services/escrow-webhook/Dockerfile
+            image: escrow-webhook
+          - service: exchange-dashboard
+            context: services/exchange-dashboard
+            dockerfile: services/exchange-dashboard/Dockerfile
+            image: exchange-dashboard
+          - service: gbcc-dashboard
+            context: services/gbcc-dashboard
+            dockerfile: services/gbcc-dashboard/Dockerfile
+            image: gbcc-dashboard
+          - service: governance-dashboard
+            context: services/governance-dashboard
+            dockerfile: services/governance-dashboard/Dockerfile
+            image: governance-dashboard
+          - service: ledger-dashboard
+            context: services/ledger-dashboard
+            dockerfile: services/ledger-dashboard/Dockerfile
+            image: ledger-dashboard
+          - service: onboarding-portal
+            context: services/onboarding-portal
+            dockerfile: services/onboarding-portal/Dockerfile
+            image: onboarding-portal
+          - service: one-dashboard
+            context: services/one-dashboard
+            dockerfile: services/one-dashboard/Dockerfile
+            image: one-dashboard
+          - service: sentinel-dashboard
+            context: services/sentinel-dashboard
+            dockerfile: services/sentinel-dashboard/Dockerfile
+            image: sentinel-dashboard
+          - service: settlements-dashboard
+            context: services/settlements-dashboard
+            dockerfile: services/settlements-dashboard/Dockerfile
+            image: settlements-dashboard
+          - service: swift-dashboard
+            context: services/swift-dashboard
+            dockerfile: services/swift-dashboard/Dockerfile
+            image: swift-dashboard
+          - service: verification-portal
+            context: services/verification-portal
+            dockerfile: services/verification-portal/Dockerfile
+            image: verification-portal
+          - service: omniview
+            context: services/omniview
+            dockerfile: services/omniview/Dockerfile
+            image: omniview
+          - service: sentinel-krpt-api
+            context: services/sentinel-krpt-api
+            dockerfile: services/sentinel-krpt-api/Dockerfile
+            image: sentinel-krpt-api
+          - service: sentinel-omniview
+            context: services/sentinel-omniview
+            dockerfile: services/sentinel-omniview/Dockerfile
+            image: sentinel-omniview
+          - service: external-integrations
+            context: .
+            dockerfile: services/external_integrations/Dockerfile
+            image: external-integrations
+          - service: mt910-force-api
+            context: services/mt910-force-api
+            dockerfile: services/mt910-force-api/Dockerfile
+            image: mt910-force-api
+          # -- New modules (repo-root context for .NET cross-references) ------
+          - service: extensions
+            context: .
+            dockerfile: Extensions.Module/Dockerfile
+            image: extensions
+          - service: globalmesh
+            context: .
+            dockerfile: GlobalMesh.Module/Dockerfile
+            image: globalmesh
+          - service: globalmesh-dashboard
+            context: .
+            dockerfile: GlobalMesh.Dashboard/Dockerfile
+            image: globalmesh-dashboard
+          - service: inspectorgadget
+            context: .
+            dockerfile: InspectorGadget.Module/Dockerfile
+            image: inspectorgadget
+          - service: integrations
+            context: .
+            dockerfile: Integrations.Module/Dockerfile
+            image: integrations
+          - service: korenet-data
+            context: .
+            dockerfile: KoreNet.Data/Dockerfile
+            image: korenet-data
+          - service: korerecognition
+            context: .
+            dockerfile: KoreRecognition.Module/Dockerfile
+            image: korerecognition
+          - service: koresentinel
+            context: .
+            dockerfile: KoreSentinel.Module/Dockerfile
+            image: koresentinel
+          - service: korevault-credit-reconciliation
+            context: .
+            dockerfile: KoreVault.CreditReconciliation/Dockerfile
+            image: korevault-credit-reconciliation
+          - service: lickcli
+            context: .
+            dockerfile: LICKCLI/Dockerfile
+            image: lickcli
+          - service: monitoring
+            context: .
+            dockerfile: Monitoring.Module/Dockerfile
+            image: monitoring
+          - service: regulatory-gateway
+            context: .
+            dockerfile: RegulatoryGateway.Module/Dockerfile
+            image: regulatory-gateway
+          - service: sentinelcli
+            context: .
+            dockerfile: SentinelCLI/Dockerfile
+            image: sentinelcli
+          - service: swift-gateway
+            context: .
+            dockerfile: SwiftGateway.Module/Dockerfile
+            image: swift-gateway
+          - service: validation
+            context: .
+            dockerfile: Validation.Module/Dockerfile
+            image: validation
+          - service: itt-dashboard
+            context: .
+            dockerfile: itt-dashboard/Dockerfile
+            image: itt-dashboard
+          # -- New modules (self-contained context) ---------------------------
+          - service: cryptohostservice
+            context: CryptoHostService.Module
+            dockerfile: CryptoHostService.Module/Dockerfile
+            image: cryptohostservice
+          - service: email-service
+            context: email-service
+            dockerfile: email-service/Dockerfile
+            image: email-service
+          - service: inspectorgadget-web
+            context: InspectorGadget.Web
+            dockerfile: InspectorGadget.Web/Dockerfile
+            image: inspectorgadget-web
+          - service: koreid-portal
+            context: koreid-portal
+            dockerfile: koreid-portal/Dockerfile
+            image: koreid-portal
+          - service: orchestration-service
+            context: orchestration-service
+            dockerfile: orchestration-service/Dockerfile
+            image: orchestration-service
+          - service: treasury-dashboard-build
+            context: treasury-dashboard-build
+            dockerfile: treasury-dashboard-build/Dockerfile
+            image: treasury-dashboard-build
+          - service: v13api
+            context: v13api
+            dockerfile: v13api/Dockerfile
+            image: v13api
+          - service: verify
+            context: Verify.Service
+            dockerfile: Verify.Service/Dockerfile
+            image: verify
+          # -- .NET settlement modules (repo-root context) --------------------
+          - service: apikoremesh
+            context: .
+            dockerfile: ApiKoreMesh.Module/Dockerfile
+            image: apikoremesh
+          - service: card-processor
+            context: .
+            dockerfile: CardProcessor.Module/Dockerfile
+            image: card-processor
+          - service: card-token-vault
+            context: .
+            dockerfile: CardTokenVault.Module/Dockerfile
+            image: card-token-vault
+          - service: azure-eventgrid-integration
+            context: .
+            dockerfile: AzureEventGrid.Integration.Module/Dockerfile
+            image: azure-eventgrid-integration

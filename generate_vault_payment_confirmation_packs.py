@@ -4,30 +4,31 @@ Generate Vault & Payment Confirmation Packs
 Creates PDF confirmation packs on Kore Collective letterhead with PACS.008 XML, UETR, KoreID, and QR seals
 """
 
-import json
+import base64
 import datetime
+import io
+import json
 import os
 import uuid
+from typing import Any, Dict, List
+
 import qrcode
-import io
-import base64
-from typing import Dict, Any, List
-from reportlab.lib.pagesizes import letter, A4
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-from reportlab.pdfgen import canvas
-from reportlab.lib.utils import ImageReader
 
 
 class VaultPaymentConfirmationGenerator:
@@ -125,9 +126,9 @@ class VaultPaymentConfirmationGenerator:
 
         return f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
 
-    def generate_uetr(self):
-        """Generate Unique End-to-End Transaction Reference"""
-        return f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:12].upper()}"
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+        return str(uuid.uuid4())
 
     def create_qr_code(self, data):
         """Create QR code for KoreChain verification"""
@@ -579,7 +580,7 @@ class VaultPaymentConfirmationGenerator:
         recipients_text = """
         • Stanbic Uganda Compliance Department
         • FNB Compliance Department
-        
+
         CC:
         • South African Reserve Bank (SARB)
         • Financial Sector Conduct Authority (FSCA)
@@ -597,32 +598,32 @@ class VaultPaymentConfirmationGenerator:
 
         body_text = """
         Dear Compliance Officers,
-        
+
         This submission confirms the registered existence of KoreVault entries in Uganda (Stanbic),
         and accompanying liquidity pushes into FNB. Each confirmation is PACS.008-formatted
         with KoreID display numbers and immutable UETR codes.
-        
+
         The following operations have been completed and documented:
-        
+
         1. UGANDA STANBIC SOVEREIGN VAULT REGISTRATION
            - Vault Reference: Stanbic Uganda Sovereign Vault
            - Sub-ledgers configured with €160M total reserves
            - Custodians: Bryan Wayne Maiden, Thabiso Morrison Mokoena
            - Multi-signature authorization implemented
-        
+
         2. FNB LIQUIDITY PUSH OPERATION
            - Amount: R100,000.00
            - Route: Pilanehurst Asset Managers → BW Maiden FNB Account
            - Internal FNB transfer with T+0 settlement
            - Full compliance documentation attached
-        
+
         All operations have been processed through KoreNet's quantum-secured infrastructure
         with comprehensive audit trails, regulatory compliance verification, and blockchain
         anchoring for immutable record keeping.
-        
+
         Denial or obstruction of these sovereign ledger entries constitutes a compliance breach
         under Kore Society governance, the RRR framework, and international sovereign finance standards.
-        
+
         Each document package includes:
         • PACS.008 XML message structure
         • KoreID identification codes
@@ -630,7 +631,7 @@ class VaultPaymentConfirmationGenerator:
         • QR codes for KoreChain verification
         • Multi-signature authorization records
         • Compliance certification documentation
-        
+
         Please acknowledge receipt and confirm acceptance of these sovereign ledger entries
         within 5 business days of receipt.
         """
@@ -683,16 +684,16 @@ class VaultPaymentConfirmationGenerator:
 
         signature_text = """
         Yours faithfully,
-        
-        
-        
+
+
+
         Bryan Wayne Maiden
         Director
         Kore Collective Pty Ltd
         Registration Number: 2020/118214/07
-        
-        
-        
+
+
+
         Thabiso Morrison Mokoena
         Co-Director
         Kore Collective Pty Ltd

@@ -4,9 +4,29 @@ Real-time monitoring, event propagation, and alerting.
 """
 
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
+
+_DEFAULT_HUBS = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "ULL"]
+
+def _load_monitoring_hubs() -> List[str]:
+    """Load monitoring hub list from KORENET_MONITORING_HUBS env var (comma-separated).
+    Falls back to default list with a warning if not configured."""
+    raw = os.environ.get("KORENET_MONITORING_HUBS", "").strip()
+    if raw:
+        hubs = [h.strip() for h in raw.split(",") if h.strip()]
+        if hubs:
+            return hubs
+    _logger = logging.getLogger("KoreNet.MonitoringFabric")
+    _logger.warning(
+        "[MONITORING_HUBS_FALLBACK] KORENET_MONITORING_HUBS not configured. "
+        "Using default hub list: %s. Set KORENET_MONITORING_HUBS=comma,separated,hubs "
+        "to configure production monitoring destinations.",
+        _DEFAULT_HUBS,
+    )
+    return list(_DEFAULT_HUBS)
 
 logger = logging.getLogger("KoreNet.MonitoringFabric")
 
@@ -112,10 +132,7 @@ class MonitoringFabric:
         """
         Broadcast transaction visibility to all monitoring hubs.
         """
-        hubs = [
-            "KoreNetwork", "KorePulse", "KoreGuard",
-            "KoreRouter", "KoreSettlement", "ULL",
-        ]
+        hubs = _load_monitoring_hubs()
         broadcast = {
             "broadcast_id": f"VIS-{uuid.uuid4()}",
             "kore_id": kore_id,

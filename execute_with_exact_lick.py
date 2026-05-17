@@ -6,29 +6,47 @@ Based on LickHmac.cs implementation:
 - ComputeHexHmac: canonical + "\n" + ts, HMAC-SHA256, hex lowercase
 - Key: Try base64 decode first, fallback to UTF-8
 """
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
+import os
+import subprocess
+import sys
 import time
 import uuid
-import hmac
-import hashlib
-import base64
-import subprocess
+from datetime import datetime, timedelta, timezone
+
 import requests
-from datetime import datetime, timezone, timedelta
+
 
 def get_keyvault_secret(vault_name, secret_name):
     try:
         result = subprocess.run(
-            ["az", "keyvault", "secret", "show", "--vault-name", vault_name, "--name", secret_name, "--query", "value", "-o", "tsv"],
-            capture_output=True, text=True, timeout=30
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault_name,
+                "--name",
+                secret_name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
         )
         if result.returncode == 0:
             return result.stdout.strip()
     except Exception as e:
         print(f"Error getting secret {secret_name}: {e}")
     return None
+
 
 def canonicalize(body_json):
     """Mimic LickHmac.Canonicalize - parse and re-serialize with camelCase"""
@@ -37,15 +55,17 @@ def canonicalize(body_json):
         # Python's json.dumps with sort_keys=False preserves order
         # camelCase conversion would need custom handling, but the server
         # just re-serializes the parsed JSON, so we do the same
-        return json.dumps(obj, separators=(',', ':'), ensure_ascii=False)
+        return json.dumps(obj, separators=(",", ":"), ensure_ascii=False)
     except:
         return body_json.strip()
 
+
 def compute_hex_hmac(canonical, ts, key_bytes):
     """Mimic LickHmac.ComputeHexHmac - canonical + newline + ts, HMAC-SHA256, hex lowercase"""
-    data = (canonical + "\n" + ts).encode('utf-8')
+    data = (canonical + "\n" + ts).encode("utf-8")
     sig = hmac.new(key_bytes, data, hashlib.sha256).digest()
     return sig.hex().lower()
+
 
 print("=" * 60)
 print("100K ZAR FNB PAYMENT - EXACT LICK FORMAT")
@@ -59,18 +79,15 @@ if LICK_KEY:
     print(f"LICK Key: Found (length: {len(LICK_KEY)})")
 else:
     print("LICK Key: Not found")
-    LICK_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_KEY = _lick_shim()
+    if not LICK_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
-# Key handling: Try base64 decode first, fallback to UTF-8
-try:
-    key_bytes = base64.b64decode(LICK_KEY)
-    print(f"Key decoded as base64 ({len(key_bytes)} bytes)")
-except:
-    key_bytes = LICK_KEY.encode('utf-8')
-    print(f"Key used as UTF-8 ({len(key_bytes)} bytes)")
+# Key handling: shim returns bytes directly
+key_bytes = LICK_KEY  # already bytes from sovereign shim
 
-# Use production JWT secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = None  # JWT signing key is separate — do not use as LICK key
 
 try:
     import jwt
@@ -86,7 +103,7 @@ PAYMENT = {
     "swift_bic": "FIRNZAJJ",
     "amount": 100000,
     "currency": "ZAR",
-    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV"
+    "source_vault": "OMEGA-OMEGA-PRIME-INFINITY-UV",
 }
 
 # Generate identifiers
@@ -109,7 +126,7 @@ jwt_payload = {
     "aud": "api.korenet.cloud",
     "iat": int(now.timestamp()),
     "exp": int((now + timedelta(hours=24)).timestamp()),
-    "jti": str(uuid.uuid4())
+    "jti": str(uuid.uuid4()),
 }
 jwt_token = jwt.encode(jwt_payload, JWT_SECRET, algorithm="HS256")
 print(f"JWT Token: Generated")
@@ -128,14 +145,14 @@ payload = {
     "generateSwiftMT103": True,
     "enableAuditTrail": True,
     "complianceLevel": "ENHANCED",
-    "beneficiaryCountry": "SOUTH AFRICA"
+    "beneficiaryCountry": "SOUTH AFRICA",
 }
 
 # Generate LICK signature using EXACT format from LickHmac.cs
 timestamp = str(int(time.time() * 1000))  # milliseconds
 
 # Step 1: Serialize payload to JSON (compact, no spaces)
-body_json = json.dumps(payload, separators=(',', ':'))
+body_json = json.dumps(payload, separators=(",", ":"))
 
 # Step 2: Canonicalize (parse and re-serialize)
 canonical = canonicalize(body_json)
@@ -155,7 +172,7 @@ headers = {
     "x-lick-sig": signature,
     "x-lick-signer": "bryan-maiden",
     "x-sentinel-trace": str(uuid.uuid4()),
-    "idempotency_key": str(uuid.uuid4())
+    "idempotency_key": str(uuid.uuid4()),
 }
 
 API_BASE = "https://api.korenet.cloud/api"
@@ -168,7 +185,7 @@ results = {
     "signature_method": "EXACT LickHmac.cs format",
     "canonical_sample": canonical[:200],
     "lick_timestamp": timestamp,
-    "lick_signature": signature
+    "lick_signature": signature,
 }
 
 print(f"\n{'=' * 60}")
@@ -180,16 +197,16 @@ try:
         f"{API_BASE}/transfer/nostro-transfer",
         data=body_json,  # Send exact JSON string we signed
         headers=headers,
-        timeout=30
+        timeout=30,
     )
     print(f"Status: {response.status_code}")
     print(f"Response: {response.text[:500]}")
-    
+
     results["nostro_transfer"] = {
         "status": response.status_code,
-        "response": response.text[:1000]
+        "response": response.text[:1000],
     }
-    
+
     if response.status_code == 200:
         try:
             resp_json = response.json()
@@ -208,30 +225,30 @@ if not results.get("success"):
     print(f"\n{'=' * 60}")
     print(f"Trying with timestamp in SECONDS (not milliseconds)")
     print("=" * 60)
-    
+
     timestamp_sec = str(int(time.time()))
     signature_sec = compute_hex_hmac(canonical, timestamp_sec, key_bytes)
     headers["x-lick-ts"] = timestamp_sec
     headers["x-lick-sig"] = signature_sec
-    
+
     print(f"Timestamp (seconds): {timestamp_sec}")
     print(f"Signature: {signature_sec}")
-    
+
     try:
         response = requests.post(
             f"{API_BASE}/transfer/nostro-transfer",
             data=body_json,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
         print(f"Status: {response.status_code}")
         print(f"Response: {response.text[:500]}")
-        
+
         results["nostro_transfer_seconds"] = {
             "status": response.status_code,
-            "response": response.text[:1000]
+            "response": response.text[:1000],
         }
-        
+
         if response.status_code == 200:
             try:
                 resp_json = response.json()
@@ -245,8 +262,10 @@ if not results.get("success"):
         print(f"Error: {e}")
 
 # Save results
-output_file = f"fnb_100k_exact_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(output_file, 'w') as f:
+output_file = (
+    f"fnb_100k_exact_lick_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(output_file, "w") as f:
     json.dump(results, f, indent=2)
 
 print(f"\n{'=' * 60}")

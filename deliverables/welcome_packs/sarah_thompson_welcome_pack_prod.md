@@ -7,17 +7,17 @@ Welcome to Kore Collective and the KoreNet ecosystem! We are delighted to have y
 
 ## About Kore Collective
 
-**Kore Collective Pty Ltd**  
+**Kore Collective Pty Ltd**
 Registration Number: 2020/118214/07
 
 Kore Collective is a financial technology company specializing in universal payment gateway and settlement systems. Our flagship product, KoreNet, enables high-value financial transactions across traditional banking networks, blockchain platforms, and cryptocurrency exchanges.
 
 ## Your Role & Access
 
-**Name:** Sarah Thompson  
-**Email:** sarah.thompson@korenet.cloud  
-**User Type:** Standard User  
-**Access Level:** KoreNet Platform Access  
+**Name:** Sarah Thompson
+**Email:** sarah.thompson@korenet.cloud
+**User Type:** Standard User
+**Access Level:** KoreNet Platform Access
 **Start Date:** November 12, 2025
 
 ## Getting Started
@@ -171,28 +171,28 @@ cd frontend && npx eslint src/
 - General Inquiries: support@korenet.cloud
 
 **Emergency Contact:**
-- 24/7 Operations: ops@korenet.cloud
+- 24/7 Operations: acbops@korenet.cloud
 
 ### 8. System Architecture Overview
 
-**KoreNet v77.7.7** implements a 6-layer payment processing architecture:
+**KoreNet v7.7.7** implements a 6-layer payment processing architecture:
 
-**Layer 0: Account Validation**  
+**Layer 0: Account Validation**
 Zero-value test transactions to confirm account status
 
-**Layer 1: Settlement Posting**  
+**Layer 1: Settlement Posting**
 Domestic (SARB/Samos) and cross-border (Nostro) settlements
 
-**Layer 2: Ledger Posting**  
+**Layer 2: Ledger Posting**
 Common ledger updates after settlement confirmation
 
-**Layer 3: Merge & Reconcile**  
+**Layer 3: Merge & Reconcile**
 Balance reconciliation and consistency validation
 
-**Layer 4: Payment Execution**  
+**Layer 4: Payment Execution**
 T+0 flash settlement and payment processing
 
-**Layer 5: Product Integration**  
+**Layer 5: Product Integration**
 KoreVault, KoreNet, and ecosystem synchronization
 
 **Key Modules:**
@@ -320,7 +320,7 @@ KoreNet operates under strict compliance frameworks:
 - **Resource Group:** korenetprod
 - **Container Registry:** korenetsacr.azurecr.io
 - **Namespace:** korenet
-- **Version:** 77.7.7
+- **Version:** 7.7.7
 
 **Deployment Process:**
 1. Code merged to main branch
@@ -440,5 +440,5 @@ Please confirm receipt of this welcome pack by replying to: onboarding@korenet.c
 
 ---
 
-© 2025 Kore Collective Pty Ltd. All rights reserved.  
+© 2025 Kore Collective Pty Ltd. All rights reserved.
 Registration Number: 2020/118214/07

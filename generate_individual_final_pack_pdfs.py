@@ -363,7 +363,7 @@ def draw_page_template(canvas_obj, doc, transfer):
     
     # Registration and system info
     canvas_obj.setFont('Helvetica', 8)
-    canvas_obj.drawCentredString(width/2, height - 0.55*inch, "Registration: 2020/118214/07 | KoreNet Settlement Authority | Omega Ultra v77.7.7")
+    canvas_obj.drawCentredString(width/2, height - 0.55*inch, "Registration: 2020/118214/07 | KoreNet Settlement Authority | Omega Ultra v7.7.7")
     
     # === FOOTER SECTION ===
     # Footer background bar
@@ -399,7 +399,7 @@ def draw_page_template(canvas_obj, doc, transfer):
     canvas_obj.setFont('Helvetica-Bold', 5)
     canvas_obj.drawCentredString(stamp_x + stamp_width/2, stamp_y + stamp_height - 0.52*inch, "KORENET AUTHORITY")
     canvas_obj.setFont('Helvetica', 5)
-    canvas_obj.drawCentredString(stamp_x + stamp_width/2, stamp_y + stamp_height - 0.64*inch, "OMEGA ULTRA v77.7.7")
+    canvas_obj.drawCentredString(stamp_x + stamp_width/2, stamp_y + stamp_height - 0.64*inch, "OMEGA ULTRA v7.7.7")
     canvas_obj.drawCentredString(stamp_x + stamp_width/2, stamp_y + stamp_height - 0.76*inch, "─────────────")
     canvas_obj.setFont('Helvetica-Bold', 5)
     canvas_obj.drawCentredString(stamp_x + stamp_width/2, stamp_y + stamp_height - 0.88*inch, "DIGITALLY NOTARIZED")
@@ -599,7 +599,7 @@ def generate_official_stamp(story, styles, transfer):
         [Paragraph("Registration: 2020/118214/07", styles['KoreFooter'])],
         [Paragraph("=" * 35, styles['KoreFooter'])],
         [Paragraph("KORENET SETTLEMENT AUTHORITY", styles['StampText'])],
-        [Paragraph("OMEGA ULTRA v77.7.7", styles['KoreFooter'])],
+        [Paragraph("OMEGA ULTRA v7.7.7", styles['KoreFooter'])],
         [Paragraph("=" * 35, styles['KoreFooter'])],
         [Paragraph("DIGITALLY NOTARIZED", styles['StampText'])],
         [Paragraph(f"Stamp Hash: {stamp_hash}", styles['KoreFooter'])],

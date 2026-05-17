@@ -6,7 +6,7 @@ namespace UAL.Module.Controllers;
 
 /// <summary>
 /// UAL Controller - REST API endpoints for the Universal Abstraction Layer
-/// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+/// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]

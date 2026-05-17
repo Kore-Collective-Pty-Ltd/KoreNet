@@ -1,9 +1,11 @@
 using Azure.Security.KeyVault.Keys;
 using Azure.Security.KeyVault.Keys.Cryptography;
 using Azure.Identity;
+using Common.Fabric.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Text;
@@ -15,11 +17,14 @@ namespace Common.Fabric.Security
         private readonly KeyClient _keyClient;
         private readonly ILogger<LICKKeyService> _logger;
         private readonly IConfiguration _configuration;
+        private readonly IKoreEventHubPublisher? _eventHub;
 
-        public LICKKeyService(IConfiguration configuration, ILogger<LICKKeyService> logger)
+        public LICKKeyService(IConfiguration configuration, ILogger<LICKKeyService> logger,
+            IKoreEventHubPublisher? eventHub = null)
         {
             _configuration = configuration;
             _logger = logger;
+            _eventHub = eventHub;
 
             var vaultUri = _configuration["Azure:VaultUri"] ?? "https://korenet-vault.vault.azure.net";
             _keyClient = new KeyClient(new Uri(vaultUri), new DefaultAzureCredential());
@@ -64,11 +69,14 @@ namespace Common.Fabric.Security
                     signatureBytes
                 );
 
+                if (!verifyResult.IsValid)
+                    _ = EmitLickErrorAsync("LICK_RSA_SIGNATURE_INVALID", $"keyId={keyId}");
                 return verifyResult.IsValid;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error validating LICK signature for key: {KeyId}", keyId);
+                _ = EmitLickErrorAsync("LICK_RSA_VALIDATION_ERROR", $"keyId={keyId} error={ex.Message}");
                 return false;
             }
         }
@@ -126,6 +134,7 @@ namespace Common.Fabric.Security
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error rotating LICK key: {KeyId}", keyId);
+                _ = EmitLickErrorAsync("LICK_KEY_ROTATION_FAILED", $"keyId={keyId} error={ex.Message}");
                 return false;
             }
         }
@@ -200,7 +209,10 @@ namespace Common.Fabric.Security
             var keyBytes = Encoding.UTF8.GetBytes(key);
             var canonical = LickHmac.Canonicalize(payload);
             var expectedSignature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
-            return LickHmac.EqualsSig(expectedSignature, signature);
+            var valid = LickHmac.EqualsSig(expectedSignature, signature);
+            if (!valid)
+                _ = EmitLickErrorAsync("LICK_SIGNATURE_INVALID", $"signerId={signerId}");
+            return valid;
         }
 
         public async Task<bool> ValidateUniversalLickSignatureAsync(string payload, string signature, string timestamp, string nonce, string signerId, CancellationToken ct = default)
@@ -217,7 +229,10 @@ namespace Common.Fabric.Security
             using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(legacyPayload));
             var expectedLegacySignature = Convert.ToBase64String(hash);
-            return string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+            var valid = string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+            if (!valid)
+                _ = EmitLickErrorAsync("LICK_UNIVERSAL_SIGNATURE_INVALID", $"signerId={signerId}");
+            return valid;
         }
 
         public async Task<string> GetCurrentKeyIdAsync(string keyName, CancellationToken ct = default)
@@ -227,9 +242,32 @@ namespace Common.Fabric.Security
                 var key = await GetLICKKeyAsync(keyName);
                 return key?.Id?.ToString() ?? string.Empty;
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetCurrentKeyIdAsync failed for keyName={KeyName}", keyName);
+                _ = EmitLickErrorAsync("LICK_KEY_ID_FETCH_FAILED", $"keyName={keyName} error={ex.Message}");
+                return string.Empty;
+            }
+        }
+
+        private Task EmitLickErrorAsync(string errorType, string detail)
+        {
+            if (_eventHub is null || !_eventHub.IsEnabled) return Task.CompletedTask;
+            try
+            {
+                var payload = JsonSerializer.Serialize(new
+                {
+                    event_type = errorType,
+                    severity = "CRITICAL",
+                    detail,
+                    source = "LICKKeyService",
+                    timestamp = DateTimeOffset.UtcNow.ToString("O"),
+                });
+                return _eventHub.SendAsync("security-events", errorType, payload);
+            }
             catch
             {
-                return string.Empty;
+                return Task.CompletedTask;
             }
         }
 

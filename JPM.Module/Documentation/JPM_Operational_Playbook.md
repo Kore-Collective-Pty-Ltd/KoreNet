@@ -4,9 +4,9 @@
 
 ---
 
-**Document Version:** 77.7.7  
-**Classification:** OPERATIONAL - INTERNAL USE  
-**Prepared by:** Kore Collective Pty Ltd (Reg: 2020/118214/07)  
+**Document Version:** 7.7.7
+**Classification:** OPERATIONAL - INTERNAL USE
+**Prepared by:** Kore Collective Pty Ltd (Reg: 2020/118214/07)
 **Date:** December 2024
 
 ---
@@ -156,7 +156,7 @@ This playbook provides step-by-step operational procedures for the JPMorgan Chas
    TIMESTAMP=$(date +%s)
    BODY='{"transactionId":"<TXN_ID>","amount":1000000}'
    SIGNATURE=$(echo -n "${BODY}${TIMESTAMP}" | openssl dgst -sha256 -hmac "$LICK_HMAC_KEY" | cut -d' ' -f2)
-   
+
    curl -X POST "https://lick.korenet.cloud/api/authorize" \
      -H "x-lick-ts: $TIMESTAMP" \
      -H "x-lick-sig: $SIGNATURE" \
@@ -467,7 +467,7 @@ curl -X GET "https://jpm.korenet.cloud/api/jpm/diagnostic/trace/<TRANSACTION_ID>
 
 | Role | Contact | Hours |
 |------|---------|-------|
-| Operations | ops@korenet.cloud | 24/7 |
+| Operations | acbops@korenet.cloud | 24/7 |
 | Engineering | eng@korenet.cloud | Business hours |
 | Compliance | compliance@korenet.cloud | Business hours |
 | Security | security@korenet.cloud | 24/7 |
@@ -524,7 +524,7 @@ kubectl scale deployment jpm -n korenet --replicas=5
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 77.7.7 | Dec 2024 | Kore Collective | Initial release |
+| 7.7.7 | Dec 2024 | Kore Collective | Initial release |
 
 ---
 

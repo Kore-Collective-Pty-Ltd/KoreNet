@@ -6,6 +6,7 @@ using Microsoft.Bot.Schema;
 using Microsoft.Bot.Schema.Teams;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
 
 namespace MSTeamsNotification.Module.Services;
 
@@ -21,6 +22,8 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
     private readonly IConversationMemoryService _memoryService;
+    private readonly IConversationReferenceStore _referenceStore;
+    private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
 
     public KoreNetTeamsBotWithMemory(
         ILogger<KoreNetTeamsBotWithMemory> logger,
@@ -28,7 +31,9 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
-        IConversationMemoryService memoryService)
+        IConversationMemoryService memoryService,
+        IConversationReferenceStore referenceStore,
+        NcdCardInvokeHandler? ncdCardInvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
@@ -36,12 +41,45 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         _personaRouter = personaRouter;
         _aiService = aiService;
         _memoryService = memoryService;
+        _referenceStore = referenceStore;
+        _ncdCardInvokeHandler = ncdCardInvokeHandler;
+    }
+
+    /// <summary>
+    /// Routes adaptive-card <c>Action.Execute</c> invokes from
+    /// <see cref="NcdIssuanceCardBuilder"/> through the shared
+    /// <see cref="NcdCardInvokeHandler"/>. Without this override the
+    /// <c>Log call with GBCC/Ops/Treasury Ops</c> buttons would silently
+    /// no-op whenever this memory-enabled bot is the registered IBot.
+    /// </summary>
+    protected override async Task<InvokeResponse> OnInvokeActivityAsync(
+        ITurnContext<IInvokeActivity> turnContext,
+        CancellationToken cancellationToken)
+    {
+        if (_ncdCardInvokeHandler is not null)
+        {
+            var handled = await _ncdCardInvokeHandler
+                .TryHandleAsync(turnContext, cancellationToken)
+                .ConfigureAwait(false);
+            if (handled is not null)
+            {
+                return handled;
+            }
+        }
+
+        return await base.OnInvokeActivityAsync(turnContext, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)
     {
         var persona = ResolvePersona(turnContext);
+        var botAppId = ResolveBotAppId(turnContext);
         var conversationId = turnContext.Activity.Conversation?.Id ?? Guid.NewGuid().ToString();
+
+        // Persist the conversation reference so proactive messages can be sent back into this thread.
+        var convRef = turnContext.Activity.GetConversationReference();
+        _ = _referenceStore.SaveAsync(conversationId, botAppId ?? string.Empty, convRef, cancellationToken);
 
         _logger.LogInformation("[{Persona}] Received message from {User} in conversation {ConversationId}: {Text}",
             persona.Name, turnContext.Activity.From?.Name, conversationId, turnContext.Activity.Text);
@@ -77,6 +115,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         if (text == "reset" || text == "clear" || text == "clear conversation")
         {
             await _memoryService.ClearConversationAsync(conversationId);
+            await _aiService.ResetConversationAsync(conversationId, persona, cancellationToken);
             await turnContext.SendActivityAsync(
                 CreateAdaptiveCard(
                     $"{persona.Name} - Memory Cleared",
@@ -158,8 +197,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
     private async Task<IActivity> ClearMemoryAsync(string conversationId, AgentPersona persona)
     {
-        await _memoryService.ClearConversationAsync(conversationId);
-        return CreateAdaptiveCard(
+        await _memoryService.ClearConversationAsync(conversationId);        await _aiService.ResetConversationAsync(conversationId, persona);        return CreateAdaptiveCard(
             $"{persona.Name} - Memory Cleared",
             "✅ Conversation memory has been reset successfully.\n\n" +
             "I'll start fresh from here. What can I help you with?");
@@ -170,26 +208,26 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         var metadata = await _memoryService.GetMetadataAsync(conversationId);
         var stats = $"""
             **Conversation Memory Statistics**
-            
+
             📊 **Overview**
             - **Thread ID:** `{metadata.ConversationId[..Math.Min(20, metadata.ConversationId.Length)]}...`
             - **Active Personas:** {metadata.ThreadCount}
             - **Total Messages:** {metadata.TotalMessages}
-            
+
             ⏱️ **Timeline**
             - **Started:** {metadata.CreatedAt:yyyy-MM-dd HH:mm:ss UTC}
             - **Last Activity:** {metadata.LastActivityAt:yyyy-MM-dd HH:mm:ss UTC}
             - **Duration:** {(metadata.LastActivityAt - metadata.CreatedAt).TotalMinutes:F1} minutes
-            
+
             🤖 **Active Agents**
             {string.Join("\n", metadata.Personas.Select(p => $"- {p}"))}
-            
+
             💡 **Memory Features:**
             - ✅ Full conversation context maintained (Redis-backed)
             - ✅ Multi-turn dialogue support
             - ✅ Cross-pod persistence
             - ✅ Automatic context preservation
-            
+
             Type `memory clear` to reset conversation memory.
             """;
         return CreateAdaptiveCard("Conversation Memory Stats", stats);
@@ -200,15 +238,22 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     /// </summary>
     private AgentPersona ResolvePersona(ITurnContext turnContext)
     {
-        var claimsIdentity = turnContext.TurnState.Get<ClaimsIdentity>("BotIdentity");
-        var botAppId = claimsIdentity?.FindFirst(AuthenticationConstants.AudienceClaim)?.Value
-            ?? claimsIdentity?.FindFirst("aud")?.Value
-            ?? claimsIdentity?.FindFirst("appid")?.Value;
-
+        var botAppId = ResolveBotAppId(turnContext);
         var persona = _personaRouter.GetPersona(botAppId);
 
         _logger.LogDebug("Resolved persona: {PersonaName} for app ID: {AppId}", persona.Name, botAppId ?? "unknown");
         return persona;
+    }
+
+    /// <summary>
+    /// Extracts the bot's Azure AD app ID from the turn context's claims identity.
+    /// </summary>
+    private static string? ResolveBotAppId(ITurnContext turnContext)
+    {
+        var claimsIdentity = turnContext.TurnState.Get<ClaimsIdentity>("BotIdentity");
+        return claimsIdentity?.FindFirst(AuthenticationConstants.AudienceClaim)?.Value
+            ?? claimsIdentity?.FindFirst("aud")?.Value
+            ?? claimsIdentity?.FindFirst("appid")?.Value;
     }
 
     private IActivity GetPersonaHelpCard(AgentPersona persona)
@@ -217,17 +262,17 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
         var helpText = $"""
             **{persona.Title}**
-            
+
             **Available Commands:**
-            
+
             {commandList}
-            
+
             **Memory Commands:**
             - **memory stats** - View conversation statistics
             - **reset** - Clear conversation memory
-            
+
             💡 **I have full conversation memory** - I remember everything we discuss in this thread!
-            
+
             _KoreNet v8.0.0 | {persona.Name} Agent_
             """;
 

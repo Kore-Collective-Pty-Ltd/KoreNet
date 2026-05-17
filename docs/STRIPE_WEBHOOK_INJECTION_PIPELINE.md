@@ -87,7 +87,7 @@ helm upgrade --install korenet ./Infrastructure/helm/korenet-umbrella \
 helm install stripe-webhook-injector \
   ./Infrastructure/helm/korenet-umbrella/charts/stripe-webhook-injector \
   --namespace default \
-  --set image.tag=77.7.7
+  --set image.tag=7.7.7
 ```
 
 #### 3. GitHub Actions Workflow
@@ -99,7 +99,7 @@ Automatic deployment is configured via `.github/workflows/stripe-webhook-injecto
 gh workflow run stripe-webhook-injector-deploy.yml \
   --ref main \
   -f environments="sandbox,staging,production" \
-  -f version="77.7.7"
+  -f version="7.7.7"
 ```
 
 ### Local Execution
@@ -127,7 +127,7 @@ The pipeline is configured via `stripe_korevault_integration.json`:
 ```json
 {
   "stripe_korevault_integration": {
-    "version": "77.7.7",
+    "version": "7.7.7",
     "environments": {
       "sandbox": {
         "name": "sandbox",
@@ -232,8 +232,8 @@ Gradual rollout with monitoring:
 ### KoreNow Analytics Integration
 
 The pipeline integrates with KoreNow for real-time analytics:
-- **Analytics Endpoint**: `https://api.korenow.com/v1/analytics/stripe`
-- **Settlement Endpoint**: `https://api.korenow.com/v1/settlement/instant`
+- **Analytics Endpoint**: `https://api.korenow.korenet.cloud/v1/analytics/stripe`
+- **Settlement Endpoint**: `https://api.korenow.korenet.cloud/v1/settlement/instant`
 
 ### Teams Notifications
 
@@ -308,7 +308,7 @@ az keyvault secret show --name STRIPE-SECRET-KEY --vault-name koreconfigsa
 **Investigation**:
 ```bash
 # Check KoreNow analytics for error rates
-curl https://api.korenow.com/v1/analytics/stripe \
+curl https://api.korenow.korenet.cloud/v1/analytics/stripe \
   -H "Authorization: Bearer <TOKEN>"
 
 # View deployment logs
@@ -458,7 +458,7 @@ For issues or questions:
 
 ## Version History
 
-### 77.7.7 (Current)
+### 7.7.7 (Current)
 - Initial production release
 - Multi-environment support
 - Blue/Green and Canary deployment strategies

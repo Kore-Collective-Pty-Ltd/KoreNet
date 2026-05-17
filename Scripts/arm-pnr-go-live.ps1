@@ -1,4 +1,4 @@
-# KoreOps PNR — Sovereign GO-LIVE arming (CEO non-delegable).
+# KoreOps PNR ï¿½ Sovereign GO-LIVE arming (CEO non-delegable).
 # Records attestation, provisions Service Bus entities, emits pnr.go_live.armed when connected.
 param(
     [string]$SignedByName = "Bryan Maiden",
@@ -56,7 +56,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     $conn = $env:AZURE_SERVICEBUS_CONNECTION_STRING
 }
 if ([string]::IsNullOrWhiteSpace($conn)) {
-    Write-Warning "No Service Bus connection string — event emission skipped (offline). Attestation on disk is authoritative record."
+    Write-Warning "No Service Bus connection string ï¿½ event emission skipped (offline). Attestation on disk is authoritative record."
 } else {
     try {
         Add-Type -AssemblyName "Azure.Messaging.ServiceBus" -ErrorAction SilentlyContinue
@@ -76,7 +76,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
 
     # Use az CLI to send if Service Bus extension available
     $ns = "korenet-servicebus"
-    $rg = "korenet-rg"
+    $rg = "korenetprod"
     $queue = "pnr.go_live.armed"
     az servicebus queue message send `
         --resource-group $rg `
@@ -86,7 +86,7 @@ if ([string]::IsNullOrWhiteSpace($conn)) {
     if ($LASTEXITCODE -eq 0) {
         Write-Host "Emitted pnr.go_live.armed to Service Bus queue $queue"
     } else {
-        Write-Warning "Could not emit via az servicebus — deploy API and POST /api/v1/pnr/go-live/arm"
+        Write-Warning "Could not emit via az servicebus ï¿½ deploy API and POST /api/v1/pnr/go-live/arm"
     }
 }
 
@@ -104,4 +104,8 @@ if ($ApiBaseUrl) {
     Write-Host "API arming invoked at $ApiBaseUrl"
 }
 
-Write-Host "PNR GO-LIVE ARMING COMPLETE — corridors unlocked in config (pnrGoLiveArmed: true)"
+& (Join-Path $PSScriptRoot "Publish-PnrGoLiveEvent.ps1") -AttestationPath $attestationPath
+
+Write-Host "PNR GO-LIVE ARMING COMPLETE (runtime). Set PNR_GO_LIVE_ARMED=true in cluster only after this ceremony if required."
+Write-Host "Do NOT commit pnrGoLiveArmed:true or PNR_GO_LIVE_ARMED:true to source control."
+Write-Host "Runtime armed via POST /api/v1/pnr/go-live/arm or this script only."

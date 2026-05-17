@@ -10,7 +10,7 @@ import sys
 import json
 import requests
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 
 KORENET_API_BASE = "http://4.236.240.87"
@@ -242,7 +242,7 @@ class VaultInfrastructureManager:
 
     def generate_operation_documentation(self, operations: Dict[str, Any]) -> str:
         """Generate comprehensive documentation for all operations"""
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         doc_filename = f"vault_infrastructure_operations_{timestamp}.json"
 
         documentation = {

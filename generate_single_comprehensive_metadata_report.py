@@ -423,7 +423,7 @@ class SingleComprehensiveMetadataReportGenerator:
         technical_metadata = [
             ["Processing Engine", "KoreNet Fabric gRPC"],
             ["Authentication Method", "LICK HMAC-SHA256 + JWT"],
-            ["Execution Environment", "fabric.korenet.com:443"],
+            ["Execution Environment", "fabric.korenet.cloud:443"],
             ["Auto Approval Status", "ENABLED (Internal Operations)"],
             ["Parallel Processing", "ThreadPoolExecutor"],
             ["Error Handling", "Comprehensive with retry logic"],

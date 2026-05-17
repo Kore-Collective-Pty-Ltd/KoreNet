@@ -65,7 +65,7 @@ namespace Fabric.Data.Services.SettlementAuthority
         public async Task<EscalationResult> CreateEscalationAsync(EscalationInput input, CancellationToken ct = default)
         {
             var operationId = $"SENTINEL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-            _logger.LogInformation("SENTINEL_V77.7.7: Creating escalation - EventId={EventId}, Trigger={Trigger}", input.EventId, input.Trigger);
+            _logger.LogInformation("SENTINEL_V7.7.7: Creating escalation - EventId={EventId}, Trigger={Trigger}", input.EventId, input.Trigger);
 
             try
             {
@@ -90,7 +90,7 @@ namespace Fabric.Data.Services.SettlementAuthority
                     Amount = input.Amount,
                     Currency = input.Currency,
                     CreatedAt = DateTime.UtcNow,
-                    CreatedBy = "SENTINEL_V77.7.7"
+                    CreatedBy = "SENTINEL_V7.7.7"
                 };
                 escalation.EscalationHash = ComputeHash($"{escalation.EscalationId}|{escalation.EventId}|{escalation.CurrentTier}|{DateTime.UtcNow:O}");
 
@@ -102,7 +102,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SENTINEL_V77.7.7: Failed to create escalation");
+                _logger.LogError(ex, "SENTINEL_V7.7.7: Failed to create escalation");
                 throw;
             }
         }
@@ -189,7 +189,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task ProcessSlaBreachesAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SENTINEL_V77.7.7: Processing SLA breaches");
+            _logger.LogInformation("SENTINEL_V7.7.7: Processing SLA breaches");
             try
             {
                 var now = DateTime.UtcNow;
@@ -210,7 +210,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
                 await _auditTrail.LogAsync("SENTINEL_SlaBreachProcessing", new { breachedCount = breachedEscalations.Count, newEscalations = ackWithNoPost.Count, timestamp = now });
             }
-            catch (Exception ex) { _logger.LogError(ex, "SENTINEL_V77.7.7: Failed to process SLA breaches"); }
+            catch (Exception ex) { _logger.LogError(ex, "SENTINEL_V7.7.7: Failed to process SLA breaches"); }
         }
 
         public async Task<SentinelSummary> GetSentinelSummaryAsync(CancellationToken ct = default)
@@ -237,7 +237,7 @@ namespace Fabric.Data.Services.SettlementAuthority
 
         public async Task<int> ProcessPendingEscalationsAsync(CancellationToken ct = default)
         {
-            _logger.LogInformation("SENTINEL_V77.7.7: Processing pending escalations");
+            _logger.LogInformation("SENTINEL_V7.7.7: Processing pending escalations");
             try
             {
                 await ProcessSlaBreachesAsync(ct);
@@ -246,7 +246,7 @@ namespace Fabric.Data.Services.SettlementAuthority
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "SENTINEL_V77.7.7: Failed to process pending escalations");
+                _logger.LogError(ex, "SENTINEL_V7.7.7: Failed to process pending escalations");
                 return 0;
             }
         }

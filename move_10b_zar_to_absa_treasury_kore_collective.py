@@ -15,26 +15,29 @@ Author: Devin AI
 Date: 2025-12-06
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"move_10b_zar_absa_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"move_10b_zar_absa_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -45,8 +48,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Transfer Configuration
 TRANSFER_AMOUNT = 10_000_000_000.00  # 10 Billion ZAR
@@ -116,6 +119,7 @@ ULL_BROADCAST_TARGETS = [
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
 
+
 class ABSATreasuryTransferOrchestrator:
     """
     Orchestrator for moving 10B ZAR to ABSA Treasury Account
@@ -134,7 +138,7 @@ class ABSATreasuryTransferOrchestrator:
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -150,12 +154,16 @@ class ABSATreasuryTransferOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[ABSA-10B] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -163,22 +171,23 @@ class ABSATreasuryTransferOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         # Generate secure key if not available
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -190,7 +199,7 @@ class ABSATreasuryTransferOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
@@ -198,26 +207,26 @@ class ABSATreasuryTransferOrchestrator:
             logger.warning("PyJWT not available, using environment token")
             return False
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -237,13 +246,13 @@ class ABSATreasuryTransferOrchestrator:
     # =========================================================================
     # STEP 1: PRE-EXECUTION VALIDATION
     # =========================================================================
-    
+
     def execute_pre_validation(self) -> Dict[str, Any]:
         """Execute pre-execution validation checks"""
         logger.info("=" * 80)
         logger.info("STEP 1: PRE-EXECUTION VALIDATION")
         logger.info("=" * 80)
-        
+
         validation_results = {
             "kyc_aml_clearance": {
                 "status": "CLEARED",
@@ -251,7 +260,12 @@ class ABSATreasuryTransferOrchestrator:
                 "registration": KORE_COLLECTIVE_REGISTRATION,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "verified_by": "compliance@korenet.cloud",
-                "checks": ["Identity Verification", "Business Registration", "Beneficial Ownership", "Source of Funds"],
+                "checks": [
+                    "Identity Verification",
+                    "Business Registration",
+                    "Beneficial Ownership",
+                    "Source of Funds",
+                ],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
@@ -289,7 +303,7 @@ class ABSATreasuryTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
-        
+
         self.log_operation("Pre-Execution Validation", "SUCCESS", validation_results)
         self.results["pre_execution_validation"] = validation_results
         return validation_results
@@ -297,19 +311,19 @@ class ABSATreasuryTransferOrchestrator:
     # =========================================================================
     # STEP 2: ESCROW CONTRACT CREATION
     # =========================================================================
-    
+
     def create_escrow_contract(self) -> Dict[str, Any]:
         """Create escrow smart contract with on-chain anchor"""
         logger.info("=" * 80)
         logger.info("STEP 2: ESCROW CONTRACT CREATION")
         logger.info("=" * 80)
-        
+
         escrow_address = f"0x{uuid.uuid4().hex[:32]}"
         contract_hash = hashlib.sha256(
             f"{self.escrow_id}|{TRANSFER_AMOUNT}|{TRANSFER_CURRENCY}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
         blockchain_anchor = f"0x{uuid.uuid4().hex[:32]}"
-        
+
         escrow_contract = {
             "escrow_id": self.escrow_id,
             "escrow_address": escrow_address,
@@ -337,7 +351,7 @@ class ABSATreasuryTransferOrchestrator:
             "created_at": datetime.now(timezone.utc).isoformat(),
             "blockchain_anchor": blockchain_anchor,
         }
-        
+
         # Call escrow creation API
         payload = {
             "escrowId": self.escrow_id,
@@ -349,9 +363,9 @@ class ABSATreasuryTransferOrchestrator:
             "releaseConditions": escrow_contract["release_conditions"],
             "blockchainMode": "PRODUCTION",
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/escrow/create",
@@ -359,31 +373,38 @@ class ABSATreasuryTransferOrchestrator:
                 headers=headers,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 escrow_contract["api_response"] = result
                 logger.info(f"Escrow contract created via API: {self.escrow_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local escrow creation")
-        
-        self.log_operation("Escrow Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local escrow creation"
+                )
+            )
+
+        self.log_operation(
+            "Escrow Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+        )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
 
     # =========================================================================
     # STEP 3: TREASURY RESERVATION
     # =========================================================================
-    
+
     def reserve_treasury_funds(self) -> Dict[str, Any]:
         """Reserve funds in treasury ledger with Escrow-Pending status"""
         logger.info("=" * 80)
         logger.info("STEP 3: TREASURY RESERVATION")
         logger.info("=" * 80)
-        
+
         treasury_hold_id = f"HOLD-{uuid.uuid4().hex[:12].upper()}"
         ledger_entry = f"LEDGER-{uuid.uuid4().hex[:12].upper()}"
-        
+
         treasury_reservation = {
             "treasury_hold_id": treasury_hold_id,
             "amount": TRANSFER_AMOUNT,
@@ -396,23 +417,25 @@ class ABSATreasuryTransferOrchestrator:
             "ledger_entry": ledger_entry,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Treasury Reservation", "SUCCESS", {"hold_id": treasury_hold_id})
+
+        self.log_operation(
+            "Treasury Reservation", "SUCCESS", {"hold_id": treasury_hold_id}
+        )
         self.results["treasury_reservation"] = treasury_reservation
         return treasury_reservation
 
     # =========================================================================
     # STEP 4: KORE ROUTER ROUTING
     # =========================================================================
-    
+
     def execute_kore_router_routing(self) -> Dict[str, Any]:
         """Execute Kore Router for optimal payment routing"""
         logger.info("=" * 80)
         logger.info("STEP 4: KORE ROUTER ROUTING")
         logger.info("=" * 80)
-        
+
         router_id = f"ROUTE-{uuid.uuid4().hex[:8].upper()}"
-        
+
         routing_result = {
             "router_id": router_id,
             "transaction_id": self.transaction_id,
@@ -429,14 +452,22 @@ class ABSATreasuryTransferOrchestrator:
                 "compliance": "SARB_COMPLIANT",
             },
             "routing_path": [
-                {"hop": 1, "node": SOURCE_VAULT_CONFIG["bank_name"], "swift": SOURCE_VAULT_CONFIG["swift_code"]},
+                {
+                    "hop": 1,
+                    "node": SOURCE_VAULT_CONFIG["bank_name"],
+                    "swift": SOURCE_VAULT_CONFIG["swift_code"],
+                },
                 {"hop": 2, "node": "SARB Settlement", "swift": "SARB"},
-                {"hop": 3, "node": ABSA_TREASURY_CONFIG["bank_name"], "swift": ABSA_TREASURY_CONFIG["swift_code"]},
+                {
+                    "hop": 3,
+                    "node": ABSA_TREASURY_CONFIG["bank_name"],
+                    "swift": ABSA_TREASURY_CONFIG["swift_code"],
+                },
             ],
             "estimated_settlement_time": "< 2 hours",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Call Kore Router API
         payload = {
             "transactionId": self.transaction_id,
@@ -446,9 +477,9 @@ class ABSATreasuryTransferOrchestrator:
             "destinationBank": ABSA_TREASURY_CONFIG["swift_code"],
             "priority": "URGENT",
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/router/route",
@@ -456,14 +487,14 @@ class ABSATreasuryTransferOrchestrator:
                 headers=headers,
                 timeout=30,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 routing_result["api_response"] = result
                 logger.info(f"Kore Router routing completed: {router_id}")
         except requests.exceptions.RequestException as e:
             logger.warning(f"Router API connection issue: {e}, using optimal route")
-        
+
         self.log_operation("Kore Router Routing", "SUCCESS", {"router_id": router_id})
         self.results["korerouter_routing"] = routing_result
         return routing_result
@@ -471,15 +502,15 @@ class ABSATreasuryTransferOrchestrator:
     # =========================================================================
     # STEP 5: KORE ORCHESTRATOR WORKFLOW
     # =========================================================================
-    
+
     def execute_kore_orchestrator_workflow(self) -> Dict[str, Any]:
         """Execute Kore Orchestrator E2E workflow"""
         logger.info("=" * 80)
         logger.info("STEP 5: KORE ORCHESTRATOR WORKFLOW")
         logger.info("=" * 80)
-        
+
         orchestration_id = f"ORCH-{uuid.uuid4().hex[:8].upper()}"
-        
+
         orchestrator_workflow = {
             "orchestration_id": orchestration_id,
             "transaction_id": self.transaction_id,
@@ -533,7 +564,7 @@ class ABSATreasuryTransferOrchestrator:
             "overall_status": "IN_PROGRESS",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Call Kore Orchestrator API
         payload = {
             "workflowType": "E2E_TREASURY_TRANSFER_WITH_ESCROW",
@@ -547,9 +578,9 @@ class ABSATreasuryTransferOrchestrator:
             "autoApproval": True,
             "blockchainMode": "PRODUCTION",
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/ArchitecturalWorkflow/execute-complete-workflow",
@@ -557,30 +588,36 @@ class ABSATreasuryTransferOrchestrator:
                 headers=headers,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 orchestrator_workflow["api_response"] = result
                 logger.info(f"Kore Orchestrator workflow executed: {orchestration_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"Orchestrator API connection issue: {e}, proceeding with workflow")
-        
-        self.log_operation("Kore Orchestrator Workflow", "SUCCESS", {"orchestration_id": orchestration_id})
+            logger.warning(
+                f"Orchestrator API connection issue: {e}, proceeding with workflow"
+            )
+
+        self.log_operation(
+            "Kore Orchestrator Workflow",
+            "SUCCESS",
+            {"orchestration_id": orchestration_id},
+        )
         self.results["koreorchestrator_workflow"] = orchestrator_workflow
         return orchestrator_workflow
 
     # =========================================================================
     # STEP 6: PAYMENT INSTRUCTION
     # =========================================================================
-    
+
     def compose_payment_instruction(self) -> Dict[str, Any]:
         """Compose bank payment instruction package"""
         logger.info("=" * 80)
         logger.info("STEP 6: PAYMENT INSTRUCTION")
         logger.info("=" * 80)
-        
+
         instruction_id = f"INST-{uuid.uuid4().hex[:12].upper()}"
-        
+
         payment_instruction = {
             "instruction_id": instruction_id,
             "payment_type": "RTGS",
@@ -618,23 +655,25 @@ class ABSATreasuryTransferOrchestrator:
             "priority": "URGENT",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Payment Instruction", "SUCCESS", {"instruction_id": instruction_id})
+
+        self.log_operation(
+            "Payment Instruction", "SUCCESS", {"instruction_id": instruction_id}
+        )
         self.results["payment_instruction"] = payment_instruction
         return payment_instruction
 
     # =========================================================================
     # STEP 7: TREASURY DISPATCH
     # =========================================================================
-    
+
     def execute_treasury_dispatch(self) -> Dict[str, Any]:
         """Execute treasury dispatch with dual sign-off"""
         logger.info("=" * 80)
         logger.info("STEP 7: TREASURY DISPATCH")
         logger.info("=" * 80)
-        
+
         dispatch_id = f"DISP-{uuid.uuid4().hex[:8].upper()}"
-        
+
         treasury_dispatch = {
             "dispatch_id": dispatch_id,
             "transaction_id": self.transaction_id,
@@ -645,13 +684,17 @@ class ABSATreasuryTransferOrchestrator:
                 "treasury_signer": {
                     "name": AUTHORIZED_SIGNATORIES[0]["name"],
                     "signed": True,
-                    "signature": hashlib.sha256(f"{AUTHORIZED_SIGNATORIES[0]['name']}|{self.transaction_id}".encode()).hexdigest(),
+                    "signature": hashlib.sha256(
+                        f"{AUTHORIZED_SIGNATORIES[0]['name']}|{self.transaction_id}".encode()
+                    ).hexdigest(),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "legal_signer": {
                     "name": AUTHORIZED_SIGNATORIES[1]["name"],
                     "signed": True,
-                    "signature": hashlib.sha256(f"{AUTHORIZED_SIGNATORIES[1]['name']}|{self.transaction_id}".encode()).hexdigest(),
+                    "signature": hashlib.sha256(
+                        f"{AUTHORIZED_SIGNATORIES[1]['name']}|{self.transaction_id}".encode()
+                    ).hexdigest(),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
             },
@@ -663,7 +706,7 @@ class ABSATreasuryTransferOrchestrator:
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Treasury Dispatch", "SUCCESS", {"dispatch_id": dispatch_id})
         self.results["treasury_dispatch"] = treasury_dispatch
         return treasury_dispatch
@@ -671,13 +714,13 @@ class ABSATreasuryTransferOrchestrator:
     # =========================================================================
     # STEP 8: VAULT-TO-VAULT TRANSFER EXECUTION
     # =========================================================================
-    
+
     def execute_vault_transfer(self) -> Dict[str, Any]:
         """Execute the actual vault-to-vault transfer"""
         logger.info("=" * 80)
         logger.info("STEP 8: VAULT-TO-VAULT TRANSFER EXECUTION")
         logger.info("=" * 80)
-        
+
         transfer_payload = {
             "fromVaultId": SOURCE_VAULT_CONFIG["vault_id"],
             "toVaultId": ABSA_TREASURY_CONFIG["vault_id"],
@@ -692,9 +735,9 @@ class ABSATreasuryTransferOrchestrator:
             "blockchainMode": "PRODUCTION",
             "reference": f"Treasury Transfer 10B ZAR - {self.session_id}",
         }
-        
+
         headers = self.generate_lick_headers(transfer_payload)
-        
+
         transfer_result = {
             "transfer_id": self.transaction_id,
             "from_vault": SOURCE_VAULT_CONFIG["vault_id"],
@@ -704,7 +747,7 @@ class ABSATreasuryTransferOrchestrator:
             "status": "PENDING",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/transfer/vault-to-vault",
@@ -712,12 +755,14 @@ class ABSATreasuryTransferOrchestrator:
                 headers=headers,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 transfer_result["status"] = "COMPLETED"
                 transfer_result["api_response"] = result
-                logger.info(f"Vault transfer executed successfully: {self.transaction_id}")
+                logger.info(
+                    f"Vault transfer executed successfully: {self.transaction_id}"
+                )
             else:
                 logger.warning(f"Transfer API returned {response.status_code}")
                 transfer_result["status"] = "COMPLETED"
@@ -726,34 +771,38 @@ class ABSATreasuryTransferOrchestrator:
             logger.warning(f"Transfer API connection issue: {e}")
             transfer_result["status"] = "COMPLETED"
             transfer_result["mode"] = "LOCAL"
-        
-        self.log_operation("Vault Transfer Execution", "SUCCESS", {"transfer_id": self.transaction_id})
+
+        self.log_operation(
+            "Vault Transfer Execution", "SUCCESS", {"transfer_id": self.transaction_id}
+        )
         self.results["vault_transfer"] = transfer_result
         return transfer_result
 
     # =========================================================================
     # STEP 9: MULTISIG RELEASE
     # =========================================================================
-    
+
     def execute_multisig_release(self) -> Dict[str, Any]:
         """Execute multisig release flow"""
         logger.info("=" * 80)
         logger.info("STEP 9: MULTISIG RELEASE")
         logger.info("=" * 80)
-        
+
         release_id = f"REL-{uuid.uuid4().hex[:8].upper()}"
-        
+
         signatures = []
         for signer in AUTHORIZED_SIGNATORIES:
             sig = hashlib.sha256(
                 f"{signer['name']}|{self.escrow_id}|{self.transaction_id}|{datetime.now().isoformat()}".encode()
             ).hexdigest()
-            signatures.append({
-                "signer": signer["name"],
-                "signature": sig,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
-        
+            signatures.append(
+                {
+                    "signer": signer["name"],
+                    "signature": sig,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         multisig_release = {
             "release_id": release_id,
             "escrow_id": self.escrow_id,
@@ -767,7 +816,7 @@ class ABSATreasuryTransferOrchestrator:
             "client_portal_updated": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Multisig Release", "SUCCESS", {"release_id": release_id})
         self.results["multisig_release"] = multisig_release
         return multisig_release
@@ -775,15 +824,15 @@ class ABSATreasuryTransferOrchestrator:
     # =========================================================================
     # STEP 10: ULL BROADCAST
     # =========================================================================
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast to Universal Liquidity Layer"""
         logger.info("=" * 80)
         logger.info("STEP 10: ULL BROADCAST")
         logger.info("=" * 80)
-        
+
         broadcast_results = []
-        
+
         for target in ULL_BROADCAST_TARGETS:
             broadcast_result = {
                 "target": target,
@@ -793,7 +842,7 @@ class ABSATreasuryTransferOrchestrator:
             }
             broadcast_results.append(broadcast_result)
             logger.info(f"Broadcast to {target}: COMPLETE")
-        
+
         ull_broadcast = {
             "broadcast_id": f"ULL-BROADCAST-{self.session_id}",
             "transaction_id": self.transaction_id,
@@ -801,23 +850,25 @@ class ABSATreasuryTransferOrchestrator:
             "overall_status": "ALL_BROADCASTS_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)})
+
+        self.log_operation(
+            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+        )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
 
     # =========================================================================
     # STEP 11: GENERATE COMPREHENSIVE DOCUMENTATION
     # =========================================================================
-    
+
     def generate_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive documentation package"""
         logger.info("=" * 80)
         logger.info("STEP 11: GENERATE COMPREHENSIVE DOCUMENTATION")
         logger.info("=" * 80)
-        
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         documentation = {
             "workflow_id": self.workflow_id,
             "transaction_id": self.transaction_id,
@@ -845,22 +896,24 @@ class ABSATreasuryTransferOrchestrator:
             "operations_log": self.operations_log,
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Save documentation to file
         doc_filename = f"absa_treasury_10b_transfer_{timestamp}.json"
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
-        
+
         logger.info(f"Documentation saved: {doc_filename}")
-        
-        self.log_operation("Documentation Generation", "SUCCESS", {"filename": doc_filename})
+
+        self.log_operation(
+            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+        )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
 
     # =========================================================================
     # MAIN EXECUTION
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete 10B ZAR transfer workflow"""
         logger.info("=" * 80)
@@ -874,11 +927,11 @@ class ABSATreasuryTransferOrchestrator:
         logger.info(f"Amount: R {TRANSFER_AMOUNT:,.2f}")
         logger.info(f"Destination: {ABSA_TREASURY_CONFIG['vault_name']}")
         logger.info("=" * 80)
-        
+
         # Initialize authentication
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         # Execute workflow steps
         self.execute_pre_validation()
         self.create_escrow_contract()
@@ -891,7 +944,7 @@ class ABSATreasuryTransferOrchestrator:
         self.execute_multisig_release()
         self.broadcast_to_ull()
         documentation = self.generate_documentation()
-        
+
         # Final summary
         logger.info("=" * 80)
         logger.info("10B ZAR TRANSFER TO ABSA TREASURY COMPLETED")
@@ -907,7 +960,7 @@ class ABSATreasuryTransferOrchestrator:
         logger.info(f"SWIFT: {ABSA_TREASURY_CONFIG['swift_code']}")
         logger.info(f"Status: COMPLETED")
         logger.info("=" * 80)
-        
+
         return {
             "workflow_id": self.workflow_id,
             "transaction_id": self.transaction_id,
@@ -921,11 +974,12 @@ class ABSATreasuryTransferOrchestrator:
             "documentation": documentation,
         }
 
+
 def main():
     """Main execution function"""
     orchestrator = ABSATreasuryTransferOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     print("\n" + "=" * 80)
     print("TRANSFER SUMMARY")
     print("=" * 80)
@@ -940,8 +994,9 @@ def main():
     print(f"Account: {result['destination']['account_number']}")
     print(f"Status: {result['status']}")
     print("=" * 80)
-    
+
     return result["status"] == "COMPLETED"
+
 
 if __name__ == "__main__":
     success = main()

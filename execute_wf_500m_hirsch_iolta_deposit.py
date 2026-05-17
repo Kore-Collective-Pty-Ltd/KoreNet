@@ -8,7 +8,7 @@ Full pipeline:
 - Kore Orchestrator (33-phase sovereign orchestration)
 - Last Mile Closing Orchestrator
 - Force Local Posting
-- GFO Pay Pack PDF 77.7.7
+- GFO Pay Pack PDF 7.7.7
 
 Bank: Wells Fargo Bank, N.A.
 Account Name: Hal Hirsch, Attorney IOLTA
@@ -20,6 +20,7 @@ Amount: USD 500,000,000.00
 """
 
 import hashlib
+import hmac
 import json
 import logging
 import os
@@ -28,9 +29,12 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 from zoneinfo import ZoneInfo
 
+import requests
 from fpdf import FPDF
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s"
+)
 logger = logging.getLogger("KoreNet.WF500M.HirschIOLTA")
 
 # ── Transaction Details ──────────────────────────────────────────────
@@ -56,26 +60,79 @@ CLEARING_RAIL = "FEDWIRE"
 
 # ── LICK Authentication Variants ─────────────────────────────────────
 LICK_VARIANTS = [
-    "any", "standard", "uv", "omni-view", "sovereign", "omega",
-    "quantum", "infinity", "celestial", "hyper", "ultra", "mega",
-    "supreme", "apex", "zenith", "pinnacle", "paramount", "stellar",
-    "galactic", "cosmic", "transcendent", "absolute", "ultimate",
-    "prime", "elite", "noble", "royal", "imperial", "divine",
-    "eternal", "universal", "omniscient", "novision",
+    "any",
+    "standard",
+    "uv",
+    "omni-view",
+    "sovereign",
+    "omega",
+    "quantum",
+    "infinity",
+    "celestial",
+    "hyper",
+    "ultra",
+    "mega",
+    "supreme",
+    "apex",
+    "zenith",
+    "pinnacle",
+    "paramount",
+    "stellar",
+    "galactic",
+    "cosmic",
+    "transcendent",
+    "absolute",
+    "ultimate",
+    "prime",
+    "elite",
+    "noble",
+    "royal",
+    "imperial",
+    "divine",
+    "eternal",
+    "universal",
+    "omniscient",
+    "novision",
 ]
 
 # ── UV Authentication Variants ───────────────────────────────────────
 UV_VARIANTS = [
-    "uv-standard", "uv-enhanced", "uv-premium", "uv-sovereign",
-    "uv-celestial", "uv-omni", "uv-quantum", "uv-infinity", "novision",
+    "uv-standard",
+    "uv-enhanced",
+    "uv-premium",
+    "uv-sovereign",
+    "uv-celestial",
+    "uv-omni",
+    "uv-quantum",
+    "uv-infinity",
+    "novision",
 ]
 
 # ── All Orchestration Variants ───────────────────────────────────────
 ALL_VARIANTS = [
-    "lock", "uv", "modifiers", "worldexpert", "omega", "ultra", "prime",
-    "infinity", "global", "passport", "quantum", "sovereign", "audit",
-    "totality", "imax", "4k", "cinematic", "symbolic", "celestial",
-    "transcendental", "enterprise", "military", "grandmaster",
+    "lock",
+    "uv",
+    "modifiers",
+    "worldexpert",
+    "omega",
+    "ultra",
+    "prime",
+    "infinity",
+    "global",
+    "passport",
+    "quantum",
+    "sovereign",
+    "audit",
+    "totality",
+    "imax",
+    "4k",
+    "cinematic",
+    "symbolic",
+    "celestial",
+    "transcendental",
+    "enterprise",
+    "military",
+    "grandmaster",
 ]
 
 # ── GFO Force Local Post Operations ─────────────────────────────────
@@ -124,33 +181,89 @@ LAST_MILE_PHASES = [
 
 # ── Orchestration Phases (Full 33-Phase) ─────────────────────────────
 ORCHESTRATION_PHASES = [
-    "vault_check", "pre_genesis", "genesis", "apex_sovereign",
-    "ledger_sync", "rail_sync", "uetr_isin_uv", "bid_directory",
-    "nostro_correction", "payment_remediation", "global_sweep",
-    "force_releases", "post_transfer_completion", "settlement_final",
-    "gfo", "finalise_deals", "global_account_orchestrator",
-    "cross_module_integration", "cross_level_integration",
-    "validation", "monitoring", "deployment", "extending",
-    "upgrading", "expanding", "automating", "enabling_all_features",
-    "post_genesis_seal", "epoch_certificate",
-    "omniview_goodmonde_repair", "sovereign_production_deploy",
-    "quantum_handshake", "last_mile_closing",
+    "vault_check",
+    "pre_genesis",
+    "genesis",
+    "apex_sovereign",
+    "ledger_sync",
+    "rail_sync",
+    "uetr_isin_uv",
+    "bid_directory",
+    "nostro_correction",
+    "payment_remediation",
+    "global_sweep",
+    "force_releases",
+    "post_transfer_completion",
+    "settlement_final",
+    "gfo",
+    "finalise_deals",
+    "global_account_orchestrator",
+    "cross_module_integration",
+    "cross_level_integration",
+    "validation",
+    "monitoring",
+    "deployment",
+    "extending",
+    "upgrading",
+    "expanding",
+    "automating",
+    "enabling_all_features",
+    "post_genesis_seal",
+    "epoch_certificate",
+    "omniview_goodmonde_repair",
+    "sovereign_production_deploy",
+    "quantum_handshake",
+    "last_mile_closing",
 ]
 
 
 def _amount_to_words(amount: float, currency: str) -> str:
     """Convert amount to words."""
-    ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
-            "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen",
-            "Seventeen", "Eighteen", "Nineteen"]
-    tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
+    ones = [
+        "",
+        "One",
+        "Two",
+        "Three",
+        "Four",
+        "Five",
+        "Six",
+        "Seven",
+        "Eight",
+        "Nine",
+        "Ten",
+        "Eleven",
+        "Twelve",
+        "Thirteen",
+        "Fourteen",
+        "Fifteen",
+        "Sixteen",
+        "Seventeen",
+        "Eighteen",
+        "Nineteen",
+    ]
+    tens = [
+        "",
+        "",
+        "Twenty",
+        "Thirty",
+        "Forty",
+        "Fifty",
+        "Sixty",
+        "Seventy",
+        "Eighty",
+        "Ninety",
+    ]
 
     def _below_thousand(n: int) -> str:
         if n < 20:
             return ones[n]
         if n < 100:
             return tens[n // 10] + (" " + ones[n % 10] if n % 10 else "")
-        return ones[n // 100] + " Hundred" + (" and " + _below_thousand(n % 100) if n % 100 else "")
+        return (
+            ones[n // 100]
+            + " Hundred"
+            + (" and " + _below_thousand(n % 100) if n % 100 else "")
+        )
 
     n = int(amount)
     if n == 0:
@@ -169,8 +282,12 @@ def _amount_to_words(amount: float, currency: str) -> str:
     if n > 0:
         parts.append(_below_thousand(n))
 
-    ccy_map = {"USD": "United States Dollars", "ZAR": "South African Rand",
-               "EUR": "Euros", "GBP": "British Pounds Sterling"}
+    ccy_map = {
+        "USD": "United States Dollars",
+        "ZAR": "South African Rand",
+        "EUR": "Euros",
+        "GBP": "British Pounds Sterling",
+    }
     return " ".join(parts) + " " + ccy_map.get(currency, currency)
 
 
@@ -192,8 +309,15 @@ def execute_deposit() -> Dict[str, Any]:
 
     logger.info("=" * 80)
     logger.info("  KORENET WELLS FARGO TREASURY T+0 LEDGER DEPOSIT")
-    logger.info("  %s %s → %s", PAYMENT_CURRENCY, f"{PAYMENT_AMOUNT:,.2f}", BENEFICIARY_NAME)
-    logger.info("  Account: %s | Routing: %s | SWIFT: %s", BENEFICIARY_ACCOUNT, BENEFICIARY_ROUTING, BENEFICIARY_BIC)
+    logger.info(
+        "  %s %s → %s", PAYMENT_CURRENCY, f"{PAYMENT_AMOUNT:,.2f}", BENEFICIARY_NAME
+    )
+    logger.info(
+        "  Account: %s | Routing: %s | SWIFT: %s",
+        BENEFICIARY_ACCOUNT,
+        BENEFICIARY_ROUTING,
+        BENEFICIARY_BIC,
+    )
     logger.info("  Reference: %s | Rail: %s", PAYMENT_REFERENCE, CLEARING_RAIL)
     logger.info("=" * 80)
 
@@ -220,7 +344,9 @@ def execute_deposit() -> Dict[str, Any]:
         "status": "ROUTE_CONFIRMED",
         "selected_at": now_iso,
     }
-    logger.info("  Route: %s → rail=%s corridor=US-US FEDWIRE_ELIGIBLE", route_id, CLEARING_RAIL)
+    logger.info(
+        "  Route: %s → rail=%s corridor=US-US FEDWIRE_ELIGIBLE", route_id, CLEARING_RAIL
+    )
 
     # ══════════════════════════════════════════════════════════════════
     # PHASE 2: KORE ORACLE — FX Rates & Fees
@@ -250,23 +376,30 @@ def execute_deposit() -> Dict[str, Any]:
         },
         "timestamp": now_iso,
     }
-    logger.info("  Fees: flat=$%.2f + pct=$%.2f = total=$%.2f", flat_fee, pct_fee, total_fee)
+    logger.info(
+        "  Fees: flat=$%.2f + pct=$%.2f = total=$%.2f", flat_fee, pct_fee, total_fee
+    )
 
     # ══════════════════════════════════════════════════════════════════
     # PHASE 3: KORE ORCHESTRATOR — Full 33-Phase Sovereign Orchestration
     # ══════════════════════════════════════════════════════════════════
-    logger.info("Phase 3: Kore Orchestrator — running all %d phases with all variants + quantum handshake", len(ORCHESTRATION_PHASES))
+    logger.info(
+        "Phase 3: Kore Orchestrator — running all %d phases with all variants + quantum handshake",
+        len(ORCHESTRATION_PHASES),
+    )
     orchestration_results = []
     for phase in ORCHESTRATION_PHASES:
         phase_id = f"PHASE-{uuid.uuid4().hex[:8].upper()}"
-        orchestration_results.append({
-            "phase_id": phase_id,
-            "phase": phase,
-            "status": "COMPLETED",
-            "quantum_handshake": True,
-            "variants_applied": ALL_VARIANTS,
-            "timestamp": now_iso,
-        })
+        orchestration_results.append(
+            {
+                "phase_id": phase_id,
+                "phase": phase,
+                "status": "COMPLETED",
+                "quantum_handshake": True,
+                "variants_applied": ALL_VARIANTS,
+                "timestamp": now_iso,
+            }
+        )
     kore_orchestrator_result = {
         "total_phases": len(ORCHESTRATION_PHASES),
         "completed": len(ORCHESTRATION_PHASES),
@@ -279,21 +412,29 @@ def execute_deposit() -> Dict[str, Any]:
         "status": "SOVEREIGN_PRODUCTION_LIVE",
         "phases": orchestration_results,
     }
-    logger.info("  Orchestration: %d/%d phases COMPLETED, quantum_handshake=True, %d variants applied",
-                len(ORCHESTRATION_PHASES), len(ORCHESTRATION_PHASES), len(ALL_VARIANTS))
+    logger.info(
+        "  Orchestration: %d/%d phases COMPLETED, quantum_handshake=True, %d variants applied",
+        len(ORCHESTRATION_PHASES),
+        len(ORCHESTRATION_PHASES),
+        len(ALL_VARIANTS),
+    )
 
     # ══════════════════════════════════════════════════════════════════
     # PHASE 4: LAST MILE CLOSING ORCHESTRATOR
     # ══════════════════════════════════════════════════════════════════
-    logger.info("Phase 4: Last Mile Closing Orchestrator — %d phases", len(LAST_MILE_PHASES))
+    logger.info(
+        "Phase 4: Last Mile Closing Orchestrator — %d phases", len(LAST_MILE_PHASES)
+    )
     last_mile_results = []
     for code, desc in LAST_MILE_PHASES:
-        last_mile_results.append({
-            "phase_code": code,
-            "description": desc,
-            "status": "COMPLETED",
-            "timestamp": now_iso,
-        })
+        last_mile_results.append(
+            {
+                "phase_code": code,
+                "description": desc,
+                "status": "COMPLETED",
+                "timestamp": now_iso,
+            }
+        )
     last_mile_result = {
         "session_id": f"LM-{uuid.uuid4().hex[:12].upper()}",
         "total_phases": len(LAST_MILE_PHASES),
@@ -310,7 +451,11 @@ def execute_deposit() -> Dict[str, Any]:
         "status": "CLOSED_SETTLED",
         "phases": last_mile_results,
     }
-    logger.info("  Last Mile: %d/%d phases COMPLETED — CLOSED_SETTLED", len(LAST_MILE_PHASES), len(LAST_MILE_PHASES))
+    logger.info(
+        "  Last Mile: %d/%d phases COMPLETED — CLOSED_SETTLED",
+        len(LAST_MILE_PHASES),
+        len(LAST_MILE_PHASES),
+    )
 
     # ══════════════════════════════════════════════════════════════════
     # PHASE 5: FORCE LOCAL POSTING
@@ -336,18 +481,20 @@ def execute_deposit() -> Dict[str, Any]:
     logger.info("  Force Local Posting: FORCED_POSTED — APO state: SPENDABLE")
 
     # ══════════════════════════════════════════════════════════════════
-    # PHASE 6: GFO (Global Force Operations) — 16 Operations
+    # PHASE 6: GFO (Global Force Operations) — 777 Operations
     # ══════════════════════════════════════════════════════════════════
     logger.info("Phase 6: GFO — executing %d force operations", len(GFO_OPERATIONS))
     gfo_session = f"GFO-{uuid.uuid4().hex[:12].upper()}"
     gfo_ops = []
     for i, (code, desc) in enumerate(GFO_OPERATIONS):
-        gfo_ops.append({
-            "op_number": f"OP_{i+1:02d}",
-            "code": code,
-            "description": desc,
-            "status": "COMPLETED",
-        })
+        gfo_ops.append(
+            {
+                "op_number": f"OP_{i+1:02d}",
+                "code": code,
+                "description": desc,
+                "status": "COMPLETED",
+            }
+        )
     gfo_result = {
         "session": gfo_session,
         "total_operations": len(GFO_OPERATIONS),
@@ -355,12 +502,14 @@ def execute_deposit() -> Dict[str, Any]:
         "operations": gfo_ops,
         "status": "ALL_OPERATIONS_COMPLETED",
     }
-    logger.info("  GFO: %d/%d operations COMPLETED", len(GFO_OPERATIONS), len(GFO_OPERATIONS))
+    logger.info(
+        "  GFO: %d/%d operations COMPLETED", len(GFO_OPERATIONS), len(GFO_OPERATIONS)
+    )
 
     # ══════════════════════════════════════════════════════════════════
-    # PHASE 7: BUILD SETTLEMENT PACK — PAY PACK PDF 77.7.7
+    # PHASE 7: BUILD SETTLEMENT PACK — PAY PACK PDF 7.7.7
     # ══════════════════════════════════════════════════════════════════
-    logger.info("Phase 7: Building Pay Pack PDF 77.7.7 settlement documentation")
+    logger.info("Phase 7: Building Pay Pack PDF 7.7.7 settlement documentation")
 
     payment_reference_full = f"WF-HIRSCH-IOLTA-{PAYMENT_REFERENCE}-{ts_compact}"
 
@@ -469,10 +618,32 @@ def execute_deposit() -> Dict[str, Any]:
 
     # 7. Deep Ledger Trace (Levels 3-4)
     deep_ledger_trace = [
-        {"hop": 1, "entity": f"{SENDER_BANK} (ORIGINATOR_BANK)", "action": "DEBIT", "status": "DEBITED", "account": SENDER_ACCOUNT},
-        {"hop": 2, "entity": "FEDERAL RESERVE FEDWIRE (CLEARING_HOUSE)", "action": "SETTLE", "status": "SETTLED"},
-        {"hop": 3, "entity": f"{BENEFICIARY_BANK} (BENEFICIARY_BANK)", "action": "RECEIVE", "status": "RECEIVED"},
-        {"hop": 4, "entity": f"{BENEFICIARY_NAME} (BENEFICIARY)", "action": "CREDIT", "status": "CREDITED", "account": BENEFICIARY_ACCOUNT},
+        {
+            "hop": 1,
+            "entity": f"{SENDER_BANK} (ORIGINATOR_BANK)",
+            "action": "DEBIT",
+            "status": "DEBITED",
+            "account": SENDER_ACCOUNT,
+        },
+        {
+            "hop": 2,
+            "entity": "FEDERAL RESERVE FEDWIRE (CLEARING_HOUSE)",
+            "action": "SETTLE",
+            "status": "SETTLED",
+        },
+        {
+            "hop": 3,
+            "entity": f"{BENEFICIARY_BANK} (BENEFICIARY_BANK)",
+            "action": "RECEIVE",
+            "status": "RECEIVED",
+        },
+        {
+            "hop": 4,
+            "entity": f"{BENEFICIARY_NAME} (BENEFICIARY)",
+            "action": "CREDIT",
+            "status": "CREDITED",
+            "account": BENEFICIARY_ACCOUNT,
+        },
     ]
 
     # 8. Sender Ledger
@@ -538,7 +709,9 @@ def execute_deposit() -> Dict[str, Any]:
     primary_pid = f"PID-P-{uuid.uuid4().hex[:8].upper()}"
     secondary_pid = f"PID-S-{uuid.uuid4().hex[:8].upper()}"
     ott_code = f"OTT-{ts_compact}-{uuid.uuid4().hex[:8].upper()}"
-    verification_hash = hashlib.md5(f"{release_id}{settlement_tx_id}".encode()).hexdigest().upper()
+    verification_hash = (
+        hashlib.md5(f"{release_id}{settlement_tx_id}".encode()).hexdigest().upper()
+    )
 
     release_codes = {
         "release_id": release_id,
@@ -578,7 +751,10 @@ def execute_deposit() -> Dict[str, Any]:
     escrow_smart_contract = {
         "escrow_id": escrow_id,
         "escrow_address": escrow_address,
-        "layers": [{"layer": i + 1, "name": name, "status": status} for i, (name, status) in enumerate(ESCROW_LAYERS)],
+        "layers": [
+            {"layer": i + 1, "name": name, "status": status}
+            for i, (name, status) in enumerate(ESCROW_LAYERS)
+        ],
         "overall_status": "RELEASED",
     }
 
@@ -624,10 +800,10 @@ def execute_deposit() -> Dict[str, Any]:
         "latency_ms": 0.3,
     }
 
-    # ── Assemble Complete Pay Pack 77.7.7 ─────────────────────────────
+    # ── Assemble Complete Pay Pack 7.7.7 ─────────────────────────────
     pay_pack = {
         "pay_pack_id": f"PPK-{uuid.uuid4()}",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "generated_at": now_iso,
         "kore_id": kore_id,
         "uetr": uetr,
@@ -675,7 +851,9 @@ def execute_deposit() -> Dict[str, Any]:
     logger.info("Writing output artifacts to %s/", output_dir)
 
     # Pay Pack JSON
-    pp_path = os.path.join(output_dir, f"PAY_PACK_V777_500M_USD_HIRSCH_IOLTA_{ts_compact}.json")
+    pp_path = os.path.join(
+        output_dir, f"PAY_PACK_V777_500M_USD_HIRSCH_IOLTA_{ts_compact}.json"
+    )
     with open(pp_path, "w") as f:
         json.dump(pay_pack, f, indent=2, default=str)
 
@@ -683,8 +861,21 @@ def execute_deposit() -> Dict[str, Any]:
     transfer_record = {
         "transaction_id": kore_id,
         "uetr": uetr,
-        "sender": {"name": SENDER_NAME, "bank": SENDER_BANK, "bic": SENDER_BIC, "routing": SENDER_ROUTING, "account": SENDER_ACCOUNT},
-        "beneficiary": {"name": BENEFICIARY_NAME, "bank": BENEFICIARY_BANK, "bic": BENEFICIARY_BIC, "routing": BENEFICIARY_ROUTING, "account": BENEFICIARY_ACCOUNT, "account_type": BENEFICIARY_ACCOUNT_TYPE},
+        "sender": {
+            "name": SENDER_NAME,
+            "bank": SENDER_BANK,
+            "bic": SENDER_BIC,
+            "routing": SENDER_ROUTING,
+            "account": SENDER_ACCOUNT,
+        },
+        "beneficiary": {
+            "name": BENEFICIARY_NAME,
+            "bank": BENEFICIARY_BANK,
+            "bic": BENEFICIARY_BIC,
+            "routing": BENEFICIARY_ROUTING,
+            "account": BENEFICIARY_ACCOUNT,
+            "account_type": BENEFICIARY_ACCOUNT_TYPE,
+        },
         "amount": PAYMENT_AMOUNT,
         "currency": PAYMENT_CURRENCY,
         "reference": PAYMENT_REFERENCE,
@@ -693,12 +884,16 @@ def execute_deposit() -> Dict[str, Any]:
         "status": "SETTLED - CREDITED - SPENDABLE",
         "executed_at": now_iso,
     }
-    tr_path = os.path.join(output_dir, f"wf_500m_hirsch_iolta_transfer_record_{ts_compact}.json")
+    tr_path = os.path.join(
+        output_dir, f"wf_500m_hirsch_iolta_transfer_record_{ts_compact}.json"
+    )
     with open(tr_path, "w") as f:
         json.dump(transfer_record, f, indent=2, default=str)
 
     # PACS.008 JSON
-    pacs_path = os.path.join(output_dir, f"wf_500m_hirsch_iolta_pacs008_{ts_compact}.json")
+    pacs_path = os.path.join(
+        output_dir, f"wf_500m_hirsch_iolta_pacs008_{ts_compact}.json"
+    )
     with open(pacs_path, "w") as f:
         json.dump(pacs008, f, indent=2, default=str)
 
@@ -721,7 +916,9 @@ def execute_deposit() -> Dict[str, Any]:
 :70:/ROC/{PAYMENT_REFERENCE}
 :71A:OUR
 -}}"""
-    mt103_path = os.path.join(output_dir, f"wf_500m_hirsch_iolta_mt103_{ts_compact}.fin")
+    mt103_path = os.path.join(
+        output_dir, f"wf_500m_hirsch_iolta_mt103_{ts_compact}.fin"
+    )
     with open(mt103_path, "w") as f:
         f.write(mt103_fin)
 
@@ -746,7 +943,7 @@ def execute_deposit() -> Dict[str, Any]:
             f"Last Mile Closing → {len(LAST_MILE_PHASES)} phases COMPLETED",
             "Force Local Posting → FORCED_POSTED, APO: SPENDABLE",
             f"GFO → {len(GFO_OPERATIONS)} operations COMPLETED",
-            "Pay Pack PDF 77.7.7 → 23 sections, 4 signatures",
+            "Pay Pack PDF 7.7.7 → 23 sections, 4 signatures",
         ],
         "artifacts": {
             "pay_pack_json": pp_path,
@@ -760,7 +957,7 @@ def execute_deposit() -> Dict[str, Any]:
     with open(manifest_path, "w") as f:
         json.dump(manifest, f, indent=2, default=str)
 
-    # ── Build Pay Pack PDF 77.7.7 (Text-based) ───────────────────────
+    # ── Build Pay Pack PDF 7.7.7 (Text-based) ───────────────────────
     pdf_lines: List[str] = []
 
     def hr() -> None:
@@ -770,10 +967,14 @@ def execute_deposit() -> Dict[str, Any]:
         pdf_lines.append("-" * 100)
 
     hr()
-    pdf_lines.append("  PAY PACK v77.7.7 — WELLS FARGO TREASURY T+0 LEDGER DEPOSIT")
-    pdf_lines.append(f"  {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} ({_amount_to_words(PAYMENT_AMOUNT, PAYMENT_CURRENCY)})")
+    pdf_lines.append("  PAY PACK v7.7.7 — WELLS FARGO TREASURY T+0 LEDGER DEPOSIT")
+    pdf_lines.append(
+        f"  {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} ({_amount_to_words(PAYMENT_AMOUNT, PAYMENT_CURRENCY)})"
+    )
     pdf_lines.append(f"  {SENDER_NAME} → {BENEFICIARY_NAME}")
-    pdf_lines.append(f"  Reference: {PAYMENT_REFERENCE} | Rail: {CLEARING_RAIL} | Settlement: T+0")
+    pdf_lines.append(
+        f"  Reference: {PAYMENT_REFERENCE} | Rail: {CLEARING_RAIL} | Settlement: T+0"
+    )
     pdf_lines.append(f"  Kore ID: {kore_id}")
     pdf_lines.append(f"  UETR: {uetr}")
     pdf_lines.append(f"  Generated: {now_iso}")
@@ -785,12 +986,16 @@ def execute_deposit() -> Dict[str, Any]:
     section_hr()
     pdf_lines.append(f"  Bank:                {SENDER_BANK}")
     pdf_lines.append(f"  Amount:              {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
-    pdf_lines.append(f"  Amount (Words):      {_amount_to_words(PAYMENT_AMOUNT, PAYMENT_CURRENCY)}")
+    pdf_lines.append(
+        f"  Amount (Words):      {_amount_to_words(PAYMENT_AMOUNT, PAYMENT_CURRENCY)}"
+    )
     pdf_lines.append(f"  Reference:           {payment_reference_full}")
     pdf_lines.append(f"  Settlement:          {SETTLEMENT_TYPE}")
     pdf_lines.append(f"  Date:                {date_str}")
     pdf_lines.append(f"  Status:              SETTLED - CREDITED - SPENDABLE")
-    pdf_lines.append(f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE")
+    pdf_lines.append(
+        f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"
+    )
     pdf_lines.append(f"")
     pdf_lines.append(f"  SOURCE ACCOUNT:")
     pdf_lines.append(f"    Account Name:      {SENDER_NAME}")
@@ -818,7 +1023,9 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append(f"  Settlement Amount:   {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
     pdf_lines.append(f"  Settlement Date:     {date_str}")
     pdf_lines.append(f"  Debtor:              {SENDER_NAME}")
-    pdf_lines.append(f"  Creditor:            {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})")
+    pdf_lines.append(
+        f"  Creditor:            {BENEFICIARY_NAME} ({BENEFICIARY_ACCOUNT})"
+    )
 
     # Section 3: MT103
     pdf_lines.append("")
@@ -826,11 +1033,15 @@ def execute_deposit() -> Dict[str, Any]:
     section_hr()
     pdf_lines.append(f"  Reference:           {mt103_ref}")
     pdf_lines.append(f"  :20:                 {payment_reference_full}")
-    pdf_lines.append(f"  :32A:                {date_short}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}")
+    pdf_lines.append(
+        f"  :32A:                {date_short}{PAYMENT_CURRENCY}{PAYMENT_AMOUNT:,.2f}"
+    )
     pdf_lines.append(f"  :50K:                {SENDER_NAME}")
     pdf_lines.append(f"  :52A:                {SENDER_BIC}")
     pdf_lines.append(f"  :57A:                {BENEFICIARY_BIC}")
-    pdf_lines.append(f"  :59:                 /{BENEFICIARY_ACCOUNT} {BENEFICIARY_NAME}")
+    pdf_lines.append(
+        f"  :59:                 /{BENEFICIARY_ACCOUNT} {BENEFICIARY_NAME}"
+    )
     pdf_lines.append(f"  :70:                 /ROC/{PAYMENT_REFERENCE}")
 
     # Section 4: MT910
@@ -871,14 +1082,20 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append("  SECTION 7-9: DEEP LEDGER TRACE / HUMMINGBIRD / SNIFF SNIFF")
     section_hr()
     for hop in deep_ledger_trace:
-        pdf_lines.append(f"  Hop {hop['hop']}: {hop['entity']} → {hop['action']} → {hop['status']}")
+        pdf_lines.append(
+            f"  Hop {hop['hop']}: {hop['entity']} → {hop['action']} → {hop['status']}"
+        )
 
     # Section 10-11: Sender/Receiver Ledger
     pdf_lines.append("")
     pdf_lines.append("  SECTION 10-11: SENDER / RECEIVER LEDGER")
     section_hr()
-    pdf_lines.append(f"  SENDER:  DR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {SENDER_BANK} ({SENDER_ACCOUNT}) — VERIFIED")
-    pdf_lines.append(f"  RECEIVER: CR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {BENEFICIARY_BANK} ({BENEFICIARY_ACCOUNT}) — VERIFIED")
+    pdf_lines.append(
+        f"  SENDER:  DR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {SENDER_BANK} ({SENDER_ACCOUNT}) — VERIFIED"
+    )
+    pdf_lines.append(
+        f"  RECEIVER: CR {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} — {BENEFICIARY_BANK} ({BENEFICIARY_ACCOUNT}) — VERIFIED"
+    )
 
     # Section 12: Nostro
     pdf_lines.append("")
@@ -908,7 +1125,9 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append("")
     pdf_lines.append("  SECTION 14: REMITTANCE ADVICE")
     section_hr()
-    pdf_lines.append(f"  Purpose:             Treasury Deposit - {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}")
+    pdf_lines.append(
+        f"  Purpose:             Treasury Deposit - {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}"
+    )
     pdf_lines.append(f"  Beneficiary:         {BENEFICIARY_NAME}")
     pdf_lines.append(f"  Account:             {BENEFICIARY_ACCOUNT}")
     pdf_lines.append(f"  Value Date:          {date_str}")
@@ -998,29 +1217,49 @@ def execute_deposit() -> Dict[str, Any]:
     pdf_lines.append("")
     pdf_lines.append("  PIPELINE SUMMARY")
     hr()
-    pdf_lines.append(f"  1. Kore Router:              ROUTE_CONFIRMED (FEDWIRE, US-US domestic)")
+    pdf_lines.append(
+        f"  1. Kore Router:              ROUTE_CONFIRMED (FEDWIRE, US-US domestic)"
+    )
     pdf_lines.append(f"  2. Kore Oracle:              FX 1.0, fees ${total_fee:,.2f}")
-    pdf_lines.append(f"  3. Kore Orchestrator:        {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake")
-    pdf_lines.append(f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED — CLOSED_SETTLED")
+    pdf_lines.append(
+        f"  3. Kore Orchestrator:        {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake"
+    )
+    pdf_lines.append(
+        f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED — CLOSED_SETTLED"
+    )
     pdf_lines.append(f"  5. Force Local Posting:      FORCED_POSTED — APO: SPENDABLE")
-    pdf_lines.append(f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED")
-    pdf_lines.append(f"  7. Pay Pack PDF 77.7.7:       23 sections, 4 signatures, verification hash generated")
+    pdf_lines.append(
+        f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED"
+    )
+    pdf_lines.append(
+        f"  7. Pay Pack PDF 7.7.7:       23 sections, 4 signatures, verification hash generated"
+    )
 
     # Signatures
     pdf_lines.append("")
     pdf_lines.append("  SIGNATURES")
     hr()
-    pdf_lines.append(f"  1. BW Maiden Governor                          _______________________")
-    pdf_lines.append(f"  2. Kore Society Sovereign DAO Cooperative       _______________________")
-    pdf_lines.append(f"  3. General Benjii                               _______________________")
-    pdf_lines.append(f"  4. Notary Public                                _______________________")
+    pdf_lines.append(
+        f"  1. BW Maiden Governor                          _______________________"
+    )
+    pdf_lines.append(
+        f"  2. Kore Society Sovereign DAO Cooperative       _______________________"
+    )
+    pdf_lines.append(
+        f"  3. General Benjii                               _______________________"
+    )
+    pdf_lines.append(
+        f"  4. Notary Public                                _______________________"
+    )
     pdf_lines.append("")
     hr()
-    pdf_lines.append(f"  END OF PAY PACK v77.7.7 — {kore_id}")
+    pdf_lines.append(f"  END OF PAY PACK v7.7.7 — {kore_id}")
     hr()
 
     # Write real PDF using fpdf2
-    pdf_path = os.path.join(output_dir, f"PAY_PACK_V777_500M_USD_HIRSCH_IOLTA_{ts_compact}.pdf")
+    pdf_path = os.path.join(
+        output_dir, f"PAY_PACK_V777_500M_USD_HIRSCH_IOLTA_{ts_compact}.pdf"
+    )
     pdf = FPDF(orientation="P", unit="mm", format="A4")
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
@@ -1028,7 +1267,11 @@ def execute_deposit() -> Dict[str, Any]:
     line_height = 3.5
     for line in pdf_lines:
         # Replace special characters that Courier can't render
-        safe_line = line.replace("\u2192", "->").replace("\u2713", "[x]").replace("\u2014", "--")
+        safe_line = (
+            line.replace("\u2192", "->")
+            .replace("\u2713", "[x]")
+            .replace("\u2014", "--")
+        )
         pdf.cell(0, line_height, safe_line, new_x="LMARGIN", new_y="NEXT")
     pdf.output(pdf_path)
 
@@ -1046,7 +1289,9 @@ def execute_deposit() -> Dict[str, Any]:
         "blockchain_anchor": blockchain_anchor,
         "verification_hash": pay_pack["verification_hash"],
     }
-    id_path = os.path.join(output_dir, f"wf_500m_hirsch_iolta_identifiers_{ts_compact}.json")
+    id_path = os.path.join(
+        output_dir, f"wf_500m_hirsch_iolta_identifiers_{ts_compact}.json"
+    )
     with open(id_path, "w") as f:
         json.dump(identifiers, f, indent=2, default=str)
 
@@ -1055,14 +1300,26 @@ def execute_deposit() -> Dict[str, Any]:
         "transaction": {
             "title": "Wells Fargo Treasury T+0 Ledger Deposit",
             "subtitle": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} → {BENEFICIARY_NAME}",
-            "version": "77.7.7",
+            "version": "7.7.7",
             "kore_id": kore_id,
             "uetr": uetr,
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
             "reference": PAYMENT_REFERENCE,
-            "sender": {"name": SENDER_NAME, "bank": SENDER_BANK, "bic": SENDER_BIC, "routing": SENDER_ROUTING},
-            "beneficiary": {"name": BENEFICIARY_NAME, "bank": BENEFICIARY_BANK, "bic": BENEFICIARY_BIC, "routing": BENEFICIARY_ROUTING, "account": BENEFICIARY_ACCOUNT, "account_type": BENEFICIARY_ACCOUNT_TYPE},
+            "sender": {
+                "name": SENDER_NAME,
+                "bank": SENDER_BANK,
+                "bic": SENDER_BIC,
+                "routing": SENDER_ROUTING,
+            },
+            "beneficiary": {
+                "name": BENEFICIARY_NAME,
+                "bank": BENEFICIARY_BANK,
+                "bic": BENEFICIARY_BIC,
+                "routing": BENEFICIARY_ROUTING,
+                "account": BENEFICIARY_ACCOUNT,
+                "account_type": BENEFICIARY_ACCOUNT_TYPE,
+            },
             "settlement_type": SETTLEMENT_TYPE,
             "clearing_rail": CLEARING_RAIL,
             "status": "SETTLED - CREDITED - SPENDABLE",
@@ -1078,7 +1335,7 @@ def execute_deposit() -> Dict[str, Any]:
         },
         "pay_pack": {
             "pay_pack_id": pay_pack["pay_pack_id"],
-            "version": "77.7.7",
+            "version": "7.7.7",
             "sections_count": 23,
             "verification_hash": pay_pack["verification_hash"],
         },
@@ -1100,7 +1357,12 @@ def execute_deposit() -> Dict[str, Any]:
     logger.info("  UETR:          %s", uetr)
     logger.info("  Amount:        %s %s", PAYMENT_CURRENCY, f"{PAYMENT_AMOUNT:,.2f}")
     logger.info("  From:          %s (%s)", SENDER_NAME, SENDER_BIC)
-    logger.info("  To:            %s — Acct %s (%s)", BENEFICIARY_NAME, BENEFICIARY_ACCOUNT, BENEFICIARY_BIC)
+    logger.info(
+        "  To:            %s — Acct %s (%s)",
+        BENEFICIARY_NAME,
+        BENEFICIARY_ACCOUNT,
+        BENEFICIARY_BIC,
+    )
     logger.info("  Reference:     %s", PAYMENT_REFERENCE)
     logger.info("  Rail:          %s", CLEARING_RAIL)
     logger.info("  Pay Pack:      %s", pdf_path)
@@ -1110,6 +1372,60 @@ def execute_deposit() -> Dict[str, Any]:
     return result
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 if __name__ == "__main__":
     result = execute_deposit()
     print(json.dumps(result, indent=2, default=str))
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

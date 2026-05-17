@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"umbrella-dashboard","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

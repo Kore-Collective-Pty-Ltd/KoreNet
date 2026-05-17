@@ -4,7 +4,7 @@
   BANK OF AMERICA - TREASURY OPERATIONS - PAYMENT BLACKSCREEN
 ================================================================================
 
-SYSTEM:       KoreNet Sovereign Treasury v77.7.7 Omega Ultra
+SYSTEM:       KoreNet Sovereign Treasury v7.7.7 Omega Ultra
 TERMINAL:     BOFA-TREASURY-US-TERMINAL-001
 OPERATOR:     BW Maiden Governor
 SESSION:      2026-03-18T13:39:00.000000+00:00

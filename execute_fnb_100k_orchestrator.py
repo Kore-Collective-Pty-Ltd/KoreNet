@@ -4,15 +4,16 @@ Execute 100K ZAR FNB Payment via Kore Orchestrator with escrow smart contract
 Following the required architecture: Kore Orchestrator + Escrow + Kore Router
 """
 
-import os
-import requests
-import json
-import uuid
+import base64
 import hashlib
 import hmac
+import json
+import os
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
@@ -27,10 +28,12 @@ SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 NOSTRO_VAULT = "INVESTEC-NOSTRO-MARJORIE-20B"
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # Generate identifiers
 timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{timestamp[-4:]}"
@@ -52,12 +55,16 @@ print(f"Source Vault: {SOURCE_VAULT}")
 print(f"Nostro Vault: {NOSTRO_VAULT}")
 print(f"=" * 80)
 
+
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     key_bytes = base64.b64decode(LICK_HMAC_KEY)
     canonical = body_json + "\n" + timestamp
-    signature = hmac.new(key_bytes, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        key_bytes, canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
     return signature
+
 
 results = {
     "kore_id": kore_id,
@@ -70,7 +77,7 @@ results = {
     "account": BENEFICIARY_ACCOUNT,
     "bank": BANK_NAME,
     "source_vault": SOURCE_VAULT,
-    "endpoints_tried": []
+    "endpoints_tried": [],
 }
 
 # Try orchestrator endpoint
@@ -83,7 +90,7 @@ orchestrator_payload = {
         "accountName": BENEFICIARY_NAME,
         "bankName": BANK_NAME,
         "branchCode": BRANCH_CODE,
-        "swiftCode": SWIFT_CODE
+        "swiftCode": SWIFT_CODE,
     },
     "amount": AMOUNT,
     "currency": CURRENCY,
@@ -94,10 +101,10 @@ orchestrator_payload = {
     "autoApproval": True,
     "superadminOverride": True,
     "forceCredit": True,
-    "nudgeAccount": True
+    "nudgeAccount": True,
 }
 
-body_json = json.dumps(orchestrator_payload, separators=(',', ':'), sort_keys=True)
+body_json = json.dumps(orchestrator_payload, separators=(",", ":"), sort_keys=True)
 lick_sig = generate_lick_signature(body_json, unix_ts)
 
 headers = {
@@ -109,7 +116,7 @@ headers = {
     "x-lick-sig": lick_sig,
     "x-sentinel-trace": str(uuid.uuid4()),
     "X-Auto-Approval": "true",
-    "X-Superadmin-Override": "true"
+    "X-Superadmin-Override": "true",
 }
 
 try:
@@ -117,18 +124,22 @@ try:
         f"{API_BASE}/api/orchestrator/execute",
         json=orchestrator_payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "orchestrator/execute",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "orchestrator/execute",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
-    results["endpoints_tried"].append({"endpoint": "orchestrator/execute", "error": str(e)})
+    results["endpoints_tried"].append(
+        {"endpoint": "orchestrator/execute", "error": str(e)}
+    )
 
 # Try nostro transfer endpoint
 print(f"\n[2] Trying nostro-transfer endpoint...")
@@ -143,7 +154,7 @@ nostro_payload = {
     "reference": kore_id,
     "uetr": uetr,
     "settlementMode": "T+0",
-    "forceCredit": True
+    "forceCredit": True,
 }
 
 try:
@@ -151,15 +162,17 @@ try:
         f"{API_BASE}/api/transfer/nostro-transfer",
         json=nostro_payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "nostro-transfer",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "nostro-transfer",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
     results["endpoints_tried"].append({"endpoint": "nostro-transfer", "error": str(e)})
@@ -176,7 +189,7 @@ escrow_payload = {
     "currency": CURRENCY,
     "koreId": kore_id,
     "uetr": uetr,
-    "autoApproval": True
+    "autoApproval": True,
 }
 
 try:
@@ -184,15 +197,17 @@ try:
         f"{API_BASE}/api/escrow/release",
         json=escrow_payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "escrow/release",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "escrow/release",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
     results["endpoints_tried"].append({"endpoint": "escrow/release", "error": str(e)})
@@ -207,29 +222,28 @@ router_payload = {
         "accountNumber": BENEFICIARY_ACCOUNT,
         "bankSwift": SWIFT_CODE,
         "branchCode": BRANCH_CODE,
-        "accountName": BENEFICIARY_NAME
+        "accountName": BENEFICIARY_NAME,
     },
     "amount": AMOUNT,
     "currency": CURRENCY,
     "koreId": kore_id,
     "uetr": uetr,
-    "settlementMode": "T+0"
+    "settlementMode": "T+0",
 }
 
 try:
     response = requests.post(
-        f"{API_BASE}/api/router/route",
-        json=router_payload,
-        headers=headers,
-        timeout=60
+        f"{API_BASE}/api/router/route", json=router_payload, headers=headers, timeout=60
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "router/route",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "router/route",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
     results["endpoints_tried"].append({"endpoint": "router/route", "error": str(e)})
@@ -248,27 +262,26 @@ kip_payload = {
         "beneficiaryAccount": BENEFICIARY_ACCOUNT,
         "beneficiaryBank": BANK_NAME,
         "beneficiarySwift": SWIFT_CODE,
-        "beneficiaryBranch": BRANCH_CODE
+        "beneficiaryBranch": BRANCH_CODE,
     },
     "settlementMode": "T+0",
     "generatePdf": True,
-    "lickAuthentication": True
+    "lickAuthentication": True,
 }
 
 try:
     response = requests.post(
-        f"{API_BASE}/api/kip/execute",
-        json=kip_payload,
-        headers=headers,
-        timeout=60
+        f"{API_BASE}/api/kip/execute", json=kip_payload, headers=headers, timeout=60
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "kip/execute",
-        "status": response.status_code,
-        "response": response.text[:1000]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "kip/execute",
+            "status": response.status_code,
+            "response": response.text[:1000],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
     results["endpoints_tried"].append({"endpoint": "kip/execute", "error": str(e)})

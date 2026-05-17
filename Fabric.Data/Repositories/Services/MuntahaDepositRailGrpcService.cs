@@ -34,102 +34,152 @@ namespace Fabric.Data.Services
         public override async Task<MuntahaFullDepositResponse> ExecuteFullDeposit(
             MuntahaFullDepositRequest request, ServerCallContext context)
         {
-            _logger.LogInformation(
-                "ExecuteFullDeposit called: {Amount} {Currency} UETR={Uetr}",
-                request.Amount, request.Currency, request.Uetr);
-
-            var apiBase = GetApiBase();
-            var token = GetAuthToken(context);
-
-            var url = $"{apiBase}/muntaha/deposit/full-lifecycle";
-
-            var payload = new
+            try
             {
-                uetr = request.Uetr,
-                amount = request.Amount,
-                currency = string.IsNullOrWhiteSpace(request.Currency) ? "EUR" : request.Currency,
-                toAccountNumber = string.IsNullOrWhiteSpace(request.ToAccountNumber) ? "VAULT_EUR" : request.ToAccountNumber,
-                sourceBridge = string.IsNullOrWhiteSpace(request.SourceBridge) ? "vale" : request.SourceBridge,
-                payoutRoute = string.IsNullOrWhiteSpace(request.PayoutRoute) ? "muntaha->vale->boc" : request.PayoutRoute,
-                signers = request.Signers.ToArray(),
-                approvedExecution = request.ApprovedExecution,
-                dryRun = request.DryRun
-            };
 
-            using var msg = CreateAuthorizedRequest(HttpMethod.Post, url, token);
-            msg.Content = JsonContent.Create(payload);
+                _logger.LogInformation(
+                    "ExecuteFullDeposit called: {Amount} {Currency} UETR={Uetr}",
+                    request.Amount, request.Currency, request.Uetr);
 
-            using var resp = await _http.SendAsync(msg, context.CancellationToken);
-            var raw = await resp.Content.ReadAsStringAsync(context.CancellationToken);
+                var apiBase = GetApiBase();
+                var token = GetAuthToken(context);
 
-            if (!resp.IsSuccessStatusCode)
+                var url = $"{apiBase}/muntaha/deposit/full-lifecycle";
+
+                var payload = new
+                {
+                    uetr = request.Uetr,
+                    amount = request.Amount,
+                    currency = string.IsNullOrWhiteSpace(request.Currency) ? "EUR" : request.Currency,
+                    toAccountNumber = string.IsNullOrWhiteSpace(request.ToAccountNumber) ? "VAULT_EUR" : request.ToAccountNumber,
+                    sourceBridge = string.IsNullOrWhiteSpace(request.SourceBridge) ? "vale" : request.SourceBridge,
+                    payoutRoute = string.IsNullOrWhiteSpace(request.PayoutRoute) ? "muntaha->vale->boc" : request.PayoutRoute,
+                    signers = request.Signers.ToArray(),
+                    approvedExecution = request.ApprovedExecution,
+                    dryRun = request.DryRun
+                };
+
+                using var msg = CreateAuthorizedRequest(HttpMethod.Post, url, token);
+                msg.Content = JsonContent.Create(payload);
+
+                using var resp = await _http.SendAsync(msg, context.CancellationToken);
+                var raw = await resp.Content.ReadAsStringAsync(context.CancellationToken);
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Muntaha full deposit REST call failed: {Status} {Body}",
+                        resp.StatusCode, raw);
+                    throw new RpcException(new Status(StatusCode.FailedPrecondition,
+                        $"Muntaha full deposit failed: {(int)resp.StatusCode}"));
+                }
+
+                return ParseFullDepositResponse(raw, request.Uetr);
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
             {
-                _logger.LogError("Muntaha full deposit REST call failed: {Status} {Body}",
-                    resp.StatusCode, raw);
-                throw new RpcException(new Status(StatusCode.FailedPrecondition,
-                    $"Muntaha full deposit failed: {(int)resp.StatusCode}"));
+                _logger?.LogError(ex, "ExecuteFullDeposit failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"ExecuteFullDeposit failed: {ex.Message}"));
             }
-
-            return ParseFullDepositResponse(raw, request.Uetr);
         }
 
         public override async Task<MuntahaRecordReceiptResponse> RecordReceipt(
             MuntahaRecordReceiptRequest request, ServerCallContext context)
         {
-            _logger.LogInformation(
-                "RecordReceipt called: {Amount} {Currency} UETR={Uetr}",
-                request.Amount, request.Currency, request.Uetr);
-
-            var apiBase = GetApiBase();
-            var token = GetAuthToken(context);
-
-            var url = $"{apiBase}/muntaha/deposit/record";
-
-            var payload = new
+            try
             {
-                uetr = request.Uetr,
-                amount = request.Amount,
-                currency = string.IsNullOrWhiteSpace(request.Currency) ? "EUR" : request.Currency,
-                toAccountNumber = string.IsNullOrWhiteSpace(request.ToAccountNumber) ? "VAULT_EUR" : request.ToAccountNumber
-            };
 
-            using var msg = CreateAuthorizedRequest(HttpMethod.Post, url, token);
-            msg.Content = JsonContent.Create(payload);
+                _logger.LogInformation(
+                    "RecordReceipt called: {Amount} {Currency} UETR={Uetr}",
+                    request.Amount, request.Currency, request.Uetr);
 
-            using var resp = await _http.SendAsync(msg, context.CancellationToken);
-            var raw = await resp.Content.ReadAsStringAsync(context.CancellationToken);
+                var apiBase = GetApiBase();
+                var token = GetAuthToken(context);
 
-            if (!resp.IsSuccessStatusCode)
-            {
-                _logger.LogError("Muntaha record receipt failed: {Status} {Body}",
-                    resp.StatusCode, raw);
+                var url = $"{apiBase}/muntaha/deposit/record";
 
-                return new MuntahaRecordReceiptResponse
+                var payload = new
                 {
-                    Success = false,
-                    Error = $"Record receipt failed: {(int)resp.StatusCode}"
+                    uetr = request.Uetr,
+                    amount = request.Amount,
+                    currency = string.IsNullOrWhiteSpace(request.Currency) ? "EUR" : request.Currency,
+                    toAccountNumber = string.IsNullOrWhiteSpace(request.ToAccountNumber) ? "VAULT_EUR" : request.ToAccountNumber
                 };
-            }
 
-            return ParseRecordReceiptResponse(raw, request.Uetr);
+                using var msg = CreateAuthorizedRequest(HttpMethod.Post, url, token);
+                msg.Content = JsonContent.Create(payload);
+
+                using var resp = await _http.SendAsync(msg, context.CancellationToken);
+                var raw = await resp.Content.ReadAsStringAsync(context.CancellationToken);
+
+                if (!resp.IsSuccessStatusCode)
+                {
+                    _logger.LogError("Muntaha record receipt failed: {Status} {Body}",
+                        resp.StatusCode, raw);
+
+                    return new MuntahaRecordReceiptResponse
+                    {
+                        Success = false,
+                        Error = $"Record receipt failed: {(int)resp.StatusCode}"
+                    };
+                }
+
+                return ParseRecordReceiptResponse(raw, request.Uetr);
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "RecordReceipt failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"RecordReceipt failed: {ex.Message}"));
+            }
         }
 
         public override async Task<MuntahaStageResponse> VerifyReceipt(
             MuntahaVerifyRequest request, ServerCallContext context)
         {
-            return await ExecuteStageOperation("verify", request.Uetr, context);
+            try
+            {
+
+                return await ExecuteStageOperation("verify", request.Uetr, context);
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "VerifyReceipt failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"VerifyReceipt failed: {ex.Message}"));
+            }
         }
 
         public override async Task<MuntahaStageResponse> PostReceipt(
             MuntahaPostRequest request, ServerCallContext context)
         {
-            return await ExecuteStageOperation("post", request.Uetr, context);
+            try
+            {
+
+                return await ExecuteStageOperation("post", request.Uetr, context);
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "PostReceipt failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"PostReceipt failed: {ex.Message}"));
+            }
         }
 
         public override async Task<MuntahaStageResponse> CompleteReceipt(
             MuntahaCompleteRequest request, ServerCallContext context)
         {
-            return await ExecuteStageOperation("complete", request.Uetr, context);
+            try
+            {
+
+                return await ExecuteStageOperation("complete", request.Uetr, context);
+                    }
+            catch (RpcException) { throw; }
+            catch (Exception ex)
+            {
+                _logger?.LogError(ex, "CompleteReceipt failed");
+                throw new RpcException(new Status(StatusCode.Internal, $"CompleteReceipt failed: {ex.Message}"));
+            }
         }
 
         public override async Task<MuntahaBalanceResponse> CheckBalance(

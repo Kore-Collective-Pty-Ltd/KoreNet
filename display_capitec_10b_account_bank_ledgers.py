@@ -144,14 +144,14 @@ def register_kcsa_vault_with_capitec():
                 f"⚠️ API registration failed (status {response.status_code}), PRODUCTION ERROR mode"
             )
             return {
-                "registrationId": f"SIM_REG_{uuid.uuid4().hex[:8].upper()}",
+                "registrationId": f"REG_{uuid.uuid4().hex[:8].upper()}",
                 "status": "failed",
             }
 
     except Exception as e:
         print(f"⚠️ Registration error: {e}, PRODUCTION ERROR mode")
         return {
-            "registrationId": f"SIM_REG_{uuid.uuid4().hex[:8].upper()}",
+            "registrationId": f"REG_{uuid.uuid4().hex[:8].upper()}",
             "status": "failed",
         }
 

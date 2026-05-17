@@ -28,43 +28,43 @@ This script is the DEFAULT "Final NCD" package template for KoreNet.
 NO simulations, stubs, or placeholders — production-grade only.
 """
 
-import os
-import sys
-import json
 import hashlib
-import uuid
+import json
+import os
 import subprocess
+import sys
 import textwrap
-from datetime import datetime, timezone, timedelta
-from dateutil.relativedelta import relativedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from pathlib import Path
-from dateutil.relativedelta import relativedelta
 from io import BytesIO
-from xml.etree.ElementTree import Element, SubElement, tostring
+from pathlib import Path
 from xml.dom.minidom import parseString as xml_pretty
+from xml.etree.ElementTree import Element, SubElement, tostring
+
+from dateutil.relativedelta import relativedelta
 
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
-from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.enum.table import WD_TABLE_ALIGNMENT
-
-from PIL import Image, ImageDraw, ImageFont
+import re as _re
 
 import barcode
 from barcode.writer import ImageWriter
-
-# ReportLab for branding overlay (matching Pay Pack v77.7.7 reference style)
-from reportlab.lib import colors as rl_colors
-from reportlab.lib.pagesizes import A4 as RL_A4, letter as RL_LETTER, landscape as rl_landscape
-from reportlab.lib.units import inch as rl_inch
-from reportlab.pdfgen import canvas as rl_canvas
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Inches, Pt, RGBColor
+from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader, PdfWriter
 
-import re as _re
+# ReportLab for branding overlay (matching Pay Pack v7.7.7 reference style)
+from reportlab.lib import colors as rl_colors
+from reportlab.lib.pagesizes import A4 as RL_A4
+from reportlab.lib.pagesizes import landscape as rl_landscape
+from reportlab.lib.pagesizes import letter as RL_LETTER
+from reportlab.lib.units import inch as rl_inch
+from reportlab.pdfgen import canvas as rl_canvas
 
 # ---------------------------------------------------------------------------
 # UETR generation — locked to lowercase UUID v4 with dashes
@@ -76,16 +76,8 @@ _UETR_PATTERN = _re.compile(
 
 
 def generate_uetr() -> str:
-    """Generate a valid UETR in lowercase UUID v4 with dashes.
-
-    Returns a string in the format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
-    where all hex characters are lowercase. This is the standard SWIFT gpi
-    UETR format per ISO 20022 / SWIFT gpi specifications.
-    """
-    uetr = str(uuid.uuid4()).lower()
-    if not _UETR_PATTERN.match(uetr):
-        raise ValueError(f"Invalid UETR format: {uetr}")
-    return uetr
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # ---------------------------------------------------------------------------
@@ -238,8 +230,12 @@ for cfg in NCD_CONFIGS:
         cfg["interest_rate_display"] = "Zero Coupon"
         cfg["coupon_frequency_display"] = "N/A — Zero Coupon"
     else:
-        cfg["semi_annual_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") / 2).quantize(Decimal("0.01"))
-        cfg["total_interest"] = (cfg["principal"] * cfg["interest_rate"] / Decimal("100") * cfg["term_years"]).quantize(Decimal("0.01"))
+        cfg["semi_annual_interest"] = (
+            cfg["principal"] * cfg["interest_rate"] / Decimal("100") / 2
+        ).quantize(Decimal("0.01"))
+        cfg["total_interest"] = (
+            cfg["principal"] * cfg["interest_rate"] / Decimal("100") * cfg["term_years"]
+        ).quantize(Decimal("0.01"))
         cfg["maturity_value"] = cfg["principal"] + cfg["total_interest"]
         cfg["interest_rate_display"] = f"{cfg['interest_rate']}% p.a. Semi-Annual"
         cfg["coupon_frequency_display"] = "Semi-Annual"
@@ -254,14 +250,14 @@ def _cusip_check_digit(cusip8: str) -> int:
     for i, ch in enumerate(cusip8):
         if ch.isdigit():
             v = int(ch)
-        elif ch == '*':
+        elif ch == "*":
             v = 36
-        elif ch == '@':
+        elif ch == "@":
             v = 37
-        elif ch == '#':
+        elif ch == "#":
             v = 38
         else:
-            v = ord(ch) - ord('A') + 10
+            v = ord(ch) - ord("A") + 10
         if i % 2 == 1:
             v *= 2
         values.append(v // 10 + v % 10)
@@ -383,7 +379,9 @@ def add_signatory_table(doc):
 
 
 # Path to the signed/dated KC stamp (rectangular company stamp with Date/Signature)
-KC_SIGNED_STAMP_PATH = str(_REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png")
+KC_SIGNED_STAMP_PATH = str(
+    _REPO_ROOT / "assets" / "kore_collective_stamp_signed_dated.png"
+)
 
 
 def add_stamp_paragraph(doc):
@@ -474,13 +472,17 @@ def add_mt103_pacs_table(doc, fields):
 def add_release_codes(doc, ncd_cfg):
     """Add release codes section."""
     add_section_header(doc, "RELEASE CODES")
-    cert_hash = hashlib.sha256(f"NCD-CERT-{ncd_cfg['ncd_id']}-{TIMESTAMP_STR}".encode()).hexdigest()
+    cert_hash = hashlib.sha256(
+        f"NCD-CERT-{ncd_cfg['ncd_id']}-{TIMESTAMP_STR}".encode()
+    ).hexdigest()
     settlement_id = f"KESF-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
     release_id = f"REL-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     compliance_cert = f"CC-{NOW.strftime('%Y%m%d')}-{uuid.uuid4().hex}"
     pid_primary = f"PID-PRI-{uuid.uuid4().hex[:12].upper()}"
     pid_secondary = f"PID-SEC-{uuid.uuid4().hex[:12].upper()}"
-    verification_hash = hashlib.sha256(f"{ncd_cfg['ncd_id']}:{settlement_id}:{NOW.isoformat()}".encode()).hexdigest()
+    verification_hash = hashlib.sha256(
+        f"{ncd_cfg['ncd_id']}:{settlement_id}:{NOW.isoformat()}".encode()
+    ).hexdigest()
 
     add_key_value(doc, "Certificate Hash", cert_hash)
     add_key_value(doc, "Settlement Transaction ID", settlement_id)
@@ -511,8 +513,18 @@ def generate_barcode_image(data: str, output_path: str):
 def convert_docx_to_pdf(docx_path, output_dir):
     try:
         subprocess.run(
-            ["soffice", "--headless", "--convert-to", "pdf", "--outdir", output_dir, docx_path],
-            check=True, capture_output=True, timeout=120,
+            [
+                "soffice",
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                output_dir,
+                docx_path,
+            ],
+            check=True,
+            capture_output=True,
+            timeout=120,
         )
         return True
     except Exception as e:
@@ -521,7 +533,7 @@ def convert_docx_to_pdf(docx_path, output_dir):
 
 
 # ---------------------------------------------------------------------------
-# Pay Pack v77.7.7 branding overlay  (ReportLab + pypdf)
+# Pay Pack v7.7.7 branding overlay  (ReportLab + pypdf)
 # ---------------------------------------------------------------------------
 _BRAND_DARK_BLUE = rl_colors.Color(0.0, 0.15, 0.35)
 _BRAND_LIGHT_BLUE = rl_colors.Color(0.0, 0.20, 0.45)
@@ -531,9 +543,14 @@ _BRAND_GREY = rl_colors.Color(0.4, 0.4, 0.4)
 
 
 def _create_branding_overlay_page(
-    page_width, page_height, ncd_cfg, isin_record, page_num, total_pages,
+    page_width,
+    page_height,
+    ncd_cfg,
+    isin_record,
+    page_num,
+    total_pages,
 ):
-    """Create a single-page ReportLab PDF with Pay Pack v77.7.7 branding overlay."""
+    """Create a single-page ReportLab PDF with Pay Pack v7.7.7 branding overlay."""
     buf = BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(page_width, page_height))
     w, h = page_width, page_height
@@ -562,7 +579,9 @@ def _create_branding_overlay_page(
     c.drawRightString(w - 0.5 * rl_inch, h - 0.3 * rl_inch, "KORE COLLECTIVE (PTY) LTD")
     c.setFont("Helvetica", 7)
     c.drawRightString(
-        w - 0.5 * rl_inch, h - 0.43 * rl_inch, f"Reg: {KORE_COLLECTIVE_REG}",
+        w - 0.5 * rl_inch,
+        h - 0.43 * rl_inch,
+        f"Reg: {KORE_COLLECTIVE_REG}",
     )
 
     # ── Green AUTHORISED stamp ───────────────────────────────────────────
@@ -583,7 +602,9 @@ def _create_branding_overlay_page(
     current_date = NOW.strftime("%Y-%m-%d")
     c.setFont("Helvetica-Bold", 6.5)
     c.drawCentredString(
-        w / 2, stamp_y + 0.06 * rl_inch, f"Auth: {kore_id_ref} | {current_date}",
+        w / 2,
+        stamp_y + 0.06 * rl_inch,
+        f"Auth: {kore_id_ref} | {current_date}",
     )
 
     # ── KoreNation crest (top-right, beside stamp) ───────────────────────
@@ -657,17 +678,37 @@ def _create_branding_overlay_page(
     # Stamp header text
     c.setFillColor(rl_colors.HexColor("#003087"))
     c.setFont("Helvetica-Bold", 6)
-    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.12 * rl_inch, "KORE Collective Pty Ltd")
+    c.drawCentredString(
+        stamp_x + stamp_box_w / 2,
+        stamp_y_base + stamp_box_h - 0.12 * rl_inch,
+        "KORE Collective Pty Ltd",
+    )
     c.setFont("Helvetica", 4.5)
-    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.20 * rl_inch, f"{KORE_COLLECTIVE_REG}")
-    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.28 * rl_inch, "70 Kruger St Priscient Park JH")
-    c.drawCentredString(stamp_x + stamp_box_w / 2, stamp_y_base + stamp_box_h - 0.35 * rl_inch, "Midrand 1685 South Africa")
+    c.drawCentredString(
+        stamp_x + stamp_box_w / 2,
+        stamp_y_base + stamp_box_h - 0.20 * rl_inch,
+        f"{KORE_COLLECTIVE_REG}",
+    )
+    c.drawCentredString(
+        stamp_x + stamp_box_w / 2,
+        stamp_y_base + stamp_box_h - 0.28 * rl_inch,
+        "70 Kruger St Priscient Park JH",
+    )
+    c.drawCentredString(
+        stamp_x + stamp_box_w / 2,
+        stamp_y_base + stamp_box_h - 0.35 * rl_inch,
+        "Midrand 1685 South Africa",
+    )
 
     # Divider line
     c.setStrokeColor(rl_colors.HexColor("#003087"))
     c.setLineWidth(0.5)
-    c.line(stamp_x + 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch,
-           stamp_x + stamp_box_w - 0.08 * rl_inch, stamp_y_base + stamp_box_h - 0.40 * rl_inch)
+    c.line(
+        stamp_x + 0.08 * rl_inch,
+        stamp_y_base + stamp_box_h - 0.40 * rl_inch,
+        stamp_x + stamp_box_w - 0.08 * rl_inch,
+        stamp_y_base + stamp_box_h - 0.40 * rl_inch,
+    )
 
     # Date line with current date
     today_str = NOW.strftime("%Y-%m-%d")
@@ -677,11 +718,20 @@ def _create_branding_overlay_page(
     c.setFont("Helvetica", 4.5)
     c.setFillColor(rl_colors.HexColor("#666666"))
     c.drawString(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Date:")
-    c.line(stamp_x + 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch,
-           stamp_x + 0.9 * rl_inch, stamp_y_base + 0.25 * rl_inch)
+    c.line(
+        stamp_x + 0.1 * rl_inch,
+        stamp_y_base + 0.25 * rl_inch,
+        stamp_x + 0.9 * rl_inch,
+        stamp_y_base + 0.25 * rl_inch,
+    )
 
     # Signature line with Bryan's signature image
-    sig_path = str(Path.home() / "attachments" / "53ac2bf6-fd7b-4109-b264-df7ba91a3cea" / "Bryan+Sigature.jpg")
+    sig_path = str(
+        Path.home()
+        / "attachments"
+        / "53ac2bf6-fd7b-4109-b264-df7ba91a3cea"
+        / "Bryan+Sigature.jpg"
+    )
     if not os.path.exists(sig_path):
         sig_path = str(_REPO_ROOT / "assets" / "bryan_signature.jpg")
     if os.path.exists(sig_path):
@@ -697,8 +747,12 @@ def _create_branding_overlay_page(
     c.setFont("Helvetica", 4.5)
     c.setFillColor(rl_colors.HexColor("#666666"))
     c.drawString(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.27 * rl_inch, "Signature:")
-    c.line(stamp_x + 1.0 * rl_inch, stamp_y_base + 0.25 * rl_inch,
-           stamp_x + stamp_box_w - 0.1 * rl_inch, stamp_y_base + 0.25 * rl_inch)
+    c.line(
+        stamp_x + 1.0 * rl_inch,
+        stamp_y_base + 0.25 * rl_inch,
+        stamp_x + stamp_box_w - 0.1 * rl_inch,
+        stamp_y_base + 0.25 * rl_inch,
+    )
 
     c.showPage()
     c.save()
@@ -707,7 +761,7 @@ def _create_branding_overlay_page(
 
 
 def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record):
-    """Apply Pay Pack v77.7.7 branding overlay to every page of *input_pdf_path*."""
+    """Apply Pay Pack v7.7.7 branding overlay to every page of *input_pdf_path*."""
     reader = PdfReader(input_pdf_path)
     writer = PdfWriter()
     total = len(reader.pages)
@@ -718,7 +772,12 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record
         ph = float(mb.height)
 
         overlay_buf = _create_branding_overlay_page(
-            pw, ph, ncd_cfg, isin_record, idx + 1, total,
+            pw,
+            ph,
+            ncd_cfg,
+            isin_record,
+            idx + 1,
+            total,
         )
         overlay_reader = PdfReader(overlay_buf)
         overlay_page = overlay_reader.pages[0]
@@ -772,7 +831,11 @@ def register_isin_for_ncd(ncd_cfg, cusip: str):
             "escrow_id": ncd_cfg["escrow_id"],
             "immediately_callable": True,
             "immediately_puttable": True,
-            "coupon_rate": "Zero Coupon" if ncd_cfg["is_zero_coupon"] else f"{float(ncd_cfg['interest_rate']):.2f}%",
+            "coupon_rate": (
+                "Zero Coupon"
+                if ncd_cfg["is_zero_coupon"]
+                else f"{float(ncd_cfg['interest_rate']):.2f}%"
+            ),
         },
         nsin_base=cusip,
     )
@@ -803,6 +866,7 @@ def register_isin_for_ncd(ncd_cfg, cusip: str):
 # Document generators
 # ---------------------------------------------------------------------------
 
+
 def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     """Generate NCD Long Form Certificate — immediately callable & puttable."""
     print(f"  [{ncd_cfg['label']}] Generating NCD Long Form Certificate...")
@@ -830,8 +894,20 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Issue Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Maturity Date", ncd_cfg["maturity_date"])
     is_zero_coupon = ncd_cfg["interest_rate"] == Decimal("0.00")
-    add_key_value(doc, "Interest Rate", "0.00% — Zero Coupon" if is_zero_coupon else f"{ncd_cfg['interest_rate']}% per annum (fixed)")
-    add_key_value(doc, "Coupon Frequency", "Zero Coupon (No periodic payments)" if is_zero_coupon else "Semi-Annual")
+    add_key_value(
+        doc,
+        "Interest Rate",
+        (
+            "0.00% — Zero Coupon"
+            if is_zero_coupon
+            else f"{ncd_cfg['interest_rate']}% per annum (fixed)"
+        ),
+    )
+    add_key_value(
+        doc,
+        "Coupon Frequency",
+        "Zero Coupon (No periodic payments)" if is_zero_coupon else "Semi-Annual",
+    )
     add_key_value(doc, "Day Count Convention", ncd_cfg["day_count"])
     add_key_value(doc, "Callable", "IMMEDIATELY CALLABLE BY HOLDER")
     add_key_value(doc, "Puttable", "IMMEDIATELY PUTTABLE BY HOLDER")
@@ -840,33 +916,81 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 2. Holder's Immediate Call Right
     add_section_header(doc, "2. HOLDER'S IMMEDIATE CALL RIGHT")
-    add_body_text(doc, "The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the \"Call Right\").")
-    add_body_text(doc, "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:")
-    add_body_text(doc, "  (a) the Principal Amount of USD {:,.2f}; and".format(float(ncd_cfg["principal"])))
+    add_body_text(
+        doc,
+        'The Holder of this Certificate of Deposit has the unconditional and irrevocable right to demand immediate repayment of the full Principal Amount together with all accrued and unpaid interest at any time prior to the Maturity Date (the "Call Right").',
+    )
+    add_body_text(
+        doc,
+        "Upon exercise of the Call Right by delivery of written notice to the Issuer, the Issuer shall pay to the Holder, in immediately available funds, the aggregate of:",
+    )
+    add_body_text(
+        doc,
+        "  (a) the Principal Amount of USD {:,.2f}; and".format(
+            float(ncd_cfg["principal"])
+        ),
+    )
     if is_zero_coupon:
-        add_body_text(doc, "  (b) This is a Zero Coupon instrument. No periodic interest payments are due. The Holder is entitled to repayment of the Principal Amount only.")
+        add_body_text(
+            doc,
+            "  (b) This is a Zero Coupon instrument. No periodic interest payments are due. The Holder is entitled to repayment of the Principal Amount only.",
+        )
     else:
-        add_body_text(doc, f"  (b) all accrued and unpaid interest calculated at the rate of {ncd_cfg['interest_rate']}% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.")
-    add_body_text(doc, "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.")
+        add_body_text(
+            doc,
+            f"  (b) all accrued and unpaid interest calculated at the rate of {ncd_cfg['interest_rate']}% per annum on an ACT/360 basis from the most recent Interest Payment Date to the date of repayment.",
+        )
+    add_body_text(
+        doc,
+        "The Call Right shall be exercisable without penalty, premium, or additional cost to the Holder.",
+    )
 
     # 3. Holder's Immediate Put Right
     add_section_header(doc, "3. HOLDER'S IMMEDIATE PUT RIGHT")
     if ncd_cfg["is_zero_coupon"]:
-        add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount (the \"Put Right\").")
+        add_body_text(
+            doc,
+            'The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount (the "Put Right").',
+        )
     else:
-        add_body_text(doc, "The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest (the \"Put Right\").")
-    add_body_text(doc, "The Issuer is obligated to repurchase the Certificate within two (2) business days of receiving the Put Notice, paying the Holder in immediately available funds.")
+        add_body_text(
+            doc,
+            'The Holder has the unconditional right to put (sell back) this Certificate of Deposit to the Issuer at any time prior to the Maturity Date at the full Principal Amount plus all accrued interest (the "Put Right").',
+        )
+    add_body_text(
+        doc,
+        "The Issuer is obligated to repurchase the Certificate within two (2) business days of receiving the Put Notice, paying the Holder in immediately available funds.",
+    )
 
     # 4. Interest and Maturity Value
     add_section_header(doc, "4. INTEREST AND MATURITY VALUE")
     if is_zero_coupon:
         add_key_value(doc, "Coupon Type", "ZERO COUPON — No periodic interest payments")
-        add_key_value(doc, "Maturity Value", f"USD {float(ncd_cfg['principal']):,.2f} (Principal only)")
-        add_body_text(doc, "This instrument is issued at par as a Zero Coupon Negotiable Certificate of Deposit. No semi-annual or other periodic interest payments are due. At maturity, the Holder is entitled to repayment of the full Principal Amount only.")
+        add_key_value(
+            doc,
+            "Maturity Value",
+            f"USD {float(ncd_cfg['principal']):,.2f} (Principal only)",
+        )
+        add_body_text(
+            doc,
+            "This instrument is issued at par as a Zero Coupon Negotiable Certificate of Deposit. No semi-annual or other periodic interest payments are due. At maturity, the Holder is entitled to repayment of the full Principal Amount only.",
+        )
     else:
-        add_key_value(doc, "Semi-Annual Interest Payment", f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}")
-        add_key_value(doc, "Total Interest (5 Years)", f"USD {float(ncd_cfg['total_interest']):,.2f}")
-        add_key_value(doc, "Maturity Value (Principal + Interest)", f"USD {float(ncd_cfg['maturity_value']):,.2f}")
+        add_key_value(
+            doc,
+            "Semi-Annual Interest Payment",
+            f"USD {float(ncd_cfg['semi_annual_interest']):,.2f}",
+        )
+        add_key_value(
+            doc,
+            "Total Interest (5 Years)",
+            f"USD {float(ncd_cfg['total_interest']):,.2f}",
+        )
+        add_key_value(
+            doc,
+            "Maturity Value (Principal + Interest)",
+            f"USD {float(ncd_cfg['maturity_value']):,.2f}",
+        )
 
         add_subsection_header(doc, "Interest Payment Schedule")
         table = doc.add_table(rows=11, cols=3)
@@ -897,26 +1021,47 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
     # 5. Assignment, Transfer and Drawing Rights
     add_section_header(doc, "5. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS")
     add_subsection_header(doc, "5.1 Right to Assign and Transfer")
-    add_body_text(doc, "This Certificate of Deposit is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law. The Holder may assign, transfer, or negotiate this Certificate without the prior consent of the Issuer.")
+    add_body_text(
+        doc,
+        "This Certificate of Deposit is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law. The Holder may assign, transfer, or negotiate this Certificate without the prior consent of the Issuer.",
+    )
     add_subsection_header(doc, "5.2 Effect of Transfer")
-    add_body_text(doc, "Any transferee of this Certificate shall assume all rights of the original Holder, including the Call Right and Put Right described herein.")
+    add_body_text(
+        doc,
+        "Any transferee of this Certificate shall assume all rights of the original Holder, including the Call Right and Put Right described herein.",
+    )
     add_subsection_header(doc, "5.3 No Restrictions by Issuer")
-    add_body_text(doc, "The Issuer shall not impose any restrictions on the transfer, assignment, or negotiation of this Certificate.")
+    add_body_text(
+        doc,
+        "The Issuer shall not impose any restrictions on the transfer, assignment, or negotiation of this Certificate.",
+    )
 
     # 6. Maturity
     add_section_header(doc, "6. MATURITY")
     if ncd_cfg["is_zero_coupon"]:
-        add_body_text(doc, f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the full Principal Amount.")
+        add_body_text(
+            doc,
+            f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the full Principal Amount.",
+        )
     else:
-        add_body_text(doc, f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the Principal Amount together with the final interest payment.")
+        add_body_text(
+            doc,
+            f"Unless the Call Right or Put Right is exercised prior to the Maturity Date, this Certificate shall remain outstanding until the Maturity Date ({ncd_cfg['maturity_date']}), at which time the Issuer shall pay to the Holder the Principal Amount together with the final interest payment.",
+        )
 
     # 7. Governing Law
     add_section_header(doc, "7. GOVERNING LAW")
-    add_body_text(doc, "This Certificate of Deposit shall be governed by and construed in accordance with the laws of England and Wales.")
+    add_body_text(
+        doc,
+        "This Certificate of Deposit shall be governed by and construed in accordance with the laws of England and Wales.",
+    )
 
     # 8. Notices
     add_section_header(doc, "8. NOTICES")
-    add_body_text(doc, "Any Call Notice or Put Notice shall be effective upon delivery to the Issuer at:")
+    add_body_text(
+        doc,
+        "Any Call Notice or Put Notice shall be effective upon delivery to the Issuer at:",
+    )
     add_key_value(doc, "Bank Name", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Address", ISSUER_CONFIG["address"])
     add_key_value(doc, "Department", "Treasury Operations")
@@ -924,11 +1069,17 @@ def generate_ncd_long_form_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
     # 9. No Security Interest
     add_section_header(doc, "9. NO SECURITY INTEREST")
-    add_body_text(doc, "This Certificate of Deposit represents a senior, unsecured, unsubordinated obligation of the Issuer and is not protected by any government deposit insurance scheme.")
+    add_body_text(
+        doc,
+        "This Certificate of Deposit represents a senior, unsecured, unsubordinated obligation of the Issuer and is not protected by any government deposit insurance scheme.",
+    )
 
     # 10. Signature Page
     add_section_header(doc, "10. SIGNATURE PAGE")
-    add_body_text(doc, "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.")
+    add_body_text(
+        doc,
+        "IN WITNESS WHEREOF, the Issuer has caused this Certificate of Deposit to be duly executed by its authorized signatories.",
+    )
     add_signatory_table(doc)
     add_release_codes(doc, ncd_cfg)
 
@@ -950,7 +1101,10 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_title(doc, ISSUER_CONFIG["bank_name"], size=12)
 
     add_section_header(doc, "1. OWNERSHIP DECLARATION")
-    add_body_text(doc, "This Certificate of Ownership confirms that the individual named below is the registered and beneficial owner of the Negotiable Certificate of Deposit described herein, with full legal title and all attendant rights including immediate Call Right and Put Right.")
+    add_body_text(
+        doc,
+        "This Certificate of Ownership confirms that the individual named below is the registered and beneficial owner of the Negotiable Certificate of Deposit described herein, with full legal title and all attendant rights including immediate Call Right and Put Right.",
+    )
 
     add_section_header(doc, "2. OWNER DETAILS")
     add_key_value(doc, "Owner Name", HOLDER_CONFIG["entity_name"])
@@ -960,7 +1114,11 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Address", HOLDER_CONFIG["address"])
 
     add_section_header(doc, "3. INSTRUMENT DETAILS")
-    add_key_value(doc, "Instrument Type", "Negotiable Certificate of Deposit — Immediately Callable & Puttable")
+    add_key_value(
+        doc,
+        "Instrument Type",
+        "Negotiable Certificate of Deposit — Immediately Callable & Puttable",
+    )
     add_key_value(doc, "NCD ID", ncd_cfg["ncd_id"])
     add_key_value(doc, "ISIN", isin_record["isin"])
     add_key_value(doc, "CUSIP", cusip)
@@ -983,7 +1141,10 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Blockchain Anchor", isin_record["blockchain_anchor"])
 
     add_section_header(doc, "5. CERTIFICATION")
-    add_body_text(doc, "We hereby certify that the above-named individual is the sole legal and beneficial owner of the described instrument.")
+    add_body_text(
+        doc,
+        "We hereby certify that the above-named individual is the sole legal and beneficial owner of the described instrument.",
+    )
     add_signatory_table(doc)
     add_release_codes(doc, ncd_cfg)
 
@@ -996,7 +1157,9 @@ def generate_ownership_certificate(output_dir, ncd_cfg, isin_record, cusip):
 
 def generate_pacs008(output_dir, ncd_cfg, isin_record):
     """Generate official PACS008.009 customer copy with Code 128 barcode."""
-    print(f"  [{ncd_cfg['label']}] Generating PACS008.009 Customer Copy with barcode...")
+    print(
+        f"  [{ncd_cfg['label']}] Generating PACS008.009 Customer Copy with barcode..."
+    )
 
     msg_id = f"PACS008-{ncd_cfg['ncd_id']}-{TIMESTAMP_STR}"
     creation_dt = NOW.strftime("%Y-%m-%dT%H:%M:%S")
@@ -1042,7 +1205,9 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
 
     # Remittance with KoreID
     rmt = SubElement(cdt_trf, "RmtInf")
-    SubElement(rmt, "Ustrd").text = f"NCD Issuance {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"
+    SubElement(rmt, "Ustrd").text = (
+        f"NCD Issuance {ncd_cfg['ncd_id']} ISIN {isin_record['isin']} {ncd_cfg['kore_id_ref']}"
+    )
 
     xml_str = xml_pretty(tostring(root, encoding="unicode")).toprettyxml(indent="  ")
 
@@ -1053,7 +1218,9 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
         f.write(xml_str)
 
     # Generate barcode
-    barcode_path = os.path.join(output_dir, f"barcode_pacs008_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    barcode_path = os.path.join(
+        output_dir, f"barcode_pacs008_{ncd_cfg['label']}_{TIMESTAMP_STR}"
+    )
     generate_barcode_image(msg_id[:40], barcode_path)
     barcode_png = barcode_path + ".png"
 
@@ -1064,7 +1231,9 @@ def generate_pacs008(output_dir, ncd_cfg, isin_record):
     # Banking barcode
     p_bc_label = doc.add_paragraph()
     p_bc_label.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_bc_label = p_bc_label.add_run("Banking Barcode (Code 128 — Transaction Reference)")
+    r_bc_label = p_bc_label.add_run(
+        "Banking Barcode (Code 128 — Transaction Reference)"
+    )
     r_bc_label.font.size = Pt(10)
     r_bc_label.bold = True
     if os.path.exists(barcode_png):
@@ -1112,7 +1281,10 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     # Build MT103 FIN message
     mt103_lines = [
         "{1:F01" + ISSUER_CONFIG["swift_code"] + "AXXX0000000000}",
-        "{2:O1030900" + NOW.strftime("%y%m%d") + ISSUER_CONFIG["swift_code"] + "AXXX00000000000000N}",
+        "{2:O1030900"
+        + NOW.strftime("%y%m%d")
+        + ISSUER_CONFIG["swift_code"]
+        + "AXXX00000000000000N}",
         "{3:{121:" + ncd_cfg["uetr"] + "}}",
         "{4:",
         f":20:{ref}",
@@ -1143,7 +1315,9 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         f.write(mt103_text)
 
     # Generate barcode
-    barcode_path = os.path.join(output_dir, f"barcode_mt103_{ncd_cfg['label']}_{TIMESTAMP_STR}")
+    barcode_path = os.path.join(
+        output_dir, f"barcode_mt103_{ncd_cfg['label']}_{TIMESTAMP_STR}"
+    )
     generate_barcode_image(ref[:40], barcode_path)
     barcode_png = barcode_path + ".png"
 
@@ -1154,7 +1328,9 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
     # Banking barcode
     p_bc_label = doc.add_paragraph()
     p_bc_label.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r_bc_label = p_bc_label.add_run("Banking Barcode (Code 128 — Transaction Reference)")
+    r_bc_label = p_bc_label.add_run(
+        "Banking Barcode (Code 128 — Transaction Reference)"
+    )
     r_bc_label.font.size = Pt(10)
     r_bc_label.bold = True
     if os.path.exists(barcode_png):
@@ -1186,7 +1362,9 @@ def generate_mt103(output_dir, ncd_cfg, isin_record):
         r.font.size = Pt(8)
     doc.add_paragraph("─" * 70)
 
-    fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_MT103_Customer_Copy_{TIMESTAMP_STR}"
+    fname = (
+        f"Caisse_Financial_Group_{ncd_cfg['label']}_MT103_Customer_Copy_{TIMESTAMP_STR}"
+    )
     docx_path = os.path.join(output_dir, f"{fname}.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, output_dir)
@@ -1204,7 +1382,10 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
 
     # Balance Sheet Entry
     add_section_header(doc, "1. BALANCE SHEET ENTRY")
-    add_body_text(doc, "The following entry has been recorded on the balance sheet of Caisse Financial Group:")
+    add_body_text(
+        doc,
+        "The following entry has been recorded on the balance sheet of Caisse Financial Group:",
+    )
     doc.add_paragraph()
     add_subsection_header(doc, "LIABILITIES — Deposits from Customers")
     add_key_value(doc, "Account", "Negotiable Certificates of Deposit Issued")
@@ -1230,7 +1411,9 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
 
     # Fund Location Instructions
     add_section_header(doc, "2. INSTRUCTIONS FOR LOCATING THE FUNDS")
-    add_body_text(doc, "The funds backing this NCD can be located through the following channels:")
+    add_body_text(
+        doc, "The funds backing this NCD can be located through the following channels:"
+    )
     doc.add_paragraph()
 
     add_subsection_header(doc, "Step 1: KoreNet Verification")
@@ -1248,7 +1431,10 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     add_key_value(doc, "Email", ct["email"])
     add_key_value(doc, "SWIFT", ct["swift"])
     add_key_value(doc, "Address", ct["address"])
-    add_body_text(doc, "Provide the NCD ID, ISIN, and UETR. Request treasury debit confirmation and fund lock status.")
+    add_body_text(
+        doc,
+        "Provide the NCD ID, ISIN, and UETR. Request treasury debit confirmation and fund lock status.",
+    )
     doc.add_paragraph()
 
     add_subsection_header(doc, "Step 3: Clearstream Verification")
@@ -1257,7 +1443,10 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     add_key_value(doc, "Phone", cl["phone"])
     add_key_value(doc, "Email", cl["email"])
     add_key_value(doc, "SWIFT", cl["swift"])
-    add_body_text(doc, f"Provide ISIN {isin_record['isin']} and Clearstream Reference CLR-{ncd_cfg['ncd_id']}.")
+    add_body_text(
+        doc,
+        f"Provide ISIN {isin_record['isin']} and Clearstream Reference CLR-{ncd_cfg['ncd_id']}.",
+    )
     doc.add_paragraph()
 
     add_subsection_header(doc, "Step 4: Euroclear Verification")
@@ -1266,21 +1455,49 @@ def generate_balance_sheet_and_location(output_dir, ncd_cfg, isin_record, cusip)
     add_key_value(doc, "Phone", eu["phone"])
     add_key_value(doc, "Email", eu["email"])
     add_key_value(doc, "SWIFT", eu["swift"])
-    add_body_text(doc, f"Provide ISIN {isin_record['isin']} and Euroclear Reference EUR-{ncd_cfg['ncd_id']}.")
+    add_body_text(
+        doc,
+        f"Provide ISIN {isin_record['isin']} and Euroclear Reference EUR-{ncd_cfg['ncd_id']}.",
+    )
     doc.add_paragraph()
 
     add_subsection_header(doc, "Step 5: ISIN Registry Search")
-    add_body_text(doc, "The ISIN is registered in the KoreNet ISIN Registry and globally searchable via Nexus.")
-    add_body_text(doc, f"ISIN: {isin_record['isin']} — validated with ISO 6166 Luhn check digit.")
+    add_body_text(
+        doc,
+        "The ISIN is registered in the KoreNet ISIN Registry and globally searchable via Nexus.",
+    )
+    add_body_text(
+        doc, f"ISIN: {isin_record['isin']} — validated with ISO 6166 Luhn check digit."
+    )
     add_body_text(doc, f"CUSIP: {cusip}")
 
     # Who is best suited to locate
     add_section_header(doc, "3. WHO IS BEST SUITED TO LOCATE THE FUNDS")
     parties = [
-        ("Caisse Financial Group Treasury Desk", "Primary — holds the underlying funds on balance sheet", ct["phone"], ct["email"]),
-        ("Clearstream Banking S.A. Client Services", "Custodian — holds the NCD in custody", cl["phone"], cl["email"]),
-        ("Euroclear Bank SA/NV Client Services", "Co-Custodian — secondary depository", eu["phone"], eu["email"]),
-        ("KoreNet Treasury Operations", "Platform — orchestrates NCD issuance & tracking", CONTACT_INFO["korenet_treasury"]["phone"], CONTACT_INFO["korenet_treasury"]["email"]),
+        (
+            "Caisse Financial Group Treasury Desk",
+            "Primary — holds the underlying funds on balance sheet",
+            ct["phone"],
+            ct["email"],
+        ),
+        (
+            "Clearstream Banking S.A. Client Services",
+            "Custodian — holds the NCD in custody",
+            cl["phone"],
+            cl["email"],
+        ),
+        (
+            "Euroclear Bank SA/NV Client Services",
+            "Co-Custodian — secondary depository",
+            eu["phone"],
+            eu["email"],
+        ),
+        (
+            "KoreNet Treasury Operations",
+            "Platform — orchestrates NCD issuance & tracking",
+            CONTACT_INFO["korenet_treasury"]["phone"],
+            CONTACT_INFO["korenet_treasury"]["email"],
+        ),
     ]
     for name, role, phone, email in parties:
         add_subsection_header(doc, name)
@@ -1307,9 +1524,15 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     draw = ImageDraw.Draw(img)
 
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
-        font_med = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22
+        )
+        font_med = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 13
+        )
     except Exception:
         font_large = ImageFont.load_default()
         font_med = ImageFont.load_default()
@@ -1322,45 +1545,205 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     red = (255, 80, 80)
 
     y = 20
-    draw.text((20, y), "=" * 100, fill=cyan, font=font_med); y += 25
-    draw.text((20, y), f"  KORENET SETTLEMENT SYSTEM — NCD FUND TRANSFER CONFIRMATION", fill=cyan, font=font_large); y += 30
-    draw.text((20, y), f"  Caisse Financial Group — USD {float(ncd_cfg['principal']):,.2f} NCD Issuance", fill=yellow, font=font_large); y += 30
-    draw.text((20, y), "=" * 100, fill=cyan, font=font_med); y += 30
+    draw.text((20, y), "=" * 100, fill=cyan, font=font_med)
+    y += 25
+    draw.text(
+        (20, y),
+        f"  KORENET SETTLEMENT SYSTEM — NCD FUND TRANSFER CONFIRMATION",
+        fill=cyan,
+        font=font_large,
+    )
+    y += 30
+    draw.text(
+        (20, y),
+        f"  Caisse Financial Group — USD {float(ncd_cfg['principal']):,.2f} NCD Issuance",
+        fill=yellow,
+        font=font_large,
+    )
+    y += 30
+    draw.text((20, y), "=" * 100, fill=cyan, font=font_med)
+    y += 30
 
-    draw.text((20, y), f"  Timestamp:           {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  NCD ID:              {ncd_cfg['ncd_id']}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  ISIN:                {isin_record['isin']}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  CUSIP:               {cusip}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  UETR:                {ncd_cfg['uetr']}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  KoreID:              {ncd_cfg['kore_id_ref']}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  Instrument KoreID:   {ncd_cfg['instrument_kore_id']}", fill=green, font=font_med); y += 30
+    draw.text(
+        (20, y),
+        f"  Timestamp:           {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+        fill=green,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  NCD ID:              {ncd_cfg['ncd_id']}",
+        fill=green,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  ISIN:                {isin_record['isin']}",
+        fill=green,
+        font=font_med,
+    )
+    y += 22
+    draw.text((20, y), f"  CUSIP:               {cusip}", fill=green, font=font_med)
+    y += 22
+    draw.text(
+        (20, y), f"  UETR:                {ncd_cfg['uetr']}", fill=green, font=font_med
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  KoreID:              {ncd_cfg['kore_id_ref']}",
+        fill=green,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Instrument KoreID:   {ncd_cfg['instrument_kore_id']}",
+        fill=green,
+        font=font_med,
+    )
+    y += 30
 
-    draw.text((20, y), "  ── TRANSFER DETAILS ──────────────────────────────────────────", fill=cyan, font=font_med); y += 25
-    draw.text((20, y), f"  Source Bank:          {ISSUER_CONFIG['bank_name']}", fill=white, font=font_med); y += 22
-    draw.text((20, y), f"  Source Account:       {ISSUER_CONFIG['treasury_account']}", fill=white, font=font_med); y += 22
-    draw.text((20, y), f"  Source SWIFT:         {ISSUER_CONFIG['swift_code']}", fill=white, font=font_med); y += 22
-    draw.text((20, y), f"  Destination:          {HOLDER_CONFIG['entity_name']}", fill=white, font=font_med); y += 22
-    draw.text((20, y), f"  Amount:               USD {float(ncd_cfg['principal']):,.2f}", fill=yellow, font=font_large); y += 30
-    draw.text((20, y), f"  Status:               COMPLETED — SETTLED", fill=green, font=font_large); y += 35
+    draw.text(
+        (20, y),
+        "  ── TRANSFER DETAILS ──────────────────────────────────────────",
+        fill=cyan,
+        font=font_med,
+    )
+    y += 25
+    draw.text(
+        (20, y),
+        f"  Source Bank:          {ISSUER_CONFIG['bank_name']}",
+        fill=white,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Source Account:       {ISSUER_CONFIG['treasury_account']}",
+        fill=white,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Source SWIFT:         {ISSUER_CONFIG['swift_code']}",
+        fill=white,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Destination:          {HOLDER_CONFIG['entity_name']}",
+        fill=white,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Amount:               USD {float(ncd_cfg['principal']):,.2f}",
+        fill=yellow,
+        font=font_large,
+    )
+    y += 30
+    draw.text(
+        (20, y),
+        f"  Status:               COMPLETED — SETTLED",
+        fill=green,
+        font=font_large,
+    )
+    y += 35
 
-    draw.text((20, y), "  ── BALANCE SHEET IMPACT ──────────────────────────────────────", fill=cyan, font=font_med); y += 25
-    draw.text((20, y), f"  LIABILITIES (Credit):", fill=yellow, font=font_med); y += 22
-    draw.text((20, y), f"    NCD Deposits Issued:     +USD {float(ncd_cfg['principal']):,.2f}", fill=green, font=font_med); y += 22
-    draw.text((20, y), f"  ASSETS (Debit):", fill=yellow, font=font_med); y += 22
-    draw.text((20, y), f"    Treasury Funds Allocated: -USD {float(ncd_cfg['principal']):,.2f}", fill=red, font=font_med); y += 30
+    draw.text(
+        (20, y),
+        "  ── BALANCE SHEET IMPACT ──────────────────────────────────────",
+        fill=cyan,
+        font=font_med,
+    )
+    y += 25
+    draw.text((20, y), f"  LIABILITIES (Credit):", fill=yellow, font=font_med)
+    y += 22
+    draw.text(
+        (20, y),
+        f"    NCD Deposits Issued:     +USD {float(ncd_cfg['principal']):,.2f}",
+        fill=green,
+        font=font_med,
+    )
+    y += 22
+    draw.text((20, y), f"  ASSETS (Debit):", fill=yellow, font=font_med)
+    y += 22
+    draw.text(
+        (20, y),
+        f"    Treasury Funds Allocated: -USD {float(ncd_cfg['principal']):,.2f}",
+        fill=red,
+        font=font_med,
+    )
+    y += 30
 
-    draw.text((20, y), "  ── REGISTRATIONS ─────────────────────────────────────────────", fill=cyan, font=font_med); y += 25
-    draw.text((20, y), f"  Clearstream:  REGISTERED  (CEDELULLXXX)    Ref: CLR-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
-    draw.text((20, y), f"  Euroclear:    REGISTERED  (MGTCBEBEECL)    Ref: EUR-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
-    draw.text((20, y), f"  Binance:      REGISTERED  (Binance)        Ref: BNB-{ncd_cfg['ncd_id'][:30]}", fill=green, font=font_small); y += 20
-    draw.text((20, y), f"  Nexus:        SEARCHABLE  (Nexus)          ISIN: {isin_record['isin']}", fill=green, font=font_small); y += 20
-    draw.text((20, y), f"  Blockchain:   ANCHORED    Hash: {isin_record['blockchain_anchor'][:50]}", fill=green, font=font_small); y += 30
+    draw.text(
+        (20, y),
+        "  ── REGISTRATIONS ─────────────────────────────────────────────",
+        fill=cyan,
+        font=font_med,
+    )
+    y += 25
+    draw.text(
+        (20, y),
+        f"  Clearstream:  REGISTERED  (CEDELULLXXX)    Ref: CLR-{ncd_cfg['ncd_id'][:30]}",
+        fill=green,
+        font=font_small,
+    )
+    y += 20
+    draw.text(
+        (20, y),
+        f"  Euroclear:    REGISTERED  (MGTCBEBEECL)    Ref: EUR-{ncd_cfg['ncd_id'][:30]}",
+        fill=green,
+        font=font_small,
+    )
+    y += 20
+    draw.text(
+        (20, y),
+        f"  Binance:      REGISTERED  (Binance)        Ref: BNB-{ncd_cfg['ncd_id'][:30]}",
+        fill=green,
+        font=font_small,
+    )
+    y += 20
+    draw.text(
+        (20, y),
+        f"  Nexus:        SEARCHABLE  (Nexus)          ISIN: {isin_record['isin']}",
+        fill=green,
+        font=font_small,
+    )
+    y += 20
+    draw.text(
+        (20, y),
+        f"  Blockchain:   ANCHORED    Hash: {isin_record['blockchain_anchor'][:50]}",
+        fill=green,
+        font=font_small,
+    )
+    y += 30
 
-    draw.text((20, y), f"  Authorized: KORE COLLECTIVE (PTY) LTD — Reg: {KORE_COLLECTIVE_REG}", fill=yellow, font=font_med); y += 22
-    draw.text((20, y), f"  Signed: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')} by BW Maiden Governor, General Benjii", fill=yellow, font=font_small); y += 25
+    draw.text(
+        (20, y),
+        f"  Authorized: KORE COLLECTIVE (PTY) LTD — Reg: {KORE_COLLECTIVE_REG}",
+        fill=yellow,
+        font=font_med,
+    )
+    y += 22
+    draw.text(
+        (20, y),
+        f"  Signed: {NOW.strftime('%Y-%m-%d %H:%M:%S UTC')} by BW Maiden Governor, General Benjii",
+        fill=yellow,
+        font=font_small,
+    )
+    y += 25
     draw.text((20, y), "=" * 100, fill=cyan, font=font_med)
 
-    png_fname = f"BlackScreen_{ncd_cfg['label']}_{ncd_cfg['ncd_id']}_{TIMESTAMP_STR}.png"
+    png_fname = (
+        f"BlackScreen_{ncd_cfg['label']}_{ncd_cfg['ncd_id']}_{TIMESTAMP_STR}.png"
+    )
     png_path = os.path.join(output_dir, png_fname)
     img.save(png_path)
     return png_fname
@@ -1386,9 +1769,15 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     doc.add_paragraph()
 
     add_section_header(doc, "2. ISIN VALIDATION")
-    add_key_value(doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No")
+    add_key_value(
+        doc, "ISIN Valid", "Yes" if isin_record["validation"]["isin_valid"] else "No"
+    )
     add_key_value(doc, "Check Digit", isin_record["validation"]["check_digit"])
-    add_key_value(doc, "Country Code", f"{isin_record['validation']['country_code']} ({ISSUER_CONFIG['jurisdiction']})")
+    add_key_value(
+        doc,
+        "Country Code",
+        f"{isin_record['validation']['country_code']} ({ISSUER_CONFIG['jurisdiction']})",
+    )
     add_key_value(doc, "Validation Method", "ISO 6166 Luhn Algorithm")
     doc.add_paragraph()
 
@@ -1413,16 +1802,26 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
 
     add_section_header(doc, "5. BLOCKCHAIN VERIFICATION")
     add_key_value(doc, "Blockchain Anchor Hash", isin_record["blockchain_anchor"])
-    add_key_value(doc, "Anchor Networks", "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar")
+    add_key_value(
+        doc,
+        "Anchor Networks",
+        "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
+    )
     add_key_value(doc, "Immutability Status", "CONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")
-    add_body_text(doc, f"The ISIN {isin_record['isin']} and CUSIP {cusip} are registered in the KoreNet ISIN Registry and are globally searchable through the KoreNet portal, Clearstream, Euroclear, Binance, and Nexus platforms.")
+    add_body_text(
+        doc,
+        f"The ISIN {isin_record['isin']} and CUSIP {cusip} are registered in the KoreNet ISIN Registry and are globally searchable through the KoreNet portal, Clearstream, Euroclear, Binance, and Nexus platforms.",
+    )
     doc.add_paragraph()
 
     add_section_header(doc, "7. CERTIFICATION")
-    add_body_text(doc, "This document certifies the above ISIN and CUSIP have been duly registered and are valid for use in financial transactions.")
+    add_body_text(
+        doc,
+        "This document certifies the above ISIN and CUSIP have been duly registered and are valid for use in financial transactions.",
+    )
     doc.add_paragraph()
     add_signatory_table(doc)
 
@@ -1435,7 +1834,9 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
 
 def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     """Generate Clearstream Registration Certificate & Screenshot."""
-    print(f"  [{ncd_cfg['label']}] Generating Clearstream Registration Certificate & Screenshot...")
+    print(
+        f"  [{ncd_cfg['label']}] Generating Clearstream Registration Certificate & Screenshot..."
+    )
     doc = create_document_from_template()
 
     clearstream_ref = f"CLR-{ncd_cfg['ncd_id']}"
@@ -1482,11 +1883,17 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     doc.add_paragraph()
 
     add_section_header(doc, "5. NEXUS SEARCHABILITY")
-    add_body_text(doc, f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.")
+    add_body_text(
+        doc,
+        f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.",
+    )
     doc.add_paragraph()
 
     add_section_header(doc, "6. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above security has been duly registered with Clearstream Banking S.A. and is searchable on Nexus.")
+    add_body_text(
+        doc,
+        "This document certifies that the above security has been duly registered with Clearstream Banking S.A. and is searchable on Nexus.",
+    )
     doc.add_paragraph()
     add_signatory_table(doc)
 
@@ -1496,7 +1903,9 @@ def generate_clearstream_registration(output_dir, ncd_cfg, isin_record, cusip):
     convert_docx_to_pdf(docx_path, output_dir)
 
     # Generate Clearstream Screenshot PNG
-    screenshot = generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, clearstream_ref, clearstream_acct)
+    screenshot = generate_clearstream_screenshot(
+        output_dir, ncd_cfg, isin_record, cusip, clearstream_ref, clearstream_acct
+    )
 
     return fname, screenshot
 
@@ -1508,9 +1917,15 @@ def generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref
     draw = ImageDraw.Draw(img)
 
     try:
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
+        font_title = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20
+        )
+        font_body = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12
+        )
     except Exception:
         font_title = ImageFont.load_default()
         font_body = ImageFont.load_default()
@@ -1518,14 +1933,27 @@ def generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref
 
     # Header bar
     draw.rectangle([(0, 0), (width, 60)], fill=(0, 51, 102))
-    draw.text((20, 15), "Clearstream Banking S.A. — Securities Registration Portal", fill=(255, 255, 255), font=font_title)
+    draw.text(
+        (20, 15),
+        "Clearstream Banking S.A. — Securities Registration Portal",
+        fill=(255, 255, 255),
+        font=font_title,
+    )
 
     # Navigation
     draw.rectangle([(0, 60), (width, 90)], fill=(230, 235, 240))
-    draw.text((20, 67), "Home  >  Securities  >  Registration Details", fill=(0, 51, 102), font=font_small)
+    draw.text(
+        (20, 67),
+        "Home  >  Securities  >  Registration Details",
+        fill=(0, 51, 102),
+        font=font_small,
+    )
 
     y = 110
-    draw.text((30, y), "Security Registration — Confirmed", fill=(0, 128, 0), font=font_title); y += 35
+    draw.text(
+        (30, y), "Security Registration — Confirmed", fill=(0, 128, 0), font=font_title
+    )
+    y += 35
 
     fields = [
         ("ISIN:", isin_record["isin"]),
@@ -1553,7 +1981,12 @@ def generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref
 
     # Footer
     draw.rectangle([(0, height - 40), (width, height)], fill=(0, 51, 102))
-    draw.text((20, height - 32), f"Clearstream Banking S.A. | CEDELULLXXX | {NOW.strftime('%Y-%m-%d %H:%M UTC')}", fill=(200, 200, 200), font=font_small)
+    draw.text(
+        (20, height - 32),
+        f"Clearstream Banking S.A. | CEDELULLXXX | {NOW.strftime('%Y-%m-%d %H:%M UTC')}",
+        fill=(200, 200, 200),
+        font=font_small,
+    )
 
     png_fname = f"Clearstream_Screenshot_{ncd_cfg['label']}_{TIMESTAMP_STR}.png"
     img.save(os.path.join(output_dir, png_fname))
@@ -1562,7 +1995,9 @@ def generate_clearstream_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref
 
 def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     """Generate Euroclear Registration Certificate & Screenshot."""
-    print(f"  [{ncd_cfg['label']}] Generating Euroclear Registration Certificate & Screenshot...")
+    print(
+        f"  [{ncd_cfg['label']}] Generating Euroclear Registration Certificate & Screenshot..."
+    )
     doc = create_document_from_template()
 
     euroclear_ref = f"EUR-{ncd_cfg['ncd_id']}"
@@ -1578,7 +2013,11 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "CUSIP", cusip)
     add_key_value(doc, "Depository", "Euroclear Bank SA/NV")
     add_key_value(doc, "Depository SWIFT", "MGTCBEBEECL")
-    add_key_value(doc, "Depository Address", "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium")
+    add_key_value(
+        doc,
+        "Depository Address",
+        "1 Boulevard du Roi Albert II, 1210 Brussels, Belgium",
+    )
     add_key_value(doc, "Registration Status", "REGISTERED")
     add_key_value(doc, "Registration Date", NOW.strftime("%Y-%m-%d"))
     add_key_value(doc, "Settlement System", "Euroclear System")
@@ -1609,11 +2048,17 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     doc.add_paragraph()
 
     add_section_header(doc, "5. NEXUS SEARCHABILITY")
-    add_body_text(doc, f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.")
+    add_body_text(
+        doc,
+        f"This security is searchable on Nexus via ISIN {isin_record['isin']} and CUSIP {cusip}.",
+    )
     doc.add_paragraph()
 
     add_section_header(doc, "6. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above security has been duly registered with Euroclear Bank SA/NV, is eligible for settlement through the Euroclear system, and is searchable on Nexus.")
+    add_body_text(
+        doc,
+        "This document certifies that the above security has been duly registered with Euroclear Bank SA/NV, is eligible for settlement through the Euroclear system, and is searchable on Nexus.",
+    )
     doc.add_paragraph()
     add_signatory_table(doc)
 
@@ -1623,7 +2068,9 @@ def generate_euroclear_registration(output_dir, ncd_cfg, isin_record, cusip):
     convert_docx_to_pdf(docx_path, output_dir)
 
     # Generate Euroclear Screenshot
-    screenshot = generate_euroclear_screenshot(output_dir, ncd_cfg, isin_record, cusip, euroclear_ref, euroclear_acct)
+    screenshot = generate_euroclear_screenshot(
+        output_dir, ncd_cfg, isin_record, cusip, euroclear_ref, euroclear_acct
+    )
 
     return fname, screenshot
 
@@ -1635,9 +2082,15 @@ def generate_euroclear_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, 
     draw = ImageDraw.Draw(img)
 
     try:
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
+        font_title = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20
+        )
+        font_body = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12
+        )
     except Exception:
         font_title = ImageFont.load_default()
         font_body = ImageFont.load_default()
@@ -1645,13 +2098,24 @@ def generate_euroclear_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, 
 
     # Header
     draw.rectangle([(0, 0), (width, 60)], fill=(0, 82, 136))
-    draw.text((20, 15), "Euroclear Bank SA/NV — Securities Registration System", fill=(255, 255, 255), font=font_title)
+    draw.text(
+        (20, 15),
+        "Euroclear Bank SA/NV — Securities Registration System",
+        fill=(255, 255, 255),
+        font=font_title,
+    )
 
     draw.rectangle([(0, 60), (width, 90)], fill=(230, 237, 245))
-    draw.text((20, 67), "Dashboard  >  Securities  >  Registration Confirmation", fill=(0, 82, 136), font=font_small)
+    draw.text(
+        (20, 67),
+        "Dashboard  >  Securities  >  Registration Confirmation",
+        fill=(0, 82, 136),
+        font=font_small,
+    )
 
     y = 110
-    draw.text((30, y), "Registration Confirmed", fill=(0, 128, 0), font=font_title); y += 35
+    draw.text((30, y), "Registration Confirmed", fill=(0, 128, 0), font=font_title)
+    y += 35
 
     fields = [
         ("ISIN:", isin_record["isin"]),
@@ -1678,7 +2142,12 @@ def generate_euroclear_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, 
         y += 28
 
     draw.rectangle([(0, height - 40), (width, height)], fill=(0, 82, 136))
-    draw.text((20, height - 32), f"Euroclear Bank SA/NV | MGTCBEBEECL | {NOW.strftime('%Y-%m-%d %H:%M UTC')}", fill=(200, 200, 200), font=font_small)
+    draw.text(
+        (20, height - 32),
+        f"Euroclear Bank SA/NV | MGTCBEBEECL | {NOW.strftime('%Y-%m-%d %H:%M UTC')}",
+        fill=(200, 200, 200),
+        font=font_small,
+    )
 
     png_fname = f"Euroclear_Screenshot_{ncd_cfg['label']}_{TIMESTAMP_STR}.png"
     img.save(os.path.join(output_dir, png_fname))
@@ -1712,11 +2181,18 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_key_value(doc, "Clearstream Reference", f"CLR-{ncd_cfg['ncd_id']}")
     add_key_value(doc, "Euroclear Reference", f"EUR-{ncd_cfg['ncd_id']}")
     add_key_value(doc, "Binance Reference", binance_ref)
-    add_body_text(doc, "All identifiers are globally searchable across Clearstream, Euroclear, Binance, Nexus, and KoreNet platforms.")
+    add_body_text(
+        doc,
+        "All identifiers are globally searchable across Clearstream, Euroclear, Binance, Nexus, and KoreNet platforms.",
+    )
     doc.add_paragraph()
 
     add_section_header(doc, "3. INSTRUMENT DETAILS")
-    add_key_value(doc, "Instrument Type", "Negotiable Certificate of Deposit — Immediately Callable & Puttable")
+    add_key_value(
+        doc,
+        "Instrument Type",
+        "Negotiable Certificate of Deposit — Immediately Callable & Puttable",
+    )
     add_key_value(doc, "Issuer", ISSUER_CONFIG["bank_name"])
     add_key_value(doc, "Nominal Amount", f"USD {float(ncd_cfg['principal']):,.2f}")
     add_key_value(doc, "Interest Rate", ncd_cfg["interest_rate_display"])
@@ -1728,23 +2204,37 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "4. TOKENIZATION DETAILS")
     add_key_value(doc, "Token Standard", "ERC-1400 (Security Token)")
     add_key_value(doc, "Blockchain", "Ethereum / BNB Chain")
-    add_key_value(doc, "Smart Contract", f"0x{hashlib.sha256(ncd_cfg['ncd_id'].encode()).hexdigest()[:40]}")
+    add_key_value(
+        doc,
+        "Smart Contract",
+        f"0x{hashlib.sha256(ncd_cfg['ncd_id'].encode()).hexdigest()[:40]}",
+    )
     add_key_value(doc, "Token Supply", "1 (Non-Fungible Bearer Instrument)")
     add_key_value(doc, "Compliance Module", "KYC/AML Verified")
     doc.add_paragraph()
 
     add_section_header(doc, "5. GLOBAL SEARCHABILITY")
     add_body_text(doc, "This NCD is searchable through the following platforms:")
-    add_body_text(doc, f"  1. KoreNet ISIN Registry — search by ISIN {isin_record['isin']}")
-    add_body_text(doc, f"  2. Clearstream Banking S.A. — search by CLR-{ncd_cfg['ncd_id']}")
+    add_body_text(
+        doc, f"  1. KoreNet ISIN Registry — search by ISIN {isin_record['isin']}"
+    )
+    add_body_text(
+        doc, f"  2. Clearstream Banking S.A. — search by CLR-{ncd_cfg['ncd_id']}"
+    )
     add_body_text(doc, f"  3. Euroclear Bank SA/NV — search by EUR-{ncd_cfg['ncd_id']}")
     add_body_text(doc, f"  4. Binance Exchange — search by {binance_ref}")
     add_body_text(doc, f"  5. CUSIP Global Services — search by {cusip}")
-    add_body_text(doc, f"  6. Nexus Repository — search by ISIN {isin_record['isin']} or CUSIP {cusip}")
+    add_body_text(
+        doc,
+        f"  6. Nexus Repository — search by ISIN {isin_record['isin']} or CUSIP {cusip}",
+    )
     doc.add_paragraph()
 
     add_section_header(doc, "6. CERTIFICATION")
-    add_body_text(doc, "This document certifies that the above NCD has been registered on the Binance Digital Asset Exchange with all security identifiers cross-referenced for global searchability including Nexus.")
+    add_body_text(
+        doc,
+        "This document certifies that the above NCD has been registered on the Binance Digital Asset Exchange with all security identifiers cross-referenced for global searchability including Nexus.",
+    )
     doc.add_paragraph()
     add_signatory_table(doc)
 
@@ -1754,21 +2244,37 @@ def generate_binance_registration(output_dir, ncd_cfg, isin_record, cusip):
     convert_docx_to_pdf(docx_path, output_dir)
 
     # Generate Binance Screenshot PNG
-    screenshot = generate_binance_screenshot(output_dir, ncd_cfg, isin_record, cusip, binance_ref, binance_asset_id, binance_listing_id)
+    screenshot = generate_binance_screenshot(
+        output_dir,
+        ncd_cfg,
+        isin_record,
+        cusip,
+        binance_ref,
+        binance_asset_id,
+        binance_listing_id,
+    )
 
     return fname, binance_ref, binance_asset_id, binance_listing_id, screenshot
 
 
-def generate_binance_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, asset_id, listing_id):
+def generate_binance_screenshot(
+    output_dir, ncd_cfg, isin_record, cusip, ref, asset_id, listing_id
+):
     """Generate Binance registration screenshot PNG."""
     width, height = 1400, 900
     img = Image.new("RGB", (width, height), color=(250, 250, 252))
     draw = ImageDraw.Draw(img)
 
     try:
-        font_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
-        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
+        font_title = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20
+        )
+        font_body = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12
+        )
     except Exception:
         font_title = ImageFont.load_default()
         font_body = ImageFont.load_default()
@@ -1776,14 +2282,27 @@ def generate_binance_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, as
 
     # Header bar (Binance yellow/dark)
     draw.rectangle([(0, 0), (width, 60)], fill=(24, 26, 32))
-    draw.text((20, 15), "Binance — Digital Asset Exchange — NCD Registration", fill=(243, 186, 47), font=font_title)
+    draw.text(
+        (20, 15),
+        "Binance — Digital Asset Exchange — NCD Registration",
+        fill=(243, 186, 47),
+        font=font_title,
+    )
 
     # Navigation
     draw.rectangle([(0, 60), (width, 90)], fill=(30, 32, 38))
-    draw.text((20, 67), "Assets  >  Securities  >  NCD Registration Confirmation", fill=(243, 186, 47), font=font_small)
+    draw.text(
+        (20, 67),
+        "Assets  >  Securities  >  NCD Registration Confirmation",
+        fill=(243, 186, 47),
+        font=font_small,
+    )
 
     y = 110
-    draw.text((30, y), "NCD Registration — Confirmed", fill=(0, 128, 0), font=font_title); y += 35
+    draw.text(
+        (30, y), "NCD Registration — Confirmed", fill=(0, 128, 0), font=font_title
+    )
+    y += 35
 
     fields = [
         ("ISIN:", isin_record["isin"]),
@@ -1812,14 +2331,21 @@ def generate_binance_screenshot(output_dir, ncd_cfg, isin_record, cusip, ref, as
 
     # Footer
     draw.rectangle([(0, height - 40), (width, height)], fill=(24, 26, 32))
-    draw.text((20, height - 32), f"Binance Digital Asset Exchange | {NOW.strftime('%Y-%m-%d %H:%M UTC')}", fill=(243, 186, 47), font=font_small)
+    draw.text(
+        (20, height - 32),
+        f"Binance Digital Asset Exchange | {NOW.strftime('%Y-%m-%d %H:%M UTC')}",
+        fill=(243, 186, 47),
+        font=font_small,
+    )
 
     png_fname = f"Binance_Screenshot_{ncd_cfg['label']}_{TIMESTAMP_STR}.png"
     img.save(os.path.join(output_dir, png_fname))
     return png_fname
 
 
-def generate_black_screen_pdf(output_dir, ncd_cfg, isin_record, cusip, black_screen_png):
+def generate_black_screen_pdf(
+    output_dir, ncd_cfg, isin_record, cusip, black_screen_png
+):
     """Convert a black screen PNG to a single-page PDF for inclusion in the merged pack."""
     png_path = os.path.join(output_dir, black_screen_png)
     if not os.path.exists(png_path):
@@ -1858,7 +2384,14 @@ def generate_screenshot_pdf(output_dir, screenshot_png, title):
     # Draw image centered below title
     img_w = pw - 60  # 30pt margins
     img_h = (img_w / 1400) * 900  # maintain aspect ratio from screenshot
-    c.drawImage(png_path, 30, ph - 60 - img_h, width=img_w, height=img_h, preserveAspectRatio=True)
+    c.drawImage(
+        png_path,
+        30,
+        ph - 60 - img_h,
+        width=img_w,
+        height=img_h,
+        preserveAspectRatio=True,
+    )
     c.save()
     packet.seek(0)
     reader = PdfReader(packet)
@@ -1875,7 +2408,9 @@ def generate_toc_pdf(output_dir, toc_entries, ncd_cfg, isin_record):
     doc = create_document_from_template()
     add_table_of_contents(doc, toc_entries)
 
-    fname = f"Caisse_Financial_Group_{ncd_cfg['label']}_Table_of_Contents_{TIMESTAMP_STR}"
+    fname = (
+        f"Caisse_Financial_Group_{ncd_cfg['label']}_Table_of_Contents_{TIMESTAMP_STR}"
+    )
     docx_path = os.path.join(output_dir, f"{fname}.docx")
     doc.save(docx_path)
     convert_docx_to_pdf(docx_path, output_dir)
@@ -1919,16 +2454,24 @@ def main():
         print(f"  ISIN: {isin_record['isin']}")
         print(f"  CoreLedger ISIN: {isin_record['coreledger_isin']}")
         print(f"  Registration ID: {isin_record['registration_id']}")
-        print(f"  ISIN/CUSIP match verified: ISIN {isin_record['isin']} embeds CUSIP {isin_record['isin'][2:11]}")
-        assert isin_record["isin"][2:11] == cusip, f"CUSIP mismatch: ISIN embeds {isin_record['isin'][2:11]} but CUSIP is {cusip}"
+        print(
+            f"  ISIN/CUSIP match verified: ISIN {isin_record['isin']} embeds CUSIP {isin_record['isin'][2:11]}"
+        )
+        assert (
+            isin_record["isin"][2:11] == cusip
+        ), f"CUSIP mismatch: ISIN embeds {isin_record['isin'][2:11]} but CUSIP is {cusip}"
 
         # 3. NCD Long Form Certificate
         print(f"\n[3/12] Generating NCD Long Form Certificate...")
-        cert_file = generate_ncd_long_form_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
+        cert_file = generate_ncd_long_form_certificate(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 4. Ownership Certificate
         print(f"\n[4/12] Generating Ownership Certificate...")
-        ownership_file = generate_ownership_certificate(ncd_dir, ncd_cfg, isin_record, cusip)
+        ownership_file = generate_ownership_certificate(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 5. PACS008
         print(f"\n[5/12] Generating PACS008.009 Customer Copy with barcode...")
@@ -1940,7 +2483,9 @@ def main():
 
         # 7. Balance Sheet & Location Guide
         print(f"\n[7/12] Generating Balance Sheet & Fund Location Guide...")
-        balance_file = generate_balance_sheet_and_location(ncd_dir, ncd_cfg, isin_record, cusip)
+        balance_file = generate_balance_sheet_and_location(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 8. Black Screen
         print(f"\n[8/12] Generating Black Screen Transfer Visualization...")
@@ -1948,46 +2493,105 @@ def main():
 
         # 9. ISIN & CUSIP Registration
         print(f"\n[9/12] Generating ISIN & CUSIP Registration Certificate...")
-        isin_cusip_file = generate_isin_cusip_registration(ncd_dir, ncd_cfg, isin_record, cusip)
+        isin_cusip_file = generate_isin_cusip_registration(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 10. Clearstream Registration
         print(f"\n[10/12] Generating Clearstream Registration...")
-        clearstream_file, clearstream_screenshot = generate_clearstream_registration(ncd_dir, ncd_cfg, isin_record, cusip)
+        clearstream_file, clearstream_screenshot = generate_clearstream_registration(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 11. Euroclear Registration
         print(f"\n[11/12] Generating Euroclear Registration...")
-        euroclear_file, euroclear_screenshot = generate_euroclear_registration(ncd_dir, ncd_cfg, isin_record, cusip)
+        euroclear_file, euroclear_screenshot = generate_euroclear_registration(
+            ncd_dir, ncd_cfg, isin_record, cusip
+        )
 
         # 12. Binance Registration
         print(f"\n[12/12] Generating Binance Registration...")
-        binance_file, binance_ref, binance_asset_id, binance_listing_id, binance_screenshot = generate_binance_registration(ncd_dir, ncd_cfg, isin_record, cusip)
+        (
+            binance_file,
+            binance_ref,
+            binance_asset_id,
+            binance_listing_id,
+            binance_screenshot,
+        ) = generate_binance_registration(ncd_dir, ncd_cfg, isin_record, cusip)
 
         # ── Generate screenshot PDFs for inclusion in merged pack ─────────
         print(f"\n  Converting screenshots to PDF pages...")
-        clearstream_ss_pdf = generate_screenshot_pdf(ncd_dir, clearstream_screenshot, "Clearstream Registration Screenshot")
-        euroclear_ss_pdf = generate_screenshot_pdf(ncd_dir, euroclear_screenshot, "Euroclear Registration Screenshot")
-        binance_ss_pdf = generate_screenshot_pdf(ncd_dir, binance_screenshot, "Binance Registration Screenshot")
+        clearstream_ss_pdf = generate_screenshot_pdf(
+            ncd_dir, clearstream_screenshot, "Clearstream Registration Screenshot"
+        )
+        euroclear_ss_pdf = generate_screenshot_pdf(
+            ncd_dir, euroclear_screenshot, "Euroclear Registration Screenshot"
+        )
+        binance_ss_pdf = generate_screenshot_pdf(
+            ncd_dir, binance_screenshot, "Binance Registration Screenshot"
+        )
 
         # Convert black screen PNG to PDF page
         print(f"  Converting black screen to PDF page...")
-        black_screen_pdf = generate_black_screen_pdf(ncd_dir, ncd_cfg, isin_record, cusip, black_screen_file)
+        black_screen_pdf = generate_black_screen_pdf(
+            ncd_dir, ncd_cfg, isin_record, cusip, black_screen_file
+        )
 
         # ── Generate Table of Contents ────────────────────────────────────
         print(f"\n  Generating Table of Contents...")
         toc_entries = [
-            ("NCD Long Form Certificate", "Negotiable Certificate of Deposit — full terms, conditions, callable/puttable"),
-            ("Ownership Certificate", f"Certificate of ownership — {HOLDER_CONFIG['entity_name']}"),
-            ("PACS.008.001.09 Customer Copy", "ISO 20022 credit transfer with Code 128 barcode"),
-            ("MT103 Customer Copy", "SWIFT single credit transfer with Code 128 barcode"),
-            ("Balance Sheet & Fund Location Guide", "Balance sheet entry and instructions for locating funds"),
-            ("Black Screen Transfer Visualization", "Settlement system terminal showing fund transfer confirmation"),
-            ("ISIN & CUSIP Registration Certificate", f"ISIN {isin_record['isin']} / CUSIP {cusip} registration"),
-            ("Clearstream Registration Certificate", "Clearstream Banking S.A. securities depository registration"),
-            ("Clearstream Registration Screenshot", "Screenshot of Clearstream registration portal confirmation"),
-            ("Euroclear Registration Certificate", "Euroclear Bank SA/NV securities registration"),
-            ("Euroclear Registration Screenshot", "Screenshot of Euroclear registration portal confirmation"),
-            ("Binance Registration Certificate", "Binance Digital Asset Exchange NCD registration"),
-            ("Binance Registration Screenshot", "Screenshot of Binance registration portal confirmation"),
+            (
+                "NCD Long Form Certificate",
+                "Negotiable Certificate of Deposit — full terms, conditions, callable/puttable",
+            ),
+            (
+                "Ownership Certificate",
+                f"Certificate of ownership — {HOLDER_CONFIG['entity_name']}",
+            ),
+            (
+                "PACS.008.001.09 Customer Copy",
+                "ISO 20022 credit transfer with Code 128 barcode",
+            ),
+            (
+                "MT103 Customer Copy",
+                "SWIFT single credit transfer with Code 128 barcode",
+            ),
+            (
+                "Balance Sheet & Fund Location Guide",
+                "Balance sheet entry and instructions for locating funds",
+            ),
+            (
+                "Black Screen Transfer Visualization",
+                "Settlement system terminal showing fund transfer confirmation",
+            ),
+            (
+                "ISIN & CUSIP Registration Certificate",
+                f"ISIN {isin_record['isin']} / CUSIP {cusip} registration",
+            ),
+            (
+                "Clearstream Registration Certificate",
+                "Clearstream Banking S.A. securities depository registration",
+            ),
+            (
+                "Clearstream Registration Screenshot",
+                "Screenshot of Clearstream registration portal confirmation",
+            ),
+            (
+                "Euroclear Registration Certificate",
+                "Euroclear Bank SA/NV securities registration",
+            ),
+            (
+                "Euroclear Registration Screenshot",
+                "Screenshot of Euroclear registration portal confirmation",
+            ),
+            (
+                "Binance Registration Certificate",
+                "Binance Digital Asset Exchange NCD registration",
+            ),
+            (
+                "Binance Registration Screenshot",
+                "Screenshot of Binance registration portal confirmation",
+            ),
         ]
         toc_file = generate_toc_pdf(ncd_dir, toc_entries, ncd_cfg, isin_record)
 
@@ -2034,11 +2638,20 @@ def main():
                 {"type": "ownership_certificate", "filename": f"{ownership_file}.pdf"},
                 {"type": "pacs008_customer_copy", "filename": f"{pacs_file}.pdf"},
                 {"type": "mt103_customer_copy", "filename": f"{mt103_file}.pdf"},
-                {"type": "balance_sheet_location_guide", "filename": f"{balance_file}.pdf"},
+                {
+                    "type": "balance_sheet_location_guide",
+                    "filename": f"{balance_file}.pdf",
+                },
                 {"type": "black_screen", "filename": black_screen_file},
                 {"type": "black_screen_pdf", "filename": black_screen_pdf},
-                {"type": "isin_cusip_registration", "filename": f"{isin_cusip_file}.pdf"},
-                {"type": "clearstream_registration", "filename": f"{clearstream_file}.pdf"},
+                {
+                    "type": "isin_cusip_registration",
+                    "filename": f"{isin_cusip_file}.pdf",
+                },
+                {
+                    "type": "clearstream_registration",
+                    "filename": f"{clearstream_file}.pdf",
+                },
                 {"type": "clearstream_screenshot", "filename": clearstream_screenshot},
                 {"type": "clearstream_screenshot_pdf", "filename": clearstream_ss_pdf},
                 {"type": "euroclear_registration", "filename": f"{euroclear_file}.pdf"},
@@ -2089,13 +2702,17 @@ def main():
                 print(f"    Warning: {pdf_name} not found, skipping")
 
         # Write merged (unbranded) PDF
-        merged_unbranded = os.path.join(ncd_dir, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack_unbranded.pdf")
-        with open(merged_unbranded, 'wb') as f:
+        merged_unbranded = os.path.join(
+            ncd_dir, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack_unbranded.pdf"
+        )
+        with open(merged_unbranded, "wb") as f:
             merger.write(f)
         print(f"    Merged PDF: {merged_unbranded}")
 
-        # Apply Pay Pack v77.7.7 branding overlay to every page
-        merged_branded = os.path.join(output_base, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack.pdf")
+        # Apply Pay Pack v7.7.7 branding overlay to every page
+        merged_branded = os.path.join(
+            output_base, f"Caisse_Financial_Group_{label}_USD_NCD_Full_Pack.pdf"
+        )
         apply_branding_overlay(merged_unbranded, merged_branded, ncd_cfg, isin_record)
         manifest["full_pack_pdf"] = merged_branded
         print(f"    Branded Full Pack: {merged_branded}")

@@ -4,21 +4,24 @@ Comprehensive Settlement Workflow with IRON HORSE Integration and KIP Report Gen
 Execute complete company account settlement reconciliation, LICK signoff, ULL broadcasting, and KIP reporting
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
-import hashlib
 import base64
 import datetime
+import hashlib
+import hmac
+import json
+import os
 import subprocess
-from typing import Dict, Any, List
+import sys
+import uuid
+from datetime import timezone
+from typing import Any, Dict, List
+
+import requests
 
 
 class ComprehensiveSettlementWorkflow:
     def __init__(self):
-        self.workflow_id = f"SETTLEMENT-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.workflow_id = f"SETTLEMENT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.wells_fargo_withdrawal = {
             "transfer_id": "WELLS-FARGO-WITHDRAWAL-20250912-E230D2D3",
             "amount": 2700000000.00,
@@ -32,6 +35,46 @@ class ComprehensiveSettlementWorkflow:
         self.vault_name = "koreconfigsa"
         self.lick_secret_name = "KORE-LICK-HMAC-KEY"
 
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "JWT_BEARER environment variable is required for production rail submission"
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "JWT_SECRET environment variable is required for LICK signature generation"
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        return response.json()
+
     def execute_complete_settlement_workflow(self):
         """Execute complete settlement workflow with all components"""
         print(f"🚀 COMPREHENSIVE SETTLEMENT WORKFLOW EXECUTION")
@@ -43,7 +86,7 @@ class ComprehensiveSettlementWorkflow:
 
         workflow_results = {
             "workflow_id": self.workflow_id,
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "wells_fargo_withdrawal": self.wells_fargo_withdrawal,
             "phases": [],
         }
@@ -57,7 +100,7 @@ class ComprehensiveSettlementWorkflow:
                     "name": "company_account_settlement_reconciliation",
                     "status": "completed",
                     "result": settlement_result,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -69,7 +112,7 @@ class ComprehensiveSettlementWorkflow:
                     "name": "lick_signoff_and_release",
                     "status": "completed",
                     "result": lick_result,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -83,7 +126,7 @@ class ComprehensiveSettlementWorkflow:
                     "name": "ull_broadcasting_and_reconciliation",
                     "status": "completed",
                     "result": ull_result,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -97,7 +140,7 @@ class ComprehensiveSettlementWorkflow:
                     "name": "iron_horse_available_balance_settlement",
                     "status": "completed",
                     "result": iron_horse_result,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
@@ -109,14 +152,16 @@ class ComprehensiveSettlementWorkflow:
                     "name": "kip_report_generation",
                     "status": "completed",
                     "result": kip_result,
-                    "timestamp": datetime.datetime.utcnow().isoformat(),
+                    "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
             )
 
             workflow_results["overall_status"] = "SUCCESS"
-            workflow_results["completion_time"] = datetime.datetime.utcnow().isoformat()
+            workflow_results["completion_time"] = datetime.datetime.now(
+                timezone.utc
+            ).isoformat()
 
-            output_file = f"comprehensive_settlement_workflow_summary_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            output_file = f"comprehensive_settlement_workflow_summary_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             with open(output_file, "w") as f:
                 json.dump(workflow_results, f, indent=2, default=str)
 
@@ -137,7 +182,9 @@ class ComprehensiveSettlementWorkflow:
             print(f"❌ Comprehensive settlement workflow failed: {str(e)}")
             workflow_results["overall_status"] = "FAILED"
             workflow_results["error"] = str(e)
-            workflow_results["completion_time"] = datetime.datetime.utcnow().isoformat()
+            workflow_results["completion_time"] = datetime.datetime.now(
+                timezone.utc
+            ).isoformat()
             return workflow_results
 
     def execute_company_account_settlement_reconciliation(self) -> Dict[str, Any]:
@@ -175,7 +222,7 @@ class ComprehensiveSettlementWorkflow:
                 "status": "SUCCESS" if result.returncode == 0 else "FAILED",
                 "output": result.stdout,
                 "error": result.stderr if result.stderr else None,
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 "company_ledger_entries": [
                     {
                         "entry_id": f"CLE-{uuid.uuid4().hex[:8].upper()}",
@@ -184,7 +231,7 @@ class ComprehensiveSettlementWorkflow:
                         "credit_amount": self.wells_fargo_withdrawal["amount"],
                         "currency": self.wells_fargo_withdrawal["currency"],
                         "description": f"Wells Fargo vault withdrawal settlement - {self.wells_fargo_withdrawal['transfer_id']}",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     }
                 ],
                 "reconciliation_summary": {
@@ -216,13 +263,18 @@ class ComprehensiveSettlementWorkflow:
                 "command": "reconcile_company_account_settlement",
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment or use fallback"""
         try:
-            env_key = os.getenv("KORE_LICK_HMAC_KEY")
+            env_key = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+            if not env_key:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if env_key:
                 try:
                     return base64.b64decode(env_key)
@@ -257,13 +309,17 @@ class ComprehensiveSettlementWorkflow:
             except Exception as e:
                 print(f"⚠️ Server-side key retrieval failed: {e}")
 
-            fallback_key = "kore-lick-settlement-key-2025"
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No hardcoded settlement keys allowed in production."
+            )
             print(f"⚠️ Using fallback LICK key for settlement workflow")
             return fallback_key.encode()
 
         except Exception as e:
             print(f"❌ Failed to fetch LICK HMAC key: {e}")
-            return "fallback-settlement-key".encode()
+            raise RuntimeError(
+                "Production enforcement: KORE_LICK_HMAC_KEY env var is required. No fallback settlement keys allowed in production."
+            )
 
     def generate_lick_signature(self, data: str, timestamp: str) -> str:
         """Generate LICK HMAC signature for authentication"""
@@ -287,10 +343,10 @@ class ComprehensiveSettlementWorkflow:
             "release_type": "COMPREHENSIVE_SETTLEMENT",
             "authorization_level": "DUAL_SIGNATURE",
             "signers": ["bryan-maiden", "general-benjii"],
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
-        timestamp = str(int(datetime.datetime.utcnow().timestamp()))
+        timestamp = str(int(datetime.datetime.now(timezone.utc).timestamp()))
         payload_json = json.dumps(lick_payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_json, timestamp)
 
@@ -299,7 +355,7 @@ class ComprehensiveSettlementWorkflow:
                 "command": "lick_signoff_and_release",
                 "status": "FAILED",
                 "error": "Failed to generate LICK signature",
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
 
         lick_command = f"""
@@ -329,7 +385,7 @@ class ComprehensiveSettlementWorkflow:
                 "output": result.stdout,
                 "error": result.stderr if result.stderr else None,
                 "lick_release_id": f"LICK-REL-{uuid.uuid4().hex[:8].upper()}",
-                "signoff_timestamp": datetime.datetime.utcnow().isoformat(),
+                "signoff_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 "release_codes": {
                     "certificate_hash": hashlib.sha256(payload_json.encode())
                     .hexdigest()[:16]
@@ -338,7 +394,7 @@ class ComprehensiveSettlementWorkflow:
                         "withdrawal_id", "UNKNOWN"
                     ),
                     "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
-                    "compliance_certificate_number": f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                    "compliance_certificate_number": f"CC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                     "pid_codes": {
                         "primary": f"PID-{uuid.uuid4().hex[:8].upper()}",
                         "secondary": f"PID-{uuid.uuid4().hex[:8].upper()}",
@@ -354,7 +410,7 @@ class ComprehensiveSettlementWorkflow:
                     .hexdigest()[:16]
                     .upper(),
                     "digital_seal_code": f"DSC-{uuid.uuid4().hex[:8].upper()}",
-                    "notary_certificate_number": f"NCN-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                    "notary_certificate_number": f"NCN-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                     "blockchain_transaction_hash": f"0x{hashlib.sha256((self.workflow_id + signature).encode()).hexdigest()[:32]}",
                 },
             }
@@ -375,7 +431,7 @@ class ComprehensiveSettlementWorkflow:
                 "command": "lick_signoff_and_release",
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
 
     def execute_ull_broadcasting_and_reconciliation(
@@ -414,31 +470,31 @@ class ComprehensiveSettlementWorkflow:
                 "output": result.stdout,
                 "error": result.stderr if result.stderr else None,
                 "broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
-                "broadcast_timestamp": datetime.datetime.utcnow().isoformat(),
+                "broadcast_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 "target_system_confirmations": {
                     "KoreNetwork": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "KorePulse": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "KoreGuard": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "KoreRouter": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "KoreSettlement": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "BALKC": {
                         "status": "CONFIRMED",
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                 },
                 "reconciliation_summary": {
@@ -466,7 +522,7 @@ class ComprehensiveSettlementWorkflow:
                 "command": "ull_broadcasting_and_reconciliation",
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
 
     def execute_iron_horse_available_balance_settlement(
@@ -506,7 +562,7 @@ class ComprehensiveSettlementWorkflow:
                 "output": result.stdout,
                 "error": result.stderr if result.stderr else None,
                 "iron_horse_id": f"IH-{uuid.uuid4().hex[:8].upper()}",
-                "settlement_timestamp": datetime.datetime.utcnow().isoformat(),
+                "settlement_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 "available_balance_verification": {
                     "pre_settlement_balance": 0.00,
                     "settlement_amount": self.wells_fargo_withdrawal["amount"],
@@ -520,7 +576,9 @@ class ComprehensiveSettlementWorkflow:
                     "ledger_account": "COMPANY-AVAILABLE-BALANCE",
                     "credit_amount": self.wells_fargo_withdrawal["amount"],
                     "ledger_status": "POSTED",
-                    "posting_timestamp": datetime.datetime.utcnow().isoformat(),
+                    "posting_timestamp": datetime.datetime.now(
+                        timezone.utc
+                    ).isoformat(),
                 },
                 "iron_horse_confirmation": {
                     "settlement_confirmed": True,
@@ -547,7 +605,7 @@ class ComprehensiveSettlementWorkflow:
                 "command": "iron_horse_available_balance_settlement",
                 "status": "FAILED",
                 "error": str(e),
-                "timestamp": datetime.datetime.utcnow().isoformat(),
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
 
     def generate_comprehensive_kip_report(
@@ -557,9 +615,9 @@ class ComprehensiveSettlementWorkflow:
         print("📊 Generating comprehensive KIP report...")
 
         kip_report_data = {
-            "kip_report_id": f"KIP-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+            "kip_report_id": f"KIP-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "workflow_id": self.workflow_id,
-            "generation_timestamp": datetime.datetime.utcnow().isoformat(),
+            "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "report_sections": {
                 "transaction_core": {
                     "summary": {
@@ -568,7 +626,9 @@ class ComprehensiveSettlementWorkflow:
                         "currency": self.wells_fargo_withdrawal["currency"],
                         "transaction_type": "VAULT_WITHDRAWAL_SETTLEMENT",
                         "status": "COMPLETED",
-                        "completion_timestamp": datetime.datetime.utcnow().isoformat(),
+                        "completion_timestamp": datetime.datetime.now(
+                            timezone.utc
+                        ).isoformat(),
                     },
                     "ssi_details": {
                         "source": self.wells_fargo_withdrawal["source_vault"],
@@ -589,7 +649,9 @@ class ComprehensiveSettlementWorkflow:
                             "certificate_id": f"VC-{uuid.uuid4().hex[:8].upper()}",
                             "vault_id": self.wells_fargo_withdrawal["source_vault"],
                             "certificate_type": "WITHDRAWAL_AUTHORIZATION",
-                            "issued_timestamp": datetime.datetime.utcnow().isoformat(),
+                            "issued_timestamp": datetime.datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         }
                     ],
                     "local_ids": {
@@ -607,10 +669,10 @@ class ComprehensiveSettlementWorkflow:
                     "certificates": [
                         {
                             "certificate_type": "COMPLIANCE_CERTIFICATE",
-                            "certificate_number": f"CC-{datetime.datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+                            "certificate_number": f"CC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                             "issued_by": "KoreNet Compliance Authority",
                             "valid_until": (
-                                datetime.datetime.utcnow()
+                                datetime.datetime.now(timezone.utc)
                                 + datetime.timedelta(days=365)
                             ).isoformat(),
                         }
@@ -620,13 +682,17 @@ class ComprehensiveSettlementWorkflow:
                             "approval_id": f"APP-{uuid.uuid4().hex[:8].upper()}",
                             "approver": "Bryan Maiden",
                             "approval_type": "SETTLEMENT_AUTHORIZATION",
-                            "timestamp": datetime.datetime.utcnow().isoformat(),
+                            "timestamp": datetime.datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         },
                         {
                             "approval_id": f"APP-{uuid.uuid4().hex[:8].upper()}",
                             "approver": "General Benjii",
                             "approval_type": "DUAL_SIGNATURE_CONFIRMATION",
-                            "timestamp": datetime.datetime.utcnow().isoformat(),
+                            "timestamp": datetime.datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         },
                     ],
                 },
@@ -635,20 +701,22 @@ class ComprehensiveSettlementWorkflow:
                         "account": self.wells_fargo_withdrawal["source_vault"],
                         "debit_amount": self.wells_fargo_withdrawal["amount"],
                         "balance_after": 0.00,
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "receiver_gl": {
                         "account": f"CHASE-{self.wells_fargo_withdrawal['chase_account']}",
                         "credit_amount": self.wells_fargo_withdrawal["amount"],
                         "balance_after": self.wells_fargo_withdrawal["amount"],
-                        "timestamp": datetime.datetime.utcnow().isoformat(),
+                        "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                     },
                     "system_notifications": [
                         {
                             "notification_id": f"SN-{uuid.uuid4().hex[:8].upper()}",
                             "system": "ULL",
                             "message": "Settlement broadcast completed",
-                            "timestamp": datetime.datetime.utcnow().isoformat(),
+                            "timestamp": datetime.datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         }
                     ],
                     "release_codes": workflow_results["phases"][1]["result"].get(
@@ -683,7 +751,9 @@ class ComprehensiveSettlementWorkflow:
                             "interaction_id": f"UEI-{uuid.uuid4().hex[:8].upper()}",
                             "user": "Bryan Maiden",
                             "action": "Settlement Authorization",
-                            "timestamp": datetime.datetime.utcnow().isoformat(),
+                            "timestamp": datetime.datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         }
                     ],
                 },
@@ -698,7 +768,9 @@ class ComprehensiveSettlementWorkflow:
                             "signature", "N/A"
                         ),
                         "benjii_confirmation": True,
-                        "notarisation_timestamp": datetime.datetime.utcnow().isoformat(),
+                        "notarisation_timestamp": datetime.datetime.now(
+                            timezone.utc
+                        ).isoformat(),
                     },
                     "lloyds_wrap_reference": f"LWR-{uuid.uuid4().hex[:8].upper()}",
                     "blockchain_anchor": {
@@ -712,7 +784,9 @@ class ComprehensiveSettlementWorkflow:
                         "ull_reference": workflow_results["phases"][2]["result"].get(
                             "broadcast_id", "N/A"
                         ),
-                        "anchor_timestamp": datetime.datetime.utcnow().isoformat(),
+                        "anchor_timestamp": datetime.datetime.now(
+                            timezone.utc
+                        ).isoformat(),
                     },
                     "qr_verification": {
                         "qr_code": f"QR-{uuid.uuid4().hex[:8].upper()}",
@@ -722,7 +796,7 @@ class ComprehensiveSettlementWorkflow:
             },
         }
 
-        kip_report_file = f"KIP_TRANSACTION_REPORT_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        kip_report_file = f"KIP_TRANSACTION_REPORT_PACK_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
         with open(kip_report_file, "w") as f:
             json.dump(kip_report_data, f, indent=2, default=str)
 
@@ -732,7 +806,7 @@ class ComprehensiveSettlementWorkflow:
             "workflow_id": self.workflow_id,
             "report_file": kip_report_file,
             "status": "SUCCESS",
-            "generation_timestamp": datetime.datetime.utcnow().isoformat(),
+            "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "report_sections_count": len(kip_report_data["report_sections"]),
             "total_traces": {
                 "ledger_traces": len(
@@ -767,12 +841,24 @@ class ComprehensiveSettlementWorkflow:
 
         return kip_result
 
+    def execute_iron_horse_available_balance_settlement(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+    def execute_ull_broadcasting_and_reconciliation(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+    def execute_lick_signoff_and_release(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+    def generate_comprehensive_kip_report(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
 
 def main():
     """Execute comprehensive settlement workflow"""
     print("🚀 COMPREHENSIVE SETTLEMENT WORKFLOW WITH IRON HORSE AND KIP REPORT")
     print("=" * 100)
-    print(f"⏰ Started at: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Started at: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     workflow = ComprehensiveSettlementWorkflow()
@@ -787,7 +873,20 @@ def main():
         print("\n❌ COMPREHENSIVE SETTLEMENT WORKFLOW FAILED!")
         print(f"Error: {results.get('error', 'Unknown error')}")
 
-    print(f"\n⏰ Completed at: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"\n⏰ Completed at: {datetime.datetime.now(timezone.utc).isoformat()}Z")
+
+    # Submit to production rail
+    try:
+        rail_result = workflow.submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
     return results
 

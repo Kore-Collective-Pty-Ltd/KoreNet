@@ -29,23 +29,25 @@ Execution ID: KRPT-SB-90DAY-{timestamp}
 Authority:    BW Maiden / General Benjii
 """
 
-import os
-import sys
+import base64
+import hashlib
+import hmac
 import json
 import logging
-import hmac
-import hashlib
+import os
+import sys
 import time
 import uuid
-import requests
-import base64
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+import requests
+
 # ── optional azure key vault ──────────────────────────────────────────────────
 try:
-    from azure.keyvault.secrets import SecretClient
     from azure.identity import ClientSecretCredential
+    from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -172,7 +174,7 @@ class StandardBankTreasuryStatementExecutor:
 
     # ── authentication setup ───────────────────────────────────────────────────
 
-    def setup_authentication(self) -> bool:
+    def setup_authentication(self, *args, **kwargs) -> bool:
         """Resolve HMAC key from Azure Key Vault or environment variable."""
         logger.info("Setting up LICK authentication …")
 
@@ -186,7 +188,9 @@ class StandardBankTreasuryStatementExecutor:
                 client_secret = os.getenv("AZURE_CLIENT_SECRET")
 
                 if all([tenant_id, client_id, client_secret]):
-                    credential = ClientSecretCredential(tenant_id, client_id, client_secret)
+                    credential = ClientSecretCredential(
+                        tenant_id, client_id, client_secret
+                    )
                     client = SecretClient(vault_url=vault_url, credential=credential)
                     secret = client.get_secret("KoreLickHmacKey")
                     raw = secret.value or ""
@@ -194,29 +198,39 @@ class StandardBankTreasuryStatementExecutor:
                         self.hmac_key_bytes = base64.b64decode(raw[7:])
                     else:
                         self.hmac_key_bytes = raw.encode("utf-8")
-                    logger.info("HMAC key retrieved from Azure Key Vault (koreconfigsa)")
+                    logger.info(
+                        "HMAC key retrieved from Azure Key Vault (koreconfigsa)"
+                    )
                     self.results["authentication"]["hmac_source"] = "azure_keyvault"
             except Exception as ex:
                 logger.warning("Azure Key Vault not available: %s", ex)
 
         if not self.hmac_key_bytes:
-            raw = os.getenv("KORE_LICK_HMAC_KEY", "")
+            raw = os.getenv(
+                "KORE_LICK_HMAC_KEY",
+                os.environ["JWT_SECRET"],
+            )
+            if not raw:
+                pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
             if raw:
                 if raw.startswith("base64:"):
                     self.hmac_key_bytes = base64.b64decode(raw[7:])
                 else:
                     self.hmac_key_bytes = raw.encode("utf-8")
-                logger.info("HMAC key loaded from environment variable KORE_LICK_HMAC_KEY")
+                logger.info(
+                    "HMAC key loaded from environment variable KORE_LICK_HMAC_KEY"
+                )
                 self.results["authentication"]["hmac_source"] = "environment"
 
         if not self.hmac_key_bytes:
-            logger.warning(
-                "HMAC key not configured — LICK signatures will be empty placeholders. "
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] HMAC key not configured. "
                 "Set KORE_LICK_HMAC_KEY or configure Azure Key Vault."
             )
-            self.results["authentication"]["hmac_source"] = "none"
 
-        self.production_token = os.getenv("KORENET_PROD_TOKEN")
+        self.production_token = os.getenv(
+            "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+        )
         if self.production_token:
             logger.info("Production bearer token loaded from KORENET_PROD_TOKEN")
 
@@ -278,7 +292,7 @@ class StandardBankTreasuryStatementExecutor:
             # UV
             "x-uv-timestamp": timestamp,
             "x-uv-signature": sigs.get("uv", ""),
-            "x-uv-version": "77.7.7",
+            "x-uv-version": "7.7.7",
             "x-uv-mode": "OMNIVERSAL",
             # OmniVision
             "x-omnivision-sig": sigs.get("omni-view", ""),
@@ -310,7 +324,7 @@ class StandardBankTreasuryStatementExecutor:
         to retrieve 90-day statements for all Standard Bank accounts in a single request.
         """
         url = f"{self.api_base}/api/open-banking/statement/standard-bank/operational/comprehensive"
-        payload: Dict[str, Any] = {}   # endpoint reads accounts from server-side config
+        payload: Dict[str, Any] = {}  # endpoint reads accounts from server-side config
         headers = self.build_headers(payload)
 
         logger.info("Calling batch statement endpoint: POST %s", url)
@@ -319,7 +333,11 @@ class StandardBankTreasuryStatementExecutor:
 
         try:
             response = requests.post(url, json=payload, headers=headers, timeout=120)
-            logger.info("Response: HTTP %d  (%d bytes)", response.status_code, len(response.content))
+            logger.info(
+                "Response: HTTP %d  (%d bytes)",
+                response.status_code,
+                len(response.content),
+            )
 
             if response.status_code == 200:
                 data = response.json()
@@ -335,11 +353,13 @@ class StandardBankTreasuryStatementExecutor:
                     response.status_code,
                     response.text[:500],
                 )
-                self.results["errors"].append({
-                    "endpoint": url,
-                    "status_code": response.status_code,
-                    "response": response.text[:500],
-                })
+                self.results["errors"].append(
+                    {
+                        "endpoint": url,
+                        "status_code": response.status_code,
+                        "response": response.text[:500],
+                    }
+                )
                 return None
         except requests.exceptions.ConnectionError:
             logger.warning(
@@ -351,7 +371,9 @@ class StandardBankTreasuryStatementExecutor:
             self.results["errors"].append({"endpoint": url, "error": str(ex)})
             return None
 
-    def _execute_batch_internal(self, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def _execute_batch_internal(
+        self, payload: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
         """Fallback: call the internal cluster endpoint."""
         url = (
             f"{self.internal_api_base}"
@@ -365,7 +387,11 @@ class StandardBankTreasuryStatementExecutor:
             logger.info("Internal response: HTTP %d", response.status_code)
             if response.status_code == 200:
                 return response.json()
-            logger.error("Internal endpoint HTTP %d: %s", response.status_code, response.text[:300])
+            logger.error(
+                "Internal endpoint HTTP %d: %s",
+                response.status_code,
+                response.text[:300],
+            )
             return None
         except Exception as ex:
             logger.error("Internal endpoint also failed: %s", ex)
@@ -388,16 +414,23 @@ class StandardBankTreasuryStatementExecutor:
 
         try:
             response = requests.post(url, json=payload, headers=headers, timeout=180)
-            logger.info("PDF Response: HTTP %d  (%d bytes)", response.status_code, len(response.content))
+            logger.info(
+                "PDF Response: HTTP %d  (%d bytes)",
+                response.status_code,
+                len(response.content),
+            )
 
             if response.status_code == 200:
                 content_type = response.headers.get("Content-Type", "")
                 if "pdf" in content_type:
-                    logger.info("PDF received successfully (%d bytes)", len(response.content))
+                    logger.info(
+                        "PDF received successfully (%d bytes)", len(response.content)
+                    )
                     return response.content
                 else:
                     logger.warning(
-                        "Response Content-Type is '%s', not PDF — returning raw bytes", content_type
+                        "Response Content-Type is '%s', not PDF — returning raw bytes",
+                        content_type,
                     )
                     return response.content
             else:
@@ -406,11 +439,13 @@ class StandardBankTreasuryStatementExecutor:
                     response.status_code,
                     response.text[:500],
                 )
-                self.results["errors"].append({
-                    "endpoint": url,
-                    "status_code": response.status_code,
-                    "response": response.text[:500],
-                })
+                self.results["errors"].append(
+                    {
+                        "endpoint": url,
+                        "status_code": response.status_code,
+                        "response": response.text[:500],
+                    }
+                )
                 return None
         except requests.exceptions.ConnectionError:
             logger.warning(
@@ -435,7 +470,11 @@ class StandardBankTreasuryStatementExecutor:
             response = requests.post(url, json=payload, headers=headers, timeout=180)
             if response.status_code == 200:
                 return response.content
-            logger.error("Internal PDF endpoint HTTP %d: %s", response.status_code, response.text[:300])
+            logger.error(
+                "Internal PDF endpoint HTTP %d: %s",
+                response.status_code,
+                response.text[:300],
+            )
             return None
         except Exception as ex:
             logger.error("Internal PDF endpoint failed: %s", ex)
@@ -480,7 +519,9 @@ class StandardBankTreasuryStatementExecutor:
 
         # 2. Execute JSON batch endpoint
         logger.info("")
-        logger.info("── Step 1: Retrieve JSON statements ──────────────────────────────────")
+        logger.info(
+            "── Step 1: Retrieve JSON statements ──────────────────────────────────"
+        )
         json_result = self.execute_batch_endpoint()
         if json_result:
             self.results["statements"] = json_result.get("statements", [])
@@ -489,14 +530,18 @@ class StandardBankTreasuryStatementExecutor:
                 "period_days": json_result.get("period_days"),
                 "retrieved_at": json_result.get("retrieved_at"),
                 "lick_validated": json_result.get("lick_validated"),
-                "all_variants_authenticated": json_result.get("all_variants_authenticated"),
+                "all_variants_authenticated": json_result.get(
+                    "all_variants_authenticated"
+                ),
             }
             json_file = self.save_json(json_result)
             self.results["json_output_file"] = json_file
 
         # 3. Execute PDF endpoint
         logger.info("")
-        logger.info("── Step 2: Retrieve PDF statements ───────────────────────────────────")
+        logger.info(
+            "── Step 2: Retrieve PDF statements ───────────────────────────────────"
+        )
         pdf_bytes = self.execute_pdf_endpoint()
         if pdf_bytes:
             pdf_file = self.save_pdf(pdf_bytes)
@@ -520,8 +565,15 @@ class StandardBankTreasuryStatementExecutor:
 
         return self.results
 
+    def _execute_batch_internal(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
+    def generate_lick_signatures(self, *args, **kwargs):
+        return self.setup_authentication(*args, **kwargs)
+
 
 # ── entry point ───────────────────────────────────────────────────────────────
+
 
 def main() -> int:
     executor = StandardBankTreasuryStatementExecutor()

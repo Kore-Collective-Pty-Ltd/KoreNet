@@ -1,6 +1,7 @@
 using BlockchainMonitor.Module.Services;
 using OpenTelemetry.Trace;
 using Common.Fabric;
+using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -29,8 +31,11 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
+// HttpClientFactory required by BlockchainMonitorService RPC calls
+builder.Services.AddHttpClient("blockchain-monitor");
+
 // Add module services
-builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
+builder.Services.AddSingleton<IBlockchainMonitorService, BlockchainMonitorService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -46,12 +51,20 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
 });
+
+// Fail fast at container-build time if AddCommonFabric's canonical
+// IMessageBus or IKoreEventHubPublisher registrations have been shadowed
+// by a later AddSingleton/AddScoped, or if a pre-AddCommonFabric
+// IMessageBus pre-registration silently no-op'd the EventHub mirroring
+// decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
+// at startup - zero cost in the hot path.
+builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
@@ -61,6 +74,7 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
@@ -68,28 +82,28 @@ app.MapGrpcService<BlockchainMonitorGrpcService>();
 
 
 // Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new { 
-    status = "healthy", 
-    module = "BlockchainMonitor", 
-    version = "777.7.7",
+app.MapGet("/health", () => Results.Ok(new {
+    status = "healthy",
+    module = "BlockchainMonitor",
+    version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", () => Results.Ok(new { 
-    status = "ready", 
-    module = "BlockchainMonitor", 
-    version = "777.7.7",
+app.MapGet("/health/ready", () => Results.Ok(new {
+    status = "ready",
+    module = "BlockchainMonitor",
+    version = "7.7.7",
     quantumState = "entangled"
 }));
-app.MapGet("/health/live", () => Results.Ok(new { 
-    status = "live", 
-    module = "BlockchainMonitor", 
-    version = "777.7.7",
+app.MapGet("/health/live", () => Results.Ok(new {
+    status = "live",
+    module = "BlockchainMonitor",
+    version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new { 
-    status = "omniversal", 
-    module = "BlockchainMonitor", 
-    version = "777.7.7",
+app.MapGet("/health/omniversal", () => Results.Ok(new {
+    status = "omniversal",
+    module = "BlockchainMonitor",
+    version = "7.7.7",
     aiMlEnabled = true,
     monitoringEnabled = true,
     orchestrationEnabled = true,
@@ -128,7 +142,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
 app.MapGet("/health/quantum", () => Results.Ok(new {
     status = "quantum-ready",
     module = "BlockchainMonitor",
-    version = "777.7.7",
+    version = "7.7.7",
     entanglementState = "coherent",
     quantumSignatureVerification = true,
     postQuantumCryptography = true,
@@ -137,7 +151,7 @@ app.MapGet("/health/quantum", () => Results.Ok(new {
 app.MapGet("/health/grandmaster", () => Results.Ok(new {
     status = "grandmaster-active",
     module = "BlockchainMonitor",
-    version = "777.7.7",
+    version = "7.7.7",
     aiOrchestration = true,
     totalityControl = true,
     omniversalIntegration = true,
@@ -147,7 +161,7 @@ app.MapGet("/health/grandmaster", () => Results.Ok(new {
 app.MapGet("/health/dlt", () => Results.Ok(new {
     status = "dlt-integrated",
     module = "BlockchainMonitor",
-    version = "777.7.7",
+    version = "7.7.7",
     universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
     universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
     universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
@@ -156,7 +170,7 @@ app.MapGet("/health/dlt", () => Results.Ok(new {
 app.MapGet("/health/payments", () => Results.Ok(new {
     status = "payments-integrated",
     module = "BlockchainMonitor",
-    version = "777.7.7",
+    version = "7.7.7",
     stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
     wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
     okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
@@ -177,12 +191,12 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
     var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-    
+
     context.Response.Headers["x-sentinel-trace"] = traceId;
-    
+
     var isAuthenticated = false;
     var authMessage = "LICK authentication required";
-    
+
     // Verify LICK signature if provided
     if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
     {
@@ -190,7 +204,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         {
             isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
             authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-            
+
             if (auditTrail != null)
             {
                 await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
@@ -207,14 +221,14 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             authMessage = "Invalid timestamp format";
         }
     }
-    
+
     return Results.Ok(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
         authMessage,
         traceId,
         module = "BlockchainMonitor",
-        version = "777.7.7-omega-celestial-sovereign",
+        version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
         lickVariants = new {
             standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },

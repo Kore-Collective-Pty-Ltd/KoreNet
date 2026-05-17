@@ -73,36 +73,36 @@ validate_inputs() {
 # Step 1: Convert valuation to liquidity token
 convert_valuation() {
     log_info "Step 1: Converting valuation to liquidity token..."
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KORE_ORCH_URL}/api/v1/convert" \
         -H "Authorization: Bearer ${OP_JWT}" \
         -H "Content-Type: application/json" \
         -d "{
             \"valuation_id\": \"${VALUATION_UUID}\",
-            \"requested_by\": \"ops@korenet.cloud\"
+            \"requested_by\": \"acbops@korenet.cloud\"
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 ]]; then
         log_error "Failed to convert valuation. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     LIQUIDITY_TOKEN=$(echo "$body" | jq -r '.liquidity_token')
     TOKEN_STATUS=$(echo "$body" | jq -r '.status')
-    
+
     if [[ "$LIQUIDITY_TOKEN" == "null" || -z "$LIQUIDITY_TOKEN" ]]; then
         log_error "Failed to extract liquidity token from response"
         echo "$body" | jq .
         exit 1
     fi
-    
+
     log_success "Liquidity token created: $LIQUIDITY_TOKEN (status: $TOKEN_STATUS)"
     echo "$body" | jq .
 }
@@ -110,7 +110,7 @@ convert_valuation() {
 # Step 2: Request audit stamp
 request_audit() {
     log_info "Step 2: Requesting audit stamp..."
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KORE_ORCH_URL}/api/v1/audit" \
         -H "Authorization: Bearer ${OP_JWT}" \
@@ -123,32 +123,32 @@ request_audit() {
                 \"valuation_id\": \"${VALUATION_UUID}\"
             }
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 ]]; then
         log_error "Failed to request audit stamp. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     AUDIT_ID=$(echo "$body" | jq -r '.audit_id')
     AUDIT_STATUS=$(echo "$body" | jq -r '.status')
     AUDIT_SIGNATURE=$(echo "$body" | jq -r '.signature')
-    
+
     if [[ "$AUDIT_ID" == "null" || -z "$AUDIT_ID" ]]; then
         log_error "Failed to extract audit ID from response"
         echo "$body" | jq .
         exit 1
     fi
-    
+
     if [[ "$AUDIT_STATUS" != "approved" ]]; then
         log_warn "Audit status is not 'approved': $AUDIT_STATUS"
     fi
-    
+
     log_success "Audit stamp received: $AUDIT_ID (status: $AUDIT_STATUS)"
     echo "$body" | jq .
 }
@@ -156,11 +156,11 @@ request_audit() {
 # Step 3: Trigger triple-flow post
 trigger_post() {
     log_info "Step 3: Triggering triple-flow post..."
-    
+
     # Convert comma-separated flows to JSON array
     local flows_json
     flows_json=$(echo "$FLOWS" | tr ',' '\n' | jq -R . | jq -s .)
-    
+
     local response
     response=$(curl -s -w "\n%{http_code}" -X POST "${KORE_ORCH_URL}/api/v1/post" \
         -H "Authorization: Bearer ${OP_JWT}" \
@@ -173,27 +173,27 @@ trigger_post() {
             \"release\": \"NOW\",
             \"priority\": \"HIGH\"
         }")
-    
+
     local http_code
     http_code=$(echo "$response" | tail -n1)
     local body
     body=$(echo "$response" | sed '$d')
-    
+
     if [[ "$http_code" -ne 200 && "$http_code" -ne 201 && "$http_code" -ne 202 ]]; then
         log_error "Failed to trigger post. HTTP $http_code"
         echo "$body" | jq . 2>/dev/null || echo "$body"
         exit 1
     fi
-    
+
     POST_ID=$(echo "$body" | jq -r '.post_id')
     POST_STATUS=$(echo "$body" | jq -r '.status')
-    
+
     if [[ "$POST_ID" == "null" || -z "$POST_ID" ]]; then
         log_error "Failed to extract post ID from response"
         echo "$body" | jq .
         exit 1
     fi
-    
+
     log_success "Post triggered: $POST_ID (status: $POST_STATUS)"
     echo "$body" | jq .
 }
@@ -201,19 +201,19 @@ trigger_post() {
 # Monitor post status
 monitor_post() {
     log_info "Monitoring post status..."
-    
+
     local max_attempts=30
     local attempt=0
     local wait_seconds=10
-    
+
     while [[ $attempt -lt $max_attempts ]]; do
         local response
         response=$(curl -s -X GET "${KORE_ORCH_URL}/api/v1/post/${POST_ID}" \
             -H "Authorization: Bearer ${OP_JWT}")
-        
+
         local status
         status=$(echo "$response" | jq -r '.status')
-        
+
         case "$status" in
             "settled")
                 log_success "Post settled successfully!"
@@ -232,11 +232,11 @@ monitor_post() {
                 log_warn "Unknown status: $status"
                 ;;
         esac
-        
+
         ((attempt++))
         sleep $wait_seconds
     done
-    
+
     log_warn "Monitoring timed out. Last status: $status"
     return 1
 }
@@ -248,26 +248,26 @@ main() {
     echo "Version: 7.7.7"
     echo "=============================================="
     echo ""
-    
+
     validate_inputs
-    
+
     log_info "Configuration:"
     log_info "  KORE_ORCH_URL: $KORE_ORCH_URL"
     log_info "  VALUATION_UUID: $VALUATION_UUID"
     log_info "  COMPLIANCE_PROFILE: $COMPLIANCE_PROFILE"
     log_info "  FLOWS: $FLOWS"
     echo ""
-    
+
     # Execute the three-step flow
     convert_valuation
     echo ""
-    
+
     request_audit
     echo ""
-    
+
     trigger_post
     echo ""
-    
+
     # Monitor until settled or timeout
     if monitor_post; then
         echo ""

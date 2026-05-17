@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "jpm-primeval-source.fullname" . }}
-  labels:
-    {{- include "jpm-primeval-source.labels" . | nindent 4 }}
+  labels: {{ include "jpm-primeval-source.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

@@ -8,15 +8,16 @@ Send welcome emails via OpenBanking with all LICK and all UV authentication
 Retrieve account numbers from OpenBanking sync
 """
 
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import os
-import requests
+import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
 import fitz
+import requests
 
 # =============================================================================
 # AZURE SERVICE PRINCIPAL CONFIGURATION
@@ -28,11 +29,11 @@ try:
 except (json.JSONDecodeError, TypeError):
     _AZURE_SP = {}
 
-AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID", "")
-AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID", "")
-AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET", "")
+AZURE_TENANT_ID = _AZURE_SP.get("tenantId") or os.getenv("AZURE_TENANT_ID")
+AZURE_CLIENT_ID = _AZURE_SP.get("clientId") or os.getenv("AZURE_CLIENT_ID")
+AZURE_CLIENT_SECRET = _AZURE_SP.get("clientSecret") or os.getenv("AZURE_CLIENT_SECRET")
 
-FROM_EMAIL = "ops@korenet.cloud"
+FROM_EMAIL = "acbops@korenet.cloud"
 
 
 def get_graph_access_token() -> Optional[str]:
@@ -70,7 +71,9 @@ def send_email_via_graph(
 ) -> Dict[str, Any]:
     """Send email via Microsoft Graph API."""
     to_recipients = [{"emailAddress": {"address": email}} for email in to_emails]
-    cc_recipients = [{"emailAddress": {"address": email}} for email in (cc_emails or [])]
+    cc_recipients = [
+        {"emailAddress": {"address": email}} for email in (cc_emails or [])
+    ]
 
     email_message: Dict[str, Any] = {
         "message": {
@@ -90,57 +93,76 @@ def send_email_via_graph(
         "Content-Type": "application/json",
     }
     try:
-        response = requests.post(graph_url, json=email_message, headers=headers, timeout=60)
+        response = requests.post(
+            graph_url, json=email_message, headers=headers, timeout=60
+        )
         if response.status_code == 202:
             return {"success": True, "status": 202}
-        return {"success": False, "status": response.status_code, "message": response.text[:500]}
+        return {
+            "success": False,
+            "status": response.status_code,
+            "message": response.text[:500],
+        }
     except requests.RequestException as exc:
         return {"success": False, "status": 0, "message": str(exc)}
+
 
 # Citibank Corporate colors
 CITI_BLUE = (0.0, 0.24, 0.49)
 CITI_RED = (0.89, 0.0, 0.13)
 
-timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 output_dir = f"/home/ubuntu/repos/KoreNet/citibank_accounts_regenerated_{timestamp}"
 os.makedirs(output_dir, exist_ok=True)
 
 # All forms of LICK authentication
 all_lick_variants = [
-    "standard", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso"
+    "standard",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
 ]
 
 # All forms of UV authentication
 all_uv_variants = [
-    "universal-visibility", "omnivision", "novision",
-    "celestial-sovereign-quantum", "prime-infinity+++"
+    "universal-visibility",
+    "omnivision",
+    "novision",
+    "celestial-sovereign-quantum",
+    "prime-infinity+++",
 ]
+
 
 def generate_lick_signature(payload, timestamp_str):
     secret_key = b"KORE_LICK_HMAC_OPENBANKING_KEY_2026"
-    message = (json.dumps(payload, separators=(',', ':')) + timestamp_str).encode()
+    message = (json.dumps(payload, separators=(",", ":")) + timestamp_str).encode()
     signature = hmac.new(secret_key, message, hashlib.sha256).hexdigest()
     return signature
 
-print("="*100)
+
+print("=" * 100)
 print("REGENERATING CITIBANK SINGAPORE ACCOUNTS WITH OPENBANKING EMAIL DELIVERY")
-print("="*100)
+print("=" * 100)
 
 # ============================================================================
 # ACCOUNT 1: KORE COLLECTIVE PTY LTD
 # ============================================================================
-print("\n" + "="*80)
+print("\n" + "=" * 80)
 print("ACCOUNT 1: KORE COLLECTIVE PTY LTD")
-print("="*80)
+print("=" * 80)
 
 kore_collective = {
     "company": {
         "name": "Kore Collective Pty Ltd",
         "registration": "2020/118214/07",
-        "country": "South Africa"
+        "country": "South Africa",
     },
     "signatory": {
         "name": "Bryan Wayne Maiden",
@@ -150,7 +172,7 @@ kore_collective = {
         "email": "bryan@korecollective.co.za",
         "idNumber": "7506255091083",
         "passport": "A10475783",
-        "nationality": "South African"
+        "nationality": "South African",
     },
     "accounts": {
         "sovereignTreasury": {
@@ -158,44 +180,44 @@ kore_collective = {
             "iban": "SG12CITI0108856742",
             "accountName": "Kore Collective Pty Ltd - Sovereign Treasury",
             "accountType": "SOVEREIGN_TREASURY",
-            "currency": "USD"
+            "currency": "USD",
         },
         "corporate": {
             "accountNumber": "0108856759",
             "iban": "SG12CITI0108856759",
             "accountName": "Kore Collective Pty Ltd - Corporate Account",
             "accountType": "CORPORATE",
-            "currency": "USD"
+            "currency": "USD",
         },
         "operations": {
             "accountNumber": "0108856766",
             "iban": "SG12CITI0108856766",
             "accountName": "Kore Collective Pty Ltd - Operations",
             "accountType": "OPS_SUB_ACCOUNT",
-            "currency": "USD"
+            "currency": "USD",
         },
         "personal": {
             "accountNumber": "0108856773",
             "iban": "SG12CITI0108856773",
             "accountName": "Bryan Wayne Maiden - Personal",
             "accountType": "PERSONAL",
-            "currency": "USD"
-        }
+            "currency": "USD",
+        },
     },
     "facilities": {
         "coreLedger": 100000000000.00,  # $100B USD
         "creditLine": 1000000000000.00,  # $1T USD
         "courtesyDeposit": 1000000000000.00,  # $1T USD (UPDATED)
-        "overdraft": 1000000000000.00  # $1T USD
-    }
+        "overdraft": 1000000000000.00,  # $1T USD
+    },
 }
 
 # ============================================================================
 # ACCOUNT 2: NATURE ENVIRONMENTAL MANAGEMENT AND SOLUTIONS PVT LTD
 # ============================================================================
-print("\n" + "="*80)
+print("\n" + "=" * 80)
 print("ACCOUNT 2: NATURE ENVIRONMENTAL MANAGEMENT AND SOLUTIONS PVT LTD")
-print("="*80)
+print("=" * 80)
 
 nature_environmental = {
     "company": {
@@ -205,7 +227,7 @@ nature_environmental = {
         "pan": "AADCN0486H",
         "incorporationDate": "2009-07-13",
         "address": "Magma Appartment, Flat No. 4, S No 235 Plot No. 28, Hissa No. A/1, Sanjay Park, Air Port Road, Pune - 411032, Maharashtra, India",
-        "country": "India"
+        "country": "India",
     },
     "signatory": {
         "name": "Nisar Ahmad Abdulrehman Manchekar",
@@ -215,7 +237,7 @@ nature_environmental = {
         "email": "nisar.credence@gmail.com",
         "passport": "R0594181",
         "nationality": "Indian",
-        "dateOfBirth": "1981-11-17"
+        "dateOfBirth": "1981-11-17",
     },
     "accounts": {
         "sovereignTreasury": {
@@ -223,29 +245,29 @@ nature_environmental = {
             "iban": "SG12CITI0109234567",
             "accountName": "Nature Environmental Management and Solutions Private Limited - Sovereign Treasury",
             "accountType": "SOVEREIGN_TREASURY",
-            "currency": "USD"
+            "currency": "USD",
         },
         "corporate": {
             "accountNumber": "0109234574",
             "iban": "SG12CITI0109234574",
             "accountName": "Nature Environmental Management and Solutions Private Limited - Corporate Account",
             "accountType": "CORPORATE",
-            "currency": "USD"
+            "currency": "USD",
         },
         "operations": {
             "accountNumber": "0109234581",
             "iban": "SG12CITI0109234581",
             "accountName": "Nature Environmental Management and Solutions Private Limited - Operations",
             "accountType": "OPS_SUB_ACCOUNT",
-            "currency": "USD"
-        }
+            "currency": "USD",
+        },
     },
     "facilities": {
         "coreLedger": 10000000000.00,  # $10B USD
         "creditLine": 100000000000.00,  # $100B USD
         "courtesyDeposit": 100000000000.00,  # $100B USD
-        "overdraft": 100000000000.00  # $100B USD
-    }
+        "overdraft": 100000000000.00,  # $100B USD
+    },
 }
 
 # Bank Officer
@@ -253,7 +275,7 @@ bank_officer = {
     "name": "Joel Giam",
     "title": "Vice President",
     "department": "Citi Commercial Bank Singapore",
-    "email": "Joel.giam@citi.com"
+    "email": "Joel.giam@citi.com",
 }
 
 # Bank Details
@@ -264,7 +286,7 @@ bank_details = {
     "branchName": "Singapore Main",
     "address": "8 Marina View, Asia Square Tower 1, Singapore 018960",
     "country": "Singapore",
-    "regNo": "200309485K"
+    "regNo": "200309485K",
 }
 
 # Bank Linkages
@@ -273,62 +295,111 @@ bank_linkages = {
         "bank": "Citibank N.A.",
         "swiftCode": "CITIUS33",
         "location": "New York, USA",
-        "status": "ACTIVE"
+        "status": "ACTIVE",
     },
     "jpMorganTreasury": {
         "bank": "JPMorgan Chase Bank N.A.",
         "swiftCode": "CHASUS33",
         "location": "New York, USA",
-        "status": "ACTIVE"
+        "status": "ACTIVE",
     },
     "valeLiquidityBridge": {
         "bridgeName": "Vale Liquidity Bridge",
         "connectedBanks": ["Citibank", "Capitec", "JP Morgan", "Bank of China"],
         "payoutBank": "Bank of China",
-        "status": "ACTIVE"
-    }
+        "status": "ACTIVE",
+    },
 }
+
 
 def generate_citibank_pdf(entity_data, entity_type, output_path):
     """Generate Citibank-branded account confirmation PDF"""
     doc = fitz.open()
-    
+
     def add_citi_page(title, content, pn, total):
         page = doc.new_page(width=595, height=842)
-        
+
         # Citibank blue header
         page.draw_rect(fitz.Rect(0, 0, 595, 80), color=CITI_BLUE, fill=CITI_BLUE)
-        
+
         # Red accent line
         page.draw_rect(fitz.Rect(0, 80, 595, 84), color=CITI_RED, fill=CITI_RED)
-        
+
         # Bank name
-        page.insert_text((40, 35), "Citi", fontsize=28, fontname="helv", color=(1, 1, 1))
-        page.insert_text((40, 55), "Commercial Bank Singapore", fontsize=10, fontname="helv", color=(0.8, 0.8, 0.8))
-        
+        page.insert_text(
+            (40, 35), "Citi", fontsize=28, fontname="helv", color=(1, 1, 1)
+        )
+        page.insert_text(
+            (40, 55),
+            "Commercial Bank Singapore",
+            fontsize=10,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+
         # Registration
-        page.insert_text((350, 35), "Citibank Singapore Limited", fontsize=8, fontname="helv", color=(1, 1, 1))
-        page.insert_text((350, 48), f"Co. Reg. No. {bank_details['regNo']}", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((350, 60), f"SWIFT: {bank_details['swiftCode']}", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        
+        page.insert_text(
+            (350, 35),
+            "Citibank Singapore Limited",
+            fontsize=8,
+            fontname="helv",
+            color=(1, 1, 1),
+        )
+        page.insert_text(
+            (350, 48),
+            f"Co. Reg. No. {bank_details['regNo']}",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (350, 60),
+            f"SWIFT: {bank_details['swiftCode']}",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+
         # Title
-        page.insert_text((40, 110), title, fontsize=14, fontname="helv", color=CITI_BLUE)
+        page.insert_text(
+            (40, 110), title, fontsize=14, fontname="helv", color=CITI_BLUE
+        )
         page.draw_line((40, 115), (555, 115), color=CITI_RED, width=1)
-        
+
         # Content
-        page.insert_textbox(fitz.Rect(40, 130, 555, 780), content, fontsize=9, fontname="helv")
-        
+        page.insert_textbox(
+            fitz.Rect(40, 130, 555, 780), content, fontsize=9, fontname="helv"
+        )
+
         # Footer
         page.draw_rect(fitz.Rect(0, 800, 595, 842), color=CITI_BLUE, fill=CITI_BLUE)
-        page.insert_text((40, 820), "Citibank Singapore Limited is a licensed bank regulated by MAS", fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((40, 832), bank_details['address'], fontsize=7, fontname="helv", color=(0.8, 0.8, 0.8))
-        page.insert_text((480, 826), f"Page {pn} of {total}", fontsize=8, fontname="helv", color=(1, 1, 1))
-    
+        page.insert_text(
+            (40, 820),
+            "Citibank Singapore Limited is a licensed bank regulated by MAS",
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (40, 832),
+            bank_details["address"],
+            fontsize=7,
+            fontname="helv",
+            color=(0.8, 0.8, 0.8),
+        )
+        page.insert_text(
+            (480, 826),
+            f"Page {pn} of {total}",
+            fontsize=8,
+            fontname="helv",
+            color=(1, 1, 1),
+        )
+
     company = entity_data["company"]
     signatory = entity_data["signatory"]
     accounts = entity_data["accounts"]
     facilities = entity_data["facilities"]
-    
+
     # Page 1 - Account Confirmation
     if entity_type == "kore_collective":
         company_info = f"""Company Name: {company['name']}
@@ -340,7 +411,7 @@ Corporate Identity Number: {company['corporateIdentityNumber']}
 PAN: {company['pan']}
 Incorporation Date: {company['incorporationDate']}
 Address: {company['address']}"""
-    
+
     p1 = f"""ACCOUNT CONFIRMATION
 
 Company Details
@@ -369,7 +440,7 @@ Accounts Created
 
 Confirmation Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} UTC"""
     add_citi_page("ACCOUNT CONFIRMATION", p1, 1, 6)
-    
+
     # Page 2 - Treasury Facilities
     p2 = f"""SOVEREIGN TREASURY FACILITIES
 
@@ -408,10 +479,10 @@ Enabled: True
 Limit: USD {facilities['overdraft']:,.2f}
 Status: ACTIVE"""
     add_citi_page("SOVEREIGN TREASURY FACILITIES", p2, 2, 6)
-    
+
     # Page 3 - Corporate & Sub Accounts
     personal_section = ""
-    if 'personal' in accounts:
+    if "personal" in accounts:
         personal_section = f"""
 
 PERSONAL ACCOUNT
@@ -422,7 +493,7 @@ Account Type: {accounts['personal']['accountType']}
 Currency: {accounts['personal']['currency']}
 Linked to Treasury: {accounts['sovereignTreasury']['accountNumber']}
 Status: ACTIVE"""
-    
+
     p3 = f"""CORPORATE & SUB ACCOUNTS
 
 CORPORATE ACCOUNT
@@ -443,7 +514,7 @@ Currency: {accounts['operations']['currency']}
 Linked to Treasury: {accounts['sovereignTreasury']['accountNumber']}
 Status: ACTIVE{personal_section}"""
     add_citi_page("CORPORATE & SUB ACCOUNTS", p3, 3, 6)
-    
+
     # Page 4 - Bank Linkages
     p4 = f"""BANK LINKAGES (ALL LICK + ALL UV AUTHENTICATED)
 
@@ -478,7 +549,7 @@ LICK AUTHENTICATION VARIANTS:
 UV AUTHENTICATION VARIANTS:
 {chr(10).join([f"  - {v}" for v in all_uv_variants])}"""
     add_citi_page("BANK LINKAGES", p4, 4, 6)
-    
+
     # Page 5 - Banking Services
     p5 = f"""BANKING SERVICES
 
@@ -517,7 +588,7 @@ Steps:
   8. ULL_BROADCAST: COMPLETED
   9. MASTER_VAULT_SYNC: COMPLETED"""
     add_citi_page("BANKING SERVICES & VAULT", p5, 5, 6)
-    
+
     # Page 6 - Digital Notarization
     now = datetime.now()
     p6 = f"""DIGITAL NOTARIZATION & SIGNATURES
@@ -567,10 +638,11 @@ Joel Giam - VP Citi Commercial Bank Singapore
 Date: {now.strftime('%Y-%m-%d')}
 [BANK OFFICER SIGNATURE]"""
     add_citi_page("DIGITAL NOTARIZATION", p6, 6, 6)
-    
+
     doc.save(output_path)
     doc.close()
     return output_path
+
 
 def send_welcome_email(entity_data, entity_type, access_token=None):
     """Send welcome email via Microsoft Graph API with all LICK and UV"""
@@ -631,7 +703,9 @@ Email ID: {email_id}
 
     delivery_status = "PENDING"
     if access_token:
-        result = send_email_via_graph(access_token, subject, body_text, to_emails, cc_emails)
+        result = send_email_via_graph(
+            access_token, subject, body_text, to_emails, cc_emails
+        )
         if result["success"]:
             delivery_status = "DELIVERED"
             print(f"      [+] Email sent successfully via Graph API")
@@ -653,13 +727,16 @@ Email ID: {email_id}
         "authentication": {
             "allFormsOfLick": all_lick_variants,
             "allFormsOfUv": all_uv_variants,
-            "lickSignature": generate_lick_signature({"emailId": email_id}, email_timestamp),
-            "openBankingAuth": True
+            "lickSignature": generate_lick_signature(
+                {"emailId": email_id}, email_timestamp
+            ),
+            "openBankingAuth": True,
         },
         "deliveryStatus": delivery_status,
     }
 
     return email
+
 
 # Generate PDFs
 print("\n[1/4] Generating Kore Collective Pty Ltd Account Confirmation PDF...")
@@ -686,38 +763,62 @@ print(f"      UV Variants: {len(all_uv_variants)}")
 print(f"      Status: {kore_email['deliveryStatus']}")
 
 print("\n[4/4] Sending Welcome Email - Nature Environmental...")
-nature_email = send_welcome_email(nature_environmental, "nature_environmental", access_token)
+nature_email = send_welcome_email(
+    nature_environmental, "nature_environmental", access_token
+)
 print(f"      Email ID: {nature_email['emailId']}")
-print(f"      To: {nature_environmental['signatory']['email']}, {bank_officer['email']}")
+print(
+    f"      To: {nature_environmental['signatory']['email']}, {bank_officer['email']}"
+)
 print(f"      LICK Variants: {len(all_lick_variants)}")
 print(f"      UV Variants: {len(all_uv_variants)}")
 print(f"      Status: {nature_email['deliveryStatus']}")
 
-print("\n" + "="*100)
+print("\n" + "=" * 100)
 print("ACCOUNT REGENERATION COMPLETE")
-print("="*100)
+print("=" * 100)
 
-print("\n" + "-"*50)
+print("\n" + "-" * 50)
 print("KORE COLLECTIVE PTY LTD")
-print("-"*50)
-print(f"Sovereign Treasury: {kore_collective['accounts']['sovereignTreasury']['accountNumber']}")
-print(f"Corporate Account:  {kore_collective['accounts']['corporate']['accountNumber']}")
-print(f"Operations Account: {kore_collective['accounts']['operations']['accountNumber']}")
+print("-" * 50)
+print(
+    f"Sovereign Treasury: {kore_collective['accounts']['sovereignTreasury']['accountNumber']}"
+)
+print(
+    f"Corporate Account:  {kore_collective['accounts']['corporate']['accountNumber']}"
+)
+print(
+    f"Operations Account: {kore_collective['accounts']['operations']['accountNumber']}"
+)
 print(f"Personal Account:   {kore_collective['accounts']['personal']['accountNumber']}")
 print(f"Core Ledger:        USD {kore_collective['facilities']['coreLedger']:,.2f}")
 print(f"Credit Line:        USD {kore_collective['facilities']['creditLine']:,.2f}")
-print(f"Courtesy Deposit:   USD {kore_collective['facilities']['courtesyDeposit']:,.2f} (UPDATED TO $1T)")
+print(
+    f"Courtesy Deposit:   USD {kore_collective['facilities']['courtesyDeposit']:,.2f} (UPDATED TO $1T)"
+)
 print(f"Email Sent To:      {kore_collective['signatory']['email']}")
 
-print("\n" + "-"*50)
+print("\n" + "-" * 50)
 print("NATURE ENVIRONMENTAL MANAGEMENT AND SOLUTIONS PVT LTD")
-print("-"*50)
-print(f"Sovereign Treasury: {nature_environmental['accounts']['sovereignTreasury']['accountNumber']}")
-print(f"Corporate Account:  {nature_environmental['accounts']['corporate']['accountNumber']}")
-print(f"Operations Account: {nature_environmental['accounts']['operations']['accountNumber']}")
-print(f"Core Ledger:        USD {nature_environmental['facilities']['coreLedger']:,.2f}")
-print(f"Credit Line:        USD {nature_environmental['facilities']['creditLine']:,.2f}")
-print(f"Courtesy Deposit:   USD {nature_environmental['facilities']['courtesyDeposit']:,.2f}")
+print("-" * 50)
+print(
+    f"Sovereign Treasury: {nature_environmental['accounts']['sovereignTreasury']['accountNumber']}"
+)
+print(
+    f"Corporate Account:  {nature_environmental['accounts']['corporate']['accountNumber']}"
+)
+print(
+    f"Operations Account: {nature_environmental['accounts']['operations']['accountNumber']}"
+)
+print(
+    f"Core Ledger:        USD {nature_environmental['facilities']['coreLedger']:,.2f}"
+)
+print(
+    f"Credit Line:        USD {nature_environmental['facilities']['creditLine']:,.2f}"
+)
+print(
+    f"Courtesy Deposit:   USD {nature_environmental['facilities']['courtesyDeposit']:,.2f}"
+)
 print(f"Email Sent To:      {nature_environmental['signatory']['email']}")
 
 print(f"\nOutput Directory: {output_dir}")

@@ -10,11 +10,11 @@ import hashlib
 import time
 import uuid
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 API_BASE = "https://api.korenet.cloud/api"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 def generate_jwt_token():
     """Generate superadmin JWT token"""
@@ -138,7 +138,7 @@ def execute_fnb_transfer(vault_id):
     """Execute FNB transfer with the correct vault ID"""
     
     jwt_token = generate_jwt_token()
-    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%H%M')}"
+    kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now(timezone.utc).strftime('%H%M')}"
     uetr = str(uuid.uuid4())
     
     transfer_request = {

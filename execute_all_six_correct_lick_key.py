@@ -3,21 +3,22 @@
 Execute all 6 SWIFT transfers with Universal LICK authentication using correct bryan-maiden-lick-key
 """
 
-import json
-import time
-import hmac
 import hashlib
-import requests
+import hmac
+import json
+import os
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
+
 import jwt
-import os
+import requests
 
 # Bryan Maiden's LICK key from Azure Key Vault
 BRYAN_LICK_KEY = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
 
 # Production JWT secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_production_jwt():
@@ -85,7 +86,7 @@ def execute_transfer_with_universal_lick(transfer_name, transfer_data):
         "amount": transfer_data["amount"],
         "currency": transfer_data["currency"],
         "beneficiary": transfer_data["beneficiary"],
-        "reference": transfer_data["reference"],
+        "reference": transfer_data.get("reference", None),
         "uetr": transfer_data["uetr"],
         "settlementMode": "T+0",
         "escrowEnabled": True,
@@ -216,7 +217,7 @@ def main():
     results = []
     for transfer in transfers:
         success = execute_transfer_with_universal_lick(
-            transfer["name"], transfer["data"]
+            transfer["name"], transfer.get("data", None)
         )
         results.append((transfer["name"], success))
         time.sleep(2)

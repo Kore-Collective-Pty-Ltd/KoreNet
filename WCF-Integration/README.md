@@ -2,7 +2,7 @@
 
 Complete enterprise-grade WCF integration for KoreNet infrastructure with three deployment approaches.
 
-## Version: 77.7.7
+## Version: 7.7.7
 
 ## Overview
 
@@ -183,8 +183,8 @@ dotnet run
 ### Docker
 ```bash
 cd Modern-WCF/deploy
-docker build -t wcf-services:77.7.7 -f Dockerfile ../src
-docker run -p 80:80 wcf-services:77.7.7
+docker build -t wcf-services:7.7.7 -f Dockerfile ../src
+docker run -p 80:80 wcf-services:7.7.7
 ```
 
 ### Kubernetes
@@ -268,7 +268,7 @@ For issues or questions:
 
 ## Version History
 
-### 77.7.7 (Current)
+### 7.7.7 (Current)
 - Initial release with three deployment approaches
 - Full KoreNet integration
 - LICK HMAC authentication

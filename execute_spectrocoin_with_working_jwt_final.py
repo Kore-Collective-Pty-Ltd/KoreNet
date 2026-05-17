@@ -8,11 +8,12 @@ import requests
 import json
 import jwt
 import datetime
+from datetime import timezone
 import os
 import time
 from requests.exceptions import RequestException
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -27,8 +28,8 @@ def generate_production_jwt_token():
     payload = {
         "iss": JWT_ISSUER,
         "aud": JWT_AUDIENCE,
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "sub": "spectrocoin-transfer-final",
         "role": "superadmin",
         "permissions": [
@@ -85,7 +86,7 @@ def execute_spectrocoin_transfer(amount, currency, transfer_type):
     }
 
     reference = (
-        f"SPECTROCOIN-{currency}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+        f"SPECTROCOIN-{currency}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
 
     transfer_payload = {
@@ -144,7 +145,7 @@ def execute_spectrocoin_transfer(amount, currency, transfer_type):
             print(f"🌉 Bridge Status: {result.get('bridge_status', 'N/A')}")
 
             audit_entry = {
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
                 "operation": transfer_type,
                 "amount": amount,
                 "currency": currency,

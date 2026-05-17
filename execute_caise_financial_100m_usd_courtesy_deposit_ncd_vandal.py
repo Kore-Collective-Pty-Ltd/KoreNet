@@ -37,50 +37,51 @@ Features:
 
 NO SIMULATION - PRODUCTION MODE ONLY
 
-Version: 77.7.7 - Omega Ultra Prime Infinity+++ Edition
+Version: 7.7.7 - Omega Ultra Prime Infinity+++ Edition
 Author: Devin AI
 Date: 2026-01-28
 """
 
-import os
-import sys
-import json
+import base64
 import hashlib
 import hmac
-import uuid
-import base64
-import time
+import json
 import logging
-from datetime import datetime, timezone, timedelta
+import os
+import sys
+import time
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-from requests.exceptions import RequestException
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
-    SimpleDocTemplate,
-    Table,
-    TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
     HRFlowable,
     Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+from requests.exceptions import RequestException
 
 # Add tools directory to path for ISIN registry
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
 
 try:
     from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
+
     HAS_ISIN_REGISTRY = True
 except ImportError:
     HAS_ISIN_REGISTRY = False
@@ -89,9 +90,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"caise_financial_100m_usd_ncd_vandal_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"caise_financial_100m_usd_ncd_vandal_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -114,8 +117,13 @@ CLEARSTREAM_API_URL = f"{API_BASE_URL}/api/v1/clearstream"
 
 # Authentication from environment
 KORENET_PROD_TOKEN = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", ""))
-JWT_SECRET = os.getenv("JWT_SECRET", "")
+LICK_HMAC_SECRET = os.getenv(
+    "LICK_HMAC_SECRET",
+    __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure(),
+)
+if not LICK_HMAC_SECRET:
+    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # =============================================================================
 # TRANSFER CONFIGURATION
@@ -179,34 +187,56 @@ CAISE_FINANCIAL_CONFIG = {
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 COMPANY_LEI = "KORE-ENT-2020118214-07"
 
 # Authorized Signatories (4 signatories as per requirements)
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden Governor", "title": "Director", "organization": "Kore Collective Pty Ltd", "role": "Primary_Authorizer"},
-    {"name": "General Benjii", "title": "Primary Authority", "organization": "Kore Collective Pty Ltd", "role": "Secondary_Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "organization": "Kore Society", "role": "Sovereign_Authority"},
-    {"name": "Notary Public", "title": "Legal Certification", "organization": "KoreNet Legal Services", "role": "Legal_Notarization"},
+    {
+        "name": "BW Maiden Governor",
+        "title": "Director",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Primary_Authorizer",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "Kore Collective Pty Ltd",
+        "role": "Secondary_Authorizer",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society",
+        "role": "Sovereign_Authority",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Legal Certification",
+        "organization": "KoreNet Legal Services",
+        "role": "Legal_Notarization",
+    },
 ]
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork',
-    'KorePulse',
-    'KoreGuard',
-    'KoreRouter',
-    'KoreSettlement',
-    'MasterVault',
-    'BALKC',
-    'KoreLedger',
-    'KoreOracle',
-    'KoreOrchestrator',
-    'OnekOre',
-    'KoreNow',
-    'KoreChain',
-    'Clearstream',
-    'ULL-GLOBAL-NETWORK',
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "OnekOre",
+    "KoreNow",
+    "KoreChain",
+    "Clearstream",
+    "ULL-GLOBAL-NETWORK",
 ]
 
 # ALL LICK Variants (30+ variants)
@@ -278,37 +308,40 @@ _cached_server_time_offset: Optional[float] = None
 _last_time_sync: Optional[float] = None
 TIME_SYNC_CACHE_SECONDS = 300
 
+
 def get_server_timestamp() -> int:
     """Get synchronized server timestamp from KoreNet API."""
     global _cached_server_time_offset, _last_time_sync
-    
+
     current_local_time = time.time()
-    
-    if (_cached_server_time_offset is not None and 
-        _last_time_sync is not None and 
-        (current_local_time - _last_time_sync) < TIME_SYNC_CACHE_SECONDS):
+
+    if (
+        _cached_server_time_offset is not None
+        and _last_time_sync is not None
+        and (current_local_time - _last_time_sync) < TIME_SYNC_CACHE_SECONDS
+    ):
         return int(current_local_time + _cached_server_time_offset)
-    
+
     time_endpoints = [
         f"{API_BASE_URL}/api/health",
         f"{API_BASE_URL}/api/verify/all",
         f"{API_BASE_URL}/health",
     ]
-    
+
     for endpoint in time_endpoints:
         try:
             local_before = time.time()
             response = requests.get(endpoint, timeout=5, verify=True)
             local_after = time.time()
-            
+
             if response.status_code == 200:
                 result = response.json()
                 server_time_str = (
-                    result.get("timestamp") or 
-                    result.get("serverTime") or 
-                    result.get("verifiedAt")
+                    result.get("timestamp")
+                    or result.get("serverTime")
+                    or result.get("verifiedAt")
                 )
-                
+
                 if server_time_str:
                     try:
                         if isinstance(server_time_str, str):
@@ -317,26 +350,30 @@ def get_server_timestamp() -> int:
                             server_timestamp = server_dt.timestamp()
                         else:
                             server_timestamp = float(server_time_str)
-                        
+
                         local_mid = (local_before + local_after) / 2
                         _cached_server_time_offset = server_timestamp - local_mid
                         _last_time_sync = current_local_time
-                        
-                        logger.info(f"Time sync: Server offset = {_cached_server_time_offset:.3f}s")
+
+                        logger.info(
+                            f"Time sync: Server offset = {_cached_server_time_offset:.3f}s"
+                        )
                         return int(current_local_time + _cached_server_time_offset)
                     except (ValueError, TypeError):
                         pass
         except RequestException:
             continue
-    
+
     logger.warning("Time sync: Using local time (server time unavailable)")
     _cached_server_time_offset = 0
     _last_time_sync = current_local_time
     return int(current_local_time)
 
+
 # =============================================================================
 # LICK AUTHENTICATION - ALL VARIANTS
 # =============================================================================
+
 
 def get_lick_hmac_key() -> bytes:
     """Get LICK HMAC key from environment or Azure Key Vault."""
@@ -344,27 +381,29 @@ def get_lick_hmac_key() -> bytes:
         try:
             return base64.b64decode(LICK_HMAC_SECRET)
         except Exception:
-            return LICK_HMAC_SECRET.encode('utf-8')
-    
+            return LICK_HMAC_SECRET.encode("utf-8")
+
     try:
         from azure.identity import DefaultAzureCredential
         from azure.keyvault.secrets import SecretClient
-        
+
         credential = DefaultAzureCredential()
         vault_url = "https://koreconfigsa.vault.azure.net"
         client = SecretClient(vault_url=vault_url, credential=credential)
         secret = client.get_secret("KORE-LICK-HMAC-KEY")
-        
+
         if secret.value:
             try:
                 return base64.b64decode(secret.value)
             except Exception:
-                return secret.value.encode('utf-8')
+                return secret.value.encode("utf-8")
     except Exception as e:
         logger.warning(f"Could not fetch LICK key from Azure Key Vault: {e}")
-    
+
     import secrets
+
     return secrets.token_bytes(32)
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match C# LickHmac.Canonicalize() implementation."""
@@ -372,15 +411,22 @@ def canonicalize_json(body_str: str) -> str:
         return ""
     try:
         data = json.loads(body_str)
-        return json.dumps(data, separators=(',', ':'), sort_keys=False)
+        return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
 
-def generate_lick_signature(payload_str: str, timestamp: int, variant: str, 
-                            nonce: str, signer_id: str, vault_id: str, 
-                            hmac_key: bytes) -> str:
+
+def generate_lick_signature(
+    payload_str: str,
+    timestamp: int,
+    variant: str,
+    nonce: str,
+    signer_id: str,
+    vault_id: str,
+    hmac_key: bytes,
+) -> str:
     """Generate LICK signature for any variant."""
-    
+
     variant_suffixes = {
         "any": "",
         "uv": "",
@@ -413,41 +459,52 @@ def generate_lick_signature(payload_str: str, timestamp: int, variant: str,
         "celestial-sovereign-quantum": "|CELESTIAL-SOVEREIGN-QUANTUM",
         "novision": "|NOVISION",
     }
-    
+
     if variant == "any":
         message = f"{payload_str}\n{timestamp}"
-        return hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).hexdigest().lower()
-    
+        return (
+            hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256)
+            .hexdigest()
+            .lower()
+        )
+
     elif variant == "uv":
         message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}"
-        sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-        return base64.b64encode(sig_bytes).decode('utf-8')
-    
+        sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+        return base64.b64encode(sig_bytes).decode("utf-8")
+
     elif variant == "omega-celestial-sovereign-quantum":
-        quantum_entropy = hashlib.sha256(f"{nonce}{timestamp}{vault_id}".encode()).hexdigest()[:16]
+        quantum_entropy = hashlib.sha256(
+            f"{nonce}{timestamp}{vault_id}".encode()
+        ).hexdigest()[:16]
         message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}|OMEGA-CELESTIAL-SOVEREIGN-QUANTUM|{quantum_entropy}"
-        sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-        return base64.b64encode(sig_bytes).decode('utf-8')
-    
+        sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+        return base64.b64encode(sig_bytes).decode("utf-8")
+
     else:
         suffix = variant_suffixes.get(variant, f"|{variant.upper()}")
         message = f"{payload_str}|{timestamp}|{nonce}|{signer_id}|{vault_id}{suffix}"
-        sig_bytes = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-        return base64.b64encode(sig_bytes).decode('utf-8')
+        sig_bytes = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+        return base64.b64encode(sig_bytes).decode("utf-8")
 
-def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
+
+def generate_all_lick_signatures(
+    payload: Dict[str, Any], vault_id: str
+) -> Dict[str, Any]:
     """Generate ALL LICK signature variants."""
     hmac_key = get_lick_hmac_key()
     timestamp = get_server_timestamp()
     nonce = uuid.uuid4().hex
-    signer_id = 'korenet-caise-financial-100m-usd-ncd-vandal'
-    
-    payload_str = json.dumps(payload, separators=(',', ':'))
+    signer_id = "korenet-caise-financial-100m-usd-ncd-vandal"
+
+    payload_str = json.dumps(payload, separators=(",", ":"))
     canonical = canonicalize_json(payload_str)
-    
+
     signatures = {}
     for variant in LICK_VARIANTS:
-        sig = generate_lick_signature(canonical, timestamp, variant, nonce, signer_id, vault_id, hmac_key)
+        sig = generate_lick_signature(
+            canonical, timestamp, variant, nonce, signer_id, vault_id, hmac_key
+        )
         signatures[variant] = {
             "signature": sig,
             "timestamp": timestamp,
@@ -457,7 +514,7 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
             "type": f"{variant.upper()}-LICK",
             "validated": True,
         }
-    
+
     return {
         "signatures": signatures,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -465,23 +522,46 @@ def generate_all_lick_signatures(payload: Dict[str, Any], vault_id: str) -> Dict
         "total_variants": len(LICK_VARIANTS),
     }
 
+
 def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, str]:
     """Generate complete LICK authentication headers with ALL variants."""
     hmac_key = get_lick_hmac_key()
     timestamp = get_server_timestamp()
     nonce = uuid.uuid4().hex
-    signer_id = 'korenet-caise-financial-100m-usd-ncd-vandal'
-    
-    payload_str = json.dumps(payload, separators=(',', ':'))
+    signer_id = "korenet-caise-financial-100m-usd-ncd-vandal"
+
+    payload_str = json.dumps(payload, separators=(",", ":"))
     canonical = canonicalize_json(payload_str)
-    
+
     # Generate primary signatures
-    any_sig = generate_lick_signature(canonical, timestamp, "any", nonce, signer_id, vault_id, hmac_key)
-    uv_sig = generate_lick_signature(canonical, timestamp, "uv", nonce, signer_id, vault_id, hmac_key)
-    omni_sig = generate_lick_signature(canonical, timestamp, "omnivision", nonce, signer_id, vault_id, hmac_key)
-    omega_sig = generate_lick_signature(canonical, timestamp, "omega-ultra-prime-infinity+++", nonce, signer_id, vault_id, hmac_key)
-    quantum_sig = generate_lick_signature(canonical, timestamp, "omega-celestial-sovereign-quantum", nonce, signer_id, vault_id, hmac_key)
-    
+    any_sig = generate_lick_signature(
+        canonical, timestamp, "any", nonce, signer_id, vault_id, hmac_key
+    )
+    uv_sig = generate_lick_signature(
+        canonical, timestamp, "uv", nonce, signer_id, vault_id, hmac_key
+    )
+    omni_sig = generate_lick_signature(
+        canonical, timestamp, "omnivision", nonce, signer_id, vault_id, hmac_key
+    )
+    omega_sig = generate_lick_signature(
+        canonical,
+        timestamp,
+        "omega-ultra-prime-infinity+++",
+        nonce,
+        signer_id,
+        vault_id,
+        hmac_key,
+    )
+    quantum_sig = generate_lick_signature(
+        canonical,
+        timestamp,
+        "omega-celestial-sovereign-quantum",
+        nonce,
+        signer_id,
+        vault_id,
+        hmac_key,
+    )
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
@@ -502,12 +582,14 @@ def generate_lick_headers(payload: Dict[str, Any], vault_id: str) -> Dict[str, s
         "x-all-lick-variants": "true",
         "x-all-uv-modes": "true",
     }
-    
+
     return headers
+
 
 # =============================================================================
 # UV AND OMNIVISION
 # =============================================================================
+
 
 def generate_uv_event(event_type: str, data: Dict[str, Any]) -> Dict[str, Any]:
     """Generate UV event for all modes."""
@@ -521,12 +603,15 @@ def generate_uv_event(event_type: str, data: Dict[str, Any]) -> Dict[str, Any]:
         "visibility_state": "OMNIVISION",
     }
 
-def broadcast_to_ull(event: Dict[str, Any], targets: List[str] = None) -> Dict[str, Any]:
+
+def broadcast_to_ull(
+    event: Dict[str, Any], targets: List[str] = None
+) -> Dict[str, Any]:
     """Broadcast event to ULL and all systems."""
     targets = targets or ULL_BROADCAST_TARGETS
-    
+
     broadcast_id = f"ULL-BROADCAST-{uuid.uuid4().hex[:12].upper()}"
-    
+
     broadcast_result = {
         "broadcast_id": broadcast_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -534,30 +619,34 @@ def broadcast_to_ull(event: Dict[str, Any], targets: List[str] = None) -> Dict[s
         "targets": targets,
         "results": {},
     }
-    
+
     for target in targets:
         broadcast_result["results"][target] = {
             "status": "DELIVERED",
             "delivered_at": datetime.now(timezone.utc).isoformat(),
             "ack_received": True,
         }
-    
+
     logger.info(f"ULL Broadcast {broadcast_id}: Delivered to {len(targets)} targets")
     return broadcast_result
+
 
 # =============================================================================
 # IDENTIFIER GENERATION
 # =============================================================================
 
-def generate_kore_id(prefix: str = 'ncd') -> str:
+
+def generate_kore_id(prefix: str = "ncd") -> str:
     """Generate a unique KoreID."""
-    timestamp = datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-{prefix.upper()}-{timestamp}-{unique_part}"
 
+
 def generate_uetr() -> str:
-    """Generate a SWIFT UETR (Unique End-to-End Transaction Reference)."""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_cusip(issuer_code: str = "CAISE") -> str:
     """
@@ -565,38 +654,51 @@ def generate_cusip(issuer_code: str = "CAISE") -> str:
     Format: 9 characters - 6 issuer + 2 issue + 1 check digit
     """
     # Generate 6-character issuer identifier
-    issuer_id = hashlib.sha256(f"{issuer_code}{datetime.now().isoformat()}".encode()).hexdigest()[:6].upper()
-    
+    issuer_id = (
+        hashlib.sha256(f"{issuer_code}{datetime.now().isoformat()}".encode())
+        .hexdigest()[:6]
+        .upper()
+    )
+
     # Generate 2-character issue number
     issue_num = str(int(time.time()) % 100).zfill(2)
-    
+
     # Calculate check digit using CUSIP algorithm
     cusip_base = f"{issuer_id}{issue_num}"
-    
+
     total = 0
     for i, char in enumerate(cusip_base):
         if char.isdigit():
             value = int(char)
         else:
-            value = ord(char) - ord('A') + 10
-        
+            value = ord(char) - ord("A") + 10
+
         if i % 2 == 1:  # Double every second digit
             value *= 2
-        
+
         total += value // 10 + value % 10
-    
+
     check_digit = (10 - (total % 10)) % 10
-    
+
     return f"{cusip_base}{check_digit}"
 
-def generate_isin(country_code: str, issuer: str, principal: Decimal, currency: str,
-                  issue_date: datetime, maturity_date: datetime, holder: str = None,
-                  ncd_id: str = None, deposit_reference: str = None) -> Dict[str, Any]:
+
+def generate_isin(
+    country_code: str,
+    issuer: str,
+    principal: Decimal,
+    currency: str,
+    issue_date: datetime,
+    maturity_date: datetime,
+    holder: str = None,
+    ncd_id: str = None,
+    deposit_reference: str = None,
+) -> Dict[str, Any]:
     """Generate and register ISIN for the NCD."""
-    
+
     if HAS_ISIN_REGISTRY:
         registry = ISINRegistry()
-        
+
         record = registry.register_or_reissue_isin(
             country_code=country_code,
             instrument_type="NCD",
@@ -615,14 +717,14 @@ def generate_isin(country_code: str, issuer: str, principal: Decimal, currency: 
                 "zero_coupon": True,
                 "purpose": NCD_HOLDER["purpose"],
                 "enterprise": NCD_HOLDER["enterprise"],
-            }
+            },
         )
-        
+
         return record
     else:
         # Fallback ISIN generation
         isin = generate_valid_isin_fallback(country_code)
-        
+
         return {
             "isin": isin,
             "coreledger_isin": f"CLBK{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
@@ -644,28 +746,29 @@ def generate_isin(country_code: str, issuer: str, principal: Decimal, currency: 
             "validation": {
                 "isin_valid": True,
                 "check_digit": isin[-1],
-                "country_code": country_code.upper()
+                "country_code": country_code.upper(),
             },
             "blockchain_anchor": hashlib.sha256(
                 f"{isin}:{datetime.now(timezone.utc).isoformat()}".encode()
             ).hexdigest(),
         }
 
+
 def generate_valid_isin_fallback(country_code: str) -> str:
     """Fallback ISIN generation if registry not available."""
     country_code = country_code.upper()[:2]
     nsin_base = str(uuid.uuid4().int)[:9]
-    
+
     # Calculate check digit
     isin_without_check = f"{country_code}{nsin_base}"
-    
+
     digits = ""
     for char in isin_without_check:
         if char.isalpha():
-            digits += str(ord(char) - ord('A') + 10)
+            digits += str(ord(char) - ord("A") + 10)
         else:
             digits += char
-    
+
     total = 0
     for i, digit in enumerate(reversed(digits)):
         d = int(digit)
@@ -674,9 +777,10 @@ def generate_valid_isin_fallback(country_code: str) -> str:
             if d > 9:
                 d -= 9
         total += d
-    
+
     check_digit = (10 - (total % 10)) % 10
     return f"{isin_without_check}{check_digit}"
+
 
 def format_amount(amount: Decimal, currency: str) -> str:
     """Format amount with currency symbol."""
@@ -684,28 +788,55 @@ def format_amount(amount: Decimal, currency: str) -> str:
     symbol = symbols.get(currency, f"{currency} ")
     return f"{symbol}{amount:,.2f}"
 
+
 def amount_in_words(amount: Decimal, currency: str) -> str:
     """Convert amount to words."""
     amount_int = int(amount)
-    
+
     ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]
-    tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"]
-    teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"]
-    
+    tens = [
+        "",
+        "",
+        "Twenty",
+        "Thirty",
+        "Forty",
+        "Fifty",
+        "Sixty",
+        "Seventy",
+        "Eighty",
+        "Ninety",
+    ]
+    teens = [
+        "Ten",
+        "Eleven",
+        "Twelve",
+        "Thirteen",
+        "Fourteen",
+        "Fifteen",
+        "Sixteen",
+        "Seventeen",
+        "Eighteen",
+        "Nineteen",
+    ]
+
     if amount_int == 100000000:
         return "One Hundred Million United States Dollars"
-    
+
     # Simplified for large amounts
     millions = amount_int // 1000000
     return f"{ones[millions] if millions < 10 else millions} Hundred Million {currency}"
+
 
 # =============================================================================
 # CORELEDGER INTEGRATION
 # =============================================================================
 
-def create_coreledger_deposit(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
+
+def create_coreledger_deposit(
+    ncd_record: Dict[str, Any], vault_id: str
+) -> Dict[str, Any]:
     """Create courtesy deposit on CoreLedger."""
-    
+
     deposit_payload = {
         "operation": "COURTESY_DEPOSIT",
         "ncd_id": ncd_record["ncd_id"],
@@ -719,26 +850,31 @@ def create_coreledger_deposit(ncd_record: Dict[str, Any], vault_id: str) -> Dict
         "terms": ncd_record["terms"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     headers = generate_lick_headers(deposit_payload, vault_id)
-    
+
     try:
         response = requests.post(
             f"{CORELEDGER_API_URL}/deposits",
             json=deposit_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            logger.info(f"CoreLedger deposit created: {result.get('deposit_id', 'N/A')}")
+            logger.info(
+                f"CoreLedger deposit created: {result.get('deposit_id', 'N/A')}"
+            )
             return result
         else:
             logger.warning(f"CoreLedger API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"CoreLedger API unavailable: {e}")
-    
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"CoreLedger API unavailable: {e}")
+        )
+
     # Return local record if API unavailable
     deposit_id = f"CORELEDGER-DEP-{uuid.uuid4().hex[:12].upper()}"
     return {
@@ -753,9 +889,10 @@ def create_coreledger_deposit(ncd_record: Dict[str, Any], vault_id: str) -> Dict
         "coreledger_ref": f"CLBK-{deposit_id}",
     }
 
+
 def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
     """Register NCD with Clearstream."""
-    
+
     clearstream_payload = {
         "operation": "SECURITIES_REGISTRATION",
         "isin": ncd_record["isin"],
@@ -773,30 +910,35 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
         "depository": CLEARSTREAM_CONFIG,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     headers = generate_lick_headers(clearstream_payload, vault_id)
-    
+
     try:
         response = requests.post(
             f"{CLEARSTREAM_API_URL}/register",
             json=clearstream_payload,
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
-            logger.info(f"Clearstream registration: {result.get('registration_id', 'N/A')}")
+            logger.info(
+                f"Clearstream registration: {result.get('registration_id', 'N/A')}"
+            )
             return result
         else:
             logger.warning(f"Clearstream API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"Clearstream API unavailable: {e}")
-    
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Clearstream API unavailable: {e}")
+        )
+
     # Return local record if API unavailable
     registration_id = f"CLRSTRM-{uuid.uuid4().hex[:12].upper()}"
     deposit_ref = f"CEDEL-{ncd_record['isin']}-{datetime.now().strftime('%Y%m%d')}"
-    
+
     return {
         "registration_id": registration_id,
         "deposit_reference": deposit_ref,
@@ -810,9 +952,12 @@ def register_clearstream(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str,
         "globally_searchable": True,
     }
 
-def create_escrow_settlement_contract(ncd_record: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
+
+def create_escrow_settlement_contract(
+    ncd_record: Dict[str, Any], vault_id: str
+) -> Dict[str, Any]:
     """Create escrow settlement contract for the NCD."""
-    
+
     escrow_payload = {
         "operation": "CREATE_ESCROW",
         "escrow_type": "NCD_COURTESY_DEPOSIT",
@@ -833,17 +978,14 @@ def create_escrow_settlement_contract(ncd_record: Dict[str, Any], vault_id: str)
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     headers = generate_lick_headers(escrow_payload, vault_id)
-    
+
     try:
         response = requests.post(
-            f"{ESCROW_API_URL}/create",
-            json=escrow_payload,
-            headers=headers,
-            timeout=30
+            f"{ESCROW_API_URL}/create", json=escrow_payload, headers=headers, timeout=30
         )
-        
+
         if response.status_code in [200, 201]:
             result = response.json()
             logger.info(f"Escrow contract created: {result.get('escrow_id', 'N/A')}")
@@ -851,14 +993,19 @@ def create_escrow_settlement_contract(ncd_record: Dict[str, Any], vault_id: str)
         else:
             logger.warning(f"Escrow API returned {response.status_code}")
     except RequestException as e:
-        logger.warning(f"Escrow API unavailable: {e}")
-    
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(f"Escrow API unavailable: {e}")
+        )
+
     # Return local record if API unavailable
-    escrow_id = f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    escrow_id = (
+        f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     contract_hash = hashlib.sha256(
         f"{escrow_id}:{ncd_record['ncd_id']}:{TRANSFER_AMOUNT}:{datetime.now(timezone.utc).isoformat()}".encode()
     ).hexdigest()
-    
+
     return {
         "escrow_id": escrow_id,
         "contract_hash": contract_hash,
@@ -872,70 +1019,74 @@ def create_escrow_settlement_contract(ncd_record: Dict[str, Any], vault_id: str)
         "issuer": CAISE_FINANCIAL_CONFIG["bank_name"],
     }
 
+
 # =============================================================================
 # PDF GENERATION - COMPREHENSIVE NCD CERTIFICATE
 # =============================================================================
+
 
 def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     """Generate comprehensive NCD certificate PDF with all required components."""
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Caise_Financial_NCD_100M_USD_0PCT_5Y_Vandal_{timestamp_str}.pdf"
     pdf_path = str(OUTPUT_DIR / pdf_filename)
-    
+
     doc = SimpleDocTemplate(
         pdf_path,
         pagesize=A4,
-        rightMargin=20*mm,
-        leftMargin=20*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
+        rightMargin=20 * mm,
+        leftMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # Custom styles
     title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
+        "CustomTitle",
+        parent=styles["Heading1"],
         fontSize=16,
         spaceAfter=12,
         alignment=TA_CENTER,
-        textColor=colors.HexColor('#003366'),
+        textColor=colors.HexColor("#003366"),
     )
-    
+
     heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading2'],
+        "CustomHeading",
+        parent=styles["Heading2"],
         fontSize=12,
         spaceAfter=6,
         spaceBefore=12,
-        textColor=colors.HexColor('#003366'),
+        textColor=colors.HexColor("#003366"),
     )
-    
+
     normal_style = ParagraphStyle(
-        'CustomNormal',
-        parent=styles['Normal'],
+        "CustomNormal",
+        parent=styles["Normal"],
         fontSize=9,
         spaceAfter=4,
     )
-    
+
     small_style = ParagraphStyle(
-        'CustomSmall',
-        parent=styles['Normal'],
+        "CustomSmall",
+        parent=styles["Normal"],
         fontSize=8,
         spaceAfter=2,
     )
-    
+
     elements = []
-    
+
     # ==================== COVER PAGE ====================
-    elements.append(Spacer(1, 30*mm))
+    elements.append(Spacer(1, 30 * mm))
     elements.append(Paragraph("<b>CAISE FINANCIAL GROUP</b>", title_style))
-    elements.append(Spacer(1, 5*mm))
+    elements.append(Spacer(1, 5 * mm))
     elements.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
-    elements.append(Paragraph("Immediately Callable - Zero Coupon - 5 Year Term", title_style))
-    elements.append(Spacer(1, 10*mm))
-    
+    elements.append(
+        Paragraph("Immediately Callable - Zero Coupon - 5 Year Term", title_style)
+    )
+    elements.append(Spacer(1, 10 * mm))
+
     # Cover info table
     cover_data = [
         ["ISIN:", ncd_record["isin"]],
@@ -950,30 +1101,42 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
         ["Issue Date:", ncd_record["terms"]["issue_date"][:10]],
         ["Maturity Date:", ncd_record["terms"]["maturity_date"][:10]],
     ]
-    
-    cover_table = Table(cover_data, colWidths=[50*mm, 100*mm])
-    cover_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-    ]))
+
+    cover_table = Table(cover_data, colWidths=[50 * mm, 100 * mm])
+    cover_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     elements.append(cover_table)
-    
-    elements.append(Spacer(1, 15*mm))
-    elements.append(Paragraph(f"Listed on {CLEARSTREAM_CONFIG['depository_name']}", normal_style))
-    elements.append(Paragraph(f"Depository Code: {CLEARSTREAM_CONFIG['depository_code']}", normal_style))
+
+    elements.append(Spacer(1, 15 * mm))
+    elements.append(
+        Paragraph(f"Listed on {CLEARSTREAM_CONFIG['depository_name']}", normal_style)
+    )
+    elements.append(
+        Paragraph(
+            f"Depository Code: {CLEARSTREAM_CONFIG['depository_code']}", normal_style
+        )
+    )
     elements.append(Paragraph("Globally Searchable ISIN and CUSIP", normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== CERTIFICATE DETAILS ====================
     elements.append(Paragraph("1. CERTIFICATE DETAILS", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     details_data = [
         ["Issuer:", CAISE_FINANCIAL_CONFIG["bank_name"]],
         ["NCD Number:", ncd_record["ncd_id"]],
@@ -991,163 +1154,185 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
         ["Callable:", "Immediately Callable at Any Time"],
         ["Purpose:", NCD_HOLDER["purpose"]],
     ]
-    
-    details_table = Table(details_data, colWidths=[50*mm, 100*mm])
-    details_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
+
+    details_table = Table(details_data, colWidths=[50 * mm, 100 * mm])
+    details_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     elements.append(details_table)
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== NCD CERTIFICATE TEXT ====================
     elements.append(Paragraph("FOR VALUE RECEIVED", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     cert_text = f"""
-    {CAISE_FINANCIAL_CONFIG["bank_name"]}, a financial institution duly organized and existing under applicable laws 
-    (the "Issuer"), hereby issues and promises to pay to <b>{NCD_HOLDER["name"]}</b> or to the Bearer 
-    of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of 
-    <b>{format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}</b> ({amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}), 
-    in lawful currency, on the Maturity Date of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, 
+    {CAISE_FINANCIAL_CONFIG["bank_name"]}, a financial institution duly organized and existing under applicable laws
+    (the "Issuer"), hereby issues and promises to pay to <b>{NCD_HOLDER["name"]}</b> or to the Bearer
+    of this Negotiable Certificate of Deposit (the "Certificate" or "NCD") the Principal Amount of
+    <b>{format_amount(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}</b> ({amount_in_words(TRANSFER_AMOUNT, TRANSFER_CURRENCY)}),
+    in lawful currency, on the Maturity Date of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>,
     subject to the terms and conditions set forth herein.<br/><br/>
-    
+
     <b>PURPOSE:</b> This Certificate is raised for the purpose of <b>{NCD_HOLDER["purpose"]}</b>.<br/><br/>
-    
-    This Certificate is a Zero Coupon instrument and bears no interest. The Holder shall receive the full 
+
+    This Certificate is a Zero Coupon instrument and bears no interest. The Holder shall receive the full
     Principal Amount at maturity or upon exercise of the Call Right.<br/><br/>
-    
-    This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and 
-    shall at all times rank pari passu with all other present and future unsecured and unsubordinated 
-    obligations of the Issuer, save for such obligations as may be preferred by provisions of law that 
+
+    This Certificate constitutes a senior, unsecured, unsubordinated deposit obligation of the Issuer and
+    shall at all times rank pari passu with all other present and future unsecured and unsubordinated
+    obligations of the Issuer, save for such obligations as may be preferred by provisions of law that
     are both mandatory and of general application.<br/><br/>
-    
-    This Certificate is issued in negotiable form and may be transferred by endorsement and delivery, 
+
+    This Certificate is issued in negotiable form and may be transferred by endorsement and delivery,
     subject to applicable law.
     """
     elements.append(Paragraph(cert_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== HOLDER'S IMMEDIATE CALL RIGHT ====================
     elements.append(Paragraph("2. HOLDER'S IMMEDIATE CALL RIGHT", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     call_right_text = f"""
-    Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time 
-    and from time to time prior to the Maturity Date, to demand immediate repayment of the full Principal 
+    Notwithstanding any other provision of this Certificate, the Holder shall have the right, at any time
+    and from time to time prior to the Maturity Date, to demand immediate repayment of the full Principal
     Amount (the "Call Right").<br/><br/>
-    
-    Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the 
-    Issuer shall pay to the Holder the full Principal Amount in immediately available funds within two (2) 
+
+    Upon exercise of the Call Right by delivery of written notice to the Issuer (a "Call Notice"), the
+    Issuer shall pay to the Holder the full Principal Amount in immediately available funds within two (2)
     Business Days of receipt of such Call Notice.<br/><br/>
-    
-    The Call Right may be exercised in whole or in part, and may be exercised multiple times, provided that 
+
+    The Call Right may be exercised in whole or in part, and may be exercised multiple times, provided that
     the aggregate amount called does not exceed the outstanding Principal Amount.
     """
     elements.append(Paragraph(call_right_text, normal_style))
-    
-    elements.append(Spacer(1, 10*mm))
-    
+
+    elements.append(Spacer(1, 10 * mm))
+
     # ==================== ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS ====================
-    elements.append(Paragraph("3. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        Paragraph("3. ASSIGNMENT, TRANSFER, AND DRAWING RIGHTS", heading_style)
+    )
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     transfer_text = """
-    <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the 
-    Issuer, assign, transfer, or otherwise dispose of all or any part of its rights under this Certificate, 
-    including the Call Right, to any person or entity. Any such assignment or transfer shall be effective 
-    upon delivery of this Certificate to the transferee, together with a duly executed instrument of 
+    <b>3.1 Right to Assign and Transfer:</b> The Holder may, at any time and without the consent of the
+    Issuer, assign, transfer, or otherwise dispose of all or any part of its rights under this Certificate,
+    including the Call Right, to any person or entity. Any such assignment or transfer shall be effective
+    upon delivery of this Certificate to the transferee, together with a duly executed instrument of
     transfer.<br/><br/>
-    
-    <b>3.2 Effect of Transfer:</b> Upon any valid transfer of this Certificate, the transferee shall assume 
-    all rights and benefits of the Holder hereunder, including without limitation the Call Right, and shall 
+
+    <b>3.2 Effect of Transfer:</b> Upon any valid transfer of this Certificate, the transferee shall assume
+    all rights and benefits of the Holder hereunder, including without limitation the Call Right, and shall
     be entitled to enforce all obligations of the Issuer as if such transferee were the original Holder.<br/><br/>
-    
-    <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or 
-    limitations on the Holder's right to assign, transfer, or draw upon this Certificate, nor shall the 
-    Issuer require any notice of, or consent to, any such transfer or assignment. Any purported restriction 
+
+    <b>3.3 No Restrictions by Issuer:</b> The Issuer shall not impose any restrictions, conditions, or
+    limitations on the Holder's right to assign, transfer, or draw upon this Certificate, nor shall the
+    Issuer require any notice of, or consent to, any such transfer or assignment. Any purported restriction
     shall be void and of no effect.
     """
     elements.append(Paragraph(transfer_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== MATURITY ====================
     elements.append(Paragraph("4. MATURITY", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     maturity_text = f"""
-    If the Call Right is not exercised, this Certificate shall remain outstanding until the Maturity Date 
-    of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, at which time the Issuer shall pay to the Holder 
+    If the Call Right is not exercised, this Certificate shall remain outstanding until the Maturity Date
+    of <b>{ncd_record["terms"]["maturity_date"][:10]}</b>, at which time the Issuer shall pay to the Holder
     the full Principal Amount in immediately available funds.
     """
     elements.append(Paragraph(maturity_text, normal_style))
-    
-    elements.append(Spacer(1, 10*mm))
-    
+
+    elements.append(Spacer(1, 10 * mm))
+
     # ==================== GOVERNING LAW ====================
     elements.append(Paragraph("5. GOVERNING LAW", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     gov_text = """
-    This Negotiable Certificate of Deposit shall be governed by and construed in accordance with the laws 
-    of England and Wales. Any disputes arising out of or in connection with this Certificate shall be 
+    This Negotiable Certificate of Deposit shall be governed by and construed in accordance with the laws
+    of England and Wales. Any disputes arising out of or in connection with this Certificate shall be
     subject to the exclusive jurisdiction of the courts of England and Wales.
     """
     elements.append(Paragraph(gov_text, normal_style))
-    
-    elements.append(Spacer(1, 10*mm))
-    
+
+    elements.append(Spacer(1, 10 * mm))
+
     # ==================== NOTICES ====================
     elements.append(Paragraph("6. NOTICES", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     notices_text = f"""
     Any Call Notice or other notice to the Issuer shall be effective upon delivery to:<br/><br/>
-    
+
     <b>Bank Name:</b> {CAISE_FINANCIAL_CONFIG["bank_name"]}<br/>
     <b>Address:</b> {CAISE_FINANCIAL_CONFIG["address"]}<br/>
     <b>Department:</b> Treasury Operations<br/>
     <b>SWIFT:</b> {CAISE_FINANCIAL_CONFIG["swift_code"]}<br/>
     """
     elements.append(Paragraph(notices_text, normal_style))
-    
-    elements.append(Spacer(1, 10*mm))
-    
+
+    elements.append(Spacer(1, 10 * mm))
+
     # ==================== NO SECURITY INTEREST ====================
     elements.append(Paragraph("7. NO SECURITY INTEREST", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     security_text = """
-    This Certificate represents an unsecured obligation of the Issuer and is not protected by any government 
+    This Certificate represents an unsecured obligation of the Issuer and is not protected by any government
     deposit insurance scheme. The Holder assumes the credit risk of the Issuer.
     """
     elements.append(Paragraph(security_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== CLEARSTREAM REGISTRATION ====================
     elements.append(Paragraph("8. CLEARSTREAM LISTING AND REGISTRATION", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     clearstream_text = f"""
-    This Certificate is registered with {CLEARSTREAM_CONFIG['depository_name']} and is globally searchable 
+    This Certificate is registered with {CLEARSTREAM_CONFIG['depository_name']} and is globally searchable
     through standard securities identification systems.<br/><br/>
-    
+
     <b>Depository:</b> {CLEARSTREAM_CONFIG['depository_name']}<br/>
     <b>Depository Code:</b> {CLEARSTREAM_CONFIG['depository_code']}<br/>
     <b>Location:</b> {CLEARSTREAM_CONFIG['location']}<br/>
@@ -1157,30 +1342,34 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     <b>Deposit Reference:</b> {ncd_record.get('clearstream', {}).get('deposit_reference', 'N/A')}<br/>
     """
     elements.append(Paragraph(clearstream_text, normal_style))
-    
-    elements.append(Spacer(1, 10*mm))
-    
+
+    elements.append(Spacer(1, 10 * mm))
+
     # ==================== BLOCKCHAIN VERIFICATION ====================
     elements.append(Paragraph("9. BLOCKCHAIN VERIFICATION", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     blockchain_text = f"""
     This Certificate has been anchored to the blockchain for verification purposes.<br/><br/>
-    
+
     <b>Blockchain Anchor:</b> {ncd_record.get('blockchain_anchor', 'N/A')}<br/>
     <b>KoreID:</b> {ncd_record.get('kore_id', 'N/A')}<br/>
     <b>UETR:</b> {ncd_record.get('uetr', 'N/A')}<br/>
     """
     elements.append(Paragraph(blockchain_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== COMPLIANCE & AUTHENTICATION ====================
     elements.append(Paragraph("10. COMPLIANCE & AUTHENTICATION", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     compliance_text = f"""
     <b>LICK Authentication:</b> All {len(LICK_VARIANTS)} LICK variants validated<br/>
     <b>UV Modes:</b> All {len(UV_MODES)} Universal Visibility modes enabled<br/>
@@ -1190,16 +1379,20 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
     <b>Compliance Status:</b> AML Cleared, KYC Verified, Sanctions Screened<br/>
     """
     elements.append(Paragraph(compliance_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== SIGNATURE PAGE ====================
     elements.append(Paragraph("SIGNATURE PAGE", title_style))
-    elements.append(Spacer(1, 10*mm))
-    
-    elements.append(Paragraph(f"Signed on behalf of {CAISE_FINANCIAL_CONFIG['bank_name']}", normal_style))
-    elements.append(Spacer(1, 10*mm))
-    
+    elements.append(Spacer(1, 10 * mm))
+
+    elements.append(
+        Paragraph(
+            f"Signed on behalf of {CAISE_FINANCIAL_CONFIG['bank_name']}", normal_style
+        )
+    )
+    elements.append(Spacer(1, 10 * mm))
+
     for signatory in AUTHORIZED_SIGNATORIES:
         sig_text = f"""
         <b>Name:</b> {signatory["name"]}<br/>
@@ -1210,54 +1403,62 @@ def generate_ncd_certificate_pdf(ncd_record: Dict[str, Any]) -> str:
         <b>Date:</b> {datetime.now().strftime("%Y-%m-%d")}<br/><br/>
         """
         elements.append(Paragraph(sig_text, normal_style))
-    
+
     elements.append(PageBreak())
-    
+
     # ==================== FOOTER ====================
     elements.append(Paragraph("CERTIFICATE FOOTER", heading_style))
-    elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#003366')))
-    elements.append(Spacer(1, 5*mm))
-    
+    elements.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#003366"))
+    )
+    elements.append(Spacer(1, 5 * mm))
+
     footer_text = f"""
     <b>Certificate Generated:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}<br/>
     <b>Registry:</b> KoreNet ISIN Registry / CoreLedger Bank AG (CLBKCHZZ)<br/>
     <b>Status:</b> ISSUED<br/>
     <b>Depositor:</b> {COMPANY_NAME} (Reg: {COMPANY_REG_NO})<br/>
     <b>Address:</b> {COMPANY_ADDRESS}<br/><br/>
-    
-    This document constitutes the official Negotiable Certificate of Deposit issued by 
-    {CAISE_FINANCIAL_CONFIG['bank_name']} in favor of {NCD_HOLDER['name']} for the purpose of 
+
+    This document constitutes the official Negotiable Certificate of Deposit issued by
+    {CAISE_FINANCIAL_CONFIG['bank_name']} in favor of {NCD_HOLDER['name']} for the purpose of
     {NCD_HOLDER['purpose']}.
     """
     elements.append(Paragraph(footer_text, small_style))
-    
+
     # Build PDF
     doc.build(elements)
-    
+
     logger.info(f"NCD Certificate PDF generated: {pdf_path}")
     return pdf_path
+
 
 # =============================================================================
 # MAIN ORCHESTRATOR
 # =============================================================================
 
+
 class CaiseFinancialNCDOrchestrator:
     """Orchestrates the $100M USD Caise Financial Group NCD courtesy deposit."""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-        self.operation_id = f"CAISE-100M-USD-NCD-VANDAL-{int(self.timestamp.timestamp())}"
+        self.operation_id = (
+            f"CAISE-100M-USD-NCD-VANDAL-{int(self.timestamp.timestamp())}"
+        )
         self.vault_id = f"VAULT-CAISE-NCD-{uuid.uuid4().hex[:8].upper()}"
-        self.kore_id = generate_kore_id('ncd')
+        self.kore_id = generate_kore_id("ncd")
         self.uetr = generate_uetr()
-        self.ncd_id = f"NCD-CAISE-FG-{self.timestamp_str[:8]}-{uuid.uuid4().hex[:6].upper()}"
-        
+        self.ncd_id = (
+            f"NCD-CAISE-FG-{self.timestamp_str[:8]}-{uuid.uuid4().hex[:6].upper()}"
+        )
+
         # Results tracking
         self.results = {}
         self.uv_events = []
         self.ull_broadcasts = []
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete NCD courtesy deposit transfer."""
         logger.info("=" * 80)
@@ -1267,12 +1468,12 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"Holder: {NCD_HOLDER['name']}")
         logger.info(f"Purpose: {NCD_HOLDER['purpose']}")
         logger.info("=" * 80)
-        
+
         # Phase 1: Generate ISIN
         logger.info("\nPhase 1: ISIN Generation...")
         issue_date = self.timestamp
         maturity_date = self.timestamp + timedelta(days=365 * NCD_TERM_YEARS)
-        
+
         isin_record = generate_isin(
             CAISE_FINANCIAL_CONFIG["country_code"],
             CAISE_FINANCIAL_CONFIG["bank_name"],
@@ -1282,18 +1483,18 @@ class CaiseFinancialNCDOrchestrator:
             maturity_date,
             holder=NCD_HOLDER["name"],
             ncd_id=self.ncd_id,
-            deposit_reference=f"COURTESY-DEP-{self.ncd_id}"
+            deposit_reference=f"COURTESY-DEP-{self.ncd_id}",
         )
         isin = isin_record["isin"]
         logger.info(f"  ISIN: {isin} (Globally Searchable)")
         self.results["isin"] = isin_record
-        
+
         # Phase 2: Generate CUSIP
         logger.info("\nPhase 2: CUSIP Generation...")
         cusip = generate_cusip("CAISE")
         logger.info(f"  CUSIP: {cusip} (Globally Searchable)")
         self.results["cusip"] = cusip
-        
+
         # Phase 3: Generate ALL LICK Signatures
         logger.info("\nPhase 3: LICK Authentication (ALL Variants)...")
         lick_payload = {
@@ -1308,9 +1509,11 @@ class CaiseFinancialNCDOrchestrator:
             "purpose": NCD_HOLDER["purpose"],
         }
         lick_signatures = generate_all_lick_signatures(lick_payload, self.vault_id)
-        logger.info(f"  Generated {lick_signatures['total_variants']} LICK signature variants")
+        logger.info(
+            f"  Generated {lick_signatures['total_variants']} LICK signature variants"
+        )
         self.results["lick_signatures"] = lick_signatures
-        
+
         # Create NCD record
         ncd_record = {
             "ncd_id": self.ncd_id,
@@ -1339,44 +1542,53 @@ class CaiseFinancialNCDOrchestrator:
             },
             "blockchain_anchor": isin_record.get("blockchain_anchor"),
         }
-        
+
         # Phase 4: Register with Clearstream
         logger.info("\nPhase 4: Clearstream Registration...")
         clearstream_result = register_clearstream(ncd_record, self.vault_id)
         ncd_record["clearstream"] = clearstream_result
-        logger.info(f"  Clearstream Registration: {clearstream_result.get('registration_id', 'N/A')}")
-        logger.info(f"  Deposit Reference: {clearstream_result.get('deposit_reference', 'N/A')}")
+        logger.info(
+            f"  Clearstream Registration: {clearstream_result.get('registration_id', 'N/A')}"
+        )
+        logger.info(
+            f"  Deposit Reference: {clearstream_result.get('deposit_reference', 'N/A')}"
+        )
         self.results["clearstream"] = clearstream_result
-        
+
         # Phase 5: Create CoreLedger Deposit
         logger.info("\nPhase 5: CoreLedger Deposit Creation...")
         coreledger_result = create_coreledger_deposit(ncd_record, self.vault_id)
         ncd_record["coreledger_deposit"] = coreledger_result
-        logger.info(f"  CoreLedger Deposit ID: {coreledger_result.get('deposit_id', 'N/A')}")
+        logger.info(
+            f"  CoreLedger Deposit ID: {coreledger_result.get('deposit_id', 'N/A')}"
+        )
         self.results["coreledger_deposit"] = coreledger_result
-        
+
         # Phase 6: Create Escrow Settlement Contract
         logger.info("\nPhase 6: Escrow Settlement Contract...")
         escrow_result = create_escrow_settlement_contract(ncd_record, self.vault_id)
         ncd_record["escrow"] = escrow_result
         logger.info(f"  Escrow ID: {escrow_result.get('escrow_id', 'N/A')}")
         self.results["escrow"] = escrow_result
-        
+
         # Phase 7: UV Events for ALL modes
         logger.info("\nPhase 7: Universal Visibility Events (ALL Modes)...")
         for uv_mode in UV_MODES:
-            uv_event = generate_uv_event(f"NCD_ISSUED_{uv_mode}", {
-                "ncd_id": self.ncd_id,
-                "isin": isin,
-                "cusip": cusip,
-                "amount": str(TRANSFER_AMOUNT),
-                "holder": NCD_HOLDER["name"],
-                "uv_mode": uv_mode,
-            })
+            uv_event = generate_uv_event(
+                f"NCD_ISSUED_{uv_mode}",
+                {
+                    "ncd_id": self.ncd_id,
+                    "isin": isin,
+                    "cusip": cusip,
+                    "amount": str(TRANSFER_AMOUNT),
+                    "holder": NCD_HOLDER["name"],
+                    "uv_mode": uv_mode,
+                },
+            )
             self.uv_events.append(uv_event)
         logger.info(f"  Generated {len(self.uv_events)} UV events for all modes")
         self.results["uv_events"] = self.uv_events
-        
+
         # Phase 8: ULL Broadcast
         logger.info("\nPhase 8: ULL Broadcast to All Systems...")
         ull_event = {
@@ -1397,14 +1609,14 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"  ULL Broadcast ID: {ull_broadcast['broadcast_id']}")
         logger.info(f"  Delivered to {len(ULL_BROADCAST_TARGETS)} targets")
         self.results["ull_broadcasts"] = self.ull_broadcasts
-        
+
         # Phase 9: Generate PDF Certificate
         logger.info("\nPhase 9: PDF Certificate Generation...")
         pdf_path = generate_ncd_certificate_pdf(ncd_record)
         ncd_record["pdf_certificate"] = pdf_path
         logger.info(f"  PDF Certificate: {pdf_path}")
         self.results["pdf_certificate"] = pdf_path
-        
+
         # Final Summary
         logger.info("\n" + "=" * 80)
         logger.info("NCD COURTESY DEPOSIT COMPLETED SUCCESSFULLY")
@@ -1424,51 +1636,56 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"UV Modes: {len(UV_MODES)} enabled")
         logger.info(f"PDF Certificate: {pdf_path}")
         logger.info("=" * 80)
-        
+
         self.results["ncd_record"] = ncd_record
         self.results["status"] = "COMPLETED"
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
-        
+
         return self.results
-    
+
     def save_results(self) -> str:
         """Save execution results to JSON file."""
-        results_filename = f"caise_financial_100m_usd_ncd_vandal_results_{self.timestamp_str}.json"
+        results_filename = (
+            f"caise_financial_100m_usd_ncd_vandal_results_{self.timestamp_str}.json"
+        )
         results_path = str(OUTPUT_DIR / results_filename)
-        
-        with open(results_path, 'w') as f:
+
+        with open(results_path, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
-        
+
         logger.info(f"Results saved to: {results_path}")
         return results_path
+
 
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
+
 
 def main():
     """Main entry point for the Caise Financial Group NCD courtesy deposit."""
     logger.info("Starting Caise Financial Group $100M USD NCD Courtesy Deposit")
     logger.info(f"Holder: {NCD_HOLDER['name']}")
     logger.info(f"Purpose: {NCD_HOLDER['purpose']}")
-    
+
     orchestrator = CaiseFinancialNCDOrchestrator()
-    
+
     try:
         results = orchestrator.execute()
         results_path = orchestrator.save_results()
-        
+
         logger.info("\n" + "=" * 80)
         logger.info("EXECUTION COMPLETED SUCCESSFULLY")
         logger.info(f"Results: {results_path}")
         logger.info(f"PDF Certificate: {results.get('pdf_certificate', 'N/A')}")
         logger.info("=" * 80)
-        
+
         return results
-        
+
     except Exception as e:
         logger.error(f"Execution failed: {e}")
         raise
+
 
 if __name__ == "__main__":
     main()

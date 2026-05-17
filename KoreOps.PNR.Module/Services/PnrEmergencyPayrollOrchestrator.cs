@@ -35,6 +35,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
     private readonly IPnrExecutionGateService _gates;
     private readonly IPnrGoLiveStateStore _goLive;
     private readonly IPnrEventBusPublisher _eventBus;
+    private readonly IPnrEmergencyPayrollPaymentRailExecutor _rails;
     private readonly IAuditTrail _auditTrail;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PnrEmergencyPayrollOrchestrator> _logger;
@@ -46,6 +47,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         IPnrExecutionGateService gates,
         IPnrGoLiveStateStore goLive,
         IPnrEventBusPublisher eventBus,
+        IPnrEmergencyPayrollPaymentRailExecutor rails,
         IAuditTrail auditTrail,
         IConfiguration configuration,
         ILogger<PnrEmergencyPayrollOrchestrator> logger)
@@ -56,6 +58,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         _gates = gates;
         _goLive = goLive;
         _eventBus = eventBus;
+        _rails = rails;
         _auditTrail = auditTrail;
         _configuration = configuration;
         _logger = logger;
@@ -223,17 +226,21 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 
         var mt199Ref = $"MT199-EPR-{DateTime.UtcNow:yyyyMMddHHmmss}";
         var mt199Text = BuildMt199Text(release, mt199Ref);
+        var mt199Rail = await _rails.SendMt199Async(release, mt199Text, mt199Ref, ct);
+        if (!mt199Rail.Success)
+            return Halt(release, $"MT199 transmission failed: {mt199Rail.Error}", release.Phase);
+
         var updated = release with
         {
             Phase = EmergencyPayrollPhase.Mt199Sent,
             Mt199Text = mt199Text,
-            Mt199Reference = mt199Ref,
+            Mt199Reference = mt199Rail.ExternalRef ?? mt199Ref,
             Mt199SentAtUtc = DateTime.UtcNow,
             TeamsVisibilityLog = AppendLog(release, "MT199_SENT")
         };
         _store.Save(updated);
         await PublishEventAsync(PnrTopicRegistry.Acknowledged, updated, ct);
-        await _auditTrail.LogAsync("EmergencyPayrollMt199Sent", new { ticketId, mt199Ref });
+        await _auditTrail.LogAsync("EmergencyPayrollMt199Sent", new { ticketId, mt199Ref = updated.Mt199Reference });
 
         return Ok(updated, BuildTeamsMessage(updated, "mt199-sent"),
             "Record bank ACK in CRM via POST .../mt199/ack before executing payments");
@@ -301,19 +308,50 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
                 continue;
             }
 
-            var uetr = line.Rail == EmergencyPayrollRail.Pacs008
-                ? Guid.NewGuid().ToString()
-                : null;
-            var eftRef = line.Rail == EmergencyPayrollRail.Eft ? $"{eftBatchRef}-{line.BeneficiaryId}" : null;
-
-            updatedPayments.Add(line with
+            EmergencyPayrollPaymentLine executed;
+            if (line.Rail == EmergencyPayrollRail.Eft)
             {
-                Status = EmergencyPayrollPaymentStatus.Sent,
-                Mt199Reference = release.Mt199Reference,
-                EftBatchReference = eftRef,
-                Uetr = uetr,
-                SentAtUtc = DateTime.UtcNow
-            });
+                var eft = await _rails.ExecuteEftAsync(release, line, eftBatchRef, ct);
+                if (!eft.Success)
+                {
+                    updatedPayments.Add(line with
+                    {
+                        Status = EmergencyPayrollPaymentStatus.Rejected,
+                        HoldReason = eft.Error
+                    });
+                    continue;
+                }
+                executed = line with
+                {
+                    Status = EmergencyPayrollPaymentStatus.Sent,
+                    Mt199Reference = release.Mt199Reference,
+                    EftBatchReference = eft.Reference,
+                    SentAtUtc = DateTime.UtcNow
+                };
+            }
+            else
+            {
+                var pacs = await _rails.ExecutePacs008Async(release, line, ct);
+                if (!pacs.Success)
+                {
+                    updatedPayments.Add(line with
+                    {
+                        Status = EmergencyPayrollPaymentStatus.Rejected,
+                        HoldReason = pacs.Error
+                    });
+                    continue;
+                }
+                executed = line with
+                {
+                    Status = EmergencyPayrollPaymentStatus.Sent,
+                    Mt199Reference = release.Mt199Reference,
+                    Uetr = pacs.Uetr,
+                    EftBatchReference = pacs.Reference,
+                    SentAtUtc = DateTime.UtcNow
+                };
+            }
+
+            updatedPayments.Add(executed);
         }
 
         var updated = release with
@@ -453,6 +491,11 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             Rail = rail,
             MaskedBankRef = Mask(line.BankBranch ?? line.Bic),
             SsiRef = line.SsiRef,
+            DestinationAccountNumber = line.DestinationAccountNumber,
+            DestinationAccountHolder = line.DestinationAccountHolder,
+            DestinationBranchCode = line.DestinationBranchCode ?? line.BankBranch,
+            DestinationBankName = line.DestinationBankName,
+            BeneficiaryBic = line.Bic,
             Status = missingSsi ? EmergencyPayrollPaymentStatus.Hold : EmergencyPayrollPaymentStatus.Pending,
             HoldReason = missingSsi ? "MISSING SSI ? HOLD" : null
         };
@@ -518,7 +561,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         CorrelationId = release?.CorrelationId,
         Phase = phase,
         TeamsMessage = release is not null
-            ? $"? HALT ó {release.TicketId}\nReason: {reason}"
+            ? $"? HALT ù {release.TicketId}\nReason: {reason}"
             : $"? HALT\nReason: {reason}",
         Release = release
     };

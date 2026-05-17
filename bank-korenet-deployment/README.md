@@ -1,6 +1,6 @@
-# KoreNet Bank Portal Deployment v77.7.7
+# KoreNet Bank Portal Deployment v7.7.7
 
-This directory contains Kubernetes manifests for deploying bank.korenet.cloud v77.7.7 with proper TLS configuration using wildcardcloudcert from Azure Key Vault.
+This directory contains Kubernetes manifests for deploying bank.korenet.cloud v7.7.7 with proper TLS configuration using wildcardcloudcert from Azure Key Vault.
 
 ## Overview
 
@@ -468,7 +468,7 @@ kubectl apply -f bank-grpc-ingress-backup.yaml
 
 ## Version History
 
-### v77.7.7 (November 9, 2025)
+### v7.7.7 (November 9, 2025)
 - Initial deployment of bank.korenet.cloud
 - Configured wildcardcloudcert from Azure Key Vault
 - Added support for 4 banks: NVC, JP Morgan, Fidelity, EIB

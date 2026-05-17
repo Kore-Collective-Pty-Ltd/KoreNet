@@ -56,7 +56,7 @@
 1. **Fabric gRPC Connectivity**: Fixed Service selector mismatch (app: fabric-data → app.kubernetes.io/name: fabric-data)
 2. **API Ingress Port**: Fixed port mismatch (80 → 8080)
 3. **JWT Secrets**: Updated all secrets to canonical value across K8s and Azure Key Vault
-4. **Fabric Data Container**: Rebuilt and deployed version 77.7.7 with correct dependency injection
+4. **Fabric Data Container**: Rebuilt and deployed version 7.7.7 with correct dependency injection
 
 ### Documentation Generated
 - Business cards for all 4 banking personnel (PNG images)

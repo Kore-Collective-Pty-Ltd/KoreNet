@@ -66,7 +66,7 @@
     "sanctions_check": "CLEARED",
     "pep_screening": "CLEARED",
     "risk_assessment": "international",
-    "compliance_officer": "KoreNet Compliance Engine v77.7.7",
+    "compliance_officer": "KoreNet Compliance Engine v7.7.7",
     "pacs008_compliant": true,
     "regulatory_framework": "FATF | FinCEN | FCA | SARB"
   },

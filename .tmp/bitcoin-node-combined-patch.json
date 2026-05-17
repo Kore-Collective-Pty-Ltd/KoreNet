@@ -1,0 +1,31 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "securityContext": {
+          "fsGroup": 1000
+        },
+        "containers": [
+          {
+            "name": "bitcoin-node",
+            "image": "korenetsacr.azurecr.io/korenet/bitcoin-node:25.0",
+            "securityContext": {
+              "runAsNonRoot": false,
+              "runAsUser": 0,
+              "runAsGroup": 0,
+              "capabilities": {
+                "drop": []
+              },
+              "readOnlyRootFilesystem": false
+            }
+          }
+        ],
+        "imagePullSecrets": [
+          {
+            "name": "korenetsacr-secret"
+          }
+        ]
+      }
+    }
+  }
+}

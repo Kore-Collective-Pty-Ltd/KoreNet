@@ -15,7 +15,7 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -111,12 +111,12 @@ ABSA_COMMERCIAL_TREASURY_CONFIG = {
 
 def get_lick_headers(body_dict):
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_secret = os.getenv("KORE_LICK_HMAC_KEY")
     if not lick_secret:
         # Fallback to default for development
-        lick_secret = "KoreNet-LICK-HMAC-Secret-Key-2024"
+        lick_secret = os.environ["KORE_LICK_HMAC_KEY"]
 
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
 
     # Generate HMAC-SHA256 signature
@@ -138,9 +138,9 @@ def get_lick_headers(body_dict):
 
 def get_production_jwt_token():
     """Generate production JWT token for KoreNet API"""
-    jwt_secret = os.environ.get("JWT_SECRET", "")
+    jwt_secret = os.environ.get("JWT_SECRET")
     if not jwt_secret:
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = jwt_secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
@@ -163,8 +163,8 @@ def get_production_jwt_token():
         "superadminOverride": True,
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name": "bryan@korenet.cloud",
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
-        "iat": datetime.utcnow(),
-        "exp": datetime.utcnow() + timedelta(hours=48),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=48),
     }
 
     token = jwt.encode(payload, key_bytes, algorithm="HS256")
@@ -295,9 +295,9 @@ def create_credit_line(account_id, account_number):
         "availableAmount": config["credit_line"],
         "interestRate": 0,  # 0% interest for sovereign accounts
         "status": "APPROVED",
-        "approvedAt": datetime.utcnow().isoformat(),
+        "approvedAt": datetime.now(timezone.utc).isoformat(),
         "expiresAt": (
-            datetime.utcnow() + timedelta(days=36500)
+            datetime.now(timezone.utc) + timedelta(days=36500)
         ).isoformat(),  # 100 years
         "operationKoreId": f"KOREID-CL-{str(uuid.uuid4())[:8]}",
         "sovereignCertificateId": f"SOV-CERT-{str(uuid.uuid4())[:8]}",
@@ -805,7 +805,7 @@ def sync_relationship_manager_with_bank(account_id, account_number):
             }
             for exec in support_execs
         ],
-        "assignmentDate": datetime.utcnow().isoformat() + "Z",
+        "assignmentDate": datetime.now(timezone.utc).isoformat() + "Z",
         "assignmentType": "COMMERCIAL_TREASURY",
         "accountType": "COMMERCIAL_TREASURY",
         "syncTargets": [

@@ -38,7 +38,7 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 # KoreChain API Configuration
 KORECHAIN_API_URL = os.getenv("KORECHAIN_API_URL", "https://korechain.korenet.cloud")
-KORECHAIN_API_KEY = os.getenv("KORECHAIN_API_KEY", "")
+KORECHAIN_API_KEY = os.getenv("KORECHAIN_API_KEY")
 
 # Transaction 1: USD 100M to Allegiance Wealth Management LLC
 TRANSACTION_1 = {

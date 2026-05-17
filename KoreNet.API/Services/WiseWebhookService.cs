@@ -48,8 +48,8 @@ namespace KoreNet.API.Services
 
                 if (string.IsNullOrEmpty(webhookSecret))
                 {
-                    _logger.LogWarning("Wise webhook secret not configured, skipping signature verification");
-                    return true; // Allow webhook if secret not configured (for initial setup)
+                    _logger.LogError("Wise webhook secret not configured (Wise:WebhookSecret / WISE_WEBHOOK_SECRET). Rejecting webhook to prevent unauthenticated processing.");
+                    return false;
                 }
 
                 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(webhookSecret));

@@ -1,0 +1,57 @@
+name: Docs — check code refs
+
+on:
+  # Run on docs changes AND on source-file changes — a .cs edit that shifts
+  # method line numbers can regress citations in docs/**/*.md even when the
+  # PR never touches markdown. Addresses Devin Review #3106796763 on #4436.
+  push:
+    branches: [main, master]
+    paths:
+      - 'docs/**/*.md'
+      - 'scripts/check_doc_code_refs.py'
+      - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'docs/**/*.md'
+      - 'scripts/check_doc_code_refs.py'
+      - '.github/workflows/docs-check-code-refs.yml'
+      - '**/*.cs'
+      - '**/*.csproj'
+      - '**/*.py'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '**/*.json'
+      - '**/*.sh'
+
+jobs:
+  check-code-refs:
+    name: Verify filename.cs:N-M references in docs/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # Default shallow clone (fetch-depth: 1) is sufficient — the script
+        # only walks the working tree with os.walk and never inspects git
+        # history. Addresses Devin Review #3106805262 on #4436.
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run check_doc_code_refs.py
+        run: python scripts/check_doc_code_refs.py

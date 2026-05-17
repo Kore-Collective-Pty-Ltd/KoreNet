@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreOrchestrator.Module.Models;
@@ -18,6 +18,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
     private readonly IKoreGuardIntegrationService _koreGuardService;
     private readonly IGlobalMeshIntegrationService _globalMeshService;
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
 
     public CommonwealthReserveTreasuryService(
         IConfiguration configuration,
@@ -30,12 +31,13 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         IGovernanceIntegrationService governanceService,
         IKorePulseIntegrationService korePulseService,
         IKoreGuardIntegrationService koreGuardService,
-        IGlobalMeshIntegrationService globalMeshService)
+        IGlobalMeshIntegrationService globalMeshService,
+        IHttpClientFactory httpClientFactory)
         : base(
             "CommonwealthReserveTreasury",
             configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
         _configuration = configuration;
@@ -48,6 +50,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
         _korePulseService = korePulseService;
         _koreGuardService = koreGuardService;
         _globalMeshService = globalMeshService;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<CommonwealthTreasuryResponse> CreateTreasuryAccountAsync(CreateCommonwealthTreasuryRequest request, CancellationToken ct = default)
@@ -187,7 +190,7 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
                     ["organization"] = request.OrganizationName,
                     ["treasury_type"] = "COMMONWEALTH_RESERVE",
                     ["created_by"] = "CommonwealthReserveTreasuryService",
-                    ["version"] = "77.7.7"
+                    ["version"] = "7.7.7"
                 }
             };
         }
@@ -1205,12 +1208,38 @@ public class CommonwealthReserveTreasuryService : FabricIntegrationBase, ICommon
     private async Task<BlockchainAnchorInfo> AnchorToBlockchainAsync(object payload, CancellationToken ct)
     {
         // PRODUCTION: Real blockchain anchoring via KoreChain validators
-        // NO SIMULATIONS - must use actual blockchain service
-        _logger.LogError("PRODUCTION: Blockchain anchoring requires real KoreChain validator integration - no simulations allowed");
-        
-        // PRODUCTION: Fail explicitly instead of generating fake hash
-        // Production implementation active
-        return new BlockchainAnchorInfo();
+        var anchorEndpoint = _configuration["Blockchain:AnchorEndpoint"] ?? "https://api.korenet.cloud/api/v1/blockchain/anchor";
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("KoreNetService");
+            var payloadJson = JsonSerializer.Serialize(payload);
+            var anchorRequest = new { payload = payloadJson, chain = "KoreChain", timestamp = DateTime.UtcNow };
+
+            using var response = await client.PostAsJsonAsync(anchorEndpoint, anchorRequest, ct);
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync(ct);
+                var result = JsonSerializer.Deserialize<BlockchainAnchorInfo>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (result != null)
+                {
+                    _logger.LogInformation("Blockchain anchor created: TxHash={TxHash}", result.TransactionHash);
+                    return result;
+                }
+            }
+
+            _logger.LogWarning("Blockchain anchor service returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Blockchain anchor service unavailable");
+        }
+
+        // Fail closed: anchor failure must halt the operation
+        throw new InvalidOperationException(
+            "Production enforcement: Blockchain anchor service is unavailable. " +
+            "Treasury operations require successful blockchain anchoring.");
     }
 
     private async Task BroadcastToULLAsync(object payload, CancellationToken ct)

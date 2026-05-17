@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Common.Fabric.Services
 {
     /// <summary>
-    /// Phase 4 Seal Service - Version 77.7.7
+    /// Phase 4 Seal Service - Version 7.7.7
     /// Implements the final phase of KoreNet Totality Execution.
     /// 
     /// Responsibilities:
@@ -184,7 +184,7 @@ namespace Common.Fabric.Services
         public string InvariantHash { get; set; } = string.Empty;
         public string ServiceHash { get; set; } = string.Empty;
         public string ConfigurationHash { get; set; } = string.Empty;
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
         public ChecksumComponents Components { get; set; } = new();
         public string Message { get; set; } = string.Empty;
     }
@@ -218,7 +218,7 @@ namespace Common.Fabric.Services
         public bool InvariantsLocked { get; set; }
         public bool MonitoringEnabled { get; set; }
         public bool ChecksumValid { get; set; }
-        public string Version { get; set; } = "77.7.7";
+        public string Version { get; set; } = "7.7.7";
     }
 
     #endregion
@@ -589,7 +589,7 @@ namespace Common.Fabric.Services
             {
                 GeneratedAt = DateTime.UtcNow,
                 GeneratedBy = request.GeneratedBy,
-                Version = "77.7.7"
+                Version = "7.7.7"
             };
 
             try
@@ -636,7 +636,7 @@ namespace Common.Fabric.Services
                         "ESCALATION_TIERS=6",
                         "SENTINEL_MODE=ACTIVE",
                         "HUMAN_GATE=bryan@korenet.cloud",
-                        "VERSION=77.7.7"
+                        "VERSION=7.7.7"
                     };
                     result.Components.Configurations.AddRange(configItems);
                     var configData = string.Join("|", configItems.OrderBy(c => c));
@@ -729,7 +729,7 @@ namespace Common.Fabric.Services
 
             var result = new SealStatusResult
             {
-                Version = "77.7.7"
+                Version = "7.7.7"
             };
 
             lock (_sealLock)

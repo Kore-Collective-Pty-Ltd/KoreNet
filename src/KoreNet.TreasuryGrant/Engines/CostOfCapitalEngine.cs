@@ -55,7 +55,7 @@ namespace KoreNet.TreasuryGrant.Engines
             _logger = logger;
             _calculations = new ConcurrentDictionary<string, CostOfCapitalResult>();
 
-            _logger.LogInformation("CostOfCapitalEngine initialized - Version 77.7.7");
+            _logger.LogInformation("CostOfCapitalEngine initialized - Version 7.7.7");
         }
 
         public Task<CostOfCapitalResult> CalculateWACCAsync(

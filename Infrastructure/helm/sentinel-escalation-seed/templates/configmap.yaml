@@ -1,0 +1,32 @@
+{{- range $ns := .Values.namespaces }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $.Values.configMapName }}
+  namespace: {{ $ns }}
+  labels:
+{{ toYaml $.Values.labels | indent 4 }}
+  annotations:
+    # This ConfigMap is the ONLY authoritative source for Sentinel/KRPT
+    # escalation config across the cluster. Any process (autoheal, Argo,
+    # manual apply) that recreates sentinel-escalation-config with prefixed
+    # keys (sentinel--*, krpt--*) plus items: mapping WILL regress the fix
+    # applied in PR #4518. See ../README.md for the full post-mortem.
+    korenet.io/post-mortem: "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/4518"
+data:
+  sentinel.core.yaml: |
+{{ $.Files.Get "files/sentinel.core.yaml" | replace "bryan@korenet.cloud" ($.Values.krpt.regulatoryApprover | default "bryan@korenet.cloud") | indent 4 }}
+  documents.yaml: |
+{{ $.Files.Get "files/documents.yaml" | indent 4 }}
+  escalation_policy.yaml: |
+{{ $.Files.Get "files/escalation_policy.yaml" | indent 4 }}
+  sla_overrides.yaml: |
+{{ $.Files.Get "files/sla_overrides.yaml" | indent 4 }}
+  templates.yaml: |
+{{ $.Files.Get "files/templates.yaml" | indent 4 }}
+  dashboard.schema.json: |
+{{ $.Files.Get "files/dashboard.schema.json" | indent 4 }}
+  krpt.triggers.yaml: |
+{{ $.Files.Get "files/krpt.triggers.yaml" | replace "bryan@korenet.cloud" ($.Values.krpt.regulatoryApprover | default "bryan@korenet.cloud") | indent 4 }}
+{{- end }}

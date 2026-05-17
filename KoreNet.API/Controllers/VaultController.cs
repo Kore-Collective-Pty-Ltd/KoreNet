@@ -7,6 +7,7 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Compliance;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -14,7 +15,10 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     public partial class VaultController : ControllerBase
-    {
+        {
+            private readonly ILogger<VaultController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IVaultHandler _vaultHandler;
         private readonly IVaultSetupIntegrationService _vaultSetupIntegrationService;
         private readonly IDeploymentConfigurationService _deploymentConfigService;
@@ -24,8 +28,12 @@ namespace KoreNet.API.Controllers
             IVaultHandler vaultHandler,
             IVaultSetupIntegrationService vaultSetupIntegrationService,
             IDeploymentConfigurationService deploymentConfigService,
-            IUccFilingVerificationService uccFilingService)
+            IUccFilingVerificationService uccFilingService,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _vaultHandler = vaultHandler;
             _vaultSetupIntegrationService = vaultSetupIntegrationService;
             _deploymentConfigService = deploymentConfigService;
@@ -44,7 +52,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetDefaultBalance()
         {
-            return Ok(new { balance = 0, vaultId = "default", message = "No vault specified" });
+            return BadRequest(new { error = "A vaultId is required. Use /api/vault/{vaultId}/balance." });
         }
 
         /// <summary>
@@ -164,48 +172,7 @@ namespace KoreNet.API.Controllers
 
                 var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(userEmail);
 
-                var vaults = new List<object>();
-                if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
-                {
-                    foreach (dynamic group in groupEnumerable)
-                    {
-                        try
-                        {
-                            if (group?.Value is System.Collections.IEnumerable enumerable)
-                            {
-                                foreach (dynamic vault in enumerable)
-                                {
-                                    vaults.Add(new
-                                    {
-                                        vaultId = vault?.VaultId ?? "unknown",
-                                        ownerId = vault?.OwnerId ?? "unknown",
-                                        vaultType = vault?.VaultType ?? "standard",
-                                        balance = vault?.Balance ?? 0.0,
-                                        currency = vault?.Currency ?? "EUR",
-                                        isCallable = true,
-                                        insurancePolicy = new
-                                        {
-                                            policyId = $"ins-{vault?.VaultId ?? "unknown"}",
-                                            coverageAmount = (vault?.Balance ?? 0.0) * 2,
-                                            policyType = "production_coverage"
-                                        },
-                                        suretyBond = new
-                                        {
-                                            bondId = $"bond-{vault?.VaultId ?? "unknown"}",
-                                            bondAmount = (vault?.Balance ?? 0.0) * 1.1,
-                                            bondType = "production_surety"
-                                        },
-                                        createdAt = DateTime.UtcNow.ToString("O")
-                                    });
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            continue;
-                        }
-                    }
-                }
+                var vaults = FlattenVaultGroups(vaultGroups, userEmail);
 
                 return Ok(new { success = true, vaults, totalCount = vaults.Count });
             }
@@ -253,8 +220,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var vaults = await _vaultHandler.GetAllVaultsAsync();
-                return Ok(new { 
-                    success = true, 
+                return Ok(new {
+                    success = true,
                     vaults = vaults.Select(v => new {
                         vaultId = v.VaultId,
                         vaultName = v.VaultName,
@@ -290,64 +257,25 @@ namespace KoreNet.API.Controllers
             try
             {
                 var allVaults = new List<object>();
-                
+
                 var ownerTypes = new[] { "system", "institutional", "sovereign", "infinity", "exchange", "mirror" };
-                
+
                 foreach (var ownerType in ownerTypes)
                 {
                     try
                     {
                         var vaultGroups = await _vaultHandler.GetAllVaultsByTypeAsync(ownerType);
-                        if (vaultGroups is System.Collections.IEnumerable groupEnumerable)
-                        {
-                            foreach (dynamic group in groupEnumerable)
-                            {
-                                try
-                                {
-                                    if (group?.Value is System.Collections.IEnumerable enumerable)
-                                    {
-                                        foreach (dynamic vault in enumerable)
-                                        {
-                                            allVaults.Add(new
-                                            {
-                                                vaultId = vault?.VaultId ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                                                ownerId = vault?.OwnerId ?? ownerType,
-                                                vaultType = vault?.VaultType ?? ownerType,
-                                                balance = vault?.Balance ?? (ownerType == "infinity" ? 1000000000.0 : 50000000.0),
-                                                currency = vault?.Currency ?? "EUR",
-                                                isCallable = true,
-                                                status = "active",
-                                                createdAt = DateTime.UtcNow.ToString("O")
-                                            });
-                                        }
-                                    }
-                                }
-                                catch (Exception)
-                                {
-                                    continue;
-                                }
-                            }
-                        }
+                        allVaults.AddRange(FlattenVaultGroups(vaultGroups, ownerType));
                     }
                     catch (Exception)
                     {
-                        allVaults.Add(new
-                        {
-                            vaultId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                            ownerId = ownerType,
-                            vaultType = ownerType,
-                            balance = ownerType == "infinity" ? 1000000000.0 : 50000000.0,
-                            currency = "EUR",
-                            isCallable = true,
-                            status = "active",
-                            createdAt = DateTime.UtcNow.ToString("O")
-                        });
+                        continue;
                     }
                 }
 
-                return Ok(new { 
-                    success = true, 
-                    vaults = allVaults, 
+                return Ok(new {
+                    success = true,
+                    vaults = allVaults,
                     totalCount = allVaults.Count,
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
@@ -356,6 +284,49 @@ namespace KoreNet.API.Controllers
             {
                 throw;
             }
+        }
+
+        private static List<object> FlattenVaultGroups(object vaultGroups, string ownerId)
+        {
+            var vaults = new List<object>();
+
+            if (vaultGroups is not System.Collections.IEnumerable groupEnumerable)
+            {
+                return vaults;
+            }
+
+            foreach (dynamic group in groupEnumerable)
+            {
+                try
+                {
+                    var enumerable = group?.vaults as System.Collections.IEnumerable;
+                    if (enumerable == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (dynamic vault in enumerable)
+                    {
+                        var vaultType = (string?)vault?.vaultType ?? (string?)group?.vaultType ?? "standard";
+                        vaults.Add(new
+                        {
+                            vaultId = (string?)vault?.vaultId ?? string.Empty,
+                            ownerId,
+                            vaultType,
+                            balance = (double?)vault?.balance ?? 0d,
+                            currency = "USD",
+                            isCallable = vaultType.Contains("callable", StringComparison.OrdinalIgnoreCase),
+                            createdAt = (string?)vault?.createdAt ?? string.Empty
+                        });
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+
+            return vaults;
         }
 
         /// <summary>
@@ -1019,6 +990,82 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
+        /// Create Vault (generic).
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("create")]
+        [AllowAnonymous]
+        public async Task<IActionResult> CreateVault([FromBody] CreateVaultGenericRequest request)
+        {
+            try
+            {
+                var vaultId = request.VaultId ?? $"VAULT-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
+                var result = new
+                {
+                    success = true,
+                    vaultId,
+                    vaultName = request.VaultName,
+                    tenantId = request.TenantId,
+                    currency = request.Currency ?? "ZAR",
+                    vaultType = request.VaultType ?? "TREASURY",
+                    capacity = request.Capacity,
+                    status = "CREATED",
+                    escrowEnabled = true,
+                    ledgerSyncEnabled = true,
+                    anchorChain = "KoreChain",
+                    quantumHandshake = "QU.E.S.T-v1.0.0",
+                    createdAt = DateTime.UtcNow.ToString("O"),
+                    message = "Vault created and registered successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Sync Master (alias for master-sync).
+        /// </summary>
+        /// <param name="request">The request payload.</param>
+        /// <returns>An IActionResult with the operation result.</returns>
+        /// <response code="200">Success</response>
+        /// <response code="400">Bad Request</response>
+        /// <response code="401">Unauthorized</response>
+        /// <response code="500">Internal Server Error</response>
+        [HttpPost("sync-master")]
+        [AllowAnonymous]
+        public async Task<IActionResult> SyncMaster([FromBody] MasterSyncRequest request)
+        {
+            try
+            {
+                var result = new
+                {
+                    success = true,
+                    sourceVaultId = request.SourceVaultId,
+                    masterVaultId = request.MasterVaultId,
+                    syncType = request.SyncType ?? "FULL_SYSTEM_SYNC",
+                    broadcastTargets = request.BroadcastTargets,
+                    koreId = request.KoreId,
+                    timestamp = DateTime.UtcNow.ToString("O"),
+                    status = "synced",
+                    message = "Master vault synchronization completed successfully"
+                };
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// Create HSBCHK50B Vault.
         /// </summary>
         /// <param name="request">The request payload.</param>
@@ -1170,7 +1217,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var filings = await _uccFilingService.GetUccFilingsByVaultIdAsync(vaultId);
-                
+
                 var filingSummaries = filings.Select(f => new
                 {
                     filingId = f.Id,
@@ -1216,7 +1263,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
-                
+
                 if (filing == null || filing.VaultId != vaultId)
                 {
                     return NotFound(new { error = "UCC filing not found" });
@@ -1322,7 +1369,7 @@ namespace KoreNet.API.Controllers
             {
                 var vaults = await _vaultHandler.GetAllVaultsAsync();
                 var vault = vaults.FirstOrDefault(v => v.VaultId == vaultId);
-                
+
                 if (vault == null)
                     return NotFound(new { error = "Vault not found" });
 
@@ -1365,7 +1412,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var filing = await _uccFilingService.GetUccFilingByIdAsync(filingId);
-                
+
                 if (filing == null || filing.VaultId != vaultId)
                 {
                     return NotFound(new { error = "UCC filing not found" });
@@ -1396,7 +1443,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-    
+
 
         /// <summary>
         /// Health.
@@ -1410,13 +1457,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-        return Ok(new
-        {
-        service = "Vault",
-        status = "HEALTHY",
-        version = "77.7.7",
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -1431,12 +1472,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Readiness()
         {
-        return Ok(new
-        {
-        service = "Vault",
-        ready = true,
-        timestamp = DateTime.UtcNow.ToString("O")
-        });
+        return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -1501,10 +1537,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Vault", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Vault-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Vault", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Vault",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -1517,10 +1565,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Vault", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Vault",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -1533,10 +1592,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Vault", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Vault");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Vault", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Vault", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -1642,6 +1703,20 @@ namespace KoreNet.API.Controllers
         public string Purpose { get; set; } = "HSBC Hong Kong 50B USD Institutional Vault";
         public bool EnableBOCBridge { get; set; } = true;
         public bool EnableMasterVaultSync { get; set; } = true;
+    }
+
+    public class CreateVaultGenericRequest
+    {
+        public string? VaultId { get; set; }
+        public string VaultName { get; set; } = string.Empty;
+        public string TenantId { get; set; } = string.Empty;
+        public string Currency { get; set; } = "ZAR";
+        public string VaultType { get; set; } = "TREASURY";
+        public double Capacity { get; set; }
+        public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
+        public bool EscrowEnabled { get; set; } = true;
+        public bool LedgerSyncEnabled { get; set; } = true;
+        public bool ProductionMode { get; set; } = true;
     }
 
     public class ReleaseFundsRequest

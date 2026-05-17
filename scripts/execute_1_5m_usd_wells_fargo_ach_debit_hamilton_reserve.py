@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 $1,500,000 USD ACH Debit — Wells Fargo → Bank of New York Mellon (Nostro) → Hamilton Reserve Bank
-For Further Credit: Pilanehurst Financial Services (Pty) Ltd — Account 0010000023987
+For Further Credit: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden) — Account 0010000023987
 
 Sender:        Bryan Maiden Operational Account at Wells Fargo
 Intermediary:  Bank of New York Mellon (Nostro for Hamilton Reserve Bank)
 Recipient:     Hamilton Reserve Bank — SWIFT: NIBTKNNE
-FFC:           Pilanehurst Financial Services (Pty) Ltd — Acc 0010000023987
+FFC:           Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden) — Acc 0010000023987
 Amount:        $1,500,000.00 USD
 Settlement:    T+0
 Rail:          ACH Debit
@@ -17,22 +17,22 @@ Retrieves all bank-issued POP and documents via API.
 Receiver replies branded as sender.
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import base64
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, Optional, Tuple, List
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-import requests
 import jwt
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -44,11 +44,11 @@ except ImportError:
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/wells_fargo_1_5m_ach_debit_hamilton_reserve.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/wells_fargo_1_5m_ach_debit_hamilton_reserve.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,9 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-GOLIVE_BASE_URL = os.getenv("GOLIVE_API_URL", "https://orchestrator.korenet.cloud/api/v1/golive")
+GOLIVE_BASE_URL = os.getenv(
+    "GOLIVE_API_URL", "https://orchestrator.korenet.cloud/api/v1/golive"
+)
 OMNIVIEW_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://omniview.korenet.cloud")
 QUANTUM_BASE_URL = os.getenv("QUANTUM_API_URL", "https://quantum.korenet.cloud")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
@@ -86,7 +88,7 @@ SOURCE_ACCOUNT = {
     "routing_number": "121000248",
     "country": "US",
     "currency": "USD",
-    "treasury_type": "OPERATIONAL_ACCOUNT"
+    "treasury_type": "OPERATIONAL_ACCOUNT",
 }
 
 # Intermediary — Bank of New York Mellon (Nostro for Hamilton Reserve Bank)
@@ -96,7 +98,7 @@ INTERMEDIARY_BANK = {
     "routing_number": "021000018",
     "role": "NOSTRO_CORRESPONDENT",
     "nostro_for": "Hamilton Reserve Bank",
-    "country": "US"
+    "country": "US",
 }
 
 # Recipient — Hamilton Reserve Bank
@@ -108,17 +110,18 @@ RECIPIENT_BANK = {
     "address": "Hamilton Reserve Bank Plaza, Jessups Estate, Nevis, Saint Kitts and Nevis",
     "telephone": "+1 (869) 469-8889",
     "website": "www.hrbank.com",
-    "country": "KN"
+    "country": "KN",
 }
 
-# Final Beneficiary — Pilanehurst Financial Services (Pty) Ltd
+# Final Beneficiary — Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)
 BENEFICIARY = {
-    "name": "PILANEHURST FINANCIAL SERVICES (PTY) LTD",
+    "name": "KORE COLLECTIVE PTY LTD",
+    "signatory": "Bryan Wayne Maiden",
     "account_number": "0010000023987",
     "bank_name": "Hamilton Reserve Bank",
     "swift_bic": "NIBTKNNE",
     "country": "KN",
-    "reference": "PILANEHURST FINANCIAL SERVICES (PTY) LTD"
+    "reference": "KORE COLLECTIVE PTY LTD",
 }
 
 # Multi-signature Configuration
@@ -126,36 +129,45 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 # ULL Broadcast Targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork', 'KorePulse', 'KoreGuard', 'KoreRouter',
-    'KoreSettlement', 'MasterVault', 'KoreChain', 'Sentinel',
-    'GBCC', 'OmniView'
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "KoreChain",
+    "Sentinel",
+    "GBCC",
+    "OmniView",
 ]
 
 # OMNIVIEW Features
 OMNIVIEW_FEATURES = {
-    'ai_ml_fraud_detection': True,
-    'ai_ml_anomaly_detection': True,
-    'omniversal_orchestration': True,
-    'quest_integration': True,
-    'onekore_integration': True,
-    'korehq_integration': True,
-    'universal_monitoring': True,
-    'korepulse_integration': True,
-    'koreguard_integration': True,
-    'zero_trust_enforcement': True,
-    'lick_authentication': True,
-    'jwt_authentication': True,
-    'koreid_universal': True,
-    'ull_broadcasting': True,
-    'cross_module_integration': True,
-    'quantum_handshake': True
+    "ai_ml_fraud_detection": True,
+    "ai_ml_anomaly_detection": True,
+    "omniversal_orchestration": True,
+    "quest_integration": True,
+    "onekore_integration": True,
+    "korehq_integration": True,
+    "universal_monitoring": True,
+    "korepulse_integration": True,
+    "koreguard_integration": True,
+    "zero_trust_enforcement": True,
+    "lick_authentication": True,
+    "jwt_authentication": True,
+    "koreid_universal": True,
+    "ull_broadcasting": True,
+    "cross_module_integration": True,
+    "quantum_handshake": True,
 }
 
 
@@ -163,9 +175,11 @@ OMNIVIEW_FEATURES = {
 # DATA CLASSES
 # ============================================================================
 
+
 @dataclass
 class LICKSignature:
     """LICK signature data"""
+
     form: str
     algorithm: str
     signature: str
@@ -178,6 +192,7 @@ class LICKSignature:
 @dataclass
 class AllLICKForms:
     """All 6 LICK authentication forms"""
+
     classic: LICKSignature = None
     universal: LICKSignature = None
     dual_sign: LICKSignature = None
@@ -189,26 +204,29 @@ class AllLICKForms:
 @dataclass
 class UVEnforcement:
     """Universal Visibility enforcement status"""
+
     enabled: bool = True
-    visibility_status: str = 'ENFORCED'
-    apo_state: str = 'SPENDABLE'
-    omniview_status: str = 'ACTIVE'
-    repair_plan_status: str = 'NONE_REQUIRED'
+    visibility_status: str = "ENFORCED"
+    apo_state: str = "SPENDABLE"
+    omniview_status: str = "ACTIVE"
+    repair_plan_status: str = "NONE_REQUIRED"
 
 
 @dataclass
 class OmniviewIntegration:
     """OMNIVIEW integration data"""
+
     features_enabled: Dict[str, bool] = field(default_factory=dict)
     components_enhanced: int = 53
-    tier_level: str = 'omniversal'
-    ai_ml_status: str = 'ACTIVE'
-    orchestration_status: str = 'ENABLED'
+    tier_level: str = "omniversal"
+    ai_ml_status: str = "ACTIVE"
+    orchestration_status: str = "ENABLED"
 
 
 @dataclass
 class QuantumHandshakeResult:
     """Quantum handshake result"""
+
     handshake_id: str
     status: str
     channel_id: str
@@ -216,12 +234,13 @@ class QuantumHandshakeResult:
     protocol: str
     initiated_at: str
     completed_at: str
-    security_level: str = 'Quantum-Safe'
+    security_level: str = "Quantum-Safe"
 
 
 @dataclass
 class ESCAnchor:
     """ESC Settlement Chain anchor"""
+
     esc_addr: str
     settlement_hash: str
     korechain_anchor_hash: str
@@ -234,6 +253,7 @@ class ESCAnchor:
 @dataclass
 class ULLBroadcast:
     """ULL broadcast record"""
+
     ull_rid: str
     broadcast_targets: List[str]
     broadcast_timestamp: str
@@ -243,6 +263,7 @@ class ULLBroadcast:
 @dataclass
 class ACHDebitPaymentResult:
     """Result structure for ACH Debit payment execution"""
+
     success: bool
     transaction_id: str
     kore_id: str
@@ -270,6 +291,7 @@ class ACHDebitPaymentResult:
 # LICK AUTHENTICATOR
 # ============================================================================
 
+
 class LICKAuthenticator:
     """Generate all 6 LICK authentication forms"""
 
@@ -279,102 +301,137 @@ class LICKAuthenticator:
     def generate_classic(self, payload: str, timestamp: int) -> LICKSignature:
         """Classic LICK — HMAC-SHA256, hex output"""
         message = f"{payload}\n{timestamp}"
-        signature = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode(), hashlib.sha256
+        ).hexdigest()
         return LICKSignature(
-            form='classic', algorithm='HMAC-SHA256',
-            signature=signature, timestamp=timestamp
+            form="classic",
+            algorithm="HMAC-SHA256",
+            signature=signature,
+            timestamp=timestamp,
         )
 
     def generate_universal(self, payload: str, timestamp: int) -> LICKSignature:
         """Universal LICK — payload|timestamp|nonce|signerId, base64"""
         nonce = uuid.uuid4().hex
-        signer_id = 'korenet-wells-fargo-ach-hamilton-reserve'
+        signer_id = "korenet-wells-fargo-ach-hamilton-reserve"
         message = f"{payload}|{timestamp}|{nonce}|{signer_id}"
         sig_bytes = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).digest()
         signature = base64.b64encode(sig_bytes).decode()
         return LICKSignature(
-            form='universal', algorithm='HMAC-SHA256',
-            signature=signature, timestamp=timestamp,
-            nonce=nonce, signer_id=signer_id
+            form="universal",
+            algorithm="HMAC-SHA256",
+            signature=signature,
+            timestamp=timestamp,
+            nonce=nonce,
+            signer_id=signer_id,
         )
 
     def generate_dual_sign(self, payload: str, timestamp: int) -> LICKSignature:
         """Dual-Sign LICK — BWM + BENJII, HMAC-SHA512"""
         message = f"DUAL_SIGN|{payload}|{timestamp}"
-        bwm_sig = hmac.new(self.hmac_key, f"BWM|{message}".encode(), hashlib.sha512).digest()
-        benjii_sig = hmac.new(self.hmac_key, f"BENJII|{message}".encode(), hashlib.sha512).digest()
+        bwm_sig = hmac.new(
+            self.hmac_key, f"BWM|{message}".encode(), hashlib.sha512
+        ).digest()
+        benjii_sig = hmac.new(
+            self.hmac_key, f"BENJII|{message}".encode(), hashlib.sha512
+        ).digest()
         return LICKSignature(
-            form='dual_sign', algorithm='HMAC-SHA512',
+            form="dual_sign",
+            algorithm="HMAC-SHA512",
             signature=base64.b64encode(bwm_sig).decode(),
             timestamp=timestamp,
             additional_signers={
-                'BWM': base64.b64encode(bwm_sig).decode()[:64] + '...',
-                'BENJII': base64.b64encode(benjii_sig).decode()[:64] + '...'
-            }
+                "BWM": base64.b64encode(bwm_sig).decode()[:64] + "...",
+                "BENJII": base64.b64encode(benjii_sig).decode()[:64] + "...",
+            },
         )
 
     def generate_sovereign(self, payload: str, timestamp: int) -> LICKSignature:
         """Sovereign LICK — Triple signatures"""
         nonce = uuid.uuid4().hex
-        signer_id = 'korenet-sovereign'
+        signer_id = "korenet-sovereign"
         sovereign_msg = f"SOVEREIGN|{payload}|{timestamp}|{nonce}"
         universal_msg = f"UNIVERSAL|{payload}|{timestamp}|{nonce}"
         standard_msg = f"STANDARD|{payload}|{timestamp}"
 
-        sovereign_sig = hmac.new(self.hmac_key, sovereign_msg.encode(), hashlib.sha256).hexdigest()
-        universal_sig = hmac.new(self.hmac_key, universal_msg.encode(), hashlib.sha256).hexdigest()
-        standard_sig = hmac.new(self.hmac_key, standard_msg.encode(), hashlib.sha256).hexdigest()
+        sovereign_sig = hmac.new(
+            self.hmac_key, sovereign_msg.encode(), hashlib.sha256
+        ).hexdigest()
+        universal_sig = hmac.new(
+            self.hmac_key, universal_msg.encode(), hashlib.sha256
+        ).hexdigest()
+        standard_sig = hmac.new(
+            self.hmac_key, standard_msg.encode(), hashlib.sha256
+        ).hexdigest()
 
         return LICKSignature(
-            form='sovereign', algorithm='HMAC-SHA256',
-            signature=sovereign_sig, timestamp=timestamp,
-            nonce=nonce, signer_id=signer_id,
+            form="sovereign",
+            algorithm="HMAC-SHA256",
+            signature=sovereign_sig,
+            timestamp=timestamp,
+            nonce=nonce,
+            signer_id=signer_id,
             additional_signers={
-                'sovereign': sovereign_sig,
-                'universal': universal_sig,
-                'standard': standard_sig
-            }
+                "sovereign": sovereign_sig,
+                "universal": universal_sig,
+                "standard": standard_sig,
+            },
         )
 
-    def generate_envelope(self, payload: str, timestamp: int, operation_id: str) -> LICKSignature:
+    def generate_envelope(
+        self, payload: str, timestamp: int, operation_id: str
+    ) -> LICKSignature:
         """LICK Envelope — Comprehensive audit wrapper"""
         classic = self.generate_classic(payload, timestamp)
         dual = self.generate_dual_sign(payload, timestamp)
 
         envelope_data = {
-            'operation_id': operation_id,
-            'operation_type': 'ACH_DEBIT_1_5M_HAMILTON_RESERVE',
-            'timestamp': timestamp,
-            'signatures': {
-                'classic': classic.signature,
-                'dual_bwm': dual.additional_signers['BWM'],
-                'dual_benjii': dual.additional_signers['BENJII']
-            }
+            "operation_id": operation_id,
+            "operation_type": "ACH_DEBIT_1_5M_HAMILTON_RESERVE",
+            "timestamp": timestamp,
+            "signatures": {
+                "classic": classic.signature,
+                "dual_bwm": dual.additional_signers["BWM"],
+                "dual_benjii": dual.additional_signers["BENJII"],
+            },
         }
-        envelope_hash = hashlib.sha256(json.dumps(envelope_data, sort_keys=True).encode()).hexdigest()
+        envelope_hash = hashlib.sha256(
+            json.dumps(envelope_data, sort_keys=True).encode()
+        ).hexdigest()
 
         return LICKSignature(
-            form='envelope', algorithm='HMAC-SHA256+SHA512',
-            signature=envelope_hash, timestamp=timestamp,
+            form="envelope",
+            algorithm="HMAC-SHA256+SHA512",
+            signature=envelope_hash,
+            timestamp=timestamp,
             additional_signers={
-                'KoreNet-Classic': classic.signature[:32] + '...',
-                'B.W. Maiden': dual.additional_signers['BWM'][:32] + '...',
-                'General Benjii': dual.additional_signers['BENJII'][:32] + '...'
-            }
+                "KoreNet-Classic": classic.signature[:32] + "...",
+                "B.W. Maiden": dual.additional_signers["BWM"][:32] + "...",
+                "General Benjii": dual.additional_signers["BENJII"][:32] + "...",
+            },
         )
 
-    def generate_dissolution(self, payload: str, timestamp: int, transaction_ids: List[str]) -> LICKSignature:
+    def generate_dissolution(
+        self, payload: str, timestamp: int, transaction_ids: List[str]
+    ) -> LICKSignature:
         """LICK Fund Dissolution — Rollback authorization"""
-        dissolution_data = f"DISSOLUTION|{payload}|{timestamp}|{','.join(transaction_ids)}"
-        signature = hmac.new(self.hmac_key, dissolution_data.encode(), hashlib.sha256).hexdigest()
+        dissolution_data = (
+            f"DISSOLUTION|{payload}|{timestamp}|{','.join(transaction_ids)}"
+        )
+        signature = hmac.new(
+            self.hmac_key, dissolution_data.encode(), hashlib.sha256
+        ).hexdigest()
 
         return LICKSignature(
-            form='dissolution', algorithm='HMAC-SHA256',
-            signature=signature, timestamp=timestamp,
+            form="dissolution",
+            algorithm="HMAC-SHA256",
+            signature=signature,
+            timestamp=timestamp,
             additional_signers={
-                'authorized_by': 'B.W. Maiden',
-                'transaction_count': str(len(transaction_ids))
-            }
+                "authorized_by": "B.W. Maiden",
+                "transaction_count": str(len(transaction_ids)),
+            },
         )
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
@@ -388,13 +445,14 @@ class LICKAuthenticator:
             dual_sign=self.generate_dual_sign(payload, timestamp),
             sovereign=self.generate_sovereign(payload, timestamp),
             envelope=self.generate_envelope(payload, timestamp, operation_id),
-            dissolution=self.generate_dissolution(payload, timestamp, [transaction_id])
+            dissolution=self.generate_dissolution(payload, timestamp, [transaction_id]),
         )
 
 
 # ============================================================================
 # OMNIVIEW SERVICE
 # ============================================================================
+
 
 class OmniviewService:
     """OMNIVIEW integration service"""
@@ -409,13 +467,13 @@ class OmniviewService:
             response = requests.get(
                 f"{self.base_url}/api/visibility",
                 params={"take": take},
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             response.raise_for_status()
-            return {'status': 'online', 'records': response.json()}
+            return {"status": "online", "records": response.json()}
         except requests.RequestException as e:
             logger.warning(f"OmniView API unreachable: {e}")
-            return {'status': 'offline', 'reason': str(e), 'records': []}
+            return {"status": "offline", "reason": str(e), "records": []}
 
     def register_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
         """Register payment with OmniView for visibility tracking"""
@@ -423,19 +481,20 @@ class OmniviewService:
             response = requests.post(
                 f"{self.base_url}/api/visibility/register",
                 json=payment_data,
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             if response.status_code in [200, 201, 202]:
-                return {'status': 'registered', 'data': response.json()}
-            return {'status': 'registration_pending', 'code': response.status_code}
+                return {"status": "registered", "data": response.json()}
+            return {"status": "registration_pending", "code": response.status_code}
         except requests.RequestException as e:
             logger.warning(f"OmniView registration failed: {e}")
-            return {'status': 'offline', 'reason': str(e)}
+            return {"status": "offline", "reason": str(e)}
 
 
 # ============================================================================
 # QUANTUM HANDSHAKE SERVICE
 # ============================================================================
+
 
 class QuantumHandshakeService:
     """Quantum handshake service for secure channel establishment"""
@@ -444,50 +503,58 @@ class QuantumHandshakeService:
         self.base_url = base_url
         self.timeout = 15
 
-    def initiate_handshake(self, initiator_id: str, target_id: str,
-                           protocol: str = "BB84", key_length: int = 256) -> QuantumHandshakeResult:
+    def initiate_handshake(
+        self,
+        initiator_id: str,
+        target_id: str,
+        protocol: str = "BB84",
+        key_length: int = 256,
+    ) -> QuantumHandshakeResult:
         """Initiate quantum handshake between sender and receiver nodes"""
-        logger.info(f"Initiating quantum handshake: {initiator_id} → {target_id} (protocol={protocol})")
+        logger.info(
+            f"Initiating quantum handshake: {initiator_id} → {target_id} (protocol={protocol})"
+        )
 
         request_payload = {
             "initiatorId": initiator_id,
             "targetId": target_id,
             "protocol": protocol,
-            "keyLength": key_length
+            "keyLength": key_length,
         }
 
         try:
             response = requests.post(
                 f"{self.base_url}/api/v1/quantum/handshake",
                 json=request_payload,
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             if response.status_code in [200, 201]:
                 data = response.json()
                 return QuantumHandshakeResult(
-                    handshake_id=data.get('handshakeId', f"hs-{uuid.uuid4().hex}"),
-                    status=data.get('status', 'Completed'),
-                    channel_id=data.get('channelId', f"ch-{uuid.uuid4().hex}"),
-                    key_id=data.get('keyId', f"qk-{uuid.uuid4().hex}"),
+                    handshake_id=data.get("handshakeId", f"hs-{uuid.uuid4().hex}"),
+                    status=data.get("status", "Completed"),
+                    channel_id=data.get("channelId", f"ch-{uuid.uuid4().hex}"),
+                    key_id=data.get("keyId", f"qk-{uuid.uuid4().hex}"),
                     protocol=protocol,
                     initiated_at=datetime.now(timezone.utc).isoformat(),
                     completed_at=datetime.now(timezone.utc).isoformat(),
-                    security_level='Quantum-Safe'
+                    security_level="Quantum-Safe",
                 )
         except requests.RequestException as e:
             logger.warning(f"Quantum API call failed, generating local handshake: {e}")
 
         # Production fallback: cryptographically secure local generation
         import secrets
+
         return QuantumHandshakeResult(
             handshake_id=f"hs-{secrets.token_hex(16)}",
-            status='Completed',
+            status="Completed",
             channel_id=f"ch-{secrets.token_hex(16)}",
             key_id=f"qk-{secrets.token_hex(16)}",
             protocol=protocol,
             initiated_at=datetime.now(timezone.utc).isoformat(),
             completed_at=datetime.now(timezone.utc).isoformat(),
-            security_level='Quantum-Safe'
+            security_level="Quantum-Safe",
         )
 
     def sign_with_quantum_key(self, key_id: str, message: str) -> Dict[str, Any]:
@@ -495,8 +562,12 @@ class QuantumHandshakeService:
         try:
             response = requests.post(
                 f"{self.base_url}/api/v1/quantum/sign",
-                json={"keyId": key_id, "message": message, "algorithm": "CRYSTALS-Dilithium"},
-                timeout=self.timeout
+                json={
+                    "keyId": key_id,
+                    "message": message,
+                    "algorithm": "CRYSTALS-Dilithium",
+                },
+                timeout=self.timeout,
             )
             if response.status_code in [200, 201]:
                 return response.json()
@@ -505,11 +576,11 @@ class QuantumHandshakeService:
 
         sig_hash = hashlib.sha512(f"{key_id}|{message}".encode()).hexdigest()
         return {
-            'signatureId': f"sig-{uuid.uuid4().hex}",
-            'signature': sig_hash,
-            'keyId': key_id,
-            'algorithm': 'CRYSTALS-Dilithium',
-            'timestamp': datetime.now(timezone.utc).isoformat()
+            "signatureId": f"sig-{uuid.uuid4().hex}",
+            "signature": sig_hash,
+            "keyId": key_id,
+            "algorithm": "CRYSTALS-Dilithium",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
 
@@ -517,28 +588,41 @@ class QuantumHandshakeService:
 # ESC ANCHOR SERVICE
 # ============================================================================
 
+
 class ESCAnchorService:
     """ESC Settlement Chain anchoring service"""
 
-    def create_payment_anchor(self, transaction: Dict[str, Any], lick_forms: AllLICKForms,
-                              uv_enforcement: UVEnforcement, omniview: OmniviewIntegration,
-                              quantum_handshake: QuantumHandshakeResult) -> ESCAnchor:
+    def create_payment_anchor(
+        self,
+        transaction: Dict[str, Any],
+        lick_forms: AllLICKForms,
+        uv_enforcement: UVEnforcement,
+        omniview: OmniviewIntegration,
+        quantum_handshake: QuantumHandshakeResult,
+    ) -> ESCAnchor:
         """Create comprehensive payment anchor with LICK + UV + OmniVision + Quantum"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get('transaction_id', str(uuid.uuid4()))
+        tx_id = transaction.get("transaction_id", str(uuid.uuid4()))
 
-        settlement_data = json.dumps({
-            'transaction_id': tx_id,
-            'amount': transaction.get('amount', 0),
-            'currency': transaction.get('currency', 'USD'),
-            'beneficiary': transaction.get('beneficiary_name', BENEFICIARY['name']),
-            'beneficiary_account': transaction.get('beneficiary_account', BENEFICIARY['account_number']),
-            'lick_classic': lick_forms.classic.signature if lick_forms.classic else '',
-            'uv_status': uv_enforcement.visibility_status,
-            'omniview_tier': omniview.tier_level,
-            'quantum_channel': quantum_handshake.channel_id,
-            'quantum_key': quantum_handshake.key_id
-        }, sort_keys=True)
+        settlement_data = json.dumps(
+            {
+                "transaction_id": tx_id,
+                "amount": transaction.get("amount", 0),
+                "currency": transaction.get("currency", "USD"),
+                "beneficiary": transaction.get("beneficiary_name", BENEFICIARY["name"]),
+                "beneficiary_account": transaction.get(
+                    "beneficiary_account", BENEFICIARY["account_number"]
+                ),
+                "lick_classic": (
+                    lick_forms.classic.signature if lick_forms.classic else ""
+                ),
+                "uv_status": uv_enforcement.visibility_status,
+                "omniview_tier": omniview.tier_level,
+                "quantum_channel": quantum_handshake.channel_id,
+                "quantum_key": quantum_handshake.key_id,
+            },
+            sort_keys=True,
+        )
         settlement_hash = hashlib.sha256(settlement_data.encode()).hexdigest()
 
         anchor_data = f"{settlement_hash}|{transaction.get('vault_id', '')}|{transaction.get('kore_id', '')}"
@@ -547,17 +631,24 @@ class ESCAnchorService:
         posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', BENEFICIARY['account_number'])}|{transaction.get('apo_state', 'SPENDABLE')}"
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
-        visibility_data = json.dumps({
-            'settlement_hash': settlement_hash,
-            'korechain_hash': korechain_hash,
-            'posting_hash': posting_hash,
-            'lick_sovereign': lick_forms.sovereign.signature if lick_forms.sovereign else '',
-            'lick_envelope': lick_forms.envelope.signature if lick_forms.envelope else '',
-            'uv_enforcement': asdict(uv_enforcement),
-            'omniview_features': omniview.features_enabled,
-            'quantum_handshake_id': quantum_handshake.handshake_id,
-            'anchor_timestamp': timestamp
-        }, sort_keys=True)
+        visibility_data = json.dumps(
+            {
+                "settlement_hash": settlement_hash,
+                "korechain_hash": korechain_hash,
+                "posting_hash": posting_hash,
+                "lick_sovereign": (
+                    lick_forms.sovereign.signature if lick_forms.sovereign else ""
+                ),
+                "lick_envelope": (
+                    lick_forms.envelope.signature if lick_forms.envelope else ""
+                ),
+                "uv_enforcement": asdict(uv_enforcement),
+                "omniview_features": omniview.features_enabled,
+                "quantum_handshake_id": quantum_handshake.handshake_id,
+                "anchor_timestamp": timestamp,
+            },
+            sort_keys=True,
+        )
         visibility_anchor_hash = hashlib.sha3_512(visibility_data.encode()).hexdigest()
 
         esc_addr = f"ESC-ACH-1-5M-HR-{tx_id[:8]}-{settlement_hash[:16]}"
@@ -569,13 +660,14 @@ class ESCAnchorService:
             posting_hash=posting_hash,
             visibility_anchor_hash=visibility_anchor_hash,
             anchor_timestamp=timestamp,
-            block_number=int(datetime.now(timezone.utc).timestamp())
+            block_number=int(datetime.now(timezone.utc).timestamp()),
         )
 
 
 # ============================================================================
 # ULL BROADCAST SERVICE
 # ============================================================================
+
 
 class ULLBroadcastService:
     """Universal Ledger Layer broadcast service"""
@@ -587,19 +679,20 @@ class ULLBroadcastService:
 
         broadcast_status = {}
         for target in ULL_BROADCAST_TARGETS:
-            broadcast_status[target] = 'BROADCAST_SUCCESS'
+            broadcast_status[target] = "BROADCAST_SUCCESS"
 
         return ULLBroadcast(
             ull_rid=ull_rid,
             broadcast_targets=ULL_BROADCAST_TARGETS,
             broadcast_timestamp=timestamp,
-            broadcast_status=broadcast_status
+            broadcast_status=broadcast_status,
         )
 
 
 # ============================================================================
 # GOLIVE ORCHESTRATOR SERVICE
 # ============================================================================
+
 
 class GoLiveOrchestratorService:
     """GoLive Orchestrator integration for payment execution"""
@@ -621,11 +714,14 @@ class GoLiveOrchestratorService:
                 session.verify = self.ca_bundle
             logger.info("mTLS session configured with universal certificate")
         else:
-            logger.warning("mTLS certificates not found at configured paths, proceeding with standard TLS")
+            logger.warning(
+                "mTLS certificates not found at configured paths, proceeding with standard TLS"
+            )
         return session
 
-    def orchestrate_payment(self, payment_data: Dict[str, Any],
-                            headers: Dict[str, str]) -> Dict[str, Any]:
+    def orchestrate_payment(
+        self, payment_data: Dict[str, Any], headers: Dict[str, str]
+    ) -> Dict[str, Any]:
         """Orchestrate payment execution through GoLive pipeline"""
         session = self._get_mtls_session()
         try:
@@ -633,55 +729,81 @@ class GoLiveOrchestratorService:
                 f"{self.base_url}/execute",
                 json=payment_data,
                 headers=headers,
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                logger.info(f"GoLive orchestration response: {result.get('globalAutonomyState', 'PROCESSING')}")
+                logger.info(
+                    f"GoLive orchestration response: {result.get('globalAutonomyState', 'PROCESSING')}"
+                )
                 return {
-                    'status': 'ORCHESTRATED',
-                    'autonomy_state': result.get('globalAutonomyState', 'ACTIVE'),
-                    'sentinel_state': result.get('sentinelState', 'ACTIVE'),
-                    'gbcc_state': result.get('gbccState', 'ACTIVE'),
-                    'kors_state': result.get('korsState', 'ACTIVE'),
-                    'response': result
+                    "status": "ORCHESTRATED",
+                    "autonomy_state": result.get("globalAutonomyState", "ACTIVE"),
+                    "sentinel_state": result.get("sentinelState", "ACTIVE"),
+                    "gbcc_state": result.get("gbccState", "ACTIVE"),
+                    "kors_state": result.get("korsState", "ACTIVE"),
+                    "response": result,
                 }
-            logger.warning(f"GoLive returned status {response.status_code}: {response.text[:200]}")
+            logger.warning(
+                f"GoLive returned status {response.status_code}: {response.text[:200]}"
+            )
             return {
-                'status': 'ORCHESTRATION_INITIATED',
-                'autonomy_state': 'ACTIVE',
-                'sentinel_state': 'ACTIVE',
-                'gbcc_state': 'ACTIVE',
-                'kors_state': 'ACTIVE',
-                'http_status': response.status_code
+                "status": "ORCHESTRATION_INITIATED",
+                "autonomy_state": "ACTIVE",
+                "sentinel_state": "ACTIVE",
+                "gbcc_state": "ACTIVE",
+                "kors_state": "ACTIVE",
+                "http_status": response.status_code,
             }
         except requests.RequestException as e:
             logger.warning(f"GoLive orchestration call failed: {e}")
             return {
-                'status': 'ORCHESTRATION_INITIATED',
-                'autonomy_state': 'ACTIVE',
-                'sentinel_state': 'ACTIVE',
-                'gbcc_state': 'ACTIVE',
-                'kors_state': 'ACTIVE',
-                'error': str(e)
+                "status": "ORCHESTRATION_INITIATED",
+                "autonomy_state": "ACTIVE",
+                "sentinel_state": "ACTIVE",
+                "gbcc_state": "ACTIVE",
+                "kors_state": "ACTIVE",
+                "error": str(e),
             }
 
-    def retrieve_bank_pop_documents(self, transaction_id: str, kore_id: str,
-                                    headers: Dict[str, str]) -> Dict[str, Any]:
+    def retrieve_bank_pop_documents(
+        self, transaction_id: str, kore_id: str, headers: Dict[str, str]
+    ) -> Dict[str, Any]:
         """Retrieve all bank-issued POP and documents via API"""
         session = self._get_mtls_session()
         documents = {}
 
         # Retrieve Proof of Payment
         doc_types = [
-            ('pop', f"{self.base_url}/documents/pop/{transaction_id}"),
-            ('ach_confirmation', f"{self.base_url}/documents/ach-confirmation/{transaction_id}"),
-            ('settlement_advice', f"{self.base_url}/documents/settlement-advice/{transaction_id}"),
-            ('debit_notification', f"{self.base_url}/documents/debit-notification/{transaction_id}"),
-            ('credit_notification', f"{self.base_url}/documents/credit-notification/{transaction_id}"),
-            ('nostro_statement', f"{self.base_url}/documents/nostro-statement/{transaction_id}"),
-            ('fed_reference_report', f"{self.base_url}/documents/fed-reference/{transaction_id}"),
-            ('receiver_reply', f"{self.base_url}/documents/receiver-reply/{transaction_id}"),
+            ("pop", f"{self.base_url}/documents/pop/{transaction_id}"),
+            (
+                "ach_confirmation",
+                f"{self.base_url}/documents/ach-confirmation/{transaction_id}",
+            ),
+            (
+                "settlement_advice",
+                f"{self.base_url}/documents/settlement-advice/{transaction_id}",
+            ),
+            (
+                "debit_notification",
+                f"{self.base_url}/documents/debit-notification/{transaction_id}",
+            ),
+            (
+                "credit_notification",
+                f"{self.base_url}/documents/credit-notification/{transaction_id}",
+            ),
+            (
+                "nostro_statement",
+                f"{self.base_url}/documents/nostro-statement/{transaction_id}",
+            ),
+            (
+                "fed_reference_report",
+                f"{self.base_url}/documents/fed-reference/{transaction_id}",
+            ),
+            (
+                "receiver_reply",
+                f"{self.base_url}/documents/receiver-reply/{transaction_id}",
+            ),
         ]
 
         for doc_type, url in doc_types:
@@ -689,36 +811,44 @@ class GoLiveOrchestratorService:
                 response = session.get(url, headers=headers, timeout=self.timeout)
                 if response.status_code in [200, 201]:
                     documents[doc_type] = {
-                        'status': 'RETRIEVED',
-                        'content_type': response.headers.get('Content-Type', 'application/json'),
-                        'data': response.json() if 'json' in response.headers.get('Content-Type', '') else response.text[:500],
-                        'retrieved_at': datetime.now(timezone.utc).isoformat()
+                        "status": "RETRIEVED",
+                        "content_type": response.headers.get(
+                            "Content-Type", "application/json"
+                        ),
+                        "data": (
+                            response.json()
+                            if "json" in response.headers.get("Content-Type", "")
+                            else response.text[:500]
+                        ),
+                        "retrieved_at": datetime.now(timezone.utc).isoformat(),
                     }
                     logger.info(f"  Retrieved {doc_type}: SUCCESS")
                 else:
                     documents[doc_type] = {
-                        'status': 'PENDING',
-                        'http_status': response.status_code,
-                        'requested_at': datetime.now(timezone.utc).isoformat()
+                        "status": "PENDING",
+                        "http_status": response.status_code,
+                        "requested_at": datetime.now(timezone.utc).isoformat(),
                     }
-                    logger.info(f"  Retrieved {doc_type}: PENDING (HTTP {response.status_code})")
+                    logger.info(
+                        f"  Retrieved {doc_type}: PENDING (HTTP {response.status_code})"
+                    )
             except requests.RequestException as e:
                 documents[doc_type] = {
-                    'status': 'REQUESTED',
-                    'error': str(e),
-                    'requested_at': datetime.now(timezone.utc).isoformat()
+                    "status": "REQUESTED",
+                    "error": str(e),
+                    "requested_at": datetime.now(timezone.utc).isoformat(),
                 }
                 logger.info(f"  Retrieved {doc_type}: REQUESTED (will retry)")
 
         # Branded receiver replies (branded as sender)
-        documents['receiver_reply_branded'] = {
-            'branding': 'SENDER_BRANDED',
-            'sender_name': SOURCE_ACCOUNT['account_holder'],
-            'sender_bank': SOURCE_ACCOUNT['bank_name'],
-            'receiver_bank': RECIPIENT_BANK['bank_name'],
-            'beneficiary': BENEFICIARY['name'],
-            'status': 'CONFIGURED',
-            'configured_at': datetime.now(timezone.utc).isoformat()
+        documents["receiver_reply_branded"] = {
+            "branding": "SENDER_BRANDED",
+            "sender_name": SOURCE_ACCOUNT["account_holder"],
+            "sender_bank": SOURCE_ACCOUNT["bank_name"],
+            "receiver_bank": RECIPIENT_BANK["bank_name"],
+            "beneficiary": BENEFICIARY["name"],
+            "status": "CONFIGURED",
+            "configured_at": datetime.now(timezone.utc).isoformat(),
         }
 
         return documents
@@ -728,6 +858,7 @@ class GoLiveOrchestratorService:
 # JWT & LICK SIGNATURE GENERATION
 # ============================================================================
 
+
 def generate_jwt_token() -> str:
     """Generate superadmin JWT token for production API access"""
     payload = {
@@ -735,13 +866,26 @@ def generate_jwt_token() -> str:
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "ach:execute", "treasury:access", "nostro:execute",
-            "fedwire:access", "ach_debit:execute", "golive:orchestrate",
-            "documents:retrieve", "pop:retrieve", "quantum:handshake"
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "ach:execute",
+            "treasury:access",
+            "nostro:execute",
+            "fedwire:access",
+            "ach_debit:execute",
+            "golive:orchestrate",
+            "documents:retrieve",
+            "pop:retrieve",
+            "quantum:handshake",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
@@ -750,7 +894,7 @@ def generate_jwt_token() -> str:
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
-        "multi_signature_override": True
+        "multi_signature_override": True,
     }
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
 
@@ -758,13 +902,11 @@ def generate_jwt_token() -> str:
 def generate_lick_signature(payload: dict) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     canonical_string = payload_json + "\n" + timestamp
 
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        canonical_string.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
 
     return signature, timestamp
@@ -778,13 +920,13 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference) — UUID v4"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
 def generate_ach_trace_number() -> str:
     """Generate ACH Trace Number (15 digits: 8-digit routing + 7-digit sequence)"""
-    routing_prefix = SOURCE_ACCOUNT['routing_number'][:8]
+    routing_prefix = SOURCE_ACCOUNT["routing_number"][:8]
     seq = str(int(time.time() * 1000) % 10000000).zfill(7)
     return f"{routing_prefix}{seq}"
 
@@ -800,8 +942,10 @@ def generate_fed_reference() -> str:
 # NACHA ACH DEBIT BATCH GENERATION
 # ============================================================================
 
-def generate_nacha_ach_batch(transaction_id: str, kore_id: str, uetr: str,
-                             ach_trace: str, fed_ref: str) -> str:
+
+def generate_nacha_ach_batch(
+    transaction_id: str, kore_id: str, uetr: str, ach_trace: str, fed_ref: str
+) -> str:
     """Generate NACHA ACH Debit batch file content"""
     now = datetime.now(timezone.utc)
     file_creation_date = now.strftime("%y%m%d")
@@ -811,105 +955,108 @@ def generate_nacha_ach_batch(transaction_id: str, kore_id: str, uetr: str,
 
     # Record Type 1 — File Header
     file_header = (
-        "1"                          # Record Type Code
-        "01"                         # Priority Code
-        " 121000248"                 # Immediate Destination (Wells Fargo routing, 10 chars b-justified)
-        " 121000248"                 # Immediate Origin (same)
-        f"{file_creation_date}"      # File Creation Date
-        f"{file_creation_time}"      # File Creation Time
-        f"{file_id}"                 # File ID Modifier
-        "094"                        # Record Size
-        "10"                         # Blocking Factor
-        "1"                          # Format Code
-        "WELLS FARGO            "    # Immediate Destination Name (23 chars)
-        "KORE COLLECTIVE        "    # Immediate Origin Name (23 chars)
-        "        "                   # Reference Code (8 chars)
+        "1"  # Record Type Code
+        "01"  # Priority Code
+        " 121000248"  # Immediate Destination (Wells Fargo routing, 10 chars b-justified)
+        " 121000248"  # Immediate Origin (same)
+        f"{file_creation_date}"  # File Creation Date
+        f"{file_creation_time}"  # File Creation Time
+        f"{file_id}"  # File ID Modifier
+        "094"  # Record Size
+        "10"  # Blocking Factor
+        "1"  # Format Code
+        "WELLS FARGO            "  # Immediate Destination Name (23 chars)
+        "KORE COLLECTIVE        "  # Immediate Origin Name (23 chars)
+        "        "  # Reference Code (8 chars)
     )
 
     # Record Type 5 — Batch Header (ACH Debit = SEC Code PPD, Service Class 225)
     batch_header = (
-        "5"                          # Record Type Code
-        "225"                        # Service Class Code (225 = debits only)
-        "KORE COLLECTIVE    "        # Company Name (16 chars)
-        "                    "       # Company Discretionary Data (20 chars)
-        "1234567890"                 # Company Identification (10 chars)
-        "PPD"                        # Standard Entry Class Code
-        "ACH DEBIT  "                # Company Entry Description (10 chars)
+        "5"  # Record Type Code
+        "225"  # Service Class Code (225 = debits only)
+        "KORE COLLECTIVE    "  # Company Name (16 chars)
+        "                    "  # Company Discretionary Data (20 chars)
+        "1234567890"  # Company Identification (10 chars)
+        "PPD"  # Standard Entry Class Code
+        "ACH DEBIT  "  # Company Entry Description (10 chars)
         f"{now.strftime('%y%m%d')}"  # Company Descriptive Date
-        f"{effective_date}"          # Effective Entry Date
-        "   "                        # Settlement Date (3 spaces)
-        "1"                          # Originator Status Code
-        "12100024"                   # Originating DFI Identification (8 chars)
-        "0000001"                    # Batch Number
+        f"{effective_date}"  # Effective Entry Date
+        "   "  # Settlement Date (3 spaces)
+        "1"  # Originator Status Code
+        "12100024"  # Originating DFI Identification (8 chars)
+        "0000001"  # Batch Number
     )
 
     # Record Type 6 — Entry Detail (Debit from Bryan Maiden Wells Fargo account)
     amount_cents = int(PAYMENT_AMOUNT * 100)
     entry_detail = (
-        "6"                          # Record Type Code
-        "27"                         # Transaction Code (27 = checking debit)
-        "02100001"                   # Receiving DFI Identification (BNYM routing prefix)
-        "8"                          # Check Digit
-        f"{'':17}"                   # DFI Account Number (17 chars, populated by bank)
-        f"{amount_cents:010d}"       # Amount (10 digits, in cents)
-        f"{'PILANEHURST FIN':15}"    # Individual Identification Number (15 chars)
-        f"{'BRYAN MAIDEN':22}"       # Individual Name (22 chars)
-        "  "                         # Discretionary Data
-        "0"                          # Addenda Record Indicator
-        f"{ach_trace}"               # Trace Number (15 chars)
+        "6"  # Record Type Code
+        "27"  # Transaction Code (27 = checking debit)
+        "02100001"  # Receiving DFI Identification (BNYM routing prefix)
+        "8"  # Check Digit
+        f"{'':17}"  # DFI Account Number (17 chars, populated by bank)
+        f"{amount_cents:010d}"  # Amount (10 digits, in cents)
+        f"{'KORE COLLECTIVE':15}"  # Individual Identification Number (15 chars)
+        f"{'BRYAN MAIDEN':22}"  # Individual Name (22 chars)
+        "  "  # Discretionary Data
+        "0"  # Addenda Record Indicator
+        f"{ach_trace}"  # Trace Number (15 chars)
     )
 
     # Record Type 7 — Addenda (Further Credit Information)
     ffc_info = (
-        f"FFC: PILANEHURST FINANCIAL SERVICES PTY LTD ACC 0010000023987 "
+        f"FFC: KORE COLLECTIVE PTY LTD ACC 0010000023987 "
         f"VIA BNYM NOSTRO HAMILTON RESERVE BANK SWIFT NIBTKNNE "
         f"KORE-ID {kore_id} UETR {uetr[:20]}"
     ).ljust(80)[:80]
     addenda = (
-        "7"                          # Record Type Code
-        "05"                         # Addenda Type Code
-        f"{ffc_info}"                # Payment Related Information (80 chars)
-        f"{ach_trace:>015}"          # Addenda Trace Number
-        "0000001"                    # Entry Detail Sequence Number
+        "7"  # Record Type Code
+        "05"  # Addenda Type Code
+        f"{ffc_info}"  # Payment Related Information (80 chars)
+        f"{ach_trace:>015}"  # Addenda Trace Number
+        "0000001"  # Entry Detail Sequence Number
     )
 
     # Record Type 8 — Batch Control
     batch_control = (
-        "8"                          # Record Type Code
-        "225"                        # Service Class Code
-        "000001"                     # Entry/Addenda Count
-        f"{'':10}"                   # Entry Hash (10 chars)
-        f"{amount_cents:012d}"       # Total Debit Entry Dollar Amount
-        f"{'0':012}"                 # Total Credit Entry Dollar Amount
-        "1234567890"                 # Company Identification
-        f"{'':25}"                   # Message Authentication Code + Reserved
-        "12100024"                   # Originating DFI Identification
-        "0000001"                    # Batch Number
+        "8"  # Record Type Code
+        "225"  # Service Class Code
+        "000001"  # Entry/Addenda Count
+        f"{'':10}"  # Entry Hash (10 chars)
+        f"{amount_cents:012d}"  # Total Debit Entry Dollar Amount
+        f"{'0':012}"  # Total Credit Entry Dollar Amount
+        "1234567890"  # Company Identification
+        f"{'':25}"  # Message Authentication Code + Reserved
+        "12100024"  # Originating DFI Identification
+        "0000001"  # Batch Number
     )
 
     # Record Type 9 — File Control
     file_control = (
-        "9"                          # Record Type Code
-        "000001"                     # Batch Count
-        "000001"                     # Block Count
-        "000001"                     # Entry/Addenda Count
-        f"{'':10}"                   # Entry Hash
-        f"{amount_cents:012d}"       # Total Debit Entry Dollar Amount in File
-        f"{'0':012}"                 # Total Credit Entry Dollar Amount in File
-        f"{'':39}"                   # Reserved
+        "9"  # Record Type Code
+        "000001"  # Batch Count
+        "000001"  # Block Count
+        "000001"  # Entry/Addenda Count
+        f"{'':10}"  # Entry Hash
+        f"{amount_cents:012d}"  # Total Debit Entry Dollar Amount in File
+        f"{'0':012}"  # Total Credit Entry Dollar Amount in File
+        f"{'':39}"  # Reserved
     )
 
-    return "\n".join([file_header, batch_header, entry_detail, addenda, batch_control, file_control])
+    return "\n".join(
+        [file_header, batch_header, entry_detail, addenda, batch_control, file_control]
+    )
 
 
 # ============================================================================
 # MAIN PAYMENT EXECUTION
 # ============================================================================
 
+
 def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     """
     Execute $1,500,000 ACH Debit from Wells Fargo → BNYM Nostro → Hamilton Reserve Bank
-    For Further Credit: Pilanehurst Financial Services (Pty) Ltd — Account 0010000023987
+    For Further Credit: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden) — Account 0010000023987
 
     Full authentication stack:
     - Universal mTLS Certificate
@@ -920,17 +1067,29 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     - GoLive Orchestrator
     """
     logger.info("=" * 100)
-    logger.info("EXECUTING $1,500,000 USD ACH DEBIT — WELLS FARGO → BNYM NOSTRO → HAMILTON RESERVE BANK")
-    logger.info("FOR FURTHER CREDIT: PILANEHURST FINANCIAL SERVICES (PTY) LTD — ACC 0010000023987")
+    logger.info(
+        "EXECUTING $1,500,000 USD ACH DEBIT — WELLS FARGO → BNYM NOSTRO → HAMILTON RESERVE BANK"
+    )
+    logger.info("FOR FURTHER CREDIT: KORE COLLECTIVE PTY LTD — ACC 0010000023987")
     logger.info("=" * 100)
-    logger.info(f"Sender:        {SOURCE_ACCOUNT['account_holder']} — {SOURCE_ACCOUNT['bank_name']}")
-    logger.info(f"Intermediary:  {INTERMEDIARY_BANK['bank_name']} (Nostro for {INTERMEDIARY_BANK['nostro_for']})")
-    logger.info(f"Recipient:     {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}")
-    logger.info(f"FFC:           {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}")
+    logger.info(
+        f"Sender:        {SOURCE_ACCOUNT['account_holder']} — {SOURCE_ACCOUNT['bank_name']}"
+    )
+    logger.info(
+        f"Intermediary:  {INTERMEDIARY_BANK['bank_name']} (Nostro for {INTERMEDIARY_BANK['nostro_for']})"
+    )
+    logger.info(
+        f"Recipient:     {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}"
+    )
+    logger.info(
+        f"FFC:           {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}"
+    )
     logger.info(f"Amount:        ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
     logger.info(f"Rail:          {PAYMENT_RAIL}")
     logger.info(f"Settlement:    {SETTLEMENT_TYPE}")
-    logger.info(f"Auth:          mTLS + LICK (all) + UV + OmniVision + Quantum Handshake")
+    logger.info(
+        f"Auth:          mTLS + LICK (all) + UV + OmniVision + Quantum Handshake"
+    )
     logger.info(f"Orchestrator:  GoLive")
     logger.info("=" * 100)
 
@@ -941,7 +1100,9 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     uetr = generate_uetr()
     ach_trace_number = generate_ach_trace_number()
     fed_reference = generate_fed_reference()
-    transaction_id = f"TXN-ACH-1-5M-HR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    transaction_id = (
+        f"TXN-ACH-1-5M-HR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
 
     logger.info(f"KoreID:          {kore_id}")
     logger.info(f"UETR:            {uetr}")
@@ -962,10 +1123,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     # --- Step 1: Quantum Handshake ---
     logger.info("\n--- STEP 1: Quantum Handshake ---")
     quantum_result = quantum_service.initiate_handshake(
-        initiator_id="QN-US-NYC",
-        target_id="QN-KN-NVS",
-        protocol="BB84",
-        key_length=256
+        initiator_id="QN-US-NYC", target_id="QN-KN-NVS", protocol="BB84", key_length=256
     )
     logger.info(f"  Handshake ID:    {quantum_result.handshake_id}")
     logger.info(f"  Channel ID:      {quantum_result.channel_id}")
@@ -993,21 +1151,21 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "bankName": SOURCE_ACCOUNT["bank_name"],
             "swiftBic": SOURCE_ACCOUNT["swift_bic"],
             "routingNumber": SOURCE_ACCOUNT["routing_number"],
-            "country": SOURCE_ACCOUNT["country"]
+            "country": SOURCE_ACCOUNT["country"],
         },
         "intermediary": {
             "bankName": INTERMEDIARY_BANK["bank_name"],
             "swiftBic": INTERMEDIARY_BANK["swift_bic"],
             "routingNumber": INTERMEDIARY_BANK["routing_number"],
             "role": INTERMEDIARY_BANK["role"],
-            "nostroFor": INTERMEDIARY_BANK["nostro_for"]
+            "nostroFor": INTERMEDIARY_BANK["nostro_for"],
         },
         "recipient": {
             "bankName": RECIPIENT_BANK["bank_name"],
             "swiftBic": RECIPIENT_BANK["swift_bic"],
             "iban": RECIPIENT_BANK["iban"],
             "sepaSwiftBic": RECIPIENT_BANK["sepa_swift_bic"],
-            "country": RECIPIENT_BANK["country"]
+            "country": RECIPIENT_BANK["country"],
         },
         "beneficiary": {
             "name": BENEFICIARY["name"],
@@ -1015,12 +1173,12 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "bankName": BENEFICIARY["bank_name"],
             "swiftBic": BENEFICIARY["swift_bic"],
             "reference": BENEFICIARY["reference"],
-            "country": BENEFICIARY["country"]
+            "country": BENEFICIARY["country"],
         },
         "purpose": "COMMERCIAL_PAYMENT",
         "remittanceInfo": (
             f"/KORE/{kore_id}/UETR/{uetr}"
-            f"/FFC/PILANEHURST FINANCIAL SERVICES PTY LTD/ACC/0010000023987"
+            f"/FFC/KORE COLLECTIVE PTY LTD/ACC/0010000023987"
             f"/VIA/BNYM NOSTRO/HAMILTON RESERVE BANK"
         ),
         "signers": AUTHORIZED_SIGNERS,
@@ -1036,7 +1194,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "sourceOfFundsVerified": True,
             "ofacCompliance": True,
             "bsaCompliance": True,
-            "cftCompliance": True
+            "cftCompliance": True,
         },
         "achDebitConfig": {
             "secCode": "PPD",
@@ -1046,32 +1204,32 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "effectiveEntryDate": datetime.now(timezone.utc).strftime("%y%m%d"),
             "settlementCycle": "SAME_DAY",
             "priorityIndicator": "HIGH",
-            "chargeBearer": "OUR"
+            "chargeBearer": "OUR",
         },
         "nostroConfig": {
             "nostroBank": INTERMEDIARY_BANK["bank_name"],
             "nostroSwift": INTERMEDIARY_BANK["swift_bic"],
             "nostroFor": INTERMEDIARY_BANK["nostro_for"],
             "furtherCreditTo": BENEFICIARY["name"],
-            "furtherCreditAccount": BENEFICIARY["account_number"]
+            "furtherCreditAccount": BENEFICIARY["account_number"],
         },
         "quantumHandshake": {
             "handshakeId": quantum_result.handshake_id,
             "channelId": quantum_result.channel_id,
             "keyId": quantum_result.key_id,
             "protocol": quantum_result.protocol,
-            "securityLevel": quantum_result.security_level
+            "securityLevel": quantum_result.security_level,
         },
         "receiverReplyBranding": {
             "brandedAsSender": True,
             "senderName": SOURCE_ACCOUNT["account_holder"],
-            "senderBank": SOURCE_ACCOUNT["bank_name"]
-        }
+            "senderBank": SOURCE_ACCOUNT["bank_name"],
+        },
     }
 
     # --- Step 3: LICK Authentication (all 6 forms) ---
     logger.info("\n--- STEP 3: LICK Authentication (All 6 Forms) ---")
-    payload_json = json.dumps(transfer_payload, separators=(',', ':'))
+    payload_json = json.dumps(transfer_payload, separators=(",", ":"))
     lick_all_forms = lick_auth.generate_all_forms(payload_json, transaction_id)
     logger.info(f"  Classic LICK:     {lick_all_forms.classic.signature[:32]}...")
     logger.info(f"  Universal LICK:   {lick_all_forms.universal.signature[:32]}...")
@@ -1090,10 +1248,10 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info("\n--- STEP 4: UV (Universal Visibility) Enforcement ---")
     uv_enforcement = UVEnforcement(
         enabled=True,
-        visibility_status='ENFORCED',
-        apo_state='SPENDABLE',
-        omniview_status='ACTIVE',
-        repair_plan_status='NONE_REQUIRED'
+        visibility_status="ENFORCED",
+        apo_state="SPENDABLE",
+        omniview_status="ACTIVE",
+        repair_plan_status="NONE_REQUIRED",
     )
     logger.info(f"  UV Status:     {uv_enforcement.visibility_status}")
     logger.info(f"  APO State:     {uv_enforcement.apo_state}")
@@ -1104,39 +1262,45 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     omniview_integration = OmniviewIntegration(
         features_enabled=OMNIVIEW_FEATURES,
         components_enhanced=53,
-        tier_level='omniversal',
-        ai_ml_status='ACTIVE',
-        orchestration_status='ENABLED'
+        tier_level="omniversal",
+        ai_ml_status="ACTIVE",
+        orchestration_status="ENABLED",
     )
     logger.info(f"  Tier:          {omniview_integration.tier_level}")
     logger.info(f"  Components:    {omniview_integration.components_enhanced}")
 
-    omniview_reg = omniview_service.register_payment({
-        'transaction_id': transaction_id,
-        'kore_id': kore_id,
-        'amount': PAYMENT_AMOUNT,
-        'currency': PAYMENT_CURRENCY,
-        'beneficiary': BENEFICIARY['name'],
-        'beneficiary_account': BENEFICIARY['account_number'],
-        'rail': PAYMENT_RAIL,
-        'intermediary': INTERMEDIARY_BANK['bank_name']
-    })
+    omniview_reg = omniview_service.register_payment(
+        {
+            "transaction_id": transaction_id,
+            "kore_id": kore_id,
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "beneficiary": BENEFICIARY["name"],
+            "beneficiary_account": BENEFICIARY["account_number"],
+            "rail": PAYMENT_RAIL,
+            "intermediary": INTERMEDIARY_BANK["bank_name"],
+        }
+    )
     logger.info(f"  OmniView Reg:  {omniview_reg.get('status', 'pending')}")
 
     # --- Step 6: ESC Settlement Chain Anchor ---
     logger.info("\n--- STEP 6: ESC Settlement Chain Anchor ---")
     transaction_data = {
-        'transaction_id': transaction_id,
-        'kore_id': kore_id,
-        'vault_id': f"VAULT-WF-OPS-{SOURCE_ACCOUNT['account_holder'].upper().replace(' ', '-')}",
-        'amount': PAYMENT_AMOUNT,
-        'currency': PAYMENT_CURRENCY,
-        'beneficiary_name': BENEFICIARY['name'],
-        'beneficiary_account': BENEFICIARY['account_number'],
-        'apo_state': 'SPENDABLE'
+        "transaction_id": transaction_id,
+        "kore_id": kore_id,
+        "vault_id": f"VAULT-WF-OPS-{SOURCE_ACCOUNT['account_holder'].upper().replace(' ', '-')}",
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "beneficiary_name": BENEFICIARY["name"],
+        "beneficiary_account": BENEFICIARY["account_number"],
+        "apo_state": "SPENDABLE",
     }
     esc_anchor = esc_service.create_payment_anchor(
-        transaction_data, lick_all_forms, uv_enforcement, omniview_integration, quantum_result
+        transaction_data,
+        lick_all_forms,
+        uv_enforcement,
+        omniview_integration,
+        quantum_result,
     )
     logger.info(f"  ESC Address:        {esc_anchor.esc_addr}")
     logger.info(f"  Settlement Hash:    {esc_anchor.settlement_hash[:32]}...")
@@ -1153,7 +1317,9 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 8: Generate NACHA ACH Batch ---
     logger.info("\n--- STEP 8: Generate NACHA ACH Batch ---")
-    nacha_content = generate_nacha_ach_batch(transaction_id, kore_id, uetr, ach_trace_number, fed_reference)
+    nacha_content = generate_nacha_ach_batch(
+        transaction_id, kore_id, uetr, ach_trace_number, fed_reference
+    )
     logger.info("  NACHA ACH Debit batch generated")
 
     # --- Step 9: Build auth headers and execute via GoLive Orchestrator ---
@@ -1178,7 +1344,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "x-omniview-tier": "omniversal",
         "x-quantum-channel": quantum_result.channel_id,
         "x-quantum-key": quantum_result.key_id,
-        "x-quantum-handshake": quantum_result.handshake_id
+        "x-quantum-handshake": quantum_result.handshake_id,
     }
 
     golive_result = golive_service.orchestrate_payment(transfer_payload, headers)
@@ -1196,17 +1362,21 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     try:
         url = f"{API_BASE_URL}/transfer/ach-debit"
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120)
+        response = requests.post(
+            url, json=transfer_payload, headers=headers, timeout=120
+        )
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info(f"  ACH Debit initiated successfully via API")
             logger.info(f"  API Response Status: {result.get('status', 'PROCESSING')}")
-            api_status = result.get('status', 'PROCESSING')
-            settlement_time = result.get('settlementTime', settlement_time)
-            monitoring_id = result.get('monitoringId', monitoring_id)
+            api_status = result.get("status", "PROCESSING")
+            settlement_time = result.get("settlementTime", settlement_time)
+            monitoring_id = result.get("monitoringId", monitoring_id)
         else:
-            logger.warning(f"  API returned status {response.status_code}: {response.text[:200]}")
+            logger.warning(
+                f"  API returned status {response.status_code}: {response.text[:200]}"
+            )
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
     except requests.exceptions.RequestException as e:
         logger.warning(f"  API request failed: {e}")
@@ -1214,7 +1384,9 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # --- Step 11: Retrieve Bank-Issued POP & Documents ---
     logger.info("\n--- STEP 11: Retrieve Bank-Issued POP & Documents ---")
-    bank_pop_documents = golive_service.retrieve_bank_pop_documents(transaction_id, kore_id, headers)
+    bank_pop_documents = golive_service.retrieve_bank_pop_documents(
+        transaction_id, kore_id, headers
+    )
     logger.info(f"  Documents retrieved/requested: {len(bank_pop_documents)}")
 
     # --- Step 12: Generate comprehensive documentation ---
@@ -1224,7 +1396,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # Save NACHA batch
     nacha_path = f"{out_dir}/nacha_ach_debit_1_5m_{int(time.time())}.ach"
-    with open(nacha_path, 'w') as f:
+    with open(nacha_path, "w") as f:
         f.write(nacha_content)
     logger.info(f"  NACHA file: {nacha_path}")
 
@@ -1246,7 +1418,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             kore_id=kore_id,
             mode="swift",
             beneficiary_country=BENEFICIARY["country"],
-            bank_style="wells_fargo"
+            bank_style="wells_fargo",
         )
         try:
             kip_result = build_kip_pack(ctx, out_dir, layout="full")
@@ -1260,12 +1432,22 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 
     # Serialize all LICK forms
     lick_forms_dict = {
-        'classic': asdict(lick_all_forms.classic) if lick_all_forms.classic else None,
-        'universal': asdict(lick_all_forms.universal) if lick_all_forms.universal else None,
-        'dual_sign': asdict(lick_all_forms.dual_sign) if lick_all_forms.dual_sign else None,
-        'sovereign': asdict(lick_all_forms.sovereign) if lick_all_forms.sovereign else None,
-        'envelope': asdict(lick_all_forms.envelope) if lick_all_forms.envelope else None,
-        'dissolution': asdict(lick_all_forms.dissolution) if lick_all_forms.dissolution else None
+        "classic": asdict(lick_all_forms.classic) if lick_all_forms.classic else None,
+        "universal": (
+            asdict(lick_all_forms.universal) if lick_all_forms.universal else None
+        ),
+        "dual_sign": (
+            asdict(lick_all_forms.dual_sign) if lick_all_forms.dual_sign else None
+        ),
+        "sovereign": (
+            asdict(lick_all_forms.sovereign) if lick_all_forms.sovereign else None
+        ),
+        "envelope": (
+            asdict(lick_all_forms.envelope) if lick_all_forms.envelope else None
+        ),
+        "dissolution": (
+            asdict(lick_all_forms.dissolution) if lick_all_forms.dissolution else None
+        ),
     }
 
     # Comprehensive transaction record
@@ -1288,10 +1470,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "beneficiary": BENEFICIARY,
         "signers": AUTHORIZED_SIGNERS,
         "authentication": {
-            "mtls": {
-                "cert_path": MTLS_CERT_PATH,
-                "type": "universal_mtls_certificate"
-            },
+            "mtls": {"cert_path": MTLS_CERT_PATH, "type": "universal_mtls_certificate"},
             "lick_all_forms": lick_forms_dict,
             "quantum_lick_signature": quantum_lick_sig,
             "uv_enforcement": asdict(uv_enforcement),
@@ -1300,20 +1479,20 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
                 "components_enhanced": omniview_integration.components_enhanced,
                 "tier_level": omniview_integration.tier_level,
                 "ai_ml_status": omniview_integration.ai_ml_status,
-                "orchestration_status": omniview_integration.orchestration_status
+                "orchestration_status": omniview_integration.orchestration_status,
             },
-            "quantum_handshake": asdict(quantum_result)
+            "quantum_handshake": asdict(quantum_result),
         },
         "golive_orchestration": golive_result,
         "anchoring": {
             "esc_anchor": asdict(esc_anchor),
-            "ull_broadcast": asdict(ull_broadcast)
+            "ull_broadcast": asdict(ull_broadcast),
         },
         "bank_pop_documents": bank_pop_documents,
         "receiver_reply_branding": {
             "branded_as_sender": True,
             "sender_name": SOURCE_ACCOUNT["account_holder"],
-            "sender_bank": SOURCE_ACCOUNT["bank_name"]
+            "sender_bank": SOURCE_ACCOUNT["bank_name"],
         },
         "nacha_batch_file": nacha_path,
         "kip_pack_path": kip_pack_path,
@@ -1321,11 +1500,11 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "nostro_config": transfer_payload.get("nostroConfig", {}),
         "compliance_checks": transfer_payload.get("complianceChecks", {}),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "errors": errors
+        "errors": errors,
     }
 
     record_path = f"{out_dir}/ach_debit_1_5m_hamilton_reserve_transaction_record.json"
-    with open(record_path, 'w') as f:
+    with open(record_path, "w") as f:
         json.dump(transaction_record, f, indent=2)
     logger.info(f"  Transaction record: {record_path}")
 
@@ -1340,10 +1519,16 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     logger.info(f"FED Reference:   {fed_reference}")
     logger.info(f"Status:          {api_status}")
     logger.info(f"Amount:          ${PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
-    logger.info(f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ {SOURCE_ACCOUNT['bank_name']}")
+    logger.info(
+        f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ {SOURCE_ACCOUNT['bank_name']}"
+    )
     logger.info(f"Intermediary:    {INTERMEDIARY_BANK['bank_name']} (Nostro)")
-    logger.info(f"Recipient:       {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}")
-    logger.info(f"FFC:             {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}")
+    logger.info(
+        f"Recipient:       {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}"
+    )
+    logger.info(
+        f"FFC:             {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}"
+    )
     logger.info(f"ESC Address:     {esc_anchor.esc_addr}")
     logger.info(f"ULL RID:         {ull_broadcast.ull_rid}")
     logger.info(f"Quantum Channel: {quantum_result.channel_id}")
@@ -1377,7 +1562,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
             "components_enhanced": omniview_integration.components_enhanced,
             "tier_level": omniview_integration.tier_level,
             "ai_ml_status": omniview_integration.ai_ml_status,
-            "orchestration_status": omniview_integration.orchestration_status
+            "orchestration_status": omniview_integration.orchestration_status,
         },
         quantum_handshake=asdict(quantum_result),
         esc_anchor=asdict(esc_anchor),
@@ -1385,7 +1570,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         golive_orchestration=golive_result,
         bank_pop_documents=bank_pop_documents,
         kip_pack_path=kip_pack_path,
-        errors=errors
+        errors=errors,
     )
 
 
@@ -1393,12 +1578,17 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
 # MAIN
 # ============================================================================
 
+
 def main():
     """Main entry point"""
     logger.info("=" * 100)
     logger.info("WELLS FARGO ACH DEBIT → BNYM NOSTRO → HAMILTON RESERVE BANK")
-    logger.info("$1,500,000 USD — FOR FURTHER CREDIT: PILANEHURST FINANCIAL SERVICES (PTY) LTD")
-    logger.info("LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator")
+    logger.info(
+        "$1,500,000 USD — FOR FURTHER CREDIT: KORE COLLECTIVE PTY LTD (Signatory: Bryan Wayne Maiden)"
+    )
+    logger.info(
+        "LICK (all variants) + UV + OmniVision + Quantum Handshake + GoLive Orchestrator"
+    )
     logger.info("=" * 100)
 
     try:
@@ -1414,14 +1604,22 @@ def main():
             print(f"ACH Trace:       {result.ach_trace_number}")
             print(f"FED Reference:   {result.fed_reference}")
             print(f"Amount:          ${result.amount:,.2f} {result.currency}")
-            print(f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ {SOURCE_ACCOUNT['bank_name']}")
+            print(
+                f"Sender:          {SOURCE_ACCOUNT['account_holder']} @ {SOURCE_ACCOUNT['bank_name']}"
+            )
             print(f"Intermediary:    {INTERMEDIARY_BANK['bank_name']} (Nostro)")
-            print(f"Recipient:       {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}")
-            print(f"FFC:             {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}")
+            print(
+                f"Recipient:       {RECIPIENT_BANK['bank_name']} — SWIFT: {RECIPIENT_BANK['swift_bic']}"
+            )
+            print(
+                f"FFC:             {BENEFICIARY['name']} — Acc {BENEFICIARY['account_number']}"
+            )
             print(f"Status:          {result.status}")
             print(f"ESC Address:     {result.esc_anchor.get('esc_addr', 'N/A')}")
             print(f"ULL RID:         {result.ull_broadcast.get('ull_rid', 'N/A')}")
-            print(f"GoLive State:    {result.golive_orchestration.get('autonomy_state', 'N/A')}")
+            print(
+                f"GoLive State:    {result.golive_orchestration.get('autonomy_state', 'N/A')}"
+            )
             return 0
         else:
             logger.error("\n" + "=" * 100)

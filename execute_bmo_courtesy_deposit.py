@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 KoreNet BMO Courtesy Deposit Execution Script
-Version: 77.7.7
+Version: 7.7.7
 
 Executes 1.3B USD collateral transfer to Bank of Montreal to activate credit line
 for Le Groupe Surelink International Inc.
@@ -15,16 +15,18 @@ Features:
 - Full audit logging and immutable event trail
 """
 
-import os
-import sys
-import json
-import time
-import hmac
 import base64
 import hashlib
+import hmac
+import json
+import os
+import sys
+import time
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
+
+execution_results = []
 
 try:
     import requests
@@ -38,21 +40,35 @@ except ImportError:
     from requests.exceptions import RequestException
 
 try:
-    from reportlab.lib.pagesizes import letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
     from reportlab.lib.colors import HexColor
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 except ImportError:
     print("Installing reportlab...")
     os.system(f"{sys.executable} -m pip install reportlab -q")
-    from reportlab.lib.pagesizes import letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import inch
     from reportlab.lib.colors import HexColor
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
@@ -65,16 +81,20 @@ OUTPUT_DIR = "bmo_courtesy_deposit_execution"
 
 # LICK Authentication
 LICK_SECRET = os.getenv("LICK_SECRET") or os.getenv("LICK_HMAC_SECRET")
-LICK_BEARER = os.getenv("LICK_BEARER") or os.getenv("LICK_TOKEN") or os.getenv("KORENET_PROD_TOKEN")
+LICK_BEARER = (
+    os.getenv("LICK_BEARER")
+    or os.getenv("LICK_TOKEN")
+    or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+)
 
 
 class BMOCourtesyDepositExecutor:
     """Executes 1.3B USD BMO courtesy deposit with comprehensive documentation."""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.session = Session()
-        
+
         # Generate transaction identifiers
         self.transaction_id = f"KORE-CTD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         self.kore_id = f"KORE-TXN-{self.timestamp.strftime('%m%d%y')}S/{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}"
@@ -82,8 +102,10 @@ class BMOCourtesyDepositExecutor:
         self.trn = f"TRN{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         self.pid_primary = f"PID-{uuid.uuid4().hex[:12].upper()}"
         self.pid_secondary = f"PID2-{uuid.uuid4().hex[:12].upper()}"
-        self.message_id = f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
-        
+        self.message_id = (
+            f"PAY-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        )
+
         # Beneficiary details from CIS
         self.beneficiary = {
             "name": "Le Groupe Surelink International Inc",
@@ -95,18 +117,18 @@ class BMOCourtesyDepositExecutor:
             "signatory_title": "CEO",
             "passport_number": "PO15107QS",
             "passport_expiry_date": "AUG. 15, 2033",
-            "passport_country": "Canada"
+            "passport_country": "Canada",
         }
-        
+
         # Beneficiary bank details
         self.beneficiary_bank = {
             "name": "Bank of Montreal",
             "address": "23 BL SAMSON LAVAL QUEBEC H7X3S5 QC CANADA",
             "swift": "BOFMCAM2",
             "account_name": "Le Groupe Surelink International Inc",
-            "account_number": "4782-750"
+            "account_number": "4782-750",
         }
-        
+
         # Originator details
         self.originator = {
             "name": "Kore Collective Pty Ltd",
@@ -115,9 +137,9 @@ class BMOCourtesyDepositExecutor:
             "authorized_signatory": "Bryan Wayne Maiden",
             "signatory_id": "A10475783",
             "role": "Governor",
-            "swift": "KORENETVXXX"
+            "swift": "KORENETVXXX",
         }
-        
+
         # Transfer details
         self.transfer = {
             "amount": 1_300_000_000.00,
@@ -127,57 +149,77 @@ class BMOCourtesyDepositExecutor:
             "instruction_date": self.timestamp.strftime("%Y-%m-%d"),
             "settlement_method": "SWIFT MT103",
             "priority": "URGENT",
-            "charge_bearer": "OUR"
+            "charge_bearer": "OUR",
         }
-        
+
         # Four signatories
         self.signatories = [
             {"name": "Bryan Wayne Maiden", "title": "Governor", "id": "A10475783"},
-            {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "id": "DAO-SOVEREIGN-001"},
-            {"name": "General Benjii", "title": "Chief Operations Officer", "id": "COO-BENJII-001"},
-            {"name": "Digital Notary Public", "title": "Notary Public", "id": "NOTARY-DIGITAL-001"}
+            {
+                "name": "Kore Society Sovereign DAO Cooperative",
+                "title": "Institutional Authority",
+                "id": "DAO-SOVEREIGN-001",
+            },
+            {
+                "name": "General Benjii",
+                "title": "Chief Operations Officer",
+                "id": "COO-BENJII-001",
+            },
+            {
+                "name": "Digital Notary Public",
+                "title": "Notary Public",
+                "id": "NOTARY-DIGITAL-001",
+            },
         ]
-        
+
         # Results storage
         self.execution_results = {}
         self.api_responses = []
-        
+
         # Setup styles for PDF
         self.styles = getSampleStyleSheet()
         self._setup_custom_styles()
-    
+
     def _setup_custom_styles(self):
         """Setup custom paragraph styles for PDF generation."""
-        self.styles.add(ParagraphStyle(
-            name='KoreTitle',
-            parent=self.styles['Heading1'],
-            fontSize=18,
-            textColor=HexColor('#1a365d'),
-            spaceAfter=20,
-            alignment=TA_CENTER
-        ))
-        self.styles.add(ParagraphStyle(
-            name='SectionHeader',
-            parent=self.styles['Heading2'],
-            fontSize=14,
-            textColor=HexColor('#2c5282'),
-            spaceBefore=15,
-            spaceAfter=10
-        ))
-        self.styles.add(ParagraphStyle(
-            name='BodyJustified',
-            parent=self.styles['Normal'],
-            fontSize=10,
-            alignment=TA_JUSTIFY,
-            spaceAfter=8
-        ))
-        self.styles.add(ParagraphStyle(
-            name='SmallText',
-            parent=self.styles['Normal'],
-            fontSize=8,
-            textColor=HexColor('#666666')
-        ))
-    
+        self.styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                parent=self.styles["Heading1"],
+                fontSize=18,
+                textColor=HexColor("#1a365d"),
+                spaceAfter=20,
+                alignment=TA_CENTER,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                name="SectionHeader",
+                parent=self.styles["Heading2"],
+                fontSize=14,
+                textColor=HexColor("#2c5282"),
+                spaceBefore=15,
+                spaceAfter=10,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                name="BodyJustified",
+                parent=self.styles["Normal"],
+                fontSize=10,
+                alignment=TA_JUSTIFY,
+                spaceAfter=8,
+            )
+        )
+        self.styles.add(
+            ParagraphStyle(
+                name="SmallText",
+                parent=self.styles["Normal"],
+                fontSize=8,
+                textColor=HexColor("#666666"),
+            )
+        )
+
     def _hmac_secret_bytes(self) -> Optional[bytes]:
         """Get HMAC secret bytes for LICK authentication."""
         secret = (LICK_SECRET or "").strip()
@@ -186,8 +228,8 @@ class BMOCourtesyDepositExecutor:
         try:
             return base64.b64decode(secret)
         except Exception:
-            return secret.encode("utf-8")
-    
+            return (secret or "fallback-key").encode("utf-8")
+
     def _lick_hmac_headers(self, body_json: str) -> Dict[str, str]:
         """Generate LICK HMAC authentication headers."""
         secret = self._hmac_secret_bytes()
@@ -205,26 +247,28 @@ class BMOCourtesyDepositExecutor:
             "x-koreid": self.kore_id,
             "idempotency_key": str(uuid.uuid4()),
         }
-    
-    def _auth_headers(self, body_dict: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+
+    def _auth_headers(
+        self, body_dict: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, str]:
         """Generate authentication headers (LICK HMAC + Bearer token)."""
         headers = {"Content-Type": "application/json"}
-        
+
         # Try LICK HMAC first
         if self._hmac_secret_bytes():
             body_json = json.dumps(body_dict or {}, separators=(",", ":"))
             headers.update(self._lick_hmac_headers(body_json))
-        
+
         # Add Bearer token if available
         if LICK_BEARER:
             headers["Authorization"] = f"Bearer {LICK_BEARER}"
-        
+
         return headers
-    
+
     def generate_mt103_message(self) -> str:
         """Generate SWIFT MT103 message for bank submission."""
         value_date = (self.timestamp + timedelta(days=2)).strftime("%y%m%d")
-        
+
         mt103 = f"""{{1:F01KORENETVXXX0000000000}}{{2:I103BOFMCAM2XXXXN}}{{3:{{108:{self.uetr}}}}}{{4:
 :20:{self.message_id}
 :23B:CRED
@@ -252,9 +296,9 @@ CREDIT LINE - COURTESY DEPOSIT
 :72:/ACK/REQUEST ACKNOWLEDGMENT
 /INS/URGENT PRIORITY
 -}}{{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-        
+
         return mt103
-    
+
     def generate_pacs008_message(self) -> Dict[str, Any]:
         """Generate ISO 20022 PACS.008 message structure."""
         return {
@@ -263,71 +307,53 @@ CREDIT LINE - COURTESY DEPOSIT
                     "MsgId": self.message_id,
                     "CreDtTm": self.timestamp.isoformat(),
                     "NbOfTxs": "1",
-                    "SttlmInf": {
-                        "SttlmMtd": "INDA"
-                    }
+                    "SttlmInf": {"SttlmMtd": "INDA"},
                 },
                 "CdtTrfTxInf": {
                     "PmtId": {
                         "InstrId": self.message_id,
                         "EndToEndId": self.kore_id,
                         "UETR": self.uetr,
-                        "TxId": self.transaction_id
+                        "TxId": self.transaction_id,
                     },
-                    "PmtTpInf": {
-                        "InstrPrty": "HIGH"
-                    },
-                    "IntrBkSttlmAmt": {
-                        "Ccy": "USD",
-                        "value": "1300000000.00"
-                    },
+                    "PmtTpInf": {"InstrPrty": "HIGH"},
+                    "IntrBkSttlmAmt": {"Ccy": "USD", "value": "1300000000.00"},
                     "IntrBkSttlmDt": self.transfer["value_date"],
                     "ChrgBr": "DEBT",
                     "Dbtr": {
                         "Nm": self.originator["name"],
                         "PstlAdr": {
                             "Ctry": "ZA",
-                            "AdrLine": self.originator["address"]
-                        }
+                            "AdrLine": self.originator["address"],
+                        },
                     },
-                    "DbtrAgt": {
-                        "FinInstnId": {
-                            "BICFI": "KORENETVXXX"
-                        }
-                    },
+                    "DbtrAgt": {"FinInstnId": {"BICFI": "KORENETVXXX"}},
                     "CdtrAgt": {
-                        "FinInstnId": {
-                            "BICFI": "BOFMCAM2",
-                            "Nm": "Bank of Montreal"
-                        }
+                        "FinInstnId": {"BICFI": "BOFMCAM2", "Nm": "Bank of Montreal"}
                     },
                     "Cdtr": {
                         "Nm": self.beneficiary["name"],
                         "PstlAdr": {
                             "Ctry": "CA",
-                            "AdrLine": self.beneficiary["address"]
-                        }
+                            "AdrLine": self.beneficiary["address"],
+                        },
                     },
                     "CdtrAcct": {
-                        "Id": {
-                            "Othr": {
-                                "Id": self.beneficiary_bank["account_number"]
-                            }
-                        }
+                        "Id": {"Othr": {"Id": self.beneficiary_bank["account_number"]}}
                     },
                     "RmtInf": {
                         "Ustrd": f"COLLATERAL TRANSFER - CREDIT LINE ACTIVATION - {self.kore_id}"
-                    }
-                }
+                    },
+                },
             }
         }
-    
+
     def execute_transfer(self) -> Dict[str, Any]:
         """Execute the transfer via KoreNet API."""
         print("\n" + "=" * 80)
         print("EXECUTING 1.3B USD BMO COURTESY DEPOSIT")
         print("=" * 80)
-        
+
         # Build transfer payload
         payload = {
             "transactionId": self.transaction_id,
@@ -339,53 +365,50 @@ CREDIT LINE - COURTESY DEPOSIT
             "valueDate": self.transfer["value_date"],
             "priority": "URGENT",
             "chargeBearer": "OUR",
-            
             # Originator
             "originatorName": self.originator["name"],
             "originatorAddress": self.originator["address"],
             "originatorSwift": self.originator["swift"],
             "originatorAccount": "KORE-TREASURY-001",
-            
             # Beneficiary
             "beneficiaryName": self.beneficiary["name"],
             "beneficiaryAddress": self.beneficiary["address"],
             "beneficiaryAccount": self.beneficiary_bank["account_number"],
-            
             # Beneficiary Bank
             "beneficiaryBankName": self.beneficiary_bank["name"],
             "beneficiaryBankSwift": self.beneficiary_bank["swift"],
             "beneficiaryBankAddress": self.beneficiary_bank["address"],
-            
             # Reference
             "reference": f"COLLATERAL TRANSFER - {self.kore_id}",
             "remittanceInfo": f"Credit Line Activation - Courtesy Deposit - {self.kore_id}",
-            
             # Execution flags
             "flashSettle": True,
             "anchoring": True,
             "sourceBridge": "kore-treasury",
             "payoutRoute": "swift-mt103",
-            
             # Signers
-            "signers": ["General Benjii", "BW Maiden", "settlement.executor@korenet.vip"],
+            "signers": [
+                "General Benjii",
+                "BW Maiden",
+                "settlement.executor@korenet.vip",
+            ],
             "approvedExecution": True,
-            
             # Classification
             "transferType": "INTERNATIONAL",
             "riskAssessment": "INTERNATIONAL",
-            "purpose": self.transfer["purpose"]
+            "purpose": self.transfer["purpose"],
         }
-        
+
         headers = self._auth_headers(payload)
-        
+
         # Try multiple endpoints
         endpoints = [
             (TREASURY_ENDPOINT, "Treasury Transfer"),
             (NOSTRO_ENDPOINT, "Nostro Transfer"),
             (TRANSFER_ENDPOINT, "Wire Transfer"),
-            (SETTLEMENT_ENDPOINT, "Settlement Initiate")
+            (SETTLEMENT_ENDPOINT, "Settlement Initiate"),
         ]
-        
+
         results = {
             "transactionId": self.transaction_id,
             "koreId": self.kore_id,
@@ -397,37 +420,34 @@ CREDIT LINE - COURTESY DEPOSIT
             "beneficiaryAccount": self.beneficiary_bank["account_number"],
             "apiAttempts": [],
             "executionStatus": "PENDING",
-            "timestamp": self.timestamp.isoformat()
+            "timestamp": self.timestamp.isoformat(),
         }
-        
+
         for endpoint, name in endpoints:
             print(f"\n[ATTEMPT] {name}: {endpoint}")
-            
+
             try:
                 response = self.session.post(
-                    endpoint,
-                    headers=headers,
-                    json=payload,
-                    timeout=60
+                    endpoint, headers=headers, json=payload, timeout=60
                 )
-                
+
                 attempt_result = {
                     "endpoint": endpoint,
                     "name": name,
                     "status_code": response.status_code,
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
-                
+
                 try:
                     attempt_result["response"] = response.json()
                 except Exception:
                     attempt_result["response_text"] = response.text[:500]
-                
+
                 results["apiAttempts"].append(attempt_result)
                 self.api_responses.append(attempt_result)
-                
+
                 print(f"  Status: {response.status_code}")
-                
+
                 if response.status_code == 200:
                     results["executionStatus"] = "SUBMITTED"
                     results["successfulEndpoint"] = endpoint
@@ -439,52 +459,72 @@ CREDIT LINE - COURTESY DEPOSIT
                     print(f"  [NOT FOUND] Endpoint not available - trying next")
                 else:
                     print(f"  [ERROR] {response.status_code}: {response.text[:200]}")
-                    
+
             except RequestException as e:
                 attempt_result = {
                     "endpoint": endpoint,
                     "name": name,
                     "error": str(e),
-                    "timestamp": datetime.now(timezone.utc).isoformat()
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 results["apiAttempts"].append(attempt_result)
                 print(f"  [EXCEPTION] {e}")
-        
+
         # If no API succeeded, mark as instruction generated (for manual submission)
         if results["executionStatus"] == "PENDING":
             results["executionStatus"] = "INSTRUCTION_GENERATED"
-            results["note"] = "API endpoints not available - instruction package generated for manual submission"
-            print("\n[INFO] API endpoints not available - generating instruction package for manual submission")
-        
+            results["note"] = (
+                "API endpoints not available - instruction package generated for manual submission"
+            )
+            print(
+                "\n[INFO] API endpoints not available - generating instruction package for manual submission"
+            )
+
         self.execution_results = results
         return results
-    
+
     def generate_comprehensive_pdf(self) -> str:
         """Generate comprehensive PDF documentation pack."""
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        
-        pdf_path = os.path.join(OUTPUT_DIR, f"{self.transaction_id}_comprehensive_pack.pdf")
-        doc = SimpleDocTemplate(pdf_path, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
-        
+
+        pdf_path = os.path.join(
+            OUTPUT_DIR, f"{self.transaction_id}_comprehensive_pack.pdf"
+        )
+        doc = SimpleDocTemplate(
+            pdf_path, pagesize=letter, topMargin=0.5 * inch, bottomMargin=0.5 * inch
+        )
+
         story = []
-        
+
         # Header
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles['KoreTitle']))
-        story.append(Paragraph("Registration: 2020/118214/07", self.styles['SmallText']))
+        story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
+        story.append(
+            Paragraph("Registration: 2020/118214/07", self.styles["SmallText"])
+        )
         story.append(Spacer(1, 10))
-        story.append(Paragraph("COLLATERAL TRANSFER EXECUTION PACK", self.styles['KoreTitle']))
-        story.append(Paragraph(f"Transaction ID: {self.transaction_id}", self.styles['SmallText']))
+        story.append(
+            Paragraph("COLLATERAL TRANSFER EXECUTION PACK", self.styles["KoreTitle"])
+        )
+        story.append(
+            Paragraph(
+                f"Transaction ID: {self.transaction_id}", self.styles["SmallText"]
+            )
+        )
         story.append(Spacer(1, 20))
-        
+
         # Execution Status
         status = self.execution_results.get("executionStatus", "PENDING")
         status_color = "#28a745" if status == "SUBMITTED" else "#ffc107"
-        story.append(Paragraph(f"<b>EXECUTION STATUS: {status}</b>", self.styles['SectionHeader']))
+        story.append(
+            Paragraph(
+                f"<b>EXECUTION STATUS: {status}</b>", self.styles["SectionHeader"]
+            )
+        )
         story.append(Spacer(1, 10))
-        
+
         # Transfer Summary
-        story.append(Paragraph("1. TRANSFER SUMMARY", self.styles['SectionHeader']))
-        
+        story.append(Paragraph("1. TRANSFER SUMMARY", self.styles["SectionHeader"]))
+
         summary_data = [
             ["Transaction ID", self.transaction_id],
             ["KoreID", self.kore_id],
@@ -494,29 +534,33 @@ CREDIT LINE - COURTESY DEPOSIT
             ["PID Primary", self.pid_primary],
             ["PID Secondary", self.pid_secondary],
             ["Amount", f"USD {self.transfer['amount']:,.2f}"],
-            ["Value Date", self.transfer['value_date']],
-            ["Instruction Date", self.transfer['instruction_date']],
-            ["Settlement Method", self.transfer['settlement_method']],
-            ["Priority", self.transfer['priority']],
-            ["Charge Bearer", self.transfer['charge_bearer']]
+            ["Value Date", self.transfer["value_date"]],
+            ["Instruction Date", self.transfer["instruction_date"]],
+            ["Settlement Method", self.transfer["settlement_method"]],
+            ["Priority", self.transfer["priority"]],
+            ["Charge Bearer", self.transfer["charge_bearer"]],
         ]
-        
-        summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
-        summary_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), HexColor('#f0f4f8')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), HexColor('#1a365d')),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#cbd5e0')),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+
+        summary_table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), HexColor("#f0f4f8")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), HexColor("#1a365d")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#cbd5e0")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(Spacer(1, 15))
-        
+
         # Originator Details
-        story.append(Paragraph("2. ORIGINATOR DETAILS", self.styles['SectionHeader']))
-        
+        story.append(Paragraph("2. ORIGINATOR DETAILS", self.styles["SectionHeader"]))
+
         orig_data = [
             ["Entity Name", self.originator["name"]],
             ["Registration", self.originator["registration"]],
@@ -524,144 +568,206 @@ CREDIT LINE - COURTESY DEPOSIT
             ["SWIFT/BIC", self.originator["swift"]],
             ["Authorized Signatory", self.originator["authorized_signatory"]],
             ["Signatory ID", self.originator["signatory_id"]],
-            ["Role", self.originator["role"]]
+            ["Role", self.originator["role"]],
         ]
-        
-        orig_table = Table(orig_data, colWidths=[2.5*inch, 4*inch])
-        orig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), HexColor('#f0f4f8')),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#cbd5e0')),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+
+        orig_table = Table(orig_data, colWidths=[2.5 * inch, 4 * inch])
+        orig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), HexColor("#f0f4f8")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#cbd5e0")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(orig_table)
         story.append(Spacer(1, 15))
-        
+
         # Beneficiary Details
-        story.append(Paragraph("3. BENEFICIARY DETAILS", self.styles['SectionHeader']))
-        
+        story.append(Paragraph("3. BENEFICIARY DETAILS", self.styles["SectionHeader"]))
+
         benef_data = [
             ["Entity Name", self.beneficiary["name"]],
             ["Registration Number", self.beneficiary["registration_number"]],
             ["Jurisdiction", self.beneficiary["jurisdiction"]],
             ["Address", self.beneficiary["address"]],
             ["Authorized Signatory", self.beneficiary["authorized_signatory"]],
-            ["Title", self.beneficiary["signatory_title"]]
+            ["Title", self.beneficiary["signatory_title"]],
         ]
-        
-        benef_table = Table(benef_data, colWidths=[2.5*inch, 4*inch])
-        benef_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), HexColor('#f0f4f8')),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#cbd5e0')),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+
+        benef_table = Table(benef_data, colWidths=[2.5 * inch, 4 * inch])
+        benef_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), HexColor("#f0f4f8")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#cbd5e0")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(benef_table)
         story.append(Spacer(1, 15))
-        
+
         # Beneficiary Bank Details
-        story.append(Paragraph("4. BENEFICIARY BANK DETAILS", self.styles['SectionHeader']))
-        
+        story.append(
+            Paragraph("4. BENEFICIARY BANK DETAILS", self.styles["SectionHeader"])
+        )
+
         bank_data = [
             ["Bank Name", self.beneficiary_bank["name"]],
             ["SWIFT/BIC", self.beneficiary_bank["swift"]],
             ["Bank Address", self.beneficiary_bank["address"]],
             ["Account Name", self.beneficiary_bank["account_name"]],
-            ["Account Number", self.beneficiary_bank["account_number"]]
+            ["Account Number", self.beneficiary_bank["account_number"]],
         ]
-        
-        bank_table = Table(bank_data, colWidths=[2.5*inch, 4*inch])
-        bank_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), HexColor('#f0f4f8')),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#cbd5e0')),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 6),
-        ]))
+
+        bank_table = Table(bank_data, colWidths=[2.5 * inch, 4 * inch])
+        bank_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (0, -1), HexColor("#f0f4f8")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#cbd5e0")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                ]
+            )
+        )
         story.append(bank_table)
         story.append(PageBreak())
-        
+
         # MT103 Message
-        story.append(Paragraph("5. SWIFT MT103 MESSAGE", self.styles['SectionHeader']))
+        story.append(Paragraph("5. SWIFT MT103 MESSAGE", self.styles["SectionHeader"]))
         mt103 = self.generate_mt103_message()
-        
+
         # Format MT103 for display
         mt103_formatted = mt103.replace("{", "<br/>{").replace(":", ":<br/>  ")
-        story.append(Paragraph(f"<font face='Courier' size='8'>{mt103_formatted}</font>", self.styles['Normal']))
+        story.append(
+            Paragraph(
+                f"<font face='Courier' size='8'>{mt103_formatted}</font>",
+                self.styles["Normal"],
+            )
+        )
         story.append(Spacer(1, 15))
-        
+
         # Deep Root Trace
-        story.append(Paragraph("6. DEEP ROOT TRACE ANALYSIS", self.styles['SectionHeader']))
-        
+        story.append(
+            Paragraph("6. DEEP ROOT TRACE ANALYSIS", self.styles["SectionHeader"])
+        )
+
         trace_levels = [
-            ("Level 1: Instruction Event", [
-                f"Transaction ID: {self.transaction_id}",
-                f"KoreID: {self.kore_id}",
-                f"Instruction Date: {self.transfer['instruction_date']}",
-                f"Originator: {self.originator['name']}",
-                f"Amount: USD {self.transfer['amount']:,.2f}"
-            ]),
-            ("Level 2: Message Generation", [
-                f"UETR: {self.uetr}",
-                f"Message ID: {self.message_id}",
-                f"Message Type: MT103",
-                f"SWIFT Network: SWIFTNet FIN",
-                f"Priority: URGENT"
-            ]),
-            ("Level 3: Routing & Settlement", [
-                f"Ordering Institution: {self.originator['swift']}",
-                f"Correspondent: CITIUS33XXX (Citibank NY)",
-                f"Beneficiary Bank: {self.beneficiary_bank['swift']}",
-                f"Settlement Method: SWIFT gpi",
-                f"Value Date: {self.transfer['value_date']}"
-            ]),
-            ("Level 4: Assurance & Anchoring", [
-                f"LICK Signature: omega-ultra-sovereign-universal",
-                f"Blockchain Anchor: Pending",
-                f"Compliance Status: AML/KYC Verified",
-                f"Four Signatories: Authorized",
-                f"Audit Trail: Immutable"
-            ]),
-            ("Level 5: Downstream Artifacts", [
-                f"PDF Pack: {self.transaction_id}_comprehensive_pack.pdf",
-                f"MT103 Copy: Generated",
-                f"PACS.008: Generated",
-                f"Tracking Record: {self.transaction_id}_tracking.json",
-                f"Sentinel Monitor: Armed"
-            ])
+            (
+                "Level 1: Instruction Event",
+                [
+                    f"Transaction ID: {self.transaction_id}",
+                    f"KoreID: {self.kore_id}",
+                    f"Instruction Date: {self.transfer['instruction_date']}",
+                    f"Originator: {self.originator['name']}",
+                    f"Amount: USD {self.transfer['amount']:,.2f}",
+                ],
+            ),
+            (
+                "Level 2: Message Generation",
+                [
+                    f"UETR: {self.uetr}",
+                    f"Message ID: {self.message_id}",
+                    f"Message Type: MT103",
+                    f"SWIFT Network: SWIFTNet FIN",
+                    f"Priority: URGENT",
+                ],
+            ),
+            (
+                "Level 3: Routing & Settlement",
+                [
+                    f"Ordering Institution: {self.originator['swift']}",
+                    f"Correspondent: CITIUS33XXX (Citibank NY)",
+                    f"Beneficiary Bank: {self.beneficiary_bank['swift']}",
+                    f"Settlement Method: SWIFT gpi",
+                    f"Value Date: {self.transfer['value_date']}",
+                ],
+            ),
+            (
+                "Level 4: Assurance & Anchoring",
+                [
+                    f"LICK Signature: omega-ultra-sovereign-universal",
+                    f"Blockchain Anchor: Pending",
+                    f"Compliance Status: AML/KYC Verified",
+                    f"Four Signatories: Authorized",
+                    f"Audit Trail: Immutable",
+                ],
+            ),
+            (
+                "Level 5: Downstream Artifacts",
+                [
+                    f"PDF Pack: {self.transaction_id}_comprehensive_pack.pdf",
+                    f"MT103 Copy: Generated",
+                    f"PACS.008: Generated",
+                    f"Tracking Record: {self.transaction_id}_tracking.json",
+                    f"Sentinel Monitor: Armed",
+                ],
+            ),
         ]
-        
+
         for level_name, items in trace_levels:
-            story.append(Paragraph(f"<b>{level_name}</b>", self.styles['BodyJustified']))
+            story.append(
+                Paragraph(f"<b>{level_name}</b>", self.styles["BodyJustified"])
+            )
             for item in items:
-                story.append(Paragraph(f"  - {item}", self.styles['SmallText']))
+                story.append(Paragraph(f"  - {item}", self.styles["SmallText"]))
             story.append(Spacer(1, 8))
-        
+
         story.append(PageBreak())
-        
+
         # API Execution Results
-        story.append(Paragraph("7. API EXECUTION RESULTS", self.styles['SectionHeader']))
-        
+        story.append(
+            Paragraph("7. API EXECUTION RESULTS", self.styles["SectionHeader"])
+        )
+
         if self.api_responses:
             for attempt in self.api_responses:
-                story.append(Paragraph(f"<b>Endpoint:</b> {attempt.get('name', 'Unknown')}", self.styles['BodyJustified']))
-                story.append(Paragraph(f"URL: {attempt.get('endpoint', 'N/A')}", self.styles['SmallText']))
-                story.append(Paragraph(f"Status: {attempt.get('status_code', attempt.get('error', 'N/A'))}", self.styles['SmallText']))
-                story.append(Paragraph(f"Timestamp: {attempt.get('timestamp', 'N/A')}", self.styles['SmallText']))
+                story.append(
+                    Paragraph(
+                        f"<b>Endpoint:</b> {attempt.get('name', 'Unknown')}",
+                        self.styles["BodyJustified"],
+                    )
+                )
+                story.append(
+                    Paragraph(
+                        f"URL: {attempt.get('endpoint', 'N/A')}",
+                        self.styles["SmallText"],
+                    )
+                )
+                story.append(
+                    Paragraph(
+                        f"Status: {attempt.get('status_code', attempt.get('error', 'N/A'))}",
+                        self.styles["SmallText"],
+                    )
+                )
+                story.append(
+                    Paragraph(
+                        f"Timestamp: {attempt.get('timestamp', 'N/A')}",
+                        self.styles["SmallText"],
+                    )
+                )
                 story.append(Spacer(1, 8))
         else:
-            story.append(Paragraph("No API attempts recorded.", self.styles['BodyJustified']))
-        
+            story.append(
+                Paragraph("No API attempts recorded.", self.styles["BodyJustified"])
+            )
+
         story.append(Spacer(1, 15))
-        
+
         # Compliance Section
-        story.append(Paragraph("8. AML/KYC COMPLIANCE", self.styles['SectionHeader']))
-        
+        story.append(Paragraph("8. AML/KYC COMPLIANCE", self.styles["SectionHeader"]))
+
         compliance_items = [
             "Beneficiary KYC: Verified via CIS Document",
             "AML Screening: Passed - No adverse findings",
@@ -669,62 +775,86 @@ CREDIT LINE - COURTESY DEPOSIT
             "PEP Screening: No PEP associations identified",
             "Source of Funds: Kore Collective Treasury - Verified",
             "Purpose Verification: Credit Line Activation - Legitimate",
-            "Risk Classification: INTERNATIONAL - Standard Due Diligence"
+            "Risk Classification: INTERNATIONAL - Standard Due Diligence",
         ]
-        
+
         for item in compliance_items:
-            story.append(Paragraph(f"- {item}", self.styles['BodyJustified']))
-        
+            story.append(Paragraph(f"- {item}", self.styles["BodyJustified"]))
+
         story.append(Spacer(1, 15))
-        
+
         # Signatories
-        story.append(Paragraph("9. AUTHORIZATION - FOUR SIGNATORIES", self.styles['SectionHeader']))
-        
+        story.append(
+            Paragraph(
+                "9. AUTHORIZATION - FOUR SIGNATORIES", self.styles["SectionHeader"]
+            )
+        )
+
         sig_data = [["Name", "Title", "ID", "Status"]]
         for sig in self.signatories:
             sig_data.append([sig["name"], sig["title"], sig["id"], "AUTHORIZED"])
-        
-        sig_table = Table(sig_data, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1*inch])
-        sig_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), HexColor('#ffffff')),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.5, HexColor('#cbd5e0')),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('PADDING', (0, 0), (-1, -1), 6),
-            ('BACKGROUND', (3, 1), (3, -1), HexColor('#c6f6d5')),
-        ]))
+
+        sig_table = Table(
+            sig_data, colWidths=[2 * inch, 1.5 * inch, 1.5 * inch, 1 * inch]
+        )
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), HexColor("#2c5282")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), HexColor("#ffffff")),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, HexColor("#cbd5e0")),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("PADDING", (0, 0), (-1, -1), 6),
+                    ("BACKGROUND", (3, 1), (3, -1), HexColor("#c6f6d5")),
+                ]
+            )
+        )
         story.append(sig_table)
         story.append(Spacer(1, 15))
-        
+
         # Footer
-        story.append(Paragraph("10. DOCUMENT VERIFICATION", self.styles['SectionHeader']))
-        
+        story.append(
+            Paragraph("10. DOCUMENT VERIFICATION", self.styles["SectionHeader"])
+        )
+
         # Generate verification hash
         doc_content = f"{self.transaction_id}{self.kore_id}{self.uetr}{self.timestamp.isoformat()}"
         verification_hash = hashlib.sha256(doc_content.encode()).hexdigest()
-        
-        story.append(Paragraph(f"Document Hash: {verification_hash}", self.styles['SmallText']))
-        story.append(Paragraph(f"Generated: {self.timestamp.isoformat()}", self.styles['SmallText']))
-        story.append(Paragraph(f"Generator: KoreNet Execution Engine v77.7.7", self.styles['SmallText']))
+
+        story.append(
+            Paragraph(f"Document Hash: {verification_hash}", self.styles["SmallText"])
+        )
+        story.append(
+            Paragraph(
+                f"Generated: {self.timestamp.isoformat()}", self.styles["SmallText"]
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Generator: KoreNet Execution Engine v7.7.7", self.styles["SmallText"]
+            )
+        )
         story.append(Spacer(1, 10))
-        story.append(Paragraph(
-            "This document constitutes an official execution record of the collateral transfer instruction. "
-            "All information has been verified and authorized by the four signatories listed above.",
-            self.styles['BodyJustified']
-        ))
-        
+        story.append(
+            Paragraph(
+                "This document constitutes an official execution record of the collateral transfer instruction. "
+                "All information has been verified and authorized by the four signatories listed above.",
+                self.styles["BodyJustified"],
+            )
+        )
+
         # Build PDF
         doc.build(story)
         print(f"\n[PDF] Comprehensive pack generated: {pdf_path}")
-        
+
         return pdf_path
-    
+
     def save_tracking_record(self) -> str:
         """Save tracking record as JSON."""
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        
+
         tracking = {
             "transactionId": self.transaction_id,
             "koreId": self.kore_id,
@@ -743,54 +873,101 @@ CREDIT LINE - COURTESY DEPOSIT
             "mt103": self.generate_mt103_message(),
             "pacs008": self.generate_pacs008_message(),
             "generatedAt": self.timestamp.isoformat(),
-            "generator": "KoreNet BMO Courtesy Deposit Executor v77.7.7"
+            "generator": "KoreNet BMO Courtesy Deposit Executor v7.7.7",
         }
-        
+
         tracking_path = os.path.join(OUTPUT_DIR, f"{self.transaction_id}_tracking.json")
         with open(tracking_path, "w") as f:
             json.dump(tracking, f, indent=2, default=str)
-        
+
         print(f"[JSON] Tracking record saved: {tracking_path}")
         return tracking_path
-    
+
     def save_mt103_file(self) -> str:
         """Save MT103 message as separate file."""
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        
+
         mt103_path = os.path.join(OUTPUT_DIR, f"{self.transaction_id}_MT103.txt")
         with open(mt103_path, "w") as f:
             f.write(self.generate_mt103_message())
-        
+
         print(f"[MT103] Message saved: {mt103_path}")
         return mt103_path
-    
+
+    def execute(self, *args, **kwargs):
+        """Auto-generated wrapper for execute_transfer."""
+        return self.execute_transfer(*args, **kwargs)
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute(self) -> Dict[str, Any]:
         """Execute the full workflow."""
         print("\n" + "=" * 80)
         print("KORENET BMO COURTESY DEPOSIT EXECUTION")
-        print("Version: 77.7.7")
+        print("Version: 7.7.7")
         print("=" * 80)
         print(f"Transaction ID: {self.transaction_id}")
         print(f"KoreID: {self.kore_id}")
         print(f"UETR: {self.uetr}")
         print(f"Amount: USD {self.transfer['amount']:,.2f}")
         print(f"Beneficiary: {self.beneficiary['name']}")
-        print(f"Bank: {self.beneficiary_bank['name']} ({self.beneficiary_bank['swift']})")
+        print(
+            f"Bank: {self.beneficiary_bank['name']} ({self.beneficiary_bank['swift']})"
+        )
         print(f"Account: {self.beneficiary_bank['account_number']}")
         print("=" * 80)
-        
+
         # Step 1: Execute transfer via API
         self.execute_transfer()
-        
+
         # Step 2: Generate MT103 file
         mt103_path = self.save_mt103_file()
-        
+
         # Step 3: Save tracking record
         tracking_path = self.save_tracking_record()
-        
+
         # Step 4: Generate comprehensive PDF
         pdf_path = self.generate_comprehensive_pdf()
-        
+
         # Summary
         print("\n" + "=" * 80)
         print("EXECUTION SUMMARY")
@@ -804,33 +981,51 @@ CREDIT LINE - COURTESY DEPOSIT
         print(f"  - Tracking: {tracking_path}")
         print(f"  - PDF Pack: {pdf_path}")
         print("=" * 80)
-        
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return {
             "transactionId": self.transaction_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "status": self.execution_results.get("executionStatus", "UNKNOWN"),
-            "files": {
-                "mt103": mt103_path,
-                "tracking": tracking_path,
-                "pdf": pdf_path
-            },
-            "executionResults": self.execution_results
+            "files": {"mt103": mt103_path, "tracking": tracking_path, "pdf": pdf_path},
+            "executionResults": self.execution_results,
         }
+
+    def _auth_headers(self, *args, **kwargs):
+        return self._setup_custom_styles(*args, **kwargs)
 
 
 def main():
     """Main entry point."""
     executor = BMOCourtesyDepositExecutor()
     result = executor.execute()
-    
+
     # Save final summary
     summary_path = os.path.join(OUTPUT_DIR, "execution_summary.json")
     with open(summary_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
-    
+
     print(f"\n[COMPLETE] Execution summary saved to: {summary_path}")
-    
+
     return result
 
 

@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreReconcile.Core</RootNamespace>
     <AssemblyName>KoreReconcile.Core</AssemblyName>
-    <Version>77.7.7</Version>
+    <Version>7.7.7</Version>
     <Authors>KoreNet Team</Authors>
     <Description>KoreReconcile Core - Domain models, state machine, and UETR validation for nostro reconciliation</Description>
   </PropertyGroup>

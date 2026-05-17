@@ -1,9 +1,10 @@
-import os
-import sys
 import json
-import time
-import urllib.request
+import os
 import ssl
+import sys
+import time
+import urllib.error
+import urllib.request
 
 TLS_IGNORE = os.getenv("TLS_IGNORE", "0") == "1"
 
@@ -17,45 +18,55 @@ def http_get(url, token):
     req = urllib.request.Request(url)
     if token:
         req.add_header("Authorization", f"Bearer {token}")
-    req.add_header("X-Trace-Tag", os.getenv("TRACKING_ID", "D1872087387637"))
-    with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
-        return r.getcode(), r.read().decode("utf-8")
+    req.add_header("X-Trace-Tag", os.environ["TRACKING_ID"])
+    with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
+        code = r.getcode()
+        body = r.read().decode("utf-8")
+        if code not in (200, 201, 202):
+            raise RuntimeError(f"GET {url} failed: {code} {body[:500]}")
+        return code, body
 
 
 def main():
-    korenet = os.getenv("KORENET_TOKEN") or (sys.argv[1] if len(sys.argv) > 1 else "")
-    sentinel = os.getenv("SENTINEL_TOKEN") or (sys.argv[2] if len(sys.argv) > 2 else "")
+    korenet = os.environ["KORENET_TOKEN"]
+    sentinel = os.environ["SENTINEL_TOKEN"]
 
     out = {
         "timestamp": int(time.time()),
-        "tracking": os.getenv("TRACKING_ID", "D1872087387637"),
+        "tracking": os.environ["TRACKING_ID"],
         "korenet": {},
         "sentinel": {},
     }
 
-    try:
-        code, body = http_get("https://api.korenet.cloud/health", korenet)
-        out["korenet"]["health"] = {"status": code, "body": body}
-    except Exception as e:
-        out["korenet"]["health"] = {"error": str(e)}
+    code, body = http_get("https://api.korenet.cloud/health", korenet)
+    out["korenet"]["health"] = {
+        "status": code,
+        "body": body,
+    }
 
-    try:
-        code, body = http_get("https://api.korenet.cloud/api/info", korenet)
-        out["korenet"]["info"] = {"status": code, "body": body}
-    except Exception as e:
-        out["korenet"]["info"] = {"error": str(e)}
+    code, body = http_get("https://api.korenet.cloud/api/info", korenet)
+    out["korenet"]["info"] = {
+        "status": code,
+        "body": body,
+    }
 
-    try:
-        code, body = http_get("https://sentinel.korenet.cloud/api/health", sentinel)
-        out["sentinel"]["health"] = {"status": code, "body": body}
-    except Exception as e:
-        out["sentinel"]["health"] = {"error": str(e)}
+    code, body = http_get(
+        "https://sentinel.korenet.cloud/api/health",
+        sentinel,
+    )
+    out["sentinel"]["health"] = {
+        "status": code,
+        "body": body,
+    }
 
-    try:
-        code, body = http_get("https://sentinel.korenet.cloud/api/info", sentinel)
-        out["sentinel"]["info"] = {"status": code, "body": body}
-    except Exception as e:
-        out["sentinel"]["info"] = {"error": str(e)}
+    code, body = http_get(
+        "https://sentinel.korenet.cloud/api/info",
+        sentinel,
+    )
+    out["sentinel"]["info"] = {
+        "status": code,
+        "body": body,
+    }
 
     print(json.dumps(out))
 

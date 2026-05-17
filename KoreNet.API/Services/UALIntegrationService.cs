@@ -6,12 +6,15 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
+using KoreNet.API.Models;
+using ComprehensiveSettlementRequestModel = KoreNet.API.Models.ComprehensiveSettlementRequest;
+using ComprehensiveSettlementResultModel = KoreNet.API.Models.ComprehensiveSettlementResult;
 
 namespace KoreNet.API.Services
 {
     /// <summary>
     /// UAL Integration Service - Provides cross-module integration through the Universal Abstraction Layer
-    /// Version 77.7.7 - Military-Sovereign Omniversal Universal Integration
+    /// Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
     /// </summary>
     public interface IUALIntegrationService
     {
@@ -192,43 +195,40 @@ namespace KoreNet.API.Services
                     };
                 }
 
-                // Step 2: Initiate settlement through UAL
-                var settlementResult = await _ual.InitiateSettlementAsync(new UALSettlementRequest
+                // Step 2: Execute comprehensive settlement through orchestrator
+                var orchestratedResult = await _settlementOrchestrator.ExecuteAsync(new ComprehensiveSettlementRequestModel
                 {
                     SettlementId = request.SettlementId,
-                    Amount = request.Amount,
+                    TotalAmount = request.Amount,
                     Currency = request.Currency,
-                    SourceAccount = request.SourceAccount,
-                    DestinationAccount = request.DestinationAccount,
-                    Signatures = request.Signatures.ConvertAll(s => new UALSignature
-                    {
-                        Payload = s.Payload,
-                        Signature = s.Signature,
-                        SignerId = s.SignerId,
-                        Timestamp = s.Timestamp
-                    }),
-                    RequiredSignatures = request.RequiredSignatures
+                    SettlementType = "T+0",
+                    RequireAtomicSettlement = false,
+                    TransactionReferences = new List<string> { request.SettlementId },
+                    RunReconciliation = true,
+                    GenerateReports = true,
+                    IncludeProofOfReserves = true,
+                    IncludeCertificates = true
                 }, ct);
 
-                if (!settlementResult.Success)
+                if (!orchestratedResult.Success)
                 {
                     return new UALIntegrationResult
                     {
                         Success = false,
                         IntegrationId = integrationId,
-                        ErrorMessage = settlementResult.ErrorMessage
+                        ErrorMessage = string.Join("; ", orchestratedResult.Errors)
                     };
                 }
 
-                // Step 3: Broadcast to ULL
+                // Step 3: Broadcast to UAL visibility layer
                 var broadcastResult = await _ual.BroadcastToULLAsync(request.SettlementId, UALEntityType.Settlement, ct);
 
                 await _auditTrail.LogAsync("UAL.Integration.SettlementCompleted", new
                 {
                     integrationId,
-                    settlementId = settlementResult.SettlementId,
-                    transactionHash = settlementResult.TransactionHash,
+                    settlementId = orchestratedResult.SettlementId,
                     broadcastSuccess = broadcastResult.Success,
+                    ledgersSettled = orchestratedResult.LedgerResults.Count,
                     timestamp = DateTime.UtcNow
                 });
 
@@ -236,8 +236,7 @@ namespace KoreNet.API.Services
                 {
                     Success = true,
                     IntegrationId = integrationId,
-                    SettlementId = settlementResult.SettlementId,
-                    TransactionHash = settlementResult.TransactionHash,
+                    SettlementId = orchestratedResult.SettlementId,
                     BroadcastId = broadcastResult.BroadcastId,
                     CompletedAt = DateTime.UtcNow
                 };

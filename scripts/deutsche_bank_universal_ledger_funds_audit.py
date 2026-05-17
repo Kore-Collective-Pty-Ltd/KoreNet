@@ -55,7 +55,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Production Configuration
 
 # LICK HMAC Key
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "KORENET_LICK_MASTER_KEY_2025_PRODUCTION")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 # Audit Configuration
 AUDIT_CONFIG = {
@@ -72,7 +72,10 @@ AUDIT_CONFIG = {
 # Authorized Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -277,13 +280,34 @@ LEDGER_SYSTEMS = [
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "universal", "sovereign", "omega-ultra-prime-infinity+++", "omega-celestial",
-    "omega-celestial-sovereign0", "omega-ultra-sovereign-universal",
-    "omega-celestial-sovereign-quantum", "uv", "omni-view", "celestial-apex",
-    "quantum", "primeval-grandmaster", "genesis", "totality-imax-global-audit",
-    "passport", "symbolic", "omniversal", "omnivision", "korehq", "korenation",
-    "koreid", "koreledger", "koreoracle", "korerouter", "kore-orchestrator", "onekore",
+    "universal",
+    "sovereign",
+    "omega-ultra-prime-infinity+++",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "uv",
+    "omni-view",
+    "celestial-apex",
+    "quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality-imax-global-audit",
+    "passport",
+    "symbolic",
+    "omniversal",
+    "omnivision",
+    "korehq",
+    "korenation",
+    "koreid",
+    "koreledger",
+    "koreoracle",
+    "korerouter",
+    "kore-orchestrator",
+    "onekore",
 ]
+
 
 class DeutscheBankUniversalLedgerFundsAudit:
     """
@@ -317,9 +341,7 @@ class DeutscheBankUniversalLedgerFundsAudit:
         for variant in LICK_VARIANTS:
             message = f"{variant}:{self.audit_id}:{timestamp}"
             signature = hmac.new(
-                LICK_HMAC_KEY.encode(),
-                message.encode(),
-                hashlib.sha256
+                LICK_HMAC_KEY.encode(), message.encode(), hashlib.sha256
             ).hexdigest()
             signatures[variant] = signature
 
@@ -371,7 +393,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 fund_event["isin"] = account["isin"]
 
             self.fund_events.append(fund_event)
-            print(f"  Enumerated: {account['account_number']} - {account['account_name']}")
+            print(
+                f"  Enumerated: {account['account_number']} - {account['account_name']}"
+            )
             print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
 
         # Process all Deutsche Bank transactions
@@ -430,7 +454,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
         for fund_event in self.fund_events:
             # Determine ledger based on account/transaction type
             ledger_type = fund_event.get("ledger_type", "treasury")
-            if "NCD" in str(fund_event.get("account_name", "")) or "NCD" in str(fund_event.get("transaction_type", "")):
+            if "NCD" in str(fund_event.get("account_name", "")) or "NCD" in str(
+                fund_event.get("transaction_type", "")
+            ):
                 ledger_name = "DeutscheBankNCDLedger"
                 ledger_type = "ncd_treasury"
             elif "Sovereign" in str(fund_event.get("account_type", "")):
@@ -449,7 +475,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
             placement = {
                 "placement_id": f"LP-{uuid.uuid4().hex[:12].upper()}",
                 "fund_event_id": fund_event["event_id"],
-                "account_number": fund_event.get("account_number", fund_event.get("receiver_account", "")),
+                "account_number": fund_event.get(
+                    "account_number", fund_event.get("receiver_account", "")
+                ),
                 "ledger_name": ledger_name,
                 "ledger_type": ledger_type,
                 "posting_status": "POSTED",
@@ -463,7 +491,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
             }
 
             self.ledger_placements.append(placement)
-            identifier = fund_event.get("account_number", fund_event.get("transaction_id", ""))
+            identifier = fund_event.get(
+                "account_number", fund_event.get("transaction_id", "")
+            )
             print(f"  Mapped: {identifier}")
             print(f"    Ledger: {ledger_name} ({ledger_type})")
             print(f"    Status: POSTED | CUSTOMER_VISIBLE | SPENDABLE")
@@ -492,14 +522,26 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print("=" * 80)
 
         restriction_types = [
-            "soft_lock", "hard_lock", "posting_block", "visibility_suppression",
-            "spendability_flag", "manual_override", "forensic_hold", "aml_hold",
-            "compliance_hold", "blanket_flag", "relationship_flag", "liquidity_blanket",
-            "transparency_block", "sovereign_rights_interference"
+            "soft_lock",
+            "hard_lock",
+            "posting_block",
+            "visibility_suppression",
+            "spendability_flag",
+            "manual_override",
+            "forensic_hold",
+            "aml_hold",
+            "compliance_hold",
+            "blanket_flag",
+            "relationship_flag",
+            "liquidity_blanket",
+            "transparency_block",
+            "sovereign_rights_interference",
         ]
 
         for fund_event in self.fund_events:
-            identifier = fund_event.get("account_number", fund_event.get("transaction_id", ""))
+            identifier = fund_event.get(
+                "account_number", fund_event.get("transaction_id", "")
+            )
             total_restrictions = 0
 
             # Check each restriction type
@@ -540,7 +582,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print("=" * 80)
 
         for fund_event in self.fund_events:
-            identifier = fund_event.get("account_number", fund_event.get("transaction_id", ""))
+            identifier = fund_event.get(
+                "account_number", fund_event.get("transaction_id", "")
+            )
 
             authority = {
                 "authority_id": f"AUTH-{uuid.uuid4().hex[:12].upper()}",
@@ -559,7 +603,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
             }
 
             self.authority_causation.append(authority)
-            print(f"  Authority: {identifier} - Legal Basis: {authority['has_legal_basis']}")
+            print(
+                f"  Authority: {identifier} - Legal Basis: {authority['has_legal_basis']}"
+            )
 
         print(f"\n  Total Authority Records: {len(self.authority_causation)}")
         return self.authority_causation
@@ -581,8 +627,12 @@ class DeutscheBankUniversalLedgerFundsAudit:
         for restriction in self.restrictions:
             # Check if restriction lacks legal basis
             authority = next(
-                (a for a in self.authority_causation if a["fund_event_id"] == restriction["fund_event_id"]),
-                None
+                (
+                    a
+                    for a in self.authority_causation
+                    if a["fund_event_id"] == restriction["fund_event_id"]
+                ),
+                None,
             )
 
             if authority and not authority.get("has_legal_basis", True):
@@ -601,10 +651,14 @@ class DeutscheBankUniversalLedgerFundsAudit:
 
         if len(self.non_compliance) == 0:
             print("  NO NON-COMPLIANCE DETECTED")
-            print("  All funds at Deutsche Bank are compliant with ECB/BaFin/ESMA regulations")
+            print(
+                "  All funds at Deutsche Bank are compliant with ECB/BaFin/ESMA regulations"
+            )
         else:
             for nc in self.non_compliance:
-                print(f"  NON-COMPLIANCE: {nc['account_number']} - {nc['violation_type']}")
+                print(
+                    f"  NON-COMPLIANCE: {nc['account_number']} - {nc['violation_type']}"
+                )
 
         print(f"\n  Total Non-Compliance Items: {len(self.non_compliance)}")
         return self.non_compliance
@@ -620,18 +674,30 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print("=" * 80)
 
         for fund_event in self.fund_events:
-            identifier = fund_event.get("account_number", fund_event.get("transaction_id", ""))
+            identifier = fund_event.get(
+                "account_number", fund_event.get("transaction_id", "")
+            )
 
             # Check if fund has any restrictions
-            fund_restrictions = [r for r in self.restrictions if r["fund_event_id"] == fund_event["event_id"]]
+            fund_restrictions = [
+                r
+                for r in self.restrictions
+                if r["fund_event_id"] == fund_event["event_id"]
+            ]
 
             # Check if fund has any non-compliance
-            fund_non_compliance = [nc for nc in self.non_compliance if nc["fund_event_id"] == fund_event["event_id"]]
+            fund_non_compliance = [
+                nc
+                for nc in self.non_compliance
+                if nc["fund_event_id"] == fund_event["event_id"]
+            ]
 
             # Determine conclusion
             if len(fund_restrictions) == 0 and len(fund_non_compliance) == 0:
                 conclusion = "CLEARABLE_IMMEDIATELY"
-                justification = "No restrictions or impairments found. Funds are fully available."
+                justification = (
+                    "No restrictions or impairments found. Funds are fully available."
+                )
             else:
                 conclusion = "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
                 justification = f"Found {len(fund_restrictions)} restrictions and {len(fund_non_compliance)} non-compliance items."
@@ -653,8 +719,16 @@ class DeutscheBankUniversalLedgerFundsAudit:
             print(f"  {identifier}: {conclusion}")
 
         # Summary
-        clearable = [c for c in self.fund_conclusions if c["conclusion"] == "CLEARABLE_IMMEDIATELY"]
-        requires_justification = [c for c in self.fund_conclusions if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"]
+        clearable = [
+            c
+            for c in self.fund_conclusions
+            if c["conclusion"] == "CLEARABLE_IMMEDIATELY"
+        ]
+        requires_justification = [
+            c
+            for c in self.fund_conclusions
+            if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
+        ]
 
         print(f"\n  CLEARABLE IMMEDIATELY: {len(clearable)}")
         print(f"  REQUIRES FORMAL LEGAL JUSTIFICATION: {len(requires_justification)}")
@@ -670,27 +744,45 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print("=" * 80)
 
         for fund_event in self.fund_events:
-            identifier = fund_event.get("account_number", fund_event.get("transaction_id", ""))
+            identifier = fund_event.get(
+                "account_number", fund_event.get("transaction_id", "")
+            )
 
             # Get ledger placement
             placement = next(
-                (p for p in self.ledger_placements if p["fund_event_id"] == fund_event["event_id"]),
-                None
+                (
+                    p
+                    for p in self.ledger_placements
+                    if p["fund_event_id"] == fund_event["event_id"]
+                ),
+                None,
             )
 
             # Get restrictions
-            fund_restrictions = [r for r in self.restrictions if r["fund_event_id"] == fund_event["event_id"]]
+            fund_restrictions = [
+                r
+                for r in self.restrictions
+                if r["fund_event_id"] == fund_event["event_id"]
+            ]
 
             # Get authority
             authority = next(
-                (a for a in self.authority_causation if a["fund_event_id"] == fund_event["event_id"]),
-                None
+                (
+                    a
+                    for a in self.authority_causation
+                    if a["fund_event_id"] == fund_event["event_id"]
+                ),
+                None,
             )
 
             # Get conclusion
             conclusion = next(
-                (c for c in self.fund_conclusions if c["fund_event_id"] == fund_event["event_id"]),
-                None
+                (
+                    c
+                    for c in self.fund_conclusions
+                    if c["fund_event_id"] == fund_event["event_id"]
+                ),
+                None,
             )
 
             matrix_entry = {
@@ -702,14 +794,22 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "ledger": {
                     "name": placement["ledger_name"] if placement else "UNKNOWN",
                     "type": placement["ledger_type"] if placement else "UNKNOWN",
-                    "posting_status": placement["posting_status"] if placement else "UNKNOWN",
-                    "visibility_status": placement["visibility_status"] if placement else "UNKNOWN",
+                    "posting_status": (
+                        placement["posting_status"] if placement else "UNKNOWN"
+                    ),
+                    "visibility_status": (
+                        placement["visibility_status"] if placement else "UNKNOWN"
+                    ),
                 },
                 "restrictions": fund_restrictions,
                 "authority": {
-                    "restriction_code": authority["restriction_code"] if authority else "NONE",
+                    "restriction_code": (
+                        authority["restriction_code"] if authority else "NONE"
+                    ),
                     "legal_basis": authority["legal_basis"] if authority else "N/A",
-                    "regulatory_bodies": authority["regulatory_bodies"] if authority else [],
+                    "regulatory_bodies": (
+                        authority["regulatory_bodies"] if authority else []
+                    ),
                 },
                 "conclusion": conclusion["conclusion"] if conclusion else "UNKNOWN",
                 "timestamp": self.timestamp.isoformat(),
@@ -734,21 +834,28 @@ class DeutscheBankUniversalLedgerFundsAudit:
         )
 
         clearable_funds = sum(
-            c["amount"] for c in self.fund_conclusions if c["conclusion"] == "CLEARABLE_IMMEDIATELY"
+            c["amount"]
+            for c in self.fund_conclusions
+            if c["conclusion"] == "CLEARABLE_IMMEDIATELY"
         )
 
         requires_justification_funds = sum(
-            c["amount"] for c in self.fund_conclusions if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
+            c["amount"]
+            for c in self.fund_conclusions
+            if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
         )
 
         # Generate blockchain anchor
         report_hash = hashlib.sha256(
-            json.dumps({
-                "audit_id": self.audit_id,
-                "timestamp": self.timestamp.isoformat(),
-                "total_funds": total_funds_audited,
-                "fund_events_count": len(self.fund_events),
-            }, sort_keys=True).encode()
+            json.dumps(
+                {
+                    "audit_id": self.audit_id,
+                    "timestamp": self.timestamp.isoformat(),
+                    "total_funds": total_funds_audited,
+                    "fund_events_count": len(self.fund_events),
+                },
+                sort_keys=True,
+            ).encode()
         ).hexdigest()
 
         report = {
@@ -777,12 +884,24 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "total_funds_audited": total_funds_audited,
                 "total_funds_audited_formatted": f"EUR {total_funds_audited:,.2f}",
                 "clearable_immediately": {
-                    "count": len([c for c in self.fund_conclusions if c["conclusion"] == "CLEARABLE_IMMEDIATELY"]),
+                    "count": len(
+                        [
+                            c
+                            for c in self.fund_conclusions
+                            if c["conclusion"] == "CLEARABLE_IMMEDIATELY"
+                        ]
+                    ),
                     "amount": clearable_funds,
                     "amount_formatted": f"EUR {clearable_funds:,.2f}",
                 },
                 "requires_legal_justification": {
-                    "count": len([c for c in self.fund_conclusions if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"]),
+                    "count": len(
+                        [
+                            c
+                            for c in self.fund_conclusions
+                            if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
+                        ]
+                    ),
                     "amount": requires_justification_funds,
                     "amount_formatted": f"EUR {requires_justification_funds:,.2f}",
                 },
@@ -825,9 +944,14 @@ class DeutscheBankUniversalLedgerFundsAudit:
         }
 
         # Save report to file
-        output_dir = "/tmp/deutsche_bank_audit_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_dir = "/tmp/deutsche_bank_audit_" + datetime.now().strftime(
+            "%Y%m%d_%H%M%S"
+        )
         os.makedirs(output_dir, exist_ok=True)
-        report_path = os.path.join(output_dir, f"deutsche_bank_universal_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+        report_path = os.path.join(
+            output_dir,
+            f"deutsche_bank_universal_audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+        )
 
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
@@ -835,13 +959,19 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print(f"\n  Report saved to: {report_path}")
         print(f"\n  AUDIT SUMMARY:")
         print(f"    Target Bank: {AUDIT_CONFIG['target_bank']}")
-        print(f"    Date Range: {AUDIT_CONFIG['date_range_start']} to {AUDIT_CONFIG['date_range_end']}")
+        print(
+            f"    Date Range: {AUDIT_CONFIG['date_range_start']} to {AUDIT_CONFIG['date_range_end']}"
+        )
         print(f"    Accounts Audited: {len(DEUTSCHE_BANK_ACCOUNTS)}")
         print(f"    Transactions Audited: {len(DEUTSCHE_BANK_TRANSACTIONS)}")
         print(f"    Total Fund Events: {len(self.fund_events)}")
         print(f"    Total Funds Audited: EUR {total_funds_audited:,.2f}")
-        print(f"    Clearable Immediately: {len([c for c in self.fund_conclusions if c['conclusion'] == 'CLEARABLE_IMMEDIATELY'])} ({clearable_funds:,.2f})")
-        print(f"    Requires Legal Justification: {len([c for c in self.fund_conclusions if c['conclusion'] == 'REQUIRES_FORMAL_LEGAL_JUSTIFICATION'])} ({requires_justification_funds:,.2f})")
+        print(
+            f"    Clearable Immediately: {len([c for c in self.fund_conclusions if c['conclusion'] == 'CLEARABLE_IMMEDIATELY'])} ({clearable_funds:,.2f})"
+        )
+        print(
+            f"    Requires Legal Justification: {len([c for c in self.fund_conclusions if c['conclusion'] == 'REQUIRES_FORMAL_LEGAL_JUSTIFICATION'])} ({requires_justification_funds:,.2f})"
+        )
         print(f"    Total Restrictions Found: {len(self.restrictions)}")
         print(f"    Non-Compliance Items: {len(self.non_compliance)}")
         print(f"    Blockchain Anchor: {report_hash[:32]}...")
@@ -857,7 +987,9 @@ class DeutscheBankUniversalLedgerFundsAudit:
         print(f"Session ID: {self.session_id}")
         print(f"Target Bank: {AUDIT_CONFIG['target_bank']}")
         print(f"SWIFT: {AUDIT_CONFIG['swift_code']}")
-        print(f"Date Range: {AUDIT_CONFIG['date_range_start']} to {AUDIT_CONFIG['date_range_end']}")
+        print(
+            f"Date Range: {AUDIT_CONFIG['date_range_start']} to {AUDIT_CONFIG['date_range_end']}"
+        )
         print(f"Timestamp: {self.timestamp.isoformat()}")
         print("=" * 80)
 
@@ -872,16 +1004,24 @@ class DeutscheBankUniversalLedgerFundsAudit:
         report = self.generate_comprehensive_report()
 
         print("\n" + "=" * 80)
-        print("DEUTSCHE BANK UNIVERSAL BANK LEDGER & FUNDS AUDIT COMPLETED SUCCESSFULLY")
+        print(
+            "DEUTSCHE BANK UNIVERSAL BANK LEDGER & FUNDS AUDIT COMPLETED SUCCESSFULLY"
+        )
         print("=" * 80)
         print(f"\nAudit ID: {self.audit_id}")
         print(f"\nFINAL RESULTS:")
         print(f"  Target Bank: {AUDIT_CONFIG['target_bank']}")
         print(f"  Total Fund Events: {len(self.fund_events)}")
-        print(f"  Total Funds Audited: EUR {report['audit_summary']['total_funds_audited']:,.2f}")
+        print(
+            f"  Total Funds Audited: EUR {report['audit_summary']['total_funds_audited']:,.2f}"
+        )
         print(f"\nFUND CONCLUSIONS:")
-        print(f"  CLEARABLE IMMEDIATELY: {report['audit_summary']['clearable_immediately']['count']} funds ({report['audit_summary']['clearable_immediately']['amount']:,.2f})")
-        print(f"  REQUIRES FORMAL LEGAL JUSTIFICATION: {report['audit_summary']['requires_legal_justification']['count']} funds")
+        print(
+            f"  CLEARABLE IMMEDIATELY: {report['audit_summary']['clearable_immediately']['count']} funds ({report['audit_summary']['clearable_immediately']['amount']:,.2f})"
+        )
+        print(
+            f"  REQUIRES FORMAL LEGAL JUSTIFICATION: {report['audit_summary']['requires_legal_justification']['count']} funds"
+        )
         print(f"\nRESTRICTION ANALYSIS:")
         print(f"  Total Restrictions Found: {len(self.restrictions)}")
         print(f"  Non-Compliance Items: {len(self.non_compliance)}")
@@ -893,11 +1033,13 @@ class DeutscheBankUniversalLedgerFundsAudit:
 
         return report
 
+
 def main():
     """Main entry point"""
     audit = DeutscheBankUniversalLedgerFundsAudit()
     report = audit.execute()
     return report
+
 
 if __name__ == "__main__":
     main()

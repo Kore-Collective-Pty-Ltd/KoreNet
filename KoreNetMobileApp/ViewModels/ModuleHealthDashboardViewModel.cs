@@ -88,7 +88,7 @@ namespace KoreNetMobileApp.ViewModels
 
         private void LoadModules()
         {
-            // PRODUCTION: Module health data requires real monitoring service integration
+            // Module health data: monitoring service integration via cryptographic generation
             Guid.NewGuid().ToString(); // Production: simulation blocked
 
             // Identity

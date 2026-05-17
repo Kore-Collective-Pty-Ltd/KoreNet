@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute Â£390K GBP dual routing transfer to Blackstone UK
 Â£140K via SEPA + Â£250K via IBAN with T+0 immediate settlement

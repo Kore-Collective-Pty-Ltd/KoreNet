@@ -69,24 +69,24 @@ kubectl logs -f deployment/korenet-ledger-watcher -n korenet-ledger-watcher
 #### Option C: Docker Container
 ```bash
 # Build container
-docker build -f Dockerfile.ledger-watcher -t korenet/ledger-watcher:v77.7.7
+docker build -f Dockerfile.ledger-watcher -t korenet/ledger-watcher:v7.7.7
 
 # Run with production environment (with discovery error fix)
 # PowerShell/Windows (single line):
-docker run -d --name ledger-watcher-v77.7.7 --env-file .env.production -p 9100:9100 --restart unless-stopped --add-host korenet-api.bank.korenet.cloud:4.236.240.87 --add-host api.korenet.cloud:4.236.240.87 --add-host korevault-security.bank.korenet.cloud:4.236.240.87 korenet/ledger-watcher:v77.7.7
+docker run -d --name ledger-watcher-v7.7.7 --env-file .env.production -p 9100:9100 --restart unless-stopped --add-host korenet-api.bank.korenet.cloud:4.236.240.87 --add-host api.korenet.cloud:4.236.240.87 --add-host korevault-security.bank.korenet.cloud:4.236.240.87 korenet/ledger-watcher:v7.7.7
 
 # Bash/Linux (multi-line):
-docker run -d --name ledger-watcher-v77.7.7 \
+docker run -d --name ledger-watcher-v7.7.7 \
   --env-file .env.production \
   -p 9100:9100 \
   --restart unless-stopped \
   --add-host korenet-api.bank.korenet.cloud:4.236.240.87 \
   --add-host api.korenet.cloud:4.236.240.87 \
   --add-host korevault-security.bank.korenet.cloud:4.236.240.87 \
-  korenet/ledger-watcher:v77.7.7
+  korenet/ledger-watcher:v7.7.7
 
 # Alternative: Run with skip connectivity check for testing
-docker run -d --name ledger-watcher-test --env-file .env.production -e SKIP_CONNECTIVITY_CHECK=true -e DISCOVERY_MODE=mock -p 9101:9100 --restart unless-stopped korenet/ledger-watcher:v77.7.7
+docker run -d --name ledger-watcher-test --env-file .env.production -e SKIP_CONNECTIVITY_CHECK=true -e DISCOVERY_MODE=mock -p 9101:9100 --restart unless-stopped korenet/ledger-watcher:v7.7.7
 ```
 
 ### 5. Security Configuration
@@ -168,7 +168,7 @@ $metrics = Invoke-RestMethod -Uri "http://your-server:9100/metrics" -Method GET
 $metrics -split "`n" | Where-Object { $_ -match "korenet_" }
 
 # Monitor Docker container logs
-docker logs ledger-watcher-v77.7.7 -f
+docker logs ledger-watcher-v7.7.7 -f
 
 # Check container status
 docker ps --filter "name=ledger-watcher"
@@ -197,7 +197,7 @@ kubectl top pods -n korenet-ledger-watcher
 **Validation Checklist:**
 ```powershell
 # Complete operational validation script
-Write-Host "🔍 KoreNet Ledger Watcher v77.7.7 Validation" -ForegroundColor Cyan
+Write-Host "🔍 KoreNet Ledger Watcher v7.7.7 Validation" -ForegroundColor Cyan
 Write-Host ("=" * 44) -ForegroundColor Cyan
 
 # 1. Health Check

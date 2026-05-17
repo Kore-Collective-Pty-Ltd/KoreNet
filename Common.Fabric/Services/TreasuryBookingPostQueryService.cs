@@ -15,7 +15,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Treasury Booking Post Query Service - Triggers treasury booking post queries in Dynamics
     /// to encourage posting to customer/beneficiary ledger for all transactions released to beneficiary ledger.
-    /// Version: 77.7.7 - Build Trigger 20260105-v2
+    /// Version: 7.7.7 - Build Trigger 20260105-v2
     /// </summary>
     public interface ITreasuryBookingPostQueryService
     {

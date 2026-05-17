@@ -138,12 +138,40 @@ namespace KoreNet.API.Services
                     $"🚨 {severity} Alert: {message} (Migration: {migrationId})",
                     ct);
             }
+
+            // Persist alert so GetActiveAlertsAsync can enumerate it
+            var existing = await _cachingService.GetCachedMigrationStateAsync<List<MigrationAlert>>("active_alerts")
+                           ?? new List<MigrationAlert>();
+            existing.Add(new MigrationAlert
+            {
+                AlertId = alertId,
+                MigrationId = migrationId,
+                AlertType = alertType,
+                Message = message,
+                Severity = severity,
+                CreatedAt = DateTime.UtcNow,
+                IsAcknowledged = false
+            });
+            if (existing.Count > 200) existing = existing.Skip(existing.Count - 200).ToList();
+            await _cachingService.SetCachedMigrationStateAsync("active_alerts", existing, TimeSpan.FromHours(24));
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
         public async Task<bool> AcknowledgeAlertAsync(string alertId, CancellationToken ct = default)
         {
             _logger.LogInformation("Acknowledging alert {AlertId}", alertId);
+
+            var alerts = await _cachingService.GetCachedMigrationStateAsync<List<MigrationAlert>>("active_alerts");
+            if (alerts != null)
+            {
+                var alert = alerts.FirstOrDefault(a => a.AlertId == alertId);
+                if (alert != null)
+                {
+                    alert.IsAcknowledged = true;
+                    alert.AcknowledgedAt = DateTime.UtcNow;
+                    await _cachingService.SetCachedMigrationStateAsync("active_alerts", alerts, TimeSpan.FromHours(24));
+                }
+            }
 
             await _auditTrail.LogAsync("ALERT_ACKNOWLEDGED", new
             {

@@ -3,7 +3,7 @@ Add AzureServiceBus__ConnectionString (double underscore) to all deployment temp
 that are missing it. ASP.NET Core maps double-underscore env vars to colon-separated
 config keys: AzureServiceBus__ConnectionString -> AzureServiceBus:ConnectionString
 
-The deployed 77.7.7 image's IConfiguration overload checks configuration["AzureServiceBus:ConnectionString"]
+The deployed 7.7.7 image's IConfiguration overload checks configuration["AzureServiceBus:ConnectionString"]
 first, which requires this double-underscore env var convention. Without it the old code
 falls through to null and throws InvalidOperationException.
 
