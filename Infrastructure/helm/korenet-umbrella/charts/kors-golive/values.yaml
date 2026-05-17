@@ -130,6 +130,28 @@ env:
     value: "acbliquidityops@korenet.cloud"
   - name: MicrosoftGraph__BankOpsMailbox
     value: "acbops@korenet.cloud"
+  # KoreOps PNR — fail-closed until sovereign arming ceremony (arm-pnr-go-live.ps1 / POST /api/v1/pnr/go-live/arm)
+  - name: PNR_GO_LIVE_ARMED
+    value: "false"
+  - name: PNR_KILL_SWITCH_ARMED
+    value: "false"
+  - name: PNR_DOMAIN_GATES_ENABLED
+    value: "true"
+  - name: PnrControlPlane__EventBusHubQueue
+    value: ""
+  - name: PnrControlPlane__TenantId
+    value: "korenet-production"
+  # Required — pod will not start if keys are missing from korenet-secrets (fail-closed at deploy time).
+  - name: PnrControlPlane__SovereignSigner__Name
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: PNR_SOVEREIGN_SIGNER_NAME
+  - name: PnrControlPlane__SovereignSigner__Role
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: PNR_SOVEREIGN_SIGNER_ROLE
   - name: KORE_ORCHESTRATOR_URL
     value: "http://enterprise-orchestration:80"
   - name: KORE_GBCC_URL
