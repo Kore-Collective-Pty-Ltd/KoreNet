@@ -46,6 +46,7 @@ public sealed class PnrGoLiveArmingResult
     public PnrGoLiveState State { get; init; }
     public DateTime? ArmedAtUtc { get; init; }
     public bool EventBusPublished { get; init; }
+    public bool CrmAnchored { get; init; }
     public bool CorridorsUnlocked { get; init; }
 }
 
@@ -70,4 +71,48 @@ public sealed class PnrExecutionGateResult
     public bool Allowed { get; init; }
     public string Reason { get; init; } = string.Empty;
     public PnrDomain? Domain { get; init; }
+}
+
+public sealed class PnrKillSwitchArmRequest
+{
+    public required string ArmedBy { get; init; }
+    public required string Reason { get; init; }
+}
+
+public sealed class PnrKillSwitchRevokeRequest
+{
+    public required string RevokedBy { get; init; }
+    public required string Reason { get; init; }
+}
+
+public sealed class PnrKillSwitchResult
+{
+    public bool Success { get; init; }
+    public string? Error { get; init; }
+    public Guid? CorrelationId { get; init; }
+    public Guid? CausationId { get; init; }
+    public bool KillSwitchArmed { get; init; }
+    public bool GoLiveRevoked { get; init; }
+    public bool EventBusPublished { get; init; }
+    public bool CrmAnchored { get; init; }
+    public DateTime? ArmedAtUtc { get; init; }
+}
+
+public sealed class PnrDay1AttestationRequest
+{
+    public required string AttestedBy { get; init; }
+    public required string StabilitySummary { get; init; }
+    public int IncidentCount { get; init; }
+    public bool KillSwitchDrillConfirmed { get; init; }
+    public IReadOnlyDictionary<string, string>? DomainConfidence { get; init; }
+}
+
+public sealed class PnrDay1AttestationResult
+{
+    public bool Success { get; init; }
+    public string? Error { get; init; }
+    public Guid? CorrelationId { get; init; }
+    public string? AttestationId { get; init; }
+    public bool EventBusPublished { get; init; }
+    public DateTime? AttestedAtUtc { get; init; }
 }
