@@ -31,8 +31,8 @@ if [ -z "$WISE_EURO_ACCOUNT_ID" ]; then
 fi
 
 echo "✓ WISE_API token found (length: ${#WISE_API_TOKEN} characters)"
-echo "✓ WISE_PROFILEID found: $WISE_PROFILE_ID"
-echo "✓ WISE_EURO_ACCOUNT_ID found: $WISE_EURO_ACCOUNT_ID"
+echo "✓ WISE_PROFILEID found"
+echo "✓ WISE_EURO_ACCOUNT_ID found"
 echo ""
 
 echo "Step 1: Storing secrets in Azure Key Vault (koreconfigsa)"
@@ -69,9 +69,9 @@ echo "GitHub secrets must be configured manually in the repository settings:"
 echo "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/settings/secrets/actions"
 echo ""
 echo "Add the following secrets:"
-echo "  - WISE_BUSINESS_API_TOKEN = $WISE_API_TOKEN"
-echo "  - WISE_BUSINESS_PROFILE_ID = $WISE_PROFILE_ID"
-echo "  - WISE_BUSINESS_EURO_ACCOUNT_ID = $WISE_EURO_ACCOUNT_ID"
+echo "  - WISE_BUSINESS_API_TOKEN = <value stored in Azure Key Vault secret WISE-API-TOKEN>"
+echo "  - WISE_BUSINESS_PROFILE_ID = <value stored in Azure Key Vault secret WISE-PROFILE-ID>"
+echo "  - WISE_BUSINESS_EURO_ACCOUNT_ID = <value stored in Azure Key Vault secret WISE-EURO-ACCOUNT-ID>"
 echo ""
 
 echo "Step 3: Verify Kubernetes Secret (if cluster access available)"
