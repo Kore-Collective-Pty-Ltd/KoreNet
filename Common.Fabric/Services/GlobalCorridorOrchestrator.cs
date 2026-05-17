@@ -63,12 +63,12 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
 
     private static readonly Dictionary<string, string> CorridorServiceEndpoints = new()
     {
-        { "payments", "http://korenet-payments.default.svc.cluster.local" },
-        { "koresettlement", "http://korenet-koresettlement.default.svc.cluster.local" },
-        { "koreswiftnet", "http://korenet-koreswiftnet.default.svc.cluster.local" },
-        { "payblockx", "http://korenet-payblockx.default.svc.cluster.local" },
-        { "wise", "http://korenet-wise.default.svc.cluster.local" },
-        { "treasury", "http://korenet-treasury.default.svc.cluster.local" }
+        { "payments", "http://korenet-payments.korenet.svc.cluster.local" },
+        { "koresettlement", "http://korenet-koresettlement.korenet.svc.cluster.local" },
+        { "koreswiftnet", "http://korenet-koreswiftnet.korenet.svc.cluster.local" },
+        { "payblockx", "http://korenet-payblockx.korenet.svc.cluster.local" },
+        { "wise", "http://korenet-wise.korenet.svc.cluster.local" },
+        { "treasury", "http://korenet-treasury.korenet.svc.cluster.local" }
     };
 
     private readonly ILickSigner _lickSigner;
@@ -250,7 +250,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -261,7 +261,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GlobalCorridorOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalCorridorOrchestrator] UV EventHub publish failed"); }
@@ -320,7 +320,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -345,7 +345,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GlobalCorridorOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GlobalCorridorOrchestrator] Quantum EventHub publish failed"); }
@@ -358,7 +358,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -387,7 +387,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GlobalCorridorOrchestrator", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -466,7 +466,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GlobalCorridorOrchestrator", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -581,7 +581,7 @@ public class GlobalCorridorOrchestrator : IGlobalCorridorOrchestrator
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                     source = "GlobalCorridorOrchestrator", timestamp = DateTime.UtcNow }, ct);

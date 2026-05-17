@@ -30,7 +30,7 @@ NETWORK = "TRC20"
 
 SIGNERS = ["bryan-maiden", "general-benjii", "thabiso-mokoena"]
 
-LICK_HMAC_KEY = (os.environ["JWT_SECRET"] or "").encode()
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 
 def generate_lick_signature(payload_json: str, timestamp: int) -> str:

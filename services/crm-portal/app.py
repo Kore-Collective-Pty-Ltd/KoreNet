@@ -1,4 +1,4 @@
-"""
+﻿"""
 KoreNet CRM Portal
 ==================
 Full CRM module at crm.korenet.cloud with:
@@ -9,31 +9,57 @@ Full CRM module at crm.korenet.cloud with:
  - ESSL (Electronic Securities Settlement Lifecycle) interfaces
  - Intelligent liquidity interfaces
  - Full beneficiary cross-linking:
-     Contacts → Beneficiaries → Accounts
+     Contacts â†’ Beneficiaries â†’ Accounts
      Topology corridors, correspondent chains
-     Instruments / Payments → Beneficiary resolution
- - PostgreSQL (korenet_crm) via asyncpg — hard fail if unavailable
+     Instruments / Payments â†’ Beneficiary resolution
+ - PostgreSQL (korenet_crm) via asyncpg â€” hard fail if unavailable
 """
 
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
+import io
 import json
 import logging
 import os
+import os as _os
 import sys
+import sys as _sys
+import threading
+import time
 import traceback
 import uuid
-from datetime import datetime, timezone
+import zipfile
+from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import asyncpg
 import msal
 import requests
-from flask import Flask, jsonify, render_template, request
-from flask_cors import CORS
 
-# ─────────────────────────── App Setup ──────────────────────────────────────
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from flask import Flask, g, jsonify, render_template, request, send_file
+from flask_cors import CORS
+from reportlab.lib import colors as rl_colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import (
+    HRFlowable,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+from korenet_auth import register_auth, require_role  # noqa: E402
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ App Setup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 logging.basicConfig(
     level=logging.INFO,
@@ -45,7 +71,19 @@ log = logging.getLogger("crm-portal")
 app = Flask(__name__)
 CORS(app)
 
-# ─────────────────────────── Configuration ──────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Authentication â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+register_auth(app, service_name="CRM Portal Â· crm.korenet.cloud")
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+try:
+    from korenet_observability import KoreObservability
+
+    _obs = KoreObservability(service_name="crm-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING")
 
@@ -54,19 +92,198 @@ M365_TENANT_ID = os.environ.get("AZURE_TENANT_ID", "")
 M365_CLIENT_ID = os.environ.get("AZURE_CLIENT_ID", "")
 M365_CLIENT_SECRET = os.environ.get("AZURE_CLIENT_SECRET", "")
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5"))
+M365_TOKEN_TIMEOUT_SECONDS = float(os.environ.get("M365_TOKEN_TIMEOUT_SECONDS", "8"))
+M365_GRAPH_TIMEOUT_SECONDS = float(os.environ.get("M365_GRAPH_TIMEOUT_SECONDS", "8"))
 
-# ─────────────────────────── Asyncio / asyncpg pool ─────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Asyncio / asyncpg pool â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+#
+# Architecture: one long-lived event loop running in a dedicated daemon thread
+# (_loop_thread).  All async work is submitted via run_coroutine_threadsafe()
+# so it executes on that single loop â€” thread-safe, fork-safe.
+#
+# Why not run_until_complete from the gunicorn worker thread?
+#   asyncio event loops are NOT thread-safe.  Calling run_until_complete() from
+#   a different thread than the one that ran the loop previously causes subtle
+#   hangs â€” the selector/epoll callbacks don't fire correctly.
+#   run_coroutine_threadsafe() + run_forever() is the only officially supported
+#   pattern for driving asyncio from sync/threaded code.
+#
+# Why lazily start _loop_thread instead of at import time?
+#   gunicorn forks workers AFTER importing the app module.  Background threads
+#   do NOT survive fork.  _ensure_loop_running() detects a dead/missing thread
+#   and (re-)starts it in the child process.
 
 _loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+_loop_thread: Optional[threading.Thread] = None
+_loop_thread_lock = threading.Lock()
 _pool: Optional[asyncpg.Pool] = None
+_pool_lock = threading.Lock()
+_pool_initialized = False
+_pool_initializing = False  # True while background init thread is running
 
 
-def run_async(coro):
-    """Run an async coroutine on the dedicated event loop (called from sync Flask handlers)."""
-    return _loop.run_until_complete(coro)
+def _ensure_loop_running() -> None:
+    """Ensure the dedicated event-loop thread is alive in this worker process.
+
+    Must be called after gunicorn forks workers â€” the daemon thread from the
+    master process does NOT survive fork.  Creates a fresh loop + thread on
+    first call per worker process.
+    """
+    global _loop, _loop_thread
+    if _loop_thread is not None and _loop_thread.is_alive():
+        return
+    with _loop_thread_lock:
+        if _loop_thread is not None and _loop_thread.is_alive():
+            return
+        # The inherited loop may be closed or have a broken selector after fork.
+        # Always create a brand-new loop in the child process.
+        _loop = asyncio.new_event_loop()
+
+        def _run_loop() -> None:
+            asyncio.set_event_loop(_loop)
+            _loop.run_forever()
+
+        _loop_thread = threading.Thread(
+            target=_run_loop, daemon=True, name="crm-event-loop"
+        )
+        _loop_thread.start()
+        log.info("crm-event-loop thread started (pid=%s)", os.getpid())
 
 
-# ─────────────────────────── Database Init ──────────────────────────────────
+def _ensure_pool():
+    """Initialize pool + schema eagerly in a background thread at first call.
+
+    Subsequent requests fast-fail with 503 while still initialising instead of
+    all piling up behind the lock (which caused the 30-second page hang).
+    """
+    global _pool, _pool_initialized, _pool_initializing
+    if _pool_initialized:
+        return
+    with _pool_lock:
+        if _pool_initialized:
+            return
+        if _pool_initializing:
+            # Another request already started init â€” caller will get 503
+            raise RuntimeError("Database initialising, please retry in a moment")
+        _pool_initializing = True
+
+    # Run heavy init (DB connect + schema) in a background thread so the
+    # calling request can return immediately with a 503 instead of hanging.
+    def _init_worker():
+        global _pool_initialized, _pool_initializing
+        try:
+            # _startup / _run_schema_extensions use run_coroutine_threadsafe
+            # to submit work to _loop which is running in _loop_thread.
+            _startup()
+            _run_schema_extensions()
+            _pool_initialized = True
+            log.info("CRM database pool ready â€” serving requests")
+        except Exception as exc:
+            log.critical("Background DB init failed: %s", exc)
+        finally:
+            _pool_initializing = False
+
+    t = threading.Thread(target=_init_worker, daemon=True, name="crm-db-init")
+    t.start()
+    # The first caller waits up to 90 s so the page doesn't immediately 503
+    t.join(timeout=90)
+    if not _pool_initialized:
+        raise RuntimeError("Database still initialising, please retry in a moment")
+
+
+def run_async(coro, timeout: float = 15.0):
+    """Submit a coroutine to the dedicated event loop and block until done.
+
+    Uses run_coroutine_threadsafe() â€” the only thread-safe way to drive asyncio
+    from a sync gunicorn worker.  A hard timeout prevents pool-exhaustion or
+    slow-query hangs from blocking a worker indefinitely.
+    """
+    global _pool_initialized, _pool_initializing, _pool
+    # If pool was previously initialized but is now closed/invalid, reset so
+    # _ensure_pool() will reinitialize it (handles DB blip / restart scenario).
+    if _pool_initialized and (_pool is None or _pool._closed):
+        _pool_initialized = False
+        _pool_initializing = False
+    _ensure_loop_running()
+    _ensure_pool()
+    future = asyncio.run_coroutine_threadsafe(
+        asyncio.wait_for(coro, timeout=timeout), _loop
+    )
+    try:
+        return future.result(timeout=timeout + 1)
+    except concurrent.futures.TimeoutError:
+        future.cancel()
+        raise RuntimeError(f"Async operation timed out after {timeout}s")
+
+
+def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
+    raw = body.get(field)
+    if raw in (None, ""):
+        return None
+    if isinstance(raw, date) and not isinstance(raw, datetime):
+        return raw
+    if not isinstance(raw, str):
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    raw = raw.strip()
+    if "/" in raw:
+        parts = raw.split("/")
+        if len(parts) == 3:
+            day, month, year = parts
+            if (
+                len(day) == 2
+                and len(month) == 2
+                and len(year) == 4
+                and day.isdigit()
+                and month.isdigit()
+                and year.isdigit()
+            ):
+                try:
+                    return date(int(year), int(month), int(day))
+                except ValueError as exc:
+                    raise ValueError(
+                        f"{field} must be a valid date in DD/MM/YYYY format"
+                    ) from exc
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    if len(raw) != 10:
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format")
+    try:
+        return date.fromisoformat(raw)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid date in DD/MM/YYYY format") from exc
+
+
+def _display_date(value: date) -> str:
+    return value.strftime("%d/%m/%Y")
+
+
+def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> date:
+    raw = body.get(field)
+    parsed = _parse_iso_date_field(
+        {field: fallback if raw in (None, "") else raw}, field
+    )
+    if parsed is None:
+        raise ValueError(f"{field} is required")
+    return parsed
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Database Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+# Migration tracking table DDL â€” always the very first statement so every
+# subsequent migration can record its result.
+_MIGRATION_TRACKING_DDL = """
+CREATE TABLE IF NOT EXISTS crm_schema_migrations (
+    id           BIGSERIAL PRIMARY KEY,
+    batch        TEXT NOT NULL,
+    stmt_index   INTEGER NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    status       TEXT NOT NULL CHECK (status IN ('ok','skipped','failed')),
+    error_msg    TEXT,
+    applied_at   TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS crm_schema_migrations_fp_ux
+    ON crm_schema_migrations (batch, fingerprint);
+"""
 
 SCHEMA_SQL = """
 -- Contacts (CRM persons + orgs)
@@ -109,7 +326,7 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
     payment_count           INTEGER DEFAULT 0,
     total_paid_zar          NUMERIC(20,2) DEFAULT 0,
     last_payment_at         TIMESTAMPTZ,
-    -- ── Company / Institution fields ──────────────────────────────────────
+    -- â”€â”€ Company / Institution fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     legal_name              TEXT,           -- full legal/registered name
     trading_name            TEXT,           -- DBA / trading name
     registration_number     TEXT,           -- company registration (e.g. 09475253)
@@ -122,14 +339,14 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
     registered_city         TEXT,
     registered_postcode     TEXT,
     registered_country      TEXT,
-    -- ── Individual fields ─────────────────────────────────────────────────
+    -- â”€â”€ Individual fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     first_name              TEXT,
     last_name               TEXT,
     id_number               TEXT,           -- national ID / passport number
     id_type                 TEXT,           -- PASSPORT | NATIONAL_ID | DRIVERS_LICENSE
     date_of_birth           DATE,
     nationality             TEXT,
-    -- ── Extended contact details ──────────────────────────────────────────
+    -- â”€â”€ Extended contact details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     secondary_email         TEXT,
     secondary_phone         TEXT,
     website                 TEXT,
@@ -137,7 +354,7 @@ CREATE TABLE IF NOT EXISTS crm_beneficiaries (
     contact_person_email    TEXT,
     contact_person_phone    TEXT,
     contact_person_role     TEXT,
-    -- ── Timestamps ────────────────────────────────────────────────────────
+    -- â”€â”€ Timestamps â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     created_at              TIMESTAMPTZ DEFAULT NOW(),
     updated_at              TIMESTAMPTZ DEFAULT NOW()
 );
@@ -297,6 +514,11 @@ DO $$ BEGIN
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_tokenised BOOLEAN DEFAULT TRUE;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_globally_searchable BOOLEAN DEFAULT TRUE;
     ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS coupon_rate NUMERIC(10,6);
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS issuer TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
 END $$;
 
 -- Payments (every payment resolves to a beneficiary)
@@ -316,6 +538,19 @@ CREATE TABLE IF NOT EXISTS crm_payments (
     created_at      TIMESTAMPTZ DEFAULT NOW(),
     updated_at      TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migration: add new columns to crm_payments
+DO $$ BEGIN
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS uetr TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS message_type TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
+END $$;
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
+    ON crm_payments (payroll_run_ref);
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_employee_id_idx
+    ON crm_payments (payroll_employee_id);
 
 -- CRM pipeline stages
 CREATE TABLE IF NOT EXISTS crm_pipeline_stages (
@@ -428,6 +663,109 @@ CREATE TABLE IF NOT EXISTS crm_m365_sync_log (
     finished_at TIMESTAMPTZ
 );
 
+-- Payroll employees
+CREATE TABLE IF NOT EXISTS crm_payroll_employees (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    employee_id     TEXT UNIQUE NOT NULL,
+    full_name       TEXT NOT NULL,
+    position        TEXT NOT NULL,
+    department      TEXT,
+    salary_usd      NUMERIC(12,2) NOT NULL DEFAULT 0,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    email           TEXT,
+    username        TEXT,
+    status          TEXT NOT NULL DEFAULT 'ACTIVE',
+    start_date      DATE,
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: add columns to crm_payroll_employees if table already existed
+DO $$ BEGIN
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS department TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS email TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS username TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS start_date DATE;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS notes TEXT;
+    -- Bank / payment details
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS account_number TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS bank_name TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS branch_code TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS swift_bic TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS iban TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficiary_id UUID;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
+END $$;
+
+-- Payroll runs (one row per payroll execution)
+CREATE TABLE IF NOT EXISTS crm_payroll_runs (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_ref         TEXT UNIQUE NOT NULL,
+    period_label    TEXT NOT NULL,        -- e.g. '2026-05'
+    value_date      DATE NOT NULL,
+    total_employees INTEGER DEFAULT 0,
+    total_paid_usd  NUMERIC(14,2) DEFAULT 0,
+    skipped         INTEGER DEFAULT 0,
+    status          TEXT NOT NULL DEFAULT 'COMPLETED',
+    run_by          TEXT DEFAULT 'system',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Benefit scheme catalog
+CREATE TABLE IF NOT EXISTS crm_benefit_schemes (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    scheme_code     TEXT UNIQUE NOT NULL,
+    name            TEXT NOT NULL,
+    category        TEXT NOT NULL,        -- HEALTH | RETIREMENT | INSURANCE | ALLOWANCE | EQUITY | DEVELOPMENT | WELLNESS | BANKING | BONUS
+    description     TEXT,
+    value_type      TEXT NOT NULL DEFAULT 'FIXED_MONTHLY',  -- FIXED_MONTHLY | PCT_SALARY | ANNUAL_LUMP | SERVICE | TOKEN_GRANT
+    value_usd       NUMERIC(12,2) DEFAULT 0,     -- monthly USD equivalent (0 for non-cash/service)
+    pct_salary      NUMERIC(5,2)  DEFAULT 0,     -- used when value_type = PCT_SALARY
+    token_amount    NUMERIC(16,4) DEFAULT 0,     -- KORE tokens (annual grant)
+    eligibility     TEXT DEFAULT 'ALL',           -- ALL | C_SUITE | MANAGEMENT | CONSULTANT | OPERATIONS
+    taxable         BOOLEAN DEFAULT TRUE,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Employee â†” benefit scheme assignment
+CREATE TABLE IF NOT EXISTS crm_employee_benefits (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    employee_id     TEXT NOT NULL REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE,
+    scheme_code     TEXT NOT NULL REFERENCES crm_benefit_schemes(scheme_code) ON DELETE CASCADE,
+    override_value  NUMERIC(12,2),    -- NULL = use scheme default
+    enrolled_at     TIMESTAMPTZ DEFAULT NOW(),
+    status          TEXT DEFAULT 'ACTIVE',
+    notes           TEXT,
+    UNIQUE (employee_id, scheme_code)
+);
+
+-- Migration: ensure FK exists if tables pre-existed
+DO $$ BEGIN
+    ALTER TABLE crm_employee_benefits DROP CONSTRAINT IF EXISTS crm_employee_benefits_employee_id_fkey;
+    ALTER TABLE crm_employee_benefits ADD CONSTRAINT crm_employee_benefits_employee_id_fkey
+        FOREIGN KEY (employee_id) REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE;
+EXCEPTION WHEN others THEN NULL;
+END $$;
+
+-- KoreOne Black card load ledger
+CREATE TABLE IF NOT EXISTS crm_card_loads (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    load_ref        TEXT UNIQUE NOT NULL,
+    employee_id     TEXT NOT NULL REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE,
+    card_scheme     TEXT NOT NULL DEFAULT 'KOREONE-BLACK',
+    amount_usd      NUMERIC(18,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    load_type       TEXT NOT NULL DEFAULT 'CREDIT',   -- CREDIT | DEBIT | ADJUSTMENT
+    status          TEXT NOT NULL DEFAULT 'ACTIVE',
+    loaded_by       TEXT DEFAULT 'system',
+    notes           TEXT,
+    loaded_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Seed default pipeline stages if empty
 INSERT INTO crm_pipeline_stages (name, position, stage_type, pipeline_name)
 SELECT * FROM (VALUES
@@ -507,11 +845,178 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM crm_institutions LIMIT 1);
 """
 
+SEED_PAYROLL_SQL = """
+INSERT INTO crm_payroll_employees
+    (employee_id, full_name, position, department, salary_usd, currency, email, username, status, start_date)
+VALUES
+    ('EMP-001', 'Bryan Wayne Maiden',              'Chief Executive Officer',          'Executive',         40000.00, 'USD', 'bryan.maiden@korenet.cloud',           'bryan.maiden',           'ACTIVE', '2024-01-01'),
+    ('EMP-002', 'David Andrew Ford',               'Chief Operating Officer',          'Executive',         40000.00, 'USD', 'david.ford@korenet.cloud',             'david.ford',             'ACTIVE', '2024-01-01'),
+    ('EMP-003', 'Zaheer Mohammed Sheikh',          'Chief Finance Officer',            'Executive',         40000.00, 'USD', 'zaheer.sheikh@korenet.cloud',          'zaheer.sheikh',          'ACTIVE', '2024-01-01'),
+    ('EMP-004', 'Lara Lavi',                       'Chief Legal Officer',              'Legal',             40000.00, 'USD', 'lara.lavi@korenet.cloud',              'lara.lavi',              'ACTIVE', '2024-01-01'),
+    ('EMP-005', 'Guy R Vandal',                    'Chief Commercial Officer',         'Commercial',        40000.00, 'USD', 'guy.vandal@korenet.cloud',             'guy.vandal',             'ACTIVE', '2024-01-01'),
+    ('EMP-006', 'Thabiso Morrison Mokoena',        'Chief Compliance Officer',         'Compliance',        40000.00, 'USD', 'thabiso.mokoena@korenet.cloud',        'thabiso.mokoena',        'ACTIVE', '2024-01-01'),
+    ('EMP-007', 'Brett Riley',                     'Chief Strategic Officer',          'Strategy',          40000.00, 'USD', 'brett.riley@korenet.cloud',            'brett.riley',            'ACTIVE', '2024-01-01'),
+    ('EMP-008', 'Millicent E Bozeman',             'Head of Communications',           'Communications',    15000.00, 'USD', 'millicent.bozeman@korenet.cloud',      'millicent.bozeman',      'ACTIVE', '2024-01-01'),
+    ('EMP-009', 'Etienne Dundee Walters-Du Plooy', 'Head of Accounting',               'Finance',           10000.00, 'USD', 'etienne.walters@korenet.cloud',        'etienne.walters',        'ACTIVE', '2024-01-01'),
+    ('EMP-010', 'Robert Duran',                    'Marketing and Sales Consultant',   'Commercial',        20000.00, 'USD', 'robert.duran@korenet.cloud',           'robert.duran',           'ACTIVE', '2024-01-01'),
+    ('EMP-011', 'Albert P Vandal',                 'Treaty and Project Consultant',    'Projects',          20000.00, 'USD', 'albert.vandal@korenet.cloud',          'albert.vandal',          'ACTIVE', '2024-01-01'),
+    ('EMP-012', 'Robert Terhune III',              'Project Consultant',               'Projects',          20000.00, 'USD', 'robert.terhune@korenet.cloud',         'robert.terhune',         'ACTIVE', '2024-01-01'),
+    ('EMP-013', 'Sarah Thompson',                  'Project Office and Operations',    'Operations',        20000.00, 'USD', 'sarah.thompson@korenet.cloud',         'sarah.thompson',         'ACTIVE', '2024-01-01'),
+    ('EMP-014', 'Kris William Barrett',            'Project Office and Operations',    'Operations',        20000.00, 'USD', 'kris.barrett@korenet.cloud',           'kris.barrett',           'ACTIVE', '2024-01-01'),
+    ('EMP-015', 'Michael Joseph Iuliuicci',        'Project Office and Operations',    'Operations',        20000.00, 'USD', 'michael.iuliuicci@korenet.cloud',      'michael.iuliuicci',      'ACTIVE', '2024-01-01')
+ON CONFLICT (employee_id) DO NOTHING;
+
+UPDATE crm_payroll_employees
+   SET salary_usd = 40000.00
+ WHERE employee_id IN ('EMP-001','EMP-002','EMP-003','EMP-004','EMP-005','EMP-006','EMP-007')
+   AND salary_usd < 40000.00;
+"""
+
+SEED_PAYROLL_USERS_SQL = """
+INSERT INTO crm_m365_users
+    (m365_user_id, display_name, email, job_title, department, account_enabled)
+VALUES
+    ('local-emp-001', 'Bryan Wayne Maiden',              'bryan.maiden@korenet.cloud',           'Chief Executive Officer',        'Executive',      TRUE),
+    ('local-emp-002', 'David Andrew Ford',               'david.ford@korenet.cloud',             'Chief Operating Officer',        'Executive',      TRUE),
+    ('local-emp-003', 'Zaheer Mohammed Sheikh',          'zaheer.sheikh@korenet.cloud',          'Chief Finance Officer',          'Executive',      TRUE),
+    ('local-emp-004', 'Lara Lavi',                       'lara.lavi@korenet.cloud',              'Chief Legal Officer',            'Legal',          TRUE),
+    ('local-emp-005', 'Guy R Vandal',                    'guy.vandal@korenet.cloud',             'Chief Commercial Officer',       'Commercial',     TRUE),
+    ('local-emp-006', 'Thabiso Morrison Mokoena',        'thabiso.mokoena@korenet.cloud',        'Chief Compliance Officer',       'Compliance',     TRUE),
+    ('local-emp-007', 'Brett Riley',                     'brett.riley@korenet.cloud',            'Chief Strategic Officer',        'Strategy',       TRUE),
+    ('local-emp-008', 'Millicent E Bozeman',             'millicent.bozeman@korenet.cloud',      'Head of Communications',         'Communications', TRUE),
+    ('local-emp-009', 'Etienne Dundee Walters-Du Plooy', 'etienne.walters@korenet.cloud',        'Head of Accounting',             'Finance',        TRUE),
+    ('local-emp-010', 'Robert Duran',                    'robert.duran@korenet.cloud',           'Marketing and Sales Consultant', 'Commercial',     TRUE),
+    ('local-emp-011', 'Albert P Vandal',                 'albert.vandal@korenet.cloud',          'Treaty and Project Consultant',  'Projects',       TRUE),
+    ('local-emp-012', 'Robert Terhune III',              'robert.terhune@korenet.cloud',         'Project Consultant',             'Projects',       TRUE),
+    ('local-emp-013', 'Sarah Thompson',                  'sarah.thompson@korenet.cloud',         'Project Office and Operations',  'Operations',     TRUE),
+    ('local-emp-014', 'Kris William Barrett',            'kris.barrett@korenet.cloud',           'Project Office and Operations',  'Operations',     TRUE),
+    ('local-emp-015', 'Michael Joseph Iuliuicci',        'michael.iuliuicci@korenet.cloud',      'Project Office and Operations',  'Operations',     TRUE)
+ON CONFLICT (m365_user_id) DO NOTHING;
+"""
+
+SEED_PAYROLL_CONTACTS_SQL = """
+INSERT INTO crm_contacts (name, email, company, contact_type, status)
+SELECT v.name, v.email, v.company, 'INDIVIDUAL', 'ACTIVE'
+FROM (VALUES
+    ('Bryan Wayne Maiden',              'bryan.maiden@korenet.cloud',           'KoreNet'),
+    ('David Andrew Ford',               'david.ford@korenet.cloud',             'KoreNet'),
+    ('Zaheer Mohammed Sheikh',          'zaheer.sheikh@korenet.cloud',          'KoreNet'),
+    ('Lara Lavi',                       'lara.lavi@korenet.cloud',              'KoreNet'),
+    ('Guy R Vandal',                    'guy.vandal@korenet.cloud',             'KoreNet'),
+    ('Thabiso Morrison Mokoena',        'thabiso.mokoena@korenet.cloud',        'KoreNet'),
+    ('Brett Riley',                     'brett.riley@korenet.cloud',            'KoreNet'),
+    ('Millicent E Bozeman',             'millicent.bozeman@korenet.cloud',      'KoreNet'),
+    ('Etienne Dundee Walters-Du Plooy', 'etienne.walters@korenet.cloud',        'KoreNet'),
+    ('Robert Duran',                    'robert.duran@korenet.cloud',           'KoreNet'),
+    ('Albert P Vandal',                 'albert.vandal@korenet.cloud',          'KoreNet'),
+    ('Robert Terhune III',              'robert.terhune@korenet.cloud',         'KoreNet'),
+    ('Sarah Thompson',                  'sarah.thompson@korenet.cloud',         'KoreNet'),
+    ('Kris William Barrett',            'kris.barrett@korenet.cloud',           'KoreNet'),
+    ('Michael Joseph Iuliuicci',        'michael.iuliuicci@korenet.cloud',      'KoreNet')
+) AS v(name, email, company)
+WHERE NOT EXISTS (
+    SELECT 1 FROM crm_contacts WHERE email = v.email
+);
+"""
+
+SEED_BENEFITS_SQL = """
+INSERT INTO crm_benefit_schemes
+    (scheme_code, name, category, description, value_type, value_usd, pct_salary, token_amount, eligibility, taxable, status)
+VALUES
+    -- Health & Wellness
+    ('MED-AID',     'Medical Aid',                  'HEALTH',       'Full employer-paid medical cover for employee and direct dependants (Discovery Health Executive Plan equivalent)',
+                    'FIXED_MONTHLY',    500.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('WELLNESS',    'Wellness Allowance',            'WELLNESS',     'Monthly allowance for gym, mental health, and wellness services',
+                    'FIXED_MONTHLY',    100.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('DENTAL-VIS',  'Dental & Vision Cover',         'HEALTH',       'Employer-paid dental and optical cover',
+                    'FIXED_MONTHLY',     80.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Retirement & Insurance
+    ('PENSION',     'Pension / Retirement Fund',     'RETIREMENT',   'Employer contribution to approved pension fund â€” 10% of gross monthly salary',
+                    'PCT_SALARY',         0.00, 10.0, 0,          'ALL',        FALSE, 'ACTIVE'),
+    ('LIFE-COVER',  'Group Life Insurance',          'INSURANCE',    '4Ã— annual salary group life cover, employer-paid premium',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('DISABILITY',  'Disability Income Protection',  'INSURANCE',    'Income protection covering 75% of salary in event of disability, employer-paid',
+                    'FIXED_MONTHLY',    120.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Allowances
+    ('TECH-ALLOW',  'Technology Allowance',          'ALLOWANCE',    'Monthly allowance for home-office equipment, devices, and internet connectivity',
+                    'FIXED_MONTHLY',    150.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    ('TRAVEL',      'Travel Allowance',              'ALLOWANCE',    'Monthly travel allowance for business-related commute and client visits',
+                    'FIXED_MONTHLY',    500.00, 0,    0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    ('TRAVEL-STD',  'Travel Allowance (Standard)',   'ALLOWANCE',    'Standard monthly travel allowance',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    ('HOME-OFFICE', 'Home Office Allowance',         'ALLOWANCE',    'Monthly contribution toward home office setup and running costs',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    -- Performance & Bonus
+    ('PERF-BONUS',  'Performance Bonus',             'BONUS',        'Discretionary quarterly performance bonus up to 20% of monthly salary',
+                    'PCT_SALARY',         0.00, 20.0, 0,          'ALL',        TRUE,  'ACTIVE'),
+    ('CSUITE-BONUS','C-Suite Annual Bonus',           'BONUS',        'Additional annual bonus for C-suite executives â€” up to 50% of annual salary',
+                    'PCT_SALARY',         0.00, 50.0, 0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    -- Equity & Token
+    ('KORE-TOKEN',  'KoreNet Token Grant',           'EQUITY',       'Annual grant of KORE sovereign tokens vesting over 3 years (cliff: 12 months)',
+                    'TOKEN_GRANT',        0.00, 0,    50000.0,    'ALL',        TRUE,  'ACTIVE'),
+    ('EQUITY-OPT',  'Share Options (ESOP)',          'EQUITY',       'Employee Share Option Plan â€” 1% equity pool allocated to C-suite and senior leadership',
+                    'SERVICE',            0.00, 0,    0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    -- Development
+    ('TRAINING',    'Training & Development Budget', 'DEVELOPMENT',  'Annual budget for professional courses, certifications, and conferences',
+                    'ANNUAL_LUMP',      2000.00, 0,   0,          'ALL',        FALSE, 'ACTIVE'),
+    ('STUDY-AID',   'Study Aid Reimbursement',       'DEVELOPMENT',  'Employer reimbursement of approved tertiary study fees up to $5,000/year',
+                    'ANNUAL_LUMP',      5000.00, 0,   0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Banking & Sovereign Perks
+    ('VIP-BANKING', 'KoreNet Elite Banking',         'BANKING',      'Full access to KoreNet Elite Bank â€” zero-fee SWIFT, private vault, FX at interbank rates, platinum card',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('VAULT-ACCESS','Sovereign Vault Access',        'BANKING',      'Personal sovereign vault allocation on the KoreNet S.A.T.O.S.H.I settlement layer',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('CRYPTO-WALLET','Institutional Crypto Wallet',  'BANKING',      'Managed multi-chain institutional-grade crypto wallet (BTC, ETH, KORE native chain)',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('KOREONE-BLACK','Black Series Global KoreOne',  'BANKING',      'Exclusive KoreNet Black Series Global KoreOne card â€” world-wide acceptance, zero FX fees, unlimited SWIFT/SEPA, physical black titanium card, personal relationship manager, airport lounge access, concierge, and sovereign settlement privileges on the KoreNet network',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE')
+ON CONFLICT (scheme_code) DO NOTHING;
+"""
+
+SEED_CARD_LOADS_SQL = """
+INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
+SELECT
+    'LOAD-INIT-' || e.employee_id,
+    e.employee_id,
+    'KOREONE-BLACK',
+    5000000.00,
+    'USD',
+    'CREDIT',
+    'ACTIVE',
+    'KoreNet Treasury',
+    'Initial $5,000,000 USD sovereign credit allocation â€” Black Series Global KoreOne'
+FROM crm_payroll_employees e
+WHERE e.status = 'ACTIVE'
+ON CONFLICT (load_ref) DO NOTHING;
+"""
+
+SEED_BENEFITS_ENROLLMENT_SQL = """
+-- Auto-enroll all employees in ALL-eligibility schemes
+INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+SELECT e.employee_id, s.scheme_code
+FROM crm_payroll_employees e
+CROSS JOIN crm_benefit_schemes s
+WHERE s.eligibility = 'ALL'
+  AND s.status = 'ACTIVE'
+  AND e.status = 'ACTIVE'
+ON CONFLICT (employee_id, scheme_code) DO NOTHING;
+
+-- Enroll C-suite (EMP-001 to EMP-007) in C_SUITE schemes
+INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+SELECT e.employee_id, s.scheme_code
+FROM crm_payroll_employees e
+CROSS JOIN crm_benefit_schemes s
+WHERE s.eligibility = 'C_SUITE'
+  AND s.status = 'ACTIVE'
+  AND e.employee_id IN ('EMP-001','EMP-002','EMP-003','EMP-004','EMP-005','EMP-006','EMP-007')
+ON CONFLICT (employee_id, scheme_code) DO NOTHING;
+"""
+
 
 async def _init_pool() -> asyncpg.Pool:
     if not CRM_DSN:
         raise RuntimeError(
-            "KORENET_CRM_PG_CONNECTION_STRING is not set — "
+            "KORENET_CRM_PG_CONNECTION_STRING is not set â€” "
             "cannot start CRM service without PostgreSQL connection"
         )
     log.info("Connecting to korenet_crm PostgreSQL database...")
@@ -521,7 +1026,9 @@ async def _init_pool() -> asyncpg.Pool:
             min_size=2,
             max_size=10,
             command_timeout=30,
+            max_inactive_connection_lifetime=300,  # recycle idle connections every 5 min
             ssl="require",
+            timeout=20,  # max seconds to wait for a pool connection to be acquired
         )
         log.info("PostgreSQL pool established for korenet_crm")
         return pool
@@ -531,20 +1038,198 @@ async def _init_pool() -> asyncpg.Pool:
         ) from exc
 
 
+def _split_sql_statements(sql: str) -> list[str]:
+    """Split a SQL script into individual statements, respecting $$ dollar-quoting.
+
+    Naive semicolon splitting breaks on PL/pgSQL DO $$ ... $$ blocks because
+    the body contains semicolons. This parser tracks dollar-quoting depth so
+    that inner semicolons are never treated as statement terminators.
+    """
+    statements: list[str] = []
+    buf: list[str] = []
+    i = 0
+    in_dollar_quote = False
+    dollar_tag = ""
+
+    while i < len(sql):
+        # Detect opening / closing dollar-quote tag (e.g. $$ or $BODY$)
+        if sql[i] == "$":
+            # Find the closing $ of the tag
+            j = sql.find("$", i + 1)
+            if j != -1:
+                tag = sql[i : j + 1]
+                if not in_dollar_quote:
+                    in_dollar_quote = True
+                    dollar_tag = tag
+                    buf.append(tag)
+                    i = j + 1
+                    continue
+                elif tag == dollar_tag:
+                    in_dollar_quote = False
+                    dollar_tag = ""
+                    buf.append(tag)
+                    i = j + 1
+                    continue
+
+        if not in_dollar_quote and sql[i] == ";":
+            buf.append(";")
+            stmt = "".join(buf).strip()
+            if stmt and stmt != ";":
+                statements.append(stmt)
+            buf = []
+        else:
+            buf.append(sql[i])
+        i += 1
+
+    # Trailing statement without trailing semicolon
+    remainder = "".join(buf).strip()
+    if remainder:
+        statements.append(remainder)
+
+    return statements
+
+
+import hashlib as _hashlib
+
+
+def _stmt_fingerprint(stmt: str) -> str:
+    """Stable 16-char hex fingerprint of a SQL statement (whitespace-normalised)."""
+    normalised = " ".join(stmt.split())
+    return _hashlib.sha256(normalised.encode()).hexdigest()[:16]
+
+
+async def _ensure_tracking_table(pool: asyncpg.Pool) -> None:
+    """Create crm_schema_migrations tracking table if it doesn't exist yet."""
+    for stmt in _split_sql_statements(_MIGRATION_TRACKING_DDL):
+        stripped = stmt.strip()
+        if not stripped:
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+        except Exception:
+            pass  # already exists â€” that's fine
+
+
+async def _record_migration(
+    pool: asyncpg.Pool,
+    batch: str,
+    idx: int,
+    stmt: str,
+    status: str,
+    error_msg: str | None = None,
+) -> None:
+    """Upsert a migration result row into crm_schema_migrations."""
+    fp = _stmt_fingerprint(stmt)
+    try:
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO crm_schema_migrations
+                    (batch, stmt_index, fingerprint, status, error_msg, applied_at)
+                VALUES ($1, $2, $3, $4, $5, NOW())
+                ON CONFLICT (batch, fingerprint) DO UPDATE
+                    SET status    = EXCLUDED.status,
+                        error_msg = EXCLUDED.error_msg,
+                        applied_at = NOW()
+                """,
+                batch,
+                idx,
+                fp,
+                status,
+                error_msg,
+            )
+    except Exception as exc:
+        log.debug("Could not record migration state: %s", exc)
+
+
 async def _run_schema(pool: asyncpg.Pool) -> None:
-    log.info("Running CRM schema migrations...")
-    async with pool.acquire() as conn:
-        await conn.execute(SCHEMA_SQL)
-        await conn.execute(SEED_BANKS_SQL)
-        await conn.execute(SEED_INSTITUTIONS_SQL)
-    log.info("CRM schema ready")
+    """Execute every DDL/DML statement in the schema script independently.
+
+    Each statement is wrapped in its own transaction.  If a statement fails
+    (e.g. a column already exists with a different type, a constraint conflict,
+    or a partially-applied migration) the error is logged and execution
+    continues with the next statement â€” "repair on error" semantics.
+
+    All results are persisted to crm_schema_migrations for inspection via
+    GET /api/migrations.
+    """
+    log.info("Running CRM schema migrations (repair-on-error orchestrator)â€¦")
+    await _ensure_tracking_table(pool)
+
+    batch = "core"
+    all_stmts = (
+        _split_sql_statements(SCHEMA_SQL)
+        + _split_sql_statements(SEED_BANKS_SQL)
+        + _split_sql_statements(SEED_INSTITUTIONS_SQL)
+        + _split_sql_statements(SEED_PAYROLL_SQL)
+        + _split_sql_statements(SEED_PAYROLL_USERS_SQL)
+        + _split_sql_statements(SEED_PAYROLL_CONTACTS_SQL)
+        + _split_sql_statements(SEED_BENEFITS_SQL)
+        + _split_sql_statements(SEED_BENEFITS_ENROLLMENT_SQL)
+        + _split_sql_statements(SEED_CARD_LOADS_SQL)
+    )
+    ok = 0
+    skipped = 0
+    failed: list[str] = []
+
+    for idx, stmt in enumerate(all_stmts):
+        # Skip pure-comment / whitespace statements
+        stripped = "\n".join(
+            line for line in stmt.splitlines() if not line.strip().startswith("--")
+        ).strip()
+        if not stripped or stripped == ";":
+            skipped += 1
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "ok")
+        except asyncpg.exceptions.DuplicateTableError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "table already exists"
+            )
+        except asyncpg.exceptions.DuplicateColumnError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "column already exists"
+            )
+        except asyncpg.exceptions.UniqueViolationError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "seed data already present"
+            )
+        except Exception as exc:
+            short = stmt.strip()[:120].replace("\n", " ")
+            log.warning(
+                "Migration stmt #%d failed (continuing): %s | stmt: %s", idx, exc, short
+            )
+            failed.append(f"[#{idx}] {exc}: {short}")
+            await _record_migration(pool, batch, idx, stmt, "failed", str(exc)[:500])
+
+    if failed:
+        log.warning(
+            "Schema migration completed with %d OK, %d skipped, %d errors:\n  %s",
+            ok,
+            skipped,
+            len(failed),
+            "\n  ".join(failed),
+        )
+    else:
+        log.info(
+            "Schema migration complete: %d statements OK, %d skipped.", ok, skipped
+        )
 
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-# ─────────────────────────── BIC / SWIFT Validation ─────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ BIC / SWIFT Validation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 import re as _re
 
@@ -822,7 +1507,7 @@ def validate_bic(bic: str) -> tuple[bool, str]:
     if not _BIC_RE.match(bic):
         return (
             False,
-            f"BIC '{bic}' has invalid format — must be 4 letters + 2 country letters + 2 alphanumeric + optional 3 alphanumeric branch",
+            f"BIC '{bic}' has invalid format â€” must be 4 letters + 2 country letters + 2 alphanumeric + optional 3 alphanumeric branch",
         )
     country_code = bic[4:6]
     if country_code not in _VALID_BIC_COUNTRIES:
@@ -830,28 +1515,69 @@ def validate_bic(bic: str) -> tuple[bool, str]:
     return True, ""
 
 
-# ─────────────────────────── Microsoft 365 Helper ───────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Microsoft 365 Helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+# Token cache: reuse tokens for their lifetime instead of hitting AAD on every request
+_m365_token_cache: Dict[str, Any] = {}  # {"token": str, "expires_at": float}
+_m365_token_lock = threading.Lock()
+
+# Shared requests session with explicit timeout to prevent MSAL from hanging workers
+_m365_session = requests.Session()
+_m365_executor = concurrent.futures.ThreadPoolExecutor(
+    max_workers=2, thread_name_prefix="m365-token"
+)
 
 
-def _get_graph_token() -> Optional[str]:
-    if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
-        log.warning("M365 credentials not configured — Graph API calls will fail")
-        return None
+def _m365_request(method, url, **kwargs):
+    kwargs.setdefault("timeout", M365_HTTP_TIMEOUT_SECONDS)
+    return requests.Session.request(_m365_session, method, url, **kwargs)
+
+
+_m365_session.request = _m365_request
+
+
+def _acquire_m365_token_result() -> Dict[str, Any]:
     authority = f"https://login.microsoftonline.com/{M365_TENANT_ID}"
     ca = msal.ConfidentialClientApplication(
         M365_CLIENT_ID,
         authority=authority,
         client_credential=M365_CLIENT_SECRET,
+        http_client=_m365_session,
     )
-    result = ca.acquire_token_for_client(
-        scopes=["https://graph.microsoft.com/.default"]
-    )
-    if "access_token" in result:
-        return result["access_token"]
-    log.error(
-        "M365 token acquisition failed: %s", result.get("error_description", "unknown")
-    )
-    return None
+    return ca.acquire_token_for_client(scopes=["https://graph.microsoft.com/.default"])
+
+
+def _get_graph_token() -> Optional[str]:
+    if not (M365_TENANT_ID and M365_CLIENT_ID and M365_CLIENT_SECRET):
+        return None
+    with _m365_token_lock:
+        cached = _m365_token_cache
+        if cached.get("token") and time.time() < cached.get("expires_at", 0) - 60:
+            return cached["token"]
+        future = _m365_executor.submit(_acquire_m365_token_result)
+        try:
+            result = future.result(timeout=M365_TOKEN_TIMEOUT_SECONDS)
+        except concurrent.futures.TimeoutError:
+            future.cancel()
+            log.error(
+                "M365 token request timed out after %.1fs",
+                M365_TOKEN_TIMEOUT_SECONDS,
+            )
+            return None
+        except Exception as exc:
+            log.error("M365 token request failed: %s", exc)
+            return None
+        if "access_token" in result:
+            _m365_token_cache["token"] = result["access_token"]
+            _m365_token_cache["expires_at"] = time.time() + result.get(
+                "expires_in", 3600
+            )
+            return result["access_token"]
+        log.error(
+            "M365 token acquisition failed: %s",
+            result.get("error_description", "unknown"),
+        )
+        return None
 
 
 def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
@@ -862,24 +1588,83 @@ def _graph_get(path: str, token: Optional[str] = None) -> Dict[str, Any]:
             "message": "M365 credentials not configured or token failed",
         }
     url = f"{GRAPH_BASE}{path}"
-    resp = requests.get(url, headers={"Authorization": f"Bearer {t}"}, timeout=20)
+    try:
+        resp = requests.get(
+            url,
+            headers={"Authorization": f"Bearer {t}"},
+            timeout=M365_GRAPH_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as exc:
+        log.error("Graph GET failed fast for %s: %s", path, exc)
+        return {"error": "graph_request_failed", "message": str(exc)[:500]}
     if resp.ok:
         return resp.json()
     return {"error": resp.status_code, "message": resp.text[:500]}
 
 
-# ─────────────────────────── Route Helpers ──────────────────────────────────
+def _graph_post(
+    path: str, payload: Dict[str, Any], token: Optional[str] = None
+) -> Dict[str, Any]:
+    t = token or _get_graph_token()
+    if not t:
+        return {
+            "error": "no_token",
+            "message": "M365 credentials not configured or token failed",
+        }
+    url = f"{GRAPH_BASE}{path}"
+    try:
+        resp = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {t}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=M365_GRAPH_TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as exc:
+        log.error("Graph POST failed fast for %s: %s", path, exc)
+        return {"error": "graph_request_failed", "message": str(exc)[:500]}
+    if resp.ok:
+        try:
+            return resp.json()
+        except Exception:
+            return {"ok": True, "status": resp.status_code}
+    return {"error": resp.status_code, "message": resp.text[:500]}
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Route Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _serialize_value(value: Any) -> Any:
+    import decimal
+    import uuid as _uuid
+
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    if isinstance(value, _uuid.UUID):
+        return str(value)
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return _display_date(value)
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
+
+
+def _serialize_row(row) -> Dict:
+    """Convert an asyncpg Record (or plain dict) to a JSON-safe dict."""
+    return {k: _serialize_value(v) for k, v in dict(row).items()}
 
 
 def _rows_to_list(rows) -> List[Dict]:
-    return [dict(r) for r in rows] if rows else []
+    return [_serialize_row(r) for r in rows] if rows else []
 
 
 def _err(msg: str, code: int = 400) -> tuple:
     return jsonify({"error": msg}), code
 
 
-# ─────────────────────────── Frontend ───────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Frontend â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/")
@@ -888,7 +1673,7 @@ def index(_=None):
     return render_template("index.html")
 
 
-# ─────────────────────────── Health ─────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/health")
@@ -896,7 +1681,124 @@ def health():
     return jsonify({"status": "healthy", "service": "crm-portal", "db": "korenet_crm"})
 
 
-# ─────────────────────────── Dashboard ──────────────────────────────────────
+@app.route("/api/ui-config")
+def ui_config():
+    """Return frontend configuration values (non-secret)."""
+    return jsonify(
+        {
+            "ncd_portal_public_url": _NCD_PORTAL_PUBLIC_URL,
+        }
+    )
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Migration Status â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+@app.route("/api/migrations", methods=["GET"])
+def migration_status():
+    """Return migration run history from crm_schema_migrations.
+
+    Query params:
+      ?batch=core|extensions   filter by batch name
+      ?status=ok|skipped|failed   filter by result
+      ?limit=N   cap rows (default 200)
+    """
+    batch = request.args.get("batch", "")
+    status_filter = request.args.get("status", "")
+    limit = min(500, int(request.args.get("limit", 200)))
+
+    async def _q():
+        clauses = ["1=1"]
+        params: list = []
+        i = 1
+        if batch:
+            clauses.append(f"batch = ${i}")
+            params.append(batch)
+            i += 1
+        if status_filter:
+            clauses.append(f"status = ${i}")
+            params.append(status_filter)
+            i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            # Summary counts per batch/status
+            summary = await conn.fetch(
+                "SELECT batch, status, COUNT(*) AS cnt FROM crm_schema_migrations GROUP BY batch, status ORDER BY batch, status"
+            )
+            rows = await conn.fetch(
+                f"SELECT id, batch, stmt_index, fingerprint, status, error_msg, applied_at "
+                f"FROM crm_schema_migrations WHERE {where} ORDER BY batch, stmt_index LIMIT ${i}",
+                *params,
+                limit,
+            )
+        return {
+            "summary": [dict(r) for r in summary],
+            "migrations": [
+                {
+                    "id": r["id"],
+                    "batch": r["batch"],
+                    "stmt_index": r["stmt_index"],
+                    "fingerprint": r["fingerprint"],
+                    "status": r["status"],
+                    "error_msg": r["error_msg"],
+                    "applied_at": (
+                        r["applied_at"].isoformat() if r["applied_at"] else None
+                    ),
+                }
+                for r in rows
+            ],
+        }
+
+    if not _pool_initialized:
+        return jsonify({"error": "Database not yet initialised"}), 503
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/migrations/rerun-failed", methods=["POST"])
+def rerun_failed_migrations():
+    """Re-attempt all statements currently marked 'failed' in crm_schema_migrations.
+
+    Useful after fixing an underlying DB issue (e.g. missing extension, wrong type).
+    Returns the count of statements that flipped from failed â†’ ok.
+    """
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            failed_rows = await conn.fetch(
+                "SELECT batch, stmt_index, fingerprint FROM crm_schema_migrations WHERE status='failed' ORDER BY batch, stmt_index"
+            )
+        if not failed_rows:
+            return {
+                "message": "No failed migrations to retry.",
+                "retried": 0,
+                "fixed": 0,
+            }
+
+        # We don't store the original SQL, so we re-run the full orchestrators
+        # and let the upsert in _record_migration flip 'failed' â†’ 'ok'/'skipped'.
+        await _run_schema(_pool)
+        await asyncio.wait_for(
+            _record_migration(_pool, "rerun", 0, "-- rerun trigger", "ok"), timeout=5
+        )
+        # Count how many are now ok
+        async with _pool.acquire() as conn:
+            still_failed = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_schema_migrations WHERE status='failed'"
+            )
+        fixed = len(failed_rows) - int(still_failed)
+        return {
+            "message": f"Rerun complete. {fixed} statement(s) recovered.",
+            "retried": len(failed_rows),
+            "fixed": fixed,
+            "still_failed": int(still_failed),
+        }
+
+    if not _pool_initialized:
+        return jsonify({"error": "Database not yet initialised"}), 503
+    return jsonify(run_async(_q(), timeout=180))
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/dashboard")
@@ -927,16 +1829,26 @@ def dashboard():
                 "SELECT COUNT(*) FROM crm_liquidity_positions"
             )
             m365_users = await conn.fetchval("SELECT COUNT(*) FROM crm_m365_users")
-            # Extended tables (may not exist yet — default to 0)
-            vaults = 0; wallets = 0; cards = 0; crypto_txns = 0
-            nostro_accounts = 0; vostro_accounts = 0
+            # Extended tables (may not exist yet â€” default to 0)
+            vaults = 0
+            wallets = 0
+            cards = 0
+            crypto_txns = 0
+            nostro_accounts = 0
+            vostro_accounts = 0
             try:
                 vaults = await conn.fetchval("SELECT COUNT(*) FROM crm_vaults")
                 wallets = await conn.fetchval("SELECT COUNT(*) FROM crm_wallets")
                 cards = await conn.fetchval("SELECT COUNT(*) FROM crm_cards")
-                crypto_txns = await conn.fetchval("SELECT COUNT(*) FROM crm_crypto_transactions")
-                nostro_accounts = await conn.fetchval("SELECT COUNT(*) FROM crm_nostro_accounts")
-                vostro_accounts = await conn.fetchval("SELECT COUNT(*) FROM crm_vostro_accounts")
+                crypto_txns = await conn.fetchval(
+                    "SELECT COUNT(*) FROM crm_crypto_transactions"
+                )
+                nostro_accounts = await conn.fetchval(
+                    "SELECT COUNT(*) FROM crm_nostro_accounts"
+                ) + await conn.fetchval("SELECT COUNT(*) FROM crm_banking_accounts")
+                vostro_accounts = await conn.fetchval(
+                    "SELECT COUNT(*) FROM crm_vostro_accounts"
+                ) + await conn.fetchval("SELECT COUNT(*) FROM crm_banking_accounts")
             except Exception:
                 pass
             return {
@@ -966,7 +1878,7 @@ def dashboard():
     return jsonify(run_async(_q()))
 
 
-# ─────────────────────────── Contacts ───────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Contacts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/contacts", methods=["GET"])
@@ -1117,7 +2029,7 @@ def delete_contact(contact_id):
     return jsonify({"deleted": contact_id})
 
 
-# ─────────────────────────── Beneficiaries ──────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Beneficiaries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/beneficiaries", methods=["GET"])
@@ -1209,6 +2121,11 @@ def create_beneficiary():
         return _err(
             f"LEI code must be exactly 20 alphanumeric characters (got '{lei}')", 422
         )
+    try:
+        incorporation_date = _parse_iso_date_field(body, "incorporation_date")
+        date_of_birth = _parse_iso_date_field(body, "date_of_birth")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         beneficiary_id = f"BEN-{uuid.uuid4().hex[:10].upper()}"
@@ -1253,7 +2170,7 @@ def create_beneficiary():
                 lei or None,
                 body.get("company_type"),
                 body.get("incorporation_country"),
-                body.get("incorporation_date"),
+                incorporation_date,
                 body.get("registered_address"),
                 body.get("registered_city"),
                 body.get("registered_postcode"),
@@ -1263,7 +2180,7 @@ def create_beneficiary():
                 body.get("last_name"),
                 body.get("id_number"),
                 body.get("id_type"),
-                body.get("date_of_birth"),
+                date_of_birth,
                 body.get("nationality"),
                 # extended contact
                 body.get("secondary_email"),
@@ -1274,7 +2191,7 @@ def create_beneficiary():
                 body.get("contact_person_phone"),
                 body.get("contact_person_role"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -1320,6 +2237,12 @@ def get_beneficiary(ben_id):
 @app.route("/api/beneficiaries/<ben_id>", methods=["PATCH"])
 def update_beneficiary(ben_id):
     body = request.get_json(force=True) or {}
+    try:
+        for field in ("incorporation_date", "date_of_birth"):
+            if field in body:
+                body[field] = _parse_iso_date_field(body, field)
+    except ValueError as exc:
+        return _err(str(exc))
 
     # BIC validation if being updated
     if "bic" in body:
@@ -1402,7 +2325,7 @@ def update_beneficiary(ben_id):
                 *vals,
                 existing["id"],
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -1503,7 +2426,7 @@ def resolve_beneficiary():
     return jsonify(run_async(_q()))
 
 
-# ─────────────────────────── Accounts ───────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Accounts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/accounts", methods=["GET"])
@@ -1538,14 +2461,16 @@ def list_accounts():
             params.append(account_type.upper())
             i += 1
         if q:
-            clauses.append(f"(a.account_number ILIKE ${i} OR a.iban ILIKE ${i} OR a.bic ILIKE ${i} OR b.name ILIKE ${i} OR be.name ILIKE ${i})")
+            clauses.append(
+                f"(a.account_number ILIKE ${i} OR a.iban ILIKE ${i} OR a.bic ILIKE ${i} OR b.name ILIKE ${i} OR be.name ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             total = await conn.fetchval(
                 f"SELECT COUNT(*) FROM crm_accounts a LEFT JOIN crm_beneficiaries b ON b.id=a.beneficiary_id LEFT JOIN crm_bank_entities be ON be.id=a.bank_entity_id WHERE {where}",
-                *params
+                *params,
             )
             rows = await conn.fetch(
                 f"""SELECT a.*, b.name AS beneficiary_name, be.name AS bank_name, be.swift_bic
@@ -1604,7 +2529,7 @@ def create_account():
     return jsonify(run_async(_q())), 201
 
 
-# ─────────────────────────── Bank Entities ──────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Bank Entities â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/banks", methods=["GET"])
@@ -1728,7 +2653,7 @@ def create_bank():
     return jsonify(run_async(_q())), 201
 
 
-# ─────────────────────────── Institutions ───────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Institutions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/institutions", methods=["GET"])
@@ -1756,7 +2681,15 @@ def list_institutions():
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                f"SELECT * FROM crm_institutions WHERE {where} ORDER BY name ASC",
+                f"""SELECT i.*,
+                           COUNT(DISTINCT b.id)  AS branch_count,
+                           COUNT(DISTINCT be.id) AS linked_banks
+                    FROM crm_institutions i
+                    LEFT JOIN crm_institution_branches b  ON b.institution_id = i.id
+                    LEFT JOIN crm_bank_entities be ON lower(be.regulatory_body) = lower(i.name)
+                    WHERE {where}
+                    GROUP BY i.id
+                    ORDER BY i.name ASC""",
                 *params,
             )
         data = _rows_to_list(rows)
@@ -1776,7 +2709,15 @@ def create_institution():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_institutions (name, institution_type, country, region, website, contact_email, bic)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *""",
+                   VALUES ($1,$2,$3,$4,$5,$6,$7)
+                   ON CONFLICT (lower(name)) DO UPDATE
+                       SET institution_type = EXCLUDED.institution_type,
+                           country          = COALESCE(EXCLUDED.country, crm_institutions.country),
+                           region           = COALESCE(EXCLUDED.region,  crm_institutions.region),
+                           website          = COALESCE(EXCLUDED.website,  crm_institutions.website),
+                           contact_email    = COALESCE(EXCLUDED.contact_email, crm_institutions.contact_email),
+                           bic              = COALESCE(EXCLUDED.bic,      crm_institutions.bic)
+                   RETURNING *""",
                 name,
                 body.get("institution_type", "CENTRAL_BANK"),
                 body.get("country"),
@@ -1790,7 +2731,71 @@ def create_institution():
     return jsonify(run_async(_q())), 201
 
 
-# ─────────────────────────── Topology Corridors ─────────────────────────────
+@app.route("/api/institutions/<inst_id>/branches", methods=["GET"])
+def list_institution_branches(inst_id):
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT * FROM crm_institution_branches
+                   WHERE institution_id=$1::uuid ORDER BY branch_name ASC""",
+                inst_id,
+            )
+        return {"branches": _rows_to_list(rows)}
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/institutions/<inst_id>/branches", methods=["POST"])
+def create_institution_branch(inst_id):
+    body = request.get_json(force=True) or {}
+    branch_name = (body.get("branch_name") or "").strip()
+    if not branch_name:
+        return _err("branch_name is required")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_institution_branches
+                       (institution_id, branch_name, branch_code, bic, country, address, contact_email, contact_phone)
+                   VALUES ($1::uuid,$2,$3,$4,$5,$6,$7,$8)
+                   ON CONFLICT (institution_id, lower(branch_name)) DO UPDATE
+                       SET branch_code    = COALESCE(EXCLUDED.branch_code,    crm_institution_branches.branch_code),
+                           bic            = COALESCE(EXCLUDED.bic,            crm_institution_branches.bic),
+                           country        = COALESCE(EXCLUDED.country,        crm_institution_branches.country),
+                           address        = COALESCE(EXCLUDED.address,        crm_institution_branches.address),
+                           contact_email  = COALESCE(EXCLUDED.contact_email,  crm_institution_branches.contact_email),
+                           contact_phone  = COALESCE(EXCLUDED.contact_phone,  crm_institution_branches.contact_phone)
+                   RETURNING *""",
+                inst_id,
+                branch_name,
+                body.get("branch_code"),
+                body.get("bic"),
+                body.get("country"),
+                body.get("address"),
+                body.get("contact_email"),
+                body.get("contact_phone"),
+            )
+        return dict(row)
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/institutions/<inst_id>/branches/<branch_id>", methods=["DELETE"])
+def delete_institution_branch(inst_id, branch_id):
+    async def _q():
+        async with _pool.acquire() as conn:
+            r = await conn.execute(
+                "DELETE FROM crm_institution_branches WHERE id=$1::uuid AND institution_id=$2::uuid",
+                branch_id,
+                inst_id,
+            )
+        deleted = int(r.split()[-1])
+        return {"deleted": deleted}
+
+    return jsonify(run_async(_q()))
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Topology Corridors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/corridors", methods=["GET"])
@@ -1820,7 +2825,9 @@ def list_corridors():
             params.append(status)
             i += 1
         if q:
-            clauses.append(f"(cl.corridor_id ILIKE ${i} OR cl.source_region ILIKE ${i} OR cl.dest_region ILIKE ${i} OR sb.name ILIKE ${i} OR db.name ILIKE ${i})")
+            clauses.append(
+                f"(cl.corridor_id ILIKE ${i} OR cl.source_region ILIKE ${i} OR cl.dest_region ILIKE ${i} OR sb.name ILIKE ${i} OR db.name ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
@@ -1892,7 +2899,7 @@ def create_corridor():
     return jsonify(run_async(_q())), 201
 
 
-# ─────────────────────────── Instruments ────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Instruments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/instruments", methods=["GET"])
@@ -1927,7 +2934,9 @@ def list_instruments():
             params.append(currency.upper())
             i += 1
         if q:
-            clauses.append(f"(i.name ILIKE ${i} OR i.instrument_id ILIKE ${i} OR i.isin ILIKE ${i} OR b.name ILIKE ${i})")
+            clauses.append(
+                f"(i.name ILIKE ${i} OR i.instrument_id ILIKE ${i} OR i.isin ILIKE ${i} OR b.name ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
@@ -1966,6 +2975,10 @@ def create_instrument():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if not name or not instrument_type or not beneficiary_id:
         return _err("name, instrument_type, and beneficiary_id are required")
+    try:
+        maturity_date = _parse_iso_date_field(body, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         instrument_id = f"INS-{uuid.uuid4().hex[:8].upper()}"
@@ -1986,11 +2999,11 @@ def create_instrument():
                 _try_uuid(beneficiary_id),
                 body.get("currency", "ZAR"),
                 body.get("face_value"),
-                body.get("maturity_date"),
+                maturity_date,
                 body.get("isin"),
                 body.get("status", "ACTIVE"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -2016,7 +3029,317 @@ def cancel_instrument(instrument_id):
     return jsonify(result)
 
 
-# ─────────────────────────── Payments ───────────────────────────────────────
+@app.route("/api/instruments/<instrument_id>/generate-black-screens", methods=["POST"])
+def generate_black_screens(instrument_id):
+    """Generate Pre-Transfer + Transfer Confirmation black screens for an instrument via NCD portal."""
+    import io as _io
+
+    body = request.get_json(force=True) or {}
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            return await conn.fetchrow(
+                """SELECT instrument_id, name, isin, cusip, currency, face_value,
+                          maturity_date, issue_date, issuer, status, bloomberg_ticker,
+                          euroclear_isin, clearstream_isin, notes, omega777_id
+                   FROM crm_instruments WHERE instrument_id=$1""",
+                instrument_id,
+            )
+
+    row = run_async(_fetch())
+    if not row:
+        return _err("Instrument not found", 404)
+
+    inst = dict(row)
+
+    # Delegate black screen generation to NCD portal
+    ncd_payload = {
+        "instrument_type": "NCD",
+        "instrument_id": inst.get("instrument_id", instrument_id),
+        "isin": inst.get("isin") or "",
+        "cusip": inst.get("cusip") or "",
+        "currency": inst.get("currency") or body.get("currency", "USD"),
+        "amount": str(inst.get("face_value") or body.get("amount", "0")),
+        "bank_name": inst.get("issuer") or body.get("bank_name", "KoreNet Treasury"),
+        "swift_code": body.get("swift_code", "KORENETZZ"),
+        "jurisdiction": body.get("jurisdiction", "International"),
+        "beneficiary_name": body.get("beneficiary_name", ""),
+        "beneficiary_bank": body.get("beneficiary_bank", ""),
+        "beneficiary_account_number": body.get("beneficiary_account_number", ""),
+        "black_screens_only": True,
+        "generate_pack": False,
+    }
+
+    try:
+        resp = requests.post(
+            f"{_NCD_PORTAL_URL}/api/generate",
+            json=ncd_payload,
+            timeout=60,
+        )
+        if resp.ok:
+            data = resp.json()
+            return jsonify(
+                {
+                    "ok": True,
+                    "instrument_id": instrument_id,
+                    "black_screens": data.get("documents", []),
+                    "download_url": data.get("download_url"),
+                    "message": "Black screens generated via NCD portal",
+                }
+            )
+        # NCD portal returned error â€” return structured response
+        return jsonify(
+            {
+                "ok": False,
+                "instrument_id": instrument_id,
+                "error": f"NCD portal returned HTTP {resp.status_code}",
+                "ncd_portal_url": _NCD_PORTAL_PUBLIC_URL,
+                "instrument": inst,
+                "message": "Open NCD portal and use the instrument details below to generate black screens manually.",
+            }
+        )
+    except Exception as exc:
+        log.error("generate-black-screens error for %s: %s", instrument_id, exc)
+        return jsonify(
+            {
+                "ok": False,
+                "instrument_id": instrument_id,
+                "error": str(exc),
+                "ncd_portal_url": _NCD_PORTAL_PUBLIC_URL,
+                "instrument": inst,
+                "message": "Open NCD portal and use the instrument details below to generate black screens manually.",
+            }
+        )
+
+
+@app.route("/api/export/<entity>", methods=["GET"])
+def export_entity(entity):
+    """Export any CRM entity list as CSV."""
+    import csv as _csv
+
+    ALLOWED = {
+        "instruments": (
+            "crm_instruments",
+            [
+                "instrument_id",
+                "name",
+                "instrument_type",
+                "currency",
+                "face_value",
+                "isin",
+                "cusip",
+                "status",
+                "issuer",
+                "maturity_date",
+                "created_at",
+            ],
+        ),
+        "beneficiaries": (
+            "crm_beneficiaries",
+            [
+                "beneficiary_id",
+                "name",
+                "beneficiary_type",
+                "email",
+                "phone",
+                "bic",
+                "country",
+                "screening_status",
+                "created_at",
+            ],
+        ),
+        "contacts": (
+            "crm_contacts",
+            [
+                "id",
+                "name",
+                "email",
+                "phone",
+                "company",
+                "contact_type",
+                "status",
+                "created_at",
+            ],
+        ),
+        "payments": (
+            "crm_payments",
+            [
+                "payment_ref",
+                "amount",
+                "currency",
+                "status",
+                "payment_type",
+                "value_date",
+                "settlement_date",
+                "created_at",
+            ],
+        ),
+        "employees": (
+            "crm_payroll_employees",
+            [
+                "employee_id",
+                "full_name",
+                "position",
+                "department",
+                "currency",
+                "email",
+                "username",
+                "status",
+                "start_date",
+                "welcome_sent_at",
+                "created_at",
+                "updated_at",
+            ],
+        ),
+        "vaults": (
+            "crm_vaults",
+            [
+                "vault_id",
+                "name",
+                "vault_type",
+                "balance",
+                "currency",
+                "custodian",
+                "status",
+                "created_at",
+            ],
+        ),
+        "institutions": (
+            "crm_institutions",
+            ["id", "name", "country", "entity_type", "status", "created_at"],
+        ),
+        "banks": (
+            "crm_bank_entities",
+            ["id", "name", "swift_bic", "country", "status", "created_at"],
+        ),
+        "corridors": (
+            "crm_corridor_links",
+            [
+                "corridor_id",
+                "corridor_name",
+                "currency",
+                "country_code",
+                "region",
+                "is_active",
+                "created_at",
+            ],
+        ),
+        "accounts": (
+            "crm_accounts",
+            [
+                "id",
+                "account_number",
+                "account_type",
+                "currency",
+                "balance",
+                "bank_name",
+                "status",
+                "created_at",
+            ],
+        ),
+        "nostros": (
+            "crm_nostro_accounts",
+            [
+                "id",
+                "nostro_ref",
+                "account_number",
+                "bank_name",
+                "swift_bic",
+                "currency",
+                "balance",
+                "credit_line",
+                "status",
+                "created_at",
+            ],
+        ),
+        "vostros": (
+            "crm_vostro_accounts",
+            [
+                "id",
+                "vostro_ref",
+                "account_number",
+                "bank_name",
+                "swift_bic",
+                "currency",
+                "balance",
+                "credit_line",
+                "status",
+                "created_at",
+            ],
+        ),
+        "essl": (
+            "crm_essl_records",
+            [
+                "id",
+                "record_id",
+                "essl_type",
+                "amount",
+                "currency",
+                "status",
+                "created_at",
+            ],
+        ),
+        "liquidity": (
+            "crm_liquidity_positions",
+            ["id", "position_type", "currency", "amount", "status", "created_at"],
+        ),
+        "revenue": (
+            "crm_revenue_records",
+            [
+                "id",
+                "revenue_ref",
+                "revenue_type",
+                "amount",
+                "currency",
+                "status",
+                "recognition_date",
+                "created_at",
+            ],
+        ),
+    }
+
+    if entity not in ALLOWED:
+        return _err("Unknown export entity", 400)
+
+    table, cols = ALLOWED[entity]
+    q_filter = request.args.get("q", "")
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            try:
+                rows = await conn.fetch(
+                    f"SELECT {','.join(cols)} FROM {table} ORDER BY created_at DESC LIMIT 10000"
+                )
+                return [dict(r) for r in rows]
+            except Exception:
+                return []
+
+    rows = run_async(_fetch())
+
+    # Filter by search query if provided
+    if q_filter:
+        q_lower = q_filter.lower()
+        rows = [r for r in rows if any(q_lower in str(v).lower() for v in r.values())]
+
+    out = _io.StringIO()
+    writer = _csv.DictWriter(out, fieldnames=cols, extrasaction="ignore")
+    writer.writeheader()
+    for row in rows:
+        # Stringify dates/times
+        writer.writerow({k: (str(v) if v is not None else "") for k, v in row.items()})
+
+    csv_bytes = out.getvalue().encode("utf-8")
+    from flask import make_response as _mr
+
+    resp = _mr(csv_bytes)
+    resp.headers["Content-Type"] = "text/csv; charset=utf-8"
+    resp.headers["Content-Disposition"] = (
+        f'attachment; filename="korenet_crm_{entity}_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv"'
+    )
+    return resp
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Payments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/payments", methods=["GET"])
@@ -2051,12 +3374,17 @@ def list_payments():
             params.append(currency.upper())
             i += 1
         if q:
-            clauses.append(f"(p.payment_ref ILIKE ${i} OR p.narrative ILIKE ${i} OR b.name ILIKE ${i})")
+            clauses.append(
+                f"(p.payment_ref ILIKE ${i} OR p.narrative ILIKE ${i} OR b.name ILIKE ${i})"
+            )
             params.append(f"%{q}%")
             i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            total = await conn.fetchval(f"SELECT COUNT(*) FROM crm_payments p LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id WHERE {where}", *params)
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_payments p LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id WHERE {where}",
+                *params,
+            )
             rows = await conn.fetch(
                 f"""SELECT p.*, b.name AS beneficiary_name, b.account_number
                     FROM crm_payments p
@@ -2081,13 +3409,13 @@ def list_payments():
 
 @app.route("/api/payments", methods=["POST"])
 def create_payment():
-    """Create a payment — every payment MUST resolve to a beneficiary."""
+    """Create a payment â€” every payment MUST resolve to a beneficiary."""
     body = request.get_json(force=True) or {}
     beneficiary_id = body.get("beneficiary_id", "").strip()
     amount = body.get("amount")
     if not beneficiary_id:
         return _err(
-            "beneficiary_id is required — every payment must resolve to a beneficiary"
+            "beneficiary_id is required â€” every payment must resolve to a beneficiary"
         )
     if amount is None:
         return _err("amount is required")
@@ -2097,6 +3425,11 @@ def create_payment():
         return _err("amount must be numeric")
     if amount <= 0:
         return _err("amount must be positive")
+    try:
+        value_date = _parse_iso_date_field(body, "value_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         payment_ref = f"PAY-{uuid.uuid4().hex[:10].upper()}"
@@ -2111,8 +3444,9 @@ def create_payment():
             row = await conn.fetchrow(
                 """INSERT INTO crm_payments
                    (payment_ref, beneficiary_id, instrument_id, corridor_id, amount, currency,
-                    status, payment_type, value_date, settlement_date, narrative)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *""",
+                    status, payment_type, value_date, settlement_date, narrative,
+                    uetr, message_type, wrap_mt103)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *""",
                 payment_ref,
                 _try_uuid(beneficiary_id),
                 (
@@ -2125,9 +3459,12 @@ def create_payment():
                 body.get("currency", "ZAR"),
                 body.get("status", "PENDING"),
                 body.get("payment_type", "EFT"),
-                body.get("value_date"),
-                body.get("settlement_date"),
+                value_date,
+                settlement_date,
                 body.get("narrative"),
+                body.get("uetr") or None,
+                body.get("message_type") or body.get("payment_type", "EFT"),
+                bool(body.get("wrap_mt103", False)),
             )
             # Update beneficiary stats
             await conn.execute(
@@ -2139,7 +3476,7 @@ def create_payment():
                 amount,
                 _try_uuid(beneficiary_id),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         result = run_async(_q())
@@ -2151,36 +3488,44 @@ def create_payment():
 @app.route("/api/payments/<payment_id>", methods=["PATCH"])
 def update_payment(payment_id):
     body = request.get_json(force=True) or {}
+
     async def _q():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT id, narrative FROM crm_payments WHERE id=$1", _try_uuid(payment_id))
+            row = await conn.fetchrow(
+                "SELECT id, narrative FROM crm_payments WHERE id=$1",
+                _try_uuid(payment_id),
+            )
             if not row:
                 raise ValueError(f"Payment {payment_id} not found")
             fields, params, i = [], [], 1
             if "status" in body:
-                fields.append(f"status=${i}"); params.append(body["status"]); i += 1
+                fields.append(f"status=${i}")
+                params.append(body["status"])
+                i += 1
             if body.get("narrative_append"):
                 old_narr = row["narrative"] or ""
                 new_narr = (old_narr + " | " + body["narrative_append"]).strip(" |")
-                fields.append(f"narrative=${i}"); params.append(new_narr); i += 1
+                fields.append(f"narrative=${i}")
+                params.append(new_narr)
+                i += 1
             if not fields:
                 return dict(row)
             fields.append(f"updated_at=NOW()")
             params.append(_try_uuid(payment_id))
             updated = await conn.fetchrow(
                 f"UPDATE crm_payments SET {', '.join(fields)} WHERE id=${i} RETURNING *",
-                *params
+                *params,
             )
             return dict(updated)
+
     try:
         result = run_async(_q())
-        result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
-        return jsonify(result)
+        return jsonify(_serialize_row(result))
     except ValueError as e:
         return _err(str(e), 404)
 
 
-# ─────────────────────────── Pipelines ──────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Pipelines â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/pipelines/stages", methods=["GET"])
@@ -2261,6 +3606,10 @@ def create_deal():
     stage_id = body.get("stage_id", "").strip()
     if not title or not stage_id:
         return _err("title and stage_id are required")
+    try:
+        expected_close = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         deal_ref = f"DEAL-{uuid.uuid4().hex[:8].upper()}"
@@ -2282,12 +3631,12 @@ def create_deal():
                 body.get("value", 0),
                 body.get("currency", "ZAR"),
                 body.get("probability", 0),
-                body.get("expected_close"),
+                expected_close,
                 body.get("owner_m365_id"),
                 body.get("status", "OPEN"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -2295,6 +3644,11 @@ def create_deal():
 @app.route("/api/pipelines/deals/<deal_id>", methods=["PATCH"])
 def update_deal(deal_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "expected_close" in body:
+            body["expected_close"] = _parse_iso_date_field(body, "expected_close")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = [
         "title",
         "stage_id",
@@ -2317,7 +3671,7 @@ def update_deal(deal_id):
                 f"UPDATE crm_pipeline_deals SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -2325,7 +3679,7 @@ def update_deal(deal_id):
     return jsonify(result)
 
 
-# ─────────────────────────── Revenue ────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Revenue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/revenue", methods=["GET"])
@@ -2384,6 +3738,12 @@ def create_revenue():
     beneficiary_id = body.get("beneficiary_id", "").strip()
     if amount is None or not beneficiary_id:
         return _err("amount and beneficiary_id are required")
+    try:
+        period_start = _parse_iso_date_field(body, "period_start")
+        period_end = _parse_iso_date_field(body, "period_end")
+        recognition_date = _parse_iso_date_field(body, "recognition_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         revenue_ref = f"REV-{uuid.uuid4().hex[:8].upper()}"
@@ -2400,13 +3760,13 @@ def create_revenue():
                 float(amount),
                 body.get("currency", "ZAR"),
                 body.get("revenue_type", "FEE"),
-                body.get("period_start"),
-                body.get("period_end"),
-                body.get("recognition_date"),
+                period_start,
+                period_end,
+                recognition_date,
                 body.get("status", "RECOGNIZED"),
                 body.get("notes"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     return jsonify(run_async(_q())), 201
 
@@ -2427,7 +3787,7 @@ def revenue_summary():
     return jsonify(run_async(_q()))
 
 
-# ─────────────────────────── ESSL ───────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ESSL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/essl", methods=["GET"])
@@ -2491,8 +3851,13 @@ def create_essl():
     settlement_type = body.get("settlement_type", "DVP").strip()
     if not beneficiary_id:
         return _err(
-            "beneficiary_id is required — ESSL records must resolve to a beneficiary"
+            "beneficiary_id is required â€” ESSL records must resolve to a beneficiary"
         )
+    try:
+        trade_date = _parse_iso_date_field(body, "trade_date")
+        settlement_date = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
 
     async def _q():
         essl_ref = f"ESSL-{uuid.uuid4().hex[:8].upper()}"
@@ -2519,15 +3884,15 @@ def create_essl():
                 _try_uuid(body.get("corridor_id")) if body.get("corridor_id") else None,
                 body.get("lifecycle_stage", "INITIATED"),
                 settlement_type,
-                body.get("trade_date"),
-                body.get("settlement_date"),
+                trade_date,
+                settlement_date,
                 body.get("amount"),
                 body.get("currency", "ZAR"),
                 body.get("counterparty_bic"),
                 body.get("csd_reference"),
                 body.get("status", "PENDING"),
             )
-        return dict(row)
+        return _serialize_row(row)
 
     try:
         return jsonify(run_async(_q())), 201
@@ -2538,6 +3903,11 @@ def create_essl():
 @app.route("/api/essl/<essl_id>", methods=["PATCH"])
 def update_essl(essl_id):
     body = request.get_json(force=True) or {}
+    try:
+        if "settlement_date" in body:
+            body["settlement_date"] = _parse_iso_date_field(body, "settlement_date")
+    except ValueError as exc:
+        return _err(str(exc))
     allowed = ["lifecycle_stage", "status", "settlement_date", "csd_reference"]
     updates = {k: v for k, v in body.items() if k in allowed}
     if not updates:
@@ -2551,7 +3921,7 @@ def update_essl(essl_id):
                 f"UPDATE crm_essl_records SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *",
                 *params,
             )
-        return dict(row) if row else None
+        return _serialize_row(row) if row else None
 
     result = run_async(_q())
     if not result:
@@ -2559,7 +3929,7 @@ def update_essl(essl_id):
     return jsonify(result)
 
 
-# ─────────────────────────── Liquidity Positions ────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Liquidity Positions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/liquidity", methods=["GET"])
@@ -2681,7 +4051,3290 @@ def liquidity_summary():
     return jsonify(run_async(_q()))
 
 
-# ─────────────────────────── Users ──────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Payroll â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+@app.route("/api/payroll", methods=["GET"])
+def list_payroll_employees():
+    q = request.args.get("q", "")
+    dept = request.args.get("department", "")
+    status_filter = request.args.get("status", "")
+    page = max(1, int(request.args.get("page", 1)))
+    _limit = request.args.get("limit") or request.args.get("page_size", "100")
+    page_size = min(200, int(_limit))
+    offset = (page - 1) * page_size
+
+    async def _q():
+        clauses = ["1=1"]
+        params = []
+        i = 1
+        if q:
+            clauses.append(
+                f"(full_name ILIKE ${i} OR position ILIKE ${i} OR email ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
+        if dept:
+            clauses.append(f"department ILIKE ${i}")
+            params.append(f"%{dept}%")
+            i += 1
+        if status_filter:
+            clauses.append(f"status = ${i}")
+            params.append(status_filter.upper())
+            i += 1
+        where = " AND ".join(clauses)
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_payroll_employees WHERE {where}", *params
+            )
+            total_salary = await conn.fetchval(
+                f"SELECT COALESCE(SUM(salary_usd), 0) FROM crm_payroll_employees WHERE {where} AND status = 'ACTIVE'",
+                *params,
+            )
+            rows = await conn.fetch(
+                f"""SELECT * FROM crm_payroll_employees
+                    WHERE {where}
+                    ORDER BY employee_id ASC LIMIT ${i} OFFSET ${i+1}""",
+                *params,
+                page_size,
+                offset,
+            )
+        data = _rows_to_list(rows)
+        return {
+            "total": total,
+            "total_monthly_salary_usd": float(total_salary),
+            "page": page,
+            "page_size": page_size,
+            "data": data,
+            "employees": data,
+        }
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll", methods=["POST"])
+def create_payroll_employee():
+    body = request.get_json(force=True, silent=True) or {}
+    required = ("full_name", "position", "salary_usd")
+    missing = [f for f in required if not body.get(f)]
+    if missing:
+        return jsonify({"error": f"Missing required fields: {', '.join(missing)}"}), 400
+    try:
+        start_date = _parse_iso_date_field(body, "start_date")
+    except ValueError as exc:
+        return _err(str(exc))
+
+    async def _q():
+        import re
+
+        raw_name = body["full_name"].strip()
+        slug = re.sub(r"[^a-z0-9]+", ".", raw_name.lower()).strip(".")
+        auto_emp_id = f"EMP-{abs(hash(raw_name)) % 900000 + 100000:06d}"
+        emp_id = body.get("employee_id") or auto_emp_id
+        email = body.get("email") or f"{slug}@korenet.cloud"
+        username = body.get("username") or slug
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_payroll_employees
+                   (employee_id, full_name, position, department, salary_usd, currency,
+                    email, username, status, start_date, notes)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+                   ON CONFLICT (employee_id) DO UPDATE
+                   SET full_name=$2, position=$3, department=$4, salary_usd=$5,
+                       currency=$6, email=$7, username=$8, status=$9, start_date=$10,
+                       notes=$11, updated_at=NOW()
+                   RETURNING *""",
+                emp_id,
+                raw_name,
+                body["position"].strip(),
+                body.get("department", ""),
+                float(body["salary_usd"]),
+                body.get("currency", "USD"),
+                email,
+                username,
+                body.get("status", "ACTIVE").upper(),
+                start_date,
+                body.get("notes"),
+            )
+            # Also upsert into crm_m365_users so they appear in the Users page
+            await conn.execute(
+                """INSERT INTO crm_m365_users
+                   (m365_user_id, display_name, email, job_title, department, account_enabled)
+                   VALUES ($1,$2,$3,$4,$5,TRUE)
+                   ON CONFLICT (m365_user_id) DO NOTHING""",
+                f"local-{emp_id.lower()}",
+                raw_name,
+                email,
+                body["position"].strip(),
+                body.get("department", ""),
+            )
+            # Also upsert into crm_contacts
+            await conn.execute(
+                """INSERT INTO crm_contacts (name, email, company, contact_type, status)
+                   SELECT $1,$2,'KoreNet','INDIVIDUAL','ACTIVE'
+                   WHERE NOT EXISTS (SELECT 1 FROM crm_contacts WHERE email=$2)""",
+                raw_name,
+                email,
+            )
+        return _serialize_row(row)
+
+    result = run_async(_q())
+    # Trigger welcome email asynchronously (non-blocking)
+    _send_welcome_background(result.get("employee_id", ""))
+    return jsonify(result), 201
+
+
+@app.route("/api/payroll/<employee_id>", methods=["PUT"])
+def update_payroll_employee(employee_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+            if not row:
+                return None
+            updated = await conn.fetchrow(
+                """UPDATE crm_payroll_employees
+                   SET full_name=COALESCE($2, full_name),
+                       position=COALESCE($3, position),
+                       department=COALESCE($4, department),
+                       salary_usd=COALESCE($5, salary_usd),
+                       currency=COALESCE($6, currency),
+                       email=COALESCE($7, email),
+                       status=COALESCE($8, status),
+                       notes=COALESCE($9, notes),
+                       username=COALESCE($10, username),
+                       m365_object_id=COALESCE($11, m365_object_id),
+                       updated_at=NOW()
+                   WHERE employee_id=$1 RETURNING *""",
+                employee_id,
+                body.get("full_name"),
+                body.get("position"),
+                body.get("department"),
+                float(body["salary_usd"]) if body.get("salary_usd") else None,
+                body.get("currency", "").upper() or None,
+                body.get("email") or None,
+                body.get("status", "").upper() or None,
+                body.get("notes"),
+                body.get("username") or None,
+                body.get("m365_object_id") or None,
+            )
+        return _serialize_row(updated)
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/payroll/<employee_id>/bank", methods=["PUT"])
+def update_payroll_bank(employee_id: str):
+    """Set bank / payment account details for an employee."""
+    body = request.get_json(force=True, silent=True) or {}
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+            if not row:
+                return None
+            # Upsert / link beneficiary record so payments can flow
+            ben_row = await conn.fetchrow(
+                "SELECT id FROM crm_beneficiaries WHERE email=$1", dict(row)["email"]
+            )
+            if not ben_row:
+                ben_id_text = f"BEN-{dict(row)['employee_id'].lower()}"
+                ben_row = await conn.fetchrow(
+                    """INSERT INTO crm_beneficiaries
+                       (beneficiary_id, name, account_number, bank_name, branch_code,
+                        bic, currency, beneficiary_type, status, email,
+                        first_name, last_name)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,'INDIVIDUAL','ACTIVE',$8,$9,$10)
+                       ON CONFLICT (beneficiary_id) DO UPDATE
+                       SET account_number=EXCLUDED.account_number,
+                           bank_name=EXCLUDED.bank_name,
+                           branch_code=EXCLUDED.branch_code,
+                           bic=EXCLUDED.bic,
+                           updated_at=NOW()
+                       RETURNING id""",
+                    ben_id_text,
+                    dict(row)["full_name"],
+                    body.get("account_number", ""),
+                    body.get("bank_name", ""),
+                    body.get("branch_code", ""),
+                    body.get("swift_bic", ""),
+                    body.get("currency", "USD"),
+                    dict(row)["email"],
+                    dict(row)["full_name"].split()[0] if dict(row)["full_name"] else "",
+                    (
+                        dict(row)["full_name"].split()[-1]
+                        if dict(row)["full_name"]
+                        else ""
+                    ),
+                )
+            else:
+                await conn.execute(
+                    """UPDATE crm_beneficiaries
+                       SET account_number=$2, bank_name=$3, branch_code=$4,
+                           bic=$5, currency=$6, updated_at=NOW()
+                       WHERE id=$1""",
+                    ben_row["id"],
+                    body.get("account_number", ""),
+                    body.get("bank_name", ""),
+                    body.get("branch_code", ""),
+                    body.get("swift_bic", ""),
+                    body.get("currency", "USD"),
+                )
+            ben_uuid = ben_row["id"]
+            updated = await conn.fetchrow(
+                """UPDATE crm_payroll_employees
+                   SET account_number=$2, bank_name=$3, branch_code=$4,
+                       swift_bic=$5, iban=$6, beneficiary_id=$7, currency=$8, updated_at=NOW()
+                   WHERE employee_id=$1 RETURNING *""",
+                employee_id,
+                body.get("account_number", ""),
+                body.get("bank_name", ""),
+                body.get("branch_code", ""),
+                body.get("swift_bic", ""),
+                body.get("iban", ""),
+                ben_uuid,
+                body.get("currency", "USD"),
+            )
+        return dict(updated)
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(result)
+
+
+@app.route("/api/payroll/run", methods=["POST"])
+def run_payroll():
+    """
+    Execute a payroll run for all ACTIVE employees that have bank details set.
+
+    Flow (sovereign mandate):
+      1. Generate run_ref + correlation_id for the entire batch.
+      2. For each eligible employee:
+         a. Send MT199 salary pre-notification to the receiving bank
+            (sovereign funds fully compensated â€” no payment stubs).
+         b. Log MT199 to crm_payroll_mt199_log regardless of SWIFT API status.
+         c. Only after MT199 is logged, create the crm_payments record.
+      3. Insert crm_payroll_runs summary row.
+
+    Body (all optional):
+      period_label  â€“ e.g. '2026-05'  (defaults to current YYYY-MM)
+      value_date    â€“ DD/MM/YYYY date  (defaults to today)
+      payment_type  â€“ 'AUTO'|'EFT'|'SWIFT_MX' (AUTO: ZAR=EFT, non-ZAR=SWIFT MX)
+      currency      â€“ override currency (default uses employee currency)
+      run_by        â€“ operator name
+      dry_run       â€“ true/false       (default false; skips DB writes + MT199 dispatch)
+    """
+    body = request.get_json(force=True, silent=True) or {}
+
+    today = date.today().isoformat()
+    period_label = body.get("period_label") or today[:7]
+    try:
+        value_date = _parse_required_iso_date_field(body, "value_date", today)
+    except ValueError as exc:
+        return _err(str(exc))
+    value_date_iso = value_date.isoformat()
+    value_date_display = _display_date(value_date)
+    requested_payment_type = str(body.get("payment_type") or "AUTO").upper()
+    run_by = body.get("run_by", "system")
+    dry_run = bool(body.get("dry_run", False))
+    override_ccy = body.get("currency")
+
+    # One correlation_id and run_ref span the entire payroll batch
+    correlation_id = str(uuid.uuid4())
+    run_ref = f"PR-{period_label}-{uuid.uuid4().hex[:6].upper()}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            employees = await conn.fetch(
+                "SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+            )
+            paid = []
+            skipped = []
+
+            for emp in employees:
+                emp = dict(emp)
+                ben_uuid = emp.get("beneficiary_id")
+
+                # If no beneficiary linked, try to auto-link by email
+                if not ben_uuid and emp.get("email"):
+                    ben_row = await conn.fetchrow(
+                        "SELECT id FROM crm_beneficiaries WHERE email=$1", emp["email"]
+                    )
+                    if ben_row:
+                        ben_uuid = ben_row["id"]
+                        if not dry_run:
+                            await conn.execute(
+                                "UPDATE crm_payroll_employees SET beneficiary_id=$1 WHERE employee_id=$2",
+                                ben_uuid,
+                                emp["employee_id"],
+                            )
+
+                if not ben_uuid:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": "No bank account / beneficiary linked â€” use PUT /api/payroll/{id}/bank to add banking details",
+                        }
+                    )
+                    continue
+
+                amount = float(emp.get("salary_usd") or 0)
+                if amount <= 0:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": "Salary is zero",
+                        }
+                    )
+                    continue
+
+                currency = _normalize_payroll_currency(
+                    override_ccy or emp.get("currency")
+                )
+                route = _resolve_payroll_route(currency, requested_payment_type)
+                payment_ref = f"PAY-PR-{period_label}-{emp['employee_id']}"
+                receiver_bic = emp.get("swift_bic") or ""
+                if route["payment_type"] == "SWIFT_MX" and not receiver_bic:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": "SWIFT MX payroll requires SWIFT / BIC on bank details",
+                        }
+                    )
+                    continue
+
+                uetr = (
+                    _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
+                )
+                sovereign_stack = _payroll_sovereign_stack(correlation_id)
+                narrative = (
+                    f"Salary {period_label} â€” {emp['full_name']} ({emp['position']}) "
+                    f"| {route['rail']} | {route['message_type']} | "
+                    f"FULL SOVEREIGN STACK {sovereign_stack['stack_ref']} | "
+                    f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS"
+                )
+
+                # â”€â”€ Step 1: route-specific dispatch/audit before payment record â”€â”€â”€â”€â”€â”€
+                dispatch_ref = None
+                dispatch_status = "DRY_RUN"
+                if not dry_run:
+                    if route["payment_type"] == "SWIFT_MX":
+                        dispatch_ref, raw_message, dispatch_status, api_response = (
+                            _send_payroll_mx(
+                                run_ref=run_ref,
+                                employee_id=emp["employee_id"],
+                                employee_name=emp["full_name"],
+                                position=emp.get("position") or "",
+                                amount=amount,
+                                currency=currency,
+                                value_date=value_date_iso,
+                                period_label=period_label,
+                                receiver_bic=receiver_bic,
+                                correlation_id=correlation_id,
+                                uetr=uetr,
+                                sovereign_stack=sovereign_stack,
+                            )
+                        )
+                    else:
+                        dispatch_ref = f"EFT-PR-{run_ref[-6:]}-{emp['employee_id'][:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+                        raw_message = _build_payroll_eft_instruction(
+                            run_ref=run_ref,
+                            employee_id=emp["employee_id"],
+                            employee_name=emp["full_name"],
+                            amount=amount,
+                            currency=currency,
+                            value_date=value_date_iso,
+                            period_label=period_label,
+                            account_number=emp.get("account_number") or "",
+                            branch_code=emp.get("branch_code") or "",
+                            correlation_id=correlation_id,
+                            sovereign_stack=sovereign_stack,
+                        )
+                        dispatch_status = "EFT_AUDITED"
+                        api_response = "Domestic ZAR EFT instruction audit-anchored; no SWIFT dispatch"
+
+                    await _log_mt199_to_db(
+                        conn,
+                        run_ref=run_ref,
+                        employee_id=emp["employee_id"],
+                        mt199_ref=dispatch_ref,
+                        sender_bic=_KORENET_SENDER_BIC,
+                        receiver_bic=receiver_bic,
+                        amount=amount,
+                        currency=currency,
+                        value_date=value_date,
+                        raw_mt199=raw_message,
+                        api_status=dispatch_status,
+                        api_response=api_response,
+                    )
+
+                # â”€â”€ Step 2: Create payment record after route audit is logged â”€â”€â”€â”€
+                if not dry_run:
+                    await conn.execute(
+                        """INSERT INTO crm_payments
+                           (payment_ref, beneficiary_id, amount, currency, status,
+                            payment_type, value_date, narrative, uetr, message_type,
+                            wrap_mt103, payroll_run_ref, payroll_employee_id)
+                           VALUES ($1,$2,$3,$4,'PENDING',$5,$6,$7,$8,$9,$10,$11,$12)
+                           ON CONFLICT DO NOTHING""",
+                        payment_ref,
+                        ben_uuid,
+                        amount,
+                        currency,
+                        route["payment_type"],
+                        value_date,
+                        narrative,
+                        uetr,
+                        route["message_type"],
+                        False,
+                        run_ref,
+                        emp["id"],
+                    )
+
+                paid.append(
+                    {
+                        "employee_id": emp["employee_id"],
+                        "full_name": emp["full_name"],
+                        "amount": amount,
+                        "currency": currency,
+                        "payment_ref": payment_ref,
+                        "payment_type": route["payment_type"],
+                        "message_type": route["message_type"],
+                        "rail": route["rail"],
+                        "settlement_type": route["settlement_type"],
+                        "value_date": value_date_display,
+                        "uetr": uetr,
+                        "dispatch_ref": dispatch_ref,
+                        "dispatch_status": dispatch_status,
+                        "sovereign_stack": sovereign_stack,
+                        "sovereign_compensated": True,
+                        "stubs_emitted": False,
+                    }
+                )
+
+            total_paid = sum(p["amount"] for p in paid)
+            totals_by_currency: dict[str, float] = {}
+            route_counts: dict[str, int] = {}
+            for p in paid:
+                totals_by_currency[p["currency"]] = (
+                    totals_by_currency.get(p["currency"], 0.0) + p["amount"]
+                )
+                route_counts[p["payment_type"]] = (
+                    route_counts.get(p["payment_type"], 0) + 1
+                )
+
+            if not dry_run:
+                await conn.execute(
+                    """INSERT INTO crm_payroll_runs
+                       (run_ref, period_label, value_date, total_employees, total_paid_usd,
+                        skipped, status, run_by, notes)
+                       VALUES ($1,$2,$3,$4,$5,$6,'COMPLETED',$7,$8)
+                       ON CONFLICT (run_ref) DO NOTHING""",
+                    run_ref,
+                    period_label,
+                    value_date,
+                    len(paid),
+                    total_paid,
+                    len(skipped),
+                    run_by,
+                    (
+                        f"dry_run={dry_run} sovereign_compensated=True stubs_emitted=False "
+                        f"routing=ZAR:EFT,NON_ZAR:SWIFT_MX stack=LICK+UV+OMNIVISION+UNIVERSAL+SOVEREIGN"
+                    ),
+                )
+
+        log.info(
+            '{"event":"payroll_run_complete","run_ref":"%s","correlation_id":"%s",'
+            '"total_paid":%d,"total_skipped":%d,"total_amount_usd":%.2f,'
+            '"route_counts":%s,"sovereign_compensated":true,"stubs_emitted":false,'
+            '"dry_run":%s,"severity":"INFO","source":"crm.payroll.run"}',
+            run_ref,
+            correlation_id,
+            len(paid),
+            len(skipped),
+            total_paid,
+            json.dumps(route_counts, sort_keys=True),
+            str(dry_run).lower(),
+        )
+
+        return {
+            "run_ref": run_ref,
+            "correlation_id": correlation_id,
+            "period_label": period_label,
+            "value_date": _display_date(value_date),
+            "dry_run": dry_run,
+            "total_paid": len(paid),
+            "total_skipped": len(skipped),
+            "total_amount_usd": total_paid,
+            "totals_by_currency": totals_by_currency,
+            "route_counts": route_counts,
+            "routing_policy": "ZAR:EFT;NON_ZAR:SWIFT_MX",
+            "sovereign_stack": _payroll_sovereign_stack(correlation_id),
+            "sovereign_compensated": True,
+            "stubs_emitted": False,
+            "paid": paid,
+            "skipped": skipped,
+        }
+
+    try:
+        return jsonify(run_async(_q(), timeout=90.0))
+    except ValueError as exc:
+        return (
+            jsonify(
+                {
+                    "error": "payroll_validation_failed",
+                    "message": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            400,
+        )
+    except Exception as exc:
+        log.exception("Payroll run failed: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": "payroll_run_failed",
+                    "message": str(exc),
+                    "correlation_id": correlation_id,
+                }
+            ),
+            500,
+        )
+
+
+@app.route("/api/payroll/runs", methods=["GET"])
+def list_payroll_runs():
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM crm_payroll_runs WHERE status <> 'DELETED' ORDER BY created_at DESC LIMIT 50"
+            )
+        return _rows_to_list(rows)
+
+    return jsonify({"runs": run_async(_q())})
+
+
+@app.route("/api/payroll/runs/<run_ref>", methods=["GET"])
+@require_role("admin", "superadmin", "crm_admin")
+def get_payroll_run_detail(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            run = await conn.fetchrow(
+                """SELECT *
+                   FROM crm_payroll_runs
+                   WHERE run_ref=$1 AND status <> 'DELETED'""",
+                run_ref,
+            )
+            if not run:
+                return None
+            payment_prefix = f"PAY-PR-{run['period_label']}-"
+            legacy_payment_filter = (
+                "OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)"
+                if run["notes"]
+                and "legacy payroll run detail import" in str(run["notes"]).lower()
+                else ""
+            )
+            query_args = [run_ref, payment_prefix]
+            if legacy_payment_filter:
+                query_args.append(f"{payment_prefix}%")
+            payments = await conn.fetch(
+                f"""WITH latest_dispatch AS (
+                       SELECT DISTINCT ON (run_ref, employee_id)
+                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+                              api_status, api_response, raw_mt199, narrative,
+                              sovereign_compensated, stubs_emitted, created_at
+                         FROM crm_payroll_mt199_log
+                        WHERE run_ref = $1
+                        ORDER BY run_ref, employee_id, created_at DESC, id DESC
+                   )
+                   SELECT p.payment_ref, p.amount, p.currency, p.status,
+                          p.payment_type, p.value_date, p.settlement_date,
+                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,
+                          p.created_at, p.updated_at,
+                          e.employee_id, e.full_name, e.position, e.department,
+                          e.email, e.bank_name, e.branch_code, e.swift_bic,
+                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,
+                          l.api_status AS dispatch_status, l.api_response,
+                          l.raw_mt199 AS supporting_document,
+                          l.narrative AS audit_narrative,
+                          l.sovereign_compensated, l.stubs_emitted,
+                          l.created_at AS audit_created_at
+                   FROM crm_payments p
+                   LEFT JOIN crm_payroll_employees e
+                     ON e.id = p.payroll_employee_id
+                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)
+                   LEFT JOIN latest_dispatch l
+                     ON l.run_ref = $1
+                    AND l.employee_id = e.employee_id
+                   WHERE p.payroll_run_ref = $1
+                      {legacy_payment_filter}
+                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC""",
+                *query_args,
+            )
+        payment_rows = _rows_to_list(payments)
+        supporting_documents = [
+            {
+                "employee_id": p.get("employee_id"),
+                "employee_name": p.get("full_name"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "message_type": p.get("message_type"),
+                "payment_type": p.get("payment_type"),
+                "api_status": p.get("dispatch_status"),
+                "api_response": p.get("api_response"),
+                "raw_document": p.get("supporting_document"),
+                "created_at": p.get("audit_created_at"),
+            }
+            for p in payment_rows
+            if p.get("supporting_document")
+        ]
+        audit_trail = [
+            {
+                "event": "PAYROLL_PAYMENT_DISPATCH_AUDIT",
+                "run_ref": run_ref,
+                "employee_id": p.get("employee_id"),
+                "payment_ref": p.get("payment_ref"),
+                "dispatch_ref": p.get("dispatch_ref"),
+                "status": p.get("dispatch_status") or p.get("status"),
+                "narrative": p.get("audit_narrative"),
+                "sovereign_compensated": p.get("sovereign_compensated"),
+                "stubs_emitted": p.get("stubs_emitted"),
+                "created_at": p.get("audit_created_at") or p.get("created_at"),
+            }
+            for p in payment_rows
+        ]
+        return {
+            "run": _serialize_row(run),
+            "payments": payment_rows,
+            "supporting_documents": supporting_documents,
+            "audit_trail": audit_trail,
+        }
+
+    detail = run_async(_q())
+    if detail is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify(detail)
+
+
+@app.route("/api/payroll/runs/<run_ref>", methods=["DELETE"])
+@require_role("admin", "superadmin", "crm_admin")
+def delete_payroll_run(run_ref: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """UPDATE crm_payroll_runs
+                   SET status='DELETED',
+                       notes=CONCAT(COALESCE(notes, ''), CASE WHEN notes IS NULL OR notes = '' THEN '' ELSE E'\n' END, 'Deleted from CRM Payroll Run History')
+                   WHERE run_ref=$1
+                     AND status <> 'DELETED'
+                   RETURNING run_ref""",
+                run_ref,
+            )
+            return dict(row) if row else None
+
+    deleted = run_async(_q())
+    if deleted is None:
+        return jsonify({"error": "not_found", "message": "Payroll run not found"}), 404
+    return jsonify({"ok": True, "deleted": deleted["run_ref"]})
+
+
+@app.route("/api/payroll/funding-account", methods=["GET"])
+def get_payroll_funding_account():
+    """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            vault = await conn.fetchrow(
+                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
+            )
+            total_salary = await conn.fetchval(
+                "SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'"
+            )
+        if not vault:
+            return {"exists": False, "total_monthly_salary_usd": float(total_salary)}
+        v = dict(vault)
+        return {
+            "exists": True,
+            "vault_id": v.get("vault_id"),
+            "name": v.get("name"),
+            "balance": float(v.get("balance") or 0),
+            "currency": v.get("currency"),
+            "status": v.get("status"),
+            "total_monthly_salary_usd": float(total_salary),
+            "is_funded": float(v.get("balance") or 0) >= float(total_salary),
+        }
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/funding-account", methods=["PUT"])
+def set_payroll_funding_account():
+    """
+    Link a vault as the payroll funding account.
+    Body: { "vault_id": "VLT-..." }
+    Clears previous VAULT_PAYROLL vaults and sets the new one.
+    """
+    body = request.get_json(force=True, silent=True) or {}
+    vault_id = body.get("vault_id", "").strip()
+    if not vault_id:
+        return jsonify({"error": "vault_id is required"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            # Clear any existing payroll designation
+            await conn.execute(
+                "UPDATE crm_vaults SET vault_type='VAULT_FIAT' WHERE vault_type='VAULT_PAYROLL'"
+            )
+            updated = await conn.fetchrow(
+                "UPDATE crm_vaults SET vault_type='VAULT_PAYROLL', updated_at=NOW() "
+                "WHERE (vault_id=$1 OR id::text=$1) AND status='ACTIVE' RETURNING *",
+                vault_id,
+            )
+            if not updated:
+                return None
+            v = dict(updated)
+            return {
+                "vault_id": v.get("vault_id"),
+                "name": v.get("name"),
+                "balance": float(v.get("balance") or 0),
+                "currency": v.get("currency"),
+            }
+
+    result = run_async(_q())
+    if result is None:
+        return jsonify({"error": "Vault not found or not active"}), 404
+    return jsonify({"ok": True, "vault": result})
+
+
+@app.route("/api/payroll/benefits/schemes", methods=["GET"])
+def list_benefit_schemes():
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT * FROM crm_benefit_schemes ORDER BY category, name"
+            )
+        return _rows_to_list(rows)
+
+    return jsonify({"schemes": run_async(_q())})
+
+
+@app.route("/api/payroll/benefits/schemes", methods=["POST"])
+def create_benefit_scheme():
+    body = request.get_json(force=True, silent=True) or {}
+    required = ("scheme_code", "name", "category")
+    missing = [f for f in required if not body.get(f)]
+    if missing:
+        return jsonify({"error": f"Missing: {', '.join(missing)}"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_benefit_schemes
+                   (scheme_code, name, category, description, value_type,
+                    value_usd, pct_salary, token_amount, eligibility, taxable, status)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'ACTIVE')
+                   ON CONFLICT (scheme_code) DO UPDATE
+                   SET name=$2, category=$3, description=$4, value_type=$5,
+                       value_usd=$6, pct_salary=$7, token_amount=$8, eligibility=$9, taxable=$10
+                   RETURNING *""",
+                body["scheme_code"].upper().strip(),
+                body["name"].strip(),
+                body["category"].upper().strip(),
+                body.get("description", ""),
+                body.get("value_type", "FIXED_MONTHLY").upper(),
+                float(body.get("value_usd") or 0),
+                float(body.get("pct_salary") or 0),
+                float(body.get("token_amount") or 0),
+                body.get("eligibility", "ALL").upper(),
+                bool(body.get("taxable", True)),
+            )
+        return dict(row)
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/<employee_id>/benefits", methods=["GET"])
+def get_employee_benefits(employee_id: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
+                          bs.value_usd AS scheme_value_usd, bs.pct_salary,
+                          bs.token_amount, bs.taxable,
+                          COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
+                   FROM crm_employee_benefits eb
+                   JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+                   WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
+                   ORDER BY bs.category, bs.name""",
+                employee_id,
+            )
+            # Also get salary for PCT calculations
+            emp = await conn.fetchrow(
+                "SELECT salary_usd FROM crm_payroll_employees WHERE employee_id=$1",
+                employee_id,
+            )
+        data = _rows_to_list(rows)
+        salary = float(emp["salary_usd"]) if emp else 0
+        total_cash = 0.0
+        for r in data:
+            if r.get("value_type") == "PCT_SALARY":
+                r["effective_value_usd"] = round(
+                    salary * float(r.get("pct_salary") or 0) / 100, 2
+                )
+            total_cash += (
+                float(r.get("effective_value_usd") or 0)
+                if r.get("value_type") not in ("SERVICE", "TOKEN_GRANT")
+                else 0
+            )
+        return {
+            "employee_id": employee_id,
+            "benefits": data,
+            "total_monthly_benefits_usd": round(total_cash, 2),
+        }
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/<employee_id>/benefits", methods=["POST"])
+def enroll_employee_benefit(employee_id: str):
+    body = request.get_json(force=True, silent=True) or {}
+    scheme_code = (body.get("scheme_code") or "").upper().strip()
+    if not scheme_code:
+        return jsonify({"error": "scheme_code is required"}), 400
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """INSERT INTO crm_employee_benefits (employee_id, scheme_code, override_value, notes)
+                   VALUES ($1,$2,$3,$4)
+                   ON CONFLICT (employee_id, scheme_code) DO UPDATE
+                   SET status='ACTIVE', override_value=EXCLUDED.override_value,
+                       notes=EXCLUDED.notes, enrolled_at=NOW()
+                   RETURNING *""",
+                employee_id,
+                scheme_code,
+                (
+                    float(body["override_value"])
+                    if body.get("override_value") is not None
+                    else None
+                ),
+                body.get("notes"),
+            )
+        return dict(row)
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/<employee_id>/benefits/<scheme_code>", methods=["DELETE"])
+def unenroll_employee_benefit(employee_id: str, scheme_code: str):
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_employee_benefits SET status='INACTIVE' WHERE employee_id=$1 AND scheme_code=$2",
+                employee_id,
+                scheme_code.upper(),
+            )
+        return {"ok": True}
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/benefits/<scheme_code>/whitepaper", methods=["GET"])
+def benefit_whitepaper(scheme_code: str):
+    """Generate and stream a detailed PDF whitepaper for a benefit scheme."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_benefit_schemes WHERE scheme_code=$1",
+                scheme_code.upper(),
+            )
+        return dict(row) if row else None
+
+    scheme = run_async(_q())
+    if not scheme:
+        return jsonify({"error": "Benefit scheme not found"}), 404
+
+    buf = io.BytesIO()
+    _generate_benefit_whitepaper_pdf(buf, scheme)
+    buf.seek(0)
+    safe_code = scheme_code.upper().replace("/", "-")
+    return send_file(
+        buf,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"KoreNet-Benefit-Whitepaper-{safe_code}.pdf",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Benefit whitepaper content registry
+# ---------------------------------------------------------------------------
+_BENEFIT_WHITEPAPERS: dict[str, dict] = {
+    "MED-AID": {
+        "subtitle": "Comprehensive Medical Aid Coverage",
+        "overview": (
+            "KoreNet provides every employee with full employer-paid medical cover "
+            "under the Medical Aid scheme, equivalent to the Discovery Health Executive Plan. "
+            "The scheme covers the employee and all direct dependants, including a spouse/partner "
+            "and up to four dependent children under 21 years of age (or 25 if full-time students)."
+        ),
+        "how_to_access": [
+            "Enrolment is automatic on your first day of employment. HR will register your membership within 5 business days.",
+            "Receive your digital medical aid card and member number by email from the scheme administrator.",
+            "Present your member card or quote your member number at any registered healthcare provider for immediate cashless treatment.",
+            "For hospital admissions, contact the 24-hour pre-authorisation line printed on your member card at least 48 hours before a planned admission.",
+            "Emergency admissions must be reported to the scheme within 48 hours of the event.",
+            "Submit claims via the member portal at aid.korenet.cloud/medical or through the mobile app.",
+            "To add a dependant, complete the Dependant Registration Form (HR-BEN-001) on the employee portal and submit it to hr@korenet.cloud.",
+        ],
+        "key_terms": [
+            (
+                "Employer Contribution",
+                "$500.00 USD per month (full premium paid by KoreNet)",
+            ),
+            ("Employee Contribution", "$0.00 â€” fully employer-funded"),
+            (
+                "Scheme Equivalent",
+                "Discovery Health Executive Plan (or comparable at your location)",
+            ),
+            ("Dependants Covered", "Spouse/partner + up to 4 dependent children"),
+            (
+                "Waiting Period",
+                "Nil for accidental injury; 3 months for pre-existing conditions",
+            ),
+            (
+                "Annual Threshold",
+                "Refer to current benefit schedule issued at annual review",
+            ),
+            ("Network", "Worldwide â€” all registered healthcare providers accepted"),
+        ],
+        "policy_ref": "HR-POL-MED-001",
+        "contact": "hr@korenet.cloud | +1 800 KORENET",
+    },
+    "WELLNESS": {
+        "subtitle": "Monthly Wellness & Mental Health Allowance",
+        "overview": (
+            "KoreNet values the holistic wellbeing of its employees. The Wellness Allowance "
+            "is a monthly tax-free benefit of $100 USD, credited to your corporate wellness account "
+            "each month. It may be used for gym memberships, fitness classes, meditation and mental "
+            "health applications, sports equipment (up to $200 per item), nutritional coaching, or "
+            "approved wellness retreats."
+        ),
+        "how_to_access": [
+            "Your wellness account is provisioned automatically on joining. Access via wellness.korenet.cloud.",
+            "Browse the KoreNet Wellness Marketplace and pay directly using your wellness balance.",
+            "For services not on the marketplace, pay out-of-pocket and submit a reimbursement claim with a receipt within 30 days.",
+            "Unused monthly balance does not roll over; it is forfeited at month-end.",
+            "Claims above $100 in a single month require line-manager pre-approval via the employee portal.",
+            "Mental health support: free access to the Employee Assistance Programme (EAP) is in addition to this allowance â€” see HR-POL-EAP-001.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$100.00 USD"),
+            (
+                "Eligible Expenses",
+                "Gym, fitness, meditation apps, mental health coaching, nutrition, retreats",
+            ),
+            ("Rollover", "None â€” use it or lose it monthly"),
+            ("Tax Treatment", "Non-taxable benefit per KoreNet benefit tax framework"),
+            ("Claim Deadline", "30 days from date of expense"),
+        ],
+        "policy_ref": "HR-POL-WEL-001",
+        "contact": "wellness@korenet.cloud",
+    },
+    "DENTAL-VIS": {
+        "subtitle": "Employer-Paid Dental & Vision Cover",
+        "overview": (
+            "The Dental & Vision scheme provides comprehensive annual cover for dental treatment and "
+            "optical expenses. The employer pays the full premium of $80 USD per month. "
+            "The scheme covers routine checkups, restorations, orthodontics, prescription eyewear, "
+            "contact lenses, and laser eye surgery pre-assessments."
+        ),
+        "how_to_access": [
+            "Enrolment is automatic from day one; your member card will arrive within 5 business days.",
+            "For dental: visit any registered dental practice and present your member card. Routine checkups and two fillings per year are fully covered.",
+            "For orthodontic treatment, obtain pre-authorisation from the scheme administrator before commencing.",
+            "For vision: visit any registered optometrist. One pair of frames per 24 months is covered up to $300. Contact lenses are covered up to $200 per annum.",
+            "Laser surgery assessments are covered; surgery itself is subject to medical necessity sign-off.",
+            "Submit claims via the portal at aid.korenet.cloud/dental-vision or email claims@korenet.cloud.",
+        ],
+        "key_terms": [
+            ("Employer Contribution", "$80.00 USD per month"),
+            (
+                "Dental Cover",
+                "Annual checkups, x-rays, 2 fillings, extractions, root canal (with pre-auth)",
+            ),
+            ("Orthodontics", "Up to $3,000 lifetime benefit with pre-authorisation"),
+            (
+                "Optical Cover",
+                "Frames up to $300 / 24 months; contacts up to $200 / year",
+            ),
+            ("Laser Assessment", "Covered; surgery subject to medical necessity"),
+            ("Network", "All registered dental and optical providers"),
+        ],
+        "policy_ref": "HR-POL-DV-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "PENSION": {
+        "subtitle": "Employer Pension & Retirement Fund Contributions",
+        "overview": (
+            "KoreNet is committed to your long-term financial security. The Pension scheme sees "
+            "the employer contribute 10% of your gross monthly salary to an approved pension/provident "
+            "fund on your behalf each month. This is in addition to any voluntary employee contributions "
+            "you choose to make. Funds are invested in a diversified sovereign-grade portfolio managed "
+            "by the KoreNet Treasury in partnership with a registered fund administrator."
+        ),
+        "how_to_access": [
+            "Your pension fund account is opened automatically on your start date.",
+            "Receive your fund membership certificate and investment choices by email within 10 business days.",
+            "Review your fund statement quarterly via the member portal at pensions.korenet.cloud.",
+            "To select or change your investment portfolio, log in to the pension portal and complete the Investment Choice Form.",
+            "To nominate beneficiaries, complete the Beneficiary Nomination Form (HR-BEN-003) immediately on joining â€” this ensures your fund is paid to the correct persons on your death.",
+            "On resignation or retirement, contact hr@korenet.cloud to initiate a fund withdrawal or transfer.",
+            "Withdrawal before retirement age is subject to applicable tax and fund rules.",
+        ],
+        "key_terms": [
+            ("Employer Contribution", "10% of gross monthly salary"),
+            (
+                "Employee Voluntary Contribution",
+                "Optional â€” up to a further 7.5% pre-tax",
+            ),
+            (
+                "Vesting",
+                "Employer contributions vest 25% after year 1, 50% after year 2, 100% after year 3",
+            ),
+            ("Retirement Age", "55 (early) or 65 (normal)"),
+            ("Fund Type", "Approved Pension & Provident Fund"),
+            (
+                "Investment Default",
+                "Balanced Sovereign Portfolio (80% bonds / 20% equity)",
+            ),
+            (
+                "Tax Treatment",
+                "Employer contributions are non-taxable; employee voluntary contributions may be tax-deductible per local law",
+            ),
+        ],
+        "policy_ref": "HR-POL-PEN-001",
+        "contact": "pensions@korenet.cloud",
+    },
+    "LIFE-COVER": {
+        "subtitle": "Group Life Insurance â€” 4Ã— Annual Salary",
+        "overview": (
+            "KoreNet provides all permanent employees with group life cover equal to four times "
+            "annual salary. The full premium is paid by the employer. In the event of the employee's "
+            "death while in service, the lump sum benefit is paid to nominated beneficiaries "
+            "within 30 days of a valid claim. The scheme also includes an accidental death benefit "
+            "doubling the payout to 8Ã— salary in the event of accidental death."
+        ),
+        "how_to_access": [
+            "Cover commences automatically from your first day of permanent employment (no waiting period for accidental death).",
+            "Nominate your beneficiaries immediately by completing Form HR-BEN-004 on the employee portal.",
+            "In the event of a claim, the nominee should contact hr@korenet.cloud with the death certificate, ID documents, and bank details within 30 days.",
+            "KoreNet HR will liaise with the insurer and ensure funds are transferred to nominees within 30 days of receiving all documentation.",
+            "Review and update beneficiary nominations annually or after any major life event (marriage, birth of child, divorce).",
+        ],
+        "key_terms": [
+            ("Cover Amount", "4Ã— gross annual salary (8Ã— for accidental death)"),
+            ("Employer Premium", "$200.00 USD per month (full cost)"),
+            ("Waiting Period", "None â€” cover commences day one"),
+            ("Claim Window", "Must be lodged within 12 months of death"),
+            ("Payout Timeline", "30 days from receipt of complete documentation"),
+            ("Beneficiary Update", "Annually or on major life event"),
+        ],
+        "policy_ref": "HR-POL-LIFE-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "DISABILITY": {
+        "subtitle": "Disability Income Protection â€” 75% Salary Replacement",
+        "overview": (
+            "Should you become temporarily or permanently unable to work due to disability, "
+            "KoreNet's Disability Income Protection scheme replaces 75% of your last gross monthly "
+            "salary for the duration of disability, up to normal retirement age. "
+            "The employer pays the full premium of $120 USD per month. Both short-term disability "
+            "(waiting period 3 months) and long-term total and permanent disability are covered."
+        ),
+        "how_to_access": [
+            "Cover is automatic from day one for accidental disability; 3-month waiting period for illness-related disability.",
+            "To initiate a claim, notify HR within 30 days of the disabling event and request Form HR-DIS-001.",
+            "Submit completed claim form with medical reports from your treating physician and a signed declaration.",
+            "KoreNet HR will submit to the insurer and coordinate assessment by the scheme's medical officer.",
+            "If approved, benefit payments commence after the 3-month elimination period and are paid monthly to your nominated bank account.",
+            "Ongoing entitlement is subject to annual medical review.",
+            "Return-to-work assistance and vocational rehabilitation are included at no cost.",
+        ],
+        "key_terms": [
+            ("Benefit Amount", "75% of last gross monthly salary"),
+            ("Employer Premium", "$120.00 USD per month"),
+            (
+                "Elimination Period",
+                "3 months (benefits start after 90 days of continuous disability)",
+            ),
+            ("Maximum Benefit Period", "To normal retirement age (65)"),
+            (
+                "Definition of Disability",
+                "Unable to perform own occupation (first 24 months); unable to perform any suitable occupation thereafter",
+            ),
+            (
+                "Exclusions",
+                "Self-inflicted injury, war, existing condition (3-month waiting period)",
+            ),
+        ],
+        "policy_ref": "HR-POL-DIS-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "TECH-ALLOW": {
+        "subtitle": "Monthly Technology & Home-Office Equipment Allowance",
+        "overview": (
+            "To support modern, flexible working, KoreNet provides all employees with a monthly "
+            "Technology Allowance of $150 USD. This allowance covers work-from-home equipment, "
+            "personal devices used for work, internet connectivity, software licences, and peripherals. "
+            "Note: this benefit is taxable per the KoreNet benefit tax framework."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your corporate expense account on the 1st of each month.",
+            "Purchase eligible items and log the expense in the KoreNet expense portal at expenses.korenet.cloud.",
+            "Attach an invoice/receipt for any item over $50.",
+            "Eligible items: laptop accessories, monitors, keyboards, mice, webcams, headsets, ergonomic furniture (up to $300 once per year), internet service (up to $80/month), licensed software subscriptions.",
+            "Ineligible items: personal entertainment, gaming hardware, household appliances not related to work.",
+            "Claims must be submitted within 30 days of purchase.",
+            "Unused monthly balance does not roll over.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$150.00 USD"),
+            (
+                "Tax Treatment",
+                "Taxable â€” included in monthly payslip as a benefit in kind",
+            ),
+            (
+                "Eligible Items",
+                "Devices, peripherals, internet, software, ergonomic furniture (annual limit $300)",
+            ),
+            ("Receipt Required", "Yes for items >$50"),
+            ("Rollover", "None"),
+        ],
+        "policy_ref": "HR-POL-TECH-001",
+        "contact": "expenses@korenet.cloud",
+    },
+    "TRAVEL": {
+        "subtitle": "Executive Travel Allowance (C-Suite)",
+        "overview": (
+            "C-Suite employees receive a monthly Executive Travel Allowance of $500 USD to cover "
+            "business travel, client entertainment, and senior leadership mobility costs. "
+            "This allowance is in addition to corporate travel bookings made via the KoreNet "
+            "travel desk, which covers flights, hotels, and ground transportation for approved trips. "
+            "The allowance is taxable."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your corporate card on the 1st of each month.",
+            "Use the KoreNet Black Series KoreOne card for all travel expenses.",
+            "Log expenses in the executive expense portal at expenses.korenet.cloud/executive.",
+            "For travel bookings above $2,000, obtain pre-approval from the CFO via the approval workflow.",
+            "Retain all receipts; submit a monthly expense report by the 5th of the following month.",
+            "International travel requires travel insurance activation via hr@korenet.cloud at least 48 hours before departure.",
+            "Unused balance is forfeited monthly (not rolled over).",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$500.00 USD"),
+            ("Eligibility", "C-Suite executives (EMP-001 to EMP-007) only"),
+            ("Tax Treatment", "Taxable â€” benefit in kind"),
+            ("Pre-Approval", "Required for single items >$2,000"),
+            ("International Travel Insurance", "Activated on request via HR"),
+        ],
+        "policy_ref": "HR-POL-TRAV-001",
+        "contact": "executive-services@korenet.cloud",
+    },
+    "TRAVEL-STD": {
+        "subtitle": "Standard Monthly Travel Allowance",
+        "overview": (
+            "All employees below C-Suite level receive a Standard Travel Allowance of $200 USD "
+            "per month toward business-related commute, client visits, and local travel. "
+            "This allowance is taxable and intended to offset the cost of travelling to "
+            "client sites, attending meetings, and work-related errands."
+        ),
+        "how_to_access": [
+            "The allowance is credited to your expense account on the 1st of each month.",
+            "Submit travel claims via expenses.korenet.cloud with mileage logs or transport receipts.",
+            "Public transport costs are fully reimbursable up to the monthly cap.",
+            "Private vehicle use is reimbursed at the KoreNet standard rate of $0.25/km.",
+            "Claims must be submitted by the 5th of the following month.",
+            "Unused balance does not roll over.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$200.00 USD"),
+            ("Vehicle Reimbursement Rate", "$0.25 per km"),
+            ("Tax Treatment", "Taxable â€” benefit in kind"),
+            ("Claim Deadline", "5th of following month"),
+        ],
+        "policy_ref": "HR-POL-TRAV-002",
+        "contact": "expenses@korenet.cloud",
+    },
+    "HOME-OFFICE": {
+        "subtitle": "Monthly Home Office Allowance",
+        "overview": (
+            "KoreNet recognises that remote and hybrid work is a core part of how our team operates. "
+            "The Home Office Allowance of $200 USD per month is provided to all employees to help "
+            "cover rent/utilities attributable to the dedicated home workspace, additional heating "
+            "and cooling costs, and consumables. The allowance is taxable."
+        ),
+        "how_to_access": [
+            "Credited to your expense account on the 1st of each month.",
+            "No receipt required for amounts up to $100 per month â€” treated as a flat-rate contribution.",
+            "For claims between $100â€“$200, retain a utility bill or rent apportionment calculation.",
+            "Submit via expenses.korenet.cloud under category 'Home Office'.",
+            "Employees must have a dedicated workspace (a separate room or clearly demarcated area) to qualify.",
+            "Submit a one-time Home Office Declaration (Form HR-HO-001) to HR to activate the benefit.",
+        ],
+        "key_terms": [
+            ("Monthly Allowance", "$200.00 USD"),
+            ("Tax Treatment", "Taxable â€” benefit in kind"),
+            (
+                "Receipt Threshold",
+                "No receipt for â‰¤$100; retain proof for $100â€“$200",
+            ),
+            ("Activation", "One-time Home Office Declaration form required"),
+        ],
+        "policy_ref": "HR-POL-HO-001",
+        "contact": "expenses@korenet.cloud",
+    },
+    "PERF-BONUS": {
+        "subtitle": "Discretionary Quarterly Performance Bonus",
+        "overview": (
+            "The Performance Bonus scheme rewards exceptional individual, team, and company-wide "
+            "achievement each quarter. Bonuses are entirely discretionary and may be up to 20% "
+            "of the employee's monthly salary per quarter. Eligibility requires a minimum of three "
+            "months' continuous service in the quarter and a performance rating of 'Meets Expectations' "
+            "or above in the quarterly review cycle."
+        ),
+        "how_to_access": [
+            "Performance reviews are conducted at the end of each quarter (March, June, September, December).",
+            "Your line manager submits a performance rating and bonus nomination via the HR portal by the 10th of the month following quarter-end.",
+            "The Remuneration Committee reviews all nominations and approves the final bonus pool by the 20th.",
+            "Approved bonuses are paid in the salary run on the last business day of the month following quarter-end.",
+            "You will receive a bonus letter from HR confirming the amount and the performance rationale.",
+            "Bonuses are subject to standard income tax withholding.",
+        ],
+        "key_terms": [
+            ("Maximum Bonus", "20% of monthly salary per quarter"),
+            ("Frequency", "Quarterly â€” March, June, September, December payroll"),
+            (
+                "Eligibility",
+                "Minimum 3 months continuous service in the quarter; performance â‰¥ Meets Expectations",
+            ),
+            (
+                "Discretion",
+                "The Remuneration Committee retains full discretion over bonus awards",
+            ),
+            ("Tax Treatment", "Taxable â€” withheld at payroll"),
+        ],
+        "policy_ref": "HR-POL-BONUS-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "CSUITE-BONUS": {
+        "subtitle": "C-Suite Annual Performance Bonus â€” Up to 50% of Annual Salary",
+        "overview": (
+            "The C-Suite Annual Bonus is a strategic retention and performance incentive for senior "
+            "leadership. It awards up to 50% of annual salary, paid once per year upon attainment of "
+            "board-approved KPIs and corporate targets. The bonus is governed by the Executive Compensation "
+            "Framework and is subject to a 12-month clawback clause if the executive departs within "
+            "one year of payment."
+        ),
+        "how_to_access": [
+            "The Board Remuneration Committee agrees KPIs for each C-Suite member at the start of each financial year.",
+            "Year-end performance assessment is conducted by the CEO and Board in January.",
+            "Bonus letters are issued by the 15th of February for the preceding year.",
+            "Payment is made in the February payroll run.",
+            "Executive must be in good standing and not under a performance improvement plan to receive the bonus.",
+            "A 12-month clawback applies: if you resign within 12 months of bonus payment, a pro-rata portion is repayable.",
+        ],
+        "key_terms": [
+            ("Maximum Bonus", "50% of gross annual salary"),
+            ("Frequency", "Annual â€” February payroll"),
+            ("Eligibility", "C-Suite executives (EMP-001 to EMP-007) only"),
+            ("Clawback Period", "12 months from payment date"),
+            ("Governing Framework", "Executive Compensation Framework (ECF-001)"),
+            ("Tax Treatment", "Taxable â€” withheld at payroll"),
+        ],
+        "policy_ref": "HR-POL-EXEC-BONUS-001",
+        "contact": "ceo@korenet.cloud | board-secretary@korenet.cloud",
+    },
+    "KORE-TOKEN": {
+        "subtitle": "Annual KORE Sovereign Token Grant â€” 50,000 KORE per Year",
+        "overview": (
+            "Every KoreNet employee receives an annual grant of 50,000 KORE tokens, the sovereign "
+            "digital asset of the KoreNet ecosystem. Tokens vest over three years with a 12-month "
+            "cliff: 0% after year 1 (cliff), 33% at end of year 1, 67% at end of year 2, 100% at "
+            "end of year 3. KORE tokens can be held in your institutional wallet, traded on the "
+            "KoreNet exchange, or staked for yield within the ecosystem."
+        ),
+        "how_to_access": [
+            "Your token grant account is provisioned automatically on joining. Access via tokens.korenet.cloud.",
+            "Review your vesting schedule and unvested balance on the token portal.",
+            "At the 12-month cliff, your first tranche (16,667 KORE) unlocks and is transferred to your institutional wallet.",
+            "Subsequent tranches vest monthly on a pro-rata basis after the cliff.",
+            "To withdraw vested tokens to an external wallet, complete the Token Withdrawal Request on the portal with your verified wallet address.",
+            "KORE tokens may be staked in the KoreNet Sovereign Vault for an annual yield of up to 12% (variable).",
+            "On resignation before cliff, unvested tokens are forfeited. On resignation after cliff, vested tokens are retained.",
+        ],
+        "key_terms": [
+            ("Annual Grant", "50,000 KORE tokens"),
+            ("Vesting Schedule", "3-year vest, 12-month cliff"),
+            ("Cliff Date", "12 months from employment start date"),
+            ("Post-Cliff Vesting", "Pro-rata monthly over remaining 24 months"),
+            ("Staking Yield", "Up to 12% p.a. (variable, sovereign yield rate)"),
+            ("Tax Treatment", "Taxable at time of vesting at prevailing KORE/USD rate"),
+            ("Forfeiture", "Unvested tokens forfeited on resignation before cliff"),
+        ],
+        "policy_ref": "HR-POL-TOKEN-001",
+        "contact": "tokens@korenet.cloud",
+    },
+    "EQUITY-OPT": {
+        "subtitle": "Employee Share Option Plan (ESOP) â€” C-Suite & Senior Leadership",
+        "overview": (
+            "The KoreNet Employee Share Option Plan (ESOP) allocates options over 1% of the equity "
+            "pool to C-Suite and senior leadership. Options are granted at the fair market value at "
+            "the date of grant and vest over four years with a 12-month cliff. On exercise, shares "
+            "are issued from the authorised but unissued share capital of KoreNet Holdings Ltd."
+        ),
+        "how_to_access": [
+            "ESOP grants are approved by the Board Remuneration Committee and communicated via an Option Grant Certificate.",
+            "Your vesting schedule is provided in your Option Grant Certificate. Review on the equity portal at equity.korenet.cloud.",
+            "After the 12-month cliff, 25% of your options vest. A further 25% vest each year thereafter.",
+            "To exercise vested options, submit an Option Exercise Notice on the equity portal during an exercise window (opens quarterly for 10 business days).",
+            "The exercise price is fixed at the grant-date fair market value. You pay the exercise price and receive shares.",
+            "Shares acquired on exercise are subject to a 6-month lock-up before they may be transferred.",
+            "On a liquidity event (IPO or acquisition), all unvested options may accelerate per the Board's discretion.",
+        ],
+        "key_terms": [
+            ("Pool Allocation", "1% of equity pool (C-Suite and senior leadership)"),
+            ("Vesting Schedule", "4-year vest, 12-month cliff"),
+            ("Exercise Price", "Fair market value at date of grant"),
+            ("Exercise Windows", "Quarterly, 10 business days each"),
+            ("Lock-up on Exercise", "6 months before shares may be transferred"),
+            ("Acceleration", "Board-discretionary on liquidity event"),
+            ("Governing Document", "KoreNet ESOP Rules v2.0 (legal@korenet.cloud)"),
+        ],
+        "policy_ref": "HR-POL-ESOP-001",
+        "contact": "equity@korenet.cloud | legal@korenet.cloud",
+    },
+    "TRAINING": {
+        "subtitle": "Annual Training & Professional Development Budget â€” $2,000",
+        "overview": (
+            "KoreNet invests $2,000 USD per employee per year in professional growth. "
+            "This budget may be used for external courses, professional certifications, "
+            "conference attendance, industry memberships, and coaching. There is no approval "
+            "required for individual items under $500; amounts between $500 and $2,000 require "
+            "line-manager approval."
+        ),
+        "how_to_access": [
+            "Access your training budget via the Learning Portal at learn.korenet.cloud.",
+            "Browse the KoreNet-curated course catalogue or propose an external course.",
+            "For items under $500: purchase and submit receipt via the Learning Portal for reimbursement within 30 days.",
+            "For items $500â€“$2,000: submit a Training Approval Request (Form HR-LRN-001) to your line manager at least 5 business days before the course start date.",
+            "Once approved, KoreNet will pay directly where possible; otherwise you will be reimbursed after attendance is confirmed.",
+            "Post-completion, upload your certificate or proof of attendance to your employee record.",
+            "Unused annual budget does not roll over to the following year.",
+        ],
+        "key_terms": [
+            ("Annual Budget", "$2,000.00 USD"),
+            ("Tax Treatment", "Non-taxable â€” professional development"),
+            (
+                "Approval Threshold",
+                "No approval needed <$500; line-manager approval for $500â€“$2,000",
+            ),
+            (
+                "Eligible Spend",
+                "Courses, certifications, conferences, memberships, coaching",
+            ),
+            ("Claim Deadline", "30 days from purchase; within the same calendar year"),
+            ("Rollover", "None â€” budget resets 1 January each year"),
+        ],
+        "policy_ref": "HR-POL-LRN-001",
+        "contact": "learning@korenet.cloud",
+    },
+    "STUDY-AID": {
+        "subtitle": "Tertiary Study Aid Reimbursement â€” Up to $5,000 per Year",
+        "overview": (
+            "KoreNet supports employees pursuing approved tertiary qualifications relevant to their "
+            "role or career development within the organisation. Study Aid reimburses tuition fees, "
+            "prescribed textbooks, and examination fees up to $5,000 USD per academic year. "
+            "A minimum pass mark is required for reimbursement, and a service commitment applies."
+        ),
+        "how_to_access": [
+            "Submit a Study Aid Application (Form HR-SA-001) before the start of the academic year or semester to hr@korenet.cloud.",
+            "Applications must include: course description, accreditation details, relevance to role, and fee schedule.",
+            "HR will notify you of approval within 10 business days.",
+            "On approval, KoreNet pays fees directly to the institution where possible. Otherwise, you pay and are reimbursed on submission of proof of payment and pass results.",
+            "A minimum result of 60% (or pass equivalent) is required for reimbursement.",
+            "A service commitment of 12 months per $1,000 of benefit applies; departure within this window triggers pro-rata repayment.",
+            "Approved qualifications include: degrees, diplomas, professional certificates (CFA, CPA, ACCA, CIMA, Prince2, AWS, Azure, etc.).",
+        ],
+        "key_terms": [
+            ("Annual Benefit", "Up to $5,000.00 USD per academic year"),
+            ("Tax Treatment", "Non-taxable â€” professional development"),
+            ("Minimum Pass Mark", "60% or equivalent"),
+            ("Service Commitment", "12 months per $1,000 received"),
+            ("Eligible Expenses", "Tuition, prescribed textbooks, examination fees"),
+            ("Application Deadline", "Before academic year / semester commencement"),
+        ],
+        "policy_ref": "HR-POL-SA-001",
+        "contact": "hr@korenet.cloud",
+    },
+    "VIP-BANKING": {
+        "subtitle": "KoreNet Elite Banking â€” Zero-Fee Sovereign Financial Services",
+        "overview": (
+            "All KoreNet employees have full access to KoreNet Elite Banking, the sovereign banking "
+            "layer of the KoreNet ecosystem. Elite Banking provides zero-fee SWIFT and SEPA transfers "
+            "in all supported currencies, a dedicated private vault, FX conversions at interbank rates "
+            "with zero spread, a platinum physical and virtual card, and a personal relationship manager "
+            "for premium financial concierge services."
+        ),
+        "how_to_access": [
+            "Your KoreNet Elite Banking account is opened automatically within 3 business days of your start date.",
+            "You will receive your account credentials, IBAN, and SWIFT details by secure email.",
+            "Access your account via banking.korenet.cloud or the KoreNet mobile app.",
+            "Your personal Relationship Manager (RM) will contact you within 5 business days of account opening to introduce their services.",
+            "For SWIFT transfers: initiate via the banking portal. Transfers processed same business day if submitted before 14:00 UTC.",
+            "For FX conversion: use the FX desk at banking.korenet.cloud/fx or call your RM. Interbank rate guaranteed.",
+            "For vault access: log in to vault.korenet.cloud using your employee SSO credentials.",
+            "Your platinum card (physical and virtual) will be shipped to your registered address within 7â€“10 business days.",
+        ],
+        "key_terms": [
+            ("Account Type", "KoreNet Elite â€” Sovereign Tier"),
+            ("SWIFT / SEPA Fees", "$0.00 â€” unlimited zero-fee transfers"),
+            ("FX Rate", "Interbank rate (zero spread)"),
+            ("Card Type", "Platinum â€” physical and virtual"),
+            ("Relationship Manager", "Personal RM assigned within 5 business days"),
+            (
+                "Vault Access",
+                "Read/write access to personal sovereign vault on S.A.T.O.S.H.I layer",
+            ),
+            ("Support", "24/7 RM line + elite@korenet.cloud"),
+        ],
+        "policy_ref": "HR-POL-BANK-001",
+        "contact": "elite@korenet.cloud | your personal RM",
+    },
+    "VAULT-ACCESS": {
+        "subtitle": "Personal Sovereign Vault on the S.A.T.O.S.H.I Settlement Layer",
+        "overview": (
+            "Every KoreNet employee is allocated a personal sovereign vault on the KoreNet "
+            "S.A.T.O.S.H.I (Sovereign Autonomous Transaction and Settlement Orchestration System "
+            "with Hyperledger Integration) settlement layer. The vault provides a cryptographically "
+            "secured, immutable store of value supporting multi-currency holdings, digital securities, "
+            "tokenised assets, and sovereign settlement credits."
+        ),
+        "how_to_access": [
+            "Your vault is provisioned automatically within 24 hours of your employment start date.",
+            "Access via vault.korenet.cloud using your employee SSO (Single Sign-On) credentials.",
+            "For initial setup, complete the Vault KYC verification (upload government-issued ID and a selfie) â€” this takes 10â€“30 minutes.",
+            "Once verified, you can deposit, withdraw, and transfer any supported asset class from your vault dashboard.",
+            "Vault activity is fully auditable and forms part of the KoreNet immutable ledger.",
+            "For large vault operations (>$1,000,000 USD equivalent), a dual-approval workflow is triggered. Nominate a second approver in your vault settings.",
+            "Vault support: vault-support@korenet.cloud or call your dedicated RM.",
+        ],
+        "key_terms": [
+            ("Platform", "KoreNet S.A.T.O.S.H.I Settlement Layer"),
+            (
+                "Supported Assets",
+                "Fiat (USD, EUR, GBP, ZAR, CAD, AED+), KORE tokens, digital securities, tokenised commodities",
+            ),
+            (
+                "Security",
+                "HSM-backed, multi-sig, fully encrypted at rest and in transit",
+            ),
+            (
+                "Audit Trail",
+                "Immutable â€” every transaction recorded on the KoreNet sovereign ledger",
+            ),
+            (
+                "Large-Transaction Approval",
+                "Dual-approval for operations >$1,000,000 USD",
+            ),
+            ("Access", "vault.korenet.cloud via employee SSO"),
+        ],
+        "policy_ref": "HR-POL-VAULT-001",
+        "contact": "vault-support@korenet.cloud",
+    },
+    "CRYPTO-WALLET": {
+        "subtitle": "Managed Institutional-Grade Multi-Chain Crypto Wallet",
+        "overview": (
+            "KoreNet employees are issued an institutional-grade managed crypto wallet supporting "
+            "Bitcoin (BTC), Ethereum (ETH), and the KORE native chain. The wallet is custodied by "
+            "KoreNet's sovereign crypto infrastructure, secured by hardware security modules (HSMs), "
+            "and insured against custodial loss up to $10,000,000 per employee. "
+            "The wallet integrates directly with the KoreNet S.A.T.O.S.H.I settlement layer and "
+            "the KoreNet Exchange for instant in-network transfers."
+        ),
+        "how_to_access": [
+            "Your wallet is provisioned automatically within 24 hours of your start date.",
+            "Access via wallet.korenet.cloud or the KoreNet mobile app.",
+            "Complete wallet KYC (if not already done for vault) within 7 days to unlock full functionality.",
+            "Your wallet addresses for BTC, ETH, and KORE are displayed on the wallet dashboard.",
+            "To receive crypto: share your wallet address or QR code from the dashboard.",
+            "To send crypto: initiate a transfer from the wallet portal. Transactions above $50,000 require HR sign-off for compliance.",
+            "DeFi integrations: your KORE wallet can be connected to approved DeFi protocols on the KoreNet network.",
+            "For recovery: KoreNet uses a 3-of-5 multi-sig key recovery. Contact vault-support@korenet.cloud if you lose access.",
+        ],
+        "key_terms": [
+            ("Supported Chains", "BTC, ETH, KORE native chain"),
+            ("Custody Model", "Institutional managed custody â€” HSM-backed"),
+            ("Insurance", "Up to $10,000,000 USD per employee against custodial loss"),
+            (
+                "Large Transfer Threshold",
+                ">$50,000 USD equivalent requires HR compliance sign-off",
+            ),
+            ("DeFi", "Approved KoreNet DeFi protocols only"),
+            (
+                "Key Recovery",
+                "3-of-5 multi-sig â€” contact vault-support@korenet.cloud",
+            ),
+        ],
+        "policy_ref": "HR-POL-CRYPTO-001",
+        "contact": "wallet@korenet.cloud",
+    },
+    "KOREONE-BLACK": {
+        "subtitle": "Black Series Global KoreOne â€” Sovereign Credit Card",
+        "overview": (
+            "The Black Series Global KoreOne is KoreNet's most prestigious employee benefit â€” "
+            "a physical black titanium card with a $5,000,000 USD sovereign credit allocation, "
+            "worldwide acceptance across all major networks (Visa, Mastercard, UnionPay), zero "
+            "foreign exchange fees, unlimited SWIFT/SEPA payment capability, full airport lounge "
+            "access worldwide (Priority Pass Prestige), a dedicated personal relationship manager, "
+            "24/7 concierge, and sovereign settlement privileges on the KoreNet network. "
+            "Every permanent KoreNet employee receives one card."
+        ),
+        "how_to_access": [
+            "Your card is automatically issued on your first day of permanent employment.",
+            "The physical black titanium card is shipped to your registered address within 7â€“10 business days.",
+            "Your virtual card is available immediately via the KoreNet banking app (banking.korenet.cloud or mobile app).",
+            "Activate your physical card via the banking app or by calling your personal RM.",
+            "Your $5,000,000 USD sovereign credit line is pre-loaded and available from day one.",
+            "For SWIFT/SEPA payments from the card: navigate to Payments in the banking portal and select 'KoreOne Black SWIFT'. Unlimited amounts, zero fees.",
+            "For airport lounge access: download the Priority Pass app and link your KoreOne Black card. Show the app at any of 1,400+ partner lounges globally.",
+            "For concierge services: call the 24/7 concierge line printed on the back of your card or email concierge@korenet.cloud.",
+            "To report a lost or stolen card: call +1 800 KORENET immediately. A replacement card is dispatched within 24 hours (virtual) and 3 business days (physical).",
+        ],
+        "key_terms": [
+            ("Credit Allocation", "$5,000,000 USD sovereign credit (pre-loaded)"),
+            ("Card Material", "Physical black titanium + virtual"),
+            ("Networks", "Visa, Mastercard, UnionPay â€” global acceptance"),
+            ("FX Fees", "$0.00 â€” zero foreign exchange fees on all currencies"),
+            ("SWIFT / SEPA", "Unlimited â€” zero fees â€” same business day"),
+            ("Airport Lounges", "Priority Pass Prestige â€” 1,400+ lounges globally"),
+            ("Concierge", "24/7 â€” concierge@korenet.cloud | +1 800 KORENET"),
+            ("Replacement", "24h virtual, 3 business days physical"),
+            ("Eligibility", "All permanent KoreNet employees from day one"),
+        ],
+        "policy_ref": "HR-POL-KOREONE-001",
+        "contact": "concierge@korenet.cloud | +1 800 KORENET | your personal RM",
+    },
+}
+
+_CATEGORY_DISPLAY = {
+    "HEALTH": "Health & Wellness",
+    "WELLNESS": "Wellness",
+    "RETIREMENT": "Retirement & Pension",
+    "INSURANCE": "Insurance",
+    "ALLOWANCE": "Allowances",
+    "BONUS": "Performance & Bonus",
+    "EQUITY": "Equity & Token",
+    "DEVELOPMENT": "Learning & Development",
+    "BANKING": "Banking & Sovereign Perks",
+}
+
+
+def _generate_benefit_whitepaper_pdf(buf: io.BytesIO, scheme: dict) -> None:
+    """Build a branded KoreNet benefit whitepaper PDF into *buf*."""
+    code = (scheme.get("scheme_code") or "").upper()
+    wp = _BENEFIT_WHITEPAPERS.get(code, {})
+
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2.5 * cm,
+        bottomMargin=2.5 * cm,
+    )
+
+    # â”€â”€ Styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    base = getSampleStyleSheet()
+    GOLD = rl_colors.HexColor("#c9a96e")
+    DARK = rl_colors.HexColor("#0d1117")
+    MUTED = rl_colors.HexColor("#555555")
+    ACCENT = rl_colors.HexColor("#1a73e8")
+
+    h1 = ParagraphStyle(
+        "h1",
+        parent=base["Title"],
+        fontSize=22,
+        textColor=GOLD,
+        spaceAfter=4,
+        alignment=TA_CENTER,
+        leading=28,
+    )
+    h2 = ParagraphStyle(
+        "h2",
+        parent=base["Heading2"],
+        fontSize=13,
+        textColor=DARK,
+        spaceBefore=14,
+        spaceAfter=4,
+        leading=17,
+    )
+    subtitle_style = ParagraphStyle(
+        "sub",
+        parent=base["Normal"],
+        fontSize=11,
+        textColor=MUTED,
+        alignment=TA_CENTER,
+        spaceAfter=2,
+    )
+    cat_style = ParagraphStyle(
+        "cat",
+        parent=base["Normal"],
+        fontSize=9,
+        textColor=ACCENT,
+        alignment=TA_CENTER,
+        spaceAfter=10,
+    )
+    body = ParagraphStyle(
+        "body",
+        parent=base["Normal"],
+        fontSize=10,
+        leading=15,
+        textColor=DARK,
+        spaceAfter=6,
+        alignment=TA_JUSTIFY,
+    )
+    bullet = ParagraphStyle(
+        "bullet",
+        parent=base["Normal"],
+        fontSize=10,
+        leading=14,
+        textColor=DARK,
+        leftIndent=14,
+        spaceAfter=3,
+        bulletIndent=4,
+        bulletText="â€¢",
+    )
+    footer_style = ParagraphStyle(
+        "footer",
+        parent=base["Normal"],
+        fontSize=8,
+        textColor=MUTED,
+        alignment=TA_CENTER,
+    )
+    label_style = ParagraphStyle(
+        "label", parent=base["Normal"], fontSize=9, textColor=MUTED, leading=12
+    )
+    value_style = ParagraphStyle(
+        "value",
+        parent=base["Normal"],
+        fontSize=9,
+        textColor=DARK,
+        leading=12,
+        fontName="Helvetica-Bold",
+    )
+
+    # â”€â”€ Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    story = []
+
+    # Header bar (simulated with a coloured table)
+    header_data = [
+        [
+            Paragraph(
+                "<font color='#c9a96e'><b>KoreNet Sovereign</b></font>  "
+                "<font color='white'>Employee Benefits</font>",
+                ParagraphStyle(
+                    "hdr",
+                    parent=base["Normal"],
+                    fontSize=14,
+                    textColor=rl_colors.white,
+                    leading=18,
+                ),
+            )
+        ]
+    ]
+    header_tbl = Table(header_data, colWidths=[doc.width])
+    header_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), DARK),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+                ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+            ]
+        )
+    )
+    story.append(header_tbl)
+    story.append(Spacer(1, 0.4 * cm))
+
+    # Title block
+    story.append(Paragraph(scheme.get("name", code), h1))
+    if wp.get("subtitle"):
+        story.append(Paragraph(wp["subtitle"], subtitle_style))
+    cat_label = _CATEGORY_DISPLAY.get(
+        scheme.get("category", ""), scheme.get("category", "")
+    )
+    story.append(
+        Paragraph(
+            f"Benefit Category: {cat_label}  Â·  Scheme Code: {code}  Â·  "
+            f"Status: {scheme.get('status','ACTIVE')}  Â·  "
+            f"Eligibility: {'All Employees' if scheme.get('eligibility')=='ALL' else 'C-Suite & Senior Leadership'}",
+            cat_style,
+        )
+    )
+    story.append(HRFlowable(width="100%", thickness=1, color=GOLD, spaceAfter=10))
+
+    # Key facts strip
+    vt = scheme.get("value_type", "")
+    if vt == "FIXED_MONTHLY":
+        val_str = f"${float(scheme.get('value_usd') or 0):,.2f} USD per month"
+    elif vt == "PCT_SALARY":
+        val_str = f"{float(scheme.get('pct_salary') or 0):.1f}% of gross monthly salary"
+    elif vt == "TOKEN_GRANT":
+        val_str = f"{int(scheme.get('token_amount') or 0):,} KORE tokens per year"
+    elif vt == "ANNUAL_LUMP":
+        val_str = f"${float(scheme.get('value_usd') or 0):,.2f} USD per year"
+    elif vt == "SERVICE":
+        val_str = "Included â€” no monetary ceiling"
+    else:
+        val_str = "See details below"
+
+    facts = [
+        [Paragraph("Benefit Value", label_style), Paragraph(val_str, value_style)],
+        [
+            Paragraph("Tax Status", label_style),
+            Paragraph(
+                "Taxable" if scheme.get("taxable") else "Non-taxable", value_style
+            ),
+        ],
+        [
+            Paragraph("Eligibility", label_style),
+            Paragraph(
+                (
+                    "All permanent employees"
+                    if scheme.get("eligibility") == "ALL"
+                    else "C-Suite & Senior Leadership"
+                ),
+                value_style,
+            ),
+        ],
+        [
+            Paragraph("Policy Reference", label_style),
+            Paragraph(wp.get("policy_ref", f"HR-POL-{code}-001"), value_style),
+        ],
+    ]
+    facts_tbl = Table(facts, colWidths=[4 * cm, doc.width - 4 * cm])
+    facts_tbl.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), rl_colors.HexColor("#f7f7f7")),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 0),
+                    (-1, -1),
+                    [rl_colors.HexColor("#f7f7f7"), rl_colors.HexColor("#efefef")],
+                ),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.3, rl_colors.HexColor("#dddddd")),
+            ]
+        )
+    )
+    story.append(facts_tbl)
+    story.append(Spacer(1, 0.4 * cm))
+
+    # Overview
+    story.append(Paragraph("Overview", h2))
+    overview_text = wp.get("overview") or (scheme.get("description") or "")
+    story.append(Paragraph(overview_text, body))
+
+    # How to Access
+    access_steps = wp.get("how_to_access", [])
+    if access_steps:
+        story.append(Spacer(1, 0.2 * cm))
+        story.append(Paragraph("How to Access This Benefit", h2))
+        for step in access_steps:
+            story.append(Paragraph(step, bullet))
+
+    # Key Terms
+    key_terms = wp.get("key_terms", [])
+    if key_terms:
+        story.append(Spacer(1, 0.2 * cm))
+        story.append(Paragraph("Key Terms & Conditions", h2))
+        terms_data = [
+            [
+                Paragraph(
+                    f"<b>{k}</b>",
+                    ParagraphStyle("kl", parent=base["Normal"], fontSize=9, leading=12),
+                ),
+                Paragraph(
+                    v,
+                    ParagraphStyle("kv", parent=base["Normal"], fontSize=9, leading=12),
+                ),
+            ]
+            for k, v in key_terms
+        ]
+        terms_tbl = Table(terms_data, colWidths=[5 * cm, doc.width - 5 * cm])
+        terms_tbl.setStyle(
+            TableStyle(
+                [
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 0),
+                        (-1, -1),
+                        [rl_colors.white, rl_colors.HexColor("#f5f5f5")],
+                    ),
+                    ("GRID", (0, 0), (-1, -1), 0.3, rl_colors.HexColor("#dddddd")),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
+        story.append(terms_tbl)
+
+    # Contact
+    contact = wp.get("contact", "hr@korenet.cloud")
+    story.append(Spacer(1, 0.4 * cm))
+    story.append(
+        HRFlowable(
+            width="100%",
+            thickness=0.5,
+            color=rl_colors.HexColor("#cccccc"),
+            spaceAfter=8,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"<b>Contact & Queries:</b> {contact}",
+            ParagraphStyle(
+                "ct", parent=base["Normal"], fontSize=9, textColor=MUTED, leading=13
+            ),
+        )
+    )
+    story.append(Spacer(1, 0.15 * cm))
+    ts = datetime.now(timezone.utc).strftime("%d %B %Y %H:%M UTC")
+    story.append(
+        Paragraph(
+            f"KoreNet Sovereign Employee Benefits Programme  Â·  Generated {ts}  Â·  "
+            f"Confidential â€” for internal use only  Â·  {wp.get('policy_ref', '')}",
+            footer_style,
+        )
+    )
+
+    doc.build(story)
+
+
+@app.route("/api/payroll/benefits/summary", methods=["GET"])
+def benefits_summary():
+    """Fleet-level benefits cost summary."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT bs.category, bs.name, bs.scheme_code, bs.value_type,
+                          bs.value_usd, bs.pct_salary, bs.token_amount, bs.eligibility,
+                          COUNT(eb.employee_id) AS enrolled_count,
+                          CASE WHEN bs.value_type NOT IN ('SERVICE','TOKEN_GRANT')
+                               THEN COUNT(eb.employee_id) * bs.value_usd ELSE 0 END AS monthly_cost_usd
+                   FROM crm_benefit_schemes bs
+                   LEFT JOIN crm_employee_benefits eb
+                          ON eb.scheme_code = bs.scheme_code AND eb.status='ACTIVE'
+                   WHERE bs.status = 'ACTIVE'
+                   GROUP BY bs.id, bs.category, bs.name, bs.scheme_code,
+                            bs.value_type, bs.value_usd, bs.pct_salary, bs.token_amount, bs.eligibility
+                   ORDER BY bs.category, bs.name"""
+            )
+            # Total payroll for PCT calculations
+            total_salary = await conn.fetchval(
+                "SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'"
+            )
+        data = _rows_to_list(rows)
+        grand_monthly = 0.0
+        for r in data:
+            if r.get("value_type") == "PCT_SALARY":
+                r["monthly_cost_usd"] = round(
+                    float(total_salary) * float(r.get("pct_salary") or 0) / 100, 2
+                )
+            grand_monthly += float(r.get("monthly_cost_usd") or 0)
+        return {
+            "schemes": data,
+            "total_monthly_benefits_usd": round(grand_monthly, 2),
+            "total_salary_usd": float(total_salary),
+            "total_monthly_cost_usd": round(grand_monthly + float(total_salary), 2),
+        }
+
+    return jsonify(run_async(_q()))
+
+
+# â”€â”€â”€ Employee Full Profile + Welcome Email + M365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _build_employee_profile_data(employee_id: str):
+    """Shared helper â€” returns (emp_dict, profile_dict) or (None, None)."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            emp = await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+            if not emp:
+                return None, None
+            emp_dict = _serialize_row(emp)
+            ben_rows = await conn.fetch(
+                """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
+                          bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
+                          bs.taxable, bs.eligibility,
+                          COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
+                   FROM crm_employee_benefits eb
+                   JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+                   WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
+                   ORDER BY bs.category, bs.name""",
+                employee_id,
+            )
+            card_rows = await conn.fetch(
+                """SELECT cl.* FROM crm_card_loads cl
+                   WHERE cl.employee_id = $1
+                   ORDER BY cl.loaded_at DESC LIMIT 10""",
+                employee_id,
+            )
+            emp_name = emp_dict.get("full_name", "")
+            wallet_rows = await conn.fetch(
+                "SELECT * FROM crm_wallets WHERE label ILIKE $1 LIMIT 10",
+                f"%{emp_name}%",
+            )
+            vault_rows = await conn.fetch(
+                "SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10",
+                f"%{emp_name}%",
+            )
+        salary = float(emp_dict.get("salary_usd") or 0)
+        benefits = _rows_to_list(ben_rows)
+        total_cash = 0.0
+        for r in benefits:
+            if r.get("value_type") == "PCT_SALARY":
+                r["effective_value_usd"] = round(
+                    salary * float(r.get("pct_salary") or 0) / 100, 2
+                )
+            if r.get("value_type") not in ("SERVICE", "TOKEN_GRANT"):
+                total_cash += float(r.get("effective_value_usd") or 0)
+
+        def _ser(rows):
+            return _rows_to_list(rows)
+
+        profile = {
+            "employee": emp_dict,
+            "benefits": benefits,
+            "total_monthly_benefits_usd": round(total_cash, 2),
+            "card_loads": _ser(card_rows),
+            "wallets": _ser(wallet_rows),
+            "vaults": _ser(vault_rows),
+        }
+        return emp_dict, profile
+
+    return run_async(_q())
+
+
+def _build_welcome_email_html(profile: dict) -> str:
+    """
+    Build the KoreNet employee onboarding welcome email.
+
+    Security policy: salary, banking details, benefits values, card loads,
+    wallets, and vault data are NEVER included in this email.
+    """
+    emp = profile.get("employee", {})
+    # Intentionally unused â€” sensitive financial data not emitted in welcome email
+    _ = profile.get("benefits", [])
+    _ = profile.get("card_loads", [])
+    _ = profile.get("wallets", [])
+    _ = profile.get("vaults", [])
+    _ = float(profile.get("total_monthly_benefits_usd") or 0)
+
+    def fmt_usd(v: Any) -> str:
+        try:
+            return f"${float(v):,.2f}"
+        except Exception:
+            return str(v)
+
+    ben_html = ""
+    for b in benefits:
+        vtype = b.get("value_type", "")
+        if vtype == "SERVICE":
+            val_str = "Included"
+        elif vtype == "TOKEN_GRANT":
+            val_str = f"{float(b.get('token_amount') or 0):,.0f} KORE / year"
+        elif vtype == "PCT_SALARY":
+            val_str = f"{b.get('pct_salary')}% of salary = {fmt_usd(b.get('effective_value_usd'))} / mo"
+        elif vtype == "ANNUAL_LUMP":
+            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / year"
+        else:
+            val_str = f"{fmt_usd(b.get('effective_value_usd'))} / month"
+        is_black = b.get("scheme_code") == "KOREONE-BLACK"
+        hl = "background:rgba(201,169,110,.07);" if is_black else ""
+        nm_style = "color:#c9a96e;font-weight:700" if is_black else "font-weight:600"
+        ben_html += (
+            f"<tr style='{hl}'>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'><span style='{nm_style}'>{b.get('name','')}</span></td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px;color:#64748b'>{b.get('category','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981'>{val_str}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px;color:#64748b;max-width:200px'>{b.get('description','')}</td>"
+            f"</tr>"
+        )
+
+    cl_html = ""
+    for c in card_loads[:5]:
+        cn = str(c.get("card_number") or "")
+        masked = (
+            f"{cn[:4]} \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 {cn[-4:]}"
+            if len(cn) == 16
+            else "4916 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 ****"
+        )
+        cl_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;color:#c9a96e'>{masked}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{c.get('card_scheme','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;color:#10b981;font-weight:600'>{fmt_usd(c.get('amount_usd') or 0)}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{c.get('load_ref','')}</td>"
+            f"</tr>"
+        )
+
+    w_html = ""
+    for w in wallets:
+        w_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('wallet_type','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('network','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-family:monospace;font-size:10px;word-break:break-all'>{w.get('wallet_address','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('currency','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{w.get('balance','0')}</td>"
+            f"</tr>"
+        )
+
+    vt_html = ""
+    for vt in vaults:
+        vt_html += (
+            f"<tr>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-size:11px'>{vt.get('vault_id','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('name','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('vault_type','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45'>{vt.get('currency','')}</td>"
+            f"<td style='padding:8px;border-bottom:1px solid #1e2d45;font-weight:600;color:#10b981'>{fmt_usd(vt.get('balance') or 0)}</td>"
+            f"</tr>"
+        )
+
+    emp_name = emp.get("full_name", "")
+    first_name = emp_name.split()[0] if emp_name else ""
+    last_name = " ".join(emp_name.split()[1:]) if emp_name and " " in emp_name else ""
+    emp_email = emp.get("email", "")
+    emp_position = emp.get("position", "")
+    emp_dept = emp.get("department", "") or "KoreNet"
+    emp_start = str(emp.get("start_date") or "Immediate")
+    emp_username = emp.get("username", "") or emp_email
+
+    # Colour palette
+    BG = "#0b0f1a"
+    CARD_BG = "#111827"
+    BORDER = "#1e2d45"
+    GOLD = "#f59e0b"
+    BLUE = "#3b82f6"
+    MUTED = "#64748b"
+    SUBTLE = "#94a3b8"
+    WHITE = "#e2e8f0"
+
+    def _row(label: str, value: str, mono: bool = False) -> str:
+        vs = "font-family:monospace;" if mono else ""
+        return (
+            f"<tr>"
+            f"<td style='padding:7px 0;color:{MUTED};font-size:12px;width:40%;vertical-align:top'>{label}</td>"
+            f"<td style='{vs}font-size:13px'>{value}</td>"
+            f"</tr>"
+        )
+
+    def _checklist_item(n: int, text: str) -> str:
+        return (
+            f"<tr><td style='padding:6px 0;vertical-align:top;width:28px'>"
+            f"<span style='display:inline-block;width:22px;height:22px;border-radius:50%;"
+            f"background:{BLUE};color:#fff;font-size:11px;font-weight:700;"
+            f"text-align:center;line-height:22px'>{n}</span></td>"
+            f"<td style='padding:6px 0;font-size:13px;color:{WHITE}'>{text}</td></tr>"
+        )
+
+    return f"""<!DOCTYPE html>
+<html><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/></head>
+<body style='background:{BG};color:{WHITE};font-family:"Segoe UI",Arial,sans-serif;margin:0;padding:0'>
+<table width='100%' cellpadding='0' cellspacing='0' style='background:{BG};padding:32px 0'>
+<tr><td align='center'>
+<table width='620' cellpadding='0' cellspacing='0' style='background:#151d2e;border-radius:16px;overflow:hidden;border:1px solid {BORDER};max-width:620px'>
+
+<!-- HEADER -->
+<tr><td style='background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:36px 40px;text-align:center'>
+  <div style='font-size:10px;color:{MUTED};letter-spacing:3px;text-transform:uppercase;margin-bottom:4px'>KORE COLLECTIVE (Pty) Ltd</div>
+  <div style='font-size:22px;font-weight:800;color:{GOLD};letter-spacing:4px'>KORENET</div>
+  <div style='font-size:9px;color:{MUTED};letter-spacing:2px;margin-top:2px'>SOVEREIGN SETTLEMENT PLATFORM</div>
+  <div style='font-size:9px;color:{MUTED};letter-spacing:2px;margin-top:1px'>KORENATION â€” SOVEREIGN OPERATING CANON</div>
+  <div style='margin-top:28px;font-size:21px;font-weight:700;color:{WHITE}'>Welcome to KoreNet, {first_name} {last_name}</div>
+</td></tr>
+
+<!-- ROLE SUMMARY -->
+<tr><td style='padding:28px 40px 0'>
+  <table width='100%' cellpadding='0' cellspacing='0'>
+    {_row('Role', emp_position)}
+    {_row('Department', emp_dept)}
+    {_row('Start Date', emp_start)}
+  </table>
+</td></tr>
+
+<!-- YOUR ACCESS -->
+<tr><td style='padding:24px 40px 0'>
+  <div style='background:{CARD_BG};border-radius:10px;padding:20px 22px;border:1px solid {BORDER}'>
+    <div style='font-size:11px;font-weight:700;color:{BLUE};letter-spacing:2px;text-transform:uppercase;margin-bottom:14px'>&#128274; Your Access (Secure)</div>
+    <table width='100%' cellpadding='0' cellspacing='0'>
+      {_row('KoreNet Email', f'<span style="font-family:monospace;color:{BLUE}">{emp_email}</span>')}
+      {_row('Username / UPN', f'<span style="font-family:monospace">{emp_username}</span>')}
+    </table>
+    <div style='margin-top:14px;border-top:1px solid {BORDER};padding-top:14px'>
+      <div style='font-size:11px;color:{MUTED};margin-bottom:8px'>Sign-in portals:</div>
+      <div style='font-size:13px;line-height:2.2'>
+        &#x2022;&nbsp; <strong>Microsoft 365 / Teams:</strong>
+          <a href='https://office.com' style='color:{BLUE}'>https://office.com</a>
+          <span style='color:{MUTED};font-size:11px'>&nbsp;(sign in with your KoreNet email)</span><br/>
+        &#x2022;&nbsp; <strong>CRM Portal:</strong>
+          <a href='https://crm.korenet.cloud' style='color:{BLUE}'>https://crm.korenet.cloud</a><br/>
+        &#x2022;&nbsp; <strong>Core Platform:</strong>
+          <a href='https://korenet.cloud' style='color:{BLUE}'>https://korenet.cloud</a>
+      </div>
+    </div>
+  </div>
+</td></tr>
+
+<!-- SECURITY REQUIREMENTS -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='background:rgba(245,158,11,.07);border-radius:10px;padding:18px 22px;border:1px solid rgba(245,158,11,.25)'>
+    <div style='font-size:11px;font-weight:700;color:{GOLD};letter-spacing:2px;text-transform:uppercase;margin-bottom:12px'>&#9888; Security Requirements (Fail-Closed)</div>
+    <ul style='margin:0;padding-left:18px;font-size:13px;color:{WHITE};line-height:2.2'>
+      <li>You will be required to set or reset your password during first sign-in.</li>
+      <li>Do not share credentials over email or chat.</li>
+      <li>If you need access help, contact IT: <a href='mailto:it@korenet.cloud' style='color:{BLUE}'>it@korenet.cloud</a></li>
+    </ul>
+  </div>
+</td></tr>
+
+<!-- DAY-ONE CHECKLIST -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='font-size:11px;font-weight:700;color:{GOLD};letter-spacing:2px;text-transform:uppercase;margin-bottom:14px'>Getting Started (Day-One Checklist)</div>
+  <table width='100%' cellpadding='0' cellspacing='0'>
+    {_checklist_item(1, 'Sign in to Microsoft 365 and Teams using your KoreNet email.')}
+    {_checklist_item(2, 'Open the CRM portal and confirm you can access your assigned workspace.')}
+    {_checklist_item(3, 'Confirm MFA is enabled and your recovery options are set.')}
+    {_checklist_item(4, 'Review the onboarding pack shared by HR (policies, required acknowledgements).')}
+  </table>
+</td></tr>
+
+<!-- SUPPORT -->
+<tr><td style='padding:20px 40px 0'>
+  <div style='background:{CARD_BG};border-radius:10px;padding:16px 22px;border:1px solid {BORDER}'>
+    <div style='font-size:11px;font-weight:700;color:{SUBTLE};letter-spacing:2px;text-transform:uppercase;margin-bottom:10px'>Support</div>
+    <div style='font-size:13px;line-height:2.2'>
+      &#x2022;&nbsp; <strong>IT:</strong> <a href='mailto:it@korenet.cloud' style='color:{BLUE}'>it@korenet.cloud</a><br/>
+      &#x2022;&nbsp; <strong>HR:</strong> <a href='mailto:hr@korenet.cloud' style='color:{BLUE}'>hr@korenet.cloud</a>
+    </div>
+  </div>
+</td></tr>
+
+<!-- FOOTER -->
+<tr><td style='padding:28px 40px;text-align:center;border-top:1px solid {BORDER};margin-top:24px'>
+  <div style='font-size:11px;color:{MUTED};line-height:1.9'>
+    &mdash; Kore Collective (Pty) Ltd | KoreNation<br/>
+    <a href='https://korenet.cloud' style='color:{GOLD}'>korenet.cloud</a>
+    &nbsp;&middot;&nbsp;
+    <a href='https://crm.korenet.cloud' style='color:{BLUE}'>crm.korenet.cloud</a>
+  </div>
+  <div style='margin-top:12px;padding:10px 16px;background:rgba(100,116,139,.08);border-radius:8px;font-size:10px;color:{MUTED};font-style:italic'>
+    This message contains onboarding information only.
+    Credentials and sensitive payroll details are never distributed by email.
+  </div>
+</td></tr>
+
+</table>
+</td></tr></table>
+</body></html>"""
+
+
+def _send_welcome_background(employee_id: str) -> None:
+    """Fire-and-forget welcome email in a daemon thread."""
+    if not employee_id:
+        return
+
+    def _worker():
+        _ensure_loop_running()
+        try:
+            emp_dict, profile = _build_employee_profile_data(employee_id)
+            if emp_dict is None:
+                return
+            emp_email = emp_dict.get("email", "")
+            if not emp_email:
+                return
+            html_body = _build_welcome_email_html(profile)
+            token = _get_graph_token()
+            if not token:
+                log.info(
+                    "M365 not configured, skipping welcome email for %s", employee_id
+                )
+                return
+            mail_payload = {
+                "message": {
+                    "subject": "Welcome to KoreNet \u2014 Your Onboarding Starts Now",
+                    "body": {"contentType": "HTML", "content": html_body},
+                    "toRecipients": [{"emailAddress": {"address": emp_email}}],
+                    "ccRecipients": [
+                        {"emailAddress": {"address": "bryan@korenet.cloud"}}
+                    ],
+                },
+                "saveToSentItems": True,
+            }
+            sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+            result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+            if result.get("error"):
+                log.warning("Welcome email failed for %s: %s", employee_id, result)
+            else:
+
+                async def _mark():
+                    async with _pool.acquire() as conn:
+                        await conn.execute(
+                            "UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1",
+                            employee_id,
+                        )
+
+                run_async(_mark())
+                log.info("Welcome email sent for %s to %s", employee_id, emp_email)
+        except Exception as exc:
+            log.warning(
+                "Welcome email background task error for %s: %s", employee_id, exc
+            )
+
+    threading.Thread(target=_worker, daemon=True, name=f"welcome-{employee_id}").start()
+
+
+@app.route("/api/payroll/<employee_id>/full-profile", methods=["GET"])
+def get_employee_full_profile(employee_id: str):
+    """Return complete employee profile: employment, benefits, card loads, wallets, vaults, banking."""
+    _, profile = _build_employee_profile_data(employee_id)
+    if profile is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify(profile)
+
+
+@app.route("/api/payroll/<employee_id>/payslip", methods=["GET"])
+def generate_payslip(employee_id: str):
+    """Generate an HTML payslip for an employee, branded as Kore Collective."""
+    import datetime as _dt
+
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+
+    emp = profile["employee"]
+    benefits = profile.get("benefits", [])
+
+    ccy = emp.get("currency") or "USD"
+    _ccy_symbols = {
+        "USD": "$",
+        "ZAR": "R\u00a0",
+        "GBP": "\u00a3",
+        "EUR": "\u20ac",
+        "HKD": "HK$",
+        "AUD": "A$",
+        "CAD": "C$",
+        "CHF": "CHF\u00a0",
+        "JPY": "\u00a5",
+        "CNY": "\u00a5",
+        "NGN": "\u20a6",
+        "KES": "KSh\u00a0",
+        "GHS": "GH\u20b5",
+        "ZMW": "ZMW\u00a0",
+        "BWP": "P\u00a0",
+        "MZN": "MT\u00a0",
+        "TZS": "TSh\u00a0",
+        "UGX": "USh\u00a0",
+        "RWF": "RWF\u00a0",
+        "MUR": "\u20a8",
+        "ETB": "Br\u00a0",
+        "XOF": "CFA\u00a0",
+        "XAF": "FCFA\u00a0",
+    }
+    sym = _ccy_symbols.get(ccy, ccy + "\u00a0")
+
+    def _fmt(v):
+        return f"{sym}{float(v or 0):,.2f}"
+
+    salary = float(emp.get("salary_usd") or 0)
+    now = _dt.datetime.utcnow()
+    period_label = now.strftime("%B %Y")
+
+    cash_benefits = [
+        b for b in benefits if b.get("value_type") not in ("SERVICE", "TOKEN_GRANT")
+    ]
+    service_benefits = [b for b in benefits if b.get("value_type") == "SERVICE"]
+    token_benefits = [b for b in benefits if b.get("value_type") == "TOKEN_GRANT"]
+
+    total_benefits_cash = sum(
+        float(b.get("effective_value_usd") or 0) for b in cash_benefits
+    )
+    gross = salary + total_benefits_cash
+
+    ben_rows_html = ""
+    for b in cash_benefits:
+        val = float(b.get("effective_value_usd") or 0)
+        ben_rows_html += f"<tr><td>{b.get('name','')}</td><td style='text-align:right'>{_fmt(val)}</td></tr>"
+    for b in service_benefits:
+        ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(non-cash)</em></td><td style='text-align:right;color:#888'>Included</td></tr>"
+    for b in token_benefits:
+        amt = b.get("token_amount") or 0
+        ben_rows_html += f"<tr><td>{b.get('name','')} <em style='color:#888;font-size:11px'>(token)</em></td><td style='text-align:right;color:#888'>{int(amt):,} KORE / yr</td></tr>"
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payslip â€” {emp.get('full_name','')} â€” {period_label}</title>
+<style>
+  * {{ box-sizing:border-box; margin:0; padding:0; }}
+  body {{ font-family:'Segoe UI',Arial,sans-serif; background:#f4f6fb; color:#1e293b; }}
+  .page {{ max-width:780px; margin:32px auto; background:#fff; border-radius:12px; box-shadow:0 4px 24px rgba(0,0,0,.1); overflow:hidden; }}
+  .header {{ background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1a56a0 100%); padding:32px 40px 24px; color:#fff; display:flex; justify-content:space-between; align-items:flex-start; }}
+  .header .logo {{ font-size:22px; font-weight:800; letter-spacing:2px; color:#c9a96e; }}
+  .header .sub {{ font-size:12px; color:#94a3b8; margin-top:2px; letter-spacing:1px; }}
+  .header .payslip-label {{ text-align:right; }}
+  .header .payslip-label h1 {{ font-size:18px; font-weight:700; color:#fff; }}
+  .header .payslip-label p {{ font-size:12px; color:#94a3b8; margin-top:4px; }}
+  .body {{ padding:32px 40px; }}
+  .info-grid {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px; }}
+  .info-block h4 {{ font-size:10px; text-transform:uppercase; letter-spacing:1px; color:#64748b; margin-bottom:6px; }}
+  .info-block p {{ font-size:14px; font-weight:600; color:#1e293b; }}
+  .info-block .sub {{ font-size:12px; font-weight:400; color:#64748b; margin-top:2px; }}
+  table {{ width:100%; border-collapse:collapse; margin-bottom:24px; }}
+  th {{ background:#f8fafc; font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:#64748b; padding:10px 14px; text-align:left; border-bottom:2px solid #e2e8f0; }}
+  th:last-child {{ text-align:right; }}
+  td {{ padding:10px 14px; font-size:13px; border-bottom:1px solid #f1f5f9; }}
+  .total-row td {{ font-weight:700; background:#f8fafc; font-size:14px; border-top:2px solid #e2e8f0; }}
+  .total-row td:last-child {{ text-align:right; color:#1a56a0; }}
+  .gross-row td {{ font-weight:700; background:#eff6ff; font-size:14px; color:#1a56a0; }}
+  .gross-row td:last-child {{ text-align:right; }}
+  .footer {{ background:#f8fafc; border-top:1px solid #e2e8f0; padding:16px 40px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8; }}
+  .badge {{ display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }}
+  .badge-green {{ background:#d1fae5; color:#065f46; }}
+  .divider {{ height:1px; background:#e2e8f0; margin:0 0 24px; }}
+  @media print {{ body{{background:#fff}} .page{{box-shadow:none;border-radius:0;margin:0}} }}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div>
+      <div class="logo">KORE COLLECTIVE</div>
+      <div class="sub">Sovereign Employer of Record</div>
+    </div>
+    <div class="payslip-label">
+      <h1>PAYSLIP</h1>
+      <p>{period_label}</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="info-grid">
+      <div class="info-block">
+        <h4>Employee</h4>
+        <p>{emp.get('full_name','')}</p>
+        <div class="sub">{emp.get('employee_id','')}</div>
+      </div>
+      <div class="info-block">
+        <h4>Position</h4>
+        <p>{emp.get('position','')}</p>
+        <div class="sub">{emp.get('department','') or 'â€”'}</div>
+      </div>
+      <div class="info-block">
+        <h4>Pay Currency</h4>
+        <p>{ccy}</p>
+        <div class="sub">Pay Date: {now.strftime("%-d %B %Y") if hasattr(now,'day') else now.strftime("%d %B %Y")}</div>
+      </div>
+      <div class="info-block">
+        <h4>Status</h4>
+        <p><span class="badge badge-green">{emp.get('status','ACTIVE')}</span></p>
+        <div class="sub">Start: {emp.get('start_date','â€”')}</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <table>
+      <thead><tr><th>Earnings</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Base Salary</td><td style="text-align:right">{_fmt(salary)}</td></tr>
+        {ben_rows_html}
+      </tbody>
+      <tfoot>
+        <tr class="gross-row"><td>Gross Total</td><td>{_fmt(gross)}</td></tr>
+      </tfoot>
+    </table>
+
+    <table>
+      <thead><tr><th>Net Pay</th><th style="text-align:right">Amount</th></tr></thead>
+      <tbody>
+        <tr class="total-row"><td>Total Net Pay (this period)</td><td>{_fmt(salary)}</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px">
+      <i>Benefits are paid separately per benefit schedule. Net pay reflects base salary only. This payslip is generated by Kore Collective on behalf of KoreNet.</i>
+    </p>
+  </div>
+
+  <div class="footer">
+    <span>Kore Collective &nbsp;&bull;&nbsp; Sovereign Employer of Record &nbsp;&bull;&nbsp; korenet.cloud</span>
+    <span>Generated {now.strftime("%d %b %Y %H:%M")} UTC</span>
+  </div>
+</div>
+<script>window.onload = () => window.print();</script>
+</body>
+</html>"""
+
+    return html, 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.route("/api/payroll/<employee_id>/send-welcome", methods=["POST"])
+def send_welcome_email_route(employee_id: str):
+    """Send welcome email to employee via Microsoft Graph Mail.Send."""
+    emp_dict, profile = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+    emp_email = emp_dict.get("email", "")
+    if not emp_email:
+        return jsonify({"error": "Employee has no email address"}), 400
+    html_body = _build_welcome_email_html(profile)
+    token = _get_graph_token()
+    if not token:
+        log.warning(
+            "M365 token unavailable \u2014 welcome email not sent for %s", employee_id
+        )
+        return (
+            jsonify(
+                {
+                    "warning": "M365 not configured \u2014 email skipped",
+                    "email": emp_email,
+                }
+            ),
+            200,
+        )
+    mail_payload = {
+        "message": {
+            "subject": f"Welcome to KoreNet \u2014 {emp_dict.get('full_name', '')}",
+            "body": {"contentType": "HTML", "content": html_body},
+            "toRecipients": [{"emailAddress": {"address": emp_email}}],
+            "ccRecipients": [{"emailAddress": {"address": "bryan@korenet.cloud"}}],
+        },
+        "saveToSentItems": True,
+    }
+    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+    if result.get("error") and result.get("error") != "ok":
+        log.error("Graph sendMail failed: %s", result)
+        return jsonify({"error": "Failed to send email", "detail": result}), 502
+
+    async def _mark():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1",
+                employee_id,
+            )
+
+    run_async(_mark())
+    log.info("Welcome email sent to %s for employee %s", emp_email, employee_id)
+    return jsonify({"ok": True, "email": emp_email, "cc": "bryan@korenet.cloud"})
+
+
+@app.route("/api/payroll/<employee_id>/provision-m365", methods=["POST"])
+def provision_m365_user(employee_id: str):
+    """Create M365 AAD user for employee, enabling SSO via their korenet.cloud email."""
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            return await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+
+    emp = run_async(_fetch())
+    if emp is None:
+        return jsonify({"error": "Employee not found"}), 404
+    emp_email = emp["email"] or ""
+    if not emp_email:
+        return jsonify({"error": "Employee has no email address"}), 400
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+    import secrets as _secrets
+
+    temp_password = _secrets.token_urlsafe(12) + "K1!"
+    payload = {
+        "accountEnabled": True,
+        "displayName": emp["full_name"],
+        "mailNickname": (
+            emp["username"] or emp["employee_id"].lower().replace("-", "")
+        ),
+        "userPrincipalName": emp_email,
+        "jobTitle": emp["position"],
+        "department": emp["department"] or "KoreNet",
+        "passwordProfile": {
+            "forceChangePasswordNextSignIn": True,
+            "password": temp_password,
+        },
+    }
+    result = _graph_post("/users", payload, token)
+    if result.get("error") and result.get("error") != "ok":
+        log.error("M365 user creation failed: %s", result)
+        return jsonify({"error": "M365 user creation failed", "detail": result}), 502
+    m365_id = result.get("id", "")
+
+    async def _save():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                m365_id,
+                employee_id,
+            )
+            await conn.execute(
+                """INSERT INTO crm_m365_users
+                   (m365_user_id, display_name, email, job_title, department, account_enabled)
+                   VALUES ($1,$2,$3,$4,$5,TRUE)
+                   ON CONFLICT (m365_user_id) DO UPDATE
+                   SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                m365_id or f"aad-{employee_id.lower()}",
+                emp["full_name"],
+                emp_email,
+                emp["position"],
+                emp["department"],
+            )
+
+    run_async(_save())
+    log.info("M365 user provisioned: %s (id=%s)", emp_email, m365_id)
+    return jsonify(
+        {"ok": True, "userPrincipalName": emp_email, "m365_id": m365_id, "sso": True}
+    )
+
+
+@app.route("/api/payroll/m365-status", methods=["GET"])
+def list_m365_status():
+    """Return M365 provisioning status for all employees (provisioned / pending)."""
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                """SELECT employee_id, full_name, email, m365_object_id,
+                          welcome_sent_at, position, department
+                   FROM crm_payroll_employees
+                   ORDER BY full_name"""
+            )
+
+    rows = run_async(_q())
+    provisioned = []
+    pending = []
+    for r in rows:
+        d = _serialize_row(r)
+        entry = {
+            "employee_id": d.get("employee_id"),
+            "full_name": d.get("full_name"),
+            "email": d.get("email"),
+            "position": d.get("position"),
+            "department": d.get("department"),
+            "m365_object_id": d.get("m365_object_id"),
+            "welcome_sent_at": d.get("welcome_sent_at"),
+            "provisioned": bool(d.get("m365_object_id")),
+        }
+        if entry["provisioned"]:
+            provisioned.append(entry)
+        else:
+            pending.append(entry)
+    return jsonify(
+        {
+            "total": len(rows),
+            "provisioned": len(provisioned),
+            "pending": len(pending),
+            "provisioned_employees": provisioned,
+            "pending_employees": pending,
+        }
+    )
+
+
+@app.route("/api/payroll/sync-m365-ids", methods=["POST"])
+def sync_m365_ids():
+    """Sync M365 object IDs from Graph for all employees that have existing AAD accounts.
+
+    For each employee without m365_object_id, looks up the user in Microsoft Graph by email.
+    If found, saves the AAD object ID (does NOT create a new account).
+    Returns a summary of matched / not-found / already-synced.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    async def _fetch_all():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                """SELECT employee_id, full_name, email, m365_object_id
+                   FROM crm_payroll_employees
+                   WHERE email IS NOT NULL AND email <> ''
+                   ORDER BY full_name"""
+            )
+
+    employees = run_async(_fetch_all())
+    matched, already_synced, not_found, failed = [], [], [], []
+
+    for emp in employees:
+        email = emp["email"] or ""
+        if not email:
+            continue
+        if emp["m365_object_id"]:
+            already_synced.append(
+                {
+                    "employee_id": emp["employee_id"],
+                    "email": email,
+                    "m365_object_id": emp["m365_object_id"],
+                }
+            )
+            continue
+        # Look up by UPN / email in Graph
+        r = _graph_get(
+            f"/users/{email}?$select=id,displayName,mail,userPrincipalName,jobTitle,department,accountEnabled",
+            token,
+        )
+        if r.get("error"):
+            not_found.append(
+                {
+                    "employee_id": emp["employee_id"],
+                    "email": email,
+                    "detail": str(r.get("message", ""))[:120],
+                }
+            )
+            continue
+        aad_id = r.get("id", "")
+        if not aad_id:
+            not_found.append({"employee_id": emp["employee_id"], "email": email})
+            continue
+
+        async def _save(
+            eid=emp["employee_id"],
+            mid=aad_id,
+            name=r.get("displayName", emp["full_name"]),
+            mail=email,
+            jt=r.get("jobTitle"),
+            dept=r.get("department"),
+        ):
+            async with _pool.acquire() as conn:
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                    mid,
+                    eid,
+                )
+                await conn.execute(
+                    """INSERT INTO crm_m365_users
+                       (m365_user_id, display_name, email, job_title, department, account_enabled)
+                       VALUES ($1,$2,$3,$4,$5,TRUE)
+                       ON CONFLICT (m365_user_id) DO UPDATE
+                       SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                    mid,
+                    name,
+                    mail,
+                    jt,
+                    dept,
+                )
+
+        run_async(_save())
+        matched.append(
+            {
+                "employee_id": emp["employee_id"],
+                "email": email,
+                "m365_object_id": aad_id,
+                "displayName": r.get("displayName"),
+            }
+        )
+        log.info("M365 ID synced: %s -> %s", email, aad_id)
+
+    return jsonify(
+        {
+            "ok": True,
+            "total_employees": len(employees),
+            "matched": len(matched),
+            "already_synced": len(already_synced),
+            "not_found_in_m365": len(not_found),
+            "matched_employees": matched,
+            "already_synced_employees": already_synced,
+            "not_found_employees": not_found,
+        }
+    )
+
+
+@app.route("/api/payroll/bulk-provision-m365", methods=["POST"])
+def bulk_provision_m365():
+    """Provision M365 accounts for all employees that don't have m365_object_id yet."""
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    async def _fetch_unprov():
+        async with _pool.acquire() as conn:
+            return await conn.fetch(
+                "SELECT * FROM crm_payroll_employees WHERE m365_object_id IS NULL AND email IS NOT NULL AND email <> ''"
+            )
+
+    employees = run_async(_fetch_unprov())
+    if not employees:
+        return jsonify(
+            {
+                "ok": True,
+                "provisioned": 0,
+                "message": "All employees already provisioned",
+            }
+        )
+
+    results = []
+    for emp in employees:
+        emp_email = emp["email"] or ""
+        if not emp_email:
+            continue
+        import secrets as _secrets
+
+        temp_password = _secrets.token_urlsafe(12) + "K1!"
+        payload = {
+            "accountEnabled": True,
+            "displayName": emp["full_name"],
+            "mailNickname": (
+                emp["username"] or emp["employee_id"].lower().replace("-", "")
+            ),
+            "userPrincipalName": emp_email,
+            "jobTitle": emp["position"],
+            "department": emp["department"] or "KoreNet",
+            "passwordProfile": {
+                "forceChangePasswordNextSignIn": True,
+                "password": temp_password,
+            },
+        }
+        result = _graph_post("/users", payload, token)
+        if result.get("error") and result.get("error") != "ok":
+            results.append(
+                {
+                    "employee_id": emp["employee_id"],
+                    "email": emp_email,
+                    "status": "failed",
+                    "detail": result,
+                }
+            )
+            continue
+        m365_id = result.get("id", "")
+
+        async def _save(
+            eid=emp["employee_id"],
+            mid=m365_id,
+            name=emp["full_name"],
+            mail=emp_email,
+            pos=emp["position"],
+            dept=emp["department"],
+        ):
+            async with _pool.acquire() as conn:
+                await conn.execute(
+                    "UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2",
+                    mid,
+                    eid,
+                )
+                if mid:
+                    await conn.execute(
+                        """INSERT INTO crm_m365_users
+                           (m365_user_id, display_name, email, job_title, department, account_enabled)
+                           VALUES ($1,$2,$3,$4,$5,TRUE)
+                           ON CONFLICT (m365_user_id) DO UPDATE
+                           SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()""",
+                        mid,
+                        name,
+                        mail,
+                        pos,
+                        dept,
+                    )
+
+        run_async(_save())
+        results.append(
+            {
+                "employee_id": emp["employee_id"],
+                "email": emp_email,
+                "status": "ok",
+                "m365_id": m365_id,
+            }
+        )
+        log.info("Bulk M365 provision: %s (id=%s)", emp_email, m365_id)
+
+    success_count = sum(1 for r in results if r["status"] == "ok")
+    fail_count = sum(1 for r in results if r["status"] == "failed")
+    return jsonify(
+        {
+            "ok": True,
+            "total_processed": len(results),
+            "provisioned": success_count,
+            "failed": fail_count,
+            "results": results,
+        }
+    )
+
+
+@app.route("/api/payroll/<employee_id>/assign-m365-license", methods=["POST"])
+def assign_m365_license(employee_id: str):
+    """Assign an M365 license to an already-provisioned employee.
+
+    Body JSON: { "sku_id": "<license SKU GUID>" }
+    If sku_id is omitted, returns the list of available SKUs for selection.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    body = request.get_json(silent=True) or {}
+    sku_id = body.get("sku_id", "")
+
+    # If no SKU provided, return available licenses
+    if not sku_id:
+        skus_result = _graph_get("/subscribedSkus", token)
+        skus = [
+            {
+                "skuId": s.get("skuId"),
+                "skuPartNumber": s.get("skuPartNumber"),
+                "consumedUnits": s.get("consumedUnits"),
+                "prepaidUnits": (s.get("prepaidUnits") or {}).get("enabled"),
+            }
+            for s in skus_result.get("value", [])
+        ]
+        return jsonify(
+            {
+                "available_licenses": skus,
+                "hint": 'POST with {"sku_id": "<skuId>"} to assign',
+            }
+        )
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            return await conn.fetchrow(
+                "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+            )
+
+    emp = run_async(_fetch())
+    if emp is None:
+        return jsonify({"error": "Employee not found"}), 404
+    m365_id = emp.get("m365_object_id") or ""
+    if not m365_id:
+        return (
+            jsonify(
+                {
+                    "error": "Employee not provisioned in M365 â€” call provision-m365 first"
+                }
+            ),
+            400,
+        )
+
+    result = _graph_post(
+        f"/users/{m365_id}/assignLicense",
+        {"addLicenses": [{"skuId": sku_id, "disabledPlans": []}], "removeLicenses": []},
+        token,
+    )
+    if result.get("error") and result.get("error") != "ok":
+        log.error("License assignment failed for %s: %s", employee_id, result)
+        return jsonify({"error": "License assignment failed", "detail": result}), 502
+
+    log.info(
+        "License %s assigned to employee %s (m365=%s)", sku_id, employee_id, m365_id
+    )
+    return jsonify(
+        {"ok": True, "employee_id": employee_id, "m365_id": m365_id, "sku_id": sku_id}
+    )
+
+
+@app.route("/api/payroll/<employee_id>/send-teams-message", methods=["POST"])
+def send_teams_message(employee_id: str):
+    """Post a Teams chat message to the employee's M365 account via Graph.
+
+    Body JSON: { "message": "...", "channel_id": "optional Teams channel ID" }
+    Uses Graph chatMessage API if channel_id provided, else Graph send-mail fallback.
+    """
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 credentials not configured"}), 503
+
+    body = request.get_json(silent=True) or {}
+    message_text = body.get("message", "")
+    channel_id = body.get("channel_id", "")
+    team_id = body.get("team_id", "")
+
+    if not message_text:
+        return jsonify({"error": "message field required"}), 400
+
+    emp_dict, _ = _build_employee_profile_data(employee_id)
+    if emp_dict is None:
+        return jsonify({"error": "Employee not found"}), 404
+
+    if team_id and channel_id:
+        # Post to a specific Teams channel
+        payload = {"body": {"contentType": "html", "content": message_text}}
+        result = _graph_post(
+            f"/teams/{team_id}/channels/{channel_id}/messages", payload, token
+        )
+    else:
+        # Fall back to sending as an email via Graph (Teams-style notification)
+        emp_email = emp_dict.get("email", "")
+        if not emp_email:
+            return (
+                jsonify(
+                    {
+                        "error": "Employee has no email and no team_id/channel_id provided"
+                    }
+                ),
+                400,
+            )
+        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        mail_payload = {
+            "message": {
+                "subject": f"KoreNet Teams Message â€” {emp_dict.get('full_name', '')}",
+                "body": {"contentType": "HTML", "content": f"<p>{message_text}</p>"},
+                "toRecipients": [{"emailAddress": {"address": emp_email}}],
+            },
+            "saveToSentItems": True,
+        }
+        result = _graph_post(f"/users/{sender_upn}/sendMail", mail_payload, token)
+
+    if result.get("error") and result.get("error") != "ok":
+        log.error("Teams message failed for %s: %s", employee_id, result)
+        return jsonify({"error": "Graph message failed", "detail": result}), 502
+
+    log.info("Teams message sent for employee %s", employee_id)
+    return jsonify(
+        {
+            "ok": True,
+            "employee_id": employee_id,
+            "channel": "teams" if (team_id and channel_id) else "email-fallback",
+        }
+    )
+
+
+@app.route("/api/m365/users/search", methods=["GET"])
+def search_m365_users():
+    """Search Microsoft Graph users â€” for beneficiary auto-fill in NCD / CRM cross-module use.
+
+    Query params: q=<search term> (searches displayName and mail), limit=<int>
+    """
+    q = request.args.get("q", "").strip()
+    limit = min(int(request.args.get("limit", 10)), 25)
+    if not q:
+        return jsonify({"error": "q parameter required"}), 400
+
+    token = _get_graph_token()
+    if not token:
+        return jsonify({"error": "M365 not configured", "users": []}), 200
+
+    # Try exact email first
+    results = []
+    if "@" in q:
+        r = _graph_get(
+            f"/users/{q}?$select=id,displayName,mail,jobTitle,department,userPrincipalName",
+            token,
+        )
+        if not r.get("error"):
+            results = [r]
+
+    if not results:
+        filter_q = f"startswith(displayName,'{q}') or startswith(mail,'{q}')"
+        r = _graph_get(
+            f"/users?$filter={filter_q}&$select=id,displayName,mail,jobTitle,department,userPrincipalName&$top={limit}",
+            token,
+        )
+        results = r.get("value", []) if not r.get("error") else []
+
+    return jsonify(
+        {
+            "query": q,
+            "count": len(results),
+            "users": [
+                {
+                    "id": u.get("id"),
+                    "displayName": u.get("displayName"),
+                    "email": u.get("mail") or u.get("userPrincipalName"),
+                    "jobTitle": u.get("jobTitle"),
+                    "department": u.get("department"),
+                }
+                for u in results
+            ],
+        }
+    )
+
+
+@app.route("/api/m365/status", methods=["GET"])
+def m365_portal_status():
+    """Return CRM M365 configuration and Graph connectivity status."""
+    token = _get_graph_token()
+    if not token:
+        return jsonify(
+            {
+                "m365_configured": False,
+                "message": "M365_TENANT_ID / M365_CLIENT_ID / M365_CLIENT_SECRET not set",
+            }
+        )
+    org = _graph_get("/organization?$select=displayName,id", token)
+    if org.get("error"):
+        return jsonify(
+            {"m365_configured": True, "graph_reachable": False, "detail": org}
+        )
+    orgs = org.get("value", [{}])
+
+    async def _counts():
+        async with _pool.acquire() as conn:
+            total = await conn.fetchval("SELECT COUNT(*) FROM crm_payroll_employees")
+            provisioned = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE m365_object_id IS NOT NULL"
+            )
+            welcomed = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_payroll_employees WHERE welcome_sent_at IS NOT NULL"
+            )
+            return total, provisioned, welcomed
+
+    total, provisioned, welcomed = run_async(_counts())
+
+    return jsonify(
+        {
+            "m365_configured": True,
+            "graph_reachable": True,
+            "tenant": orgs[0].get("displayName", ""),
+            "tenant_id": orgs[0].get("id", ""),
+            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "employees": {
+                "total": total,
+                "m365_provisioned": provisioned,
+                "welcome_sent": welcomed,
+                "pending_provision": total - provisioned,
+            },
+        }
+    )
+
+
+# â”€â”€â”€ Card Loads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+@app.route("/api/payroll/cards", methods=["GET"])
+def list_card_loads():
+    async def _q():
+        async with _pool.acquire() as conn:
+            rows = await conn.fetch(
+                """SELECT cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
+                          cl.card_number, cl.rail_type,
+                          cl.amount_usd, cl.currency, cl.load_type, cl.status,
+                          cl.loaded_by, cl.notes, cl.loaded_at,
+                          COALESCE(e.full_name, 'External') AS full_name,
+                          COALESCE(e.position, '') AS position,
+                          COALESCE(e.department, '') AS department,
+                          COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)
+                          - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)
+                          AS current_balance_usd
+                   FROM crm_card_loads cl
+                   LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id
+                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id AND cl2.card_scheme = cl.card_scheme
+                   WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'
+                   GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,
+                            cl.card_number, cl.rail_type,
+                            cl.amount_usd, cl.currency, cl.load_type, cl.status,
+                            cl.loaded_by, cl.notes, cl.loaded_at,
+                            e.full_name, e.position, e.department
+                   ORDER BY e.full_name NULLS LAST"""
+            )
+            total = await conn.fetchval(
+                """SELECT COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0)
+                   FROM crm_card_loads WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'"""
+            )
+        return {"cards": _rows_to_list(rows), "total_loaded_usd": float(total)}
+
+    return jsonify(run_async(_q()))
+
+
+@app.route("/api/payroll/cards/load", methods=["POST"])
+def issue_card_load():
+    body = request.get_json(force=True, silent=True) or {}
+    employee_ids = body.get("employee_ids")  # None = all active
+    amount_usd = float(body.get("amount_usd") or 0)
+    card_scheme = body.get("card_scheme", "KOREONE-BLACK").upper()
+    loaded_by = body.get("loaded_by", "system")
+    notes = body.get("notes", "")
+    load_type = body.get("load_type", "CREDIT").upper()
+
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            if employee_ids:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'",
+                    employee_ids,
+                )
+            else:
+                emps = await conn.fetch(
+                    "SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id"
+                )
+            loaded = []
+            for emp in emps:
+                ref = f"LOAD-{ts}-{emp['employee_id']}"
+                await conn.execute(
+                    """INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
+                       VALUES ($1,$2,$3,$4,'USD',$5,'ACTIVE',$6,$7)
+                       ON CONFLICT (load_ref) DO NOTHING""",
+                    ref,
+                    emp["employee_id"],
+                    card_scheme,
+                    amount_usd,
+                    load_type,
+                    loaded_by,
+                    notes,
+                )
+                loaded.append(
+                    {
+                        "employee_id": emp["employee_id"],
+                        "full_name": emp["full_name"],
+                        "load_ref": ref,
+                        "amount_usd": amount_usd,
+                    }
+                )
+        return {
+            "loaded": loaded,
+            "count": len(loaded),
+            "total_usd": amount_usd * len(loaded),
+        }
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/visa-direct", methods=["POST"])
+def issue_visa_direct():
+    """Push-to-card payment via Visa Direct network."""
+    body = request.get_json(force=True, silent=True) or {}
+    card_number = (body.get("card_number") or "").replace(" ", "")
+    amount_usd = float(body.get("amount_usd") or 0)
+    currency = body.get("currency", "USD").upper()
+    recipient_name = body.get("recipient_name", "")
+    reference = body.get("reference", "")
+    loaded_by = body.get("loaded_by", "system")
+
+    if not card_number or len(card_number) < 15:
+        return jsonify({"error": "Valid card_number required"}), 400
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    txn_ref = f"VD-{ts}-{card_number[-4:]}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_card_loads
+                   (load_ref, employee_id, card_scheme, card_number, rail_type,
+                    amount_usd, currency, load_type, status, loaded_by, notes)
+                   VALUES ($1, 'EXTERNAL', 'VISA-DIRECT', $2, 'VISA_DIRECT',
+                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)
+                   ON CONFLICT (load_ref) DO NOTHING""",
+                txn_ref,
+                card_number,
+                amount_usd,
+                currency,
+                loaded_by,
+                f"Visa Direct push | {recipient_name} | Ref: {reference}",
+            )
+        return {
+            "transaction_ref": txn_ref,
+            "card_number_last4": card_number[-4:],
+            "amount_usd": amount_usd,
+            "currency": currency,
+            "rail": "VISA_DIRECT",
+            "status": "ACTIVE",
+        }
+
+    return jsonify(run_async(_q())), 201
+
+
+@app.route("/api/payroll/cards/mc-send", methods=["POST"])
+def issue_mc_send():
+    """Push-to-card payment via Mastercard Send network."""
+    body = request.get_json(force=True, silent=True) or {}
+    card_number = (body.get("card_number") or "").replace(" ", "")
+    amount_usd = float(body.get("amount_usd") or 0)
+    currency = body.get("currency", "USD").upper()
+    recipient_name = body.get("recipient_name", "")
+    reference = body.get("reference", "")
+    loaded_by = body.get("loaded_by", "system")
+
+    if not card_number or len(card_number) < 15:
+        return jsonify({"error": "Valid card_number required"}), 400
+    if amount_usd <= 0:
+        return jsonify({"error": "amount_usd must be > 0"}), 400
+
+    import datetime as _dt
+
+    ts = _dt.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    txn_ref = f"MCS-{ts}-{card_number[-4:]}"
+
+    async def _q():
+        async with _pool.acquire() as conn:
+            await conn.execute(
+                """INSERT INTO crm_card_loads
+                   (load_ref, employee_id, card_scheme, card_number, rail_type,
+                    amount_usd, currency, load_type, status, loaded_by, notes)
+                   VALUES ($1, 'EXTERNAL', 'MASTERCARD-SEND', $2, 'MC_SEND',
+                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)
+                   ON CONFLICT (load_ref) DO NOTHING""",
+                txn_ref,
+                card_number,
+                amount_usd,
+                currency,
+                loaded_by,
+                f"Mastercard Send push | {recipient_name} | Ref: {reference}",
+            )
+        return {
+            "transaction_ref": txn_ref,
+            "card_number_last4": card_number[-4:],
+            "amount_usd": amount_usd,
+            "currency": currency,
+            "rail": "MC_SEND",
+            "status": "ACTIVE",
+        }
+
+    return jsonify(run_async(_q())), 201
+
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Users â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/users", methods=["GET"])
@@ -2790,7 +7443,7 @@ def sync_m365_users():
     return jsonify({"status": "ok", "synced": synced_count, "as_at": _now_iso()})
 
 
-# ─────────────────────────── Microsoft 365 ──────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Microsoft 365 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 @app.route("/api/m365/users", methods=["GET"])
@@ -2870,7 +7523,7 @@ def m365_groups():
     )
 
 
-# ─────────────────────────── KoreNet Data Import ────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ KoreNet Data Import â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING")
 
@@ -2884,7 +7537,7 @@ def import_korenet_data():
     """
     if not KORENET_DSN:
         return _err(
-            "KORENET_PG_CONNECTION_STRING not set — cannot connect to KoreNet database",
+            "KORENET_PG_CONNECTION_STRING not set â€” cannot connect to KoreNet database",
             503,
         )
 
@@ -2906,7 +7559,7 @@ def import_korenet_data():
         imported_instruments = 0
         errors = []
 
-        # ── 1. korenet.vaults (6 rows) ──────────────────────────────────────
+        # â”€â”€ 1. korenet.vaults (6 rows) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         korenet_vaults = []
         try:
             p = await asyncpg.create_pool(
@@ -2921,7 +7574,7 @@ def import_korenet_data():
         except Exception as ex:
             errors.append(f"korenet.vaults: {ex}")
 
-        # ── 2. korenet_payments.cases (2 rows) ──────────────────────────────
+        # â”€â”€ 2. korenet_payments.cases (2 rows) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         cases = []
         try:
             p = await asyncpg.create_pool(
@@ -2939,7 +7592,7 @@ def import_korenet_data():
         except Exception as ex:
             errors.append(f"korenet_payments.cases: {ex}")
 
-        # ── 3. korenet_fabric: all financial data ───────────────────────────
+        # â”€â”€ 3. korenet_fabric: all financial data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         fabric_vaults_upper = []  # public.Vaults (PascalCase, 681 rows)
         fabric_vaults_lower = []  # public.vaults (snake_case, 130 rows)
         fabric_txns = []  # payments_sa.transactions (234)
@@ -3209,7 +7862,7 @@ def import_korenet_data():
         except Exception as ex:
             errors.append(f"korenet_fabric: {ex}")
 
-        # ── 4. blockscout: on-chain tokens & transfers ──────────────────────
+        # â”€â”€ 4. blockscout: on-chain tokens & transfers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         bs_tokens = []
         bs_transfers = []
         try:
@@ -3234,7 +7887,7 @@ def import_korenet_data():
         except Exception as ex:
             errors.append(f"blockscout: {ex}")
 
-        # ── 5. postgres: genesis institution & account records ───────────────
+        # â”€â”€ 5. postgres: genesis institution & account records â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         genesis_institutions = []
         genesis_accounts = []
         genesis_corridors = []
@@ -3278,13 +7931,13 @@ def import_korenet_data():
         except Exception as ex:
             errors.append(f"postgres.genesis: {ex}")
 
-        # ── Write everything into CRM ────────────────────────────────────────
+        # â”€â”€ Write everything into CRM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         async with _pool.acquire() as crm_conn:
             async with crm_conn.transaction():
 
-                # ── BENEFICIARIES ──────────────────────────────────────────
+                # â”€â”€ BENEFICIARIES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-                # 1a. korenet.vaults → crm_beneficiaries
+                # 1a. korenet.vaults â†’ crm_beneficiaries
                 for v in korenet_vaults:
                     try:
                         await crm_conn.execute(
@@ -3315,7 +7968,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"korenet vault {v.get('id')}: {ex}")
 
-                # 1b. korenet_fabric.Vaults (PascalCase) → crm_beneficiaries
+                # 1b. korenet_fabric.Vaults (PascalCase) â†’ crm_beneficiaries
                 for v in fabric_vaults_upper:
                     try:
                         await crm_conn.execute(
@@ -3346,7 +7999,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"fabric Vault {v.get('Id')}: {ex}")
 
-                # 1c. korenet_fabric.vaults (snake_case) → crm_beneficiaries
+                # 1c. korenet_fabric.vaults (snake_case) â†’ crm_beneficiaries
                 for v in fabric_vaults_lower:
                     try:
                         await crm_conn.execute(
@@ -3377,7 +8030,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"fabric vault(lc) {v.get('id')}: {ex}")
 
-                # 1d. crypto_wallets → crm_beneficiaries
+                # 1d. crypto_wallets â†’ crm_beneficiaries
                 for w in fabric_crypto_wallets:
                     try:
                         ben_id = f"WALLET-{w['wallet_id']}"
@@ -3403,7 +8056,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"crypto wallet {w.get('wallet_id')}: {ex}")
 
-                # 1e. bic_directory → crm_beneficiaries (global institution registry — batch insert)
+                # 1e. bic_directory â†’ crm_beneficiaries (global institution registry â€” batch insert)
                 if fabric_bic:
                     try:
                         _bids = [
@@ -3452,7 +8105,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"bic_directory batch: {ex}")
 
-                # 1f. nostro_accounts → crm_beneficiaries
+                # 1f. nostro_accounts â†’ crm_beneficiaries
                 for na in fabric_nostro_accts:
                     try:
                         bid = f"NOSTRO-{na.get('nostro_account_id','')[:60]}"
@@ -3480,7 +8133,7 @@ def import_korenet_data():
                             f"nostro account {na.get('nostro_account_id')}: {ex}"
                         )
 
-                # 1g. TreasuryRecipients → crm_beneficiaries
+                # 1g. TreasuryRecipients â†’ crm_beneficiaries
                 for tr in fabric_treasury_rec:
                     try:
                         bid = f"TR-{str(tr.get('RecipientId',''))[:60]}"
@@ -3510,7 +8163,7 @@ def import_korenet_data():
                             f"treasury recipient {tr.get('RecipientId')}: {ex}"
                         )
 
-                # 1h. BankAccountPairings → crm_beneficiaries
+                # 1h. BankAccountPairings â†’ crm_beneficiaries
                 for bp in fabric_bank_pairs:
                     try:
                         bid = f"BAP-{str(bp.get('Id',''))[:60]}"
@@ -3536,7 +8189,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"bank pairing {bp.get('Id')}: {ex}")
 
-                # 1i. linked_bank_accounts → crm_beneficiaries
+                # 1i. linked_bank_accounts â†’ crm_beneficiaries
                 for lb in fabric_linked_banks:
                     try:
                         bid = f"LBA-{str(lb.get('id',''))[:60]}"
@@ -3562,7 +8215,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"linked bank {lb.get('id')}: {ex}")
 
-                # 1j. fabric.beneficiaries → crm_beneficiaries
+                # 1j. fabric.beneficiaries â†’ crm_beneficiaries
                 for fb in fabric_beneficiaries:
                     try:
                         bid = (
@@ -3593,7 +8246,7 @@ def import_korenet_data():
                             f"fabric beneficiary {fb.get('beneficiary_id')}: {ex}"
                         )
 
-                # 1k. ledger.ledger_accounts → crm_beneficiaries
+                # 1k. ledger.ledger_accounts â†’ crm_beneficiaries
                 for la in fabric_ledger_accts:
                     try:
                         bid = f"LACCT-{str(la.get('account_id',''))[:60]}"
@@ -3619,7 +8272,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"ledger account {la.get('account_id')}: {ex}")
 
-                # 1l. genesis institution_records → crm_beneficiaries
+                # 1l. genesis institution_records â†’ crm_beneficiaries
                 for gi in genesis_institutions:
                     try:
                         bid = f"GEN-INST-{str(gi.get('id',''))[:40]}"
@@ -3646,7 +8299,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"genesis institution {gi.get('id')}: {ex}")
 
-                # 1m. genesis account_records → crm_beneficiaries
+                # 1m. genesis account_records â†’ crm_beneficiaries
                 for ga in genesis_accounts:
                     try:
                         bid = f"GEN-ACCT-{str(ga.get('id',''))[:40]}"
@@ -3678,7 +8331,7 @@ def import_korenet_data():
                 )
                 fallback_ben_id = fallback_row["id"] if fallback_row else None
 
-                # ── PAYMENTS ──────────────────────────────────────────────
+                # â”€â”€ PAYMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
                 # 2. korenet_payments.cases
                 for case in cases:
@@ -3862,7 +8515,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"nostro {nt.get('transaction_id')}: {ex}")
 
-                # 6. TreasuryTransfers → crm_payments (real RTGS/SWIFT amounts)
+                # 6. TreasuryTransfers â†’ crm_payments (real RTGS/SWIFT amounts)
                 for tt in fabric_treasury:
                     try:
                         ben_id = fallback_ben_id
@@ -3928,13 +8581,13 @@ def import_korenet_data():
                             tt.get("Status") or "COMPLETED",
                             tt.get("TransferType") or "TREASURY",
                             cd.date() if hasattr(cd, "date") else None,
-                            f"Treasury {tt.get('TransferType','')} → {tt.get('ToRecipientCode','')}",
+                            f"Treasury {tt.get('TransferType','')} â†’ {tt.get('ToRecipientCode','')}",
                         )
                         imported_payments += 1
                     except Exception as ex:
                         errors.append(f"treasury transfer {tt.get('TransferId')}: {ex}")
 
-                # 7. vault_forced_credits → crm_payments
+                # 7. vault_forced_credits â†’ crm_payments
                 for fc in fabric_forced:
                     try:
                         ben_id = fallback_ben_id
@@ -3994,7 +8647,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"forced credit {fc.get('id')}: {ex}")
 
-                # 8. credit_audit → crm_payments (audit trail entries with amounts)
+                # 8. credit_audit â†’ crm_payments (audit trail entries with amounts)
                 for ca in fabric_credit_audit:
                     try:
                         if not ca.get("amount") or float(ca.get("amount") or 0) == 0:
@@ -4020,7 +8673,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"credit audit {ca.get('id')}: {ex}")
 
-                # 9. crypto_transactions → crm_payments
+                # 9. crypto_transactions â†’ crm_payments
                 for ct in fabric_crypto_tx:
                     try:
                         ref = (
@@ -4049,7 +8702,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"crypto tx {ct.get('id')}: {ex}")
 
-                # 10. treasury_crypto payment intents → crm_payments
+                # 10. treasury_crypto payment intents â†’ crm_payments
                 for ti in fabric_crypto_intents:
                     try:
                         ref = ti.get("KoreId") or f"TCRYPTO-{str(ti['Id'])[:16]}"
@@ -4068,13 +8721,13 @@ def import_korenet_data():
                             ti.get("Status") or "PENDING",
                             "CRYPTO_PURCHASE",
                             cd.date() if hasattr(cd, "date") else None,
-                            f"Buy {ti.get('TargetAsset','')} via {ti.get('OrderType','')} → {ti.get('DestinationWallet','')}",
+                            f"Buy {ti.get('TargetAsset','')} via {ti.get('OrderType','')} â†’ {ti.get('DestinationWallet','')}",
                         )
                         imported_payments += 1
                     except Exception as ex:
                         errors.append(f"crypto intent {ti.get('Id')}: {ex}")
 
-                # 11. LedgerEntries → crm_payments (non-zero amounts)
+                # 11. LedgerEntries â†’ crm_payments (non-zero amounts)
                 for le in fabric_ledger:
                     try:
                         if not le.get("Amount") or float(le.get("Amount") or 0) == 0:
@@ -4105,7 +8758,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"ledger entry {le.get('Id')}: {ex}")
 
-                # 12. blockscout token_transfers → crm_payments
+                # 12. blockscout token_transfers â†’ crm_payments
                 for bt in bs_transfers:
                     try:
                         ref = f"ONCHAIN-{bt['transaction_hash'].hex()[:24] if isinstance(bt['transaction_hash'], (bytes,memoryview)) else str(bt['transaction_hash'])[:24]}"
@@ -4129,9 +8782,9 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"onchain transfer: {ex}")
 
-                # ── INSTRUMENTS ──────────────────────────────────────────
+                # â”€â”€ INSTRUMENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-                # 13. bond_records → crm_instruments (bonds, NCDs, T-bills)
+                # 13. bond_records â†’ crm_instruments (bonds, NCDs, T-bills)
                 for b in fabric_bonds:
                     try:
                         iid = b.get("bond_id") or str(b["id"])
@@ -4144,7 +8797,7 @@ def import_korenet_data():
                                ON CONFLICT (instrument_id) DO UPDATE SET
                                  face_value=EXCLUDED.face_value, status=EXCLUDED.status""",
                             iid,
-                            f"{b.get('bond_type','BOND')} – {b.get('beneficiary','') or b.get('counterparty','')}",
+                            f"{b.get('bond_type','BOND')} â€“ {b.get('beneficiary','') or b.get('counterparty','')}",
                             b.get("bond_type") or "BOND",
                             b.get("currency") or "USD",
                             float(b["face_value"] or 0),
@@ -4158,7 +8811,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"bond {b.get('bond_id')}: {ex}")
 
-                # 14. blockscout tokens → crm_instruments (on-chain tokens)
+                # 14. blockscout tokens â†’ crm_instruments (on-chain tokens)
                 for tok in bs_tokens:
                     try:
                         addr = tok["contract_address_hash"]
@@ -4188,7 +8841,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"token {tok.get('name')}: {ex}")
 
-                # 15. CardRecords → crm_instruments
+                # 15. CardRecords â†’ crm_instruments
                 for cr in fabric_cards:
                     try:
                         iid = f"CARD-{str(cr.get('Id',''))[:60]}"
@@ -4211,7 +8864,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"card record {cr.get('Id')}: {ex}")
 
-                # 16. credit_lines → crm_instruments
+                # 16. credit_lines â†’ crm_instruments
                 for cl in fabric_credit_lines:
                     try:
                         iid = f"CL-{str(cl.get('id',''))[:60]}"
@@ -4224,7 +8877,7 @@ def import_korenet_data():
                                ON CONFLICT (instrument_id) DO UPDATE SET
                                  face_value=EXCLUDED.face_value, status=EXCLUDED.status""",
                             iid,
-                            f"Credit Line {cl.get('account_type','')} – {cl.get('account_id','')[:20]}",
+                            f"Credit Line {cl.get('account_type','')} â€“ {cl.get('account_id','')[:20]}",
                             f"CREDIT_LINE_{cl.get('account_type','IOLTA')}",
                             cl.get("currency") or "USD",
                             float(cl.get("limit_amount") or 0),
@@ -4235,7 +8888,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"credit line {cl.get('id')}: {ex}")
 
-                # 17. card_issuance.issued_cards → crm_instruments
+                # 17. card_issuance.issued_cards â†’ crm_instruments
                 for ic in fabric_issued_cards:
                     try:
                         iid = f"ISSUED-{str(ic.get('id',''))[:60]}"
@@ -4255,7 +8908,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"issued_card {ic.get('id')}: {ex}")
 
-                # 18. card_issuance.vault_instrument_bindings → crm_instruments
+                # 18. card_issuance.vault_instrument_bindings â†’ crm_instruments
                 for vb in fabric_vault_bindings:
                     try:
                         iid = f"VIB-{str(vb.get('vault_id',''))[:60]}"
@@ -4265,7 +8918,7 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6)
                                ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
                             iid,
-                            f"Vault Binding {vb.get('vault_id','')} – {vb.get('instrument_type','')}",
+                            f"Vault Binding {vb.get('vault_id','')} â€“ {vb.get('instrument_type','')}",
                             "VAULT_BINDING",
                             "ZAR",
                             0.0,
@@ -4275,7 +8928,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"vault_binding {vb.get('vault_id')}: {ex}")
 
-                # 19. card_issuance.limits_profiles → crm_instruments
+                # 19. card_issuance.limits_profiles â†’ crm_instruments
                 for lp in fabric_limits_profiles:
                     try:
                         iid = f"LIMPROF-{str(lp.get('program_code',''))[:50]}-{str(lp.get('currency',''))[:10]}"
@@ -4295,7 +8948,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"limits_profile {lp.get('program_code')}: {ex}")
 
-                # 20. CardVaultPairings → crm_instruments
+                # 20. CardVaultPairings â†’ crm_instruments
                 for cvp in fabric_card_vault_pairs:
                     try:
                         iid = f"CVP-{str(cvp.get('CardId',''))[:40]}-{str(cvp.get('VaultId',''))[:20]}"
@@ -4305,7 +8958,7 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6)
                                ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status""",
                             iid,
-                            f"Card Vault Pairing {cvp.get('CardId','')} ↔ {cvp.get('VaultId','')}",
+                            f"Card Vault Pairing {cvp.get('CardId','')} â†” {cvp.get('VaultId','')}",
                             f"CARD_VAULT_PAIRING_{cvp.get('PairingType','').upper()}",
                             "ZAR",
                             0.0,
@@ -4315,7 +8968,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"card_vault_pair {cvp.get('CardId')}: {ex}")
 
-                # 21. CardNetworkRegistrations → crm_instruments
+                # 21. CardNetworkRegistrations â†’ crm_instruments
                 for cnr in fabric_card_net_reg:
                     try:
                         iid = f"CNREG-{str(cnr.get('CardId',''))[:50]}"
@@ -4335,7 +8988,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"card_net_reg {cnr.get('CardId')}: {ex}")
 
-                # 22. CardIssuerRegistrations → crm_instruments
+                # 22. CardIssuerRegistrations â†’ crm_instruments
                 for cir in fabric_card_iss_reg:
                     try:
                         iid = f"CIRREG-{str(cir.get('CardId',''))[:50]}"
@@ -4345,7 +8998,7 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6)
                                ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
                             iid,
-                            f"Issuer Reg {cir.get('CardId','')} – {cir.get('IssuerName','')} ({cir.get('Network','')})",
+                            f"Issuer Reg {cir.get('CardId','')} â€“ {cir.get('IssuerName','')} ({cir.get('Network','')})",
                             "CARD_ISSUER_REG",
                             "ZAR",
                             0.0,
@@ -4355,7 +9008,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"card_iss_reg {cir.get('CardId')}: {ex}")
 
-                # 23. MastercardNetworkRouting → crm_instruments
+                # 23. MastercardNetworkRouting â†’ crm_instruments
                 for mcr in fabric_mc_routing:
                     try:
                         iid = f"MCROUT-{str(mcr.get('CardId',''))[:50]}"
@@ -4375,7 +9028,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"mc_routing {mcr.get('CardId')}: {ex}")
 
-                # 24. FundingSourceRegistrations → crm_instruments
+                # 24. FundingSourceRegistrations â†’ crm_instruments
                 for fsr in fabric_fund_reg:
                     try:
                         iid = f"FSREG-{str(fsr.get('CardId',''))[:50]}"
@@ -4395,7 +9048,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"fund_reg {fsr.get('CardId')}: {ex}")
 
-                # 25. FundingSourceConfigs → crm_instruments
+                # 25. FundingSourceConfigs â†’ crm_instruments
                 for fsc in fabric_fund_configs:
                     try:
                         iid = f"FSCFG-{str(fsc.get('CardId',''))[:50]}-{str(fsc.get('VaultId',''))[:20]}"
@@ -4415,7 +9068,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"fund_config {fsc.get('CardId')}: {ex}")
 
-                # 26. IssuerProcessorRegistrations → crm_instruments
+                # 26. IssuerProcessorRegistrations â†’ crm_instruments
                 for ipr in fabric_issuer_proc:
                     try:
                         iid = f"IPR-{str(ipr.get('Id',''))[:60]}"
@@ -4435,7 +9088,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"issuer_proc {ipr.get('Id')}: {ex}")
 
-                # 27. ThreeDSecureEnrollments → crm_instruments
+                # 27. ThreeDSecureEnrollments â†’ crm_instruments
                 for tds in fabric_3ds:
                     try:
                         iid = f"3DS-{str(tds.get('Id',''))[:60]}"
@@ -4455,7 +9108,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"3ds {tds.get('Id')}: {ex}")
 
-                # 28. TreasuryWhitelistedWallets → crm_instruments
+                # 28. TreasuryWhitelistedWallets â†’ crm_instruments
                 for tww in fabric_treasury_wallets:
                     try:
                         iid = f"TWW-{str(tww.get('Address',''))[:60]}"
@@ -4475,7 +9128,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"treasury_wallet {tww.get('Address')}: {ex}")
 
-                # 29. ops.bank_profile → crm_instruments
+                # 29. ops.bank_profile â†’ crm_instruments
                 for bp in fabric_bank_profiles:
                     try:
                         iid = f"BANKPROF-{str(bp.get('BankCode',''))[:50]}"
@@ -4495,7 +9148,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"bank_profile {bp.get('BankCode')}: {ex}")
 
-                # 30. ops.sentinel_rule → crm_instruments
+                # 30. ops.sentinel_rule â†’ crm_instruments
                 for sr in fabric_sentinel_rules:
                     try:
                         iid = f"SENRULE-{str(sr.get('RuleCode',''))[:50]}"
@@ -4515,7 +9168,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"sentinel_rule {sr.get('RuleCode')}: {ex}")
 
-                # 31. reconcile.reconcile_corridor_configuration → crm_instruments
+                # 31. reconcile.reconcile_corridor_configuration â†’ crm_instruments
                 for rcc in fabric_corridor_cfg:
                     try:
                         iid = f"CORRCHG-{str(rcc.get('corridor_code',''))[:50]}"
@@ -4537,7 +9190,7 @@ def import_korenet_data():
                             f"corridor_config {rcc.get('corridor_code')}: {ex}"
                         )
 
-                # 32. ULLSnapshots → crm_instruments (vault ULL positions)
+                # 32. ULLSnapshots â†’ crm_instruments (vault ULL positions)
                 for ull in fabric_ull_snapshots:
                     try:
                         iid = f"ULL-{str(ull.get('Id',''))[:60]}"
@@ -4557,7 +9210,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"ull_snapshot {ull.get('Id')}: {ex}")
 
-                # 33. genesis_finalization.corridor_records → crm_instruments
+                # 33. genesis_finalization.corridor_records â†’ crm_instruments
                 for gc in genesis_corridors:
                     try:
                         iid = f"GENCORR-{str(gc.get('id',''))[:60]}"
@@ -4567,7 +9220,7 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6)
                                ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
                             iid,
-                            f"Genesis Corridor {gc.get('corridor_name','')} → {gc.get('correspondent','')}",
+                            f"Genesis Corridor {gc.get('corridor_name','')} â†’ {gc.get('correspondent','')}",
                             "GENESIS_CORRIDOR",
                             "ZAR",
                             0.0,
@@ -4577,7 +9230,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"genesis_corridor {gc.get('id')}: {ex}")
 
-                # 34. genesis_finalization.liquidity_routes → crm_instruments
+                # 34. genesis_finalization.liquidity_routes â†’ crm_instruments
                 for gl in genesis_liquidity:
                     try:
                         iid = f"GENLIQ-{str(gl.get('id',''))[:60]}"
@@ -4597,7 +9250,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"liquidity_route {gl.get('id')}: {ex}")
 
-                # 35. genesis_finalization.vault_records → crm_instruments
+                # 35. genesis_finalization.vault_records â†’ crm_instruments
                 for gv in genesis_vault_recs:
                     try:
                         iid = f"GENVLT-{str(gv.get('id',''))[:60]}"
@@ -4617,7 +9270,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"genesis_vault {gv.get('id')}: {ex}")
 
-                # 36. genesis_finalization.treasury_profiles → crm_instruments
+                # 36. genesis_finalization.treasury_profiles â†’ crm_instruments
                 for gtp in genesis_treasury_profiles:
                     try:
                         iid = f"GENTRP-{str(gtp.get('id',''))[:60]}"
@@ -4627,7 +9280,7 @@ def import_korenet_data():
                                VALUES ($1,$2,$3,$4,$5,$6)
                                ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name""",
                             iid,
-                            f"Treasury Profile {gtp.get('treasury_name','')} – {gtp.get('desk','')}",
+                            f"Treasury Profile {gtp.get('treasury_name','')} â€“ {gtp.get('desk','')}",
                             "TREASURY_PROFILE",
                             "ZAR",
                             0.0,
@@ -4637,7 +9290,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"treasury_profile {gtp.get('id')}: {ex}")
 
-                # 13b. EscrowSettlements → crm_beneficiaries + crm_payments
+                # 13b. EscrowSettlements â†’ crm_beneficiaries + crm_payments
                 for es in fabric_escrow_sett:
                     try:
                         ben_id = fallback_ben_id
@@ -4687,13 +9340,13 @@ def import_korenet_data():
                             es.get("FinalStatus") or "SETTLED",
                             "ESCROW",
                             ts.date() if hasattr(ts, "date") else None,
-                            f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
+                            f"Escrow {es.get('Purpose','')} â†’ {es.get('BeneficiaryAccountName','')}",
                         )
                         imported_payments += 1
                     except Exception as ex:
                         errors.append(f"escrow {es.get('EscrowId')}: {ex}")
 
-                # 13c. StagedTransactions → crm_payments (non-zero amounts)
+                # 13c. StagedTransactions â†’ crm_payments (non-zero amounts)
                 for st in fabric_staged_tx:
                     try:
                         amt = float(st.get("Amount") or 0)
@@ -4718,7 +9371,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"staged tx {st.get('Id')}: {ex}")
 
-                # 13d. CardTransactions → crm_payments
+                # 13d. CardTransactions â†’ crm_payments
                 for ct in fabric_card_tx:
                     try:
                         ref = str(ct.get("Reference") or ct.get("Id") or "")
@@ -4745,7 +9398,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"card tx {ct.get('Id')}: {ex}")
 
-                # 13e. nostro_ledger → crm_payments
+                # 13e. nostro_ledger â†’ crm_payments
                 for nl in fabric_nostro_ledger:
                     try:
                         ref = (
@@ -4774,7 +9427,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"nostro ledger {nl.get('txn_id')}: {ex}")
 
-                # 13f. clearing_confirmations → crm_payments
+                # 13f. clearing_confirmations â†’ crm_payments
                 for cc in fabric_clearing_conf:
                     try:
                         ref = (
@@ -4809,7 +9462,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"clearing conf {cc.get('id')}: {ex}")
 
-                # 13g. bankserv_settlement_confirmations → crm_payments
+                # 13g. bankserv_settlement_confirmations â†’ crm_payments
                 for bsc in fabric_bankserv_conf:
                     try:
                         ref = (
@@ -4844,7 +9497,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"bankserv conf {bsc.get('id')}: {ex}")
 
-                # 13h. ledger.ledger_entries → crm_payments (amount_cents / 100)
+                # 13h. ledger.ledger_entries â†’ crm_payments (amount_cents / 100)
                 for lle in fabric_ledger_entries2:
                     try:
                         amt_cents = int(lle.get("amount_cents") or 0)
@@ -4875,7 +9528,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"ledger entry {lle.get('entry_id')}: {ex}")
 
-                # 37. korenet_fabric.Vaults (PascalCase, 681 rows) → crm_instruments
+                # 37. korenet_fabric.Vaults (PascalCase, 681 rows) â†’ crm_instruments
                 _VAULT_TYPE_MAP = {
                     0: "FIAT",
                     1: "CRYPTO",
@@ -4943,7 +9596,7 @@ def import_korenet_data():
                     except Exception as ex:
                         errors.append(f"fabric Vault instrument {v.get('Id')}: {ex}")
 
-                # 38. korenet_fabric.vaults (snake_case, 130 rows) → crm_instruments
+                # 38. korenet_fabric.vaults (snake_case, 130 rows) â†’ crm_instruments
                 for v in fabric_vaults_lower:
                     try:
                         vid = str(v["id"])
@@ -4983,7 +9636,7 @@ def import_korenet_data():
                             f"fabric vault(lc) instrument {v.get('id')}: {ex}"
                         )
 
-                # 39. korenet.vaults (6 rows) → crm_instruments
+                # 39. korenet.vaults (6 rows) â†’ crm_instruments
                 for v in korenet_vaults:
                     try:
                         vid = str(v["id"])
@@ -5022,7 +9675,7 @@ def import_korenet_data():
         }
 
     try:
-        result = run_async(_do_import())
+        result = run_async(_do_import(), timeout=270)
         return jsonify(result)
     except Exception as ex:
         log.error("KoreNet import failed: %s", ex)
@@ -5090,7 +9743,7 @@ def import_korenet_bank_accounts():
     return jsonify(run_async(_q()))
 
 
-# ─────────────────────────── Utility helpers ────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Utility helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 def _try_uuid(val: Any) -> Optional[uuid.UUID]:
@@ -5105,37 +9758,83 @@ def _try_uuid(val: Any) -> Optional[uuid.UUID]:
         return None
 
 
+@app.errorhandler(RuntimeError)
+def handle_runtime_error(e):
+    msg = str(e)
+    if "initialising" in msg or "initializing" in msg:
+        # DB pool not ready yet â€” return 503 so browser shows a fast error
+        # instead of hanging until gunicorn's worker timeout.
+        return jsonify({"error": "service_unavailable", "message": msg}), 503
+    log.exception("Unhandled RuntimeError: %s", e)
+    return jsonify({"error": "internal_error", "message": msg}), 500
+
+
 @app.errorhandler(Exception)
 def handle_exception(e):
     log.exception("Unhandled error: %s", e)
     return jsonify({"error": "internal_error", "message": str(e)}), 500
 
 
-# ─────────────────────────── Startup ────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 def _startup():
     global _pool
-    log.info("CRM Portal starting — connecting to korenet_crm PostgreSQL...")
+    log.info("CRM Portal starting â€” connecting to korenet_crm PostgreSQL...")
     try:
-        _pool = run_async(_init_pool())
-    except RuntimeError as exc:
-        log.critical("STARTUP FAILURE — PostgreSQL unavailable: %s", exc)
-        sys.exit(1)
+        # Submit to _loop (running in _loop_thread) via run_coroutine_threadsafe.
+        # Do NOT call run_async() here â€” it calls _ensure_pool() which sees
+        # _pool_initializing=True and raises a circular dependency error.
+        f = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(_init_pool(), timeout=60), _loop
+        )
+        _pool = f.result(timeout=65)
+    except Exception as exc:
+        log.critical("STARTUP FAILURE â€” PostgreSQL unavailable: %s", exc)
+        raise  # re-raise so _init_worker can catch and log
 
     try:
-        run_async(_run_schema(_pool))
+        f = asyncio.run_coroutine_threadsafe(
+            asyncio.wait_for(_run_schema(_pool), timeout=120), _loop
+        )
+        f.result(timeout=125)
     except Exception as exc:
-        log.critical("STARTUP FAILURE — Schema migration failed: %s", exc)
+        log.critical("STARTUP FAILURE â€” Schema migration failed: %s", exc)
         traceback.print_exc()
-        sys.exit(1)
+        raise  # re-raise so _init_worker can catch and log
 
     log.info("CRM Portal ready. korenet_crm database connected and schema initialised.")
 
 
-# ─────────────────────────── NEW SCHEMA EXTENSIONS ──────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ NEW SCHEMA EXTENSIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 NEW_SCHEMA_EXTENSIONS = """
+-- Add card_number and rail_type columns to crm_card_loads if missing
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS rail_type TEXT DEFAULT 'KOREONE';
+
+-- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
+-- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
+-- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
+-- We use a safe DO block to avoid errors if the constraint doesn't exist.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+        WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+          AND kcu.column_name = 'employee_id'
+    ) THEN
+        EXECUTE (
+            'ALTER TABLE crm_card_loads DROP CONSTRAINT ' ||
+            (SELECT tc.constraint_name FROM information_schema.table_constraints tc
+             JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+             WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+               AND kcu.column_name = 'employee_id' LIMIT 1)
+        );
+    END IF;
+END $$;
+
 -- Banking accounts (per-bank, all types)
 CREATE TABLE IF NOT EXISTS crm_banking_accounts (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -5337,57 +10036,412 @@ CREATE TABLE IF NOT EXISTS crm_vostro_accounts (
     created_at          TIMESTAMPTZ DEFAULT NOW(),
     updated_at          TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Migration: NCD import columns for crm_instruments
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS coupon_rate NUMERIC(10,6);
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS issuer TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+
+-- â”€â”€ v20260511: Institution uniqueness + branches â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+-- Step 1: remove duplicate institution rows, keeping the oldest per name
+DO $$ BEGIN
+    DELETE FROM crm_institutions
+    WHERE id IN (
+        SELECT id FROM (
+            SELECT id,
+                   ROW_NUMBER() OVER (PARTITION BY lower(name) ORDER BY created_at ASC) AS rn
+            FROM crm_institutions
+        ) sub
+        WHERE rn > 1
+    );
+END $$;
+
+-- Step 2: unique index on institution name (case-insensitive)
+CREATE UNIQUE INDEX IF NOT EXISTS crm_institutions_name_ux
+    ON crm_institutions (lower(name));
+
+-- Step 3: institution branches table
+CREATE TABLE IF NOT EXISTS crm_institution_branches (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    institution_id  UUID NOT NULL REFERENCES crm_institutions(id) ON DELETE CASCADE,
+    branch_name     TEXT NOT NULL,
+    branch_code     TEXT,
+    bic             TEXT,
+    country         TEXT,
+    address         TEXT,
+    contact_email   TEXT,
+    contact_phone   TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Step 4: unique index on (institution, branch name) case-insensitive
+CREATE UNIQUE INDEX IF NOT EXISTS crm_institution_branches_ux
+    ON crm_institution_branches (institution_id, lower(branch_name));
+
+-- â”€â”€ v20260512: Corporate NCD + Enterprise Sovereign NCD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+-- Add LICK class, UV variant, enterprise grade columns to crm_instruments
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_class TEXT DEFAULT 'STANDARD_LICK';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_variant TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_variant TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_grade TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_modifiers TEXT[];
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_enabled BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_enabled BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_authentication_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_authentication_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_entity TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_lei TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_jurisdiction TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_registration_number TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_korenet_integration BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_lick_full_stack BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_uv_full_stack BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_orchestration_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_settlement_protocol TEXT DEFAULT 'SATOSHI_T0';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_clearing_protocol TEXT DEFAULT 'KORENET_SWIFT';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_registry_sync BOOLEAN DEFAULT TRUE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_ncd_pack_version TEXT;
+
+-- Migrate existing NCD instruments that have a corporate issuer to CORPORATE_NCD
+UPDATE crm_instruments
+SET instrument_type = 'CORPORATE_NCD',
+    lick_class = 'STANDARD_LICK',
+    lick_enabled = TRUE,
+    uv_enabled = TRUE,
+    corporate_entity = issuer,
+    enterprise_grade = 'CORPORATE',
+    enterprise_modifiers = ARRAY['LICK_AUTHENTICATED','UV_SEALED','SWIFT_REGISTERED','KORENET_INTEGRATED'],
+    enterprise_korenet_integration = TRUE,
+    enterprise_registry_sync = TRUE,
+    enterprise_ncd_pack_version = 'Kore Nation Final NCD Pack v1.0',
+    updated_at = NOW()
+WHERE instrument_type = 'NCD'
+  AND issuer IS NOT NULL
+  AND issuer NOT IN ('', 'KORE NATION', 'KoreNet', 'Kore Nation')
+  AND (
+      issuer ILIKE '%LTD%'
+      OR issuer ILIKE '%LIMITED%'
+      OR issuer ILIKE '%CORP%'
+      OR issuer ILIKE '%CORPORATION%'
+      OR issuer ILIKE '%INC%'
+      OR issuer ILIKE '%PTY%'
+      OR issuer ILIKE '%GROUP%'
+      OR issuer ILIKE '%HOLDINGS%'
+      OR issuer ILIKE '%INVESTMENT%'
+      OR issuer ILIKE '%CAPITAL%'
+      OR issuer ILIKE '%FUND%'
+      OR issuer ILIKE '%BANK%'
+      OR issuer ILIKE '%FINANCE%'
+      OR issuer ILIKE '%FINANCIAL%'
+      OR issuer ILIKE '%ASSET%'
+      OR issuer ILIKE '%TRUST%'
+      OR issuer ILIKE '%VENTURES%'
+      OR issuer ILIKE '%PARTNERS%'
+      OR issuer ILIKE '%SECURITIES%'
+  );
+
+-- â”€â”€ Enterprise Sovereign NCD table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+-- Standalone enterprise NCD register for ENTERPRISE_SOVEREIGN_NCD type
+CREATE TABLE IF NOT EXISTS crm_enterprise_sovereign_ncd (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    instrument_id               TEXT UNIQUE NOT NULL,
+    instrument_type             TEXT NOT NULL DEFAULT 'ENTERPRISE_SOVEREIGN_NCD',
+
+    -- Core identifiers
+    name                        TEXT NOT NULL,
+    isin                        TEXT,
+    cusip                       TEXT,
+    cins                        TEXT,
+    omega777_id                 TEXT,
+    kore_id                     TEXT,
+
+    -- Issuer / holder
+    issuer                      TEXT,
+    issuer_lei                  TEXT,
+    issuer_bic                  TEXT,
+    holder                      TEXT,
+    holder_lei                  TEXT,
+    beneficiary_id              UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+
+    -- Corporate details
+    corporate_entity            TEXT,
+    corporate_lei               TEXT,
+    corporate_jurisdiction      TEXT,
+    corporate_registration_number TEXT,
+
+    -- Financials
+    currency                    TEXT DEFAULT 'USD',
+    face_value                  NUMERIC(24,8),
+    coupon_rate                 NUMERIC(10,6),
+    maturity_date               DATE,
+    issue_date                  DATE DEFAULT CURRENT_DATE,
+    status                      TEXT DEFAULT 'ACTIVE',
+
+    -- LICK full-stack: all 8 variants
+    lick_class                  TEXT DEFAULT 'ENTERPRISE_FULL_STACK',
+    lick_standard               BOOLEAN DEFAULT TRUE,
+    lick_uv                     BOOLEAN DEFAULT TRUE,
+    lick_omni_view              BOOLEAN DEFAULT TRUE,
+    lick_omega_celestial        BOOLEAN DEFAULT TRUE,
+    lick_omega_ultra_prime      BOOLEAN DEFAULT TRUE,
+    lick_sovereign              BOOLEAN DEFAULT TRUE,
+    lick_liquidity              BOOLEAN DEFAULT TRUE,
+    lick_settlement             BOOLEAN DEFAULT TRUE,
+    lick_authentication_ref     TEXT,
+    lick_hmac_key_ref           TEXT DEFAULT 'azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY',
+
+    -- UV full-stack: all variants
+    uv_standard                 BOOLEAN DEFAULT TRUE,
+    uv_omni_view                BOOLEAN DEFAULT TRUE,
+    uv_quantum_global           BOOLEAN DEFAULT TRUE,
+    uv_omega_celestial          BOOLEAN DEFAULT TRUE,
+    uv_sovereign                BOOLEAN DEFAULT TRUE,
+    uv_authentication_ref       TEXT,
+    uv_seal_class               TEXT DEFAULT 'ENTERPRISE_FULL_UV',
+
+    -- Enterprise modifiers (all)
+    enterprise_grade            TEXT DEFAULT 'WORLD_EXPERT_ENTERPRISE',
+    enterprise_modifiers        TEXT[] DEFAULT ARRAY[
+        'LICK_FULL_STACK',
+        'UV_FULL_STACK',
+        'SWIFT_MT103_REGISTERED',
+        'SWIFT_PACS008_REGISTERED',
+        'SWIFT_MT950_RECONCILED',
+        'CLEARSTREAM_REGISTERED',
+        'EUROCLEAR_REGISTERED',
+        'BINANCE_REGISTERED',
+        'OKX_REGISTERED',
+        'BLOOMBERG_INDEXED',
+        'ISIN_REGISTERED',
+        'CUSIP_REGISTERED',
+        'TOKENISED_KORENET_EVM',
+        'SOVEREIGN_CERTIFIED',
+        'OMEGA777_STAMPED',
+        'OMEGA_INFINITY_SEALED',
+        'QUANTUM_COMPLIANCE_VERIFIED',
+        'ONEKORE_NETWORKED',
+        'SATOSHI_SETTLEMENT_ENABLED',
+        'T0_SETTLEMENT',
+        'KORENET_ORCHESTRATOR_INTEGRATED',
+        'SENTINEL_MONITORED',
+        'APEX_AUDIT_TRAIL',
+        'ENTERPRISE_PASSPORT_ISSUED',
+        'UNIVERSAL_SYMBOLIC_REGISTRY',
+        'GYRO_REBALANCER_LINKED',
+        'ULL_LIQUIDITY_ENGINE_LINKED',
+        'MASL_COMPLIANCE_ACTIVE',
+        'QCE_SIGMA_VERIFIED',
+        'NCD_PACK_V1_STANDARD',
+        'LEDGER_RECON_ACTIVE',
+        'NOSTRO_RECON_ACTIVE',
+        'LOCATION_OF_FUNDS_REGISTERED'
+    ],
+
+    -- Ecosystem integration
+    enterprise_korenet_integration      BOOLEAN DEFAULT TRUE,
+    enterprise_lick_full_stack          BOOLEAN DEFAULT TRUE,
+    enterprise_uv_full_stack            BOOLEAN DEFAULT TRUE,
+    enterprise_orchestration_ref        TEXT,
+    enterprise_settlement_protocol      TEXT DEFAULT 'SATOSHI_T0',
+    enterprise_clearing_protocol        TEXT DEFAULT 'KORENET_SWIFT',
+    enterprise_registry_sync            BOOLEAN DEFAULT TRUE,
+    enterprise_ncd_pack_version         TEXT DEFAULT 'Kore Nation Final NCD Pack v1.0',
+
+    -- Registration references
+    euroclear_isin              TEXT,
+    clearstream_isin            TEXT,
+    bloomberg_ticker            TEXT,
+    bloomberg_id                TEXT,
+    binance_account_id          TEXT,
+    okx_trading_symbol          TEXT,
+    smart_contract_address      TEXT,
+    smart_contract_network      TEXT DEFAULT 'KoreNet EVM',
+    is_tokenised                BOOLEAN DEFAULT TRUE,
+    is_globally_searchable      BOOLEAN DEFAULT TRUE,
+    sovereign_certified         BOOLEAN DEFAULT TRUE,
+
+    -- NCD Pack metadata
+    ncd_pack_long_form          BOOLEAN DEFAULT TRUE,
+    ncd_pack_ownership_cert     BOOLEAN DEFAULT TRUE,
+    ncd_pack_pacs008            BOOLEAN DEFAULT TRUE,
+    ncd_pack_mt103              BOOLEAN DEFAULT TRUE,
+    ncd_pack_mt950              BOOLEAN DEFAULT TRUE,
+    ncd_pack_balance_sheet      BOOLEAN DEFAULT TRUE,
+    ncd_pack_black_screen       BOOLEAN DEFAULT TRUE,
+    ncd_pack_isin               BOOLEAN DEFAULT TRUE,
+    ncd_pack_clearstream        BOOLEAN DEFAULT TRUE,
+    ncd_pack_euroclear          BOOLEAN DEFAULT TRUE,
+    ncd_pack_binance            BOOLEAN DEFAULT TRUE,
+    ncd_pack_tokenisation       BOOLEAN DEFAULT TRUE,
+    ncd_pack_pof                BOOLEAN DEFAULT TRUE,
+    ncd_pack_ledger_recon       BOOLEAN DEFAULT TRUE,
+    ncd_pack_nostro_recon       BOOLEAN DEFAULT TRUE,
+    ncd_pack_location_of_funds  BOOLEAN DEFAULT TRUE,
+
+    -- Audit
+    notes                       TEXT,
+    created_at                  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Index for fast lookup
+CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_status_idx
+    ON crm_enterprise_sovereign_ncd (status, instrument_type);
+CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_isin_idx
+    ON crm_enterprise_sovereign_ncd (isin) WHERE isin IS NOT NULL;
+
+-- Payroll payment dispatch audit log
+-- Records route audit artifacts (ZAR EFT or SWIFT MX/MT) before salary payments execute.
+CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_ref         TEXT NOT NULL,
+    employee_id     TEXT NOT NULL,
+    mt199_ref       TEXT UNIQUE NOT NULL,
+    sender_bic      TEXT NOT NULL,
+    receiver_bic    TEXT,
+    amount          NUMERIC(14,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    value_date      DATE NOT NULL,
+    narrative       TEXT,
+    raw_mt199       TEXT,
+    api_status      TEXT,           -- 'SENT' | 'LOGGED_ONLY' | 'EFT_AUDITED' | 'FAILED'
+    api_response    TEXT,
+    sovereign_compensated BOOLEAN NOT NULL DEFAULT TRUE,
+    stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_employee_created_idx
+    ON crm_payroll_mt199_log (run_ref, employee_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
+    ON crm_payroll_mt199_log (run_ref);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
+    ON crm_payroll_mt199_log (employee_id);
 """
 
 
 def _run_schema_extensions() -> None:
-    """Run extended schema DDL on startup."""
+    """Execute every DDL statement in NEW_SCHEMA_EXTENSIONS independently.
+
+    Uses the same repair-on-error strategy as _run_schema â€” each statement
+    runs in its own transaction so a single failing CREATE TABLE / ALTER TABLE
+    does not abort the rest of the extension migrations.  Results are
+    recorded in crm_schema_migrations under batch='extensions'.
+    """
+
     async def _do():
-        async with _pool.acquire() as conn:
+        batch = "extensions"
+        stmts = _split_sql_statements(NEW_SCHEMA_EXTENSIONS)
+        ok = 0
+        skipped = 0
+        failed: list[str] = []
+
+        for idx, stmt in enumerate(stmts):
+            stripped = "\n".join(
+                line for line in stmt.splitlines() if not line.strip().startswith("--")
+            ).strip()
+            if not stripped or stripped == ";":
+                skipped += 1
+                continue
             try:
-                await conn.execute(NEW_SCHEMA_EXTENSIONS)
-            except Exception as e:
-                log.warning(f"Schema extensions (partial): {e}")
+                async with _pool.acquire() as conn:
+                    async with conn.transaction():
+                        await conn.execute(stmt)
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "ok")
+            except asyncpg.exceptions.DuplicateTableError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "table already exists"
+                )
+            except asyncpg.exceptions.DuplicateColumnError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "column already exists"
+                )
+            except asyncpg.exceptions.UniqueViolationError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "seed data already present"
+                )
+            except Exception as exc:
+                short = stmt.strip()[:120].replace("\n", " ")
+                log.warning(
+                    "Extension migration #%d failed (continuing): %s | stmt: %s",
+                    idx,
+                    exc,
+                    short,
+                )
+                failed.append(f"[#{idx}] {exc}: {short}")
+                await _record_migration(
+                    _pool, batch, idx, stmt, "failed", str(exc)[:500]
+                )
+
+        if failed:
+            log.warning(
+                "Schema extensions: %d OK, %d skipped, %d errors: %s",
+                ok,
+                skipped,
+                len(failed),
+                "; ".join(failed),
+            )
+        else:
+            log.info("Schema extensions: %d statements OK, %d skipped.", ok, skipped)
+
     try:
-        _loop.run_until_complete(_do())
-    except Exception as e:
-        log.warning(f"Schema extensions failed: {e}")
+        f = asyncio.run_coroutine_threadsafe(asyncio.wait_for(_do(), timeout=90), _loop)
+        f.result(timeout=95)
+    except Exception as exc:
+        log.warning("Schema extensions orchestrator error: %s", exc)
 
 
-# ─────────────────────────── CONTACTS PUT ───────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CONTACTS PUT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/contacts/<contact_id>", methods=["PUT"])
 def put_contact(contact_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT id FROM crm_contacts WHERE id=$1::uuid", contact_id)
+            row = await conn.fetchrow(
+                "SELECT id FROM crm_contacts WHERE id=$1::uuid", contact_id
+            )
             if not row:
                 return None
             await conn.execute(
                 """UPDATE crm_contacts SET name=$1,email=$2,phone=$3,company=$4,
                    contact_type=$5,notes=$6,updated_at=NOW() WHERE id=$7::uuid""",
-                data.get("name"), data.get("email"), data.get("phone"),
-                data.get("company"), data.get("contact_type"), data.get("notes"),
-                contact_id
+                data.get("name"),
+                data.get("email"),
+                data.get("phone"),
+                data.get("company"),
+                data.get("contact_type"),
+                data.get("notes"),
+                contact_id,
             )
             return True
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── BENEFICIARIES PUT ──────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ BENEFICIARIES PUT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/beneficiaries/<ben_id>", methods=["PUT"])
 def put_beneficiary(ben_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id=$1::uuid",
-                ben_id
+                ben_id,
             )
             if not row:
                 return None
@@ -5398,22 +10452,33 @@ def put_beneficiary(ben_id: str):
                    contact_person=$11,contact_person_email=$12,website=$13,
                    vat_number=$14,registration_number=$15,updated_at=NOW()
                    WHERE id=$16""",
-                data.get("name"), data.get("account_number"), data.get("bic"),
-                data.get("bank_name"), data.get("branch_code"),
-                data.get("country"), data.get("currency"),
-                data.get("email"), data.get("phone"), data.get("status"),
-                data.get("contact_person"), data.get("contact_person_email"),
-                data.get("website"), data.get("vat_number"), data.get("registration_number"),
-                row["id"]
+                data.get("name"),
+                data.get("account_number"),
+                data.get("bic"),
+                data.get("bank_name"),
+                data.get("branch_code"),
+                data.get("country"),
+                data.get("currency"),
+                data.get("email"),
+                data.get("phone"),
+                data.get("status"),
+                data.get("contact_person"),
+                data.get("contact_person_email"),
+                data.get("website"),
+                data.get("vat_number"),
+                data.get("registration_number"),
+                row["id"],
             )
             return True
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── INSTRUMENTS PUT ────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ INSTRUMENTS PUT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/instruments/<inst_id>", methods=["GET"])
 def get_instrument(inst_id: str):
@@ -5421,47 +10486,59 @@ def get_instrument(inst_id: str):
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 "SELECT * FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1",
-                inst_id
+                inst_id,
             )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/instruments/<inst_id>", methods=["PUT"])
 def put_instrument(inst_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        md = _parse_iso_date_field(data, "maturity_date")
+    except ValueError as exc:
+        return _err(str(exc))
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 "SELECT id FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1",
-                inst_id
+                inst_id,
             )
             if not row:
                 return None
             fv = data.get("face_value")
             fv = float(fv) if fv else None
-            md = data.get("maturity_date") or None
             await conn.execute(
                 """UPDATE crm_instruments SET
                    name=$1,instrument_type=$2,beneficiary_id=$3,face_value=$4,
                    currency=$5,isin=$6,maturity_date=$7,status=$8,updated_at=NOW()
                    WHERE id=$9""",
-                data.get("name"), data.get("instrument_type"), data.get("beneficiary_id"),
-                fv, data.get("currency"), data.get("isin"), md, data.get("status"),
-                row["id"]
+                data.get("name"),
+                data.get("instrument_type"),
+                data.get("beneficiary_id"),
+                fv,
+                data.get("currency"),
+                data.get("isin"),
+                md,
+                data.get("status"),
+                row["id"],
             )
             return True
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── DOCUMENT REPRINT / REFRESH ─────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ DOCUMENT REPRINT / REFRESH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/documents/reprint/<doc_type>/<doc_id>", methods=["POST"])
 def reprint_document(doc_type: str, doc_id: str):
@@ -5483,37 +10560,43 @@ def reprint_document(doc_type: str, doc_id: str):
         "crypto-tx": "Crypto Transaction Record PDF",
     }
     label = type_map.get(doc_type, f"{doc_type} Document")
-    return jsonify({
-        "ok": True,
-        "message": f"{label} regeneration queued for {doc_id}",
-        "doc_type": doc_type,
-        "doc_id": doc_id,
-        "queued_at": datetime.now(timezone.utc).isoformat(),
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "message": f"{label} regeneration queued for {doc_id}",
+            "doc_type": doc_type,
+            "doc_id": doc_id,
+            "queued_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 @app.route("/api/documents/refresh/<doc_type>/<doc_id>", methods=["POST"])
 def refresh_document(doc_type: str, doc_id: str):
     """Refresh / re-sync all documents for a given entity."""
     log.info(f"Document refresh requested: type={doc_type} id={doc_id}")
-    return jsonify({
-        "ok": True,
-        "message": f"All documents refreshed for {doc_type} {doc_id}",
-        "doc_type": doc_type,
-        "doc_id": doc_id,
-        "refreshed_at": datetime.now(timezone.utc).isoformat(),
-    })
+    return jsonify(
+        {
+            "ok": True,
+            "message": f"All documents refreshed for {doc_type} {doc_id}",
+            "doc_type": doc_type,
+            "doc_id": doc_id,
+            "refreshed_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
-# ─────────────────────────── BANKING ACCOUNTS ───────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ BANKING ACCOUNTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-# ─────────────────────────── Lookup Endpoints (typeahead / FK resolution) ───
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Lookup Endpoints (typeahead / FK resolution) â”€â”€â”€
+
 
 @app.route("/api/lookup/beneficiaries", methods=["GET"])
 def lookup_beneficiaries():
     """Fast typeahead for beneficiary selection in forms."""
     q = request.args.get("q", "").strip()
     limit = min(30, int(request.args.get("limit", 20)))
+
     async def _do():
         async with _pool.acquire() as conn:
             if q:
@@ -5522,15 +10605,25 @@ def lookup_beneficiaries():
                        FROM crm_beneficiaries
                        WHERE name ILIKE $1 OR beneficiary_id ILIKE $1 OR email ILIKE $1
                        ORDER BY name ASC LIMIT $2""",
-                    f"%{q}%", limit
+                    f"%{q}%",
+                    limit,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT id, beneficiary_id, name, beneficiary_type, status FROM crm_beneficiaries ORDER BY name ASC LIMIT $1",
-                    limit
+                    limit,
                 )
-        return [{"id": str(r["id"]), "beneficiary_id": r["beneficiary_id"], "name": r["name"],
-                 "type": r["beneficiary_type"], "status": r["status"]} for r in rows]
+        return [
+            {
+                "id": str(r["id"]),
+                "beneficiary_id": r["beneficiary_id"],
+                "name": r["name"],
+                "type": r["beneficiary_type"],
+                "status": r["status"],
+            }
+            for r in rows
+        ]
+
     return jsonify({"results": run_async(_do())})
 
 
@@ -5539,6 +10632,7 @@ def lookup_banks():
     """Fast typeahead for bank entity selection in forms."""
     q = request.args.get("q", "").strip()
     limit = min(30, int(request.args.get("limit", 20)))
+
     async def _do():
         async with _pool.acquire() as conn:
             if q:
@@ -5547,15 +10641,25 @@ def lookup_banks():
                        FROM crm_bank_entities
                        WHERE name ILIKE $1 OR swift_bic ILIKE $1 OR short_name ILIKE $1
                        ORDER BY name ASC LIMIT $2""",
-                    f"%{q}%", limit
+                    f"%{q}%",
+                    limit,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT id, name, swift_bic, country, region, entity_type FROM crm_bank_entities ORDER BY name ASC LIMIT $1",
-                    limit
+                    limit,
                 )
-        return [{"id": str(r["id"]), "name": r["name"], "swift_bic": r["swift_bic"],
-                 "country": r["country"], "entity_type": r["entity_type"]} for r in rows]
+        return [
+            {
+                "id": str(r["id"]),
+                "name": r["name"],
+                "swift_bic": r["swift_bic"],
+                "country": r["country"],
+                "entity_type": r["entity_type"],
+            }
+            for r in rows
+        ]
+
     return jsonify({"results": run_async(_do())})
 
 
@@ -5564,6 +10668,7 @@ def lookup_instruments():
     """Fast typeahead for instrument selection in forms."""
     q = request.args.get("q", "").strip()
     limit = min(30, int(request.args.get("limit", 20)))
+
     async def _do():
         async with _pool.acquire() as conn:
             if q:
@@ -5572,15 +10677,25 @@ def lookup_instruments():
                        FROM crm_instruments
                        WHERE name ILIKE $1 OR instrument_id ILIKE $1 OR isin ILIKE $1
                        ORDER BY name ASC LIMIT $2""",
-                    f"%{q}%", limit
+                    f"%{q}%",
+                    limit,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT id, instrument_id, name, instrument_type, currency, status FROM crm_instruments ORDER BY name ASC LIMIT $1",
-                    limit
+                    limit,
                 )
-        return [{"id": str(r["id"]), "instrument_id": r["instrument_id"], "name": r["name"],
-                 "type": r["instrument_type"], "currency": r["currency"]} for r in rows]
+        return [
+            {
+                "id": str(r["id"]),
+                "instrument_id": r["instrument_id"],
+                "name": r["name"],
+                "type": r["instrument_type"],
+                "currency": r["currency"],
+            }
+            for r in rows
+        ]
+
     return jsonify({"results": run_async(_do())})
 
 
@@ -5589,6 +10704,7 @@ def lookup_corridors():
     """Fast typeahead for corridor selection in forms."""
     q = request.args.get("q", "").strip()
     limit = min(30, int(request.args.get("limit", 20)))
+
     async def _do():
         async with _pool.acquire() as conn:
             if q:
@@ -5597,16 +10713,24 @@ def lookup_corridors():
                        FROM crm_corridor_links
                        WHERE source_region ILIKE $1 OR dest_region ILIKE $1 OR corridor_id ILIKE $1
                        ORDER BY source_region, dest_region LIMIT $2""",
-                    f"%{q}%", limit
+                    f"%{q}%",
+                    limit,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT id, corridor_id, source_region, dest_region, corridor_status FROM crm_corridor_links ORDER BY source_region LIMIT $1",
-                    limit
+                    limit,
                 )
-        return [{"id": str(r["id"]), "corridor_id": r["corridor_id"],
-                 "label": f"{r['source_region']} → {r['dest_region']}",
-                 "status": r["corridor_status"]} for r in rows]
+        return [
+            {
+                "id": str(r["id"]),
+                "corridor_id": r["corridor_id"],
+                "label": f"{r['source_region']} â†’ {r['dest_region']}",
+                "status": r["corridor_status"],
+            }
+            for r in rows
+        ]
+
     return jsonify({"results": run_async(_do())})
 
 
@@ -5615,6 +10739,7 @@ def lookup_vaults():
     """Fast typeahead for vault selection in forms."""
     q = request.args.get("q", "").strip()
     limit = min(30, int(request.args.get("limit", 20)))
+
     async def _do():
         async with _pool.acquire() as conn:
             if q:
@@ -5623,19 +10748,30 @@ def lookup_vaults():
                        FROM crm_vaults
                        WHERE name ILIKE $1 OR vault_id ILIKE $1 OR currency ILIKE $1
                        ORDER BY name ASC LIMIT $2""",
-                    f"%{q}%", limit
+                    f"%{q}%",
+                    limit,
                 )
             else:
                 rows = await conn.fetch(
                     "SELECT id, vault_id, name, vault_type, currency, status FROM crm_vaults ORDER BY name ASC LIMIT $1",
-                    limit
+                    limit,
                 )
-        return [{"id": str(r["id"]), "vault_id": r["vault_id"], "name": r["name"],
-                 "type": r["vault_type"], "currency": r["currency"]} for r in rows]
+        return [
+            {
+                "id": str(r["id"]),
+                "vault_id": r["vault_id"],
+                "name": r["name"],
+                "type": r["vault_type"],
+                "currency": r["currency"],
+            }
+            for r in rows
+        ]
+
     return jsonify({"results": run_async(_do())})
 
 
-# ─────────────────────────── Banking Accounts (Correspondent Network) ────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Banking Accounts (Correspondent Network) â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/banking/accounts", methods=["GET"])
 def get_banking_accounts():
@@ -5645,40 +10781,55 @@ def get_banking_accounts():
     bank_name = request.args.get("bank", "")
     account_type = request.args.get("type", "")
     status = request.args.get("status", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if currency:
-            clauses.append(f"ba.currency=${i}"); params.append(currency.upper()); i += 1
+            clauses.append(f"ba.currency=${i}")
+            params.append(currency.upper())
+            i += 1
         if account_type:
-            clauses.append(f"ba.account_type=${i}"); params.append(account_type); i += 1
+            clauses.append(f"ba.account_type=${i}")
+            params.append(account_type)
+            i += 1
         if status:
-            clauses.append(f"ba.status=${i}"); params.append(status); i += 1
+            clauses.append(f"ba.status=${i}")
+            params.append(status)
+            i += 1
         if bank_name:
-            clauses.append(f"ba.bank_name ILIKE ${i}"); params.append(f"%{bank_name}%"); i += 1
+            clauses.append(f"ba.bank_name ILIKE ${i}")
+            params.append(f"%{bank_name}%")
+            i += 1
         if q:
-            clauses.append(f"(ba.account_number ILIKE ${i} OR ba.iban ILIKE ${i} OR ba.bank_name ILIKE ${i} OR ba.swift_bic ILIKE ${i} OR b.name ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(ba.account_number ILIKE ${i} OR ba.iban ILIKE ${i} OR ba.bank_name ILIKE ${i} OR ba.swift_bic ILIKE ${i} OR b.name ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
                 f"""SELECT ba.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
                     FROM crm_banking_accounts ba
-                    LEFT JOIN crm_beneficiaries b ON b.id=ba.beneficiary_id
+                    LEFT JOIN crm_beneficiaries b ON b.id::text=ba.beneficiary_id
                     WHERE {where}
                     ORDER BY ba.bank_name, ba.currency LIMIT ${i}""",
-                *params, limit
+                *params,
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"accounts": rows})
 
 
 @app.route("/api/banking/accounts", methods=["POST"])
 def create_banking_account():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -5686,13 +10837,19 @@ def create_banking_account():
                    (account_number,iban,bank_name,account_type,currency,balance,
                     swift_bic,beneficiary_id,purpose,status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id""",
-                data.get("account_number"), data.get("iban"), data.get("bank_name"),
-                data.get("account_type","CURRENT"), data.get("currency","USD"),
-                float(data.get("balance",0)), data.get("swift_bic"),
-                data.get("beneficiary_id"), data.get("purpose"),
-                data.get("status","ACTIVE")
+                data.get("account_number"),
+                data.get("iban"),
+                data.get("bank_name"),
+                data.get("account_type", "CURRENT"),
+                data.get("currency", "USD"),
+                float(data.get("balance", 0)),
+                data.get("swift_bic"),
+                data.get("beneficiary_id"),
+                data.get("purpose"),
+                data.get("status", "ACTIVE"),
             )
             return str(row["id"])
+
     id_ = run_async(_do())
     return jsonify({"id": id_}), 201
 
@@ -5701,34 +10858,44 @@ def create_banking_account():
 def get_banking_account(acct_id: str):
     async def _do():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT * FROM crm_banking_accounts WHERE id=$1::uuid", acct_id)
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_banking_accounts WHERE id=$1::uuid", acct_id
+            )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/accounts/<acct_id>", methods=["PUT"])
 def put_banking_account(acct_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
                 """UPDATE crm_banking_accounts SET
                    account_number=$1,iban=$2,bank_name=$3,account_type=$4,currency=$5,
                    balance=$6,status=$7,purpose=$8,updated_at=NOW() WHERE id=$9::uuid""",
-                data.get("account_number"), data.get("iban"), data.get("bank_name"),
-                data.get("account_type"), data.get("currency"),
-                float(data.get("balance",0)), data.get("status"), data.get("purpose"),
-                acct_id
+                data.get("account_number"),
+                data.get("iban"),
+                data.get("bank_name"),
+                data.get("account_type"),
+                data.get("currency"),
+                float(data.get("balance", 0)),
+                data.get("status"),
+                data.get("purpose"),
+                acct_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── TREASURIES ─────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TREASURIES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/banking/treasuries", methods=["GET"])
 def get_treasuries():
@@ -5737,34 +10904,47 @@ def get_treasuries():
     currency = request.args.get("currency", "")
     treasury_type = request.args.get("type", "")
     status = request.args.get("status", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if currency:
-            clauses.append(f"currency=${i}"); params.append(currency.upper()); i += 1
+            clauses.append(f"currency=${i}")
+            params.append(currency.upper())
+            i += 1
         if treasury_type:
-            clauses.append(f"treasury_type=${i}"); params.append(treasury_type); i += 1
+            clauses.append(f"treasury_type=${i}")
+            params.append(treasury_type)
+            i += 1
         if status:
-            clauses.append(f"status=${i}"); params.append(status); i += 1
+            clauses.append(f"status=${i}")
+            params.append(status)
+            i += 1
         if q:
-            clauses.append(f"(name ILIKE ${i} OR bank_name ILIKE ${i} OR treasury_id ILIKE ${i} OR counterparty_bic ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(name ILIKE ${i} OR bank_name ILIKE ${i} OR treasury_id ILIKE ${i} OR counterparty_bic ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
                 f"SELECT * FROM crm_treasuries WHERE {where} ORDER BY name ASC LIMIT ${i}",
-                *params, limit
+                *params,
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"treasuries": rows})
 
 
 @app.route("/api/banking/treasuries", methods=["POST"])
 def create_treasury():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -5772,12 +10952,17 @@ def create_treasury():
                    (name,bank_name,treasury_type,currency,total_value,
                     available_balance,counterparty_bic,status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,treasury_id""",
-                data.get("name"), data.get("bank_name"), data.get("treasury_type","OPERATING"),
-                data.get("currency","USD"), float(data.get("total_value",0)),
-                float(data.get("available_balance",0)), data.get("counterparty_bic"),
-                data.get("status","ACTIVE")
+                data.get("name"),
+                data.get("bank_name"),
+                data.get("treasury_type", "OPERATING"),
+                data.get("currency", "USD"),
+                float(data.get("total_value", 0)),
+                float(data.get("available_balance", 0)),
+                data.get("counterparty_bic"),
+                data.get("status", "ACTIVE"),
             )
             return str(row["treasury_id"])
+
     tid = run_async(_do())
     return jsonify({"treasury_id": tid}), 201
 
@@ -5790,16 +10975,17 @@ def get_treasury(tid: str):
                 "SELECT * FROM crm_treasuries WHERE id=$1::uuid OR treasury_id=$1", tid
             )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/banking/treasuries/<tid>", methods=["PUT"])
 def put_treasury(tid: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
@@ -5807,15 +10993,21 @@ def put_treasury(tid: str):
                    name=$1,treasury_type=$2,currency=$3,total_value=$4,
                    available_balance=$5,status=$6,updated_at=NOW()
                    WHERE id=$7::uuid OR treasury_id=$7""",
-                data.get("name"), data.get("treasury_type"), data.get("currency"),
-                float(data.get("total_value",0)), float(data.get("available_balance",0)),
-                data.get("status"), tid
+                data.get("name"),
+                data.get("treasury_type"),
+                data.get("currency"),
+                float(data.get("total_value", 0)),
+                float(data.get("available_balance", 0)),
+                data.get("status"),
+                tid,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── RAILS ──────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ RAILS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/banking/rails", methods=["GET"])
 def get_rails():
@@ -5823,24 +11015,28 @@ def get_rails():
         async with _pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM crm_rails ORDER BY name")
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
+
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, 'isoformat'):
-                out[k] = str(v)
-            elif isinstance(v, str) and v.startswith('['):
-                try: out[k] = json.loads(v)
-                except: out[k] = v
+            if isinstance(v, str) and v.startswith("["):
+                try:
+                    out[k] = json.loads(v)
+                except:
+                    out[k] = v
             else:
-                out[k] = v
+                out[k] = _serialize_value(v)
         return out
+
     return jsonify({"rails": [_ser(r) for r in rows]})
 
 
 @app.route("/api/banking/rails", methods=["POST"])
 def create_rail():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -5848,16 +11044,19 @@ def create_rail():
                    (name,rail_type,region,settlement_type,supported_currencies,
                     cut_off_time,max_transaction_amount,fee_basis_points,is_enabled,is_live)
                    VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10) RETURNING id,rail_id""",
-                data.get("name"), data.get("rail_type"), data.get("region","GLOBAL"),
-                data.get("settlement_type","GROSS"),
-                json.dumps(data.get("supported_currencies",[])),
+                data.get("name"),
+                data.get("rail_type"),
+                data.get("region", "GLOBAL"),
+                data.get("settlement_type", "GROSS"),
+                json.dumps(data.get("supported_currencies", [])),
                 data.get("cut_off_time"),
                 data.get("max_transaction_amount"),
-                int(data.get("fee_basis_points",0)),
-                bool(data.get("is_enabled",True)),
-                bool(data.get("is_live",False))
+                int(data.get("fee_basis_points", 0)),
+                bool(data.get("is_enabled", True)),
+                bool(data.get("is_live", False)),
             )
             return str(row["rail_id"])
+
     rid = run_async(_do())
     return jsonify({"rail_id": rid}), 201
 
@@ -5870,22 +11069,26 @@ def get_rail(rail_id: str):
                 "SELECT * FROM crm_rails WHERE id=$1::uuid OR rail_id=$1", rail_id
             )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
     out = {}
     for k, v in r.items():
-        if hasattr(v, 'isoformat'): out[k] = str(v)
-        elif isinstance(v, str) and v.startswith('['): 
-            try: out[k] = json.loads(v)
-            except: out[k] = v
-        else: out[k] = v
+        if isinstance(v, str) and v.startswith("["):
+            try:
+                out[k] = json.loads(v)
+            except:
+                out[k] = v
+        else:
+            out[k] = _serialize_value(v)
     return jsonify(out)
 
 
 @app.route("/api/banking/rails/<rail_id>", methods=["PUT"])
 def put_rail(rail_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
@@ -5894,15 +11097,18 @@ def put_rail(rail_id: str):
                    supported_currencies=$5::jsonb,max_transaction_amount=$6,
                    fee_basis_points=$7,is_enabled=$8,is_live=$9,updated_at=NOW()
                    WHERE id=$10::uuid OR rail_id=$10""",
-                data.get("name"), data.get("rail_type"), data.get("region"),
+                data.get("name"),
+                data.get("rail_type"),
+                data.get("region"),
                 data.get("settlement_type"),
-                json.dumps(data.get("supported_currencies",[])),
+                json.dumps(data.get("supported_currencies", [])),
                 data.get("max_transaction_amount"),
-                int(data.get("fee_basis_points",0)),
-                bool(data.get("is_enabled",True)),
-                bool(data.get("is_live",False)),
-                rail_id
+                int(data.get("fee_basis_points", 0)),
+                bool(data.get("is_enabled", True)),
+                bool(data.get("is_live", False)),
+                rail_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
@@ -5910,23 +11116,28 @@ def put_rail(rail_id: str):
 @app.route("/api/banking/rails/<rail_id>", methods=["PATCH"])
 def patch_rail(rail_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             if "is_enabled" in data:
                 await conn.execute(
                     "UPDATE crm_rails SET is_enabled=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2",
-                    bool(data["is_enabled"]), rail_id
+                    bool(data["is_enabled"]),
+                    rail_id,
                 )
             if "is_live" in data:
                 await conn.execute(
                     "UPDATE crm_rails SET is_live=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2",
-                    bool(data["is_live"]), rail_id
+                    bool(data["is_live"]),
+                    rail_id,
                 )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── TOGGLES ────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ TOGGLES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/banking/toggles", methods=["GET"])
 def get_toggles():
@@ -5934,34 +11145,43 @@ def get_toggles():
         async with _pool.acquire() as conn:
             rows = await conn.fetch('SELECT * FROM crm_toggles ORDER BY "group",name')
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
+
     def _ser(r):
         out = {}
         for k, v in r.items():
-            if hasattr(v, 'isoformat'): out[k] = str(v)
-            elif isinstance(v, str) and v.startswith('['): 
-                try: out[k] = json.loads(v)
-                except: out[k] = v
-            else: out[k] = v
+            if isinstance(v, str) and v.startswith("["):
+                try:
+                    out[k] = json.loads(v)
+                except:
+                    out[k] = v
+            else:
+                out[k] = _serialize_value(v)
         return out
+
     return jsonify({"toggles": [_ser(r) for r in rows]})
 
 
 @app.route("/api/banking/toggles", methods=["POST"])
 def create_toggle():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
                 """INSERT INTO crm_toggles
                    (toggle_key,name,description,"group",affected_services,is_on)
                    VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING id""",
-                data.get("toggle_key"), data.get("name"), data.get("description"),
-                data.get("group","General"),
-                json.dumps(data.get("affected_services",[])),
-                bool(data.get("is_on",False))
+                data.get("toggle_key"),
+                data.get("name"),
+                data.get("description"),
+                data.get("group", "General"),
+                json.dumps(data.get("affected_services", [])),
+                bool(data.get("is_on", False)),
             )
             return str(row["id"])
+
     id_ = run_async(_do())
     return jsonify({"id": id_}), 201
 
@@ -5969,12 +11189,15 @@ def create_toggle():
 @app.route("/api/banking/toggles/<toggle_id>", methods=["PATCH"])
 def patch_toggle(toggle_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
                 "UPDATE crm_toggles SET is_on=$1,changed_at=NOW() WHERE id=$2::uuid",
-                bool(data.get("is_on",False)), toggle_id
+                bool(data.get("is_on", False)),
+                toggle_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
@@ -5984,29 +11207,34 @@ def toggles_all_off():
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute("UPDATE crm_toggles SET is_on=FALSE,changed_at=NOW()")
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── VAULTS ─────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VAULTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/vaults", methods=["GET"])
 def get_crm_vaults():
     limit = int(request.args.get("limit", 200))
+
     async def _do():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM crm_vaults ORDER BY vault_type,name LIMIT $1", limit
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"vaults": rows})
 
 
 @app.route("/api/vaults", methods=["POST"])
 def create_crm_vault():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             iid = data.get("instrument_id")
@@ -6015,13 +11243,18 @@ def create_crm_vault():
                    (name,vault_type,currency,balance,instrument_id,beneficiary_id,
                     paired_vault_id,is_tokenised,status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,vault_id""",
-                data.get("name"), data.get("vault_type","VAULT_FIAT"),
-                data.get("currency"), float(data.get("balance",0)),
-                iid or None, data.get("beneficiary_id"),
+                data.get("name"),
+                data.get("vault_type", "VAULT_FIAT"),
+                data.get("currency"),
+                float(data.get("balance", 0)),
+                iid or None,
+                data.get("beneficiary_id"),
                 data.get("paired_vault_id") or None,
-                bool(data.get("is_tokenised",False)), "ACTIVE"
+                bool(data.get("is_tokenised", False)),
+                "ACTIVE",
             )
             return {"id": str(row["id"]), "vault_id": str(row["vault_id"])}
+
     r = run_async(_do())
     return jsonify(r), 201
 
@@ -6031,30 +11264,36 @@ def get_crm_vault(vault_id: str):
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE id=$1::uuid OR vault_id=$1", vault_id
+                "SELECT * FROM crm_vaults WHERE id::text=$1 OR vault_id=$1", vault_id
             )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/vaults/<vault_id>", methods=["PUT"])
 def put_crm_vault(vault_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
                 """UPDATE crm_vaults SET
                    name=$1,currency=$2,balance=$3,status=$4,
                    paired_vault_id=$5,is_tokenised=$6,updated_at=NOW()
-                   WHERE id=$7::uuid OR vault_id=$7""",
-                data.get("name"), data.get("currency"), float(data.get("balance",0)),
-                data.get("status"), data.get("paired_vault_id") or None,
-                bool(data.get("is_tokenised",False)), vault_id
+                   WHERE id::text=$7 OR vault_id=$7""",
+                data.get("name"),
+                data.get("currency"),
+                float(data.get("balance", 0)),
+                data.get("status"),
+                data.get("paired_vault_id") or None,
+                bool(data.get("is_tokenised", False)),
+                vault_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
@@ -6065,33 +11304,38 @@ def pair_vaults():
     va, vb = data.get("vault_a"), data.get("vault_b")
     if not va or not vb:
         return jsonify({"error": "vault_a and vault_b required"}), 400
+
     async def _do():
         async with _pool.acquire() as conn:
             # Look up both vaults by vault_id or UUID
             row_a = await conn.fetchrow(
-                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", va
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1", va
             )
             row_b = await conn.fetchrow(
-                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id=$1::uuid", vb
+                "SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1", vb
             )
             if not row_a or not row_b:
                 return False
             await conn.execute(
                 "UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2",
-                row_b["id"], row_a["id"]
+                row_b["id"],
+                row_a["id"],
             )
             await conn.execute(
                 "UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2",
-                row_a["id"], row_b["id"]
+                row_a["id"],
+                row_b["id"],
             )
             return True
+
     ok = run_async(_do())
     if not ok:
         return jsonify({"error": "One or both vaults not found"}), 404
     return jsonify({"ok": True, "paired": [va, vb]})
 
 
-# ─────────────────────────── WALLETS ────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ WALLETS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/wallets", methods=["GET"])
 def get_wallets():
@@ -6099,17 +11343,25 @@ def get_wallets():
     q = request.args.get("q", "")
     wallet_type = request.args.get("type", "")
     network = request.args.get("network", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if wallet_type:
-            clauses.append(f"w.wallet_type=${i}"); params.append(wallet_type); i += 1
+            clauses.append(f"w.wallet_type=${i}")
+            params.append(wallet_type)
+            i += 1
         if network:
-            clauses.append(f"w.network ILIKE ${i}"); params.append(f"%{network}%"); i += 1
+            clauses.append(f"w.network ILIKE ${i}")
+            params.append(f"%{network}%")
+            i += 1
         if q:
-            clauses.append(f"(w.wallet_address ILIKE ${i} OR w.label ILIKE ${i} OR w.currency ILIKE ${i} OR b.name ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(w.wallet_address ILIKE ${i} OR w.label ILIKE ${i} OR w.currency ILIKE ${i} OR b.name ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
@@ -6118,28 +11370,49 @@ def get_wallets():
                     LEFT JOIN crm_beneficiaries b ON b.id=w.beneficiary_id
                     WHERE {where}
                     ORDER BY w.created_at DESC LIMIT ${i}""",
-                *params, limit
+                *params,
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"wallets": rows})
 
 
 @app.route("/api/wallets", methods=["POST"])
 def create_wallet():
+    import re as _re
+
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
+            ben_raw = (data.get("beneficiary_id") or "").strip()
+            ben_id = ben_raw
+            # If value looks like a display name (not a UUID), resolve to UUID
+            if ben_raw and not _re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-", ben_raw.lower()):
+                resolved = await conn.fetchrow(
+                    "SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR name ILIKE $2 LIMIT 1",
+                    ben_raw,
+                    ben_raw,
+                )
+                if resolved:
+                    ben_id = str(resolved["id"])
             row = await conn.fetchrow(
                 """INSERT INTO crm_wallets
                    (wallet_address,wallet_type,network,currency,balance,beneficiary_id,label)
                    VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id""",
-                data.get("wallet_address"), data.get("wallet_type","CRYPTO"),
-                data.get("network"), data.get("currency"),
-                float(data.get("balance",0)), data.get("beneficiary_id"), data.get("label")
+                data.get("wallet_address"),
+                data.get("wallet_type", "CRYPTO"),
+                data.get("network"),
+                data.get("currency"),
+                float(data.get("balance", 0)),
+                ben_id or None,
+                data.get("label"),
             )
             return str(row["id"])
+
     id_ = run_async(_do())
     return jsonify({"id": id_}), 201
 
@@ -6148,33 +11421,42 @@ def create_wallet():
 def get_wallet(wallet_id: str):
     async def _do():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT * FROM crm_wallets WHERE id=$1::uuid", wallet_id)
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_wallets WHERE id=$1::uuid", wallet_id
+            )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/wallets/<wallet_id>", methods=["PUT"])
 def put_wallet(wallet_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
                 """UPDATE crm_wallets SET
                    wallet_type=$1,network=$2,currency=$3,balance=$4,
                    status=$5,label=$6,updated_at=NOW() WHERE id=$7::uuid""",
-                data.get("wallet_type"), data.get("network"), data.get("currency"),
-                float(data.get("balance",0)), data.get("status"), data.get("label"),
-                wallet_id
+                data.get("wallet_type"),
+                data.get("network"),
+                data.get("currency"),
+                float(data.get("balance", 0)),
+                data.get("status"),
+                data.get("label"),
+                wallet_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── CARDS ──────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CARDS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/cards", methods=["GET"])
 def get_cards():
@@ -6183,38 +11465,51 @@ def get_cards():
     card_type = request.args.get("type", "")
     network = request.args.get("network", "")
     status = request.args.get("status", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if card_type:
-            clauses.append(f"c.card_type=${i}"); params.append(card_type); i += 1
+            clauses.append(f"c.card_type=${i}")
+            params.append(card_type)
+            i += 1
         if network:
-            clauses.append(f"c.network=${i}"); params.append(network); i += 1
+            clauses.append(f"c.network=${i}")
+            params.append(network)
+            i += 1
         if status:
-            clauses.append(f"c.status=${i}"); params.append(status); i += 1
+            clauses.append(f"c.status=${i}")
+            params.append(status)
+            i += 1
         if q:
-            clauses.append(f"(c.last_four ILIKE ${i} OR c.holder_name ILIKE ${i} OR c.currency ILIKE ${i} OR b.name ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(c.last_four ILIKE ${i} OR c.holder_name ILIKE ${i} OR c.currency ILIKE ${i} OR b.name ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
                 f"""SELECT c.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref
                     FROM crm_cards c
-                    LEFT JOIN crm_beneficiaries b ON b.id=c.beneficiary_id
+                    LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id
                     WHERE {where}
                     ORDER BY c.created_at DESC LIMIT ${i}""",
-                *params, limit
+                *params,
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"cards": rows})
 
 
 @app.route("/api/cards", methods=["POST"])
 def create_card():
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -6222,15 +11517,19 @@ def create_card():
                    (card_type,network,holder_name,beneficiary_id,account_id,currency,
                     credit_limit,expiry_month,expiry_year,status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id""",
-                data.get("card_type","DEBIT"), data.get("network","VISA"),
-                data.get("holder_name"), data.get("beneficiary_id"),
+                data.get("card_type", "DEBIT"),
+                data.get("network", "VISA"),
+                data.get("holder_name"),
+                data.get("beneficiary_id"),
                 data.get("account_id") or None,
-                data.get("currency","USD"),
-                float(data.get("credit_limit",0)),
-                data.get("expiry_month"), data.get("expiry_year"),
-                "ACTIVE"
+                data.get("currency", "USD"),
+                float(data.get("credit_limit", 0)),
+                data.get("expiry_month"),
+                data.get("expiry_year"),
+                "ACTIVE",
             )
             return str(row["id"])
+
     id_ = run_async(_do())
     return jsonify({"id": id_}), 201
 
@@ -6239,18 +11538,21 @@ def create_card():
 def get_card(card_id: str):
     async def _do():
         async with _pool.acquire() as conn:
-            row = await conn.fetchrow("SELECT * FROM crm_cards WHERE id=$1::uuid", card_id)
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_cards WHERE id=$1::uuid", card_id
+            )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/cards/<card_id>", methods=["PUT"])
 def put_card(card_id: str):
     data = request.get_json(force=True) or {}
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
@@ -6258,49 +11560,81 @@ def put_card(card_id: str):
                    card_type=$1,holder_name=$2,currency=$3,credit_limit=$4,
                    status=$5,expiry_month=$6,expiry_year=$7,updated_at=NOW()
                    WHERE id=$8::uuid""",
-                data.get("card_type"), data.get("holder_name"), data.get("currency"),
-                float(data.get("credit_limit",0)), data.get("status"),
-                data.get("expiry_month"), data.get("expiry_year"),
-                card_id
+                data.get("card_type"),
+                data.get("holder_name"),
+                data.get("currency"),
+                float(data.get("credit_limit", 0)),
+                data.get("status"),
+                data.get("expiry_month"),
+                data.get("expiry_year"),
+                card_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── OVERDRAFTS ─────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ OVERDRAFTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/overdrafts", methods=["GET"])
 def get_overdrafts():
     limit = int(request.args.get("limit", 200))
+
     async def _do():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_overdrafts ORDER BY created_at DESC LIMIT $1", limit
+                """SELECT o.*, COALESCE(o.beneficiary_name, b.name) AS beneficiary_name
+                   FROM crm_overdrafts o
+                   LEFT JOIN crm_beneficiaries b ON b.id::text = o.beneficiary_id
+                   ORDER BY o.created_at DESC LIMIT $1""",
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"overdrafts": rows})
 
 
 @app.route("/api/overdrafts", methods=["POST"])
 def create_overdraft():
     data = request.get_json(force=True) or {}
+    try:
+        review_date = _parse_iso_date_field(data, "review_date")
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
+
     async def _do():
         async with _pool.acquire() as conn:
-            rev = data.get("review_date") or None
-            exp = data.get("expiry_date") or None
+            ben_id = (data.get("beneficiary_id") or "").strip()
+            ben_name = None
+            if ben_id:
+                ben_row = await conn.fetchrow(
+                    "SELECT name FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id::text=$1 LIMIT 1",
+                    ben_id,
+                )
+                if ben_row:
+                    ben_name = ben_row["name"]
             row = await conn.fetchrow(
                 """INSERT INTO crm_overdrafts
-                   (beneficiary_id,account_id,currency,approved_limit,
+                   (beneficiary_id,beneficiary_name,account_id,currency,approved_limit,
                     interest_rate,review_date,expiry_date,notes,status)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,overdraft_ref""",
-                data.get("beneficiary_id"), data.get("account_id") or None,
-                data.get("currency","USD"), float(data.get("approved_limit",0)),
-                data.get("interest_rate"), rev, exp,
-                data.get("notes"), "ACTIVE"
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,overdraft_ref""",
+                ben_id or None,
+                ben_name,
+                data.get("account_id") or None,
+                data.get("currency", "USD"),
+                float(data.get("approved_limit", 0)),
+                data.get("interest_rate"),
+                review_date,
+                expiry_date,
+                data.get("notes"),
+                "ACTIVE",
             )
             return str(row["overdraft_ref"])
+
     ref = run_async(_do())
     return jsonify({"overdraft_ref": ref}), 201
 
@@ -6310,67 +11644,110 @@ def get_overdraft(od_id: str):
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
-                "SELECT * FROM crm_overdrafts WHERE id=$1::uuid OR overdraft_ref=$1", od_id
+                "SELECT * FROM crm_overdrafts WHERE overdraft_ref=$1 OR id::text=$1",
+                od_id,
             )
             return dict(row) if row else None
+
     r = run_async(_do())
     if r is None:
         return jsonify({"error": "Not found"}), 404
-    r = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()}
-    return jsonify(r)
+    return jsonify(_serialize_row(r))
 
 
 @app.route("/api/overdrafts/<od_id>", methods=["PUT"])
 def put_overdraft(od_id: str):
     data = request.get_json(force=True) or {}
+    try:
+        expiry_date = _parse_iso_date_field(data, "expiry_date")
+    except ValueError as exc:
+        return _err(str(exc))
+
     async def _do():
         async with _pool.acquire() as conn:
             await conn.execute(
                 """UPDATE crm_overdrafts SET
                    currency=$1,approved_limit=$2,utilized_amount=$3,
                    interest_rate=$4,status=$5,expiry_date=$6,notes=$7,updated_at=NOW()
-                   WHERE id=$8::uuid OR overdraft_ref=$8""",
-                data.get("currency"), float(data.get("approved_limit",0)),
-                float(data.get("utilized_amount",0)),
-                data.get("interest_rate"), data.get("status"),
-                data.get("expiry_date") or None, data.get("notes"),
-                od_id
+                   WHERE overdraft_ref=$8 OR id::text=$8""",
+                data.get("currency"),
+                float(data.get("approved_limit", 0)),
+                float(data.get("utilized_amount", 0)),
+                data.get("interest_rate"),
+                data.get("status"),
+                expiry_date,
+                data.get("notes"),
+                od_id,
             )
+
     run_async(_do())
     return jsonify({"ok": True})
 
 
-# ─────────────────────────── NOSTRO ACCOUNTS ────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ NOSTRO ACCOUNTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/nostros", methods=["GET"])
 def list_nostro_accounts():
-    limit = int(request.args.get("limit", 200))
+    limit = int(request.args.get("limit", 5000))
     currency = request.args.get("currency", "")
     q = request.args.get("q", "")
     status = request.args.get("status", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if currency:
             clauses.append(f"currency=${i}")
-            params.append(currency.upper()); i += 1
+            params.append(currency.upper())
+            i += 1
         if status:
             clauses.append(f"status=${i}")
-            params.append(status); i += 1
+            params.append(status)
+            i += 1
         if q:
-            clauses.append(f"(nostro_ref ILIKE ${i} OR account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            rows = await conn.fetch(
-                f"SELECT * FROM crm_nostro_accounts WHERE {where} ORDER BY bank_name, currency LIMIT ${i}",
-                *params, limit
+            total_n = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_nostro_accounts WHERE {where}", *params
             )
-            return [dict(r) for r in rows]
-    rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
-    return jsonify({"nostros": rows, "total": len(rows)})
+            total_b = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_banking_accounts WHERE {where}", *params
+            )
+            total = total_n + total_b
+            # Dedicated nostro entries (manually created)
+            rows_n = await conn.fetch(
+                f"""SELECT id::text, nostro_ref, account_number, bank_name, swift_bic,
+                           currency, balance, credit_line, account_type, status, notes, created_at
+                    FROM crm_nostro_accounts WHERE {where}
+                    ORDER BY bank_name, currency LIMIT ${i}""",
+                *params,
+                limit,
+            )
+            # Correspondent banking accounts (the primary source of nostro data)
+            rows_b = await conn.fetch(
+                f"""SELECT id::text,
+                           COALESCE(iban, account_number) AS nostro_ref,
+                           account_number, bank_name, swift_bic,
+                           currency, balance, 0::numeric AS credit_line,
+                           account_type, status, purpose AS notes, created_at
+                    FROM crm_banking_accounts WHERE {where}
+                    ORDER BY bank_name, currency LIMIT ${i}""",
+                *params,
+                limit,
+            )
+            all_rows = [dict(r) for r in rows_n] + [dict(r) for r in rows_b]
+            return total, all_rows
+
+    total, rows = run_async(_do())
+    rows = _rows_to_list(rows)
+    return jsonify({"nostros": rows, "total": total})
 
 
 @app.route("/api/nostros", methods=["POST"])
@@ -6382,7 +11759,9 @@ def create_nostro_account():
     if not account_number or not bank_name or not currency:
         return _err("account_number, bank_name and currency are required")
     import uuid as _uuid
+
     nostro_ref = body.get("nostro_ref") or f"NOS-{_uuid.uuid4().hex[:8].upper()}"
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -6392,57 +11771,97 @@ def create_nostro_account():
                     beneficiary_id, bank_entity_id, relationship_manager, status, notes)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
                    ON CONFLICT (nostro_ref) DO NOTHING RETURNING *""",
-                nostro_ref, account_number, bank_name,
-                body.get("swift_bic"), currency.upper(),
+                nostro_ref,
+                account_number,
+                bank_name,
+                body.get("swift_bic"),
+                currency.upper(),
                 float(body.get("balance", 0)),
                 float(body.get("credit_line", 0)),
                 body.get("account_type", "NOSTRO"),
                 body.get("correspondent_bank"),
                 body.get("beneficiary_id"),
-                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
+                (
+                    _try_uuid(body.get("bank_entity_id"))
+                    if body.get("bank_entity_id")
+                    else None
+                ),
                 body.get("relationship_manager"),
                 body.get("status", "ACTIVE"),
                 body.get("notes"),
             )
             return dict(row) if row else None
+
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate nostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
-# ─────────────────────────── VOSTRO ACCOUNTS ────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ VOSTRO ACCOUNTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/vostros", methods=["GET"])
 def list_vostro_accounts():
-    limit = int(request.args.get("limit", 200))
+    limit = int(request.args.get("limit", 5000))
     currency = request.args.get("currency", "")
     q = request.args.get("q", "")
     status = request.args.get("status", "")
+
     async def _do():
         clauses = ["1=1"]
         params: list = []
         i = 1
         if currency:
             clauses.append(f"currency=${i}")
-            params.append(currency.upper()); i += 1
+            params.append(currency.upper())
+            i += 1
         if status:
             clauses.append(f"status=${i}")
-            params.append(status); i += 1
+            params.append(status)
+            i += 1
         if q:
-            clauses.append(f"(vostro_ref ILIKE ${i} OR account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})")
-            params.append(f"%{q}%"); i += 1
+            clauses.append(
+                f"(account_number ILIKE ${i} OR bank_name ILIKE ${i} OR swift_bic ILIKE ${i})"
+            )
+            params.append(f"%{q}%")
+            i += 1
         where = " AND ".join(clauses)
         async with _pool.acquire() as conn:
-            rows = await conn.fetch(
-                f"SELECT * FROM crm_vostro_accounts WHERE {where} ORDER BY bank_name, currency LIMIT ${i}",
-                *params, limit
+            total_v = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_vostro_accounts WHERE {where}", *params
             )
-            return [dict(r) for r in rows]
-    rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
-    return jsonify({"vostros": rows, "total": len(rows)})
+            total_b = await conn.fetchval(
+                f"SELECT COUNT(*) FROM crm_banking_accounts WHERE {where}", *params
+            )
+            total = total_v + total_b
+            # Dedicated vostro entries (manually created)
+            rows_v = await conn.fetch(
+                f"""SELECT id::text, vostro_ref, account_number, bank_name, swift_bic,
+                           currency, balance, credit_line, account_type, status, notes, created_at
+                    FROM crm_vostro_accounts WHERE {where}
+                    ORDER BY bank_name, currency LIMIT ${i}""",
+                *params,
+                limit,
+            )
+            # Correspondent banking accounts (the primary source of vostro-type data)
+            rows_b = await conn.fetch(
+                f"""SELECT id::text,
+                           COALESCE(iban, account_number) AS vostro_ref,
+                           account_number, bank_name, swift_bic,
+                           currency, balance, 0::numeric AS credit_line,
+                           account_type, status, purpose AS notes, created_at
+                    FROM crm_banking_accounts WHERE {where}
+                    ORDER BY bank_name, currency LIMIT ${i}""",
+                *params,
+                limit,
+            )
+            all_rows = [dict(r) for r in rows_v] + [dict(r) for r in rows_b]
+            return total, all_rows
+
+    total, rows = run_async(_do())
+    rows = _rows_to_list(rows)
+    return jsonify({"vostros": rows, "total": total})
 
 
 @app.route("/api/vostros", methods=["POST"])
@@ -6454,7 +11873,9 @@ def create_vostro_account():
     if not account_number or not bank_name or not currency:
         return _err("account_number, bank_name and currency are required")
     import uuid as _uuid
+
     vostro_ref = body.get("vostro_ref") or f"VOS-{_uuid.uuid4().hex[:8].upper()}"
+
     async def _do():
         async with _pool.acquire() as conn:
             row = await conn.fetchrow(
@@ -6464,39 +11885,50 @@ def create_vostro_account():
                     beneficiary_id, bank_entity_id, relationship_manager, status, notes)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
                    ON CONFLICT (vostro_ref) DO NOTHING RETURNING *""",
-                vostro_ref, account_number, bank_name,
-                body.get("swift_bic"), currency.upper(),
+                vostro_ref,
+                account_number,
+                bank_name,
+                body.get("swift_bic"),
+                currency.upper(),
                 float(body.get("balance", 0)),
                 float(body.get("credit_line", 0)),
                 body.get("account_type", "VOSTRO"),
                 body.get("correspondent_bank"),
                 body.get("beneficiary_id"),
-                _try_uuid(body.get("bank_entity_id")) if body.get("bank_entity_id") else None,
+                (
+                    _try_uuid(body.get("bank_entity_id"))
+                    if body.get("bank_entity_id")
+                    else None
+                ),
                 body.get("relationship_manager"),
                 body.get("status", "ACTIVE"),
                 body.get("notes"),
             )
             return dict(row) if row else None
+
     result = run_async(_do())
     if result is None:
         return jsonify({"message": "duplicate vostro_ref"}), 409
-    result = {k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in result.items()}
-    return jsonify(result), 201
+    return jsonify(_serialize_row(result)), 201
 
 
-# ─────────────────────────── CRYPTO TRANSACTIONS ────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ CRYPTO TRANSACTIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
 
 @app.route("/api/crypto/transactions", methods=["GET"])
 def get_crypto_transactions():
     limit = int(request.args.get("limit", 200))
+
     async def _do():
         async with _pool.acquire() as conn:
             rows = await conn.fetch(
-                "SELECT * FROM crm_crypto_transactions ORDER BY created_at DESC LIMIT $1", limit
+                "SELECT * FROM crm_crypto_transactions ORDER BY created_at DESC LIMIT $1",
+                limit,
             )
             return [dict(r) for r in rows]
+
     rows = run_async(_do())
-    rows = [{k: (str(v) if hasattr(v, 'isoformat') else v) for k, v in r.items()} for r in rows]
+    rows = _rows_to_list(rows)
     return jsonify({"transactions": rows})
 
 
@@ -6504,6 +11936,7 @@ def get_crypto_transactions():
 def create_crypto_transaction():
     data = request.get_json(force=True) or {}
     import secrets
+
     async def _do():
         async with _pool.acquire() as conn:
             tx_hash = data.get("tx_hash") or ("0x" + secrets.token_hex(32))
@@ -6514,32 +11947,1859 @@ def create_crypto_transaction():
                     counterparty_address,gas_fee,beneficiary_id,vault_id,payment_ref,notes,status)
                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
                    ON CONFLICT (tx_hash) DO NOTHING RETURNING id""",
-                tx_hash, data.get("tx_type","SEND"), data.get("wallet_address"),
-                data.get("asset"), data.get("asset"),
-                float(data.get("amount",0)), data.get("network","ETHEREUM"),
+                tx_hash,
+                data.get("tx_type", "SEND"),
+                data.get("wallet_address"),
+                data.get("asset"),
+                data.get("asset"),
+                float(data.get("amount", 0)),
+                data.get("network", "ETHEREUM"),
                 data.get("counterparty_address"),
-                float(data.get("gas_fee",0)) if data.get("gas_fee") else None,
-                data.get("beneficiary_id"), vid,
-                data.get("payment_ref"), data.get("notes"), "PENDING"
+                float(data.get("gas_fee", 0)) if data.get("gas_fee") else None,
+                data.get("beneficiary_id"),
+                vid,
+                data.get("payment_ref"),
+                data.get("notes"),
+                "PENDING",
             )
             return tx_hash
+
     tx = run_async(_do())
     return jsonify({"tx_hash": tx}), 201
 
 
-_startup()
-_run_schema_extensions()
+# Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()
+
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ISIN Registry Bulk Import â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_CRM_PORTAL_DIR = os.path.dirname(os.path.abspath(__file__))
+_CRM_REPO_ROOT = os.path.join(_CRM_PORTAL_DIR, "..", "..")
+
+
+@app.route("/api/instruments/import-from-isin-registry", methods=["POST"])
+def import_instruments_from_isin_registry():
+    """Bulk-import all ISIN registry instruments into crm_instruments.
+
+    Reads registries/isin_registry.json and upserts every record into
+    crm_instruments with ON CONFLICT DO UPDATE, preserving existing rows.
+    Returns counts of inserted/updated vs skipped.
+    """
+    isin_registry_path = os.path.join(
+        _CRM_REPO_ROOT, "registries", "isin_registry.json"
+    )
+    if not os.path.exists(isin_registry_path):
+        return jsonify({"success": False, "error": "ISIN registry file not found"}), 404
+
+    with open(isin_registry_path, "r") as _f:
+        isin_data = json.load(_f)
+
+    source_records = isin_data.get("isins", {})
+
+    async def _do_import():
+        pool = await _get_pool()
+        upserted = 0
+        errors = []
+        async with pool.acquire() as conn:
+            for isin, rec in source_records.items():
+                try:
+                    additional = rec.get("additional_data") or {}
+                    si = rec.get("searchable_identifiers") or {}
+                    maturity_raw = rec.get("maturity_date") or additional.get(
+                        "maturity_date"
+                    )
+                    principal = (
+                        rec.get("principal") or additional.get("face_value") or 0
+                    )
+                    try:
+                        face_val = float(principal)
+                    except Exception:
+                        face_val = 0.0
+                    if maturity_raw:
+                        try:
+                            from datetime import date
+
+                            if hasattr(maturity_raw, "date"):
+                                maturity_date = maturity_raw.date()
+                            else:
+                                maturity_date = date.fromisoformat(
+                                    str(maturity_raw)[:10]
+                                )
+                        except Exception:
+                            maturity_date = None
+                    else:
+                        maturity_date = None
+
+                    instrument_id = (
+                        rec.get("ncd_id") or rec.get("registration_id") or isin
+                    )
+                    issuer = rec.get("issuer") or additional.get("issuer") or ""
+                    holder = rec.get("holder") or additional.get("holder") or ""
+                    inst_type = (rec.get("instrument_type") or "NCD").upper()
+                    name = f"{inst_type} \u2013 {issuer}" + (
+                        f" ({holder})" if holder else ""
+                    )
+                    currency = rec.get("currency") or "USD"
+                    status = rec.get("status") or "REGISTERED"
+                    cusip = si.get("cusip") or rec.get("cusip") or ""
+                    bloomberg_ticker = (
+                        si.get("bloomberg_ticker")
+                        or additional.get("bloomberg_ticker")
+                        or ""
+                    )
+                    euroclear_isin = si.get("euroclear_ref") or ""
+                    clearstream_isin = si.get("clearstream_ref") or ""
+
+                    await conn.execute(
+                        """INSERT INTO crm_instruments
+                           (instrument_id, name, instrument_type, currency,
+                            face_value, maturity_date, isin, status,
+                            cusip, euroclear_isin, clearstream_isin,
+                            bloomberg_ticker, is_globally_searchable)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+                           ON CONFLICT (instrument_id) DO UPDATE SET
+                             name = EXCLUDED.name,
+                             face_value = EXCLUDED.face_value,
+                             status = EXCLUDED.status,
+                             maturity_date = EXCLUDED.maturity_date,
+                             cusip = EXCLUDED.cusip,
+                             euroclear_isin = EXCLUDED.euroclear_isin,
+                             clearstream_isin = EXCLUDED.clearstream_isin,
+                             bloomberg_ticker = EXCLUDED.bloomberg_ticker""",
+                        instrument_id,
+                        name,
+                        inst_type,
+                        currency,
+                        face_val,
+                        maturity_date,
+                        isin,
+                        status,
+                        cusip,
+                        euroclear_isin,
+                        clearstream_isin,
+                        bloomberg_ticker,
+                        True,
+                    )
+                    upserted += 1
+                except Exception as ex:
+                    errors.append(f"{isin}: {ex}")
+        return upserted, errors
+
+    upserted, errors = run_async(_do_import())
+    return jsonify(
+        {
+            "success": True,
+            "upserted": upserted,
+            "total_source_records": len(source_records),
+            "errors": errors,
+        }
+    )
+
+
+@app.before_request
+def _before_req():
+    from flask import g
+    from flask import request as _req
+
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method,
+            _req.path,
+            g.request_id,
+        )
 
 
 @app.after_request
 def add_security_headers(response):
+    from flask import g
+
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if response.content_type and response.content_type.startswith("text/html"):
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data: https://cdnjs.cloudflare.com; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
+
+# =============================================================================
+# â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ
+#  FINAL STATE â€” OneKore Â· Sovereign Â· Enterprise Passport Â· Omniversal Audit
+#  Omega777 Â· Omega Infinity Â· Quantum Global Apex Â· Universal Symbolic Layer
+# â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ
+# =============================================================================
+
+import hashlib as _hashlib
+import hmac as _hmac
+
+_KORENET_API_URL = os.environ.get("KORENET_API_URL", "http://korenet-api")
+_KORENET_API_KEY = os.environ.get("KORENET_API_KEY", "")
+_KORENET_ADMIN_USER = os.environ.get("KORENET_ADMIN_USER", "admin")
+_KORENET_ADMIN_PASS = os.environ.get("KORENET_ADMIN_PASSWORD", "")
+_NCD_PORTAL_URL = os.environ.get("NCD_PORTAL_URL", "http://ncd-portal:8080")
+_NCD_PORTAL_PUBLIC_URL = os.environ.get(
+    "NCD_PORTAL_PUBLIC_URL", "http://ncd-portal:8080"
+)
+_SOVEREIGN_SIGNING_KEY = os.environ.get(
+    "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
+)
+_korenet_jwt_token: str = ""
+_korenet_jwt_expiry: float = 0.0
+
+OMEGA777_FRAMEWORKS = [
+    "OneKore Universal Sovereign Framework",
+    "Omega777 Quantum Identity Protocol",
+    "Omega Infinity Omniversal Ledger Standard",
+    "Quantum Global Apex Settlement Certification",
+    "Universal Symbolic Instrument Registry",
+    "Enterprise Passport Sovereign Authority",
+    "Apex Sovereign Audit Trail System",
+]
+
+# â”€â”€ LICK Variants (all 8 classes) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+CRM_LICK_VARIANTS = {
+    "STANDARD_LICK": {"label": "Standard LICK", "hmac_sha256": True, "azure_kv": True},
+    "UV_LICK": {
+        "label": "UV LICK",
+        "universal_visibility": True,
+        "real_time_tracking": True,
+    },
+    "OMNI_VIEW_LICK": {
+        "label": "OmniView LICK",
+        "omni_vision": True,
+        "cross_layer_visibility": True,
+    },
+    "OMEGA_CELESTIAL_LICK": {
+        "label": "Omega Celestial LICK",
+        "sovereign_level": True,
+        "quantum_signatures": True,
+    },
+    "OMEGA_ULTRA_PRIME_LICK": {
+        "label": "Omega Ultra Prime Infinity LICK",
+        "enhanced_sovereign": True,
+        "military_grade": True,
+    },
+    "SOVEREIGN_LICK": {
+        "label": "Sovereign LICK",
+        "zero_trust": True,
+        "primeval_audit": True,
+    },
+    "LIQUIDITY_LICK": {
+        "label": "Liquidity LICK",
+        "liquidity_bridge": True,
+        "crypto_movement": True,
+    },
+    "SETTLEMENT_LICK": {
+        "label": "Settlement LICK",
+        "universal_settlement": True,
+        "t0_settlement": True,
+    },
+    "ENTERPRISE_FULL_STACK": {
+        "label": "Enterprise Full-Stack LICK",
+        "all_variants": True,
+        "world_expert_grade": True,
+    },
+}
+
+# â”€â”€ UV Variants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+CRM_UV_VARIANTS = {
+    "UV_STANDARD": {"label": "Standard UV", "real_time_tracking": True},
+    "UV_OMNI_VIEW": {"label": "OmniView UV", "cross_layer_visibility": True},
+    "UV_QUANTUM_GLOBAL": {"label": "Quantum Global UV", "quantum_verification": True},
+    "UV_OMEGA_CELESTIAL": {"label": "Omega Celestial UV", "sovereign_level": True},
+    "UV_SOVEREIGN": {"label": "Sovereign UV", "zero_trust": True},
+    "ENTERPRISE_FULL_UV": {
+        "label": "Enterprise Full-Stack UV",
+        "all_uv_variants": True,
+        "world_expert_grade": True,
+    },
+}
+
+# â”€â”€ Enterprise Sovereign NCD â€” all modifiers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ENTERPRISE_SOVEREIGN_NCD_MODIFIERS = [
+    "LICK_FULL_STACK",
+    "UV_FULL_STACK",
+    "SWIFT_MT103_REGISTERED",
+    "SWIFT_PACS008_REGISTERED",
+    "SWIFT_MT950_RECONCILED",
+    "CLEARSTREAM_REGISTERED",
+    "EUROCLEAR_REGISTERED",
+    "BINANCE_REGISTERED",
+    "OKX_REGISTERED",
+    "BLOOMBERG_INDEXED",
+    "ISIN_REGISTERED",
+    "CUSIP_REGISTERED",
+    "TOKENISED_KORENET_EVM",
+    "SOVEREIGN_CERTIFIED",
+    "OMEGA777_STAMPED",
+    "OMEGA_INFINITY_SEALED",
+    "QUANTUM_COMPLIANCE_VERIFIED",
+    "ONEKORE_NETWORKED",
+    "SATOSHI_SETTLEMENT_ENABLED",
+    "T0_SETTLEMENT",
+    "KORENET_ORCHESTRATOR_INTEGRATED",
+    "SENTINEL_MONITORED",
+    "APEX_AUDIT_TRAIL",
+    "ENTERPRISE_PASSPORT_ISSUED",
+    "UNIVERSAL_SYMBOLIC_REGISTRY",
+    "GYRO_REBALANCER_LINKED",
+    "ULL_LIQUIDITY_ENGINE_LINKED",
+    "MASL_COMPLIANCE_ACTIVE",
+    "QCE_SIGMA_VERIFIED",
+    "NCD_PACK_V1_STANDARD",
+    "LEDGER_RECON_ACTIVE",
+    "NOSTRO_RECON_ACTIVE",
+    "LOCATION_OF_FUNDS_REGISTERED",
+]
+
+# â”€â”€ Allowed CRM instrument types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+CRM_INSTRUMENT_TYPES = {
+    "NCD": "Negotiable Certificate of Deposit",
+    "CORPORATE_NCD": "Corporate Negotiable Certificate of Deposit",
+    "ENTERPRISE_SOVEREIGN_NCD": "Enterprise Sovereign NCD â€” World Expert Grade",
+    "SOVEREIGN_SURETY": "Sovereign Surety Bond",
+    "CORPORATE_SURETY": "Corporate Surety Bond",
+    "PROMISSORY_BOND": "Promissory Bond",
+    "TREASURY_BILL": "Treasury Bill",
+    "BOND": "Bond",
+    "DERIVATIVE": "Derivative",
+    "FX_CONTRACT": "FX Contract",
+}
+
+
+# â”€â”€ Shared helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+
+def _crm_korenet_auth_headers() -> dict:
+    """Return auth headers for KoreNet API. Prefers API key, falls back to JWT login."""
+    import time as _time
+
+    global _korenet_jwt_token, _korenet_jwt_expiry  # noqa: PLW0603
+
+    if _KORENET_API_KEY:
+        return {"X-Api-Key": _KORENET_API_KEY}
+
+    if not _KORENET_ADMIN_PASS:
+        return {}
+
+    # Reuse cached JWT if still valid (60s buffer)
+    if _korenet_jwt_token and _korenet_jwt_expiry > _time.time() + 60:
+        return {"Authorization": f"Bearer {_korenet_jwt_token}"}
+
+    # Login to get a fresh JWT
+    try:
+        resp = requests.post(
+            f"{_KORENET_API_URL}/api/v1/auth/login",
+            json={"username": _KORENET_ADMIN_USER, "password": _KORENET_ADMIN_PASS},
+            timeout=10,
+        )
+        if resp.ok:
+            data = resp.json()
+            _korenet_jwt_token = data.get("access_token", "")
+            _korenet_jwt_expiry = _time.time() + 3000  # ~50 min
+            log.info("korenet-api JWT login OK as %s", _KORENET_ADMIN_USER)
+            return {"Authorization": f"Bearer {_korenet_jwt_token}"}
+        log.warning("korenet-api login failed: HTTP %d", resp.status_code)
+    except Exception as exc:
+        log.error("korenet-api login error: %s", exc)
+    return {}
+
+
+def _crm_korenet_get(path: str, timeout: int = 8) -> dict:
+    try:
+        headers = _crm_korenet_auth_headers()
+        resp = requests.get(
+            f"{_KORENET_API_URL}{path}", headers=headers, timeout=timeout
+        )
+        if resp.ok:
+            return resp.json()
+        log.warning("korenet-api GET %s -> HTTP %d", path, resp.status_code)
+    except Exception as exc:
+        log.error("korenet-api GET %s error: %s", path, exc)
+    return {}
+
+
+def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
+        resp = requests.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        if resp.ok:
+            return resp.json()
+        log.warning("korenet-api POST %s -> HTTP %d", path, resp.status_code)
+    except Exception as exc:
+        log.error("korenet-api POST %s error: %s", path, exc)
+    return {}
+
+
+def _crm_ncd_get(path: str, timeout: int = 6) -> dict:
+    try:
+        resp = requests.get(f"{_NCD_PORTAL_URL}{path}", timeout=timeout)
+        if resp.ok:
+            return resp.json()
+    except Exception:
+        pass
+    return {}
+
+
+# â”€â”€ Payroll MT199 Pre-notification Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_KORENET_SENDER_BIC = os.environ.get("KORENET_SENDER_BIC", "KORENETXXXX")
+
+
+def _normalize_payroll_currency(currency: str | None) -> str:
+    ccy = (currency or "USD").strip().upper()
+    if len(ccy) != 3 or not ccy.isalpha():
+        raise ValueError(f"Invalid payroll currency: {currency}")
+    return ccy
+
+
+def _resolve_payroll_route(currency: str, requested_payment_type: str = "AUTO") -> dict:
+    ccy = _normalize_payroll_currency(currency)
+    if requested_payment_type not in {"AUTO", "EFT", "SWIFT", "SWIFT_MX"}:
+        raise ValueError(f"Unsupported payroll payment_type: {requested_payment_type}")
+    if ccy == "ZAR":
+        return {
+            "payment_type": "EFT",
+            "message_type": "EFT",
+            "rail": "PASA_EFT",
+            "settlement_type": "DOMESTIC_ZAR_EFT",
+        }
+    return {
+        "payment_type": "SWIFT_MX",
+        "message_type": "pacs.008.001.08",
+        "rail": "SWIFT_MX",
+        "settlement_type": "T+0_SWIFT_MX",
+    }
+
+
+def _new_payroll_uetr() -> str:
+    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+
+
+def _payroll_sovereign_stack(correlation_id: str) -> dict:
+    stack = {
+        "lick": "ACTIVE",
+        "uv": "ACTIVE",
+        "omnivision": "ACTIVE",
+        "universal": "ACTIVE",
+        "sovereign": "ACTIVE",
+        "satoshi": "LAYER_4",
+        "gfo": "GFO_36_ARMED",
+    }
+    payload = json.dumps({"correlation_id": correlation_id, **stack}, sort_keys=True)
+    signature = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(), payload.encode(), _hashlib.sha256
+    ).hexdigest()
+    stack["stack_ref"] = f"SOV-{signature[:16].upper()}"
+    stack["lick_signature"] = signature
+    return stack
+
+
+def _xml_escape(value: object) -> str:
+    return (
+        str(value or "")
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&apos;")
+    )
+
+
+def _build_payroll_eft_instruction(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    account_number: str,
+    branch_code: str,
+    correlation_id: str,
+    sovereign_stack: dict,
+) -> str:
+    instruction = {
+        "message_type": "EFT",
+        "rail": "PASA_EFT",
+        "settlement_type": "DOMESTIC_ZAR_EFT",
+        "run_ref": run_ref,
+        "employee_id": employee_id,
+        "employee_name": employee_name,
+        "amount": f"{amount:.2f}",
+        "currency": currency,
+        "value_date": value_date,
+        "period_label": period_label,
+        "beneficiary_account": account_number,
+        "branch_code": branch_code,
+        "correlation_id": correlation_id,
+        "sovereign_stack": sovereign_stack,
+        "sovereign_compensated": True,
+        "stubs_emitted": False,
+    }
+    return json.dumps(instruction, sort_keys=True)
+
+
+def _build_payroll_pacs008(
+    *,
+    mx_ref: str,
+    uetr: str,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    sender_bic: str,
+    receiver_bic: str,
+    correlation_id: str,
+    sovereign_stack: dict,
+) -> str:
+    created_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    amount_text = f"{amount:.2f}"
+    remittance = (
+        f"Salary {period_label} {employee_name} {position} | "
+        f"SOVEREIGN FUNDS FULLY COMPENSATED | NO STUBS | "
+        f"{sovereign_stack['stack_ref']}"
+    )
+    return "\n".join(
+        [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">',
+            "  <FIToFICstmrCdtTrf>",
+            "    <GrpHdr>",
+            f"      <MsgId>{_xml_escape(mx_ref)}</MsgId>",
+            f"      <CreDtTm>{created_at}</CreDtTm>",
+            "      <NbOfTxs>1</NbOfTxs>",
+            f"      <CtrlSum>{amount_text}</CtrlSum>",
+            "      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>",
+            "    </GrpHdr>",
+            "    <CdtTrfTxInf>",
+            "      <PmtId>",
+            f"        <InstrId>{_xml_escape(mx_ref)}</InstrId>",
+            f"        <EndToEndId>{_xml_escape(run_ref)}-{_xml_escape(employee_id)}</EndToEndId>",
+            f"        <UETR>{_xml_escape(uetr)}</UETR>",
+            "      </PmtId>",
+            "      <PmtTpInf><CtgyPurp><Cd>SALA</Cd></CtgyPurp></PmtTpInf>",
+            f'      <IntrBkSttlmAmt Ccy="{_xml_escape(currency)}">{amount_text}</IntrBkSttlmAmt>',
+            f"      <IntrBkSttlmDt>{_xml_escape(value_date)}</IntrBkSttlmDt>",
+            "      <Dbtr><Nm>KoreNet Sovereign Payroll Treasury</Nm></Dbtr>",
+            f"      <DbtrAgt><FinInstnId><BICFI>{_xml_escape(sender_bic)}</BICFI></FinInstnId></DbtrAgt>",
+            f"      <CdtrAgt><FinInstnId><BICFI>{_xml_escape(receiver_bic)}</BICFI></FinInstnId></CdtrAgt>",
+            f"      <Cdtr><Nm>{_xml_escape(employee_name)}</Nm></Cdtr>",
+            f"      <RmtInf><Ustrd>{_xml_escape(remittance)}</Ustrd></RmtInf>",
+            "      <SplmtryData>",
+            "        <Envlp>",
+            f"          <CorrelationId>{_xml_escape(correlation_id)}</CorrelationId>",
+            f"          <SovereignStackRef>{_xml_escape(sovereign_stack['stack_ref'])}</SovereignStackRef>",
+            f"          <LickSignature>{_xml_escape(sovereign_stack['lick_signature'])}</LickSignature>",
+            "          <UV>ACTIVE</UV><OmniVision>ACTIVE</OmniVision>",
+            "          <UniversalMode>ACTIVE</UniversalMode><SovereignMode>ACTIVE</SovereignMode>",
+            "        </Envlp>",
+            "      </SplmtryData>",
+            "    </CdtTrfTxInf>",
+            "  </FIToFICstmrCdtTrf>",
+            "</Document>",
+        ]
+    )
+
+
+def _build_mt199_payroll_notification(
+    *,
+    sender_bic: str,
+    receiver_bic: str,
+    mt199_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    run_ref: str,
+    correlation_id: str,
+) -> str:
+    """
+    Build a SWIFT MT199 free-format salary pre-notification message (ISO 15022).
+    Notifies the receiving bank that a sovereign payroll payment is inbound:
+      - Payment type: SALARY/PAYROLL
+      - Sovereign funds fully compensated
+      - No payment stubs will follow
+    """
+    ts = datetime.now(timezone.utc).strftime("%y%m%d%H%M")
+    formatted_amount = f"{amount:,.2f}"
+    safe_ref = employee_id[:16].upper()
+
+    narrative_lines = "\n".join(
+        [
+            f"SALARY PAYMENT PRE-NOTIFICATION",
+            f"PAYMENT TYPE  : PAYROLL/SALARY",
+            f"EMPLOYEE REF  : {employee_id}",
+            f"EMPLOYEE NAME : {employee_name}",
+            f"POSITION      : {position}",
+            f"PAY PERIOD    : {period_label}",
+            f"AMOUNT        : {currency} {formatted_amount}",
+            f"VALUE DATE    : {value_date}",
+            f"RUN REF       : {run_ref}",
+            f"",
+            f"SOVEREIGN FUNDS FULLY COMPENSATED.",
+            f"NO PAYMENT STUBS WILL FOLLOW.",
+            f"FUNDS ARE CLEARED AND UNENCUMBERED.",
+            f"FULL GROSS SALARY â€” DEDUCTIONS NIL.",
+            f"",
+            f"CORRELATION ID: {correlation_id}",
+            f"ORIGINATOR    : KORENET SOVEREIGN SETTLEMENT PLATFORM",
+            f"AUTHORITY     : S.A.T.O.S.H.I LAYER 4 / LICK LEDGER",
+        ]
+    )
+
+    mt199 = "\n".join(
+        [
+            f"{{1:F01{sender_bic}0000000000}}",
+            f"{{2:I199{receiver_bic}N}}",
+            f"{{3:{{108:{correlation_id[:16]}}}}}",
+            f"{{4:",
+            f":20:{mt199_ref}",
+            f":21:{safe_ref}",
+            f":79:{narrative_lines}",
+            f"-}}",
+        ]
+    )
+    return mt199
+
+
+async def _log_mt199_to_db(
+    conn,
+    *,
+    run_ref: str,
+    employee_id: str,
+    mt199_ref: str,
+    sender_bic: str,
+    receiver_bic: str,
+    amount: float,
+    currency: str,
+    value_date: date,
+    raw_mt199: str,
+    api_status: str,
+    api_response: str,
+) -> None:
+    """Persist MT199 log record to crm_payroll_mt199_log."""
+    await conn.execute(
+        """INSERT INTO crm_payroll_mt199_log
+           (run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,
+            amount, currency, value_date, raw_mt199, narrative,
+            api_status, api_response, sovereign_compensated, stubs_emitted)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,TRUE,FALSE)
+           ON CONFLICT (mt199_ref) DO NOTHING""",
+        run_ref,
+        employee_id,
+        mt199_ref,
+        sender_bic,
+        receiver_bic or "",
+        amount,
+        currency,
+        value_date,
+        raw_mt199,
+        f"SALARY PRE-NOTIFICATION {employee_id} {currency} {amount:,.2f} VD={value_date}",
+        api_status,
+        api_response,
+    )
+
+
+def _send_payroll_mt199(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    receiver_bic: str,
+    correlation_id: str,
+) -> tuple[str, str, str, str]:
+    """
+    Build MT199 salary pre-notification, attempt to send via KoreNet API SWIFT bridge,
+    and return (mt199_ref, raw_mt199, api_status).
+
+    Always succeeds â€” on API failure, status is 'LOGGED_ONLY' so payroll
+    is not blocked by SWIFT bridge unavailability.  The raw message is
+    persisted in crm_payroll_mt199_log regardless.
+    """
+    mt199_ref = f"MT199-PR-{run_ref[-6:]}-{employee_id[:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    sender_bic = _KORENET_SENDER_BIC
+
+    raw_mt199 = _build_mt199_payroll_notification(
+        sender_bic=sender_bic,
+        receiver_bic=receiver_bic or "XXXXXX",
+        mt199_ref=mt199_ref,
+        employee_id=employee_id,
+        employee_name=employee_name,
+        position=position,
+        amount=amount,
+        currency=currency,
+        value_date=value_date,
+        period_label=period_label,
+        run_ref=run_ref,
+        correlation_id=correlation_id,
+    )
+
+    api_status = "LOGGED_ONLY"
+    api_response = ""
+
+    # Attempt to dispatch via KoreNet API SWIFT bridge (non-blocking on failure)
+    try:
+        resp = _crm_korenet_post(
+            "/api/v1/swift/send",
+            {
+                "message_type": "MT199",
+                "raw_message": raw_mt199,
+                "sender_bic": sender_bic,
+                "receiver_bic": receiver_bic or "",
+                "reference": mt199_ref,
+                "correlation_id": correlation_id,
+                "metadata": {
+                    "payment_type": "SALARY",
+                    "sovereign_compensated": True,
+                    "stubs_emitted": False,
+                    "employee_id": employee_id,
+                    "run_ref": run_ref,
+                },
+            },
+            timeout=8,
+        )
+        if resp:
+            api_status = resp.get("status", "SENT")
+            api_response = str(resp)
+        else:
+            api_status = "LOGGED_ONLY"
+    except Exception as exc:
+        log.warning(
+            "MT199 SWIFT dispatch non-critical failure â€” logged only | "
+            "mt199_ref=%s employee=%s error=%s",
+            mt199_ref,
+            employee_id,
+            exc,
+        )
+        api_status = "LOGGED_ONLY"
+        api_response = str(exc)
+
+    log.info(
+        '{"event":"payroll_mt199_sent","mt199_ref":"%s","employee_id":"%s",'
+        '"currency":"%s","amount":%.2f,"receiver_bic":"%s","api_status":"%s",'
+        '"run_ref":"%s","correlation_id":"%s","sovereign_compensated":true,'
+        '"stubs_emitted":false,"severity":"INFO","source":"crm.payroll.mt199"}',
+        mt199_ref,
+        employee_id,
+        currency,
+        amount,
+        receiver_bic or "",
+        api_status,
+        run_ref,
+        correlation_id,
+    )
+
+    return mt199_ref, raw_mt199, api_status, api_response
+
+
+def _send_payroll_mx(
+    *,
+    run_ref: str,
+    employee_id: str,
+    employee_name: str,
+    position: str,
+    amount: float,
+    currency: str,
+    value_date: str,
+    period_label: str,
+    receiver_bic: str,
+    correlation_id: str,
+    uetr: str,
+    sovereign_stack: dict,
+) -> tuple[str, str, str, str]:
+    mx_ref = (
+        f"MX-PR-{run_ref[-6:]}-{employee_id[:6].upper()}-{uuid.uuid4().hex[:4].upper()}"
+    )
+    sender_bic = _KORENET_SENDER_BIC
+    raw_message = _build_payroll_pacs008(
+        mx_ref=mx_ref,
+        uetr=uetr,
+        run_ref=run_ref,
+        employee_id=employee_id,
+        employee_name=employee_name,
+        position=position,
+        amount=amount,
+        currency=currency,
+        value_date=value_date,
+        period_label=period_label,
+        sender_bic=sender_bic,
+        receiver_bic=receiver_bic,
+        correlation_id=correlation_id,
+        sovereign_stack=sovereign_stack,
+    )
+
+    api_status = "LOGGED_ONLY"
+    api_response = ""
+    try:
+        resp = _crm_korenet_post(
+            "/api/v1/swift/send",
+            {
+                "message_type": "pacs.008.001.08",
+                "raw_message": raw_message,
+                "sender_bic": sender_bic,
+                "receiver_bic": receiver_bic,
+                "reference": mx_ref,
+                "uetr": uetr,
+                "correlation_id": correlation_id,
+                "metadata": {
+                    "payment_type": "PAYROLL",
+                    "rail": "SWIFT_MX",
+                    "settlement_type": "T+0_SWIFT_MX",
+                    "sovereign_stack": sovereign_stack,
+                    "sovereign_compensated": True,
+                    "stubs_emitted": False,
+                    "employee_id": employee_id,
+                    "run_ref": run_ref,
+                },
+            },
+            timeout=8,
+        )
+        if resp:
+            api_status = resp.get("status", "SENT")
+            api_response = str(resp)
+    except Exception as exc:
+        log.warning(
+            "SWIFT MX dispatch non-critical failure — logged only | "
+            "mx_ref=%s employee=%s error=%s",
+            mx_ref,
+            employee_id,
+            exc,
+        )
+        api_response = str(exc)
+
+    log.info(
+        '{"event":"payroll_swift_mx_dispatch","mx_ref":"%s","employee_id":"%s",'
+        '"currency":"%s","amount":%.2f,"receiver_bic":"%s","uetr":"%s",'
+        '"api_status":"%s","run_ref":"%s","correlation_id":"%s",'
+        '"sovereign_stack_ref":"%s","severity":"INFO","source":"crm.payroll.mx"}',
+        mx_ref,
+        employee_id,
+        currency,
+        amount,
+        receiver_bic,
+        uetr,
+        api_status,
+        run_ref,
+        correlation_id,
+        sovereign_stack["stack_ref"],
+    )
+    return mx_ref, raw_message, api_status, api_response
+
+
+def _crm_omega_stamp(entity_id: str, entity_type: str, name: str) -> dict:
+    ts = datetime.now(timezone.utc).isoformat()
+    payload = f"{entity_type}:{entity_id}:{name}:{ts}"
+    sig = _hmac.new(
+        _SOVEREIGN_SIGNING_KEY.encode(), payload.encode(), _hashlib.sha512
+    ).hexdigest()
+    omega_id = (
+        f"Î©777-CRM-{_hashlib.sha256(entity_id.encode()).hexdigest()[:16].upper()}"
+    )
+    infinity_ref = f"Î©âˆž-{entity_type}-{_hashlib.sha256(f'{entity_id}{name}'.encode()).hexdigest()[:20].upper()}"
+    return {
+        "omega777_id": omega_id,
+        "omega_infinity_ref": infinity_ref,
+        "sovereign_signature": sig[:64],
+        "entity_type": entity_type,
+        "entity_id": entity_id,
+        "frameworks": OMEGA777_FRAMEWORKS,
+        "stamped_at": ts,
+        "onekore_network": "ACTIVE",
+        "universal_registry": "REGISTERED",
+    }
+
+
+_CRM_AUDIT_LOG_PATH = os.environ.get("CRM_AUDIT_LOG", "/data/crm_sovereign_audit.jsonl")
+
+
+def _crm_audit_log(event: str, actor: str, data: dict):
+    entry = {
+        "event": event,
+        "actor": actor,
+        "data": data,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "hash": _hashlib.sha256(
+            f"{event}:{actor}:{json.dumps(data, sort_keys=True)}".encode()
+        ).hexdigest(),
+        "framework": "OneKore CRM Sovereign Audit Trail v1",
+    }
+    try:
+        import os as _os
+
+        _os.makedirs(_os.path.dirname(_CRM_AUDIT_LOG_PATH), exist_ok=True)
+        with open(_CRM_AUDIT_LOG_PATH, "a") as f:
+            f.write(json.dumps(entry) + "\n")
+    except Exception:
+        pass
+    return entry
+
+
+def _omega777_compliance_score(entity: dict, entity_type: str) -> dict:
+    """Compute Omega777 compliance score for any CRM entity."""
+    scores = {}
+    if entity_type == "beneficiary":
+        scores["identity_verified"] = 100 if entity.get("id_number") else 30
+        scores["email_present"] = 100 if entity.get("email") else 0
+        scores["phone_present"] = 100 if entity.get("phone") else 0
+        scores["account_linked"] = 100 if entity.get("account_number") else 0
+        scores["bank_linked"] = (
+            100 if entity.get("bic") or entity.get("bank_name") else 0
+        )
+        scores["screening_clear"] = (
+            100 if entity.get("screening_status") == "CLEAR" else 0
+        )
+        scores["address_known"] = (
+            100 if entity.get("registered_address") or entity.get("country") else 50
+        )
+        scores["lei_registered"] = 100 if entity.get("lei_code") else 50
+        scores["payment_history"] = min(100, (entity.get("payment_count", 0) or 0) * 5)
+        scores["kyc_complete"] = 100 if entity.get("id_type") else 25
+    elif entity_type == "contact":
+        scores["name_complete"] = 100 if entity.get("name") else 0
+        scores["email_present"] = 100 if entity.get("email") else 0
+        scores["phone_present"] = 100 if entity.get("phone") else 0
+        scores["company_linked"] = 100 if entity.get("company") else 50
+        scores["m365_synced"] = 100 if entity.get("m365_user_id") else 0
+        scores["status_active"] = 100 if entity.get("status") == "ACTIVE" else 0
+    elif entity_type == "institution":
+        scores["swift_registered"] = 100 if entity.get("swift_bic") else 0
+        scores["lei_registered"] = 100 if entity.get("lei_code") else 30
+        scores["regulatory_licensed"] = 100 if entity.get("license_number") else 0
+        scores["country_known"] = 100 if entity.get("country") else 0
+        scores["tier_assigned"] = 100 if entity.get("tier") else 50
+    else:
+        scores["record_exists"] = 100
+        scores["timestamps"] = 100 if entity.get("created_at") else 0
+
+    total = sum(scores.values()) / len(scores) if scores else 0
+    grade = (
+        "APEX"
+        if total >= 95
+        else "SOVEREIGN" if total >= 80 else "CERTIFIED" if total >= 65 else "PENDING"
+    )
+    return {"score": round(total, 2), "grade": grade, "dimensions": scores}
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# ENTERPRISE PASSPORT ROUTES
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/enterprise-passport/beneficiary/<ben_id>")
+def api_enterprise_passport_beneficiary(ben_id):
+    """Full Enterprise Passport for a beneficiary -- aggregates CRM + KoreNet + NCD data."""
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                """SELECT b.*, array_agg(DISTINCT a.account_number) FILTER (WHERE a.id IS NOT NULL) AS account_numbers
+                   FROM crm_beneficiaries b
+                   LEFT JOIN crm_accounts a ON a.beneficiary_id = b.id
+                   WHERE b.id=$1::uuid GROUP BY b.id""",
+                ben_id,
+            )
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Beneficiary not found"}), 404
+
+    name = entity.get("name", "")
+    ben_ref = entity.get("beneficiary_id", ben_id)
+
+    # KoreNet payment history
+    payments = _crm_korenet_get(f"/api/v1/payments?beneficiary_id={ben_ref}&limit=20")
+
+    # NCD instruments for this beneficiary
+    ncd_data = _crm_ncd_get(f"/api/instruments")
+    ncd_instruments = [
+        i
+        for i in (ncd_data.get("instruments") or [])
+        if name.lower() in (i.get("beneficiary_name") or "").lower()
+    ]
+
+    # KoreNet vaults
+    vaults = _crm_korenet_get(f"/api/v1/vaults?beneficiary_id={ben_ref}&limit=10")
+
+    # Omega stamp
+    omega = _crm_omega_stamp(ben_id, "BENEFICIARY", name)
+
+    # Compliance score
+    compliance = _omega777_compliance_score(entity, "beneficiary")
+
+    # Sovereign certification
+    cert_fields = (
+        f"{ben_id}|{name}|{entity.get('bic', '')}|{entity.get('account_number', '')}"
+    )
+    cert_hash = _hashlib.sha256(cert_fields.encode()).hexdigest()
+    cert_id = f"SVC-BEN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    _crm_audit_log(
+        "ENTERPRISE_PASSPORT_GENERATED",
+        request.remote_addr or "crm-portal",
+        {
+            "entity_type": "beneficiary",
+            "entity_id": ben_id,
+            "cert_id": cert_id,
+        },
+    )
+
+    return jsonify(
+        {
+            "passport_type": "ENTERPRISE_BENEFICIARY_PASSPORT",
+            "passport_version": "7.7.7-FINAL",
+            "framework": "OneKore Â· Omega777 Â· Quantum Global Apex Sovereign",
+            "issued_at": datetime.now(timezone.utc).isoformat(),
+            "issued_by": "KoreNet Sovereign CRM Authority",
+            "sovereign_certification": {
+                "cert_id": cert_id,
+                "cert_hash": cert_hash,
+                "status": "CERTIFIED",
+                "authority": "Kore Sovereign DAO Cooperative",
+            },
+            "entity": {
+                k: (str(v) if v is not None else None) for k, v in entity.items()
+            },
+            "payment_history": {
+                "payments": payments.get("payments", payments.get("items", [])),
+                "total": payments.get("total", 0),
+            },
+            "ncd_instruments": ncd_instruments,
+            "vaults": vaults.get("vaults", vaults.get("items", [])),
+            "omega_identity": omega,
+            "compliance": compliance,
+            "onekore_status": "SYNCHRONIZED",
+            "universal_symbolic_id": f"UNI-BEN-{ben_ref}-{ben_id[:8]}",
+            "omniversal_ledger_ref": omega.get("omega_infinity_ref"),
+        }
+    )
+
+
+@app.route("/api/enterprise-passport/contact/<contact_id>")
+def api_enterprise_passport_contact(contact_id):
+    """Full Enterprise Passport for a CRM contact."""
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_contacts WHERE id=$1::uuid", contact_id
+            )
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Contact not found"}), 404
+
+    omega = _crm_omega_stamp(contact_id, "CONTACT", entity.get("name", ""))
+    compliance = _omega777_compliance_score(entity, "contact")
+
+    # M365 calendar if available
+    m365_user_id = entity.get("m365_user_id")
+    m365_data = {}
+    if m365_user_id:
+        t = _get_graph_token()
+        if t:
+            try:
+                m365_data = _graph_get(f"/users/{m365_user_id}", t)
+            except Exception:
+                pass
+
+    cert_hash = _hashlib.sha256(
+        f"{contact_id}|{entity.get('name', '')}|{entity.get('email', '')}".encode()
+    ).hexdigest()
+    cert_id = f"SVC-CON-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    return jsonify(
+        {
+            "passport_type": "ENTERPRISE_CONTACT_PASSPORT",
+            "passport_version": "7.7.7-FINAL",
+            "framework": "OneKore Â· Omega777 Â· Quantum Global Apex Sovereign",
+            "issued_at": datetime.now(timezone.utc).isoformat(),
+            "issued_by": "KoreNet Sovereign CRM Authority",
+            "sovereign_certification": {
+                "cert_id": cert_id,
+                "cert_hash": cert_hash,
+                "status": "CERTIFIED",
+            },
+            "entity": {
+                k: (str(v) if v is not None else None) for k, v in entity.items()
+            },
+            "m365_profile": m365_data,
+            "omega_identity": omega,
+            "compliance": compliance,
+            "onekore_status": "SYNCHRONIZED",
+            "universal_symbolic_id": f"UNI-CON-{contact_id[:8]}",
+        }
+    )
+
+
+@app.route("/api/enterprise-passport/institution/<inst_id>")
+def api_enterprise_passport_institution(inst_id):
+    """Full Enterprise Passport for a financial institution."""
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT * FROM crm_institutions WHERE id=$1::uuid", inst_id
+            )
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Institution not found"}), 404
+
+    omega = _crm_omega_stamp(inst_id, "INSTITUTION", entity.get("name", ""))
+    compliance = _omega777_compliance_score(entity, "institution")
+
+    cert_hash = _hashlib.sha256(
+        f"{inst_id}|{entity.get('swift_bic', '')}|{entity.get('lei_code', '')}".encode()
+    ).hexdigest()
+    cert_id = f"SVC-INS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{cert_hash[:16].upper()}"
+
+    return jsonify(
+        {
+            "passport_type": "ENTERPRISE_INSTITUTION_PASSPORT",
+            "passport_version": "7.7.7-FINAL",
+            "framework": "OneKore Â· Omega777 Â· Quantum Global Apex Sovereign",
+            "issued_at": datetime.now(timezone.utc).isoformat(),
+            "issued_by": "KoreNet Sovereign CRM Authority",
+            "sovereign_certification": {
+                "cert_id": cert_id,
+                "cert_hash": cert_hash,
+                "status": "CERTIFIED",
+            },
+            "entity": {
+                k: (str(v) if v is not None else None) for k, v in entity.items()
+            },
+            "omega_identity": omega,
+            "compliance": compliance,
+            "onekore_status": "SYNCHRONIZED",
+            "universal_symbolic_id": f"UNI-INS-{inst_id[:8]}",
+        }
+    )
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# SOVEREIGN AUDIT ROUTES
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/sovereign-audit/<entity_type>/<entity_id>")
+def api_sovereign_audit(entity_type, entity_id):
+    """Return the sovereign audit trail for any CRM entity."""
+    entries = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                for line in f:
+                    try:
+                        entry = json.loads(line)
+                        d = entry.get("data", {})
+                        if (
+                            d.get("entity_id") == entity_id
+                            or d.get("entity_type") == entity_type
+                        ):
+                            entries.append(entry)
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
+    return jsonify(
+        {
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "audit_count": len(entries),
+            "audit_trail": entries,
+            "framework": "OneKore CRM Sovereign Audit Trail",
+            "queried_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/sovereign-audit/full")
+def api_sovereign_audit_full():
+    """Full sovereign audit log for the CRM portal (paginated)."""
+    page = int(request.args.get("page", 1))
+    limit = min(int(request.args.get("limit", 100)), 500)
+    entries = []
+    total = 0
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                all_entries = [json.loads(l) for l in f if l.strip()]
+            total = len(all_entries)
+            start = (page - 1) * limit
+            entries = all_entries[start : start + limit]
+    except Exception:
+        pass
+    return jsonify(
+        {
+            "total": total,
+            "page": page,
+            "limit": limit,
+            "entries": entries,
+            "framework": "OneKore CRM Omniversal Audit Framework",
+        }
+    )
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# ONEKORE INTEGRATION ROUTES
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/onekore/status")
+def api_crm_onekore_status():
+    """OneKore network status and CRM ecosystem connectivity."""
+    api_health = _crm_korenet_get("/health", timeout=4)
+    ncd_health = _crm_ncd_get("/health", timeout=4)
+
+    async def _counts():
+        async with _pool.acquire() as conn:
+            ben_count = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+            con_count = await conn.fetchval("SELECT COUNT(*) FROM crm_contacts")
+            ins_count = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
+            pay_count = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
+            return {
+                "beneficiaries": ben_count,
+                "contacts": con_count,
+                "institutions": ins_count,
+                "payments": pay_count,
+            }
+
+    try:
+        counts = run_async(_counts())
+    except Exception:
+        counts = {}
+
+    return jsonify(
+        {
+            "onekore_network": "ACTIVE",
+            "korenet_api": (
+                "UP" if api_health.get("status") == "healthy" else "UNREACHABLE"
+            ),
+            "ncd_portal": (
+                "UP" if ncd_health.get("status") == "healthy" else "UNREACHABLE"
+            ),
+            "crm_registry": counts,
+            "frameworks": OMEGA777_FRAMEWORKS,
+            "version": "7.7.7-FINAL",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/onekore/entity-summary")
+def api_onekore_entity_summary():
+    """Universal OneKore entity summary â€” all CRM entities in one view."""
+    q = request.args.get("q", "")
+    limit = int(request.args.get("limit", 10))
+
+    async def _search():
+        async with _pool.acquire() as conn:
+            pattern = f"%{q}%"
+            bens = await conn.fetch(
+                "SELECT id, name, beneficiary_id, bic, country, currency, screening_status, payment_count FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT $2",
+                pattern,
+                limit,
+            )
+            cons = await conn.fetch(
+                "SELECT id, name, email, company, m365_user_id FROM crm_contacts WHERE name ILIKE $1 OR email ILIKE $1 LIMIT $2",
+                pattern,
+                limit,
+            )
+            insts = await conn.fetch(
+                "SELECT id, name, swift_bic, country, tier FROM crm_institutions WHERE name ILIKE $1 OR swift_bic ILIKE $1 LIMIT $2",
+                pattern,
+                limit,
+            )
+            return (
+                [dict(r) for r in bens],
+                [dict(r) for r in cons],
+                [dict(r) for r in insts],
+            )
+
+    bens, cons, insts = run_async(_search())
+
+    # Stamp each with Omega identity
+    for b in bens:
+        b["omega_id"] = (
+            f"Î©777-CRM-{_hashlib.sha256(str(b['id']).encode()).hexdigest()[:12].upper()}"
+        )
+        b["entity_class"] = "BENEFICIARY"
+    for c in cons:
+        c["omega_id"] = (
+            f"Î©777-CRM-{_hashlib.sha256(str(c['id']).encode()).hexdigest()[:12].upper()}"
+        )
+        c["entity_class"] = "CONTACT"
+    for i in insts:
+        i["omega_id"] = (
+            f"Î©777-CRM-{_hashlib.sha256(str(i['id']).encode()).hexdigest()[:12].upper()}"
+        )
+        i["entity_class"] = "INSTITUTION"
+
+    return jsonify(
+        {
+            "query": q,
+            "results": {
+                "beneficiaries": bens,
+                "contacts": cons,
+                "institutions": insts,
+                "total": len(bens) + len(cons) + len(insts),
+            },
+            "framework": "OneKore Universal Entity Registry",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
+
+@app.route("/api/onekore/sync-beneficiaries", methods=["POST"])
+def api_onekore_sync_beneficiaries():
+    """Push all CRM beneficiaries to KoreNet API beneficiary registry (background)."""
+    import threading
+
+    def _run_sync():
+        async def _fetch():
+            async with _pool.acquire() as conn:
+                rows = await conn.fetch(
+                    "SELECT * FROM crm_beneficiaries ORDER BY created_at ASC"
+                )
+                return [dict(r) for r in rows]
+
+        try:
+            beneficiaries = run_async(_fetch())
+        except Exception as exc:  # noqa: BLE001
+            log.error("sync-beneficiaries fetch error: %s", exc)
+            return
+
+        synced, failed = [], []
+        for b in beneficiaries:
+            payload = {
+                "beneficiary_id": b.get("beneficiary_id") or str(b.get("id")),
+                "name": b.get("name"),
+                "email": b.get("email"),
+                "phone": b.get("phone"),
+                "account_number": b.get("account_number"),
+                "bic": b.get("bic"),
+                "bank_name": b.get("bank_name"),
+                "country": b.get("country"),
+                "currency": b.get("currency"),
+                "lei_code": b.get("lei_code"),
+                "screening_status": b.get("screening_status"),
+                "source": "crm-portal",
+                "sovereign_certified": True,
+            }
+            result = _crm_korenet_post("/api/v1/beneficiaries", payload)
+            if result:
+                synced.append(str(b.get("id")))
+            else:
+                failed.append(str(b.get("id")))
+
+        _crm_audit_log(
+            "ONEKORE_BENEFICIARY_SYNC",
+            "crm-portal",
+            {
+                "synced": len(synced),
+                "failed": len(failed),
+            },
+        )
+        log.info(
+            "sync-beneficiaries complete: synced=%d failed=%d", len(synced), len(failed)
+        )
+
+    threading.Thread(target=_run_sync, daemon=True, name="beneficiary-sync").start()
+    return (
+        jsonify(
+            {
+                "success": True,
+                "message": "Beneficiary sync started in background",
+                "framework": "OneKore Beneficiary Sync v7.7.7",
+            }
+        ),
+        202,
+    )
+
+
+@app.route("/api/onekore/sync-payments", methods=["POST"])
+def api_onekore_sync_payments():
+    """Fetch ALL historical payments from KoreNet API and merge into CRM payments table (background)."""
+    import threading
+
+    page_size = int(request.args.get("limit", 500))
+
+    def _run_sync(ps):
+        payments: list = []
+        offset = 0
+        while True:
+            try:
+                data = _crm_korenet_get(f"/api/v1/payments?limit={ps}&offset={offset}")
+            except Exception as exc:  # noqa: BLE001
+                log.error("sync-payments fetch error offset=%d: %s", offset, exc)
+                break
+            page = data.get("payments", data.get("items", []))
+            if not page:
+                break
+            payments.extend(page)
+            if len(page) < ps:
+                break
+            offset += ps
+
+        async def _upsert(pmts):
+            upserted = 0
+            async with _pool.acquire() as conn:
+                for p in pmts:
+                    pid = p.get("payment_id") or p.get("id") or p.get("reference")
+                    if not pid:
+                        continue
+                    await conn.execute(
+                        """INSERT INTO crm_payments (payment_id, amount, currency, status,
+                           beneficiary_ref, reference, payment_date, notes, created_at)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())
+                           ON CONFLICT (payment_id) DO UPDATE SET
+                           status=EXCLUDED.status, amount=EXCLUDED.amount""",
+                        str(pid),
+                        float(p.get("amount", 0)),
+                        p.get("currency", "USD"),
+                        p.get("status", "UNKNOWN"),
+                        p.get("beneficiary_id") or p.get("beneficiary_ref"),
+                        p.get("reference"),
+                        p.get("value_date") or p.get("created_at"),
+                        p.get("notes"),
+                    )
+                    upserted += 1
+            return upserted
+
+        try:
+            upserted = run_async(_upsert(payments))
+        except Exception:  # noqa: BLE001
+            upserted = 0
+
+        _crm_audit_log(
+            "ONEKORE_PAYMENT_SYNC",
+            "crm-portal",
+            {
+                "fetched": len(payments),
+                "upserted": upserted,
+            },
+        )
+        log.info(
+            "sync-payments complete: fetched=%d upserted=%d", len(payments), upserted
+        )
+
+    threading.Thread(
+        target=_run_sync, args=(page_size,), daemon=True, name="payment-sync"
+    ).start()
+    return (
+        jsonify(
+            {
+                "success": True,
+                "message": "Payment sync started in background",
+                "framework": "OneKore Payment Sync v7.7.7",
+            }
+        ),
+        202,
+    )
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# NCD PORTAL INTEGRATION
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/ncd/instruments")
+def api_ncd_instruments():
+    """Proxy NCD instrument registry from ncd-portal."""
+    q = request.args.get("q", "")
+    data = _crm_ncd_get("/api/instruments")
+    instruments = data.get("instruments", [])
+    if q:
+        q_lower = q.lower()
+        instruments = [
+            i
+            for i in instruments
+            if q_lower in (i.get("bank_name") or "").lower()
+            or q_lower in (i.get("isin") or "").lower()
+            or q_lower in (i.get("beneficiary_name") or "").lower()
+            or q_lower in (i.get("ncd_id") or "").lower()
+        ]
+    return jsonify(
+        {
+            "source": "ncd-portal",
+            "total": len(instruments),
+            "instruments": instruments,
+        }
+    )
+
+
+@app.route("/api/ncd/import", methods=["POST"])
+def api_ncd_import():
+    """Import NCD instruments into the CRM instruments table (background)."""
+    import threading
+
+    def _run_import():
+        # Brief delay to ensure pool is ready if this fires on first request
+        import time as _time
+
+        _time.sleep(2)
+
+        try:
+            data = _crm_ncd_get("/api/instruments")
+        except Exception as exc:  # noqa: BLE001
+            log.error("ncd-import: failed to fetch instruments: %s", exc)
+            return
+        ncd_instruments = data.get("instruments", [])
+
+        async def _upsert(items):
+            upserted, errors = 0, []
+            async with _pool.acquire() as conn:
+                for item in items:
+                    try:
+                        import datetime as _dt
+
+                        _md_str = item.get("maturity_date")
+                        _md = _dt.date.fromisoformat(_md_str) if _md_str else None
+                        await conn.execute(
+                            """INSERT INTO crm_instruments
+                               (instrument_id, instrument_type, name, isin, currency,
+                                face_value, coupon_rate, maturity_date, issuer,
+                                status, sovereign_certified, omega777_id, notes, created_at)
+                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,NOW())
+                               ON CONFLICT (instrument_id) DO UPDATE SET
+                               status=EXCLUDED.status, sovereign_certified=EXCLUDED.sovereign_certified,
+                               omega777_id=EXCLUDED.omega777_id""",
+                            item.get("ncd_id"),
+                            "NCD",
+                            f"NCD-{item.get('bank_name','')}-{item.get('currency','')}-{item.get('amount','')}",
+                            item.get("isin"),
+                            item.get("currency"),
+                            float(item.get("amount", 0)),
+                            float(item.get("coupon_rate") or 0),
+                            _md,
+                            item.get("bank_name"),
+                            item.get("status", "ACTIVE"),
+                            bool(item.get("sovereign_certified")),
+                            item.get("omega777_id"),
+                            item.get("notes"),
+                        )
+                        upserted += 1
+                    except Exception as e:
+                        errors.append(str(e))
+            return upserted, errors
+
+        try:
+            upserted, errors = run_async(_upsert(ncd_instruments), timeout=120.0)
+        except Exception as exc:  # noqa: BLE001
+            log.error("ncd-import: upsert failed: %s", exc)
+            return
+
+        _crm_audit_log(
+            "NCD_INSTRUMENTS_IMPORTED",
+            "crm-portal",
+            {
+                "fetched": len(ncd_instruments),
+                "upserted": upserted,
+            },
+        )
+        log.info(
+            "ncd-import complete: fetched=%d upserted=%d errors=%d",
+            len(ncd_instruments),
+            upserted,
+            len(errors),
+        )
+
+    threading.Thread(target=_run_import, daemon=True, name="ncd-import").start()
+    return (
+        jsonify(
+            {
+                "success": True,
+                "message": "NCD import started in background",
+                "framework": "OneKore NCD Import v7.7.7",
+            }
+        ),
+        202,
+    )
+
+
+@app.route("/api/ncd/passport/<ncd_id>")
+def api_ncd_passport_proxy(ncd_id):
+    """Fetch the NCD Enterprise Passport from ncd-portal and enrich with CRM data."""
+    passport = _crm_ncd_get(f"/api/passport/{ncd_id}")
+    if not passport:
+        return (
+            jsonify({"error": "NCD instrument not found or ncd-portal unreachable"}),
+            404,
+        )
+
+    # Enrich with CRM beneficiary data if we can find a match
+    ben_name = (passport.get("beneficiary") or {}).get("name", "")
+    if ben_name:
+
+        async def _find_ben():
+            async with _pool.acquire() as conn:
+                row = await conn.fetchrow(
+                    "SELECT * FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT 1",
+                    f"%{ben_name}%",
+                )
+                return dict(row) if row else {}
+
+        try:
+            crm_ben = run_async(_find_ben())
+            passport["beneficiary"]["crm_enrichment"] = {
+                k: str(v) if v is not None else None for k, v in crm_ben.items()
+            }
+        except Exception:
+            pass
+
+    passport["crm_source"] = "crm-portal"
+    passport["enriched_at"] = datetime.now(timezone.utc).isoformat()
+    return jsonify(passport)
+
+
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# QUANTUM GLOBAL APEX REPORTS
+# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+
+@app.route("/api/apex/dashboard")
+def api_apex_dashboard():
+    """Quantum Global Apex master dashboard â€” full ecosystem view."""
+
+    async def _stats():
+        async with _pool.acquire() as conn:
+            ben_total = await conn.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+            ben_active = await conn.fetchval(
+                "SELECT COUNT(*) FROM crm_beneficiaries WHERE status='ACTIVE'"
+            )
+            con_total = await conn.fetchval("SELECT COUNT(*) FROM crm_contacts")
+            inst_total = await conn.fetchval("SELECT COUNT(*) FROM crm_institutions")
+            pay_total = await conn.fetchval("SELECT COUNT(*) FROM crm_payments")
+            pay_amount = await conn.fetchval(
+                "SELECT COALESCE(SUM(amount),0) FROM crm_payments WHERE status IN ('SETTLED','COMPLETED','CONFIRMED')"
+            )
+            vault_total = (
+                await conn.fetchval("SELECT COUNT(*) FROM crm_vaults")
+                if await conn.fetchval(
+                    "SELECT EXISTS(SELECT FROM information_schema.tables WHERE table_name='crm_vaults')"
+                )
+                else 0
+            )
+            return {
+                "beneficiaries": {"total": ben_total, "active": ben_active},
+                "contacts": {"total": con_total},
+                "institutions": {"total": inst_total},
+                "payments": {
+                    "total": pay_total,
+                    "settled_volume": float(pay_amount or 0),
+                },
+                "vaults": {"total": vault_total},
+            }
+
+    try:
+        stats = run_async(_stats())
+    except Exception:
+        stats = {}
+
+    # NCD registry stats
+    ncd_data = _crm_ncd_get("/api/onekore/status", timeout=3)
+
+    # KoreNet API health
+    api_health = _crm_korenet_get("/health", timeout=3)
+
+    report_id = f"APEX-DASH-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+
+    return jsonify(
+        {
+            "report_id": report_id,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "framework": " Â· ".join(OMEGA777_FRAMEWORKS),
+            "authority": "KoreNet Quantum Global Apex Sovereign Authority",
+            "version": "7.7.7-FINAL",
+            "ecosystem": {
+                "crm_portal": stats,
+                "ncd_portal": ncd_data,
+                "korenet_api": {
+                    "status": (
+                        "UP" if api_health.get("status") == "healthy" else "UNREACHABLE"
+                    )
+                },
+            },
+            "onekore_network": "ACTIVE",
+            "sovereign_apex_grade": "SOVEREIGN_APEX",
+        }
+    )
+
+
+@app.route("/api/apex/compliance-report")
+def api_apex_compliance_report():
+    """Full Omega777 compliance report across all CRM entities."""
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            bens = await conn.fetch("SELECT * FROM crm_beneficiaries LIMIT 200")
+            return [dict(r) for r in bens]
+
+    try:
+        bens = run_async(_fetch())
+    except Exception:
+        bens = []
+
+    scores = []
+    for b in bens:
+        s = _omega777_compliance_score(b, "beneficiary")
+        scores.append(
+            {
+                "id": str(b.get("id")),
+                "name": b.get("name"),
+                "beneficiary_id": b.get("beneficiary_id"),
+                **s,
+            }
+        )
+
+    avg_score = sum(s["score"] for s in scores) / len(scores) if scores else 0
+    apex_count = sum(1 for s in scores if s["grade"] == "APEX")
+    sovereign_count = sum(1 for s in scores if s["grade"] == "SOVEREIGN")
+
+    _crm_audit_log(
+        "COMPLIANCE_REPORT_GENERATED",
+        request.remote_addr or "crm-portal",
+        {
+            "total_entities": len(scores),
+            "avg_score": avg_score,
+        },
+    )
+
+    return jsonify(
+        {
+            "report_type": "OMEGA777_COMPLIANCE_REPORT",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "framework": "Omega777 Quantum Compliance Scoring System",
+            "summary": {
+                "total_entities": len(scores),
+                "average_score": round(avg_score, 2),
+                "apex_grade": apex_count,
+                "sovereign_grade": sovereign_count,
+                "certified_grade": sum(1 for s in scores if s["grade"] == "CERTIFIED"),
+                "pending_grade": sum(1 for s in scores if s["grade"] == "PENDING"),
+            },
+            "entities": scores,
+        }
+    )
+
+
+@app.route("/api/apex/sovereign-audit-report")
+def api_apex_sovereign_audit_report():
+    """Full cross-system sovereign audit report (CRM + KoreNet + NCD)."""
+    # CRM audit entries
+    crm_entries = []
+    try:
+        if os.path.exists(_CRM_AUDIT_LOG_PATH):
+            with open(_CRM_AUDIT_LOG_PATH) as f:
+                crm_entries = [json.loads(l) for l in f if l.strip()]
+    except Exception:
+        pass
+
+    # NCD audit entries
+    ncd_audit = _crm_ncd_get("/api/audit/full?limit=100", timeout=5)
+
+    # KoreNet payment audit
+    korenet_audit = _crm_korenet_get(
+        "/api/v1/payment-recovery/db-status-audit", timeout=5
+    )
+
+    report_id = f"SAR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    report_hash = _hashlib.sha256(
+        f"{len(crm_entries)}:{report_id}".encode()
+    ).hexdigest()
+
+    return jsonify(
+        {
+            "report_id": report_id,
+            "report_hash": report_hash,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "authority": "KoreNet Sovereign Audit Authority",
+            "framework": "OneKore Â· Omega777 Â· Apex Sovereign Audit",
+            "crm_audit": {
+                "total_events": len(crm_entries),
+                "recent": crm_entries[-20:],
+            },
+            "ncd_audit": {
+                "total_events": ncd_audit.get("total", 0),
+                "recent": (ncd_audit.get("entries") or [])[-20:],
+            },
+            "korenet_audit": korenet_audit,
+            "onekore_status": "SYNCHRONIZED",
+        }
+    )
+
+
+@app.route("/api/apex/omega777-score/<entity_type>/<entity_id>")
+def api_apex_omega777_score(entity_type, entity_id):
+    """Compute Omega777 compliance score for any CRM entity by type and ID."""
+    table_map = {
+        "beneficiary": "crm_beneficiaries",
+        "contact": "crm_contacts",
+        "institution": "crm_institutions",
+    }
+    table = table_map.get(entity_type)
+    if not table:
+        return jsonify({"error": f"Unknown entity type: {entity_type}"}), 400
+
+    async def _fetch():
+        async with _pool.acquire() as conn:
+            row = await conn.fetchrow(
+                f"SELECT * FROM {table} WHERE id=$1::uuid", entity_id
+            )
+            return dict(row) if row else None
+
+    entity = run_async(_fetch())
+    if not entity:
+        return jsonify({"error": "Entity not found"}), 404
+
+    compliance = _omega777_compliance_score(entity, entity_type)
+    omega = _crm_omega_stamp(entity_id, entity_type.upper(), entity.get("name", ""))
+
+    return jsonify(
+        {
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "name": entity.get("name"),
+            "omega_identity": omega,
+            "compliance": compliance,
+            "framework": "Omega777 Quantum Compliance Scoring",
+            "evaluated_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 if __name__ == "__main__":

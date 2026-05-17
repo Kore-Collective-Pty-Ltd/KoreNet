@@ -3,6 +3,7 @@ using BenchmarkDotNet.Running;
 using KoreSettlement.Module.Services;
 using KoreSettlement.Module.Protos;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using System.Collections.Concurrent;
@@ -27,7 +28,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
             var auditTrail = new InMemoryAuditTrail();
             var encryption = new AesEncryptionService();
 
-            _settlementService = new RealTimeSettlementService(logger, auditTrail, encryption);
+            _settlementService = new RealTimeSettlementService(logger, auditTrail, encryption, null!, new ConfigurationBuilder().Build(), null!);
 
             _testRequests = GenerateTestRequests(BATCH_SIZE);
         }
@@ -69,7 +70,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
         {
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             var successCount = 0;
-            var totalLatency = 0.0;
+            var totalLatency = 0L;
 
             var tasks = new List<Task<SettlementResponse>>();
             
@@ -80,7 +81,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
                 {
                     var taskEnd = stopwatch.Elapsed;
                     var latency = (taskEnd - taskStart).TotalMilliseconds;
-                    Interlocked.Add(ref totalLatency, latency);
+                    Interlocked.Add(ref totalLatency, (long)latency);
                     if (t.Result.Success) Interlocked.Increment(ref successCount);
                     return t.Result;
                 });
@@ -91,7 +92,7 @@ namespace KorePerformance.Benchmarking.Benchmarks
             stopwatch.Stop();
 
             var tps = (double)successCount / stopwatch.Elapsed.TotalSeconds;
-            var avgLatency = totalLatency / successCount;
+            var avgLatency = (double)totalLatency / successCount;
 
             return new PerformanceMetrics
             {
@@ -112,11 +113,10 @@ namespace KorePerformance.Benchmarking.Benchmarks
             {
                 TransactionKoreId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                 Amount = 100000,
-                Currency = "USD",
                 SettlementRail = "BLOCKCHAIN",
                 Priority = "HIGH"
             };
-            request.ComplianceChecks.AddRange(complianceChecks);
+            request.ComplianceChecks.AddRange(complianceChecks.Select(c => new ComplianceCheck { CheckType = c }));
 
             var result = await _settlementService.ProcessSettlementAsync(request);
             stopwatch.Stop();
@@ -140,24 +140,17 @@ namespace KorePerformance.Benchmarking.Benchmarks
                 {
                     TransactionKoreId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Amount = random.Next(1000, 1000000),
-                    Currency = GetRandomCurrency(random),
                     SettlementRail = "BLOCKCHAIN",
                     Priority = GetRandomPriority(random),
                     SourceAccount = $"ACC{random.Next(10000, 99999)}",
-                    TargetAccount = $"ACC{random.Next(10000, 99999)}"
+                    DestinationAccount = $"ACC{random.Next(10000, 99999)}"
                 };
 
-                request.ComplianceChecks.AddRange(new[] { "OFAC", "AML", "KYC" });
+                request.ComplianceChecks.AddRange(new[] { "OFAC", "AML", "KYC" }.Select(c => new ComplianceCheck { CheckType = c }));
                 requests.Add(request);
             }
 
             return requests;
-        }
-
-        private string GetRandomCurrency(Random random)
-        {
-            var currencies = new[] { "USD", "EUR", "GBP", "ZAR", "CNY", "JPY" };
-            return currencies[random.Next(currencies.Length)];
         }
 
         private string GetRandomPriority(Random random)
@@ -189,6 +182,12 @@ namespace KorePerformance.Benchmarking.Benchmarks
         public Task LogAsync(string eventType, object eventData)
         {
             _logs.Add($"{eventType}: {System.Text.Json.JsonSerializer.Serialize(eventData)}");
+            return Task.CompletedTask;
+        }
+
+        public Task LogAsync(AuditEntry entry)
+        {
+            _logs.Add($"{entry.Action}: {entry.Details}");
             return Task.CompletedTask;
         }
 

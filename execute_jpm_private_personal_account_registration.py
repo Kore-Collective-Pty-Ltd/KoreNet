@@ -72,12 +72,12 @@ logger = logging.getLogger(__name__)
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # JPM Corporate Account (Source)
 JPM_CORPORATE_ACCOUNT = {
     "entity": "JPMorgan Chase Bank N.A.",

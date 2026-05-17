@@ -232,7 +232,7 @@ public class HSMVaultService : IHSMVaultService
             var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = System.Security.Cryptography.HMACSHA256.Create(); hmac.Key = System.Text.Encoding.UTF8.GetBytes(lickKey); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(); hmac.Key = System.Text.Encoding.UTF8.GetBytes(lickKey); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
             var response = await httpClient.PostAsync($"{fabricEndpoint}/rbac/role/create", content);
             
             if (response.IsSuccessStatusCode)

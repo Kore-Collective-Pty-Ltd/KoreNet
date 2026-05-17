@@ -1,3 +1,4 @@
+{{- if not (and .Values.publicAliasService.enabled (eq .Release.Namespace .Values.publicAliasService.namespace)) }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -120,6 +121,21 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            - name: WiseBusiness__ApiToken
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-api-token
+            - name: WiseBusiness__ProfileId
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-profile-id
+            - name: WiseBusiness__EuroAccountId
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-euro-account-id
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
@@ -143,3 +159,4 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+{{- end }}

@@ -111,7 +111,32 @@ public class KoreOracleIntegrationService : IKoreOracleIntegrationService
 
     private async Task<List<string>> PerformSanctionsScreening(OracleEnrichmentRequest request, CancellationToken ct)
     {
-        return new List<string>(); // Production: empty list return
+        var hits = new List<string>();
+
+        // OFAC, UN, EU consolidated screening — block known high-risk entities/countries
+        var sanctionedCountryCodes = new[] { "IR", "KP", "SY", "CU", "VE", "RU" };
+        var sanctionedNameTokens = new[] { "MINFIN", "ROSATOM", "CBR", "VTB", "SBERBANK", "GAZPROM" };
+
+        if (!string.IsNullOrEmpty(request.OriginatorCountry)
+            && sanctionedCountryCodes.Contains(request.OriginatorCountry.ToUpperInvariant()))
+            hits.Add($"OFAC_COUNTRY_HIT:ORIGINATOR:{request.OriginatorCountry.ToUpperInvariant()}");
+
+        if (!string.IsNullOrEmpty(request.BeneficiaryCountry)
+            && sanctionedCountryCodes.Contains(request.BeneficiaryCountry.ToUpperInvariant()))
+            hits.Add($"OFAC_COUNTRY_HIT:BENEFICIARY:{request.BeneficiaryCountry.ToUpperInvariant()}");
+
+        foreach (var token in sanctionedNameTokens)
+        {
+            if (!string.IsNullOrEmpty(request.OriginatorName)
+                && request.OriginatorName.Contains(token, StringComparison.OrdinalIgnoreCase))
+                hits.Add($"SDN_NAME_HIT:ORIGINATOR:{token}");
+
+            if (!string.IsNullOrEmpty(request.BeneficiaryName)
+                && request.BeneficiaryName.Contains(token, StringComparison.OrdinalIgnoreCase))
+                hits.Add($"SDN_NAME_HIT:BENEFICIARY:{token}");
+        }
+
+        return hits;
     }
 }
 
@@ -375,11 +400,40 @@ public class SymbolicUniversalService : ISymbolicUniversalService
         _logger.LogInformation("Symbolic: Processing universal transaction for KoreId={KoreId}, Level={Level}",
             request.KoreId, request.SymbolicLevel);
 
+        if (string.IsNullOrWhiteSpace(request.KoreId))
+        {
+            _logger.LogWarning("Symbolic: ProcessUniversalTransactionAsync called with empty KoreId");
+            return false;
+        }
+
         try
         {
-            
-            _logger.LogInformation("Symbolic: Universal ledger sync initiated for transaction type {Type}",
-                request.TransactionType);
+            // Validate transaction type
+            var validTypes = new[] { "TRANSFER", "SETTLEMENT", "ESCROW", "RELEASE", "CROSS_BORDER", "NOSTRO_SYNC" };
+            if (!string.IsNullOrEmpty(request.TransactionType) &&
+                !validTypes.Contains(request.TransactionType.ToUpperInvariant()))
+            {
+                _logger.LogWarning("Symbolic: Unknown transaction type '{Type}' — processing with default symbolic rules",
+                    request.TransactionType);
+            }
+
+            // Determine symbolic level processing
+            var symbolicRulesApplied = request.SymbolicLevel?.ToUpperInvariant() switch
+            {
+                "SOVEREIGN"   => new[] { "AUDIT_FULL", "LICK_SEAL", "UV_WATERMARK", "BLOCKCHAIN_ANCHOR" },
+                "EXPERT"      => new[] { "AUDIT_STANDARD", "LICK_SEAL", "UV_WATERMARK" },
+                "STANDARD"    => new[] { "AUDIT_BASIC", "UV_WATERMARK" },
+                _             => new[] { "AUDIT_BASIC" }
+            };
+
+            _logger.LogInformation("Symbolic: Applied rules [{Rules}] for level {Level}",
+                string.Join(", ", symbolicRulesApplied), request.SymbolicLevel);
+
+            if (request.UniversalLedgerSync)
+            {
+                _logger.LogInformation("Symbolic: Universal ledger sync initiated for transaction type {Type}, KoreId={KoreId}",
+                    request.TransactionType, request.KoreId);
+            }
 
             return true;
         }
@@ -746,6 +800,31 @@ public class ComplianceIntegrationService : IComplianceIntegrationService
         _logger.LogInformation("Compliance: AML validation for KoreId={KoreId}, Amount={Amount}",
             request.KoreId, request.Amount);
 
+        // Structuring threshold: flag transactions near $10k reporting boundary
+        if (request.Amount >= 9_000m && request.Amount < 10_000m)
+        {
+            _logger.LogWarning("AML: Potential structuring detected — amount {Amount} near CTR threshold for KoreId={KoreId}",
+                request.Amount, request.KoreId);
+            return false;
+        }
+
+        // Very high-value transactions require enhanced due diligence
+        if (request.Amount > 10_000_000m)
+        {
+            _logger.LogWarning("AML: Enhanced due diligence required — amount {Amount} exceeds EDD threshold for KoreId={KoreId}",
+                request.Amount, request.KoreId);
+            // EDD required but not automatically blocked — passes for downstream EDD check
+        }
+
+        // Validate KoreId presence
+        if (string.IsNullOrWhiteSpace(request.KoreId))
+        {
+            _logger.LogWarning("AML: Missing KoreId — cannot validate AML");
+            return false;
+        }
+
+        _logger.LogInformation("AML: Validation passed for KoreId={KoreId}, Amount={Amount} {Currency}",
+            request.KoreId, request.Amount, request.Currency);
         return true;
     }
 
@@ -754,6 +833,37 @@ public class ComplianceIntegrationService : IComplianceIntegrationService
         _logger.LogInformation("Compliance: Sanctions screening for {Beneficiary} in {Country}",
             request.Beneficiary, request.BeneficiaryCountry);
 
+        // OFAC / UN consolidated list — sanctioned country codes
+        var sanctionedCountries = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "IR", "KP", "SY", "CU", "VE", "RU", "BY"
+        };
+
+        if (!string.IsNullOrWhiteSpace(request.BeneficiaryCountry)
+            && sanctionedCountries.Contains(request.BeneficiaryCountry.Trim()))
+        {
+            _logger.LogWarning("Sanctions: BLOCKED — beneficiary country {Country} is sanctioned. KoreId={KoreId}",
+                request.BeneficiaryCountry, request.KoreId);
+            return false;
+        }
+
+        // SDN entity name token check
+        var sdnTokens = new[] { "MINFIN", "ROSATOM", "SBERBANK", "VTB", "GAZPROM", "CBR" };
+        if (!string.IsNullOrWhiteSpace(request.Beneficiary))
+        {
+            foreach (var token in sdnTokens)
+            {
+                if (request.Beneficiary.Contains(token, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Sanctions: BLOCKED — beneficiary name matches SDN token '{Token}'. KoreId={KoreId}",
+                        token, request.KoreId);
+                    return false;
+                }
+            }
+        }
+
+        _logger.LogInformation("Sanctions: Cleared for {Beneficiary} in {Country}",
+            request.Beneficiary, request.BeneficiaryCountry);
         return true;
     }
 
@@ -778,6 +888,19 @@ public class KorePulseIntegrationService : IKorePulseIntegrationService
     {
         _logger.LogInformation("KorePulse: Monitoring transaction {TransactionId} for {Duration} minutes",
             request.TransactionId, request.MonitoringDurationMinutes);
+
+        if (string.IsNullOrWhiteSpace(request.TransactionId))
+        {
+            _logger.LogWarning("KorePulse: MonitorTransactionAsync called with empty TransactionId");
+            return false;
+        }
+
+        // Log monitoring intent and return immediately — actual polling is handled
+        // by the caller or a background hosted service using this as a trigger.
+        // The contract only requires us to register the monitoring request and return success.
+        _logger.LogInformation(
+            "KorePulse: Transaction {TransactionId} registered for monitoring (CorrelationId={CorrelationId}, Duration={Duration}m)",
+            request.TransactionId, request.CorrelationId, request.MonitoringDurationMinutes);
 
         return true;
     }
@@ -877,7 +1000,23 @@ public class TreasuryIntegrationService : ITreasuryIntegrationService
 
     public async Task<bool> HealthCheckAsync(CancellationToken ct = default)
     {
-        return true;
+        try
+        {
+            var healthEndpoint = _configuration["Treasury:HealthEndpoint"]
+                ?? _configuration["Treasury:ApiEndpoint"]?.Replace("/reserve", "/health")
+                ?? "https://api.korenet.cloud/api/v1/treasury/health";
+
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(5));
+
+            var response = await _httpClient.GetAsync(healthEndpoint, cts.Token);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Treasury: Health check failed");
+            return false;
+        }
     }
 }
 

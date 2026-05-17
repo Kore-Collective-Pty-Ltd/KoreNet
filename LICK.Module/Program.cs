@@ -6,13 +6,12 @@ using Fabric.Data;
 using OpenTelemetry.Trace;
 
 using Common.Fabric.Security;
-using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddFabricData(builder.Configuration);
+// builder.Services.AddFabricData(builder.Configuration); // Not available in this module
 
 // Add gRPC with reflection
 builder.Services.AddGrpc();

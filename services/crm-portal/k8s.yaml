@@ -6,35 +6,73 @@ metadata:
   namespace: default
   labels:
     app: crm-portal
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: crm
+    korenet.io/layer: layer3
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: crm-portal
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   template:
     metadata:
       labels:
         app: crm-portal
+        app.kubernetes.io/name: crm-portal
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
     spec:
-      imagePullSecrets:
-        - name: acr-secret
+      serviceAccountName: crm-portal-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: crm-portal
           image: korenetsacr.azurecr.io/crm-portal:latest
           imagePullPolicy: Always
           ports:
-            - containerPort: 8080
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           envFrom:
             - secretRef:
                 name: korenet-secrets
                 optional: false
+          env:
+            - name: KORENET_API_URL
+              value: "http://korenet-api.default.svc.cluster.local:8080"
+            - name: NCD_PORTAL_URL
+              value: "http://ncd-portal.default.svc.cluster.local:8080"
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SIGNING_KEY
           resources:
             requests:
-              cpu: "100m"
-              memory: "256Mi"
+              cpu: "200m"
+              memory: "512Mi"
             limits:
-              cpu: "1000m"
-              memory: "1Gi"
+              cpu: "1500m"
+              memory: "2Gi"
           readinessProbe:
             httpGet:
               path: /health
@@ -42,6 +80,7 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
             failureThreshold: 3
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
@@ -49,6 +88,32 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 20
             failureThreshold: 3
+            timeoutSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            failureThreshold: 18
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp/gunicorn
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: crm-portal-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
 apiVersion: v1
 kind: Service
@@ -67,13 +132,93 @@ spec:
   type: ClusterIP
 ---
 apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: crm-portal-ingress-nginx-only
+  namespace: default
+  labels:
+    app: crm-portal
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+    korenet.io/guardrail: single-crm-route-only
+spec:
+  podSelector:
+    matchLabels:
+      app: crm-portal
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: crm-portal-required-internal-callers
+  namespace: default
+  labels:
+    app: crm-portal
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+    korenet.io/guardrail: crm-authorized-internal-callers
+spec:
+  podSelector:
+    matchLabels:
+      app: crm-portal
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app: korenet-api
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app: ncd-portal
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+              app.kubernetes.io/instance: korenet-akskoreneet
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: crm-portal
   namespace: default
   annotations:
+    korenet.io/canonical-route: ingress-nginx-controller-172.191.98.135
+    korenet.io/retired-routes: app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress
+    korenet.io/guardrail: single-crm-route-only
     kubernetes.io/ingress.class: nginx
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   tls:
     - hosts:

@@ -218,7 +218,7 @@ def generate_lick_signature(
 
     message = f"{body_json}{timestamp}"
     signature = hmac.new(
-        lick_key.encode(), message.encode(), hashlib.sha256
+        lick_key, message.encode(), hashlib.sha256
     ).hexdigest()
 
     return signature

@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 
@@ -25,15 +26,22 @@ namespace KoreNet.API.Services
         private readonly ILogger<WebhookManagementService> _logger;
         private readonly HttpClient _httpClient;
         private readonly IAuditTrail _auditTrail;
+        private readonly IDistributedCache _cache;
+
+        private static readonly DistributedCacheEntryOptions HistoryTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(48) };
+        private static string HistoryKey(string webhookId) => $"webhook:history:{webhookId}";
 
         public WebhookManagementService(
             ILogger<WebhookManagementService> logger,
             HttpClient httpClient,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IDistributedCache cache)
         {
             _logger = logger;
             _httpClient = httpClient;
             _auditTrail = auditTrail;
+            _cache = cache;
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]
@@ -100,6 +108,9 @@ namespace KoreNet.API.Services
                         };
                     }
 
+                    await _cache.SetStringAsync(HistoryKey(webhookId),
+                        JsonSerializer.Serialize(attempts), HistoryTtl);
+
                     if (attempt < options.MaxRetries)
                     {
                         var delay = CalculateBackoffDelay(attempt, options.BaseDelaySeconds);
@@ -137,6 +148,9 @@ namespace KoreNet.API.Services
                 timestamp = DateTime.UtcNow
             });
 
+            await _cache.SetStringAsync(HistoryKey(webhookId),
+                JsonSerializer.Serialize(attempts), HistoryTtl);
+
             return new WebhookDeliveryResult
             {
                 Success = false,
@@ -149,7 +163,6 @@ namespace KoreNet.API.Services
 
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature, string secret)
         {
-
             var expectedSignature = GenerateSignature(payload, secret);
             return signature == expectedSignature;
         }
@@ -158,8 +171,9 @@ namespace KoreNet.API.Services
         public async Task<List<WebhookAttempt>> GetWebhookHistoryAsync(string webhookId, CancellationToken ct = default)
         {
             _logger.LogInformation("Retrieving webhook history for {WebhookId}", webhookId);
-
-            return new List<WebhookAttempt>();
+            var raw = await _cache.GetStringAsync(HistoryKey(webhookId));
+            if (raw == null) return new List<WebhookAttempt>();
+            return JsonSerializer.Deserialize<List<WebhookAttempt>>(raw) ?? new List<WebhookAttempt>();
         }
 
         private string GenerateSignature(string payload, string secret)

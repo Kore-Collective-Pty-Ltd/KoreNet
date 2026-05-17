@@ -271,14 +271,14 @@ namespace KoreNet.API.Services
                 }
                 catch (HttpRequestException ex)
                 {
-                    _logger.LogWarning(ex, "Barclays Open Banking API not available, using fallback account provisioning");
-                    return await FallbackAccountProvisioningAsync(request);
+                    _logger.LogWarning(ex, "Barclays Open Banking API not available");
+                    return await BuildAccountRetrievalFailureAsync(request, "Open Banking API unavailable", "Unavailable");
                 }
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    _logger.LogWarning("Barclays Open Banking API returned {StatusCode}, using fallback", response.StatusCode);
-                    return await FallbackAccountProvisioningAsync(request);
+                    _logger.LogWarning("Barclays Open Banking API returned {StatusCode}", response.StatusCode);
+                    return await BuildAccountRetrievalFailureAsync(request, $"Open Banking API returned HTTP {(int)response.StatusCode}", "Unavailable");
                 }
 
                 var responseContent = await response.Content.ReadAsStringAsync();
@@ -286,8 +286,8 @@ namespace KoreNet.API.Services
 
                 if (accountDetails?.Accounts == null || !accountDetails.Accounts.Any())
                 {
-                    _logger.LogWarning("No accounts returned from Barclays Open Banking API, using fallback");
-                    return await FallbackAccountProvisioningAsync(request);
+                    _logger.LogWarning("No accounts returned from Barclays Open Banking API");
+                    return await BuildAccountRetrievalFailureAsync(request, "No accounts returned from Open Banking API", "Unavailable");
                 }
 
                 var matchingAccount = accountDetails.Accounts.FirstOrDefault(a => 
@@ -295,16 +295,24 @@ namespace KoreNet.API.Services
 
                 if (matchingAccount == null)
                 {
-                    _logger.LogWarning("No account found with sort code {SortCode}, using fallback", request.SortCode);
-                    return await FallbackAccountProvisioningAsync(request);
+                    _logger.LogWarning("No account found with sort code {SortCode}", request.SortCode);
+                    return await BuildAccountRetrievalFailureAsync(request, $"No Barclays account matched sort code {request.SortCode}", "Unavailable");
+                }
+
+                if (string.IsNullOrWhiteSpace(matchingAccount.AccountNumber) ||
+                    string.IsNullOrWhiteSpace(matchingAccount.Iban) ||
+                    string.IsNullOrWhiteSpace(matchingAccount.SortCode))
+                {
+                    _logger.LogWarning("Barclays Open Banking API returned incomplete account details for sort code {SortCode}", request.SortCode);
+                    return await BuildAccountRetrievalFailureAsync(request, "Open Banking API returned incomplete account details", "Unavailable");
                 }
 
                 var result = new BarclaysAccountDetailsResult
                 {
                     Success = true,
-                    AccountNumber = matchingAccount.AccountNumber ?? "PENDING-ASSIGNMENT",
-                    Iban = matchingAccount.Iban ?? "PENDING-ASSIGNMENT",
-                    SortCode = matchingAccount.SortCode ?? request.SortCode ?? "200000",
+                    AccountNumber = matchingAccount.AccountNumber,
+                    Iban = matchingAccount.Iban,
+                    SortCode = matchingAccount.SortCode,
                     AccountType = request.AccountType,
                     EntityName = request.EntityName,
                     RetrievalMethod = "OpenBanking",
@@ -328,32 +336,34 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving Barclays account details for {EntityName}", request.EntityName);
-                return await FallbackAccountProvisioningAsync(request);
+                return await BuildAccountRetrievalFailureAsync(request, ex.Message, "Error");
             }
         }
 
-        private async Task<BarclaysAccountDetailsResult> FallbackAccountProvisioningAsync(BarclaysAccountRetrievalRequest request)
+        private async Task<BarclaysAccountDetailsResult> BuildAccountRetrievalFailureAsync(BarclaysAccountRetrievalRequest request, string message, string retrievalMethod)
         {
-            _logger.LogInformation("Using fallback account provisioning for {EntityName}", request.EntityName);
+            _logger.LogInformation("Barclays account retrieval failed for {EntityName}: {Message}", request.EntityName, message);
 
-            await _auditTrail.LogAsync("BarclaysAccountFallbackProvisioning", new
+            await _auditTrail.LogAsync("BarclaysAccountRetrievalUnavailable", new
             {
                 entityName = request.EntityName,
                 accountType = request.AccountType,
-                sortCode = request.SortCode
+                sortCode = request.SortCode,
+                message,
+                retrievalMethod
             });
 
             return new BarclaysAccountDetailsResult
             {
-                Success = true,
-                AccountNumber = "PENDING-ASSIGNMENT",
-                Iban = "PENDING-ASSIGNMENT",
-                SortCode = request.SortCode ?? "200000",
+                Success = false,
+                AccountNumber = string.Empty,
+                Iban = string.Empty,
+                SortCode = request.SortCode ?? string.Empty,
                 AccountType = request.AccountType,
                 EntityName = request.EntityName,
-                RetrievalMethod = "Fallback",
+                RetrievalMethod = retrievalMethod,
                 RetrievedAt = DateTime.UtcNow,
-                Message = "Account details pending assignment by Barclays. Please contact your Barclays relationship manager to obtain the 8-digit account number and IBAN."
+                Message = message
             };
         }
 

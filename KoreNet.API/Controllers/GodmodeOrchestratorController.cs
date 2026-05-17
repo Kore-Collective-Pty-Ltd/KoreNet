@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -927,35 +927,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Health()
         {
-            return Ok(new
-            {
-                status = "healthy",
-                service = "GodmodeOrchestrator",
-                version = "7.7.7",
-                endpoints = new[]
-                {
-                    "godmode/activate",
-                    "sovereignty/assert",
-                    "ledger/sync",
-                    "auth/global-override",
-                    "banking/slips/request",
-                    "governance/seal",
-                    "nostro/hydrate",
-                    "autonomous-orchestrator/execute",
-                    "swift/iso20022/generate/pacs008",
-                    "orchestration/resync",
-                    "kip/resync",
-                    "ull/broadcast",
-                    "ull/broadcast/settlement",
-                    "ull/broadcast/perpetual",
-                    "monitoring/post-settlement",
-                    "monitoring/e2e-continuous",
-                    "closing/last-mile",
-                    "transfers/complete",
-                    "trace/deep-downstream"
-                },
-                timestamp = DateTime.UtcNow
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         #endregion

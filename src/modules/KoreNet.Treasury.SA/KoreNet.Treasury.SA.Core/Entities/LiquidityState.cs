@@ -12,7 +12,7 @@ public sealed class LiquidityState : BaseEntity
     public decimal InfinityFunds { get; private set; }
     public string InfinitySourceAccount { get; private set; } = string.Empty;
     public string TreasuryAccountId { get; private set; } = string.Empty;
-    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+    public new DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
     private LiquidityState() { }
 

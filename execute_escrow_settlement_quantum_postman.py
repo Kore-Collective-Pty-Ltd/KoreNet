@@ -84,12 +84,8 @@ def execute_quantum_postman_escrow():
     """Execute escrow settlement via Quantum Postman API"""
 
     jwt_secret = os.getenv("JWT_API_KEY")
-    lick_secret = os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not lick_secret:
-        lick_secret = os.environ["JWT_SECRET"]
-
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not lick_secret:
+        lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not jwt_secret or not lick_secret:
         print(
             "✗ Error: JWT_API_KEY and KORE_LICK_HMAC_KEY environment variables must be set"

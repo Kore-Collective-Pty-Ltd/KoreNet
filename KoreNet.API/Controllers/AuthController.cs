@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Auth;
@@ -19,6 +20,8 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<AuthController> _logger;
         private readonly IDistributedCache _cache;
 
@@ -30,8 +33,12 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
             ILogger<AuthController> logger,
-            IDistributedCache cache)
+            IDistributedCache cache,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _configuration = configuration;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
@@ -57,7 +64,7 @@ namespace KoreNet.API.Controllers
 
                 // Validate credentials against configured admin users
                 var isValid = await ValidateCredentialsAsync(request.Email, request.Password);
-                
+
                 if (!isValid)
                 {
                     _logger.LogWarning("Failed login attempt for {Email}", request.Email);
@@ -74,7 +81,7 @@ namespace KoreNet.API.Controllers
                 var sessionToken = GenerateSessionToken(userId, request.Email);
 
                 _logger.LogInformation("Successful login for {Email}", request.Email);
-                
+
                 try
                 {
                     await _auditTrail.LogAsync("LOGIN_SUCCESS", new
@@ -107,23 +114,54 @@ namespace KoreNet.API.Controllers
 
         private Task<bool> ValidateCredentialsAsync(string email, string password)
         {
-            // Check configured admin users from appsettings
+            var normalizedEmail = email.ToLowerInvariant();
             var adminUsers = _configuration.GetSection("AdminUsers").Get<Dictionary<string, string>>() ?? new Dictionary<string, string>();
-            
-            if (adminUsers.TryGetValue(email.ToLowerInvariant(), out var storedPassword))
+
+            if (adminUsers.TryGetValue(normalizedEmail, out var storedPassword))
             {
-                return Task.FromResult(password == storedPassword); // Production: sync result wrapped
+                return Task.FromResult(FixedTimeEquals(password, storedPassword));
             }
 
-            // Fallback: Check for superadmin credentials
-            // bryan@korenet.cloud is the superadmin with initial password
-            if (email.ToLowerInvariant() == "bryan@korenet.cloud")
+            var superAdminEmail = ResolveSuperAdminEmail();
+            if (normalizedEmail == superAdminEmail)
             {
-                var superadminPassword = _configuration["SuperAdmin:Password"] ?? "KoreOne2024!";
-                return Task.FromResult(password == superadminPassword); // Production: sync result wrapped
+                var superadminPassword = ResolveSuperAdminPassword();
+                if (string.IsNullOrWhiteSpace(superadminPassword))
+                {
+                    _logger.LogError("[SUPERADMIN_AUTH_MISCONFIGURED] SuperAdmin password secret is not configured — denying superadmin login");
+                    return Task.FromResult(false);
+                }
+                return Task.FromResult(FixedTimeEquals(password, superadminPassword));
             }
 
             return Task.FromResult(false); // Production: sync result wrapped
+        }
+
+        private static bool FixedTimeEquals(string suppliedPassword, string? expectedPassword)
+        {
+            if (string.IsNullOrEmpty(expectedPassword))
+            {
+                return false;
+            }
+
+            var suppliedHash = SHA256.HashData(Encoding.UTF8.GetBytes(suppliedPassword));
+            var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(expectedPassword));
+            return CryptographicOperations.FixedTimeEquals(suppliedHash, expectedHash);
+        }
+
+        private string ResolveSuperAdminEmail()
+        {
+            return (_configuration["SuperAdmin:Email"]
+                    ?? Environment.GetEnvironmentVariable("SUPERADMIN_EMAIL")
+                    ?? "bryan@korenet.cloud")
+                .ToLowerInvariant();
+        }
+
+        private string? ResolveSuperAdminPassword()
+        {
+            return _configuration["SuperAdmin:Password"]
+                   ?? Environment.GetEnvironmentVariable("KORENET_ADMIN_PASSWORD")
+                   ?? Environment.GetEnvironmentVariable("SUPERADMIN_PASSWORD");
         }
 
         /// <summary>
@@ -142,7 +180,7 @@ namespace KoreNet.API.Controllers
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
                 tokenHandler.MapInboundClaims = false;
-                
+
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -161,7 +199,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
-                
+
                 var purposeClaim = principal.FindFirst("purpose")?.Value;
                 if (purposeClaim != "activate_user")
                 {
@@ -221,7 +259,7 @@ namespace KoreNet.API.Controllers
             {
                 var tokenHandler = new JwtSecurityTokenHandler();
                 tokenHandler.MapInboundClaims = false;
-                
+
                 var secretKey = _configuration["JWT:SecretKey"];
                 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -240,7 +278,7 @@ namespace KoreNet.API.Controllers
                 };
 
                 var principal = tokenHandler.ValidateToken(request.Token, validationParameters, out var validatedToken);
-                
+
                 var purposeClaim = principal.FindFirst("purpose")?.Value;
                 if (purposeClaim != "activate_user")
                 {
@@ -349,7 +387,7 @@ namespace KoreNet.API.Controllers
 
             // Use the same key derivation as JwtValidationOptions for consistency
             var key = JwtValidationOptions.GetKeyBytes(secret);
-            
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(new[]
@@ -393,7 +431,7 @@ namespace KoreNet.API.Controllers
                 return BadRequest(new { success = false, error = "Email and password are required" });
 
             // Only allow configured superadmin emails to generate superadmin tokens
-            var superAdminEmail = (_configuration["SuperAdmin:Email"] ?? "bryan@korenet.cloud").ToLowerInvariant();
+            var superAdminEmail = ResolveSuperAdminEmail();
             if (request.Email.ToLowerInvariant() != superAdminEmail)
             {
                 _logger.LogWarning("[SuperAdmin] Rejected non-superadmin email {Email}", request.Email);
@@ -481,12 +519,12 @@ namespace KoreNet.API.Controllers
             if (parts.Length != 2) return "****";
             var localPart = parts[0];
             var domain = parts[1];
-            var maskedLocal = localPart.Length > 2 
-                ? localPart.Substring(0, 2) + "****" 
+            var maskedLocal = localPart.Length > 2
+                ? localPart.Substring(0, 2) + "****"
                 : "****";
             return $"{maskedLocal}@{domain}";
         }
-    
+
 
         /// <summary>
         /// Lick Authenticate.
@@ -498,10 +536,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "Auth", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "Auth-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("Auth", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "Auth",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -514,10 +564,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "Auth", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "Auth",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -530,10 +591,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "Auth", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "Auth");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "Auth", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "Auth", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -576,7 +639,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "Auth", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -588,7 +651,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "Auth", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

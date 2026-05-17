@@ -11,6 +11,8 @@ using global::Common.Fabric.Audit;
 using Fabric.Data.Entities;
 using System.Text.Json;
 using KoreNet.API.Models;
+using global::Common.Fabric.Services;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -20,13 +22,22 @@ namespace KoreNet.API.Controllers
     {
         private readonly FabricDbContext _dbContext;
         private readonly IAuditTrail _auditTrail;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IAuthServiceHealthProbe _healthProbe;
         private readonly ILogger<CoreLedgerController> _logger;
 
         public CoreLedgerController(
             FabricDbContext dbContext,
             IAuditTrail auditTrail,
-            ILogger<CoreLedgerController> logger)
+            ILogger<CoreLedgerController> logger,
+            IAuthServiceHealthProbe healthProbe,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _healthProbe = healthProbe;
             _dbContext = dbContext;
             _auditTrail = auditTrail;
             _logger = logger;
@@ -173,14 +184,21 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health()
+        public async Task<IActionResult> Health(CancellationToken ct = default)
         {
-            return Ok(new
+            var report = await _healthProbe.ProbeAsync("CoreLedger", ct: ct);
+            var payload = new
             {
-                status = "healthy",
+                status = report.Status,
                 service = "CoreLedger",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                version = "7.7.7",
+                timestamp = report.Timestamp,
+                lick = new { available = report.LickAvailable, variants = report.LickVariants, error = report.LickError },
+                visibility = new { available = report.VisibilityAvailable, modes = report.VisibilityModes, overallHealth = report.OverallHealth, error = report.VisibilityError }
+            };
+            return report.Status == "unhealthy"
+                ? StatusCode(503, payload)
+                : Ok(payload);
         }
 
         private string ComputeSHA256Hash(string input)
@@ -222,7 +240,102 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("ncd-tracking")]
-        public async Task<IActionResult> GetNCDTracking() => Ok(new { success = true, activeNCDs = 0, maturedNCDs = 0, totalFaceValue = 0m, averageInterestRate = 0m, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> GetNCDTracking()
+        {
+            var now = DateTime.UtcNow;
+            var ncdBonds = await _dbContext.BondRecords
+                .AsNoTracking()
+                .Where(b => b.BondType.Contains("NCD", StringComparison.OrdinalIgnoreCase)
+                    || b.BondId.Contains("NCD", StringComparison.OrdinalIgnoreCase))
+                .ToListAsync();
+
+            if (ncdBonds.Count > 0)
+            {
+                var active = ncdBonds.Where(b => b.IsActive && b.MaturityDate >= now).ToList();
+                var matured = ncdBonds.Where(b => b.MaturityDate < now).ToList();
+                return Ok(new
+                {
+                    success = true,
+                    source = "bond_records",
+                    activeNCDs = active.Count,
+                    maturedNCDs = matured.Count,
+                    totalFaceValue = active.Sum(b => b.FaceValue),
+                    averageInterestRate = 0m,
+                    timestamp = now.ToString("O")
+                });
+            }
+
+            var registryPath = Environment.GetEnvironmentVariable("NCD_ISIN_REGISTRY_PATH")
+                ?? Path.Combine(Directory.GetCurrentDirectory(), "registries", "isin_registry.json");
+            if (!System.IO.File.Exists(registryPath))
+                registryPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "registries", "isin_registry.json"));
+
+            if (System.IO.File.Exists(registryPath))
+            {
+                await using var stream = System.IO.File.OpenRead(registryPath);
+                using var doc = await JsonDocument.ParseAsync(stream);
+                if (doc.RootElement.TryGetProperty("isins", out var isins))
+                {
+                    var activeCount = 0;
+                    var maturedCount = 0;
+                    decimal totalFace = 0m;
+                    var rateSum = 0m;
+                    var rateCount = 0;
+
+                    foreach (var entry in isins.EnumerateObject())
+                    {
+                        var item = entry.Value;
+                        if (!item.TryGetProperty("instrument_type", out var type) ||
+                            !string.Equals(type.GetString(), "NCD", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        var maturity = item.TryGetProperty("maturity_date", out var matEl) &&
+                                       DateTime.TryParse(matEl.GetString(), out var mat)
+                            ? mat
+                            : now.AddYears(5);
+
+                        if (maturity < now)
+                            maturedCount++;
+                        else
+                        {
+                            activeCount++;
+                            if (item.TryGetProperty("principal", out var principal))
+                                totalFace += principal.GetDecimal();
+                            if (item.TryGetProperty("additional_data", out var add) &&
+                                add.TryGetProperty("interest_rate", out var rate))
+                            {
+                                rateSum += rate.GetDecimal();
+                                rateCount++;
+                            }
+                        }
+                    }
+
+                    return Ok(new
+                    {
+                        success = true,
+                        source = "isin_registry",
+                        activeNCDs = activeCount,
+                        maturedNCDs = maturedCount,
+                        totalFaceValue = totalFace,
+                        averageInterestRate = rateCount > 0 ? rateSum / rateCount : 0m,
+                        timestamp = now.ToString("O")
+                    });
+                }
+            }
+
+            return Ok(new
+            {
+                success = true,
+                source = "none",
+                activeNCDs = 0,
+                maturedNCDs = 0,
+                totalFaceValue = 0m,
+                averageInterestRate = 0m,
+                timestamp = now.ToString("O")
+            });
+        }
 
 
         /// <summary>
@@ -235,10 +348,30 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "CoreLedger", timestamp = DateTime.UtcNow });
+            try
+            {
+                var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+                var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedger-sovereign", ct);
+                var keyRotation = await _lickService.RotateLickKeysAsync("CoreLedger", ct);
+                return Ok(new
+                {
+                    authenticated = true,
+                    variants = UniversalLickService.SupportedVariants.Count,
+                    signature = lickResult.Signature,
+                    signerId = lickResult.SignerId,
+                    algorithm = lickResult.SignatureAlgorithm,
+                    keyRotated = keyRotation.Success,
+                    service = "CoreLedger",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CoreLedger LICK authenticate failed");
+                return StatusCode(500, new { success = false, error = "lick_authenticate_failed", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -251,10 +384,29 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "CoreLedger", timestamp = DateTime.UtcNow });
+            try
+            {
+                var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+                return Ok(new
+                {
+                    visible = true,
+                    modes = UniversalVisibilityService.SupportedModes.Count,
+                    apoState = "SPENDABLE",
+                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    systemHealth = dashboard.SystemHealth.OverallHealth,
+                    activeAlerts = dashboard.ActiveAlerts.Count,
+                    escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                    service = "CoreLedger",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CoreLedger UV visibility failed");
+                return StatusCode(500, new { success = false, error = "uv_visibility_failed", message = ex.Message });
+            }
         }
 
         /// <summary>
@@ -267,9 +419,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            _logger.LogInformation("[{Service}] GFO Execute", "CoreLedger");
             var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CoreLedger", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CoreLedger", timestamp = DateTime.UtcNow });
         }
 
@@ -283,7 +437,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "CoreLedger", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
+            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CoreLedger", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { synced = true, targets, service = "CoreLedger", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -295,7 +454,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CoreLedger", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedger-orchestrator", ct);
+            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "CoreLedger", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "CoreLedger", timestamp = DateTime.UtcNow });
+        }
 
 
     
@@ -310,22 +475,32 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness()
+        public async Task<IActionResult> Readiness(CancellationToken ct = default)
         {
-            return Ok(new
+            var dbReady = false;
+            try
             {
-                ready = true,
+                dbReady = await _dbContext.Database.CanConnectAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "CoreLedger database readiness check failed");
+            }
+
+            var report = await _healthProbe.ProbeAsync("CoreLedger", () => dbReady, ct);
+            var ready = dbReady && report.Status != "unhealthy";
+            var payload = new
+            {
+                ready,
                 service = "CoreLedger",
-                version = "7.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                status = report.Status,
+                databaseReady = dbReady,
+                tenantConfigured = report.TenantConfigured,
+                lickAvailable = report.LickAvailable,
+                visibilityAvailable = report.VisibilityAvailable,
+                timestamp = report.Timestamp
+            };
+            return ready ? Ok(payload) : StatusCode(503, payload);
         }
 
 

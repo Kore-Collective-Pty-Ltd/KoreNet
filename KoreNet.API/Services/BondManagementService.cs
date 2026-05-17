@@ -728,7 +728,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 return new Controllers.VerificationResult
                 {
                     IsValid = false,
-                    VerificationId = "PRODUCTION_KOREID_REQUIRED",
+                    VerificationId = $"VER-ERR-{DateTime.UtcNow:yyyyMMddHHmmssffff}",
                     VerificationTimestamp = DateTime.UtcNow,
                     VerificationChecks = Array.Empty<string>(),
                     BlockchainAnchor = string.Empty
@@ -961,7 +961,7 @@ This certificate serves as official documentation of a {bond.BondAmount:C} {bond
                 
                 var timestamp = DateTime.UtcNow;
                 var bondId = string.IsNullOrEmpty(request.BondId) 
-                    ? "PRODUCTION_KOREID_REQUIRED" 
+                    ? $"BOND-{DateTime.UtcNow:yyyyMMddHHmmssffff}" 
                     : request.BondId;
                 // PRODUCTION: Certificate hash must come from real blockchain anchoring
                 var certificateHash = string.Empty;  // No fake hash - must come from real blockchain integration

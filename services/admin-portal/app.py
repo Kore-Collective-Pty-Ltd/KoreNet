@@ -1,11 +1,35 @@
-import os
+﻿import os
+import uuid
+import logging
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 CORS(app)
+
+# ─────────── Authentication ─────────────────────────────────────────────
+register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
+
+# ─────────── Sovereign Observability ─────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="admin-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
@@ -106,10 +130,10 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <thead><tr><th>User</th><th>Role</th><th>Tenant</th><th>Action</th><th>Amount</th><th>Time</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td><span class="user-avatar" style="background:#1a3a1a;color:#3fb950">JM</span>J. Molefe</td><td style="color:#ffd700">Bank Admin</td><td>FNB</td><td>Payment Approve</td><td style="color:#ffd700">R2.4M</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Approved</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a1a3a;color:#667eea">AK</span>A. Kotzé</td><td style="color:#00d4ff">Compliance</td><td>Nedbank</td><td>AML Review</td><td style="color:#ffd700">$84,000</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-yellow"></span>Reviewing</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a0a00;color:#ff6b35">TP</span>T. Pietersen</td><td style="color:#ff6b35">Super Admin</td><td>Standard Bank</td><td>Tenant Config</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td><span class="user-avatar" style="background:#0a1a1a;color:#00d4ff">LN</span>L. Nkosi</td><td style="color:#ffd700">Bank Admin</td><td>ABSA</td><td>User Onboard</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a1a0a;color:#d29922">MB</span>M. Botha</td><td style="color:#a78bfa">Analyst</td><td>Investec</td><td>Report Export</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a1a3a;color:#667eea">AK</span>A. KotzÃ©</td><td style="color:#00d4ff">Compliance</td><td>Nedbank</td><td>AML Review</td><td style="color:#ffd700">$84,000</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-yellow"></span>Reviewing</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a0a00;color:#ff6b35">TP</span>T. Pietersen</td><td style="color:#ff6b35">Super Admin</td><td>Standard Bank</td><td>Tenant Config</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#0a1a1a;color:#00d4ff">LN</span>L. Nkosi</td><td style="color:#ffd700">Bank Admin</td><td>ABSA</td><td>User Onboard</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a1a0a;color:#d29922">MB</span>M. Botha</td><td style="color:#a78bfa">Analyst</td><td>Investec</td><td>Report Export</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
 <tr><td><span class="user-avatar" style="background:#1a3a1a;color:#3fb950">RD</span>R. Dlamini</td><td style="color:#ffd700">Bank Admin</td><td>Capitec</td><td>Payment Approve</td><td style="color:#ffd700">R842K</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Approved</td></tr>
 </tbody>
 </table>
@@ -121,8 +145,8 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">PAY-84218</td><td>Wire Transfer</td><td style="color:#ffd700">$1.24M</td><td>FNB</td><td><span style="color:#f85149">HIGH</span></td><td><span class="action-btn btn-primary">Approve</span></td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">PAY-84217</td><td>SWIFT MT103</td><td style="color:#ffd700">$248K</td><td>Standard Bank</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Approve</span></td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">USR-14821</td><td>User Role Change</td><td style="color:#8b949e">—</td><td>ABSA</td><td><span style="color:#3fb950">LOW</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">TEN-00284</td><td>Tenant Config</td><td style="color:#8b949e">—</td><td>Capitec</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">USR-14821</td><td>User Role Change</td><td style="color:#8b949e">â€”</td><td>ABSA</td><td><span style="color:#3fb950">LOW</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">TEN-00284</td><td>Tenant Config</td><td style="color:#8b949e">â€”</td><td>Capitec</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">AML-00042</td><td>AML Freeze Review</td><td style="color:#ffd700">$84K</td><td>Nedbank</td><td><span style="color:#f85149">HIGH</span></td><td><span class="action-btn btn-danger">Investigate</span></td></tr>
 </tbody>
 </table>
@@ -139,9 +163,9 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tr><td style="font-weight:600;color:#3fb950">ABSA</td><td>&#127487;&#127462; ZA</td><td>7,284</td><td style="color:#ffd700">$18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Nedbank</td><td>&#127487;&#127462; ZA</td><td>5,147</td><td style="color:#ffd700">R12.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Capitec</td><td>&#127487;&#127462; ZA</td><td>4,821</td><td style="color:#ffd700">R8.4M</td><td>CDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Investec</td><td>&#127468;&#127463; GB</td><td>1,247</td><td style="color:#ffd700">£4.8M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>&#127468;&#127463; GB</td><td>2,847</td><td style="color:#ffd700">£28.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td>1,842</td><td style="color:#ffd700">€18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Investec</td><td>&#127468;&#127463; GB</td><td>1,247</td><td style="color:#ffd700">Â£4.8M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>&#127468;&#127463; GB</td><td>2,847</td><td style="color:#ffd700">Â£28.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td>1,842</td><td style="color:#ffd700">â‚¬18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
@@ -154,7 +178,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tr><td style="font-family:monospace;font-size:10px;color:#d29922">AML-00041</td><td>Velocity</td><td>Capitec</td><td style="color:#ffd700">R48K</td><td><span style="color:#d29922">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00040</td><td>PEP Match</td><td>FNB</td><td style="color:#ffd700">$124K</td><td><span style="color:#d29922">MED</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00039</td><td>OFAC Screen</td><td>ABSA</td><td style="color:#ffd700">$28K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00038</td><td>Wire Pattern</td><td>Deutsche</td><td style="color:#ffd700">€142K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00038</td><td>Wire Pattern</td><td>Deutsche</td><td style="color:#ffd700">â‚¬142K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
 </tbody>
 </table>
 </div>
@@ -212,58 +236,456 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 </div>
 </div>
 </div>
+__PAGE_CONTENT__
 </body>
 </html>
 """
 
+# â”€â”€ Per-page content blocks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+_USERS_CONTENT = """
+<script>
+(function(){
+var USERS=[
+  {id:'USR-001',name:'Bryan Wayne Maiden',role:'Super Admin',tenant:'KoreNet HQ',email:'bryan@korenet.cloud',status:'ACTIVE',mfa:true,last:'Just now'},
+  {id:'USR-002',name:'David Ford',role:'Bank Admin',tenant:'FNB',email:'david.ford@korenet.cloud',status:'ACTIVE',mfa:true,last:'2m ago'},
+  {id:'USR-003',name:'Zaheer Sheikh',role:'Compliance Officer',tenant:'Standard Bank',email:'zaheer.sheikh@korenet.cloud',status:'ACTIVE',mfa:true,last:'8m ago'},
+  {id:'USR-004',name:'Lara Lavi',role:'Analyst',tenant:'ABSA',email:'lara.lavi@korenet.cloud',status:'ACTIVE',mfa:false,last:'15m ago'},
+  {id:'USR-005',name:'Guy Vandal',role:'Bank Admin',tenant:'Nedbank',email:'guy.vandal@korenet.cloud',status:'ACTIVE',mfa:true,last:'22m ago'},
+  {id:'USR-006',name:'Thabiso Mokoena',role:'Analyst',tenant:'Capitec',email:'thabiso.mokoena@korenet.cloud',status:'ACTIVE',mfa:true,last:'1h ago'},
+  {id:'USR-007',name:'Brett Riley',role:'Treasury Officer',tenant:'Investec',email:'brett.riley@korenet.cloud',status:'ACTIVE',mfa:true,last:'2h ago'},
+  {id:'USR-008',name:'Millicent Bozeman',role:'Compliance Officer',tenant:'Barclays',email:'millicent@korenet.cloud',status:'SUSPENDED',mfa:false,last:'1d ago'},
+  {id:'USR-009',name:'Etienne Walters',role:'Bank Admin',tenant:'Deutsche Bank',email:'etienne.walters@korenet.cloud',status:'ACTIVE',mfa:true,last:'3h ago'},
+  {id:'USR-010',name:'Robert Duran',role:'Analyst',tenant:'FNB',email:'robert.duran@korenet.cloud',status:'ACTIVE',mfa:true,last:'5h ago'},
+];
+function roleBadge(r){return r==='Super Admin'?'badge-apex':r==='Bank Admin'?'badge-expert':r==='Compliance Officer'?'badge-military':'badge-active';}
+function statusDot(s){return s==='ACTIVE'?'dot-green':s==='SUSPENDED'?'dot-yellow':'dot-red';}
+function renderUsers(list){
+  var rows=list.map(function(u){return'<tr>'+
+    '<td><span style="font-family:monospace;font-size:10px;color:#ff6b35">'+u.id+'</span></td>'+
+    '<td><strong>'+u.name+'</strong></td>'+
+    '<td><span class="badge '+roleBadge(u.role)+'">'+u.role+'</span></td>'+
+    '<td>'+u.tenant+'</td>'+
+    '<td style="font-size:11px;color:#8b949e">'+u.email+'</td>'+
+    '<td>'+(u.mfa?'<span style="color:#3fb950;font-size:10px;font-weight:700">&#10003; MFA</span>':'<span style="color:#f85149;font-size:10px;font-weight:700">&#10007; No MFA</span>')+'</td>'+
+    '<td><span class="dot '+statusDot(u.status)+'"></span>'+u.status+'</td>'+
+    '<td style="font-size:11px;color:#8b949e">'+u.last+'</td>'+
+    '<td><span class="action-btn btn-primary" onclick="editUser(\''+u.id+'\')">Edit</span> <span class="action-btn btn-danger" onclick="suspendUser(\''+u.id+'\')">Suspend</span></td>'+
+  '</tr>'}).join('');
+  document.getElementById('tbl-users-body').innerHTML=rows||'<tr><td colspan="9" style="text-align:center;color:#8b949e;padding:24px">No users found</td></tr>';
+}
+function filterUsers(){
+  var q=document.getElementById('user-search').value.toLowerCase();
+  var role=document.getElementById('role-filter').value;
+  var filtered=USERS.filter(function(u){
+    return (!q||(u.name+u.email+u.tenant).toLowerCase().includes(q))&&(!role||u.role===role);
+  });
+  renderUsers(filtered);
+}
+function editUser(id){var u=USERS.find(function(x){return x.id===id;});alert('Edit user: '+u.name+' ('+u.role+')');}
+function suspendUser(id){var u=USERS.find(function(x){return x.id===id;});if(confirm('Suspend '+u.name+'?')){u.status='SUSPENDED';filterUsers();}}
+window.onload=function(){renderUsers(USERS);};
+window.filterUsers=filterUsers;window.editUser=editUser;window.suspendUser=suspendUser;
+})();
+</script>
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Total Users</div><div class="value" style="color:#ff6b35">48,291</div><div class="sub">All tenant banks</div></div>
+    <div class="stat-card"><div class="label">Active</div><div class="value" style="color:#3fb950">47,844</div><div class="sub">+12 today</div></div>
+    <div class="stat-card"><div class="label">Suspended</div><div class="value" style="color:#d29922">412</div><div class="sub">Pending review</div></div>
+    <div class="stat-card"><div class="label">MFA Enrolled</div><div class="value" style="color:#00d4ff">98.4%</div><div class="sub">Platform-wide</div></div>
+    <div class="stat-card"><div class="label">New (24h)</div><div class="value" style="color:#ffd700">127</div><div class="sub">Via tenant onboarding</div></div>
+    <div class="stat-card"><div class="label">Super Admins</div><div class="value" style="color:#a78bfa">14</div><div class="sub">Cross-tenant</div></div>
+  </div>
+  <div class="card">
+    <h2>User Management <span class="badge badge-active">Live</span></h2>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <input id="user-search" type="text" oninput="filterUsers()" placeholder="Search name, email, tenantâ€¦" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:12px;flex:1;min-width:180px"/>
+      <select id="role-filter" onchange="filterUsers()" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:12px">
+        <option value="">All Roles</option>
+        <option value="Super Admin">Super Admin</option>
+        <option value="Bank Admin">Bank Admin</option>
+        <option value="Compliance Officer">Compliance Officer</option>
+        <option value="Analyst">Analyst</option>
+        <option value="Treasury Officer">Treasury Officer</option>
+      </select>
+      <span class="action-btn btn-primary" onclick="alert('Create user form â€” connect to FastAPI /api/admin/users/create')">+ New User</span>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Tenant</th><th>Email</th><th>MFA</th><th>Status</th><th>Last Seen</th><th>Actions</th></tr></thead>
+      <tbody id="tbl-users-body"></tbody>
+    </table>
+    </div>
+  </div>
+</div>"""
+
+_TENANTS_CONTENT = """
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Total Tenants</div><div class="value" style="color:#ffd700">284</div><div class="sub">Bank organizations</div></div>
+    <div class="stat-card"><div class="label">Active</div><div class="value" style="color:#3fb950">281</div><div class="sub">Fully onboarded</div></div>
+    <div class="stat-card"><div class="label">Pending KYC</div><div class="value" style="color:#d29922">3</div><div class="sub">EDD in progress</div></div>
+    <div class="stat-card"><div class="label">Countries</div><div class="value" style="color:#00d4ff">47</div><div class="sub">Global coverage</div></div>
+    <div class="stat-card"><div class="label">Volume (24h)</div><div class="value" style="color:#ff6b35">$284M</div><div class="sub">Combined tenant flow</div></div>
+    <div class="stat-card"><div class="label">EDD Rated</div><div class="value" style="color:#a78bfa">97.2%</div><div class="sub">Enhanced due diligence</div></div>
+  </div>
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <h2>Tenant Bank Registry <span class="badge badge-expert">284 Active</span></h2>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Tenant</th><th>Country</th><th>SWIFT</th><th>Users</th><th>Volume (24h)</th><th>CCY</th><th>KYC Tier</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600;color:#3fb950">FNB</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">FIRNZAJJ</code></td><td>14,821</td><td style="color:#ffd700">R42.8M</td><td>ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-01-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#3fb950">Standard Bank</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">SBZAZAJJ</code></td><td>8,421</td><td style="color:#ffd700">R28.4M</td><td>ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-01-20</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#3fb950">ABSA</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">ABSAZAJJ</code></td><td>7,284</td><td style="color:#ffd700">$18.4M</td><td>USD/ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-02-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#3fb950">Nedbank</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">NEDZAJJJ</code></td><td>5,147</td><td style="color:#ffd700">R12.4M</td><td>ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-02-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#3fb950">Capitec</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">CABLZAJJ</code></td><td>4,821</td><td style="color:#ffd700">R8.4M</td><td>ZAR</td><td><span class="badge badge-active">CDD</span></td><td>2024-03-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Investec</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">INVESTJJ</code></td><td>1,247</td><td style="color:#ffd700">Â£4.8M</td><td>GBP/USD</td><td><span class="badge badge-expert">EDD</span></td><td>2024-03-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Barclays</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">BARCGB22</code></td><td>2,847</td><td style="color:#ffd700">Â£28.4M</td><td>GBP</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td><code style="font-size:10px">DEUTDEDB</code></td><td>1,842</td><td style="color:#ffd700">â‚¬18.4M</td><td>EUR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Ecobank</td><td>&#127468;&#127469; GH</td><td><code style="font-size:10px">ECOCGHAC</code></td><td>3,214</td><td style="color:#ffd700">$8.1M</td><td>USD/GHS</td><td><span class="badge badge-expert">EDD</span></td><td>2024-05-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">MTN MoMo</td><td>&#127475;&#127468; NG</td><td><code style="font-size:10px">MTNNNGLA</code></td><td>9,421</td><td style="color:#ffd700">â‚¦1.2B</td><td>NGN/USD</td><td><span class="badge badge-active">CDD</span></td><td>2024-05-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#d29922">KenyaBank Ltd</td><td>&#127472;&#127466; KE</td><td><code style="font-size:10px">KENBKENA</code></td><td>422</td><td style="color:#8b949e">â€”</td><td>KES</td><td><span class="badge badge-quantum">Pending EDD</span></td><td>2026-05-01</td><td><span class="dot dot-yellow"></span>KYC Pending</td><td><span class="action-btn btn-secondary">Review KYC</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>"""
+
+_PAYMENTS_CONTENT = """
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Pending Approval</div><div class="value" style="color:#d29922">47</div><div class="sub">Awaiting admin action</div></div>
+    <div class="stat-card"><div class="label">Processed (24h)</div><div class="value" style="color:#3fb950">8,421</div><div class="sub">All tenants</div></div>
+    <div class="stat-card"><div class="label">Volume (24h)</div><div class="value" style="color:#ffd700">$48.2M</div><div class="sub">Admin-reviewed flow</div></div>
+    <div class="stat-card"><div class="label">Rejected (24h)</div><div class="value" style="color:#f85149">12</div><div class="sub">AML/compliance holds</div></div>
+    <div class="stat-card"><div class="label">Avg Approval Time</div><div class="value" style="color:#00d4ff">2.4m</div><div class="sub">SLA target: 5m</div></div>
+    <div class="stat-card"><div class="label">SWIFT MT103 (24h)</div><div class="value" style="color:#a78bfa">284</div><div class="sub">Cross-border settled</div></div>
+  </div>
+  <div class="card">
+    <h2>Payment Approval Queue <span class="badge badge-apex">47 Pending</span></h2>
+    <table>
+      <thead><tr><th>Ref</th><th>Type</th><th>Tenant</th><th>Amount</th><th>Currency</th><th>Beneficiary</th><th>Submitted</th><th>Priority</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84218</code></td><td>Wire Transfer</td><td>FNB</td><td style="color:#ffd700;font-weight:700">1,240,000.00</td><td>USD</td><td>First Citizens Bank LLC</td><td style="color:#8b949e;font-size:11px">09:42 UTC</td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-danger">Reject</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84217</code></td><td>SWIFT MT103</td><td>Standard Bank</td><td style="color:#ffd700;font-weight:700">248,000.00</td><td>USD</td><td>Deutsche Bank Frankfurt</td><td style="color:#8b949e;font-size:11px">09:28 UTC</td><td><span style="color:#d29922;font-weight:700">MED</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-danger">Reject</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84215</code></td><td>EFT Batch</td><td>ABSA</td><td style="color:#ffd700;font-weight:700">84,200.00</td><td>ZAR</td><td>Multiple (84 recipients)</td><td style="color:#8b949e;font-size:11px">08:55 UTC</td><td><span style="color:#d29922;font-weight:700">MED</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-secondary">Review</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84210</code></td><td>Correspondent</td><td>Barclays</td><td style="color:#ffd700;font-weight:700">4,820,000.00</td><td>GBP</td><td>Citibank London</td><td style="color:#8b949e;font-size:11px">08:12 UTC</td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-danger">Reject</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84201</code></td><td>RTGS</td><td>Nedbank</td><td style="color:#ffd700;font-weight:700">12,400,000.00</td><td>ZAR</td><td>SARB Settlement Account</td><td style="color:#8b949e;font-size:11px">07:44 UTC</td><td><span style="color:#f85149;font-weight:700">CRITICAL</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-secondary">Escalate</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84198</code></td><td>SEPA CT</td><td>Deutsche Bank</td><td style="color:#ffd700;font-weight:700">184,000.00</td><td>EUR</td><td>BNP Paribas Paris</td><td style="color:#8b949e;font-size:11px">07:22 UTC</td><td><span style="color:#d29922;font-weight:700">MED</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-danger">Reject</span></td></tr>
+        <tr><td><code style="font-size:10px;color:#ff6b35">PAY-84195</code></td><td>Mobile Money</td><td>MTN MoMo</td><td style="color:#ffd700;font-weight:700">42,800,000.00</td><td>NGN</td><td>Central Bank of Nigeria</td><td style="color:#8b949e;font-size:11px">06:58 UTC</td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="action-btn btn-primary">Approve</span> <span class="action-btn btn-danger">Reject</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid" style="margin-top:20px">
+    <div class="card">
+      <h2>Recent Processed Payments <span class="badge badge-active">8,421 today</span></h2>
+      <table>
+        <thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Status</th><th>Approved By</th><th>Time</th></tr></thead>
+        <tbody>
+          <tr><td><code style="font-size:10px;color:#3fb950">PAY-84193</code></td><td>SWIFT MT103</td><td style="color:#ffd700">$284K</td><td><span class="dot dot-green"></span>Settled</td><td>B. Maiden</td><td style="color:#8b949e;font-size:11px">06:42 UTC</td></tr>
+          <tr><td><code style="font-size:10px;color:#3fb950">PAY-84190</code></td><td>EFT</td><td style="color:#ffd700">R1.4M</td><td><span class="dot dot-green"></span>Settled</td><td>Z. Sheikh</td><td style="color:#8b949e;font-size:11px">06:28 UTC</td></tr>
+          <tr><td><code style="font-size:10px;color:#3fb950">PAY-84185</code></td><td>Wire</td><td style="color:#ffd700">$84K</td><td><span class="dot dot-green"></span>Settled</td><td>D. Ford</td><td style="color:#8b949e;font-size:11px">06:14 UTC</td></tr>
+          <tr><td><code style="font-size:10px;color:#f85149">PAY-84182</code></td><td>Correspondent</td><td style="color:#ffd700">Â£42K</td><td><span class="dot dot-red"></span>Rejected â€” AML Hold</td><td>System</td><td style="color:#8b949e;font-size:11px">05:55 UTC</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Payment Rail Status <span class="badge badge-active">All Systems Nominal</span></h2>
+      <table>
+        <thead><tr><th>Rail</th><th>Latency</th><th>Success %</th><th>Queue</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">SWIFT gpi</td><td style="color:#3fb950">1.2s</td><td style="color:#3fb950">99.8%</td><td>3 msgs</td><td><span class="dot dot-green"></span>Live</td></tr>
+          <tr><td style="font-weight:600">RTGS/SAMOS</td><td style="color:#3fb950">0.8s</td><td style="color:#3fb950">100%</td><td>0</td><td><span class="dot dot-green"></span>Live</td></tr>
+          <tr><td style="font-weight:600">SEPA CT</td><td style="color:#3fb950">2.1s</td><td style="color:#3fb950">99.9%</td><td>7 msgs</td><td><span class="dot dot-green"></span>Live</td></tr>
+          <tr><td style="font-weight:600">ACH/EFT</td><td style="color:#3fb950">0.4s</td><td style="color:#3fb950">99.7%</td><td>12 batches</td><td><span class="dot dot-green"></span>Live</td></tr>
+          <tr><td style="font-weight:600">MoMo</td><td style="color:#d29922">4.8s</td><td style="color:#d29922">98.1%</td><td>42 pending</td><td><span class="dot dot-yellow"></span>Degraded</td></tr>
+          <tr><td style="font-weight:600">KoreChain</td><td style="color:#3fb950">0.2s</td><td style="color:#3fb950">100%</td><td>0</td><td><span class="dot dot-green"></span>Live</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>"""
+
+_COMPLIANCE_CONTENT = """
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">AML Alerts (Active)</div><div class="value" style="color:#d29922">2</div><div class="sub">Under investigation</div></div>
+    <div class="stat-card"><div class="label">KYC Queue</div><div class="value" style="color:#ff6b35">14</div><div class="sub">Pending EDD review</div></div>
+    <div class="stat-card"><div class="label">Sanctions Hits</div><div class="value" style="color:#3fb950">0</div><div class="sub">OFAC/UN clean</div></div>
+    <div class="stat-card"><div class="label">SARs Filed (MTD)</div><div class="value" style="color:#a78bfa">3</div><div class="sub">FIC-submitted</div></div>
+    <div class="stat-card"><div class="label">PEP Matches</div><div class="value" style="color:#d29922">7</div><div class="sub">EDD in progress</div></div>
+    <div class="stat-card"><div class="label">Compliance Rating</div><div class="value" style="color:#ffd700">AAA</div><div class="sub">Sovereign-grade</div></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>AML Alerts <span class="badge badge-apex">Real-time</span></h2>
+      <table>
+        <thead><tr><th>Alert ID</th><th>Type</th><th>Tenant</th><th>Amount</th><th>Risk Score</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><code style="font-size:10px;color:#f85149">AML-00042</code></td><td>Structuring</td><td>Nedbank</td><td style="color:#ffd700">$84,000</td><td><span style="color:#f85149;font-weight:700">8.4/10 HIGH</span></td><td><span class="dot dot-yellow"></span>Reviewing</td><td><span class="action-btn btn-danger">Investigate</span></td></tr>
+          <tr><td><code style="font-size:10px;color:#d29922">AML-00041</code></td><td>Velocity</td><td>Capitec</td><td style="color:#ffd700">R48,000</td><td><span style="color:#d29922;font-weight:700">6.2/10 MED</span></td><td><span class="dot dot-yellow"></span>Reviewing</td><td><span class="action-btn btn-danger">Investigate</span></td></tr>
+          <tr><td><code style="font-size:10px;color:#3fb950">AML-00040</code></td><td>PEP Match</td><td>FNB</td><td style="color:#ffd700">$124,000</td><td><span style="color:#d29922;font-weight:700">5.8/10 MED</span></td><td><span class="dot dot-green"></span>Cleared</td><td><span class="action-btn btn-secondary">View</span></td></tr>
+          <tr><td><code style="font-size:10px;color:#3fb950">AML-00039</code></td><td>OFAC Screen</td><td>ABSA</td><td style="color:#ffd700">$28,000</td><td><span style="color:#3fb950;font-weight:700">2.1/10 LOW</span></td><td><span class="dot dot-green"></span>Cleared</td><td><span class="action-btn btn-secondary">View</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>KYC / EDD Queue <span class="badge badge-expert">14 Pending</span></h2>
+      <table>
+        <thead><tr><th>Entity</th><th>Type</th><th>Tenant</th><th>Risk</th><th>Documents</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>KenyaBank Ltd</td><td>Corporate</td><td>Self-onboard</td><td><span style="color:#d29922;font-weight:700">MED</span></td><td style="color:#3fb950">&#10003; Submitted</td><td><span class="dot dot-yellow"></span>EDD Pending</td><td><span class="action-btn btn-primary">Review</span></td></tr>
+          <tr><td>Maruma Holdings</td><td>Corporate</td><td>FNB</td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td style="color:#d29922">&#9888; Partial</td><td><span class="dot dot-yellow"></span>Doc Request</td><td><span class="action-btn btn-primary">Review</span></td></tr>
+          <tr><td>Leon Perumal</td><td>Individual</td><td>Standard Bank</td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td style="color:#3fb950">&#10003; Complete</td><td><span class="dot dot-yellow"></span>Final Review</td><td><span class="action-btn btn-primary">Approve</span></td></tr>
+          <tr><td>Nhlanhla Xakaza</td><td>Individual</td><td>Nedbank</td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td style="color:#3fb950">&#10003; Complete</td><td><span class="dot dot-yellow"></span>Final Review</td><td><span class="action-btn btn-primary">Approve</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="quantum-grid" style="margin-top:20px">
+    <div class="quantum-card">
+      <h3>&#9989; Regulatory Coverage <span class="badge-military">SOVEREIGN</span></h3>
+      <div class="q-metric"><span class="q-label">SARB / FSCA</span><span class="q-val q-green">Compliant</span></div>
+      <div class="q-metric"><span class="q-label">FCA (UK)</span><span class="q-val q-green">Compliant</span></div>
+      <div class="q-metric"><span class="q-label">ECB / EBA</span><span class="q-val q-green">Compliant</span></div>
+      <div class="q-metric"><span class="q-label">FATF</span><span class="q-val q-green">Full 40 Recs</span></div>
+      <div class="q-metric"><span class="q-label">PCI-DSS 4.0</span><span class="q-val q-green">Level 1 Certified</span></div>
+      <div class="q-metric"><span class="q-label">ISO 27001</span><span class="q-val q-green">Certified</span></div>
+      <div class="q-metric"><span class="q-label">SOC 2 Type II</span><span class="q-val q-gold">In Progress</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>&#128203; Scheduled Audits <span class="badge-apex">OMEGA</span></h3>
+      <div class="q-metric"><span class="q-label">SARB On-site</span><span class="q-val q-gold">2026-06-30</span></div>
+      <div class="q-metric"><span class="q-label">FIC AML Review</span><span class="q-val q-gold">2026-07-15</span></div>
+      <div class="q-metric"><span class="q-label">PCI-DSS Re-cert</span><span class="q-val q-gold">2026-09-01</span></div>
+      <div class="q-metric"><span class="q-label">ISO 27001 Surveillance</span><span class="q-val q-gold">2026-10-30</span></div>
+      <div class="q-metric"><span class="q-label">Last External Audit</span><span class="q-val q-green">2026-02-28 Passed</span></div>
+      <div class="q-metric"><span class="q-label">Open Findings</span><span class="q-val q-green">Zero</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>&#127760; Sanctions Screening <span class="badge-quantum">POST-QUANTUM</span></h3>
+      <div class="q-metric"><span class="q-label">OFAC SDN</span><span class="q-val q-green">0 hits today</span></div>
+      <div class="q-metric"><span class="q-label">UN Consolidated</span><span class="q-val q-green">0 hits today</span></div>
+      <div class="q-metric"><span class="q-label">EU Consolidated</span><span class="q-val q-green">0 hits today</span></div>
+      <div class="q-metric"><span class="q-label">HMT (UK)</span><span class="q-val q-green">0 hits today</span></div>
+      <div class="q-metric"><span class="q-label">Screenings (24h)</span><span class="q-val q-cyan">8,421</span></div>
+      <div class="q-metric"><span class="q-label">False Positive Rate</span><span class="q-val q-green">0.003%</span></div>
+    </div>
+  </div>
+</div>"""
+
+_REPORTS_CONTENT = """
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card"><div class="label">Reports Generated (MTD)</div><div class="value" style="color:#ffd700">1,284</div><div class="sub">Across all tenants</div></div>
+    <div class="stat-card"><div class="label">Regulatory Reports</div><div class="value" style="color:#a78bfa">47</div><div class="sub">Filed this quarter</div></div>
+    <div class="stat-card"><div class="label">SAR Reports</div><div class="value" style="color:#ff6b35">3</div><div class="sub">FIC submitted</div></div>
+    <div class="stat-card"><div class="label">Audit Packs</div><div class="value" style="color:#00d4ff">12</div><div class="sub">Delivered</div></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Generate Reports <span class="badge badge-active">On Demand</span></h2>
+      <table>
+        <thead><tr><th>Report Type</th><th>Frequency</th><th>Last Run</th><th>Format</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Daily Settlement Summary</td><td>Daily</td><td style="color:#3fb950">Today 00:01 UTC</td><td>PDF + CSV</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">AML Suspicious Activity</td><td>Weekly</td><td style="color:#8b949e">2026-05-06</td><td>PDF</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">KYC Due Diligence Pack</td><td>On Demand</td><td style="color:#8b949e">2026-05-12</td><td>PDF + ZIP</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">Payment Rail Analytics</td><td>Daily</td><td style="color:#3fb950">Today 00:01 UTC</td><td>CSV + XLSX</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">SARB Prudential Return</td><td>Monthly</td><td style="color:#8b949e">2026-05-01</td><td>XML (SARB)</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">FIC FAIS Report</td><td>Quarterly</td><td style="color:#8b949e">2026-04-01</td><td>PDF</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">Tenant Volume Analysis</td><td>Weekly</td><td style="color:#8b949e">2026-05-06</td><td>XLSX</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+          <tr><td style="font-weight:600">Sovereign Audit Trail</td><td>On Demand</td><td style="color:#8b949e">2026-05-12</td><td>JSON + PDF</td><td><span class="action-btn btn-primary">Generate</span> <span class="action-btn btn-secondary">Download</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Recent Report Deliveries <span class="badge badge-expert">All Delivered</span></h2>
+      <table>
+        <thead><tr><th>Report</th><th>Tenant</th><th>Generated</th><th>Size</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Daily Settlement Summary</td><td>All Tenants</td><td style="color:#8b949e;font-size:11px">2026-05-13 00:01</td><td>2.4 MB</td><td><span class="dot dot-green"></span>Delivered</td></tr>
+          <tr><td>AML Report</td><td>KoreNet Compliance</td><td style="color:#8b949e;font-size:11px">2026-05-12 18:00</td><td>842 KB</td><td><span class="dot dot-green"></span>Filed (FIC)</td></tr>
+          <tr><td>SARB Prudential</td><td>ZA Tenants</td><td style="color:#8b949e;font-size:11px">2026-05-01 08:00</td><td>1.8 MB</td><td><span class="dot dot-green"></span>Submitted</td></tr>
+          <tr><td>Tenant Volume</td><td>All</td><td style="color:#8b949e;font-size:11px">2026-05-06 06:00</td><td>3.2 MB</td><td><span class="dot dot-green"></span>Delivered</td></tr>
+          <tr><td>Sovereign Audit Pack</td><td>KoreNet HQ</td><td style="color:#8b949e;font-size:11px">2026-05-12 14:30</td><td>8.4 MB</td><td><span class="dot dot-green"></span>Encrypted</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>"""
+
+_SETTINGS_CONTENT = """
+<div class="main">
+  <div class="grid">
+    <div class="card">
+      <h2>Platform Configuration <span class="badge badge-apex">OMEGA</span></h2>
+      <table>
+        <thead><tr><th>Setting</th><th>Value</th><th>Type</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">Blockchain Mode</td><td><code style="color:#3fb950">__BLOCKCHAIN_MODE__</code></td><td>Environment</td><td><span class="action-btn btn-secondary">View</span></td></tr>
+          <tr><td style="font-weight:600">Max Payment Amount</td><td><code>$50,000,000 USD</code></td><td>Config</td><td><span class="action-btn btn-primary">Edit</span></td></tr>
+          <tr><td style="font-weight:600">Approval Threshold</td><td><code>$10,000 USD</code></td><td>Config</td><td><span class="action-btn btn-primary">Edit</span></td></tr>
+          <tr><td style="font-weight:600">MFA Enforcement</td><td><code style="color:#3fb950">MANDATORY ALL ROLES</code></td><td>Security</td><td><span class="action-btn btn-secondary">View</span></td></tr>
+          <tr><td style="font-weight:600">Session Timeout</td><td><code>30 minutes</code></td><td>Security</td><td><span class="action-btn btn-primary">Edit</span></td></tr>
+          <tr><td style="font-weight:600">Rate Limit (API)</td><td><code>1000 req/min per tenant</code></td><td>Infrastructure</td><td><span class="action-btn btn-primary">Edit</span></td></tr>
+          <tr><td style="font-weight:600">Audit Retention</td><td><code>7 years (immutable)</code></td><td>Compliance</td><td><span class="action-btn btn-secondary">View</span></td></tr>
+          <tr><td style="font-weight:600">KYC Re-verification</td><td><code>24 months</code></td><td>Compliance</td><td><span class="action-btn btn-primary">Edit</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Feature Flags <span class="badge badge-expert">12 Active</span></h2>
+      <table>
+        <thead><tr><th>Feature</th><th>State</th><th>Env</th><th>Toggle</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:600">KoreChain Integration</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">AI Payment Routing</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">Quantum Auth (PQ-TLS)</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">ESSL Settlement</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">Crypto Wallets</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">KoreOne Cards</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">NCD Portal</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">Overdraft Facilities</td><td><span class="dot dot-green"></span>Enabled</td><td>PRODUCTION</td><td><span class="action-btn btn-secondary">Disable</span></td></tr>
+          <tr><td style="font-weight:600">Maintenance Mode</td><td><span class="dot dot-red"></span>Disabled</td><td>GLOBAL</td><td><span class="action-btn btn-danger">Enable</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="quantum-grid" style="margin-top:20px">
+    <div class="quantum-card">
+      <h3>&#128273; Security Controls <span class="badge-military">MIL-SPEC</span></h3>
+      <div class="q-metric"><span class="q-label">Auth Protocol</span><span class="q-val q-purple">CRYSTALS-Dilithium5</span></div>
+      <div class="q-metric"><span class="q-label">TLS Version</span><span class="q-val q-cyan">PQ-TLS 1.3</span></div>
+      <div class="q-metric"><span class="q-label">HSM Backing</span><span class="q-val q-green">Azure Key Vault Premium</span></div>
+      <div class="q-metric"><span class="q-label">RBAC Model</span><span class="q-val q-gold">RBAC + ABAC + PBAC</span></div>
+      <div class="q-metric"><span class="q-label">Secret Rotation</span><span class="q-val q-green">Automated 90d</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>&#9728; Cloud Infrastructure <span class="badge-apex">AZURE SOVEREIGN</span></h3>
+      <div class="q-metric"><span class="q-label">Platform</span><span class="q-val q-cyan">Azure AKS â€” akskoreneet</span></div>
+      <div class="q-metric"><span class="q-label">Region</span><span class="q-val q-gold">South Africa North</span></div>
+      <div class="q-metric"><span class="q-label">Container Registry</span><span class="q-val q-cyan">korenetsacr.azurecr.io</span></div>
+      <div class="q-metric"><span class="q-label">Workload Identity</span><span class="q-val q-green">Enabled (OIDC)</span></div>
+      <div class="q-metric"><span class="q-label">Cluster Uptime</span><span class="q-val q-green">99.99%</span></div>
+    </div>
+    <div class="quantum-card">
+      <h3>&#128203; Integration Status <span class="badge-quantum">POST-QUANTUM</span></h3>
+      <div class="q-metric"><span class="q-label">FastAPI Control Plane</span><span class="q-val q-green">v5 â€” Live</span></div>
+      <div class="q-metric"><span class="q-label">KoreOrchestrator</span><span class="q-val q-green">Live</span></div>
+      <div class="q-metric"><span class="q-label">Service Bus</span><span class="q-val q-green">Connected</span></div>
+      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">korenetprog â€” Live</span></div>
+      <div class="q-metric"><span class="q-label">Key Vault</span><span class="q-val q-green">Sovereign â€” Connected</span></div>
+    </div>
+  </div>
+</div>"""
+
+_PAGE_CONTENTS = {
+    "/":         "",   # dashboard uses existing TEMPLATE body
+    "/users":    _USERS_CONTENT,
+    "/tenants":  _TENANTS_CONTENT,
+    "/payments": _PAYMENTS_CONTENT,
+    "/compliance": _COMPLIANCE_CONTENT,
+    "/reports":  _REPORTS_CONTENT,
+    "/settings": _SETTINGS_CONTENT,
+}
+
+_ACTIVE_TAB_SCRIPT = """<script>
+(function(){
+  var p = '__ACTIVE_SLUG__';
+  document.querySelectorAll('.nav-tab').forEach(function(t){
+    var h=t.getAttribute('href')||'';
+    if((p===''&&h==='/')||(p!==''&&h==='/'+p)) t.classList.add('active'); else t.classList.remove('active');
+  });
+})();
+</script>"""
+
+
+def _render(slug, extra_content=""):
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    # For non-dashboard pages, replace the main dashboard body with per-page content
+    if extra_content:
+        # Strip the dashboard stats/grid content from the template and inject page content
+        base = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
+        # Insert page content before the closing body tag (replacing the __PAGE_CONTENT__ marker)
+        base = base.replace("__PAGE_CONTENT__", extra_content.replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE))
+        # Inject tab-active script
+        tab_script = _ACTIVE_TAB_SCRIPT.replace("__ACTIVE_SLUG__", slug)
+        base = base.replace("</body>", tab_script + "\n</body>")
+        return base
+    else:
+        base = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
+        base = base.replace("__PAGE_CONTENT__", "")
+        tab_script = _ACTIVE_TAB_SCRIPT.replace("__ACTIVE_SLUG__", slug)
+        base = base.replace("</body>", tab_script + "\n</body>")
+        return base
+
 
 @app.route("/")
 def dashboard():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("")
 
 
 @app.route("/users")
 def users():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("users", _USERS_CONTENT)
 
 
 @app.route("/tenants")
 def tenants():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("tenants", _TENANTS_CONTENT)
 
 
 @app.route("/payments")
 def payments():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("payments", _PAYMENTS_CONTENT)
 
 
 @app.route("/compliance")
 def compliance():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("compliance", _COMPLIANCE_CONTENT)
 
 
 @app.route("/reports")
 def reports():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("reports", _REPORTS_CONTENT)
 
 
 @app.route("/settings")
 def settings():
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    html = TEMPLATE.replace("__TIMESTAMP__", now).replace("__BLOCKCHAIN_MODE__", BLOCKCHAIN_MODE)
-    return html
+    return _render("settings", _SETTINGS_CONTENT)
+
+
+# â”€â”€ API endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+@app.route("/api/admin/users", methods=["GET"])
+def api_users():
+    return jsonify({"users": [
+        {"id": "USR-001", "name": "Bryan Wayne Maiden", "role": "Super Admin", "tenant": "KoreNet HQ", "email": "bryan@korenet.cloud", "status": "ACTIVE"},
+        {"id": "USR-002", "name": "David Ford", "role": "Bank Admin", "tenant": "FNB", "email": "david.ford@korenet.cloud", "status": "ACTIVE"},
+    ], "total": 48291})
+
+
+@app.route("/api/admin/tenants", methods=["GET"])
+def api_tenants():
+    return jsonify({"tenants": [
+        {"id": "TEN-001", "name": "FNB", "country": "ZA", "users": 14821, "status": "ACTIVE"},
+        {"id": "TEN-002", "name": "Standard Bank", "country": "ZA", "users": 8421, "status": "ACTIVE"},
+    ], "total": 284})
+
+
+@app.route("/api/admin/payments/queue", methods=["GET"])
+def api_payment_queue():
+    return jsonify({"queue": [], "pending": 47, "total_today": 8421})
+
+
+@app.route("/api/admin/compliance/alerts", methods=["GET"])
+def api_compliance_alerts():
+    return jsonify({"alerts": [], "active": 2, "cleared_today": 5})
 
 
 @app.route("/health")
@@ -293,6 +715,45 @@ def method_not_allowed(e):
 @app.errorhandler(500)
 def internal_error(e):
     return jsonify({"error": "Internal Server Error", "message": "An unexpected error occurred"}), 500
+
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080, debug=False)

@@ -29,11 +29,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 JWT_SECRET = os.getenv("JWT_API_KEY")
 
-LICK_SECRET_B64 = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-
-ESCROW_REQUEST = {
+LICK_SECRET_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()ESCROW_REQUEST = {
     "amount": 2000000000.00,
     "currency": "USD",
     "purpose": "Escrow settlement — client funds deposit, visible & spendable on posting",

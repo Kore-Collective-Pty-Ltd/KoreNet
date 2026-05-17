@@ -1,14 +1,17 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace Tokenization.Module.Services;
 
 public class TokenizationGrpcService : global::Tokenization.Module.TokenizationService.TokenizationServiceBase
 {
     private readonly ITokenizationService _service;
+    private readonly ILogger<TokenizationGrpcService> _logger;
 
-    public TokenizationGrpcService(ITokenizationService service)
+    public TokenizationGrpcService(ITokenizationService service, ILogger<TokenizationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

@@ -388,76 +388,15 @@ class TransferResult:
 
 
 def fetch_lick_hmac_key_from_azure() -> Optional[bytes]:
-    """Fetch LICK HMAC key from Azure Key Vault"""
-    if not AZURE_AVAILABLE:
-        logger.warning("Azure SDK not available, using environment variable")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    try:
-        logger.info(
-            f"Fetching LICK HMAC key from Azure Key Vault {AZURE_VAULT_NAME}..."
-        )
-
-        # Try with service principal from environment
-        azure_sp = os.environ.get("Azure_Service_Principal")
-        if azure_sp:
-            try:
-                sp_config = json.loads(azure_sp)
-                credential = ClientSecretCredential(
-                    tenant_id=sp_config.get("tenantId"),
-                    client_id=sp_config.get("clientId"),
-                    client_secret=sp_config.get("clientSecret"),
-                )
-                kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-                client = SecretClient(vault_url=kv_url, credential=credential)
-                secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-                try:
-                    hmac_key_bytes = base64.b64decode(secret_value)
-                except Exception:
-                    hmac_key_bytes = secret_value.encode("utf-8")
-
-                logger.info(
-                    "Successfully retrieved LICK HMAC key via Service Principal"
-                )
-                return hmac_key_bytes
-            except Exception as sp_error:
-                logger.warning(f"Service Principal auth failed: {sp_error}")
-
-        # Try DefaultAzureCredential
-        try:
-            credential = DefaultAzureCredential()
-            kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
-            client = SecretClient(vault_url=kv_url, credential=credential)
-            secret_value = client.get_secret(LICK_SECRET_NAME).value
-
-            try:
-                hmac_key_bytes = base64.b64decode(secret_value)
-            except Exception:
-                hmac_key_bytes = secret_value.encode("utf-8")
-
-            logger.info(
-                f"Successfully retrieved LICK HMAC key ({len(hmac_key_bytes)} bytes)"
-            )
-            return hmac_key_bytes
-        except Exception as e:
-            logger.warning(f"DefaultAzureCredential failed: {e}")
-
-        return get_lick_key_bytes(LICK_HMAC_KEY)
-
-    except Exception as e:
-        logger.error(f"Failed to fetch LICK HMAC key from Azure: {e}")
-        return get_lick_key_bytes(LICK_HMAC_KEY)
+    """Fail-closed — delegates to sovereign kore_lick_key_shim. No hardcoded fallback."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
 
 
 def get_lick_key_bytes(secret: str) -> bytes:
-    """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
-    if not secret:
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity"
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return (secret or "fallback-key").encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import get_lick_key_bytes as _shim
+    return _shim(secret)
 
 
 # =============================================================================

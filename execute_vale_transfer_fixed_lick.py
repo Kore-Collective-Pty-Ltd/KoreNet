@@ -28,13 +28,11 @@ CURRENCY = "EUR"
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 # LICK Key from Azure Key Vault (base64 encoded)
-LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
-
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_KEY:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 def canonicalize_json(payload: dict) -> str:
     """
     Canonicalize JSON to match LickHmac.Canonicalize in C#

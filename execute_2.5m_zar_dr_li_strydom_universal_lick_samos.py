@@ -41,12 +41,10 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-) or os.getenv("LICK_HMAC_SECRET")
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_samos
+LICK_HMAC_KEY = _lick_shim_samos()
 if not LICK_HMAC_KEY:
-    LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 PAYMENT_CONFIG = {
     "amount": 2500000.00,
     "currency": "ZAR",

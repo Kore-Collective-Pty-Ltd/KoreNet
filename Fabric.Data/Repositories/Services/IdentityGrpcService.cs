@@ -5,16 +5,19 @@ using Fabric.Data.Data.Models;
 using Grpc.Core;
 using Fabric.Data.Repositories;
 using Common.Fabric.Services;
+using Microsoft.Extensions.Logging;
 namespace Fabric.Data.Services
 {
     public class IdentityGrpcService : FabricData.FabricDataBase
     {
         private readonly IIdentityRepository _repo;
         private readonly IKoreIdService _koreIdService;
-        public IdentityGrpcService(IIdentityRepository repo, IKoreIdService koreIdService)
+        private readonly ILogger<IdentityGrpcService> _logger;
+        public IdentityGrpcService(IIdentityRepository repo, IKoreIdService koreIdService, ILogger<IdentityGrpcService> logger)
         {
             _repo = repo;
             _koreIdService = koreIdService;
+            _logger = logger;
         }
 
         public override async Task<CreateUserResponse> CreateUser(CreateUserRequest req, ServerCallContext ctx)

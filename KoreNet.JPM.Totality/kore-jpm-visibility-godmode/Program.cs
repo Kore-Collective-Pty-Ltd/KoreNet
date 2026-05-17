@@ -53,7 +53,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.default.svc.cluster.local:6379";
+var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.korenet.svc.cluster.local:6379";
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     ConnectionMultiplexer.Connect(redisConnection));
 
