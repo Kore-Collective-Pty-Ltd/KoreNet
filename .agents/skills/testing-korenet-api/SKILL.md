@@ -1,17 +1,18 @@
 ---
 name: testing-korenet-api
-description: Test the KoreNet FastAPI application, API auth flows, and Teams/Copilot agent manifest health. Use when verifying KoreNet API endpoints, certification/payment flows, or agent manifest ZIP readiness.
+description: Test KoreNet API auth flows, production cards/CRM login entrypoints, FastAPI endpoints, and Teams/Copilot agent manifest health.
 ---
 # KoreNet API Testing
 
 ## Overview
-Test the KoreNet FastAPI application locally using Docker or direct uvicorn. For Teams/Copilot agent manifest changes, test the manifest tree and generated ZIPs directly when tenant/runtime credentials are unavailable.
+Test the KoreNet FastAPI application locally using Docker or direct uvicorn. For live cards/API/CRM auth regressions, validate the production C# API and CRM portal endpoints directly with redacted evidence. For Teams/Copilot agent manifest changes, test the manifest tree and generated ZIPs directly when tenant/runtime credentials are unavailable.
 
 ## Devin Secrets Needed
-- `KORENET_ADMIN_PASSWORD` — Admin password for API authentication
-- `KORENET_JWT_SECRET` — JWT signing secret for token generation
+- `KORENET_ADMIN_PASSWORD` — Admin password for local API authentication, provided by Devin secret management or the operator; do not retrieve it from Kubernetes secrets.
+- `KORENET_JWT_SECRET` — JWT signing secret for local token generation, provided by Devin secret management or the operator.
 - `GITHUB_TOKEN` or `GH_TOKEN` — Needed only when verifying live GitHub repository posture endpoints
-- `KUBECONFIG` or AKS workload identity environment — Needed only when verifying live cluster/runtime posture
+- `KUBECONFIG` or AKS workload identity environment — Needed only for read-only live cluster/resource metadata inspection; do not read Kubernetes secret values or use `kubectl exec`.
+- Azure CLI access — Needed when inspecting live `akskoreneet` deployment/resource metadata through approved OIDC/MCP paths.
 - `KORENET_EVENTHUB_CONNECTION_STRING` — Needed only when verifying live EventHub publishing/fallback behavior
 
 ## Prerequisites
@@ -45,6 +46,25 @@ KORENET_JWT_SECRET=$KORENET_JWT_SECRET KORENET_ADMIN_PASSWORD=$KORENET_ADMIN_PAS
 - **Admin credentials**: username=`admin`, password from `KORENET_ADMIN_PASSWORD` secret
 - **Get token**: `POST /api/v1/auth/login` with JSON `{"username":"admin","password":"<KORENET_ADMIN_PASSWORD>"}`
 - **Use token**: `Authorization: Bearer <token>` header on all protected endpoints
+
+## Production Cards/API/CRM Auth Smoke Testing
+Use this for live `cards.korenet.cloud`, `api.korenet.cloud`, and `crm.korenet.cloud` auth regressions.
+
+General rules:
+- Do not read, print, compare, store, or transmit live secret values from Kubernetes, Key Vault, or pods.
+- Report HTTP statuses, booleans, and token/session token lengths only.
+- Prefer browser evidence for visible entrypoints and shell evidence for public API responses.
+- For CRM M365 repairs, a successful redirect to Microsoft proves the app is configured enough to initiate auth; completing the callback still requires a real Microsoft user session and any secret-value validation must happen through an approved secure runbook or human operator.
+
+Suggested live checks:
+1. `GET https://cards.korenet.cloud/login` returns 200 and renders without visible secret/config errors.
+2. `GET https://cards.korenet.cloud/health`, `GET https://api.korenet.cloud/health`, and `GET https://crm.korenet.cloud/health` return 200.
+3. `POST https://api.korenet.cloud/api/auth/login` with an intentionally wrong superadmin password returns 401, `success:false`, and no token fields.
+4. If an admin password is already available through Devin secret management or a human-provided test credential, validate superadmin login returns 200 with non-empty token/session token lengths; otherwise mark the valid-login check untested instead of reading Kubernetes secrets.
+5. Inspect the active public API routing with read-only resource metadata only: ingress/service selector should target `app=korenet-api`, and deployment env/secretKeyRef names should declare `SuperAdmin__Password`, `SuperAdmin__Email`, and `KORENET_ADMIN_PASSWORD` without reading values or executing into pods.
+6. For CRM M365 secret issues, do not read or compare secret values. Verify metadata such as configured key names, recent rotation timestamps, rollout status, and downstream symptoms; if raw secret validation is required, delegate it to an approved secure runbook or human operator.
+7. `GET https://crm.korenet.cloud/auth/login` should render the KoreNet sign-in page.
+8. `GET https://crm.korenet.cloud/auth/login/m365` or clicking the Microsoft 365 button should redirect to `login.microsoftonline.com`, not fail locally with `M365 not configured` or `AADSTS7000215`.
 
 ## Key Endpoints to Test
 | Endpoint | Method | Auth | Description |
@@ -81,10 +101,11 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 1. Health endpoint returns 200 without auth
 2. Protected endpoints return 401 without token
 3. Admin login returns valid JWT token
-4. Agent manifest health returns expected agent count and all healthy when testing manifest changes
-5. Start all SA certifications creates 8 certs (SARB, PASA, SAMOS, PayShap, EFT, FSCA, FIC, AML)
-6. Fast-track sets status=ACTIVE and checklist_completed==checklist_total
-7. Dashboard checklist_progress matches compliance summary rates (no contradictions)
+4. For live cards/API/CRM auth fixes, run the production smoke checks above and collect redacted shell plus browser evidence
+5. Agent manifest health returns expected agent count and all healthy when testing manifest changes
+6. Start all SA certifications creates 8 certs (SARB, PASA, SAMOS, PayShap, EFT, FSCA, FIC, AML)
+7. Fast-track sets status=ACTIVE and checklist_completed==checklist_total
+8. Dashboard checklist_progress matches compliance summary rates (no contradictions)
 
 ## Permission System
 - Valid permissions are defined in the `Permission` enum
@@ -95,8 +116,8 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 ## AKS Deployment (Production)
 - ACR: `korenetsacr.azurecr.io`
 - AKS cluster: `akskoreneet`
-- Host: `api.korenet.cloud`
 - Requires Azure CLI (`az`) and `kubectl`
+- Production hosts: `api.korenet.cloud`, `cards.korenet.cloud`, `crm.korenet.cloud`
 - See `.agents/skills/aks-deployment/SKILL.md` for full AKS deployment steps
 
 ## Common Issues
@@ -104,3 +125,4 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 - The API uses in-memory storage by default — data is lost on restart
 - PostgreSQL connection via `KORENET_PG_CONNECTION_STRING` env var (from Azure Key Vault in production)
 - SQLite fallback (`korenet.db`) may appear in repo root — do not commit it
+- `AADSTS7000215` from CRM M365 auth usually means the deployed `AZURE_CLIENT_SECRET` reference is stale, miswired, or no longer valid; agents should validate metadata, key names, rollout status, and user-visible symptoms without reading secret values.
