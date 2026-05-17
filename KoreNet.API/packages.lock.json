@@ -2250,7 +2250,7 @@
       "korenet.messaging": {
         "type": "Project",
         "dependencies": {
-          "Azure.Messaging.ServiceBus": "[7.18.2, )",
+          "Azure.Messaging.ServiceBus": "[7.18.1, )",
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Microsoft.ApplicationInsights": "[2.22.0, )",
