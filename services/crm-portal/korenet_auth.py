@@ -25,6 +25,9 @@ Configuration (environment variables):
                                (default: /health,/metrics,/auth,/static)
   AUTH_REQUIRE_M365_DOMAIN    If set (e.g. "korenet.cloud"), only allow users
                                whose UPN ends in that domain
+  CRM_ADMIN_EMAILS            Comma-separated M365 UPNs granted CRM admin roles;
+                               replaces the built-in CRM default list when set
+  CRM_ADMIN_EXTRA_EMAILS      Comma-separated M365 UPNs added to default admins
 """
 
 from __future__ import annotations
@@ -75,6 +78,27 @@ _DEFAULT_BYPASS = {
     "/static",
     "/auth",
 }
+_DEFAULT_CRM_ADMIN_EMAILS = {
+    "bryan@korenet.cloud",
+    "buddyf@korenet.cloud",
+    "guy@korenet.cloud",
+    "millicent@korenet.cloud",
+}
+_CRM_ADMIN_ROLES = ["admin", "superadmin", "crm_admin"]
+
+
+def _parse_email_set(raw: str) -> set[str]:
+    return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
+
+def _crm_admin_emails_from_env() -> set[str]:
+    configured_admins = os.environ.get("CRM_ADMIN_EMAILS")
+    if configured_admins is not None:
+        return _parse_email_set(configured_admins)
+    return _DEFAULT_CRM_ADMIN_EMAILS | _parse_email_set(
+        os.environ.get("CRM_ADMIN_EXTRA_EMAILS", "")
+    )
+
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
 
@@ -209,16 +233,12 @@ def _fetch_aad_jwks(tenant_id: str) -> Dict[str, Any]:
 def _jwk_to_rsa_key(jwk: Dict[str, Any]):
     """Convert a JWK dict to a cryptography RSA public key object."""
     try:
-        from cryptography.hazmat.primitives.asymmetric.rsa import (
-            RSAPublicNumbers,
-        )
         from cryptography.hazmat.backends import default_backend
+        from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicNumbers
 
         def _b64(s: str) -> int:
             padded = s + "=" * (4 - len(s) % 4)
-            return int.from_bytes(
-                base64.urlsafe_b64decode(padded), "big"
-            )
+            return int.from_bytes(base64.urlsafe_b64decode(padded), "big")
 
         e = _b64(jwk["e"])
         n = _b64(jwk["n"])
@@ -335,7 +355,9 @@ def _parse_mtls_identity(
 # ──────────────────────────── MSAL OAuth2 Flow ───────────────────────────────
 
 
-def _build_msal_app(tenant_id: str, client_id: str, client_secret: str) -> msal.ConfidentialClientApplication:
+def _build_msal_app(
+    tenant_id: str, client_id: str, client_secret: str
+) -> msal.ConfidentialClientApplication:
     return msal.ConfidentialClientApplication(
         client_id,
         authority=f"https://login.microsoftonline.com/{tenant_id}",
@@ -344,7 +366,7 @@ def _build_msal_app(tenant_id: str, client_id: str, client_secret: str) -> msal.
 
 
 def _get_m365_scopes() -> list:
-    return ["openid", "profile", "email", "User.Read"]
+    return ["User.Read"]
 
 
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
@@ -371,10 +393,18 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     required_domain = os.environ.get("AUTH_REQUIRE_M365_DOMAIN", "")
-    session_secret = os.environ.get(
-        "AUTH_SESSION_SECRET",
-        secrets.token_hex(32),  # regenerated on restart if not set
+    crm_admin_emails = _crm_admin_emails_from_env()
+    session_secret = (
+        os.environ.get("AUTH_SESSION_SECRET")
+        or os.environ.get("KORENET_SIGNING_KEY")
+        or os.environ.get("KORENET_JWT_SECRET")
     )
+    if not session_secret:
+        session_secret = secrets.token_hex(32)  # regenerated on restart if not set
+        log.warning(
+            "AUTH_SESSION_SECRET is not set; OAuth sessions will not survive "
+            "worker restarts or multi-worker routing"
+        )
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
@@ -390,30 +420,62 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     # ── Helper: is path public? ───────────────────────────────────────────────
     def _is_public_path(path: str) -> bool:
         for prefix in bypass_prefixes:
-            if path == prefix or path.startswith(prefix + "/") or path.startswith(prefix + "?"):
+            if (
+                path == prefix
+                or path.startswith(prefix + "/")
+                or path.startswith(prefix + "?")
+            ):
                 return True
         return False
 
+    def _safe_ui_next_url(raw_next: str) -> str:
+        if not raw_next:
+            return "/"
+        parsed = urlparse(raw_next)
+        if parsed.scheme or parsed.netloc:
+            return "/"
+        path = parsed.path or "/"
+        if not path.startswith("/"):
+            return "/"
+        if path.startswith("/api/") or path.startswith("/auth/"):
+            return "/"
+        return raw_next
+
     # ── Helper: build identity dict from M365 claims ─────────────────────────
+    def _grant_crm_admin_roles(email: str, roles: list) -> list:
+        if email.lower() in crm_admin_emails:
+            return sorted(set(roles) | set(_CRM_ADMIN_ROLES))
+        return roles
+
     def _m365_identity(claims: Dict) -> Dict:
+        email = claims.get(
+            "preferred_username", claims.get("email", claims.get("upn", ""))
+        )
+        roles = _grant_crm_admin_roles(email, list(claims.get("roles", [])))
         return {
             "sub": claims.get("oid", claims.get("sub", "")),
             "name": claims.get("name", claims.get("preferred_username", "")),
-            "email": claims.get("preferred_username", claims.get("email", claims.get("upn", ""))),
+            "email": email,
             "auth_method": "m365",
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "tenant": claims.get("tid", tenant_id),
             "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
     def _jwt_identity(claims: Dict, method: str) -> Dict:
+        email = claims.get(
+            "email", claims.get("preferred_username", claims.get("upn", ""))
+        )
+        roles = list(claims.get("roles", []))
+        if method == "aad_jwt":
+            roles = _grant_crm_admin_roles(email, roles)
         return {
             "sub": claims.get("sub", claims.get("oid", "")),
             "name": claims.get("name", claims.get("sub", "")),
-            "email": claims.get("email", claims.get("preferred_username", claims.get("upn", ""))),
+            "email": email,
             "auth_method": method,
-            "roles": claims.get("roles", []),
+            "roles": roles,
             "claims": claims,
         }
 
@@ -433,12 +495,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
     @auth_bp.route("/login/m365")
     def login_m365():
         if not (tenant_id and client_id and client_secret):
-            return redirect(url_for("korenet_auth.login_page", error="M365 not configured"))
+            return redirect(
+                url_for("korenet_auth.login_page", error="M365 not configured")
+            )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         state = secrets.token_urlsafe(24)
         session["auth_state"] = state
-        session["auth_next"] = request.args.get("next", "/")
+        session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
         # Build callback URL — use current host
         callback_url = _get_callback_url(request)
@@ -461,11 +525,17 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         state = request.args.get("state", "")
         if state != session.get("auth_state", ""):
-            return redirect(url_for("korenet_auth.login_page", error="State mismatch — possible CSRF"))
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page", error="State mismatch — possible CSRF"
+                )
+            )
 
         code = request.args.get("code", "")
         if not code:
-            return redirect(url_for("korenet_auth.login_page", error="No authorization code"))
+            return redirect(
+                url_for("korenet_auth.login_page", error="No authorization code")
+            )
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         callback_url = _get_callback_url(request)
@@ -498,7 +568,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         session["user"] = identity
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
+        next_url = _safe_ui_next_url(session.pop("auth_next", "/"))
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
@@ -520,8 +590,18 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             claims = _validate_aad_jwt(token, tenant_id, client_id)
             if claims:
                 upn = claims.get("preferred_username", "")
-                if required_domain and not upn.lower().endswith(f"@{required_domain.lower()}"):
-                    return jsonify({"ok": False, "error": f"Access restricted to @{required_domain}"}), 403
+                if required_domain and not upn.lower().endswith(
+                    f"@{required_domain.lower()}"
+                ):
+                    return (
+                        jsonify(
+                            {
+                                "ok": False,
+                                "error": f"Access restricted to @{required_domain}",
+                            }
+                        ),
+                        403,
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         # Try KoreNet HS256
@@ -534,7 +614,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return jsonify({"ok": False, "error": "Invalid or expired token"}), 401
 
         session["user"] = identity
-        next_url = body.get("next", "/")
+        next_url = _safe_ui_next_url(body.get("next", "/"))
         log.info("JWT login OK — %s [%s]", identity["email"], identity["auth_method"])
         return jsonify({"ok": True, "redirect": next_url, "user": identity["name"]})
 
@@ -635,8 +715,15 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 claims = _validate_aad_jwt(token, tenant_id, client_id)
                 if claims:
                     upn = claims.get("preferred_username", "")
-                    if required_domain and not upn.lower().endswith(f"@{required_domain.lower()}"):
-                        return jsonify({"error": "forbidden", "detail": "Domain restriction"}), 403
+                    if required_domain and not upn.lower().endswith(
+                        f"@{required_domain.lower()}"
+                    ):
+                        return (
+                            jsonify(
+                                {"error": "forbidden", "detail": "Domain restriction"}
+                            ),
+                            403,
+                        )
                     identity = _jwt_identity(claims, "aad_jwt")
 
             # Try KoreNet HS256
@@ -651,12 +738,19 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
                 return None
             else:
                 # Token was present but invalid
-                _want_json = (
-                    path.startswith("/api/")
-                    or "application/json" in request.headers.get("Accept", "")
-                )
+                _want_json = path.startswith(
+                    "/api/"
+                ) or "application/json" in request.headers.get("Accept", "")
                 if _want_json:
-                    return jsonify({"error": "unauthorized", "detail": "Invalid or expired token"}), 401
+                    return (
+                        jsonify(
+                            {
+                                "error": "unauthorized",
+                                "detail": "Invalid or expired token",
+                            }
+                        ),
+                        401,
+                    )
                 return redirect(f"/auth/login?next={path}&error=Session+expired")
 
         # 4. M365 session cookie
@@ -667,12 +761,14 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = (
-            path.startswith("/api/")
-            or "application/json" in request.headers.get("Accept", "")
-        )
+        _want_json = path.startswith(
+            "/api/"
+        ) or "application/json" in request.headers.get("Accept", "")
         if _want_json:
-            return jsonify({"error": "unauthorized", "detail": "Authentication required"}), 401
+            return (
+                jsonify({"error": "unauthorized", "detail": "Authentication required"}),
+                401,
+            )
 
         return redirect(f"/auth/login?next={path}")
 
@@ -717,7 +813,10 @@ def require_role(*roles: str):
                 return jsonify({"error": "unauthorized"}), 401
             user_roles = set(user.get("roles", []))
             if not user_roles.intersection(set(roles)):
-                return jsonify({"error": "forbidden", "required_roles": list(roles)}), 403
+                return (
+                    jsonify({"error": "forbidden", "required_roles": list(roles)}),
+                    403,
+                )
             return f(*args, **kwargs)
 
         return wrapper
