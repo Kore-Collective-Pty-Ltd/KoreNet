@@ -14,4 +14,7 @@ data:
   GBCC_URL: "http://korenet-gbcc.korenet.svc.cluster.local:8080"
   GBCC_AUTHORITY_ENABLED: "true"
   KOREOPS_AUTO_EXECUTE: "true"
-  KOREOPS_HUMAN_GATE_ENABLED: "false"
+  KOREOPS_HUMAN_GATE_ENABLED: "true"
+  PNR_GO_LIVE_ARMED: "true"
+  PNR_KILL_SWITCH_ARMED: "false"
+  PNR_DOMAIN_GATES_ENABLED: "true"
