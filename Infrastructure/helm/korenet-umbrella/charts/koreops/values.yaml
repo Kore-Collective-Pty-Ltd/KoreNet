@@ -250,7 +250,7 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   host: koreops.korenet.cloud
   annotations:
