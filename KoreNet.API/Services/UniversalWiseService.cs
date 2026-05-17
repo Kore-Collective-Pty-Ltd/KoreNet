@@ -184,7 +184,7 @@ namespace KoreNet.API.Services
                 {
                     targetAccount = recipientId,
                     quoteUuid = quoteId,
-                    customerTransactionId = "PRODUCTION_KOREID_REQUIRED",
+                    customerTransactionId = operationId,
                     details = new
                     {
                         reference = string.IsNullOrWhiteSpace(request.Reference)

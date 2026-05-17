@@ -194,7 +194,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     status_code = 200,
                     documentType = "ACCOUNT_UNIFIED_VIEW",
-                    documentId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{accountNumber[..Math.Min(6, accountNumber.Length)]}",
+                    documentId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{accountNumber.Substring(0, Math.Min(6, accountNumber.Length))}",
                     accountNumber,
                     branding = bankBrand ?? "KORE_COLLECTIVE",
                     swiftCode,
@@ -208,7 +208,7 @@ namespace KoreNet.API.Controllers
                     },
                     clearanceLevel,
                     priority,
-                    accountDetails = bankPairing != null ? new
+                    accountDetails = bankPairing != null ? (object)new
                     {
                         bankName = bankPairing.BankName,
                         swiftBic = bankPairing.SwiftCode,

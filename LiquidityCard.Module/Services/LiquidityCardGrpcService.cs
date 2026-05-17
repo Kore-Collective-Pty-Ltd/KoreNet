@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace LiquidityCard.Module.Services;
 
@@ -10,10 +11,12 @@ namespace LiquidityCard.Module.Services;
     public class LiquidityCardGrpcService : LiquidityCard.Module.LiquidityCardService.LiquidityCardServiceBase
 {
     private readonly ILiquidityCardService _service;
+    private readonly ILogger<LiquidityCardGrpcService> _logger;
 
-    public LiquidityCardGrpcService(ILiquidityCardService service)
+    public LiquidityCardGrpcService(ILiquidityCardService service, ILogger<LiquidityCardGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

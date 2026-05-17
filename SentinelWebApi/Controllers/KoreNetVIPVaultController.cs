@@ -664,7 +664,7 @@ public class KoreNetVIPVaultController : ControllerBase
         try
         {
             var userId = User.Identity?.Name ?? "unknown";            
-            var vaultId = Guid.NewGuid()
+            var vaultId = Guid.NewGuid();
             var vaultName = $"Capitec-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
             
             var vault = new CallableVault
@@ -1375,7 +1375,7 @@ public class KoreNetVIPVaultController : ControllerBase
 
     private async Task<object> CreateSovereignVault(string bankName, string swiftCode, string currency, decimal amount, string branchCode, string fullBankName)
     {
-        var vaultId = Guid.NewGuid()
+        var vaultId = Guid.NewGuid();
         var vaultName = $"{bankName}-Sovereign-Vault-{DateTime.UtcNow:yyyyMMdd}";
         var koreId = await _koreIDValidation.GenerateKoreIDAsync();
         
@@ -4558,7 +4558,7 @@ SOVEREIGN AUTHORITY
         try
         {
             var userId = User.Identity?.Name ?? "unknown";
-            var vaultId = Guid.NewGuid()
+            var vaultId = Guid.NewGuid();
             var vaultName = $"Emirates-NBD-EUR-Vault-{DateTime.UtcNow:yyyyMMdd}";
             
             var vault = new CallableVault

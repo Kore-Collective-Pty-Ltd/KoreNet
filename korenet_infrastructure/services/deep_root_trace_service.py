@@ -105,7 +105,17 @@ class PayPackReference:
 
 def _lick_hash(data: str) -> str:
     """Generate a LICK-compatible keyed SHA-256 hash."""
-    key = os.getenv("KORENET_LICK_KEY", "korenet-sovereign-lick-key-v7")
+    key = (
+        os.getenv("KORENET_LICK_KEY")
+        or os.getenv("LICK_HMAC_KEY")
+        or os.getenv("KORE_LICK_HMAC_KEY")
+        or os.getenv("UNIVERSAL_LICK_HMAC_KEY")
+    )
+    if not key:
+        raise RuntimeError(
+            "[LICK_HASH_KEY_MISSING] KORENET_LICK_KEY (or LICK_HMAC_KEY / KORE_LICK_HMAC_KEY) "
+            "env var not set — deep_root_trace_service refuses to hash with an insecure default key."
+        )
     return hashlib.sha256(f"{key}:{data}".encode()).hexdigest()
 
 

@@ -495,7 +495,7 @@ public class ULLService : IULLService, IDisposable
         var response = await _httpClient.PostAsJsonAsync($"{_ullApiEndpoint}/reconciliation", payload);
         response.EnsureSuccessStatusCode();
         
-        var result = await response.Content.ReadFromJsonAsync<ReconciliationResultDto>();
+        var result = await response.Content.ReadFromJsonAsync<UllReconciliationResultDto>();
         await _auditTrail.LogAsync("ReconciliationExecuted", new { reconciliationId, request.SourceSystem, request.TargetSystem });
         
         return new ReconciliationResult(reconciliationId, request.SourceSystem, request.TargetSystem,
@@ -653,7 +653,7 @@ internal record VisibilityStageDto(string StageName, string? State, DateTime? En
 internal record SettlementStatusDto(string? SettlementId, string? TransactionId, string? State, decimal? Amount, string? Currency, DateTime? CreatedAt, DateTime? SettledAt, string? ErrorMessage);
 internal record SettlementReportDto(int? TotalSettlements, int? SuccessfulSettlements, int? FailedSettlements, decimal? TotalAmount, List<SettlementSummaryDto>? ByStatus);
 internal record SettlementSummaryDto(string? State, int Count, decimal Amount);
-internal record ReconciliationResultDto(int? MatchedCount, int? DiscrepancyCount);
+internal record UllReconciliationResultDto(int? MatchedCount, int? DiscrepancyCount);
 internal record DiscrepancyDto(string? DiscrepancyId, string? ReconciliationId, string? TransactionId, string? Type, decimal? ExpectedAmount, decimal? ActualAmount, string? Description, string? State);
 internal record ReconciliationReportDto(int? TotalReconciliations, int? TotalDiscrepancies, int? ResolvedDiscrepancies, List<ReconciliationSummaryDto>? BySystem);
 internal record ReconciliationSummaryDto(string? System, int Matched, int Discrepancies);

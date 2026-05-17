@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using SignalR.Integration.Module;
 
 namespace SignalR.Integration.Module.Services;
@@ -6,10 +7,12 @@ namespace SignalR.Integration.Module.Services;
 public class SignalRIntegrationGrpcService : global::SignalR.Integration.Module.SignalRIntegrationService.SignalRIntegrationServiceBase
 {
     private readonly ISignalRIntegrationService _service;
+    private readonly ILogger<SignalRIntegrationGrpcService> _logger;
 
-    public SignalRIntegrationGrpcService(ISignalRIntegrationService service)
+    public SignalRIntegrationGrpcService(ISignalRIntegrationService service, ILogger<SignalRIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

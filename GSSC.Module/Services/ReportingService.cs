@@ -1,5 +1,6 @@
-using System.Collections.Concurrent;
+using System.Text.Json;
 using GSSC.Module.Data;
+using GSSC.Module.Entities;
 using GSSC.Module.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,13 +8,11 @@ namespace GSSC.Module.Services;
 
 public sealed class ReportingService : IReportingService
 {
+    private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly GSSCDbContext _db;
     private readonly ISRIComputationService _sri;
     private readonly IModeTransitionService _mode;
     private readonly ILogger<ReportingService> _logger;
-
-    private static readonly ConcurrentDictionary<string, ReportSubscriptionRequest> Subscriptions = new();
-    private static readonly ConcurrentBag<StabilityReport> ReportHistory = new();
 
     public ReportingService(GSSCDbContext db, ISRIComputationService sri, IModeTransitionService mode, ILogger<ReportingService> logger)
     {
@@ -107,26 +106,63 @@ public sealed class ReportingService : IReportingService
             preventedIncidents, unresolvedRisks, policyViolations,
             DateTime.UtcNow);
 
-        ReportHistory.Add(report);
+        var record = new StabilityReportRecord
+        {
+            Id = Guid.NewGuid(),
+            ReportId = reportId,
+            ReportType = reportType,
+            Period = report.Period,
+            PayloadJson = JsonSerializer.Serialize(report, _jsonOpts),
+            GeneratedAt = report.GeneratedAt
+        };
+        _db.StabilityReports.Add(record);
+        await _db.SaveChangesAsync();
+
         _logger.LogInformation("Generated {Type} stability report {ReportId}", reportType, reportId);
         return report;
     }
 
-    public Task<List<StabilityReport>> GetReportHistoryAsync(int limit) =>
-        Task.FromResult(ReportHistory.OrderByDescending(r => r.GeneratedAt).Take(limit).ToList());
-
-    public Task<string> SubscribeAsync(ReportSubscriptionRequest request)
+    public async Task<List<StabilityReport>> GetReportHistoryAsync(int limit)
     {
-        var subscriptionId = $"GSSC-SUB-{Guid.NewGuid():N}"[..30];
-        Subscriptions[subscriptionId] = request;
-        _logger.LogInformation("New report subscription {SubscriptionId} for {Type} via {Channel}",
-            subscriptionId, request.ReportType, request.DeliveryChannel);
-        return Task.FromResult(subscriptionId);
+        var records = await _db.StabilityReports
+            .OrderByDescending(r => r.GeneratedAt)
+            .Take(limit)
+            .ToListAsync();
+        return records
+            .Select(r => JsonSerializer.Deserialize<StabilityReport>(r.PayloadJson, _jsonOpts)!)
+            .Where(r => r is not null)
+            .ToList();
     }
 
-    public Task UnsubscribeAsync(string subscriptionId)
+    public async Task<string> SubscribeAsync(ReportSubscriptionRequest request)
     {
-        Subscriptions.TryRemove(subscriptionId, out _);
-        return Task.CompletedTask;
+        var subscriptionId = $"GSSC-SUB-{Guid.NewGuid():N}"[..30];
+        _db.ReportSubscriptions.Add(new ReportSubscriptionRecord
+        {
+            Id = Guid.NewGuid(),
+            SubscriptionId = subscriptionId,
+            SubscriberId = request.SubscriberId,
+            ReportType = request.ReportType,
+            Frequency = request.Frequency,
+            DeliveryChannel = request.DeliveryChannel,
+            DeliveryTarget = request.DeliveryTarget,
+            CreatedAt = DateTime.UtcNow,
+            IsActive = true
+        });
+        await _db.SaveChangesAsync();
+        _logger.LogInformation("New report subscription {SubscriptionId} for {Type} via {Channel}",
+            subscriptionId, request.ReportType, request.DeliveryChannel);
+        return subscriptionId;
+    }
+
+    public async Task UnsubscribeAsync(string subscriptionId)
+    {
+        var sub = await _db.ReportSubscriptions
+            .FirstOrDefaultAsync(s => s.SubscriptionId == subscriptionId && s.IsActive);
+        if (sub is not null)
+        {
+            sub.IsActive = false;
+            await _db.SaveChangesAsync();
+        }
     }
 }

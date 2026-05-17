@@ -10,6 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Text.Json;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace KoreNet.API.Controllers
 {
@@ -18,6 +20,12 @@ namespace KoreNet.API.Controllers
     [AllowAnonymous]
     public partial class CreditFacilitiesController : ControllerBase
     {
+        private const string IdempotencyCacheScope = "credit-facility:idempotency";
+        private static readonly DistributedCacheEntryOptions _idempotencyTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<CreditFacilitiesController> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly IAuditTrail _auditTrail;
@@ -26,6 +34,7 @@ namespace KoreNet.API.Controllers
         private readonly IUniversalSouthAfricanBankService _universalBankService;
         private readonly ILimitProfileService _limitProfileService;
         private readonly IBankRegistrationHandler _bankRegistrationHandler;
+        private readonly IDistributedCache _cache;
 
         public CreditFacilitiesController(
             ILogger<CreditFacilitiesController> logger,
@@ -35,8 +44,13 @@ namespace KoreNet.API.Controllers
             ICreditFacilityOrchestrator creditFacilityOrchestrator,
             IUniversalSouthAfricanBankService universalBankService,
             ILimitProfileService limitProfileService,
-            IBankRegistrationHandler bankRegistrationHandler)
+            IBankRegistrationHandler bankRegistrationHandler,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IDistributedCache cache)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _logger = logger;
             this._koreIdService = _koreIdService;
             _auditTrail = auditTrail;
@@ -45,6 +59,7 @@ namespace KoreNet.API.Controllers
             _universalBankService = universalBankService;
             _limitProfileService = limitProfileService;
             _bankRegistrationHandler = bankRegistrationHandler;
+            _cache = cache;
         }
 
         /// <summary>
@@ -143,11 +158,36 @@ namespace KoreNet.API.Controllers
 
         private async Task<CreditFacilityRegistrationResponse?> CheckIdempotencyAsync(string idempotencyKey)
         {
+            try
+            {
+                var cacheKey = $"{IdempotencyCacheScope}:{idempotencyKey}";
+                var cached = await _cache.GetStringAsync(cacheKey);
+                if (cached != null)
+                {
+                    _logger.LogInformation("Idempotency hit for key {Key}", idempotencyKey);
+                    return JsonSerializer.Deserialize<CreditFacilityRegistrationResponse>(cached);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Idempotency cache read failed for key {Key} — proceeding without dedup", idempotencyKey);
+            }
             return null;
         }
 
         private async Task StoreIdempotencyResultAsync(string idempotencyKey, CreditFacilityRegistrationResponse result)
         {
+            try
+            {
+                var cacheKey = $"{IdempotencyCacheScope}:{idempotencyKey}";
+                var json = JsonSerializer.Serialize(result);
+                await _cache.SetStringAsync(cacheKey, json, _idempotencyTtl);
+                _logger.LogInformation("Idempotency result stored for key {Key}", idempotencyKey);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Idempotency cache write failed for key {Key}", idempotencyKey);
+            }
         }
 
         /// <summary>
@@ -306,10 +346,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "CreditFacilities", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CreditFacilities-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("CreditFacilities", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "CreditFacilities",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -322,10 +374,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "CreditFacilities", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "CreditFacilities",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -338,10 +401,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "CreditFacilities", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "CreditFacilities");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CreditFacilities", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "CreditFacilities", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -384,7 +449,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "CreditFacilities", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -396,7 +461,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "CreditFacilities", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.

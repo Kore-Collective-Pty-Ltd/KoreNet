@@ -1,14 +1,29 @@
 using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Services.Implementations;
 using Common.Fabric.SettlementTruth;
+using ControlPlaneEvents;
+using FleetToolsClient;
+using SovereignEnvelope;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreOrchestrator.Module;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddKoreOrchestratorServices(this IServiceCollection services)
+    public static IServiceCollection AddKoreOrchestratorServices(
+        this IServiceCollection services,
+        IConfiguration config)
     {
+        // Preflight typed HTTP clients
+        services.AddHttpClient<PraetorHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Praetor:BaseUrl"] ?? "http://kore-praetor"));
+        services.AddHttpClient<AegisHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Aegis:BaseUrl"] ?? "http://kore-aegis"));
+        services.AddHttpClient<VeritasHttpClient>(c =>
+            c.BaseAddress = new Uri(config["Veritas:BaseUrl"] ?? "http://kore-veritas"));
+        services.AddScoped<IOrchestratorPreflightService, OrchestratorPreflightService>();
+
         services.AddHttpClient("MetricsClient");
         services.AddHttpClient("KoreNetService");
         services.AddSingleton<IMonitoringService, MonitoringService>();
@@ -77,6 +92,9 @@ public static class DependencyInjection
         services.AddScoped<IFinalPackPdfService, FinalPackPdfService>();
         services.AddScoped<ICreditDebitLedgerService, CreditDebitLedgerService>();
         services.AddScoped<IPersonaIntegrationService, PersonaIntegrationService>();
+
+        // UETR Search — consumed as optional cross-module dependency by many modules
+        services.AddScoped<IKoreOrchestratorUetrSearchService, KoreOrchestratorUetrSearchService>();
 
         return services;
     }

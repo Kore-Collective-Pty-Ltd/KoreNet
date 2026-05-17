@@ -100,7 +100,7 @@ JWT_SECRET = os.environ["JWT_SECRET"]
 
 # HSBC NCD Details (from previous issuance)
 HSBC_NCD = {
-    "isin": "GBNCD1217009913",
+    "isin": "GB1217009913",
     "certificate_id": "NCD-HSBC-500M-EUR-30D",
     "principal_amount": 500_000_000,
     "currency": "EUR",

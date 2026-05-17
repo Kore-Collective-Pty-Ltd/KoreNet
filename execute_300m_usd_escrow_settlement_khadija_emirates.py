@@ -144,10 +144,8 @@ class EscrowSettlementOrchestrator:
         logger.info("🔐 Fetching production secrets from Azure Key Vault...")
 
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
-        env_lick = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not env_lick:
+        env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not env_lick:
             pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if env_jwt and env_lick and PRODUCTION_MODE:

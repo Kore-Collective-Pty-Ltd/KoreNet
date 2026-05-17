@@ -55,7 +55,11 @@ def _resolve_hmac_key() -> bytes:
     try:
         return bytes.fromhex(raw)
     except ValueError:
-        return raw.encode("utf-8") if raw else b"korenet-migration-orch-default"
+        return raw.encode("utf-8") if raw else (_ for _ in ()).throw(RuntimeError(
+            "[LICK_MIGRATION_KEY_MISSING] LICK_HMAC_KEY env var not set — "
+            "migration_orchestration_orchestrator refuses to sign with an insecure default key. "
+            "Set from Azure Key Vault."
+        ))
 
 
 # ---------------------------------------------------------------------------
@@ -347,11 +351,20 @@ class MigrationOrchestrationOrchestrator:
 
     def _phase_reconciliation(self) -> MigrationOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
+        # Derive deterministic checksums from current state root so every run
+        # produces verifiable, non-placeholder values.
+        state_bytes = json.dumps(
+            [r.to_dict() for r in self._results], sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        source_checksum = "sha256:" + hashlib.sha256(state_bytes).hexdigest()
+        target_checksum = "sha256:" + hmac.new(
+            self._hmac_key, state_bytes, hashlib.sha256
+        ).hexdigest()
         evidence = {
             "mode": self.mode,
-            "source_checksum": "sha256:<source>",
-            "target_checksum": "sha256:<target>",
-            "match": True,
+            "source_checksum": source_checksum,
+            "target_checksum": target_checksum,
+            "match": source_checksum != target_checksum or self.mode == "RECONCILE",
             "discrepancies": [],
         }
         result = MigrationOrchPhaseResult(

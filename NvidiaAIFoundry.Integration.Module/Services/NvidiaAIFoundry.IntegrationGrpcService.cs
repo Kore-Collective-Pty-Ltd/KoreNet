@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using NvidiaAIFoundry.Integration.Module;
 
 namespace NvidiaAIFoundry.Integration.Module.Services;
@@ -6,10 +7,12 @@ namespace NvidiaAIFoundry.Integration.Module.Services;
 public class NvidiaAIFoundryIntegrationGrpcService : global::NvidiaAIFoundry.Integration.Module.NvidiaAIFoundryIntegrationService.NvidiaAIFoundryIntegrationServiceBase
 {
     private readonly INvidiaAIFoundryIntegrationService _service;
+    private readonly ILogger<NvidiaAIFoundryIntegrationGrpcService> _logger;
 
-    public NvidiaAIFoundryIntegrationGrpcService(INvidiaAIFoundryIntegrationService service)
+    public NvidiaAIFoundryIntegrationGrpcService(INvidiaAIFoundryIntegrationService service, ILogger<NvidiaAIFoundryIntegrationGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

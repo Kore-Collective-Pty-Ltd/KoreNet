@@ -218,5 +218,3 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
 });
 
 app.Run();
-
-public record ConvertRequest(string ValuationId, string RequestedBy);

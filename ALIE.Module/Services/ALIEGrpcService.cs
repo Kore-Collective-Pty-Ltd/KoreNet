@@ -1,6 +1,7 @@
 ﻿using ALIE.Module.Models;
 using ALIE.Module.Protos;
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 
 namespace ALIE.Module.Services;
 
@@ -15,6 +16,7 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
     private readonly ISovereignAwarenessService _sovereign;
     private readonly ILiquidityReportingService _reporting;
     private readonly ILiquidityStrategyService _strategy;
+    private readonly ILogger<ALIEGrpcService> _logger;
 
     public ALIEGrpcService(
         IALIEService alie,
@@ -25,7 +27,8 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
         IRailIntelligenceService railIntelligence,
         ISovereignAwarenessService sovereign,
         ILiquidityReportingService reporting,
-        ILiquidityStrategyService strategy)
+        ILiquidityStrategyService strategy,
+        ILogger<ALIEGrpcService> logger)
     {
         _alie = alie;
         _telemetry = telemetry;
@@ -36,6 +39,7 @@ public sealed class ALIEGrpcService : ALIEGrpc.ALIEGrpcBase
         _sovereign = sovereign;
         _reporting = reporting;
         _strategy = strategy;
+        _logger = logger;
     }
 
     public override async Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)

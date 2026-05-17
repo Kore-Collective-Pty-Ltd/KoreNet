@@ -56,11 +56,9 @@ class FNBTreasuryTransfer:
         }
         self.amount = 75000.00
         self.currency = "ZAR"
-        hmac_key_str = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not hmac_key_str:
-            hmac_key_str = os.environ["JWT_SECRET"]
+        hmac_key_str = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not hmac_key_str:
+            hmac_key_str = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         self.hmac_key = hmac_key_str.encode()
         self.token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 

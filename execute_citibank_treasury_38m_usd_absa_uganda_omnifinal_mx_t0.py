@@ -71,7 +71,9 @@ OUTPUT_DIR = Path(
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 JWT_BEARER = os.getenv("JWT_BEARER", "")
-LICK_HMAC_SECRET = os.getenv("JWT_SECRET", os.getenv("LICK_HMAC_SECRET"))
+LICK_HMAC_SECRET = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not LICK_HMAC_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 
 TRANSFER = {
@@ -275,8 +277,8 @@ GFO_OPERATIONS = [
 
 def generate_lick_signature(payload: str, timestamp: int) -> str:
     if not LICK_HMAC_SECRET:
-        return hashlib.sha256(f"{payload}:{timestamp}".encode()).hexdigest()
-    key_bytes = LICK_HMAC_SECRET.encode("utf-8")
+        raise RuntimeError("LICK HMAC key unavailable. Refusing to generate signature.")
+    key_bytes = LICK_HMAC_SECRET if isinstance(LICK_HMAC_SECRET, bytes) else LICK_HMAC_SECRET.encode("utf-8")
     message = f"{payload}\n{timestamp}".encode("utf-8")
     return hmac.new(key_bytes, message, hashlib.sha256).hexdigest()
 
@@ -3423,13 +3425,14 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", "")
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.getenv("JWT_SECRET", "")
-    if not lick_key:
-        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

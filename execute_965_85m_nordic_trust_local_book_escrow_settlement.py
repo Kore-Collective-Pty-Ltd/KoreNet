@@ -114,7 +114,7 @@ class NordicTrustEscrowSettlement:
 
         self.jwt_secret = os.environ["JWT_SECRET"]
 
-        self.lick_hmac_key = os.getenv("KORE_LICK_HMAC_KEY", self.jwt_secret)
+        self.lick_hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.lick_hmac_key:
             self = os.environ["JWT_SECRET"]
 
