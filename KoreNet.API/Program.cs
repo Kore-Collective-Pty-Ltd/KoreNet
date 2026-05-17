@@ -2325,7 +2325,8 @@ app.Use(async (context, next) =>
             context.Request.Path.StartsWithSegments("/api/payments/v1") ||
             context.Request.Path.StartsWithSegments("/api/accounts/v1") ||
             context.Request.Path.StartsWithSegments("/api/v1/accounts") ||
-            context.Request.Path.StartsWithSegments("/api/institutional"))
+            context.Request.Path.StartsWithSegments("/api/institutional") ||
+            context.Request.Path.StartsWithSegments("/api/v1/BankBridge"))
         {
             var bypassLogger = context.RequestServices.GetRequiredService<ILogger<ApiProgramMarker>>();
             bypassLogger.LogWarning($"LICK auth EARLY BYPASS for internal treasury/settlement endpoint: {context.Request.Path} - auto-approval enabled");
