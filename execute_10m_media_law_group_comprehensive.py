@@ -5,16 +5,18 @@ Comprehensive documentation package with multi-level trace analysis
 Bank of America IOLTA account with enhanced compliance monitoring
 """
 
-import requests
-import json
 import datetime
-import uuid
+import json
 import os
+import uuid
 from decimal import Decimal
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 PACS_WEBHOOK_ENDPOINT = f"{KORENET_API_BASE}/pacs/webhook"
+
 
 class MediaLawGroupPaymentExecutor:
     def __init__(self):
@@ -156,9 +158,7 @@ class MediaLawGroupPaymentExecutor:
                 }
             else:
                 print(f"❌ Settlement failed with status {response.status_code}")
-                print(
-                    "🔄 RETRYING SETTLEMENT VIA FALLBACK ENDPOINT"
-                )
+                print("🔄 RETRYING SETTLEMENT VIA FALLBACK ENDPOINT")
                 return {
                     "status": "pending",
                     "response": "Settlement pending - fallback initiated",
@@ -171,9 +171,7 @@ class MediaLawGroupPaymentExecutor:
 
         except Exception as e:
             print(f"Settlement execution failed: {e}")
-            print(
-                "🔄 RETRYING SETTLEMENT VIA FALLBACK ENDPOINT"
-            )
+            print("🔄 RETRYING SETTLEMENT VIA FALLBACK ENDPOINT")
             return {
                 "status": "pending",
                 "response": "Settlement pending - fallback initiated",
@@ -399,6 +397,7 @@ class MediaLawGroupPaymentExecutor:
             ],
         }
 
+
 def main():
     """Execute Media Law Group IOLTA payment with comprehensive documentation"""
     executor = MediaLawGroupPaymentExecutor()
@@ -408,7 +407,7 @@ def main():
 
     payment_result = executor.execute_payment()
 
-    if payment_result["status"] == "success":
+    if payment_result.get("status", None) == "success":
         print("\n📊 GENERATING COMPREHENSIVE IOLTA DOCUMENTATION PACKAGE")
         print("-" * 50)
 
@@ -482,6 +481,7 @@ def main():
         print(f"\n❌ MEDIA LAW GROUP IOLTA PAYMENT FAILED")
         print(f"Status: {payment_result['status']}")
         return None
+
 
 if __name__ == "__main__":
     result = main()

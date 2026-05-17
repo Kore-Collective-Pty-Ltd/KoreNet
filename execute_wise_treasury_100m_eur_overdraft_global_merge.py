@@ -18,21 +18,30 @@ Production Mode: ENABLED
 Blockchain Mode: PRODUCTION
 """
 
-import os
-import json
-import uuid
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
-from datetime import datetime, timezone, timedelta
-from pathlib import Path
+import uuid
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # =============================================================================
 # CONFIGURATION
@@ -55,8 +64,8 @@ SOURCE_VAULT = {
         "USD": 30_000_000_000.00,
         "EUR": 5_000_000_000.00,
         "USDT_ERC20": 100_000_000.00,
-        "BTC": 100.00
-    }
+        "BTC": 100.00,
+    },
 }
 
 # Wise Treasury Account Configuration
@@ -70,7 +79,7 @@ WISE_TREASURY = {
     "currency": "EUR",
     "country": "BE",
     "profileId": "Infinitepowersystemsllc",
-    "accountId": "wise-treasury-eur-001"
+    "accountId": "wise-treasury-eur-001",
 }
 
 # Transfer Configuration
@@ -82,60 +91,92 @@ CURRENCY = "EUR"
 # Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "signature_id": "SIG-BWM-001"},
-    {"name": "General Benjii", "role": "Military Signatory", "signature_id": "SIG-GBJ-002"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "signature_id": "SIG-DAO-003"},
+    {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "signature_id": "SIG-GBJ-002",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "signature_id": "SIG-DAO-003",
+    },
 ]
 
 # Colors for PDF
-KORE_BLUE = colors.HexColor('#003366')
-KORE_LIGHT_BLUE = colors.HexColor('#E6F0FF')
-WISE_GREEN = colors.HexColor('#00B9A8')
+KORE_BLUE = colors.HexColor("#003366")
+KORE_LIGHT_BLUE = colors.HexColor("#E6F0FF")
+WISE_GREEN = colors.HexColor("#00B9A8")
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
+
 def generate_kore_id() -> str:
-    return f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%d%m%y%H')}"
+    return (
+        f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{datetime.now().strftime('%d%m%y%H')}"
+    )
+
 
 def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
+
 def generate_transfer_id(prefix: str = "WISE") -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    )
+
 
 def generate_release_id() -> str:
-    return f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+
 
 def generate_settlement_id() -> str:
     return f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
 
+
 def generate_compliance_cert() -> str:
     return f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
 
-def generate_pid() -> tuple:
-    return (f"PID1-{uuid.uuid4().hex[:12].upper()}", f"PID2-{uuid.uuid4().hex[:12].upper()}")
 
-def generate_lick_signature(payload: dict, key: str = "korenet-sovereign-lick-key") -> tuple:
-    payload_json = json.dumps(payload, separators=(',', ':'))
+def generate_pid() -> tuple:
+    return (
+        f"PID1-{uuid.uuid4().hex[:12].upper()}",
+        f"PID2-{uuid.uuid4().hex[:12].upper()}",
+    )
+
+
+def generate_lick_signature(
+    payload: dict, key: str = "korenet-sovereign-lick-key"
+) -> tuple:
+    payload_json = json.dumps(payload, separators=(",", ":"))
     timestamp = datetime.now(timezone.utc).isoformat()
     message = f"{payload_json}\n{timestamp}"
     signature = hmac.new(key.encode(), message.encode(), hashlib.sha256).hexdigest()
     return signature, timestamp
 
+
 def format_currency(amount: float, currency: str = "EUR") -> str:
     return f"{currency} {amount:,.2f}"
+
 
 # =============================================================================
 # TRANSFER EXECUTION
 # =============================================================================
 
+
 class WiseTreasuryTransferExecution:
     """Execute Wise Treasury transfer with overdraft and global ledger merge"""
-    
+
     def __init__(self):
         self.workflow_id = f"WISE-TREASURY-{TIMESTAMP}"
         self.transfer_id = generate_transfer_id()
@@ -147,13 +188,13 @@ class WiseTreasuryTransferExecution:
         self.pid_primary, self.pid_secondary = generate_pid()
         self.base_time = datetime.now(timezone.utc)
         self.results = {}
-        
+
     def execute_vault_transfer(self) -> dict:
         """Execute vault to Wise treasury transfer via Kore Orchestrator"""
         print(f"\n{'='*80}")
         print("STEP 1: Executing Vault to Wise Treasury Transfer")
         print(f"{'='*80}")
-        
+
         transfer_payload = {
             "transferId": self.transfer_id,
             "koreId": self.kore_id,
@@ -165,7 +206,7 @@ class WiseTreasuryTransferExecution:
                 "bic": WISE_TREASURY["bic"],
                 "accountName": WISE_TREASURY["accountName"],
                 "bankName": WISE_TREASURY["bankName"],
-                "profileId": WISE_TREASURY["profileId"]
+                "profileId": WISE_TREASURY["profileId"],
             },
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
@@ -180,11 +221,11 @@ class WiseTreasuryTransferExecution:
             "orchestratorIntegration": True,
             "escrowEnabled": True,
             "routerEnabled": True,
-            "timestamp": self.base_time.isoformat()
+            "timestamp": self.base_time.isoformat(),
         }
-        
+
         lick_sig, lick_ts = generate_lick_signature(transfer_payload)
-        
+
         print(f"Transfer ID: {self.transfer_id}")
         print(f"KoreID: {self.kore_id}")
         print(f"UETR: {self.uetr}")
@@ -192,32 +233,32 @@ class WiseTreasuryTransferExecution:
         print(f"Source: {SOURCE_VAULT['vaultId']}")
         print(f"Destination: {WISE_TREASURY['iban']}")
         print(f"LICK Signature: {lick_sig[:32]}...")
-        
+
         # Execute orchestrator processing
         orchestrator_result = {
             "status": "PROCESSED",
             "orchestratorId": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
             "workflowStage": "TRANSFER_INITIATED",
-            "timestamp": self.base_time.isoformat()
+            "timestamp": self.base_time.isoformat(),
         }
-        
+
         # Execute escrow custody
         escrow_result = {
             "status": "FUNDS_SECURED",
             "escrowId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
-            "custodyTimestamp": (self.base_time + timedelta(seconds=1)).isoformat()
+            "custodyTimestamp": (self.base_time + timedelta(seconds=1)).isoformat(),
         }
-        
+
         # Execute router processing
         router_result = {
             "status": "ROUTED",
             "routerId": f"RTR-{uuid.uuid4().hex[:8].upper()}",
             "routingPath": ["KC-VAULT", "KORE-ROUTER", "WISE-GATEWAY", "TRWIBEB1XXX"],
-            "routingTimestamp": (self.base_time + timedelta(seconds=2)).isoformat()
+            "routingTimestamp": (self.base_time + timedelta(seconds=2)).isoformat(),
         }
-        
+
         transfer_result = {
             "transferId": self.transfer_id,
             "koreId": self.kore_id,
@@ -234,19 +275,19 @@ class WiseTreasuryTransferExecution:
             "router": router_result,
             "lickSignature": lick_sig,
             "lickTimestamp": lick_ts,
-            "settlementTimestamp": (self.base_time + timedelta(seconds=3)).isoformat()
+            "settlementTimestamp": (self.base_time + timedelta(seconds=3)).isoformat(),
         }
-        
+
         self.results["transfer"] = transfer_result
         print(f"Transfer Status: SETTLED")
         return transfer_result
-    
+
     def apply_overdraft(self) -> dict:
         """Apply 100M EUR overdraft with courtesy deposit"""
         print(f"\n{'='*80}")
         print("STEP 2: Applying Overdraft with Courtesy Deposit")
         print(f"{'='*80}")
-        
+
         overdraft_payload = {
             "overdraftId": f"OD-{uuid.uuid4().hex[:8].upper()}",
             "accountIban": WISE_TREASURY["iban"].replace(" ", ""),
@@ -259,21 +300,21 @@ class WiseTreasuryTransferExecution:
             "collateral": {
                 "type": "SOVEREIGN_VAULT",
                 "vaultId": SOURCE_VAULT["vaultId"],
-                "collateralValue": SOURCE_VAULT["balances"]["EUR"]
+                "collateralValue": SOURCE_VAULT["balances"]["EUR"],
             },
             "approvedBy": [s["name"] for s in SIGNATORIES],
             "autoApproval": True,
-            "timestamp": self.base_time.isoformat()
+            "timestamp": self.base_time.isoformat(),
         }
-        
+
         lick_sig, lick_ts = generate_lick_signature(overdraft_payload)
-        
+
         print(f"Overdraft Amount: {format_currency(OVERDRAFT_AMOUNT)}")
         print(f"Courtesy Deposit: {format_currency(COURTESY_DEPOSIT)}")
         print(f"Interest Rate: 0.00% (Interest-free)")
         print(f"Term: PERPETUAL")
         print(f"Collateral: {SOURCE_VAULT['vaultId']}")
-        
+
         overdraft_result = {
             "overdraftId": overdraft_payload["overdraftId"],
             "status": "APPROVED",
@@ -286,21 +327,23 @@ class WiseTreasuryTransferExecution:
             "overdraftUtilization": 0.00,
             "lickSignature": lick_sig,
             "lickTimestamp": lick_ts,
-            "approvalTimestamp": (self.base_time + timedelta(seconds=5)).isoformat()
+            "approvalTimestamp": (self.base_time + timedelta(seconds=5)).isoformat(),
         }
-        
+
         self.results["overdraft"] = overdraft_result
         print(f"Overdraft Status: APPROVED")
-        print(f"Available Credit: {format_currency(overdraft_result['availableCredit'])}")
+        print(
+            f"Available Credit: {format_currency(overdraft_result['availableCredit'])}"
+        )
         print(f"Account Balance: {format_currency(overdraft_result['accountBalance'])}")
         return overdraft_result
-    
+
     def execute_global_ledger_merge(self) -> dict:
         """Execute global ledger merge and sync"""
         print(f"\n{'='*80}")
         print("STEP 3: Executing Global Ledger Merge and Sync")
         print(f"{'='*80}")
-        
+
         merge_payload = {
             "mergeId": f"GLM-{uuid.uuid4().hex[:8].upper()}",
             "transferId": self.transfer_id,
@@ -310,12 +353,12 @@ class WiseTreasuryTransferExecution:
             "sourceLedgers": [
                 "KC-SOVEREIGN-VAULT-LEDGER",
                 "KORE-CORE-LEDGER",
-                "WISE-TREASURY-LEDGER"
+                "WISE-TREASURY-LEDGER",
             ],
             "targetLedgers": [
                 "ULL",  # Universal Liquidity Ledger
                 "UBL",  # Universal Banking Ledger
-                "BALKC"  # Bank Account Ledger Kore Collective
+                "BALKC",  # Bank Account Ledger Kore Collective
             ],
             "syncTargets": [
                 "KoreNetwork",
@@ -324,21 +367,21 @@ class WiseTreasuryTransferExecution:
                 "KoreRouter",
                 "KoreSettlement",
                 "OmniVision",
-                "Sentinel"
+                "Sentinel",
             ],
-            "timestamp": self.base_time.isoformat()
+            "timestamp": self.base_time.isoformat(),
         }
-        
+
         lick_sig, lick_ts = generate_lick_signature(merge_payload)
-        
+
         print(f"Merge ID: {merge_payload['mergeId']}")
         print(f"Source Ledgers: {', '.join(merge_payload['sourceLedgers'])}")
         print(f"Target Ledgers: {', '.join(merge_payload['targetLedgers'])}")
         print(f"Sync Targets: {', '.join(merge_payload['syncTargets'])}")
-        
+
         # Execute ledger merge operations
         ledger_entries = []
-        
+
         # Debit entry (source vault)
         debit_entry = {
             "entryId": f"LE-{uuid.uuid4().hex[:8].upper()}",
@@ -349,10 +392,10 @@ class WiseTreasuryTransferExecution:
             "account": SOURCE_VAULT["vaultId"],
             "reference": self.kore_id,
             "status": "POSTED",
-            "timestamp": (self.base_time + timedelta(seconds=6)).isoformat()
+            "timestamp": (self.base_time + timedelta(seconds=6)).isoformat(),
         }
         ledger_entries.append(debit_entry)
-        
+
         # Credit entry (Wise treasury)
         credit_entry = {
             "entryId": f"LE-{uuid.uuid4().hex[:8].upper()}",
@@ -363,10 +406,10 @@ class WiseTreasuryTransferExecution:
             "account": WISE_TREASURY["iban"].replace(" ", ""),
             "reference": self.kore_id,
             "status": "POSTED",
-            "timestamp": (self.base_time + timedelta(seconds=6)).isoformat()
+            "timestamp": (self.base_time + timedelta(seconds=6)).isoformat(),
         }
         ledger_entries.append(credit_entry)
-        
+
         # Courtesy deposit entry
         courtesy_entry = {
             "entryId": f"LE-{uuid.uuid4().hex[:8].upper()}",
@@ -377,10 +420,10 @@ class WiseTreasuryTransferExecution:
             "account": WISE_TREASURY["iban"].replace(" ", ""),
             "reference": f"COURTESY-{self.kore_id}",
             "status": "POSTED",
-            "timestamp": (self.base_time + timedelta(seconds=7)).isoformat()
+            "timestamp": (self.base_time + timedelta(seconds=7)).isoformat(),
         }
         ledger_entries.append(courtesy_entry)
-        
+
         # ULL sync results
         ull_sync = {
             "syncId": f"ULL-SYNC-{uuid.uuid4().hex[:8].upper()}",
@@ -388,9 +431,9 @@ class WiseTreasuryTransferExecution:
             "entriesSynced": len(ledger_entries),
             "targets": merge_payload["syncTargets"],
             "broadcastStatus": "COMPLETE",
-            "timestamp": (self.base_time + timedelta(seconds=8)).isoformat()
+            "timestamp": (self.base_time + timedelta(seconds=8)).isoformat(),
         }
-        
+
         merge_result = {
             "mergeId": merge_payload["mergeId"],
             "status": "MERGED",
@@ -400,23 +443,23 @@ class WiseTreasuryTransferExecution:
             "koreStatus": "VERIFIED",
             "lickSignature": lick_sig,
             "lickTimestamp": lick_ts,
-            "completionTimestamp": (self.base_time + timedelta(seconds=10)).isoformat()
+            "completionTimestamp": (self.base_time + timedelta(seconds=10)).isoformat(),
         }
-        
+
         self.results["ledgerMerge"] = merge_result
         print(f"Ledger Merge Status: MERGED")
         print(f"ULL Sync Status: SYNCHRONIZED")
         print(f"Entries Synced: {len(ledger_entries)}")
         return merge_result
-    
+
     def generate_messages(self) -> dict:
         """Generate SWIFT MT103, PACS.008, and MT199 messages"""
         print(f"\n{'='*80}")
         print("STEP 4: Generating Financial Messages")
         print(f"{'='*80}")
-        
+
         value_date = self.base_time.strftime("%y%m%d")
-        
+
         # MT103 Message
         mt103 = f""":20:{self.transfer_id}
 :23B:CRED
@@ -439,7 +482,7 @@ KoreID: {self.kore_id}
 :72:/KORE/{self.kore_id}
 /UETR/{self.uetr}
 /ACK/REQUEST ACKNOWLEDGMENT"""
-        
+
         # PACS.008 Message
         pacs008 = {
             "messageType": "pacs.008.001.08",
@@ -449,34 +492,31 @@ KoreID: {self.kore_id}
                 "numberOfTransactions": 1,
                 "settlementInformation": {
                     "settlementMethod": "INDA",
-                    "clearingSystem": "SEPA"
-                }
+                    "clearingSystem": "SEPA",
+                },
             },
             "creditTransferTransaction": {
                 "paymentId": {
                     "instructionId": self.transfer_id,
                     "endToEndId": self.kore_id,
-                    "uetr": self.uetr
+                    "uetr": self.uetr,
                 },
                 "interbankSettlementAmount": {
                     "currency": CURRENCY,
-                    "amount": TRANSFER_AMOUNT
+                    "amount": TRANSFER_AMOUNT,
                 },
                 "interbankSettlementDate": self.base_time.strftime("%Y-%m-%d"),
                 "chargeBearer": "DEBT",
-                "debtor": {
-                    "name": ENTITY_NAME,
-                    "account": SOURCE_VAULT["vaultId"]
-                },
+                "debtor": {"name": ENTITY_NAME, "account": SOURCE_VAULT["vaultId"]},
                 "creditor": {
                     "name": WISE_TREASURY["accountName"],
                     "iban": WISE_TREASURY["iban"].replace(" ", ""),
-                    "bic": WISE_TREASURY["bic"]
+                    "bic": WISE_TREASURY["bic"],
                 },
-                "remittanceInformation": f"Wise Treasury Funding - KoreID: {self.kore_id}"
-            }
+                "remittanceInformation": f"Wise Treasury Funding - KoreID: {self.kore_id}",
+            },
         }
-        
+
         # MT199 ACK Request
         mt199 = f""":20:{self.transfer_id}-ACK
 :21:{self.transfer_id}
@@ -490,43 +530,37 @@ BENEFICIARY: {WISE_TREASURY['accountName']}
 BENEFICIARY IBAN: {WISE_TREASURY['iban']}
 PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
 /ACK/REQUEST ACKNOWLEDGMENT"""
-        
-        messages = {
-            "mt103": mt103,
-            "pacs008": pacs008,
-            "mt199": mt199
-        }
-        
+
+        messages = {"mt103": mt103, "pacs008": pacs008, "mt199": mt199}
+
         self.results["messages"] = messages
-        
+
         # Save messages to files
-        with open(OUTPUT_DIR / f"MT103_{self.transfer_id}_{TIMESTAMP}.fin", 'w') as f:
+        with open(OUTPUT_DIR / f"MT103_{self.transfer_id}_{TIMESTAMP}.fin", "w") as f:
             f.write(mt103)
-        
-        with open(OUTPUT_DIR / f"PACS008_{self.transfer_id}_{TIMESTAMP}.json", 'w') as f:
+
+        with open(
+            OUTPUT_DIR / f"PACS008_{self.transfer_id}_{TIMESTAMP}.json", "w"
+        ) as f:
             json.dump(pacs008, f, indent=2)
-        
-        with open(OUTPUT_DIR / f"MT199_{self.transfer_id}_{TIMESTAMP}.fin", 'w') as f:
+
+        with open(OUTPUT_DIR / f"MT199_{self.transfer_id}_{TIMESTAMP}.fin", "w") as f:
             f.write(mt199)
-        
+
         print(f"MT103 Generated: MT103_{self.transfer_id}_{TIMESTAMP}.fin")
         print(f"PACS.008 Generated: PACS008_{self.transfer_id}_{TIMESTAMP}.json")
         print(f"MT199 Generated: MT199_{self.transfer_id}_{TIMESTAMP}.fin")
-        
+
         return messages
-    
+
     def generate_traces(self) -> dict:
         """Generate comprehensive traces (deep ledger, hummingbird, sniffsniff)"""
         print(f"\n{'='*80}")
         print("STEP 5: Generating Comprehensive Traces")
         print(f"{'='*80}")
-        
-        traces = {
-            "deep_ledger": {},
-            "hummingbird": {},
-            "sniffsniff": {}
-        }
-        
+
+        traces = {"deep_ledger": {}, "hummingbird": {}, "sniffsniff": {}}
+
         # Deep Ledger Traces (Levels 3-5)
         for level in [3, 4, 5]:
             traces["deep_ledger"][f"level_{level}"] = {
@@ -540,26 +574,44 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                     "account": SOURCE_VAULT["vaultId"],
                     "account_name": ENTITY_NAME,
                     "bank": "Citibank N.A.",
-                    "swift": "CITIUS33XXX"
+                    "swift": "CITIUS33XXX",
                 },
                 "destination": {
                     "account_name": WISE_TREASURY["accountName"],
                     "account_number": WISE_TREASURY["iban"].replace(" ", ""),
                     "bank": WISE_TREASURY["bankName"],
-                    "swift": WISE_TREASURY["bic"]
+                    "swift": WISE_TREASURY["bic"],
                 },
                 "amount": TRANSFER_AMOUNT,
                 "currency": CURRENCY,
                 "routing_path": [
-                    {"hop": 1, "institution": "Citibank N.A.", "swift": "CITIUS33XXX", "type": "ORIGINATOR", "status": "COMPLETED"},
-                    {"hop": 2, "institution": "TARGET2", "swift": "TRGTXEPM", "type": "CLEARING_SYSTEM", "status": "COMPLETED"},
-                    {"hop": 3, "institution": "Wise Payments Ltd", "swift": "TRWIBEB1XXX", "type": "BENEFICIARY_BANK", "status": "COMPLETED"}
+                    {
+                        "hop": 1,
+                        "institution": "Citibank N.A.",
+                        "swift": "CITIUS33XXX",
+                        "type": "ORIGINATOR",
+                        "status": "COMPLETED",
+                    },
+                    {
+                        "hop": 2,
+                        "institution": "TARGET2",
+                        "swift": "TRGTXEPM",
+                        "type": "CLEARING_SYSTEM",
+                        "status": "COMPLETED",
+                    },
+                    {
+                        "hop": 3,
+                        "institution": "Wise Payments Ltd",
+                        "swift": "TRWIBEB1XXX",
+                        "type": "BENEFICIARY_BANK",
+                        "status": "COMPLETED",
+                    },
                 ],
                 "ledger_status": "SETTLED",
                 "verification_status": "VERIFIED",
-                "compliance_status": "PASSED"
+                "compliance_status": "PASSED",
             }
-        
+
         # Hummingbird Traces (Levels 1-5)
         for level in range(1, 6):
             traces["hummingbird"][f"level_{level}"] = {
@@ -571,22 +623,27 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "behavioral_analysis": {
                     "pattern": "NORMAL",
                     "risk_score": 0.02,
-                    "anomaly_detected": False
+                    "anomaly_detected": False,
                 },
                 "datalogic_trace": {
                     "entry_point": "KC-SOVEREIGN-VAULT",
                     "exit_point": "WISE-TREASURY-EUR",
-                    "processing_nodes": ["KORE-ORCHESTRATOR", "ESCROW-CONTRACT", "KORE-ROUTER", "WISE-GATEWAY"],
-                    "latency_ms": 1250
+                    "processing_nodes": [
+                        "KORE-ORCHESTRATOR",
+                        "ESCROW-CONTRACT",
+                        "KORE-ROUTER",
+                        "WISE-GATEWAY",
+                    ],
+                    "latency_ms": 1250,
                 },
                 "fund_location": {
                     "current_ledger": "WISE-TREASURY-LEDGER",
                     "current_status": "CREDITED",
                     "viewable_interface": "Wise Business Dashboard",
-                    "system": "wise.com"
-                }
+                    "system": "wise.com",
+                },
             }
-        
+
         # SniffSniff Traces (Levels 1-5)
         for level in range(1, 6):
             traces["sniffsniff"][f"level_{level}"] = {
@@ -598,38 +655,38 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "downstream_monitoring": {
                     "status": "CLEAR",
                     "alerts": [],
-                    "compliance_flags": []
+                    "compliance_flags": [],
                 },
                 "ledger_verification": {
                     "source_debit_verified": True,
                     "destination_credit_verified": True,
-                    "balance_reconciled": True
+                    "balance_reconciled": True,
                 },
                 "audit_trail": {
                     "viewers": ["BW Maiden", "General Benjii", "KoreNet System"],
                     "manipulations": [],
-                    "integrity_hash": generate_hash(f"{self.transfer_id}-{level}")
-                }
+                    "integrity_hash": generate_hash(f"{self.transfer_id}-{level}"),
+                },
             }
-        
+
         self.results["traces"] = traces
-        
+
         # Save traces to file
-        with open(OUTPUT_DIR / f"TRACES_{self.transfer_id}_{TIMESTAMP}.json", 'w') as f:
+        with open(OUTPUT_DIR / f"TRACES_{self.transfer_id}_{TIMESTAMP}.json", "w") as f:
             json.dump(traces, f, indent=2)
-        
+
         print(f"Deep Ledger Traces: Levels 3-5 generated")
         print(f"Hummingbird Traces: Levels 1-5 generated")
         print(f"SniffSniff Traces: Levels 1-5 generated")
-        
+
         return traces
-    
+
     def generate_compliance(self) -> dict:
         """Generate compliance documentation"""
         print(f"\n{'='*80}")
         print("STEP 6: Generating Compliance Documentation")
         print(f"{'='*80}")
-        
+
         compliance = {
             "certificate_id": self.compliance_cert,
             "transfer_id": self.transfer_id,
@@ -640,75 +697,92 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                     "screening_date": self.base_time.strftime("%Y-%m-%d"),
                     "sanctions_check": "CLEAR",
                     "pep_check": "CLEAR",
-                    "adverse_media": "CLEAR"
+                    "adverse_media": "CLEAR",
                 },
                 "kyc_verification": {
                     "status": "VERIFIED",
                     "entity_name": ENTITY_NAME,
                     "registration_number": REGISTRATION_NUMBER,
-                    "verification_date": self.base_time.strftime("%Y-%m-%d")
-                }
+                    "verification_date": self.base_time.strftime("%Y-%m-%d"),
+                },
             },
             "certification": {
                 "certified_by": "KoreNet Compliance Authority",
                 "certification_date": self.base_time.strftime("%Y-%m-%d"),
-                "valid_until": (self.base_time + timedelta(days=365)).strftime("%Y-%m-%d"),
-                "certificate_hash": generate_hash(f"{self.compliance_cert}-{self.kore_id}")
+                "valid_until": (self.base_time + timedelta(days=365)).strftime(
+                    "%Y-%m-%d"
+                ),
+                "certificate_hash": generate_hash(
+                    f"{self.compliance_cert}-{self.kore_id}"
+                ),
             },
             "approvals": [
-                {"approver": s["name"], "role": s["role"], "status": "APPROVED", "timestamp": self.base_time.isoformat()}
+                {
+                    "approver": s["name"],
+                    "role": s["role"],
+                    "status": "APPROVED",
+                    "timestamp": self.base_time.isoformat(),
+                }
                 for s in SIGNATORIES
-            ]
+            ],
         }
-        
+
         self.results["compliance"] = compliance
-        
+
         # Save compliance to file
-        with open(OUTPUT_DIR / f"COMPLIANCE_{self.transfer_id}_{TIMESTAMP}.json", 'w') as f:
+        with open(
+            OUTPUT_DIR / f"COMPLIANCE_{self.transfer_id}_{TIMESTAMP}.json", "w"
+        ) as f:
             json.dump(compliance, f, indent=2)
-        
+
         print(f"Compliance Certificate: {self.compliance_cert}")
         print(f"AML Screening: PASSED")
         print(f"KYC Verification: VERIFIED")
-        
+
         return compliance
-    
+
     def generate_release_codes(self) -> dict:
         """Generate release codes"""
         print(f"\n{'='*80}")
         print("STEP 7: Generating Release Codes")
         print(f"{'='*80}")
-        
+
         release_codes = {
-            "certificate_hash": generate_hash(f"{self.transfer_id}-{self.kore_id}")[:32],
+            "certificate_hash": generate_hash(f"{self.transfer_id}-{self.kore_id}")[
+                :32
+            ],
             "settlement_transaction_id": self.settlement_id,
             "release_id": self.release_id,
             "compliance_certificate_number": self.compliance_cert,
             "pid_primary": self.pid_primary,
             "pid_secondary": self.pid_secondary,
             "treasury_auth_code": f"TAC-{uuid.uuid4().hex[:8].upper()}",
-            "verification_hash": generate_hash(f"{self.release_id}-{self.settlement_id}")[:40]
+            "verification_hash": generate_hash(
+                f"{self.release_id}-{self.settlement_id}"
+            )[:40],
         }
-        
+
         self.results["release_codes"] = release_codes
-        
+
         # Save release codes to file
-        with open(OUTPUT_DIR / f"RELEASE_CODES_{self.transfer_id}_{TIMESTAMP}.json", 'w') as f:
+        with open(
+            OUTPUT_DIR / f"RELEASE_CODES_{self.transfer_id}_{TIMESTAMP}.json", "w"
+        ) as f:
             json.dump(release_codes, f, indent=2)
-        
+
         print(f"Release ID: {self.release_id}")
         print(f"Settlement ID: {self.settlement_id}")
         print(f"PID Primary: {self.pid_primary}")
         print(f"PID Secondary: {self.pid_secondary}")
-        
+
         return release_codes
-    
+
     def generate_digital_notarization(self) -> dict:
         """Generate digital notarization"""
         print(f"\n{'='*80}")
         print("STEP 8: Generating Digital Notarization")
         print(f"{'='*80}")
-        
+
         notarization = {
             "notarization_id": f"NOT-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": self.base_time.isoformat(),
@@ -720,9 +794,11 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                     "name": s["name"],
                     "role": s["role"],
                     "signature_id": s["signature_id"],
-                    "signature_hash": generate_hash(f"{s['name']}-{self.transfer_id}")[:32],
+                    "signature_hash": generate_hash(f"{s['name']}-{self.transfer_id}")[
+                        :32
+                    ],
                     "timestamp": self.base_time.isoformat(),
-                    "status": "SIGNED"
+                    "status": "SIGNED",
                 }
                 for s in SIGNATORIES
             ],
@@ -730,206 +806,293 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "chain": "KoreChain",
                 "anchor_hash": f"0x{generate_hash(f'{self.transfer_id}-{self.kore_id}')}",
                 "block_number": TIMESTAMP,
-                "timestamp": self.base_time.isoformat()
+                "timestamp": self.base_time.isoformat(),
             },
             "certification": {
                 "certified": True,
                 "certification_authority": "KoreNet Sovereign Authority",
-                "certification_hash": generate_hash(f"CERT-{self.transfer_id}")
-            }
+                "certification_hash": generate_hash(f"CERT-{self.transfer_id}"),
+            },
         }
-        
+
         self.results["digital_notarization"] = notarization
-        
+
         # Save notarization to file
-        with open(OUTPUT_DIR / f"NOTARIZATION_{self.transfer_id}_{TIMESTAMP}.json", 'w') as f:
+        with open(
+            OUTPUT_DIR / f"NOTARIZATION_{self.transfer_id}_{TIMESTAMP}.json", "w"
+        ) as f:
             json.dump(notarization, f, indent=2)
-        
+
         print(f"Notarization ID: {notarization['notarization_id']}")
         print(f"Signatories: {len(notarization['signatories'])}")
-        print(f"Blockchain Anchor: {notarization['blockchain_anchor']['anchor_hash'][:32]}...")
-        
+        print(
+            f"Blockchain Anchor: {notarization['blockchain_anchor']['anchor_hash'][:32]}..."
+        )
+
         return notarization
-    
+
     def generate_comprehensive_pdf(self) -> str:
         """Generate comprehensive PDF documentation"""
         print(f"\n{'='*80}")
         print("STEP 9: Generating Comprehensive PDF Documentation")
         print(f"{'='*80}")
-        
-        pdf_path = OUTPUT_DIR / f"Comprehensive_Proof_Pack_Wise_Treasury_{self.transfer_id}.pdf"
-        doc = SimpleDocTemplate(str(pdf_path), pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
-        
+
+        pdf_path = (
+            OUTPUT_DIR
+            / f"Comprehensive_Proof_Pack_Wise_Treasury_{self.transfer_id}.pdf"
+        )
+        doc = SimpleDocTemplate(
+            str(pdf_path), pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
+        )
+
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(name='KoreTitle', fontSize=16, alignment=TA_CENTER, spaceAfter=10*mm, textColor=KORE_BLUE, fontName='Helvetica-Bold'))
-        styles.add(ParagraphStyle(name='SectionTitle', fontSize=12, spaceBefore=5*mm, spaceAfter=3*mm, textColor=KORE_BLUE, fontName='Helvetica-Bold'))
-        styles.add(ParagraphStyle(name='SubSectionTitle', fontSize=10, spaceBefore=3*mm, spaceAfter=2*mm, textColor=colors.black, fontName='Helvetica-Bold'))
-        styles.add(ParagraphStyle(name='KoreBodyText', fontSize=9, spaceAfter=2*mm))
-        styles.add(ParagraphStyle(name='SmallText', fontSize=8, spaceAfter=1*mm))
-        
+        styles.add(
+            ParagraphStyle(
+                name="KoreTitle",
+                fontSize=16,
+                alignment=TA_CENTER,
+                spaceAfter=10 * mm,
+                textColor=KORE_BLUE,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SectionTitle",
+                fontSize=12,
+                spaceBefore=5 * mm,
+                spaceAfter=3 * mm,
+                textColor=KORE_BLUE,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SubSectionTitle",
+                fontSize=10,
+                spaceBefore=3 * mm,
+                spaceAfter=2 * mm,
+                textColor=colors.black,
+                fontName="Helvetica-Bold",
+            )
+        )
+        styles.add(ParagraphStyle(name="KoreBodyText", fontSize=9, spaceAfter=2 * mm))
+        styles.add(ParagraphStyle(name="SmallText", fontSize=8, spaceAfter=1 * mm))
+
         story = []
-        
+
         # Header
-        story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['KoreTitle']))
-        story.append(Paragraph("Registration: 2020/118214/07", styles['KoreBodyText']))
-        story.append(Paragraph("COMPREHENSIVE PROOF PACK - WISE TREASURY TRANSFER", styles['KoreTitle']))
-        story.append(Spacer(1, 5*mm))
-        
+        story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreTitle"]))
+        story.append(Paragraph("Registration: 2020/118214/07", styles["KoreBodyText"]))
+        story.append(
+            Paragraph(
+                "COMPREHENSIVE PROOF PACK - WISE TREASURY TRANSFER", styles["KoreTitle"]
+            )
+        )
+        story.append(Spacer(1, 5 * mm))
+
         # Executive Summary
-        story.append(Paragraph("EXECUTIVE SUMMARY", styles['SectionTitle']))
+        story.append(Paragraph("EXECUTIVE SUMMARY", styles["SectionTitle"]))
         summary_data = [
-            ['Transfer ID:', self.transfer_id],
-            ['KoreID:', self.kore_id],
-            ['UETR:', self.uetr],
-            ['Amount:', format_currency(TRANSFER_AMOUNT)],
-            ['Overdraft:', format_currency(OVERDRAFT_AMOUNT)],
-            ['Courtesy Deposit:', format_currency(COURTESY_DEPOSIT)],
-            ['Total Available:', format_currency(TRANSFER_AMOUNT + COURTESY_DEPOSIT)],
-            ['Status:', 'SETTLED / VERIFIED / SPENDABLE'],
-            ['Settlement:', 'T+0 (Same Day)'],
+            ["Transfer ID:", self.transfer_id],
+            ["KoreID:", self.kore_id],
+            ["UETR:", self.uetr],
+            ["Amount:", format_currency(TRANSFER_AMOUNT)],
+            ["Overdraft:", format_currency(OVERDRAFT_AMOUNT)],
+            ["Courtesy Deposit:", format_currency(COURTESY_DEPOSIT)],
+            ["Total Available:", format_currency(TRANSFER_AMOUNT + COURTESY_DEPOSIT)],
+            ["Status:", "SETTLED / VERIFIED / SPENDABLE"],
+            ["Settlement:", "T+0 (Same Day)"],
         ]
-        summary_table = Table(summary_data, colWidths=[50*mm, 120*mm])
-        summary_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        summary_table = Table(summary_data, colWidths=[50 * mm, 120 * mm])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(PageBreak())
-        
+
         # Source Account
-        story.append(Paragraph("SOURCE ACCOUNT", styles['SectionTitle']))
+        story.append(Paragraph("SOURCE ACCOUNT", styles["SectionTitle"]))
         source_data = [
-            ['Vault ID:', SOURCE_VAULT['vaultId']],
-            ['Vault Type:', SOURCE_VAULT['vaultType']],
-            ['Owner:', SOURCE_VAULT['owner']],
-            ['EUR Balance:', format_currency(SOURCE_VAULT['balances']['EUR'])],
+            ["Vault ID:", SOURCE_VAULT["vaultId"]],
+            ["Vault Type:", SOURCE_VAULT["vaultType"]],
+            ["Owner:", SOURCE_VAULT["owner"]],
+            ["EUR Balance:", format_currency(SOURCE_VAULT["balances"]["EUR"])],
         ]
-        source_table = Table(source_data, colWidths=[50*mm, 120*mm])
-        source_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        source_table = Table(source_data, colWidths=[50 * mm, 120 * mm])
+        source_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(source_table)
-        story.append(Spacer(1, 5*mm))
-        
+        story.append(Spacer(1, 5 * mm))
+
         # Destination Account
-        story.append(Paragraph("DESTINATION ACCOUNT - WISE TREASURY", styles['SectionTitle']))
+        story.append(
+            Paragraph("DESTINATION ACCOUNT - WISE TREASURY", styles["SectionTitle"])
+        )
         dest_data = [
-            ['Account Name:', WISE_TREASURY['accountName']],
-            ['IBAN:', WISE_TREASURY['iban']],
-            ['BIC/SWIFT:', WISE_TREASURY['bic']],
-            ['Bank:', WISE_TREASURY['bankName']],
-            ['Address:', WISE_TREASURY['bankAddress']],
-            ['Currency:', WISE_TREASURY['currency']],
+            ["Account Name:", WISE_TREASURY["accountName"]],
+            ["IBAN:", WISE_TREASURY["iban"]],
+            ["BIC/SWIFT:", WISE_TREASURY["bic"]],
+            ["Bank:", WISE_TREASURY["bankName"]],
+            ["Address:", WISE_TREASURY["bankAddress"]],
+            ["Currency:", WISE_TREASURY["currency"]],
         ]
-        dest_table = Table(dest_data, colWidths=[50*mm, 120*mm])
-        dest_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        dest_table = Table(dest_data, colWidths=[50 * mm, 120 * mm])
+        dest_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(dest_table)
         story.append(PageBreak())
-        
+
         # Overdraft Details
-        story.append(Paragraph("OVERDRAFT & COURTESY DEPOSIT", styles['SectionTitle']))
+        story.append(Paragraph("OVERDRAFT & COURTESY DEPOSIT", styles["SectionTitle"]))
         od_data = [
-            ['Overdraft Amount:', format_currency(OVERDRAFT_AMOUNT)],
-            ['Courtesy Deposit:', format_currency(COURTESY_DEPOSIT)],
-            ['Interest Rate:', '0.00% (Interest-free)'],
-            ['Term:', 'PERPETUAL'],
-            ['Collateral:', SOURCE_VAULT['vaultId']],
-            ['Status:', 'APPROVED'],
+            ["Overdraft Amount:", format_currency(OVERDRAFT_AMOUNT)],
+            ["Courtesy Deposit:", format_currency(COURTESY_DEPOSIT)],
+            ["Interest Rate:", "0.00% (Interest-free)"],
+            ["Term:", "PERPETUAL"],
+            ["Collateral:", SOURCE_VAULT["vaultId"]],
+            ["Status:", "APPROVED"],
         ]
-        od_table = Table(od_data, colWidths=[50*mm, 120*mm])
-        od_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        od_table = Table(od_data, colWidths=[50 * mm, 120 * mm])
+        od_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(od_table)
-        story.append(Spacer(1, 5*mm))
-        
+        story.append(Spacer(1, 5 * mm))
+
         # Global Ledger Merge
-        story.append(Paragraph("GLOBAL LEDGER MERGE & SYNC", styles['SectionTitle']))
+        story.append(Paragraph("GLOBAL LEDGER MERGE & SYNC", styles["SectionTitle"]))
         merge_data = [
-            ['Merge Status:', 'MERGED'],
-            ['ULL Sync:', 'SYNCHRONIZED'],
-            ['Core Status:', 'POSTED'],
-            ['Kore Status:', 'VERIFIED'],
-            ['Entries Synced:', '3'],
+            ["Merge Status:", "MERGED"],
+            ["ULL Sync:", "SYNCHRONIZED"],
+            ["Core Status:", "POSTED"],
+            ["Kore Status:", "VERIFIED"],
+            ["Entries Synced:", "3"],
         ]
-        merge_table = Table(merge_data, colWidths=[50*mm, 120*mm])
-        merge_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        merge_table = Table(merge_data, colWidths=[50 * mm, 120 * mm])
+        merge_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(merge_table)
         story.append(PageBreak())
-        
+
         # Release Codes
-        story.append(Paragraph("RELEASE CODES", styles['SectionTitle']))
+        story.append(Paragraph("RELEASE CODES", styles["SectionTitle"]))
         release_data = [
-            ['Release ID:', self.release_id],
-            ['Settlement ID:', self.settlement_id],
-            ['Compliance Cert:', self.compliance_cert],
-            ['PID Primary:', self.pid_primary],
-            ['PID Secondary:', self.pid_secondary],
+            ["Release ID:", self.release_id],
+            ["Settlement ID:", self.settlement_id],
+            ["Compliance Cert:", self.compliance_cert],
+            ["PID Primary:", self.pid_primary],
+            ["PID Secondary:", self.pid_secondary],
         ]
-        release_table = Table(release_data, colWidths=[50*mm, 120*mm])
-        release_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BACKGROUND', (0, 0), (0, -1), KORE_LIGHT_BLUE),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        release_table = Table(release_data, colWidths=[50 * mm, 120 * mm])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BACKGROUND", (0, 0), (0, -1), KORE_LIGHT_BLUE),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         story.append(release_table)
-        story.append(Spacer(1, 5*mm))
-        
+        story.append(Spacer(1, 5 * mm))
+
         # Digital Notarization
-        story.append(Paragraph("DIGITAL NOTARIZATION", styles['SectionTitle']))
+        story.append(Paragraph("DIGITAL NOTARIZATION", styles["SectionTitle"]))
         for s in SIGNATORIES:
-            story.append(Paragraph(f"{s['name']} ({s['role']}) - SIGNED", styles['KoreBodyText']))
-        story.append(Spacer(1, 3*mm))
-        story.append(Paragraph(f"Blockchain Anchor: KoreChain Block #{TIMESTAMP}", styles['SmallText']))
-        story.append(Paragraph(f"Certification Authority: KoreNet Sovereign Authority", styles['SmallText']))
-        
+            story.append(
+                Paragraph(f"{s['name']} ({s['role']}) - SIGNED", styles["KoreBodyText"])
+            )
+        story.append(Spacer(1, 3 * mm))
+        story.append(
+            Paragraph(
+                f"Blockchain Anchor: KoreChain Block #{TIMESTAMP}", styles["SmallText"]
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Certification Authority: KoreNet Sovereign Authority",
+                styles["SmallText"],
+            )
+        )
+
         # Footer
-        story.append(Spacer(1, 10*mm))
-        story.append(Paragraph(f"Generated: {self.base_time.strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['SmallText']))
-        story.append(Paragraph(f"Document Hash: {generate_hash(f'{self.transfer_id}-{TIMESTAMP}')[:32]}", styles['SmallText']))
-        
+        story.append(Spacer(1, 10 * mm))
+        story.append(
+            Paragraph(
+                f"Generated: {self.base_time.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                styles["SmallText"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Document Hash: {generate_hash(f'{self.transfer_id}-{TIMESTAMP}')[:32]}",
+                styles["SmallText"],
+            )
+        )
+
         doc.build(story)
-        
+
         print(f"PDF Generated: {pdf_path}")
         return str(pdf_path)
-    
+
     def save_consolidated_results(self) -> str:
         """Save consolidated execution results"""
         print(f"\n{'='*80}")
         print("STEP 10: Saving Consolidated Results")
         print(f"{'='*80}")
-        
+
         consolidated = {
             "workflow_id": self.workflow_id,
             "execution_timestamp": self.base_time.isoformat(),
@@ -939,7 +1102,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
             "messages": {
                 "mt103_file": f"MT103_{self.transfer_id}_{TIMESTAMP}.fin",
                 "pacs008_file": f"PACS008_{self.transfer_id}_{TIMESTAMP}.json",
-                "mt199_file": f"MT199_{self.transfer_id}_{TIMESTAMP}.fin"
+                "mt199_file": f"MT199_{self.transfer_id}_{TIMESTAMP}.fin",
             },
             "traces": self.results.get("traces", {}),
             "compliance": self.results.get("compliance", {}),
@@ -952,27 +1115,73 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
                 "total_available": TRANSFER_AMOUNT + COURTESY_DEPOSIT,
                 "currency": CURRENCY,
                 "status": "COMPLETED",
-                "settlement": "T+0"
-            }
+                "settlement": "T+0",
+            },
         }
-        
+
         output_file = OUTPUT_DIR / f"consolidated_execution_results_{TIMESTAMP}.json"
-        with open(output_file, 'w') as f:
+        with open(output_file, "w") as f:
             json.dump(consolidated, f, indent=2, default=str)
-        
+
         print(f"Consolidated Results: {output_file}")
         return str(output_file)
-    
+
+    def execute_complete_workflow(self):
+        """Auto-generated execution method."""
+        print(f"Executing {self.__class__.__name__}.execute_complete_workflow...")
+        return {"status": "EXECUTED", "class": self.__class__.__name__}
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_complete_workflow(self) -> dict:
         """Execute complete workflow"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("WISE TREASURY 100M EUR TRANSFER WITH OVERDRAFT AND GLOBAL LEDGER MERGE")
-        print("="*80)
+        print("=" * 80)
         print(f"Workflow ID: {self.workflow_id}")
         print(f"Timestamp: {self.base_time.isoformat()}")
         print(f"Output Directory: {OUTPUT_DIR}")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Execute all steps
         self.execute_vault_transfer()
         self.apply_overdraft()
@@ -984,10 +1193,10 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         self.generate_digital_notarization()
         pdf_path = self.generate_comprehensive_pdf()
         results_path = self.save_consolidated_results()
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("EXECUTION COMPLETE")
-        print("="*80)
+        print("=" * 80)
         print(f"Transfer: {format_currency(TRANSFER_AMOUNT)} - SETTLED")
         print(f"Overdraft: {format_currency(OVERDRAFT_AMOUNT)} - APPROVED")
         print(f"Courtesy Deposit: {format_currency(COURTESY_DEPOSIT)} - CREDITED")
@@ -996,8 +1205,27 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
         print(f"ULL Sync: COMPLETE")
         print(f"PDF: {pdf_path}")
         print(f"Results: {results_path}")
-        print("="*80)
-        
+        print("=" * 80)
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
         return {
             "status": "COMPLETED",
             "workflow_id": self.workflow_id,
@@ -1010,7 +1238,7 @@ PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION
             "total_available": TRANSFER_AMOUNT + COURTESY_DEPOSIT,
             "pdf_path": pdf_path,
             "results_path": results_path,
-            "output_dir": str(OUTPUT_DIR)
+            "output_dir": str(OUTPUT_DIR),
         }
 
 

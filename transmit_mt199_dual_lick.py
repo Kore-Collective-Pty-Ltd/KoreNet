@@ -33,11 +33,11 @@ except ImportError:
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('mt199_dual_lick_transmission.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("mt199_dual_lick_transmission.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -64,62 +64,72 @@ def fetch_lick_hmac_key() -> bytes:
     """Fetch LICK HMAC key from environment or Azure Key Vault"""
     # First try environment variable
     env_key = os.getenv("KORE_LICK_HMAC_KEY")
+    if not env_key:
+        raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
     if env_key:
         logger.info("✅ Using LICK HMAC key from environment variable")
         try:
             # Try base64 decode
             return base64.b64decode(env_key)
         except:
-            return env_key.encode('utf-8')
-    
+            return env_key.encode("utf-8")
+
     # Try Azure Key Vault with service principal
     try:
         from azure.identity import ClientSecretCredential
         from azure.keyvault.secrets import SecretClient
-        
+
         creds_json = os.getenv("Azure_Service_Principal")
         if creds_json:
             creds = json.loads(creds_json)
             credential = ClientSecretCredential(
-                tenant_id=creds['tenantId'],
-                client_id=creds['clientId'],
-                client_secret=creds['clientSecret']
+                tenant_id=creds["tenantId"],
+                client_id=creds["clientId"],
+                client_secret=creds["clientSecret"],
             )
-            
+
             vault_url = "https://koreconfigsa.vault.azure.net"
             secret_client = SecretClient(vault_url=vault_url, credential=credential)
             secret = secret_client.get_secret("KORE-LICK-HMAC-KEY")
-            
+
             logger.info("✅ Fetched LICK HMAC key from Azure Key Vault")
             try:
                 return base64.b64decode(secret.value)
             except:
-                return secret.value.encode('utf-8')
+                return secret.value.encode("utf-8")
     except Exception as e:
         logger.error(f"❌ Failed to fetch LICK HMAC key: {e}")
-    
-    raise RuntimeError("LICK HMAC key not available. Set KORE_LICK_HMAC_KEY environment variable.")
+
+    raise RuntimeError(
+        "LICK HMAC key not available. Set KORE_LICK_HMAC_KEY environment variable."
+    )
 
 
-def generate_universal_lick_signature(payload_str: str, timestamp: str, hmac_key: bytes) -> str:
+def generate_universal_lick_signature(
+    payload_str: str, timestamp: str, hmac_key: bytes
+) -> str:
     """Generate Universal LICK signature (HMAC-SHA256)
-    
+
     Format: HMAC-SHA256({payload}{timestamp})
     Returns: base64-encoded signature
     """
     message = f"{payload_str}{timestamp}"
-    signature = hmac.new(hmac_key, message.encode('utf-8'), hashlib.sha256).digest()
-    return base64.b64encode(signature).decode('utf-8')
+    signature = hmac.new(hmac_key, message.encode("utf-8"), hashlib.sha256).digest()
+    return base64.b64encode(signature).decode("utf-8")
 
 
-def generate_sovereign_lick_signature(payload_str: str, timestamp: str, vault_id: str, hmac_key: bytes) -> str:
+def generate_sovereign_lick_signature(
+    payload_str: str, timestamp: str, vault_id: str, hmac_key: bytes
+) -> str:
     """Generate Sovereign LICK signature (HMAC-SHA512)
-    
+
     Format: HMAC-SHA512(SOVEREIGN|{vault_id}|{payload}{timestamp})
     Returns: hex-encoded signature
     """
     vault_context = f"SOVEREIGN|{vault_id}|{payload_str}{timestamp}"
-    signature = hmac.new(hmac_key, vault_context.encode('utf-8'), hashlib.sha512).digest()
+    signature = hmac.new(
+        hmac_key, vault_context.encode("utf-8"), hashlib.sha512
+    ).digest()
     return signature.hex()
 
 
@@ -145,8 +155,11 @@ def transmit_mt199_with_dual_lick() -> Dict[str, Any]:
     jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not jwt_token:
         logger.error("❌ JWT Bearer token not available")
-        return {"success": False, "error": "JWT Bearer token not available. Set KORENET_PROD_TOKEN or JWT_BEARER."}
-    
+        return {
+            "success": False,
+            "error": "JWT Bearer token not available. Set KORENET_PROD_TOKEN or JWT_BEARER.",
+        }
+
     logger.info(f"✅ JWT Bearer token loaded ({len(jwt_token)} chars)")
 
     # Prepare MT199 narrative
@@ -189,8 +202,10 @@ def transmit_mt199_with_dual_lick() -> Dict[str, Any]:
 
     # Generate Sovereign LICK signature for DigitalStamp
     # This is for documentation/vault context, not HTTP auth
-    sovereign_sig = generate_sovereign_lick_signature("", timestamp, SENDER_VAULT_ID, hmac_key)
-    
+    sovereign_sig = generate_sovereign_lick_signature(
+        "", timestamp, SENDER_VAULT_ID, hmac_key
+    )
+
     # Prepare MT199 request payload (FINAL version that will be sent)
     mt199_request = {
         "MessageId": MT199_REFERENCE,
@@ -207,15 +222,15 @@ def transmit_mt199_with_dual_lick() -> Dict[str, Any]:
     }
 
     # Serialize to compact JSON (EXACTLY what will be sent)
-    payload_str = json.dumps(mt199_request, separators=(',', ':'), ensure_ascii=False)
-    
+    payload_str = json.dumps(mt199_request, separators=(",", ":"), ensure_ascii=False)
+
     logger.info(f"   📦 Payload size: {len(payload_str)} bytes")
     logger.info(f"   🔐 Timestamp: {timestamp}")
 
     # Generate Universal LICK signature for HTTP authentication
     # This MUST be computed over the EXACT payload we're sending
     universal_sig = generate_universal_lick_signature(payload_str, timestamp, hmac_key)
-    
+
     logger.info(f"   ✅ Universal LICK (SHA256): {universal_sig[:32]}...")
     logger.info(f"   ✅ Sovereign LICK (SHA512): {sovereign_sig[:32]}...")
 
@@ -231,34 +246,34 @@ def transmit_mt199_with_dual_lick() -> Dict[str, Any]:
 
     # Transmit to KoreNet SWIFT API
     url = f"{KORENET_API_URL}/swift/mt199"
-    
+
     try:
         logger.info(f"   📡 POST {url}")
         logger.info(f"   🏦 From: {SENDER_NAME} ({SENDER_BIC})")
         logger.info(f"   🏦 To: {RECEIVER_NAME} ({RECEIVER_BIC})")
         logger.info(f"   💰 Amount: USD 20,000,000,000.00")
-        
+
         response = requests.post(
             url,
             data=payload_str,  # Send the EXACT string we signed
             headers=headers,
-            timeout=30
+            timeout=30,
         )
-        
+
         logger.info(f"   📊 Response Status: {response.status_code}")
-        
+
         if response.status_code in [200, 201, 202]:
             logger.info("=" * 100)
             logger.info("✅ MT199 TRANSMITTED SUCCESSFULLY")
             logger.info("=" * 100)
-            
+
             try:
                 response_data = response.json()
             except:
                 response_data = {"raw_response": response.text}
-            
+
             logger.info(f"Response: {json.dumps(response_data, indent=2)}")
-            
+
             return {
                 "success": True,
                 "status_code": response.status_code,
@@ -274,20 +289,20 @@ def transmit_mt199_with_dual_lick() -> Dict[str, Any]:
             logger.warning(f"⚠️  MT199 TRANSMISSION FAILED: {response.status_code}")
             logger.warning("=" * 100)
             logger.warning(f"Response: {response.text}")
-            
+
             return {
                 "success": False,
                 "status_code": response.status_code,
                 "error": response.text,
                 "mt199_reference": MT199_REFERENCE,
             }
-            
+
     except RequestException as e:
         logger.error("=" * 100)
         logger.error(f"❌ CONNECTION ERROR")
         logger.error("=" * 100)
         logger.error(f"Error: {e}")
-        
+
         return {
             "success": False,
             "error": f"Connection error: {e}",
@@ -317,7 +332,7 @@ def save_transmission_report(result: Dict[str, Any]):
         },
     }
 
-    with open(report_path, 'w') as f:
+    with open(report_path, "w") as f:
         json.dump(report, f, indent=2)
 
     logger.info(f"✅ Transmission report saved: {report_path}")
@@ -329,13 +344,13 @@ def main():
     logger.info("\n" + "=" * 100)
     logger.info("MT199 DUAL LICK TRANSMISSION SCRIPT")
     logger.info("=" * 100)
-    
+
     # Transmit MT199
     result = transmit_mt199_with_dual_lick()
-    
+
     # Save report
     report_path = save_transmission_report(result)
-    
+
     logger.info("\n" + "=" * 100)
     logger.info("FINAL SUMMARY")
     logger.info("=" * 100)
@@ -344,7 +359,7 @@ def main():
     logger.info(f"UETR: {UETR}")
     logger.info(f"Report: {report_path}")
     logger.info("=" * 100)
-    
+
     return result
 
 

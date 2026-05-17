@@ -1,8 +1,15 @@
 global:
   tls:
-    enabled: false
+    enabled: true
     clusterIssuer:
       enabled: false
+    certificates:
+      cloud:
+        certManagerEnabled: true
+        secretName: wildcardcloudcert
+      vip:
+        certManagerEnabled: false
+        secretName: korenetvip
   registry: korenetsacr.azurecr.io
   version: 77.7.7
   namespace: korenet
@@ -38,6 +45,23 @@ global:
       omniversal: true
       universal: true
       passport: true
+
+deployment-orchestrator:
+  enabled: true
+  image:
+    repository: korenetsacr.azurecr.io/deploymentorchestrator
+    tag: registry-20260427-live-3
+  ingress:
+    enabled: true
+    hosts:
+    - host: deployment-orchestrator.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - secretName: wildcardcloudcert
+      hosts:
+      - deployment-orchestrator.korenet.cloud
       symbolic: true
       koreOrchestrator: true
   # Omega Ultra Sovereign Edition Configuration
@@ -105,7 +129,13 @@ global:
     port: 5432
     name: korenet_fabric
     username: bryanadmin
-    # Password sourced from Azure Key Vault secret: FabricDb-ConnectionString
+    # Provide the full Azure PostgreSQL connection string from Azure Key Vault or other
+    # external secret material injected into Helm values at deploy time.
+    # The umbrella chart publishes it into korenet-secrets under:
+    # - database-connection-string / DATABASE_CONNECTION_STRING / ConnectionStrings__FabricDb
+    # - postgres-connection-string / POSTGRES_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING / ConnectionStrings__PostgresConnection
+    connectionString: ""
+    postgresConnectionString: ""
     sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
@@ -233,6 +263,9 @@ global:
     vaultUri: https://koreconfigsa.vault.azure.net
     managedHSMUri: https://korenet-managed-hsm.azure.net
     managedIdentityClientId: ''
+    hsmSigningKeyName: ''
+  # JWT Bearer token for production API calls (sourced from Azure Key Vault secret: JWT-BEARER)
+  jwtBearer: ''
   korevault:
     jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
     hmacKey: KoreVault-HMAC-Key-2024-Production
@@ -473,6 +506,22 @@ flashloan:
   enabled: true
 flashmint:
   enabled: true
+paymentdiagnostics:
+  enabled: true
+payblockx:
+  enabled: true
+korepaymentmirror:
+  enabled: true
+paylocksx:
+  enabled: true
+messagingrail-adapters:
+  enabled: true
+financialdataproviders:
+  enabled: true
+ifich:
+  enabled: true
+togglemanagement:
+  enabled: true
 governance:
   enabled: true
 governance-dashboard:
@@ -526,7 +575,7 @@ sentinel:
     tls:
     - hosts:
       - sentinel.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   liveMonitor:
     enabled: true
     alertThreshold: 0.8
@@ -586,7 +635,7 @@ sentinel-krpt-api:
     tls:
     - hosts:
       - sentinel-krpt.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
   - name: SENTINEL_CONFIG_PATH
     value: "/app/config/sentinel"
@@ -640,7 +689,7 @@ elite-bank:
     tls:
     - hosts:
       - elite.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
 
 # Customer Portal - Settlements, Payments, and Proof of Reserves (portal.korenet.cloud)
 customer-portal:
@@ -669,7 +718,7 @@ customer-portal:
     tls:
     - hosts:
       - portal.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
 
 # Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality
 superadmin-dashboard:
@@ -701,7 +750,7 @@ superadmin-dashboard:
     tls:
     - hosts:
       - superadmin.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   omegaUltraSovereign:
     enabled: true
     tier: "Omega Ultra Prime Infinity+++"
@@ -755,7 +804,7 @@ benjii-frontend:
     tls:
     - hosts:
       - benjii-frontend.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   aiMl:
     enabled: true
     personas:
@@ -785,10 +834,6 @@ saharasands:
   enabled: true
 rrr:
   enabled: true
-paylockx:
-  enabled: true
-payblockx:
-  enabled: true
 korepay:
   enabled: true
 koreexplorer:
@@ -798,7 +843,7 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: 77.7.7
+    tag: 20260429-live1
 extensions:
   enabled: true
   replicaCount: 1
@@ -842,10 +887,9 @@ korevirtualcardmanager:
 cardcorrespondence:
   enabled: true
 postgresql:
-  # Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
-  # Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
-  auth:
-    password: eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6
+  # Disabled: PostgreSQL runs only as Azure Database for PostgreSQL Flexible Server.
+  # Do not enable an in-cluster PostgreSQL release in this umbrella chart.
+  enabled: false
 azureServiceBus:
   # Azure Service Bus - korenet-servicebus.servicebus.windows.net
   # Connection string sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
@@ -857,8 +901,9 @@ saharaIngress:
 globalmeshDashboard:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+    repository: korenetsacr.azurecr.io/globalmesh-dashboard
     tag: 77.7.7
+    pullPolicy: Always
   service:
     type: ClusterIP
     httpPort: 80
@@ -877,7 +922,7 @@ globalmeshDashboard:
     tls:
     - hosts:
       - globalmesh.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
 kores2siban:
   enabled: true
   replicaCount: 1
@@ -895,7 +940,7 @@ kores2siban:
     tls:
     - hosts:
       - s2siban.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: JWT__Issuer
       value: "sovereign-gateway"
@@ -922,7 +967,7 @@ omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: 77.7.7
+    tag: 20260427-omniview-livefix1
   service:
     type: ClusterIP
     httpPort: 80
@@ -945,7 +990,7 @@ omniview:
     tls:
     - hosts:
       - omniview.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1001,12 +1046,17 @@ sentinel-omniview:
     tls:
     - hosts:
       - sentinel-omniview.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
     - name: OmniView__BaseUrl
-      value: "https://omniview.korenet.cloud"
+      value: "http://omniview.korenet.svc.cluster.local"
+    - name: Azure__Storage__ConnectionString
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: storage-connection-string
 
 # KoreQuantum - Valuation to Liquidity Engine
 korequantum:
@@ -1041,7 +1091,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1057,7 +1107,7 @@ korequantum:
     tls:
     - hosts:
       - korequantum-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1099,7 +1149,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1115,7 +1165,7 @@ koreglobal:
     tls:
     - hosts:
       - koreglobal-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1159,7 +1209,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1175,7 +1225,7 @@ koreaudit:
     tls:
     - hosts:
       - koreaudit-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1219,7 +1269,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1235,7 +1285,7 @@ kore-orch:
     tls:
     - hosts:
       - kore-orch-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1290,7 +1340,7 @@ ual:
     tls:
     - hosts:
       - ual.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1306,7 +1356,7 @@ ual:
     tls:
     - hosts:
       - ual-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     - name: ASPNETCORE_ENVIRONMENT
       value: "Production"
@@ -1369,7 +1419,7 @@ uma:
     tls:
     - hosts:
       - uma.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   grpcIngress:
     enabled: true
     className: nginx
@@ -1385,7 +1435,7 @@ uma:
     tls:
     - hosts:
       - uma-grpc.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   uma:
     protocolVersion: "1.0"
     defaultExpirySeconds: 3600
@@ -1427,7 +1477,7 @@ sentinel-worker:
       topicName: "korenet-events"
       subscriptionName: "sentinel-worker"
     fabricGrpc:
-      endpoint: "fabric-grpc.korenet-prod.svc.cluster.local:50051"
+      endpoint: "http://korenet-akskoreneet-fabric-data.korenet.svc.cluster.local:50051"
     slaTimer:
       intervalSeconds: 60
       batchSize: 100
@@ -1476,10 +1526,10 @@ sentinel-inbound-worker:
   resources:
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 4Gi
     requests:
       cpu: 100m
-      memory: 256Mi
+      memory: 512Mi
 
 # Swift Dashboard Configuration
 swiftDashboard:
@@ -1558,7 +1608,7 @@ kma:
     tls:
     - hosts:
       - kma.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1633,7 +1683,7 @@ ledger-truth:
     tls:
     - hosts:
       - ledger-truth.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -1684,7 +1734,7 @@ international-receptors:
     tls:
     - hosts:
       - international-receptors.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
     ASPNETCORE_ENVIRONMENT: "Production"
     LICK_VARIANT: "sovereign"
@@ -1818,7 +1868,7 @@ sentinel-enforce:
     - hosts:
       - sentinel-enforce.korenet.cloud
       - enforcement.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -1913,7 +1963,7 @@ treasury-assert:
     - hosts:
       - treasury-assert.korenet.cloud
       - treasury-override.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -2002,7 +2052,7 @@ forensic-pack:
     - hosts:
       - forensic.korenet.cloud
       - regulator-pack.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   env:
   - name: ASPNETCORE_ENVIRONMENT
     value: "Production"
@@ -2171,7 +2221,7 @@ omnifinal-mx:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 20260429-live1
   service:
     type: ClusterIP
     http:
@@ -2191,7 +2241,7 @@ omnifinal-mx:
     tls:
       - hosts:
           - omnifinal.korenet.cloud
-        secretName: korenetcloud
+        secretName: wildcardcloudcert
   pasaRails:
     enabled: true
     strictMode: true
@@ -2218,7 +2268,7 @@ global-restriction-revocation:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7
+    tag: 20260429-live1
   service:
     type: ClusterIP
     http:
@@ -2242,7 +2292,7 @@ global-restriction-revocation:
     tls:
       - hosts:
           - revocation.korenet.cloud
-        secretName: korenetcloud
+        secretName: wildcardcloudcert
   # Revocation Configuration
   revocation:
     enabled: true
@@ -2486,7 +2536,7 @@ bank-onboarding:
     tls:
     - hosts:
       - bank.korenet.cloud
-      secretName: korenetcloud
+      secretName: wildcardcloudcert
   database:
     host: korenet-onboarding-pg.postgres.database.azure.com
     port: 5432
@@ -2663,7 +2713,7 @@ prometheus:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/prometheus
-    tag: "77.7.7"
+    tag: "7.7.7"
 
 autoheal-monitoring:
   enabled: true
@@ -2981,7 +3031,7 @@ network-token-service:
           - path: /
             pathType: Prefix
     tls:
-      - secretName: korenetcloud
+      - secretName: wildcardcloudcert
         hosts:
           - nts.korenet.cloud
   env:
@@ -3106,11 +3156,11 @@ tlsSync:
   schedule: "0 */6 * * *"
   certificates:
     - keyVaultCertName: "wildcardcloudcert"
-      secretName: "korenetcloud"
+      secretName: wildcardcloudcert
       domains:
         - "*.korenet.cloud"
     - keyVaultCertName: "wildcardvipcert"
-      secretName: "korenetvip"
+      secretName: wildcardcloudcert
       domains:
         - "*.korenet.vip"
   csiDriver:
@@ -3143,3 +3193,179 @@ uvHydration:
     quantum: "true"
     sovereign: "true"
     world: "true"
+
+satellitemesh:
+  enabled: true
+
+koreops:
+  enabled: true
+
+koretradex:
+  enabled: true
+
+korenext:
+  enabled: true
+
+kesf:
+  enabled: true
+
+kore-praetor:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: praetor.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - praetor.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-aegis:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: aegis.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - aegis.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-diplomat:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: diplomat.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - diplomat.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+kore-veritas:
+  enabled: true
+  global:
+    namespace: korenet
+    imagePullSecrets:
+      - name: korenetsacr-secret
+  image:
+    registry: korenetsaacr.azurecr.io
+    pullPolicy: Always
+    tag: "7.7.7"
+  serviceAccount:
+    create: false
+    name: "Korenet-deploy"
+  replicaCount: 1
+  service:
+    type: ClusterIP
+    port: 8080
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: veritas.korenet.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: wildcardcloudcert
+        hosts:
+          - veritas.korenet.cloud
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+

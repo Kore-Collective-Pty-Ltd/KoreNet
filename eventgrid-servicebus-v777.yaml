@@ -1,4 +1,4 @@
-# KoreNet v77.7.7 Azure Event Grid Configuration
+# KoreNet v7.7.7 Azure Event Grid Configuration
 # Event-driven architecture for payment processing workflow
 # Implements reliable messaging and event routing
 
@@ -10,7 +10,7 @@ metadata:
   labels:
     app: korenet
     component: events
-    version: v77.7.7
+    version: v7.7.7
 data:
   # Event Grid Topic Configuration
   EVENT_GRID_TOPIC_ENDPOINT: "https://korenet-events-prod.australiaeast-1.eventgrid.azure.net/api/events"
@@ -58,13 +58,13 @@ spec:
       restartPolicy: OnFailure
       containers:
       - name: eventgrid-setup
-        image: mcr.microsoft.com/azure-cli:77.7.7
+        image: mcr.microsoft.com/azure-cli:7.7.7
         command: ["/bin/bash"]
         args:
         - -c
         - |
           set -e
-          echo "Setting up Event Grid configuration for KoreNet v77.7.7..."
+          echo "Setting up Event Grid configuration for KoreNet v7.7.7..."
           
           # Login using managed identity
           az login --identity --username $AZURE_CLIENT_ID
@@ -78,7 +78,7 @@ spec:
             --name korenet-events-prod \
             --resource-group korenet-production-rg \
             --location australiaeast \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Topic already exists"
           
           # Create Event Grid Domain for multi-tenant scenarios
@@ -87,7 +87,7 @@ spec:
             --name korenet-domain-prod \
             --resource-group korenet-production-rg \
             --location australiaeast \
-            --tags "Environment=Production" "Version=77.7.7" "Application=KoreNet" \
+            --tags "Environment=Production" "Version=7.7.7" "Application=KoreNet" \
             || echo "Domain already exists"
           
           # Create Service Bus Queue for event processing
@@ -190,7 +190,7 @@ metadata:
   labels:
     app: korenet
     component: messaging
-    version: v77.7.7
+    version: v7.7.7
 data:
   # Service Bus Namespace Configuration
   SERVICE_BUS_NAMESPACE: "korenet-servicebus-prod.servicebus.windows.net"
@@ -236,7 +236,7 @@ spec:
     metadata:
       labels:
         app: korenet-event-processor
-        version: v77.7.7
+        version: v7.7.7
         component: events
       annotations:
         prometheus.io/scrape: "true"
@@ -251,7 +251,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: event-processor
-        image: korenetsacrv7.azurecr.io/korenet/event-processor:v77.7.7
+        image: korenetsacrv7.azurecr.io/korenet/event-processor:v7.7.7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -262,7 +262,7 @@ spec:
         - name: SERVICE_NAME
           value: "event-processor"
         - name: KORENET_VERSION
-          value: "77.7.7"
+          value: "7.7.7"
         envFrom:
         - configMapRef:
             name: korenet-config
@@ -387,7 +387,7 @@ spec:
       restartPolicy: OnFailure
       containers:
       - name: system-topics-setup
-        image: mcr.microsoft.com/azure-cli:77.7.7
+        image: mcr.microsoft.com/azure-cli:7.7.7
         command: ["/bin/bash"]
         args:
         - -c

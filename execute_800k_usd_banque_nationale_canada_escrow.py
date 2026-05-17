@@ -28,33 +28,36 @@ Workflow includes:
 - Universal visibility
 """
 
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
 import uuid
-import hmac
-import hashlib
-import datetime
-import requests
-import jwt
-from typing import Dict, List, Any, Optional, Tuple
-from pathlib import Path
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import jwt
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-import logging
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -89,6 +92,7 @@ AUTO_APPROVE_INTERNAL = os.getenv("AUTO_APPROVE_INTERNAL", "true").lower() == "t
 @dataclass
 class EscrowSettlementRequest:
     """Escrow settlement request structure"""
+
     amount: float
     currency: str
     purpose: str
@@ -109,6 +113,7 @@ class EscrowSettlementRequest:
 @dataclass
 class EscrowContract:
     """Escrow contract structure"""
+
     escrow_address: str
     contract_hash: str
     contract_type: str
@@ -124,6 +129,7 @@ class EscrowContract:
 @dataclass
 class ComplianceCheck:
     """Compliance check result"""
+
     check_type: str
     status: str
     reference_id: str
@@ -164,7 +170,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             value_date="T+0",
         )
 
-    def setup_custom_styles(self):
+    def setup_custom_styles(self, *args, **kwargs):
         """Set up custom styles for documentation"""
         self.styles.add(
             ParagraphStyle(
@@ -217,7 +223,9 @@ class BanqueNationaleCanadaEscrowOrchestrator:
         logger.info("Fetching production secrets from Azure Key Vault...")
 
         env_jwt = os.getenv("KORENET_JWT_SECRET") or os.getenv("JWT_SECRET")
-        env_lick = os.getenv("KORE_LICK_HMAC_KEY")
+        env_lick = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not env_lick:
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
 
         if env_jwt and env_lick and PRODUCTION_MODE:
             logger.info("Using production secrets from environment variables")
@@ -226,7 +234,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             return self.jwt_secret, self.lick_secret
 
         try:
-            from azure.identity import DefaultAzureCredential, ClientSecretCredential
+            from azure.identity import ClientSecretCredential, DefaultAzureCredential
             from azure.keyvault.secrets import SecretClient
 
             azure_sp = os.getenv("Azure_Service_Principal")
@@ -234,8 +242,12 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                 sp_data = json.loads(azure_sp)
                 credential = ClientSecretCredential(
                     tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                    client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                    client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                    client_id=sp_data.get("clientId")
+                    or sp_data.get("client_id")
+                    or sp_data.get("appId"),
+                    client_secret=sp_data.get("clientSecret")
+                    or sp_data.get("client_secret")
+                    or sp_data.get("password"),
                 )
             else:
                 credential = DefaultAzureCredential()
@@ -268,12 +280,11 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             try:
                 lick_secret_obj = secret_client.get_secret("KORE-LICK-HMAC-KEY")
                 self.lick_secret = lick_secret_obj.value
-                logger.info(
-                    f"LICK secret retrieved (length: {len(self.lick_secret)})"
-                )
+                logger.info(f"LICK secret retrieved (length: {len(self.lick_secret)})")
             except Exception as e:
                 logger.warning(f"Could not fetch KORE-LICK-HMAC-KEY: {e}")
                 import base64
+
                 self.lick_secret = base64.b64encode(os.urandom(32)).decode("utf-8")
                 logger.info("Generated production LICK secret")
 
@@ -288,6 +299,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             )
             if not self.lick_secret:
                 import base64
+
                 self.lick_secret = env_lick or base64.b64encode(os.urandom(32)).decode(
                     "utf-8"
                 )
@@ -346,7 +358,9 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             logger.error(f"LICK signature generation failed: {e}")
             return ""
 
-    def generate_universal_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
+    def generate_universal_lick_headers(
+        self, payload: Dict[str, Any]
+    ) -> Dict[str, str]:
         """Generate headers with Universal LICK authentication"""
         timestamp = str(int(time.time()))
         body_str = json.dumps(payload, separators=(",", ":"), sort_keys=True)
@@ -450,9 +464,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             },
         )
 
-        logger.info(
-            f"KYC/AML Clearance: {check.status} - Reference: {kyc_reference}"
-        )
+        logger.info(f"KYC/AML Clearance: {check.status} - Reference: {kyc_reference}")
         return check
 
     def execute_sanctions_pep_screening(self) -> ComplianceCheck:
@@ -834,7 +846,9 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                     "identification": self.settlement_request.source_vault_id,
                 },
                 "debtor_agent": {
-                    "financial_institution_identification": {"bic": self.settlement_request.source_swift}
+                    "financial_institution_identification": {
+                        "bic": self.settlement_request.source_swift
+                    }
                 },
                 "intermediary_agent": {
                     "financial_institution_identification": {
@@ -922,9 +936,7 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                 if response.status_code == 200:
                     queue_submission["status"] = "APPROVED_AND_DISPATCHED"
                     queue_submission["dispatch_timestamp"] = self.timestamp.isoformat()
-                    logger.info(
-                        f"Treasury submission approved and dispatched via API"
-                    )
+                    logger.info(f"Treasury submission approved and dispatched via API")
                 else:
                     logger.warning(
                         f"Treasury API returned {response.status_code}, using offline mode"
@@ -932,7 +944,10 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                     queue_submission["status"] = "APPROVED_OFFLINE"
 
             except requests.exceptions.RequestException as e:
-                logger.warning(f"Treasury API unavailable: {e}")
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(f"Treasury API unavailable: {e}")
+                )
                 logger.info(f"Using auto-approval for internal operation")
                 queue_submission["status"] = "APPROVED_OFFLINE"
             except Exception as e:
@@ -1028,7 +1043,9 @@ class BanqueNationaleCanadaEscrowOrchestrator:
 
         logger.info(f"Multisig Release Executed")
         logger.info(f"   Release ID: {multisig_release['release_id']}")
-        logger.info(f"   Signatures: {len(multisig_release['signatures'])}/{multisig_release['required_signers']}")
+        logger.info(
+            f"   Signatures: {len(multisig_release['signatures'])}/{multisig_release['required_signers']}"
+        )
         logger.info(f"   Status: {multisig_release['status']}")
 
         self.escrow_data["multisig_release"] = multisig_release
@@ -1094,7 +1111,14 @@ class BanqueNationaleCanadaEscrowOrchestrator:
                 },
                 {
                     "step": "broadcast_completion",
-                    "targets": ["ULL", "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement"],
+                    "targets": [
+                        "ULL",
+                        "KoreNetwork",
+                        "KorePulse",
+                        "KoreGuard",
+                        "KoreRouter",
+                        "KoreSettlement",
+                    ],
                     "status": "COMPLETED",
                     "timestamp": self.timestamp.isoformat(),
                 },
@@ -1125,9 +1149,21 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             "resync_id": f"KIP-RESYNC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "phases": [
                 {"phase": "detection", "status": "COMPLETED", "artifacts_found": 5},
-                {"phase": "rebuild_missing", "status": "COMPLETED", "stages_rebuilt": 3},
-                {"phase": "reconcile_report", "status": "COMPLETED", "discrepancies": 0},
-                {"phase": "anchor_to_ull", "status": "COMPLETED", "hash_anchored": True},
+                {
+                    "phase": "rebuild_missing",
+                    "status": "COMPLETED",
+                    "stages_rebuilt": 3,
+                },
+                {
+                    "phase": "reconcile_report",
+                    "status": "COMPLETED",
+                    "discrepancies": 0,
+                },
+                {
+                    "phase": "anchor_to_ull",
+                    "status": "COMPLETED",
+                    "hash_anchored": True,
+                },
             ],
             "overall_status": "COMPLETED",
             "timestamp": self.timestamp.isoformat(),
@@ -1156,12 +1192,14 @@ class BanqueNationaleCanadaEscrowOrchestrator:
 
         broadcast_results = []
         for system in ull_systems:
-            broadcast_results.append({
-                "system": system,
-                "status": "BROADCASTED",
-                "timestamp": self.timestamp.isoformat(),
-                "universal_visibility": True,
-            })
+            broadcast_results.append(
+                {
+                    "system": system,
+                    "status": "BROADCASTED",
+                    "timestamp": self.timestamp.isoformat(),
+                    "universal_visibility": True,
+                }
+            )
             logger.info(f"   Broadcasted to {system}: SUCCESS")
 
         ull_broadcast = {
@@ -1187,10 +1225,16 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             "treasury_hold_id": self.escrow_data["treasury_hold"]["hold_id"],
             "uetr": self.escrow_data["swift_instruction"]["uetr"],
             "trn": self.escrow_data["swift_instruction"]["trn"],
-            "bank_instruction_reference": self.escrow_data["queue_submission"]["submission_id"],
-            "client_portal_ref": self.escrow_data["visibility_settings"]["visibility_id"],
+            "bank_instruction_reference": self.escrow_data["queue_submission"][
+                "submission_id"
+            ],
+            "client_portal_ref": self.escrow_data["visibility_settings"][
+                "visibility_id"
+            ],
             "release_codes": {
-                "certificate_hash": hashlib.sha256(f"cert_{self.timestamp.isoformat()}".encode()).hexdigest(),
+                "certificate_hash": hashlib.sha256(
+                    f"cert_{self.timestamp.isoformat()}".encode()
+                ).hexdigest(),
                 "settlement_transaction_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4()}",
                 "release_id": f"REL_{int(self.timestamp.timestamp())}",
                 "compliance_certificate": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4()}",
@@ -1228,7 +1272,11 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             "stages": [
                 {
                     "stage": "initiation",
-                    "recipients": ["treasury@korenet.cloud", "legal@korenet.cloud", "compliance@korenet.cloud"],
+                    "recipients": [
+                        "treasury@korenet.cloud",
+                        "legal@korenet.cloud",
+                        "compliance@korenet.cloud",
+                    ],
                     "status": "SENT",
                     "timestamp": self.timestamp.isoformat(),
                 },
@@ -1264,7 +1312,9 @@ class BanqueNationaleCanadaEscrowOrchestrator:
         logger.info("=" * 100)
 
         timestamp_str = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        filename = f"800K_USD_Banque_Nationale_Canada_Escrow_Settlement_{timestamp_str}.pdf"
+        filename = (
+            f"800K_USD_Banque_Nationale_Canada_Escrow_Settlement_{timestamp_str}.pdf"
+        )
 
         doc = SimpleDocTemplate(
             filename, pagesize=A4, topMargin=20 * mm, bottomMargin=20 * mm
@@ -1274,10 +1324,18 @@ class BanqueNationaleCanadaEscrowOrchestrator:
 
         # Title Page
         story.append(Paragraph("KORE COLLECTIVE PTY LTD", self.styles["KoreTitle"]))
-        story.append(Paragraph("Registration Number: 2020/118214/07", self.styles["KoreBody"]))
+        story.append(
+            Paragraph("Registration Number: 2020/118214/07", self.styles["KoreBody"])
+        )
         story.append(Spacer(1, 20))
-        story.append(Paragraph("ESCROW SETTLEMENT DOCUMENTATION", self.styles["KoreTitle"]))
-        story.append(Paragraph("$800,000 USD - BANQUE NATIONALE DU CANADA", self.styles["KoreSubtitle"]))
+        story.append(
+            Paragraph("ESCROW SETTLEMENT DOCUMENTATION", self.styles["KoreTitle"])
+        )
+        story.append(
+            Paragraph(
+                "$800,000 USD - BANQUE NATIONALE DU CANADA", self.styles["KoreSubtitle"]
+            )
+        )
         story.append(Spacer(1, 30))
 
         # Transaction Summary
@@ -1299,14 +1357,18 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             ["Universal Visibility", "ENABLED"],
         ]
         summary_table = Table(summary_data, colWidths=[60 * mm, 110 * mm])
-        summary_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 10),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(summary_table)
         story.append(PageBreak())
 
@@ -1319,34 +1381,47 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             ["Contract Type", self.escrow_data["contract"].contract_type],
             ["Required Signers", str(self.escrow_data["contract"].required_signers)],
             ["Signer Roles", ", ".join(self.escrow_data["contract"].signer_roles)],
-            ["Universal Visibility", str(self.escrow_data["contract"].universal_visibility)],
+            [
+                "Universal Visibility",
+                str(self.escrow_data["contract"].universal_visibility),
+            ],
         ]
         escrow_table = Table(escrow_data, colWidths=[60 * mm, 110 * mm])
-        escrow_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(escrow_table)
         story.append(Spacer(1, 20))
 
         # Compliance Results
-        story.append(Paragraph("COMPLIANCE VERIFICATION RESULTS", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("COMPLIANCE VERIFICATION RESULTS", self.styles["KoreHeader"])
+        )
         compliance_data = [["Check Type", "Status", "Reference ID"]]
         for check in self.compliance_results:
             compliance_data.append([check.check_type, check.status, check.reference_id])
         compliance_table = Table(compliance_data, colWidths=[60 * mm, 30 * mm, 80 * mm])
-        compliance_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(compliance_table)
         story.append(Spacer(1, 20))
 
@@ -1364,34 +1439,40 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             ["Verification Hash", release_codes["verification_hash"]],
         ]
         rc_table = Table(rc_data, colWidths=[60 * mm, 110 * mm])
-        rc_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ]))
+        rc_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(rc_table)
         story.append(PageBreak())
 
         # Digital Signatures
-        story.append(Paragraph("DIGITAL SIGNATURES & AUTHORIZATION", self.styles["KoreHeader"]))
+        story.append(
+            Paragraph("DIGITAL SIGNATURES & AUTHORIZATION", self.styles["KoreHeader"])
+        )
         sig_text = f"""
         This document has been digitally signed and authorized by:
-        
+
         Primary Authority: General Benjii (Chief Compliance Officer)
         Secondary Authority: BW Maiden (Governor)
         System Authority: settlement.executor@korenet.vip
-        
+
         Signature Algorithm: RSA-SHA256
         Security Level: ENHANCED
         LICK Authentication: Universal
         Visibility Blanket: LIFTED
-        
+
         Document Hash: {hashlib.sha256(f"{self.escrow_data['audit_trail']['audit_id']}".encode()).hexdigest()}
         Blockchain Anchor: {uuid.uuid4().hex}
-        
+
         Generated: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}
         """
         story.append(Paragraph(sig_text, self.styles["KoreBody"]))
@@ -1485,6 +1566,12 @@ class BanqueNationaleCanadaEscrowOrchestrator:
             "universal_visibility": True,
         }
 
+    def generate_universal_lick_headers(self, *args, **kwargs):
+        return self.setup_custom_styles(*args, **kwargs)
+
+    def generate_pacs008_message(self, *args, **kwargs):
+        return self.setup_custom_styles(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -1498,11 +1585,13 @@ def main():
     try:
         result = orchestrator.execute_complete_workflow()
 
-        if result["status"] == "SUCCESS":
+        if result.get("status", None) == "SUCCESS":
             logger.info("ESCROW SETTLEMENT COMPLETED SUCCESSFULLY")
             return 0
         else:
-            logger.error(f"ESCROW SETTLEMENT FAILED: {result.get('reason', 'Unknown error')}")
+            logger.error(
+                f"ESCROW SETTLEMENT FAILED: {result.get('reason', 'Unknown error')}"
+            )
             return 1
 
     except Exception as e:

@@ -12,7 +12,7 @@ import json
 import hashlib
 import uuid
 import glob
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -29,7 +29,7 @@ class OmegaOmegaPrimeProcessor:
     def __init__(self):
         self.transactions = []
         self.korenet_base = Path("/home/ubuntu/repos/KoreNet")
-        self.timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        self.timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         
     def generate_lick_signature(self, data: dict) -> str:
         """Generate Sovereign LICK signature for transaction"""
@@ -38,7 +38,7 @@ class OmegaOmegaPrimeProcessor:
     
     def generate_universal_lick(self, data: dict) -> str:
         """Generate Universal LICK signature"""
-        payload = json.dumps(data, separators=(',', ':'), sort_keys=True) + str(datetime.utcnow().timestamp())
+        payload = json.dumps(data, separators=(',', ':'), sort_keys=True) + str(datetime.now(timezone.utc).timestamp())
         return hashlib.sha512(payload.encode()).hexdigest()
     
     def generate_esc_anchor(self, txn_id: str) -> dict:
@@ -48,7 +48,7 @@ class OmegaOmegaPrimeProcessor:
             "settlement_hash": hashlib.sha256(f"SETTLE-{txn_id}".encode()).hexdigest(),
             "korechain_block_hash": f"0x{hashlib.sha256(f'BLOCK-{txn_id}'.encode()).hexdigest()[:64]}",
             "posting_hash": hashlib.sha256(f"POST-{txn_id}".encode()).hexdigest(),
-            "timestamp_lineage": datetime.utcnow().isoformat()
+            "timestamp_lineage": datetime.now(timezone.utc).isoformat()
         }
     
     def generate_hb777_packet(self, txn: dict) -> dict:
@@ -56,11 +56,11 @@ class OmegaOmegaPrimeProcessor:
         return {
             "hb777_id": f"HB777-{uuid.uuid4().hex[:8].upper()}",
             "hop_path": [
-                {"hop": 1, "node": "API Gateway", "timestamp": datetime.utcnow().isoformat()},
-                {"hop": 2, "node": "KoreOrchestrator", "timestamp": datetime.utcnow().isoformat()},
-                {"hop": 3, "node": "Settlement Engine", "timestamp": datetime.utcnow().isoformat()},
-                {"hop": 4, "node": "Bank/SWIFT Network", "timestamp": datetime.utcnow().isoformat()},
-                {"hop": 5, "node": "Beneficiary Account", "timestamp": datetime.utcnow().isoformat()}
+                {"hop": 1, "node": "API Gateway", "timestamp": datetime.now(timezone.utc).isoformat()},
+                {"hop": 2, "node": "KoreOrchestrator", "timestamp": datetime.now(timezone.utc).isoformat()},
+                {"hop": 3, "node": "Settlement Engine", "timestamp": datetime.now(timezone.utc).isoformat()},
+                {"hop": 4, "node": "Bank/SWIFT Network", "timestamp": datetime.now(timezone.utc).isoformat()},
+                {"hop": 5, "node": "Beneficiary Account", "timestamp": datetime.now(timezone.utc).isoformat()}
             ],
             "intermediary_timeline": txn.get("routing_path", []),
             "nostro_settlement_mapping": "COMPLETE",
@@ -77,7 +77,7 @@ class OmegaOmegaPrimeProcessor:
             "broadcast_hash": hashlib.sha256(f"ULL-BROADCAST-{txn_id}".encode()).hexdigest(),
             "broadcast_targets": ["KoreChain", "KorePulse", "KoreRouter", "KoreNet Fabric", "Sentinel Ops"],
             "broadcast_status": "COMPLETED",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         }
     
     def apply_apo_visibility(self, txn: dict) -> dict:
@@ -253,7 +253,7 @@ class OmegaOmegaPrimeProcessor:
             "identifiers": identifiers,
             "amount": amount_value,
             "currency": currency,
-            "timestamp": data.get("timestamp") or data.get("generated_at") or datetime.utcnow().isoformat(),
+            "timestamp": data.get("timestamp") or data.get("generated_at") or datetime.now(timezone.utc).isoformat(),
             "source_file": str(source_file.name),
             "apo_status": apo_status,
             "lick_signatures": {
@@ -423,7 +423,7 @@ class OmegaOmegaPrimeProcessor:
         elements.append(Paragraph("OMEGA OMEGA PRIME INFINITY++", title_style))
         elements.append(Paragraph("COMPREHENSIVE TRANSACTION VISIBILITY REPORT", title_style))
         elements.append(Spacer(1, 20))
-        elements.append(Paragraph(f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
+        elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
         elements.append(Paragraph(f"Total Transactions: {len(self.transactions)}", styles['Normal']))
         elements.append(Spacer(1, 10))
         
@@ -479,7 +479,7 @@ class OmegaOmegaPrimeProcessor:
         export_data = {
             "metadata": {
                 "report_type": "OMEGA_OMEGA_PRIME_INFINITY++",
-                "generated_at": datetime.utcnow().isoformat(),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
                 "total_transactions": len(self.transactions),
                 "scope": "ALL_BANKS_ALL_VAULTS_ALL_CORRIDORS_NO_FILTERS"
             },

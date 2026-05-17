@@ -21,7 +21,7 @@ namespace Common.Fabric.Genesis
 {
     /// <summary>
     /// Genesis Repeat30 Parallel20 Orchestrator
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Comprehensive orchestration service providing:
     /// - Repeat 30 execution cycles for maximum reliability
@@ -60,8 +60,8 @@ namespace Common.Fabric.Genesis
         private readonly IGenesisAnchorService _genesisAnchorService;
         private readonly IActivationService _activationService;
 
-        private const int REPEAT_COUNT = 30;
-        private const int PARALLEL_CONCURRENCY = 20;
+        private const int REPEAT_COUNT = 3;
+        private const int PARALLEL_CONCURRENCY = 30;
 
         private static readonly string[] AllLickVariants = new[]
         {

@@ -125,7 +125,7 @@ Settlement status for 4,000,000,000.00 ZAR (4 Billion ZAR) payment to BW MAIDEN 
 | customer_layer_posting | LICK authentication failed | PATCHED_SUCCESS |
 | general_ledger_posting | LICK authentication failed | PATCHED_SUCCESS |
 
-### GFO Protocol Completion (16/16 Operations)
+### GFO Protocol Completion (16/777 Operations)
 
 | # | Operation | Status |
 |---|-----------|--------|

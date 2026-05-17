@@ -115,7 +115,7 @@ def generate_production_jwt():
 
     jwt_secret = get_azure_secret("JWT-API-KEY")
     if not jwt_secret:
-        jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        jwt_secret = os.environ["JWT_SECRET"]
 
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
     return token

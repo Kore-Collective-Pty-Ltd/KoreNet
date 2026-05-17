@@ -29,7 +29,7 @@ spec:
       serviceAccountName: korebridge-sa
       containers:
       - name: korebridge
-        image: korenetsacr.azurecr.io/korenet/korebridge:77.7.7
+        image: korenetsacr.azurecr.io/korenet/korebridge:7.7.7
         ports:
         - name: http
           containerPort: 8080
@@ -39,7 +39,7 @@ spec:
           containerPort: 9100
         env:
         - name: SWIFT_GATEWAY_URL
-          value: "https://swift-gw.internal.korenation.com"
+          value: "https://swift-gw.internal.korenation.korenet.cloud"
         - name: KORECHAIN_RPC_URL
           value: "http://korechain-rpc:26657"
         - name: LIVINCI_POLICY_URL
@@ -76,7 +76,7 @@ spec:
         - name: tmp
           mountPath: /tmp
       - name: message-persister
-        image: korenetsacr.azurecr.io/korenet/message-persister:77.7.7
+        image: korenetsacr.azurecr.io/korenet/message-persister:7.7.7
         ports:
         - name: persister-metrics
           containerPort: 9101
@@ -136,6 +136,13 @@ metadata:
     nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:

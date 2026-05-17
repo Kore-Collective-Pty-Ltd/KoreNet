@@ -1,0 +1,95 @@
+{
+  "xmlns": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+  "FIToFICstmrCdtTrf": {
+    "GrpHdr": {
+      "MsgId": "MX20260425015857D3C145B9",
+      "CreDtTm": "2026-04-25T01:59:00.324722+00:00",
+      "NbOfTxs": "1",
+      "SttlmInf": {
+        "SttlmMtd": "INDA",
+        "ClrSys": {
+          "Cd": "TGT"
+        }
+      }
+    },
+    "CdtTrfTxInf": {
+      "PmtId": {
+        "InstrId": "PACS0082026042583362FA98F1D",
+        "EndToEndId": "KORE-LEG1-04252657/BC43-B663",
+        "UETR": "e0abd94c-7249-409e-8347-3604c6ab26f7",
+        "TxId": "PACS0082026042583362FA98F1D"
+      },
+      "PmtTpInf": {
+        "InstrPrty": "HIGH",
+        "SvcLvl": {
+          "Cd": "SDVA"
+        },
+        "LclInstrm": {
+          "Cd": "SWIFT_MX"
+        },
+        "CtgyPurp": {
+          "Cd": "CASH"
+        }
+      },
+      "IntrBkSttlmAmt": {
+        "Ccy": "USD",
+        "value": "1000000000.00"
+      },
+      "IntrBkSttlmDt": "2026-04-25",
+      "ChrgBr": "OUR",
+      "InstgAgt": {
+        "FinInstnId": {
+          "BICFI": "CITIUS33",
+          "Nm": "Citibank N.A. New York"
+        }
+      },
+      "InstdAgt": {
+        "FinInstnId": {
+          "BICFI": "BWLINANX",
+          "Nm": "Bank Windhoek Limited"
+        }
+      },
+      "Dbtr": {
+        "Nm": "KORE COLLECTIVE PTY LTD",
+        "PstlAdr": {
+          "Ctry": "US"
+        }
+      },
+      "DbtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "CITI-NY-TREASURY-KC-36252001"
+          }
+        }
+      },
+      "DbtrAgt": {
+        "FinInstnId": {
+          "BICFI": "CITIUS33",
+          "Nm": "Citibank N.A. New York"
+        }
+      },
+      "CdtrAgt": {
+        "FinInstnId": {
+          "BICFI": "BWLINANX",
+          "Nm": "Bank Windhoek Limited"
+        }
+      },
+      "Cdtr": {
+        "Nm": "Bank of Windhoek Limited",
+        "PstlAdr": {
+          "Ctry": "NA"
+        }
+      },
+      "CdtrAcct": {
+        "Id": {
+          "Othr": {
+            "Id": "BWL-NOSTRO-USD-8001200345"
+          }
+        }
+      },
+      "RmtInf": {
+        "Ustrd": "/KORE/KORE-LEG1-04252657/BC43-B663/UETR/e0abd94c-7249-409e-8347-3604c6ab26f7/MX/MX20260425015857D3C145B9/USD1000000000/LEG1-CITIUSNY-BWLNA-1BUSD"
+      }
+    }
+  }
+}

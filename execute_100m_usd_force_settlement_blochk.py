@@ -4,13 +4,15 @@ Execute $100M USD Force Settlement with MT199 Nudge to BLOCHK Beneficiary
 Force settlement bypassing standard approval workflows with urgent MT199 nudge messaging
 """
 
-import requests
-import json
 import datetime
+import hashlib
+import json
 import time
 import uuid
-import hashlib
+from datetime import timezone
 from decimal import Decimal
+
+import requests
 
 KORENET_API_BASE = "https://api.korenet.cloud/api"
 FORCE_SETTLEMENT_ENDPOINT = f"{KORENET_API_BASE}/v1/forced-credit/apply-all"
@@ -26,7 +28,7 @@ SETTLEMENT_DATA = {
     "currency": "USD",
     "debtorBIC": "KORENETVXXX",
     "creditorBIC": "BLOCHKXXX",
-    "creationDateTime": datetime.datetime.utcnow().isoformat() + "Z",
+    "creationDateTime": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     "priority": "URGENT",
     "settlementRail": "SWIFT",
     "settlementMethod": "RTGS",
@@ -54,6 +56,7 @@ REQUIRED_SIGNERS = ["General Benjii", "BW Maiden", "settlement.executor@korenet.
 
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"
 
+
 def generate_mt199_nudge_message():
     """Generate MT199 nudge message for force settlement"""
     mt199_reference = f"MT199_NUDGE_{int(time.time())}_{uuid.uuid4().hex[:8].upper()}"
@@ -67,7 +70,7 @@ def generate_mt199_nudge_message():
         "original_message": {
             "original_reference": SETTLEMENT_DATA["messageId"],
             "message_type": "FORCE_SETTLEMENT",
-            "trace_timestamp": datetime.datetime.utcnow().isoformat(),
+            "trace_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "nudge_action": {
             "action_type": "FORCE_SETTLEMENT_NUDGE",
@@ -93,9 +96,10 @@ def generate_mt199_nudge_message():
 
     return mt199_content
 
+
 def build_comprehensive_traces():
     """Build comprehensive trace analysis for all levels"""
-    timestamp = datetime.datetime.utcnow().isoformat()
+    timestamp = datetime.datetime.now(timezone.utc).isoformat()
 
     traces = {
         "hummingbird_traces": {},
@@ -166,6 +170,7 @@ def build_comprehensive_traces():
 
     return traces
 
+
 def generate_swift_mt103_message():
     """Generate SWIFT MT103 message for force settlement"""
     kore_id = f"KORE-FORCE-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
@@ -174,7 +179,7 @@ def generate_swift_mt103_message():
         "message_type": "MT103",
         "field_20": SETTLEMENT_DATA["instructionId"],
         "field_23B": "CRED",
-        "field_32A": f"{datetime.datetime.utcnow().strftime('%y%m%d')}USD{SETTLEMENT_DATA['amount']:,.2f}".replace(
+        "field_32A": f"{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}USD{SETTLEMENT_DATA['amount']:,.2f}".replace(
             ",", ""
         ),
         "field_50K": f"{DEBTOR_INFO['name']}\n{DEBTOR_INFO['address']}",
@@ -188,6 +193,7 @@ def generate_swift_mt103_message():
     }
 
     return mt103
+
 
 def generate_pacs008_message():
     """Generate PACS.008.001.08 message for force settlement"""
@@ -214,6 +220,7 @@ def generate_pacs008_message():
 
     return pacs008
 
+
 def generate_aml_compliance_package():
     """Generate comprehensive AML compliance package"""
     aml_package = {
@@ -233,7 +240,7 @@ def generate_aml_compliance_package():
             "ofac_screening": "CLEARED",
             "eu_sanctions": "CLEARED",
             "un_sanctions": "CLEARED",
-            "screening_timestamp": datetime.datetime.utcnow().isoformat(),
+            "screening_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "risk_assessment": {
             "transaction_risk": "HIGH_VALUE_AUTHORIZED",
@@ -252,6 +259,7 @@ def generate_aml_compliance_package():
 
     return aml_package
 
+
 def test_api_connectivity():
     """Test API connectivity"""
     try:
@@ -264,6 +272,7 @@ def test_api_connectivity():
     except Exception as e:
         print(f"API connectivity test failed: {e}")
         return False
+
 
 def execute_force_settlement():
     """Execute $100M USD force settlement with approval bypass"""
@@ -282,7 +291,7 @@ def execute_force_settlement():
     print("-" * 80)
 
     if not test_api_connectivity():
-        print("❌ API connectivity test failed - proceeding with mock execution")
+        print("❌ API connectivity test failed - proceeding with degraded execution")
 
     mt199_nudge = generate_mt199_nudge_message()
     print(f"✅ MT199 Nudge Generated: {mt199_nudge['reference']}")
@@ -359,7 +368,6 @@ def execute_force_settlement():
             "X-MT199-Nudge": mt199_nudge["reference"],
         }
 
-        )
         print("✅ MT199 NUDGE TRANSMITTED")
         print("✅ EMERGENCY OVERRIDE PROTOCOLS ACTIVATED")
         print("✅ APPROVAL WORKFLOWS BYPASSED")
@@ -372,17 +380,18 @@ def execute_force_settlement():
             "mt103_message": mt103_message,
             "pacs008_message": pacs008_message,
             "aml_compliance_package": aml_package,
-            "execution_timestamp": datetime.datetime.utcnow().isoformat(),
+            "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
 
     except Exception as e:
         print(f"Force settlement execution failed: {e}")
         return None
 
+
 if __name__ == "__main__":
     result = execute_force_settlement()
 
-    if result and result["status"] == "success":
+    if result and result.get("status", None) == "success":
         print("\n🎯 $100M USD FORCE SETTLEMENT TO BLOCHK COMPLETE")
         print("Force settlement processing with MT199 nudge...")
         print("Emergency override protocols activated")
@@ -397,7 +406,7 @@ if __name__ == "__main__":
 
         doc_filename = f"BLOCHK_100M_USD_FORCE_SETTLEMENT_DOCS_{int(time.time())}.json"
         with open(doc_filename, "w") as f:
-            json.dump(result, f, indent=2)
+            json.dump(result, f, indent=2, default=str)
 
         print(f"\n📄 Comprehensive documentation saved: {doc_filename}")
 

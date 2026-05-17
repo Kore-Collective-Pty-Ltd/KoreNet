@@ -1,5 +1,5 @@
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List
 import hashlib
 
@@ -19,7 +19,7 @@ class DualValidator:
             "uetr": uetr,
             "bitcoin_confirmations": bitcoin_confirmations,
             "swift_ack_received": swift_ack_received,
-            "validation_timestamp": datetime.utcnow().isoformat(),
+            "validation_timestamp": datetime.now(timezone.utc).isoformat(),
             "state": "pending",
         }
 
@@ -44,7 +44,7 @@ class DualValidator:
 
     def _generate_validation_proof(self, txid: str, uetr: str) -> str:
         """Generate cryptographic proof of dual validation"""
-        proof_data = f"{txid}{uetr}{datetime.utcnow().isoformat()}"
+        proof_data = f"{txid}{uetr}{datetime.now(timezone.utc).isoformat()}"
         return hashlib.sha256(proof_data.encode()).hexdigest()
 
     def _update_ledger(self, txid: str, uetr: str, validation_result: Dict):
@@ -59,7 +59,7 @@ class DualValidator:
             "bitcoin_confirmations": validation_result["bitcoin_confirmations"],
             "swift_ack_received": validation_result["swift_ack_received"],
             "validation_timestamp": validation_result["validation_timestamp"],
-            "last_updated": datetime.utcnow().isoformat(),
+            "last_updated": datetime.now(timezone.utc).isoformat(),
         }
 
     def get_validation_state(self, txid: str, uetr: str) -> Dict:
@@ -76,7 +76,7 @@ class DualValidator:
         pending = total_transactions - confirmed_both
 
         return {
-            "report_timestamp": datetime.utcnow().isoformat(),
+            "report_timestamp": datetime.now(timezone.utc).isoformat(),
             "total_transactions": total_transactions,
             "confirmed_both": confirmed_both,
             "pending": pending,

@@ -1,0 +1,130 @@
+{
+  "pack_type": "KORE_NATION_SOVEREIGN_GRANT_PACK_ECB_1_7T_EUR",
+  "generation_timestamp": "2026-05-01T22:55:09.548508+00:00",
+  "output_directory": "C:\\Code\\KoreNet\\KoreNet\\ecb_1_7t_sovereign_grant_pack_20260501_225509",
+  "grant_details": {
+    "grant_id": "KORE-GRANT-ECB-20260501-07AAF3E8",
+    "amount": 1700000000000.0,
+    "amount_words": "One Trillion Seven Hundred Billion Euros",
+    "currency": "EUR",
+    "instrument": "Sovereign Binder \u2014 Founding Partner Grant",
+    "uetr": "c8c9f2c9-4f43-4548-bd64-34ad9b26ba89",
+    "kore_id": "KORE-TXN-ECB-20260501225509-975A0C0F",
+    "trn": "TRN-KORE-ECB-GRANT-20260501225509",
+    "block_reference": "Block 07 Genesis",
+    "tenant_id": "KORE-TENANT-ECB-FEB5EDEC"
+  },
+  "token_supply": {
+    "m0": {
+      "name": "KoreSovereign (KSOV)",
+      "type": "M0 \u2014 Base Money / Sovereign Reserve",
+      "chain": "KoreChain (ChainID 7777)",
+      "contract": "0xa2ed5fba1c8a4614ac2e0507ea8bc3a48d909825"
+    },
+    "m1": {
+      "name": "KoreStable (KUSD)",
+      "type": "M1 \u2014 Narrow Money / Settlement Token",
+      "chain": "KoreChain (ChainID 7777)",
+      "contract": "0x5d45c2a9693b4ff5a35e448b2765ca01e7643c8c"
+    }
+  },
+  "recipient": {
+    "entity_name": "European Central Bank",
+    "swift_code": "ECBFDEFFXXX",
+    "kore_id": "KORE-ENT-ECB-7DB45834-1DFD",
+    "treasury_account": "ECB-TREASURY-EUR-SOVEREIGN-001"
+  },
+  "grantor": {
+    "entity": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07",
+    "sovereign_entity": "Kore Nation"
+  },
+  "vault": {
+    "vault_id": "KV-ECB-SOVEREIGN-6ADCE296",
+    "vault_name": "ECB Sovereign Perpetual Vault",
+    "vault_type": "Sovereign Perpetual \u2014 Founding Partner",
+    "escrow_id": "ESC-ECB-20260501-376D4962",
+    "paired_accounts": [
+      {
+        "type": "Primary Treasury",
+        "account": "ECB-TREASURY-EUR-SOVEREIGN-001",
+        "bank": "European Central Bank",
+        "swift": "ECBFDEFFXXX"
+      },
+      {
+        "type": "Settlement Nostro",
+        "account": "NOSTRO-ECB-EUR-53EB3572",
+        "bank": "Kore Nation Sovereign Treasury",
+        "swift": "KORENATNXXX"
+      }
+    ],
+    "paired_wallets": [
+      {
+        "type": "KoreChain M0 Wallet",
+        "address": "0xa2ed5fba1c8a4614ac2e0507ea8bc3a48d909825",
+        "chain": "KoreChain (ChainID 7777)",
+        "token": "KoreSovereign (KSOV)"
+      },
+      {
+        "type": "KoreChain M1 Wallet",
+        "address": "0x5d45c2a9693b4ff5a35e448b2765ca01e7643c8c",
+        "chain": "KoreChain (ChainID 7777)",
+        "token": "KoreStable (KUSD)"
+      }
+    ]
+  },
+  "documents": {
+    "cover_letter": "ECB_Cover_Letter_Founding_Partner_20260501_225509.docx",
+    "cover_letter_pdf": "ECB_Cover_Letter_Founding_Partner_20260501_225509.pdf",
+    "pacs008_xml": "PACS008_KORE-GRANT-ECB-20260501-07AAF3E8_20260501_225509.xml",
+    "pacs008_customer_copy": "ECB_PACS008_Customer_Copy_20260501_225509.docx",
+    "pacs008_customer_copy_pdf": "ECB_PACS008_Customer_Copy_20260501_225509.pdf",
+    "enhanced_blackscreen": "ECB_Enhanced_Blackscreen_KORE-GRANT-ECB-20260501-07AAF3E8_20260501_225509.png",
+    "vault_ops_manual": "ECB_Vault_Ops_Manual_20260501_225509.docx",
+    "vault_ops_manual_pdf": "ECB_Vault_Ops_Manual_20260501_225509.pdf",
+    "sovereign_binder": "ECB_1_7T_EUR_Sovereign_Grant_Pack_Kore_Nation_20260501_225509.pdf"
+  },
+  "vault_pack_certificates": {
+    "vault_certificate": "ECB_Vault_Certificate_20260501_225509.pdf",
+    "settlement_certificate": "ECB_Settlement_Certificate_20260501_225509.pdf",
+    "compliance_certificate": "ECB_Compliance_Certificate_20260501_225509.pdf",
+    "custody_certificate": "ECB_Custody_Certificate_20260501_225509.pdf",
+    "authorization_certificate": "ECB_Authorization_Certificate_20260501_225509.pdf",
+    "blockchain_anchor_certificate": "ECB_Blockchain_Anchor_Certificate_20260501_225509.pdf",
+    "kip_integration_certificate": "ECB_KIP_Integration_Certificate_20260501_225509.pdf"
+  },
+  "signatories": [
+    {
+      "name": "BW Maiden Governor",
+      "role": "Primary Authorizer"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "Sovereign Authority"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Secondary Authorizer"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Legal Notarization"
+    }
+  ],
+  "oversight_scope": [
+    "Deutsche Bundesbank (Germany)",
+    "Banque de France (France)",
+    "Banca d'Italia (Italy)",
+    "Banco de Espana (Spain)",
+    "De Nederlandsche Bank (Netherlands)",
+    "Nationale Bank van Belgie (Belgium)",
+    "Oesterreichische Nationalbank (Austria)",
+    "Banco de Portugal (Portugal)",
+    "Bank of Finland (Finland)",
+    "Bank of Greece (Greece)",
+    "Central Bank of Ireland (Ireland)",
+    "All Eurozone National Central Banks (NCBs)"
+  ],
+  "founding_partner_offer": true,
+  "branding": "Kore Nation"
+}

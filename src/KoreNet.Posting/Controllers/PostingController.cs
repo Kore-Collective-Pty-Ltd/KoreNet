@@ -9,7 +9,7 @@ namespace KoreNet.Posting.Controllers;
 
 /// <summary>
 /// Phase 2: Posting API Controller
-/// Version: 77.7.7 - Bank-Grade Ledger Posting Logic
+/// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
 /// 
 /// Endpoints:
 /// - POST /posting/apply - Apply a posting entry (debit or credit)

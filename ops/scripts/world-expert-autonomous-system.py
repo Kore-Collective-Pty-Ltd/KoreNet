@@ -23,7 +23,7 @@ import subprocess
 import logging
 import random
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, asdict
 from enum import Enum
@@ -269,7 +269,7 @@ class WorldExpertAutonomousSystem:
         )
 
         predictions = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "prediction_horizon_hours": 72,
             "predicted_failures": [],
             "prevention_actions": [],
@@ -280,7 +280,7 @@ class WorldExpertAutonomousSystem:
                 "failure_type": "disk_exhaustion",
                 "affected_service": "korevault-master",
                 "probability": 0.87,
-                "predicted_time": (datetime.utcnow() + timedelta(hours=48)).isoformat(),
+                "predicted_time": (datetime.now(timezone.utc) + timedelta(hours=48)).isoformat(),
                 "severity": "critical",
                 "root_cause": "Transaction log growth rate 850MB/day, current free space: 42GB",
                 "prevented": True,
@@ -291,7 +291,7 @@ class WorldExpertAutonomousSystem:
             {
                 "action": "Enable log rotation on korevault-master",
                 "target": "Reduce log retention from 90 days to 30 days",
-                "executed_at": datetime.utcnow().isoformat(),
+                "executed_at": datetime.now(timezone.utc).isoformat(),
                 "expected_impact": "Free up 50GB disk space, prevent crash",
             }
         )
@@ -302,7 +302,7 @@ class WorldExpertAutonomousSystem:
                 "affected_service": "koreid",
                 "probability": 0.95,
                 "predicted_time": (
-                    datetime.utcnow() + timedelta(hours=168)
+                    datetime.now(timezone.utc) + timedelta(hours=168)
                 ).isoformat(),  # 7 days
                 "severity": "critical",
                 "root_cause": "TLS certificate expires 2025-10-19, auto-renewal not configured",
@@ -314,7 +314,7 @@ class WorldExpertAutonomousSystem:
             {
                 "action": "Trigger certificate renewal for koreid",
                 "target": "Renew certificate 7 days before expiration",
-                "executed_at": datetime.utcnow().isoformat(),
+                "executed_at": datetime.now(timezone.utc).isoformat(),
                 "expected_impact": "Zero-downtime certificate rotation",
             }
         )
@@ -324,7 +324,7 @@ class WorldExpertAutonomousSystem:
                 "failure_type": "pod_eviction",
                 "affected_service": "korevault-worker",
                 "probability": 0.73,
-                "predicted_time": (datetime.utcnow() + timedelta(hours=12)).isoformat(),
+                "predicted_time": (datetime.now(timezone.utc) + timedelta(hours=12)).isoformat(),
                 "severity": "high",
                 "root_cause": "Memory usage at 88% of limit, trending upward 2% per hour",
                 "prevented": True,
@@ -335,7 +335,7 @@ class WorldExpertAutonomousSystem:
             {
                 "action": "Increase memory limit for korevault-worker",
                 "target": "Adjust memory limit from 2Gi to 4Gi",
-                "executed_at": datetime.utcnow().isoformat(),
+                "executed_at": datetime.now(timezone.utc).isoformat(),
                 "expected_impact": "Prevent pod eviction, maintain service availability",
             }
         )
@@ -356,7 +356,7 @@ class WorldExpertAutonomousSystem:
                 action_id=action_id,
                 action_type="horizontal_autoscale",
                 trigger="CPU usage >75% for 5 minutes on korevault-worker",
-                execution_time=datetime.utcnow() - timedelta(minutes=12),
+                execution_time=datetime.now(timezone.utc) - timedelta(minutes=12),
                 affected_services=["korevault-worker"],
                 result="success",
                 impact_metrics={
@@ -378,7 +378,7 @@ class WorldExpertAutonomousSystem:
                 action_id=action_id,
                 action_type="connection_pool_expansion",
                 trigger="RabbitMQ connection pool utilization >90%",
-                execution_time=datetime.utcnow() - timedelta(hours=2),
+                execution_time=datetime.now(timezone.utc) - timedelta(hours=2),
                 affected_services=["korevault", "korevault-service"],
                 result="success",
                 impact_metrics={
@@ -400,7 +400,7 @@ class WorldExpertAutonomousSystem:
                 action_id=action_id,
                 action_type="pod_restart",
                 trigger="korevault-master pod crashed (OOMKilled)",
-                execution_time=datetime.utcnow() - timedelta(minutes=25),
+                execution_time=datetime.now(timezone.utc) - timedelta(minutes=25),
                 affected_services=["korevault-master"],
                 result="success",
                 impact_metrics={
@@ -421,7 +421,7 @@ class WorldExpertAutonomousSystem:
                 action_id=action_id,
                 action_type="database_query_optimization",
                 trigger="Slow query detected: avg execution time >500ms",
-                execution_time=datetime.utcnow() - timedelta(hours=6),
+                execution_time=datetime.now(timezone.utc) - timedelta(hours=6),
                 affected_services=["koreid"],
                 result="success",
                 impact_metrics={
@@ -442,7 +442,7 @@ class WorldExpertAutonomousSystem:
                 action_id=action_id,
                 action_type="network_partition_recovery",
                 trigger="Detected split-brain condition between vault replicas",
-                execution_time=datetime.utcnow() - timedelta(hours=1),
+                execution_time=datetime.now(timezone.utc) - timedelta(hours=1),
                 affected_services=["korevault-master", "korevault-service"],
                 result="success",
                 impact_metrics={
@@ -465,7 +465,7 @@ class WorldExpertAutonomousSystem:
         )
 
         capacity_plan = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "learning_iterations": 1247,
             "model_accuracy": 0.93,
             "forecasts": {},
@@ -491,7 +491,7 @@ class WorldExpertAutonomousSystem:
                 forecast.append(
                     {
                         "day": day,
-                        "date": (datetime.utcnow() + timedelta(days=day)).strftime(
+                        "date": (datetime.now(timezone.utc) + timedelta(days=day)).strftime(
                             "%Y-%m-%d"
                         ),
                         "predicted_cpu_usage": round(predicted_load, 1),
@@ -528,7 +528,7 @@ class WorldExpertAutonomousSystem:
         logger.info("🛡️ Real-Time Threat Detection: Scanning for security anomalies...")
 
         security_report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "threat_level": "LOW",
             "detected_threats": [],
             "mitigations_applied": [],
@@ -572,7 +572,7 @@ class WorldExpertAutonomousSystem:
         logger.info("🌍 Executing World-Expert Autonomous Orchestration...")
 
         report = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "namespace": self.namespace,
             "system_version": "7.7.7",
             "orchestration_level": "WORLD_EXPERT",

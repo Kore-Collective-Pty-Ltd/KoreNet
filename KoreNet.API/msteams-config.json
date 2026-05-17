@@ -15,18 +15,24 @@
           "Settlement": "${MSTEAMS_SETTLEMENT_WEBHOOK}",
           "Compliance": "${MSTEAMS_COMPLIANCE_WEBHOOK}",
           "Ops": "${MSTEAMS_OPS_WEBHOOK}",
-          "GBCC": "${MSTEAMS_GBCC_WEBHOOK}"
+          "GBCC": "${MSTEAMS_GBCC_WEBHOOK}",
+          "Errors": "${MSTEAMS_ERRORS_WEBHOOK}",
+          "PaymentMirror": "${MSTEAMS_PAYMENTMIRROR_WEBHOOK}",
+          "TreasuryOps": "${MSTEAMS_TREASURY_OPS_WEBHOOK}"
         },
         "EmailFallback": {
           "Enabled": true,
-          "DefaultRecipient": "ops@korenet.cloud",
+          "DefaultRecipient": "acbops@korenet.cloud",
           "Channels": {
-            "Ops": "ops@korenet.cloud",
+            "Ops": "acbops@korenet.cloud",
             "GBCC": "gbcc-ops@korenet.cloud",
             "Alerts": "sentinel-ops@korenet.cloud",
-            "Payments": "ops@korenet.cloud",
+            "Errors": "errors@korenet.cloud",
+            "Payments": "acbops@korenet.cloud",
+            "PaymentMirror": "paymentmirror@korenet.cloud",
             "Settlement": "treasury-oversight@korenet.cloud",
-            "Compliance": "compliance@korenet.cloud"
+            "Compliance": "compliance@korenet.cloud",
+            "TreasuryOps": "treasury-oversight@korenet.cloud"
           }
         }
   },

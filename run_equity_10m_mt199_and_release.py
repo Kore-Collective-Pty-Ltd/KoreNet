@@ -3,7 +3,7 @@ import argparse
 import subprocess
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 def run(cmd):
@@ -60,7 +60,7 @@ def main():
     ap.add_argument("--status-json", default="")
     args = ap.parse_args()
 
-    ts = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     mt199_json = f"/tmp/mt199_equity_{ts}.json"
     mt199_pdf = f"/tmp/MT199_Equity_10M_{ts}.pdf"
     release_json = f"/tmp/release_equity_10m_{ts}.json"

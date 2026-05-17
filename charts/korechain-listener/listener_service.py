@@ -18,7 +18,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "korechain-listener",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "networks": networks,
         "tokens": tokens,
     }
@@ -26,7 +26,7 @@ async def health_check():
 
 @app.get("/")
 async def root():
-    return {"message": "KoreChain Listener Service", "version": "77.7.7"}
+    return {"message": "KoreChain Listener Service", "version": "7.7.7"}
 
 
 if __name__ == "__main__":

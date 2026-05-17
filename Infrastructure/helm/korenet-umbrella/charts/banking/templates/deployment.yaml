@@ -2,19 +2,18 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "banking.fullname" . }}
-  labels:
-    {{- include "banking.labels" . | nindent 4 }}
+  labels: {{ include "banking.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "banking.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "banking.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "banking.selectorLabels" . | nindent 8 }}
+      labels: {{ include "banking.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -28,10 +27,16 @@ spec:
             - name: http
               containerPort: {{ .Values.service.targetPort }}
               protocol: TCP
-          {{- if .Values.env }}
-          {{- if kindIs "slice" .Values.env }}
           env:
+            # Operator-supplied extras from .Values.env (rendered FIRST
+            # so that Kubernetes last-one-wins semantics keep the
+            # critical secret-backed env vars below authoritative).
+            {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
+            {{- end }}
+            # Critical secret-backed env vars — always injected regardless of
+            # whether .Values.env is set by the operator. This keeps the
+            # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -92,22 +97,45 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
-          {{- end }}
-          {{- end }}
-          {{- if .Values.livenessProbe }}
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
           volumeMounts:
+            - name: sentinel-config
+              mountPath: /app/config/sentinel
+              readOnly: true
             - name: krpt-config
-              mountPath: /config/krpt
+              mountPath: /app/config/krpt
               readOnly: true
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
-          livenessProbe:
-            {{- toYaml .Values.livenessProbe | nindent 12 }}
-          {{- end }}
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
           {{- if .Values.readinessProbe }}
-          readinessProbe:
-            {{- toYaml .Values.readinessProbe | nindent 12 }}
           {{- end }}
           envFrom:
             - configMapRef:
@@ -119,7 +147,9 @@ spec:
       volumes:
         - name: krpt-config
           configMap:
-            name: korenet-krpt-yaml
+            name: krpt-config-files
+            optional: true
         - name: sentinel-config
           configMap:
-            name: korenet-sentinel-yaml
+            name: sentinel-escalation-files
+            optional: true

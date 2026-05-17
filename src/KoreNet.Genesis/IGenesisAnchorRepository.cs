@@ -5,7 +5,7 @@ namespace KoreNet.Genesis;
 /// <summary>
 /// Repository interface for Genesis Anchor persistence.
 /// INSERT-only operations - no updates or deletes allowed (append-only).
-/// Version: 77.7.7 - Phase 1 Genesis Anchoring
+/// Version: 7.7.7 - Phase 1 Genesis Anchoring
 /// </summary>
 public interface IGenesisAnchorRepository
 {

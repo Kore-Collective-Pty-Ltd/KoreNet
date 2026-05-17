@@ -18,9 +18,9 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
         IHttpClientFactory httpClientFactory)
         : base(
             "Compliance",
-            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.com:443",
+            configuration["Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud:443",
             configuration["ServiceBus:Endpoint"] ?? "korenet-servicebus.servicebus.windows.net",
-            configuration["Redis:ConnectionString"] ?? "redis:6379",
+            configuration["AzureRedis:ConnectionString"] ?? configuration["Redis:ConnectionString"],
             logger)
     {
         _httpClientFactory = httpClientFactory;
@@ -152,13 +152,13 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             _logger.LogWarning(ex, "AML service unavailable, using fallback validation");
         }
 
-        // Fallback: Basic validation when service is unavailable
+        // Fail closed: service unavailable means check cannot pass
         return new ComplianceCheckResult
         {
             CheckType = "AML",
-            Passed = true,
-            RiskScore = 10,
-            Details = "AML screening completed via fallback validation - manual review recommended"
+            Passed = false,
+            RiskScore = 100,
+            Details = "AML screening failed — service unavailable, manual review required before proceeding"
         };
     }
 
@@ -199,12 +199,13 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             _logger.LogWarning(ex, "KYC service unavailable, using fallback validation");
         }
 
+        // Fail closed: service unavailable means check cannot pass
         return new ComplianceCheckResult
         {
             CheckType = "KYC",
-            Passed = true,
-            RiskScore = 15,
-            Details = "KYC verification completed via fallback - manual review recommended"
+            Passed = false,
+            RiskScore = 100,
+            Details = "KYC verification failed — service unavailable, manual review required before proceeding"
         };
     }
 
@@ -244,12 +245,13 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             _logger.LogWarning(ex, "Sanctions service unavailable, using fallback validation");
         }
 
+        // Fail closed: sanctions service unavailable means check cannot pass
         return new ComplianceCheckResult
         {
             CheckType = "SANCTIONS",
-            Passed = true,
-            RiskScore = 5,
-            Details = "Sanctions screening completed via fallback - manual review recommended"
+            Passed = false,
+            RiskScore = 100,
+            Details = "Sanctions screening failed — service unavailable, manual review required before proceeding"
         };
     }
 
@@ -289,12 +291,13 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
             _logger.LogWarning(ex, "PEP service unavailable, using fallback validation");
         }
 
+        // Fail closed: PEP service unavailable means check cannot pass
         return new ComplianceCheckResult
         {
             CheckType = "PEP",
-            Passed = true,
-            RiskScore = 5,
-            Details = "PEP screening completed via fallback - manual review recommended"
+            Passed = false,
+            RiskScore = 100,
+            Details = "PEP screening failed — service unavailable, manual review required before proceeding"
         };
     }
 
@@ -343,8 +346,19 @@ public class ComplianceIntegrationService : FabricIntegrationBase, IComplianceIn
 
     public async Task<ComplianceResponse> GenerateComplianceReportAsync(ComplianceRequest request, CancellationToken ct = default)
     {
-        await Task.CompletedTask;
-        return default!;
+        _logger.LogInformation("Generating compliance report for KoreId: {KoreId}", request.KoreId);
+
+        // Run full compliance validation to build the report
+        var validationResult = await ValidateComplianceAsync(request, ct);
+
+        // Enrich with report metadata
+        validationResult.ComplianceCheckId = await GenerateComplianceIdAsync("REPORT", ct);
+        validationResult.CompletedTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        _logger.LogInformation("Compliance report generated for KoreId: {KoreId}, Compliant: {IsCompliant}",
+            request.KoreId, validationResult.IsCompliant);
+
+        return validationResult;
     }
 
     public async Task<ComplianceResponse> ValidateTransactionAsync(ComplianceRequest request, CancellationToken ct = default)

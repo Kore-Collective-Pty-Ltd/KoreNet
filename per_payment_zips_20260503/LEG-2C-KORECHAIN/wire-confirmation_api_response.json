@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "documentId": "WC-20260503022308-9C4029",
+  "documentType": "WIRE_CONFIRMATION",
+  "branding": "FNB",
+  "registrationNumber": "2020/118214/07",
+  "transactionId": "FNB-LEG-2C-KORECHAIN-20260503-FDE924AF",
+  "wireReference": "WIRE-74959914",
+  "amount": 25000000000,
+  "currency": "ZAR",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:08.6081515Z"
+}

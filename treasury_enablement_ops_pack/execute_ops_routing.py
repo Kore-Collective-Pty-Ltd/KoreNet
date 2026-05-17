@@ -111,6 +111,7 @@ KRPT_TRIGGERS = [
 # OPS ROUTING EXECUTION
 # =============================================================================
 
+
 class OpsRoutingExecutor:
     """
     Executes ops routing workflow after human authorization
@@ -132,16 +133,20 @@ class OpsRoutingExecutor:
             "details": details or {},
         }
         self.audit_log.append(entry)
-        status_icon = "[+]" if status == "SUCCESS" else "[x]" if status == "FAILED" else "[-]"
+        status_icon = (
+            "[+]" if status == "SUCCESS" else "[x]" if status == "FAILED" else "[-]"
+        )
         print(f"{status_icon} {action}: {status}")
 
     def generate_lick_signature(self, payload: str) -> Dict[str, str]:
         """Generate LICK authentication headers"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        
+
         # Get HMAC key from environment or use default
-        hmac_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        hmac_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not hmac_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if hmac_key:
             try:
                 key_bytes = base64.b64decode(hmac_key)
@@ -149,14 +154,12 @@ class OpsRoutingExecutor:
                 key_bytes = hmac_key.encode("utf-8")
         else:
             key_bytes = b"treasury-enablement-ops-routing"
-        
+
         signature_payload = f"{payload}|{timestamp}|{nonce}"
         signature = hmac.new(
-            key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).hexdigest()
-        
+
         return {
             "x-lick-ts": str(timestamp),
             "x-lick-sig": signature,
@@ -217,7 +220,7 @@ class OpsRoutingExecutor:
 
         # Generate LICK headers
         lick_headers = self.generate_lick_signature(json.dumps(email_payload))
-        
+
         headers = {
             "Content-Type": "application/json",
             "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'AUTO_APPROVAL')}",
@@ -227,24 +230,34 @@ class OpsRoutingExecutor:
         # Try to send via KoreNet API
         try:
             url = f"{KORENET_API_URL}/treasury-ops/initiate-outreach"
-            response = requests.post(url, json=email_payload, headers=headers, timeout=30)
-            
+            response = requests.post(
+                url, json=email_payload, headers=headers, timeout=30
+            )
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
-                self.log_action("Send Ops Email via API", "SUCCESS", {
-                    "outreachId": result.get("outreachId"),
-                    "recipient": BANK_CONFIG["treasuryOpsEmail"],
-                })
+                self.log_action(
+                    "Send Ops Email via API",
+                    "SUCCESS",
+                    {
+                        "outreachId": result.get("outreachId"),
+                        "recipient": BANK_CONFIG["treasuryOpsEmail"],
+                    },
+                )
                 return {"success": True, "method": "API", "result": result}
         except requests.exceptions.RequestException as e:
             print(f"   API connection: {e}")
 
         # Fallback: Log for manual send
-        self.log_action("Send Ops Email", "PREPARED_FOR_MANUAL_SEND", {
-            "recipient": BANK_CONFIG["treasuryOpsEmail"],
-            "cc": BANK_CONFIG["relationshipManager"]["email"],
-            "subject": email_payload["subject"],
-        })
+        self.log_action(
+            "Send Ops Email",
+            "PREPARED_FOR_MANUAL_SEND",
+            {
+                "recipient": BANK_CONFIG["treasuryOpsEmail"],
+                "cc": BANK_CONFIG["relationshipManager"]["email"],
+                "subject": email_payload["subject"],
+            },
+        )
 
         # Save email details for manual send
         email_record = {
@@ -260,8 +273,10 @@ class OpsRoutingExecutor:
             "instructions": "Copy email from 05_Ops_Action_Email file and send via ops@korenet.cloud",
         }
 
-        email_record_path = os.path.join(self.output_dir, f"email_send_record_{SESSION_ID}.json")
-        with open(email_record_path, 'w') as f:
+        email_record_path = os.path.join(
+            self.output_dir, f"email_send_record_{SESSION_ID}.json"
+        )
+        with open(email_record_path, "w") as f:
             json.dump(email_record, f, indent=2)
 
         print(f"   Email record saved: {email_record_path}")
@@ -288,7 +303,9 @@ class OpsRoutingExecutor:
                 "accountNumber": BANK_CONFIG["existingAccount"]["accountNumber"],
                 "status": "ACTIVE",
                 "slaHours": trigger["slaHours"],
-                "slaDeadline": (self.timestamp + timedelta(hours=trigger["slaHours"])).isoformat(),
+                "slaDeadline": (
+                    self.timestamp + timedelta(hours=trigger["slaHours"])
+                ).isoformat(),
                 "activatedAt": self.timestamp.isoformat(),
                 "activatedBy": "OpsRoutingExecutor",
                 "humanAckRequired": True,
@@ -303,24 +320,34 @@ class OpsRoutingExecutor:
                     "Authorization": f"Bearer {os.getenv('KORENET_PROD_TOKEN', 'AUTO_APPROVAL')}",
                     **lick_headers,
                 }
-                
+
                 url = f"{KORENET_API_URL}/krpt/trigger/register"
-                response = requests.post(url, json=trigger_payload, headers=headers, timeout=10)
-                
+                response = requests.post(
+                    url, json=trigger_payload, headers=headers, timeout=10
+                )
+
                 if response.status_code in [200, 201, 202]:
-                    self.log_action(f"Activate {trigger['triggerId']}", "SUCCESS", {
-                        "slaDeadline": trigger_payload["slaDeadline"],
-                    })
+                    self.log_action(
+                        f"Activate {trigger['triggerId']}",
+                        "SUCCESS",
+                        {
+                            "slaDeadline": trigger_payload["slaDeadline"],
+                        },
+                    )
                     activated_triggers.append(trigger_payload)
                     continue
             except requests.exceptions.RequestException:
                 pass
 
             # Fallback: Local activation
-            self.log_action(f"Activate {trigger['triggerId']}", "LOCAL_ACTIVATION", {
-                "slaDeadline": trigger_payload["slaDeadline"],
-                "owner": trigger["owner"],
-            })
+            self.log_action(
+                f"Activate {trigger['triggerId']}",
+                "LOCAL_ACTIVATION",
+                {
+                    "slaDeadline": trigger_payload["slaDeadline"],
+                    "owner": trigger["owner"],
+                },
+            )
             activated_triggers.append(trigger_payload)
 
         # Save triggers record
@@ -331,12 +358,18 @@ class OpsRoutingExecutor:
             "triggers": activated_triggers,
         }
 
-        triggers_record_path = os.path.join(self.output_dir, f"krpt_triggers_activated_{SESSION_ID}.json")
-        with open(triggers_record_path, 'w') as f:
+        triggers_record_path = os.path.join(
+            self.output_dir, f"krpt_triggers_activated_{SESSION_ID}.json"
+        )
+        with open(triggers_record_path, "w") as f:
             json.dump(triggers_record, f, indent=2)
 
         print(f"   Triggers record saved: {triggers_record_path}")
-        return {"success": True, "triggersActivated": len(activated_triggers), "record": triggers_record_path}
+        return {
+            "success": True,
+            "triggersActivated": len(activated_triggers),
+            "record": triggers_record_path,
+        }
 
     def update_status_to_ops_routed(self) -> Dict[str, Any]:
         """
@@ -358,10 +391,22 @@ class OpsRoutingExecutor:
             "finalStatus": "TREASURY_OPERATIONAL",
             "workflow": {
                 "PREPARED": {"completed": True, "timestamp": "2025-12-29T11:26:29Z"},
-                "AUTHORIZED": {"completed": True, "timestamp": self.timestamp.isoformat()},
-                "OPS_ROUTED": {"completed": True, "timestamp": datetime.now(timezone.utc).isoformat()},
-                "AWAITING_CONFIRMATION": {"completed": False, "expectedBy": (self.timestamp + timedelta(hours=4)).isoformat()},
-                "TREASURY_OPERATIONAL": {"completed": False, "expectedBy": (self.timestamp + timedelta(hours=48)).isoformat()},
+                "AUTHORIZED": {
+                    "completed": True,
+                    "timestamp": self.timestamp.isoformat(),
+                },
+                "OPS_ROUTED": {
+                    "completed": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                "AWAITING_CONFIRMATION": {
+                    "completed": False,
+                    "expectedBy": (self.timestamp + timedelta(hours=4)).isoformat(),
+                },
+                "TREASURY_OPERATIONAL": {
+                    "completed": False,
+                    "expectedBy": (self.timestamp + timedelta(hours=48)).isoformat(),
+                },
             },
         }
 
@@ -369,7 +414,7 @@ class OpsRoutingExecutor:
 
         # Save status update
         status_path = os.path.join(self.output_dir, f"status_update_{SESSION_ID}.json")
-        with open(status_path, 'w') as f:
+        with open(status_path, "w") as f:
             json.dump(status_update, f, indent=2)
 
         print(f"   Status update saved: {status_path}")
@@ -416,7 +461,7 @@ class OpsRoutingExecutor:
         }
 
         audit_path = os.path.join(self.output_dir, f"audit_trail_{SESSION_ID}.json")
-        with open(audit_path, 'w') as f:
+        with open(audit_path, "w") as f:
             json.dump(audit_trail, f, indent=2)
 
         self.log_action("Generate Audit Trail", "SUCCESS", {"path": audit_path})

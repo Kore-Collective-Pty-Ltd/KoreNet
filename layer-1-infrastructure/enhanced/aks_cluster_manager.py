@@ -27,7 +27,7 @@ import asyncio
 import logging
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
@@ -287,7 +287,7 @@ class AKSClusterManager:
                 pod_count=0,
                 node_count=cluster_config.node_count,
                 health_score=100.0,
-                last_updated=datetime.utcnow(),
+                last_updated=datetime.now(timezone.utc),
             )
 
             duration = time.time() - start_time
@@ -351,13 +351,13 @@ class AKSClusterManager:
                 # Update metrics
                 if cluster_name in self.cluster_metrics:
                     self.cluster_metrics[cluster_name].node_count = target_node_count
-                    self.cluster_metrics[cluster_name].last_updated = datetime.utcnow()
+                    self.cluster_metrics[cluster_name].last_updated = datetime.now(timezone.utc)
 
                 # Record scaling event
                 self.scaling_events.append(
                     {
                         "cluster_name": cluster_name,
-                        "timestamp": datetime.utcnow(),
+                        "timestamp": datetime.now(timezone.utc),
                         "previous_count": cluster_config.node_count,
                         "new_count": target_node_count,
                         "trigger": "manual",
@@ -540,7 +540,7 @@ class AKSClusterManager:
                 pod_count=await self._get_pod_count(cluster_name),
                 node_count=len(cluster.agent_pool_profiles),
                 health_score=health_score,
-                last_updated=datetime.utcnow(),
+                last_updated=datetime.now(timezone.utc),
             )
 
             self.cluster_metrics[cluster_name] = metrics
@@ -671,11 +671,11 @@ class AKSClusterManager:
                     "network_profile": cluster.network_profile.__dict__,
                     "addon_profiles": cluster.addon_profiles,
                 },
-                "backup_timestamp": datetime.utcnow().isoformat(),
+                "backup_timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             # Store backup in blob storage
-            backup_blob_name = f"cluster-backups/{cluster_name}/{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+            backup_blob_name = f"cluster-backups/{cluster_name}/{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
             blob_client = self.blob_client.get_blob_client(
                 container="cluster-backups", blob=backup_blob_name
             )

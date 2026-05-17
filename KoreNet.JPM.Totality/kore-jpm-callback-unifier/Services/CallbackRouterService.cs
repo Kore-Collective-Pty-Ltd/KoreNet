@@ -95,7 +95,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
 
         public async Task<RoutingRuleResult> AddRoutingRuleAsync(RoutingRule rule, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var ruleId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Adding routing rule {RuleId}: {Name}", ruleId, rule.Name);
 
             try
@@ -145,7 +145,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     };
                 }
 
-                var rule = JsonSerializer.Deserialize<RoutingRule>(ruleJson!);
+                var rule = JsonSerializer.Deserialize<RoutingRule>((string)ruleJson!);
                 return new RoutingRuleResult
                 {
                     Success = true,
@@ -198,7 +198,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     var ruleJson = await db.StringGetAsync($"routing:rule:{ruleId}");
                     if (ruleJson.HasValue)
                     {
-                        var rule = JsonSerializer.Deserialize<RoutingRule>(ruleJson!);
+                        var rule = JsonSerializer.Deserialize<RoutingRule>((string)ruleJson!);
                         if (rule != null)
                         {
                             rules.Add(rule);

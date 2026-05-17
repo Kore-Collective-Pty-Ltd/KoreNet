@@ -34,7 +34,7 @@ public class EscrowService : IEscrowService
         return new ServiceResult(true, "Processed successfully", new Dictionary<string, object> { ["operation"] = request.Operation, ["timestamp"] = DateTime.UtcNow });
     }
 
-    public Task<HealthCheckResult> GetHealthAsync() => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow));
+    public Task<HealthCheckResult> GetHealthAsync() => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
 
     public async Task<CreateEscrowResult> CreateEscrowAsync(CreateEscrowRequest request, CancellationToken ct = default)
     {

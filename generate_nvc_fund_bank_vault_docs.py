@@ -6,7 +6,7 @@ Generates comprehensive PDF documentation for NVC Fund Bank perpetual institutio
 
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -19,19 +19,19 @@ import uuid
 
 def generate_certificate_hash(vault_id):
     """Generate SHA256 hash for certificate verification"""
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
     return hashlib.sha256(f"{vault_id}-{timestamp}".encode()).hexdigest()
 
 def generate_compliance_cert_number():
     """Generate compliance certificate number"""
-    date_str = datetime.utcnow().strftime("%Y%m%d")
+    date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"CC-{date_str}-{unique_id}"
 
 def generate_pid_codes():
     """Generate primary and secondary PID codes"""
-    primary = f"PID-NVC-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
-    secondary = f"PID-SEC-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    primary = f"PID-NVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
+    secondary = f"PID-SEC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}"
     return primary, secondary
 
 def generate_verification_hash(vault_id, cert_number):
@@ -40,7 +40,7 @@ def generate_verification_hash(vault_id, cert_number):
 
 def generate_vault_certificate(vault_data):
     """Generate NVC Fund Bank Vault Certificate PDF"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"NVC_Fund_Bank_Vault_Certificate_{timestamp}.pdf"
     
     doc = SimpleDocTemplate(filename, pagesize=letter)
@@ -155,7 +155,7 @@ def generate_vault_certificate(vault_data):
     story.append(Paragraph("Multi-Signature Threshold: 2 of 4", styles['Normal']))
     story.append(Spacer(1, 0.3*inch))
     
-    issue_date = datetime.utcnow().strftime("%B %d, %Y")
+    issue_date = datetime.now(timezone.utc).strftime("%B %d, %Y")
     story.append(Paragraph(f"<b>Issue Date:</b> {issue_date}", styles['Normal']))
     story.append(Paragraph(f"<b>Certificate Hash:</b> {generate_certificate_hash(vault_data['vaultId'])[:32]}...", styles['Normal']))
     story.append(Spacer(1, 0.5*inch))
@@ -180,7 +180,7 @@ def generate_vault_certificate(vault_data):
 
 def generate_nvc_issued_certificate(vault_data):
     """Generate NVC-Issued Certificate PDF"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"NVC_Issued_Certificate_NVC_Fund_Bank_{timestamp}.pdf"
     
     doc = SimpleDocTemplate(filename, pagesize=letter)
@@ -223,7 +223,7 @@ def generate_nvc_issued_certificate(vault_data):
     
     vault_details = [
         ['Vault Identifier:', vault_data['vaultId']],
-        ['Registration Date:', datetime.utcnow().strftime("%B %d, %Y")],
+        ['Registration Date:', datetime.now(timezone.utc).strftime("%B %d, %Y")],
         ['Bank Institution:', 'NVC Fund Bank'],
         ['SWIFT Code:', 'NVCFZAJJ'],
         ['Vault Classification:', 'Perpetual Institutional'],
@@ -312,7 +312,7 @@ def generate_nvc_issued_certificate(vault_data):
 
 def generate_vault_summary(vault_data):
     """Generate NVC Fund Bank Vault Summary PDF"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     filename = f"NVC_Fund_Bank_Vault_Summary_{timestamp}.pdf"
     
     doc = SimpleDocTemplate(filename, pagesize=letter)
@@ -461,7 +461,7 @@ def generate_vault_summary(vault_data):
     story.append(signers_table)
     story.append(Spacer(1, 0.3*inch))
     
-    issue_date = datetime.utcnow().strftime("%B %d, %Y at %H:%M:%S UTC")
+    issue_date = datetime.now(timezone.utc).strftime("%B %d, %Y at %H:%M:%S UTC")
     story.append(Paragraph(f"<b>Document Generated:</b> {issue_date}", styles['Normal']))
     story.append(Paragraph(f"<b>Kore Collective Pty Ltd</b> | Registration: 2020/118214/07", styles['Normal']))
     
@@ -474,8 +474,8 @@ def main():
     print("=" * 80)
     
     vault_data = {
-        'vaultId': f"NVC-FUND-BANK-VAULT-{datetime.utcnow().strftime('%Y%m%d')}",
-        'localBankId': f"NVC-{datetime.utcnow().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+        'vaultId': f"NVC-FUND-BANK-VAULT-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
+        'localBankId': f"NVC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
         'accountNumber': "62123456789",  # NVC Fund Bank account number
         'callableAmount': 50000000000.00,  # 50B USD callable
         'reserveAmount': 10000000000.00,   # 10B USD reserve

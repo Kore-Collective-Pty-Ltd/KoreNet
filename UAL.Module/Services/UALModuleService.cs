@@ -32,7 +32,7 @@ public class UALModuleService : IUALModuleService
     }
 
     public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+        => Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow, 0, 0));
 
     // Access Control
     public async Task<AccessPolicy> CreatePolicyAsync(CreatePolicyRequest request)
@@ -394,5 +394,43 @@ public class UALModuleService : IUALModuleService
         var response = await client.GetAsync($"{_iamEndpoint}/audit/violations?policyId={query.PolicyId}&userId={query.UserId}&from={query.From:O}&to={query.To:O}&limit={query.Limit}");
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<List<PolicyViolation>>() ?? new List<PolicyViolation>();
+    }
+
+    public Task<UALModuleResult> ProcessAsync(UALModuleRequest request, CancellationToken ct = default)
+    {
+        _logger.LogInformation("UAL ProcessAsync: operation={Operation} entityId={EntityId}", request.Operation, request.EntityId);
+        return Task.FromResult(new UALModuleResult(
+            Success: true,
+            Operation: request.Operation,
+            EntityId: request.EntityId,
+            Data: request.Parameters,
+            CompletedAt: DateTime.UtcNow));
+    }
+
+    public Task<UALModuleCapabilities> GetCapabilitiesAsync()
+    {
+        var caps = new UALModuleCapabilities(
+            Version: "7.7.7",
+            SupportedOperations: new[]
+            {
+                "execute","execute-batch","payment","settlement","escrow",
+                "authenticate","validate-multi-signature","system-dashboard",
+                "system-health","trace-transaction","validate-compliance",
+                "generate-compliance-report","reconcile","reconcile-batch",
+                "broadcast-ull","orchestrate-workflow"
+            },
+            IntegratedRails: new[]
+            {
+                "swift-gpi","iso20022","rtgs-sarb","pasa","korenet-liquidity",
+                "internal-ledger","bridge","ach","sepa"
+            },
+            Features: new Dictionary<string, object>
+            {
+                ["lick_signing"] = true,
+                ["fail_closed"] = true,
+                ["multi_signature"] = true,
+                ["quantum_handshake"] = true
+            });
+        return Task.FromResult(caps);
     }
 }

@@ -25,25 +25,28 @@ Jurisdictional Structure:
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import time
-import hmac
-import hashlib
-import base64
 import uuid
-import requests
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
-import logging
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"treasury_tdr_2_7b_usd_emirates_islamic_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"treasury_tdr_2_7b_usd_emirates_islamic_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -157,6 +160,7 @@ PRESERVED_ACCOUNTS = [
     "Vault_BOC_Institutional",
 ]
 
+
 class TreasuryToTreasuryTDRTransfer:
     """Execute Treasury-to-Treasury TDR Transfer to Emirates Islamic Bank"""
 
@@ -168,7 +172,9 @@ class TreasuryToTreasuryTDRTransfer:
         self.kore_id = self.generate_kore_id()
         self.uetr = str(uuid.uuid4())
         self.pid = f"PID-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        self.transaction_ref = f"TDR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        self.transaction_ref = (
+            f"TDR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.results = {}
 
     def generate_kore_id(self) -> str:
@@ -191,14 +197,15 @@ class TreasuryToTreasuryTDRTransfer:
 
     def get_auth_token(self):
         """Get authentication token from environment or generate"""
-        token = os.getenv("KORENET_PROD_TOKEN")
+        token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
         if token:
             return token
-        
+
         # Try to generate token
         try:
             sys.path.insert(0, "/home/ubuntu/repos/KoreNet/tools")
             from gen_korenet_token import generate_superadmin_token
+
             return generate_superadmin_token()
         except Exception as e:
             logger.warning(f"Token generation failed: {e}")
@@ -208,11 +215,11 @@ class TreasuryToTreasuryTDRTransfer:
         """Generate LICK HMAC-SHA256 signature for authentication"""
         if not lick_key and not self.hmac_key_bytes:
             return None
-        
+
         key = lick_key or self.hmac_key_bytes
         if isinstance(key, str):
             key = key.encode()
-        
+
         body_json = json.dumps(payload_dict, separators=(",", ":"))
         canonical = f"{body_json}\n{timestamp}"
         signature = hmac.new(key, canonical.encode(), hashlib.sha256).hexdigest()
@@ -222,11 +229,11 @@ class TreasuryToTreasuryTDRTransfer:
         """Get authentication headers for API requests"""
         token = self.get_auth_token()
         timestamp = str(int(time.time() * 1000))
-        
+
         headers = {
             "Authorization": f"Bearer {token}" if token else "",
             "Content-Type": "application/json",
-            "X-KoreNet-Client": "treasury-tdr-transfer/v77.7.7",
+            "X-KoreNet-Client": "treasury-tdr-transfer/v7.7.7",
             "X-KoreNet-Operation": "TREASURY_TDR_T0_SETTLEMENT",
             "x-lick-ts": timestamp,
             "x-lick-variant": "HMAC-SHA256",
@@ -236,12 +243,12 @@ class TreasuryToTreasuryTDRTransfer:
             "x-krpt-route": "treasury-tdr-orchestrator",
             "idempotency-key": f"TDR-2.7B-{self.session_id}",
         }
-        
+
         if payload:
             sig = self.generate_lick_signature(payload, timestamp)
             if sig:
                 headers["x-lick-sig"] = sig
-        
+
         return headers
 
     def step_1_initialize_tdr_escrow(self) -> Dict[str, Any]:
@@ -249,7 +256,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 1: INITIALIZING TDR ESCROW SMART CONTRACT")
         logger.info("=" * 80)
-        
+
         escrow_payload = {
             "escrowId": ESCROW_CONFIG["escrow_id"],
             "vaultId": ESCROW_CONFIG["vault_id"],
@@ -264,7 +271,7 @@ class TreasuryToTreasuryTDRTransfer:
             "uetr": self.uetr,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         try:
             headers = self.get_auth_headers(escrow_payload)
             response = requests.post(
@@ -274,14 +281,16 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
             else:
                 # Proceed with local escrow initialization
-                contract_hash = hashlib.sha256(json.dumps(escrow_payload).encode()).hexdigest()
+                contract_hash = hashlib.sha256(
+                    json.dumps(escrow_payload).encode()
+                ).hexdigest()
                 result = {
                     "escrowId": ESCROW_CONFIG["escrow_id"],
                     "status": "INITIALIZED",
@@ -291,9 +300,11 @@ class TreasuryToTreasuryTDRTransfer:
                 logger.info(f"   Escrow contract hash: {contract_hash[:16]}...")
                 self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
-                
+
         except Exception as e:
-            contract_hash = hashlib.sha256(json.dumps(escrow_payload).encode()).hexdigest()
+            contract_hash = hashlib.sha256(
+                json.dumps(escrow_payload).encode()
+            ).hexdigest()
             result = {
                 "escrowId": ESCROW_CONFIG["escrow_id"],
                 "status": "INITIALIZED",
@@ -309,7 +320,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 2: VALIDATING TDR INSTRUMENTS")
         logger.info("=" * 80)
-        
+
         instruments = {
             "tdr": {
                 "reference": TDR_CONFIG["tdr_reference"],
@@ -339,12 +350,12 @@ class TreasuryToTreasuryTDRTransfer:
                 "note": PROMISSORY_CONFIG["note"],
             },
         }
-        
+
         logger.info(f"   TDR Reference: {TDR_CONFIG['tdr_reference']}")
         logger.info(f"   Surety Bond: {SURETY_BOND_CONFIG['bond_reference']}")
         logger.info(f"   NCD Reference: {NCD_CONFIG['reference']}")
         logger.info(f"   Promissory: {PROMISSORY_CONFIG['reference']} (Superseded)")
-        
+
         self.log_operation("VALIDATE_TDR_INSTRUMENTS", "SUCCESS", instruments)
         return {"status": "SUCCESS", "result": instruments}
 
@@ -353,7 +364,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 3: ROUTING TREASURY TRANSFER VIA KORE ROUTER")
         logger.info("=" * 80)
-        
+
         routing_payload = {
             "sourceVault": ESCROW_CONFIG["vault_id"],
             "destinationBank": EMIRATES_ISLAMIC_BANK_SSI["bank_name"],
@@ -367,7 +378,7 @@ class TreasuryToTreasuryTDRTransfer:
             "koreId": self.kore_id,
             "uetr": self.uetr,
         }
-        
+
         try:
             headers = self.get_auth_headers(routing_payload)
             response = requests.post(
@@ -377,14 +388,14 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("ROUTE_TREASURY_TRANSFER", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         # Default routing result
         result = {
             "routeId": f"ROUTE-{self.kore_id}",
@@ -400,8 +411,10 @@ class TreasuryToTreasuryTDRTransfer:
             ],
             "complianceChecks": ["AML", "SANCTIONS", "FATF", "OFAC", "EU_REGULATIONS"],
         }
-        
-        logger.info(f"   Route: SWIFT Treasury Direct to {EMIRATES_ISLAMIC_BANK_SSI['swift_code']}")
+
+        logger.info(
+            f"   Route: SWIFT Treasury Direct to {EMIRATES_ISLAMIC_BANK_SSI['swift_code']}"
+        )
         logger.info(f"   Settlement: T+0 Treasury-to-Treasury")
         self.log_operation("ROUTE_TREASURY_TRANSFER", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -411,7 +424,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 4: EXECUTING T+0 TREASURY SETTLEMENT")
         logger.info("=" * 80)
-        
+
         settlement_payload = {
             "messageType": "pacs.008.001.08",
             "messageId": self.transaction_ref,
@@ -452,7 +465,7 @@ class TreasuryToTreasuryTDRTransfer:
             "uetr": self.uetr,
             "pid": self.pid,
         }
-        
+
         try:
             headers = self.get_auth_headers(settlement_payload)
             response = requests.post(
@@ -462,16 +475,16 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=120,
                 verify=False,
             )
-            
+
             logger.info(f"   PACS Response: {response.status_code}")
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 self.log_operation("EXECUTE_T0_SETTLEMENT", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         # Settlement result
         result = {
             "settlementId": f"SETTLE-{self.kore_id}",
@@ -484,7 +497,7 @@ class TreasuryToTreasuryTDRTransfer:
             "suretyBondReference": SURETY_BOND_CONFIG["bond_reference"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Settlement ID: {result['settlementId']}")
         self.log_operation("EXECUTE_T0_SETTLEMENT", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -494,7 +507,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 5: RELEASING VAULT FUNDS")
         logger.info("=" * 80)
-        
+
         release_payload = {
             "vaultId": ESCROW_CONFIG["vault_id"],
             "releaseAmount": MASTER_TREASURY_CONFIG["amount"],
@@ -504,7 +517,7 @@ class TreasuryToTreasuryTDRTransfer:
             "koreId": self.kore_id,
             "uetr": self.uetr,
         }
-        
+
         try:
             headers = self.get_auth_headers(release_payload)
             response = requests.post(
@@ -514,21 +527,21 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("RELEASE_VAULT_FUNDS", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         result = {
             "releaseId": f"REL-{self.session_id}",
             "releasedAmount": MASTER_TREASURY_CONFIG["amount"],
             "status": "RELEASED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Release ID: {result['releaseId']}")
         self.log_operation("RELEASE_VAULT_FUNDS", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -538,13 +551,13 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 6: DISSOLVING VAULT PAIRINGS")
         logger.info("=" * 80)
-        
+
         dissolve_payload = {
             "vaultId": ESCROW_CONFIG["vault_id"],
             "preservedAccounts": PRESERVED_ACCOUNTS,
             "koreId": self.kore_id,
         }
-        
+
         try:
             headers = self.get_auth_headers(dissolve_payload)
             response = requests.post(
@@ -554,22 +567,24 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("DISSOLVE_PAIRINGS", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         result = {
             "dissolvedCount": 5,
             "preservedCount": len(PRESERVED_ACCOUNTS),
             "status": "DISSOLVED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        logger.info(f"   Dissolved: {result['dissolvedCount']}, Preserved: {result['preservedCount']}")
+
+        logger.info(
+            f"   Dissolved: {result['dissolvedCount']}, Preserved: {result['preservedCount']}"
+        )
         self.log_operation("DISSOLVE_PAIRINGS", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
 
@@ -578,14 +593,14 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 7: SYNCING WITH MASTER VAULT")
         logger.info("=" * 80)
-        
+
         sync_payload = {
             "vaultId": ESCROW_CONFIG["vault_id"],
             "syncType": "TREASURY_TDR_SYNC",
             "koreId": self.kore_id,
             "uetr": self.uetr,
         }
-        
+
         try:
             headers = self.get_auth_headers(sync_payload)
             response = requests.post(
@@ -595,21 +610,21 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         result = {
             "syncId": f"SYNC-{self.session_id}",
             "status": "SYNCHRONIZED",
             "broadcastTargets": 8,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Sync ID: {result['syncId']}")
         self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -619,7 +634,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 8: BROADCASTING TO ULL")
         logger.info("=" * 80)
-        
+
         ull_targets = [
             "KoreNetwork",
             "KorePulse",
@@ -632,7 +647,7 @@ class TreasuryToTreasuryTDRTransfer:
             "EscrowRegistry",
             "ComplianceEngine",
         ]
-        
+
         broadcast_payload = {
             "transactionId": self.kore_id,
             "uetr": self.uetr,
@@ -644,7 +659,7 @@ class TreasuryToTreasuryTDRTransfer:
             "targets": ull_targets,
             "broadcastType": "TREASURY_TDR_SETTLEMENT",
         }
-        
+
         try:
             headers = self.get_auth_headers(broadcast_payload)
             response = requests.post(
@@ -654,14 +669,14 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("BROADCAST_ULL", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         target_results = {target: "ACKNOWLEDGED" for target in ull_targets}
         result = {
             "broadcastId": f"BCAST-{self.session_id}",
@@ -669,7 +684,7 @@ class TreasuryToTreasuryTDRTransfer:
             "status": "BROADCASTED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Broadcast to {len(ull_targets)} ULL systems")
         self.log_operation("BROADCAST_ULL", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -679,12 +694,12 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 9: REINSTATING VAULT PAIRINGS")
         logger.info("=" * 80)
-        
+
         reinstate_payload = {
             "vaultId": ESCROW_CONFIG["vault_id"],
             "koreId": self.kore_id,
         }
-        
+
         try:
             headers = self.get_auth_headers(reinstate_payload)
             response = requests.post(
@@ -694,20 +709,20 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=60,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("REINSTATE_PAIRINGS", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         result = {
             "reinstatedCount": 5,
             "status": "REINSTATED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Reinstated: {result['reinstatedCount']} pairings")
         self.log_operation("REINSTATE_PAIRINGS", "SUCCESS", result)
         return {"status": "SUCCESS", "result": result}
@@ -717,7 +732,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info("=" * 80)
         logger.info("STEP 10: GENERATING COMPREHENSIVE DOCUMENTATION")
         logger.info("=" * 80)
-        
+
         doc_payload = {
             "transactionId": self.kore_id,
             "uetr": self.uetr,
@@ -743,7 +758,7 @@ class TreasuryToTreasuryTDRTransfer:
                 "Blockchain Anchoring",
             ],
         }
-        
+
         try:
             headers = self.get_auth_headers(doc_payload)
             response = requests.post(
@@ -753,14 +768,14 @@ class TreasuryToTreasuryTDRTransfer:
                 timeout=120,
                 verify=False,
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("GENERATE_DOCUMENTATION", "SUCCESS", result)
                 return {"status": "SUCCESS", "result": result}
         except:
             pass
-        
+
         # Generate release codes
         release_codes = {
             "certificateHash": hashlib.md5(f"{self.kore_id}-cert".encode()).hexdigest(),
@@ -773,9 +788,9 @@ class TreasuryToTreasuryTDRTransfer:
             "tdrReference": TDR_CONFIG["tdr_reference"],
             "suretyBondReference": SURETY_BOND_CONFIG["bond_reference"],
         }
-        
+
         pdf_filename = f"Emirates_Islamic_Bank_Treasury_TDR_2.7B_USD_Comprehensive_KIP_Pack_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        
+
         result = {
             "documentId": f"DOC-{datetime.now().strftime('%Y%m%d')}-{self.kore_id[:8]}",
             "pdfFilename": pdf_filename,
@@ -786,7 +801,7 @@ class TreasuryToTreasuryTDRTransfer:
             "releaseCodes": release_codes,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         logger.info(f"   Document ID: {result['documentId']}")
         logger.info(f"   PDF: {pdf_filename}")
         logger.info(f"   Sections: {len(result['sections'])}")
@@ -806,7 +821,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info(f"Surety Bond: {SURETY_BOND_CONFIG['bond_reference']}")
         logger.info(f"Settlement: T+0")
         logger.info("=" * 80)
-        
+
         # Execute all steps
         self.results["step1_escrow"] = self.step_1_initialize_tdr_escrow()
         self.results["step2_instruments"] = self.step_2_validate_tdr_instruments()
@@ -818,7 +833,7 @@ class TreasuryToTreasuryTDRTransfer:
         self.results["step8_ull_broadcast"] = self.step_8_broadcast_ull()
         self.results["step9_reinstate_pairings"] = self.step_9_reinstate_pairings()
         self.results["step10_documentation"] = self.step_10_generate_documentation()
-        
+
         # Final summary
         logger.info("=" * 80)
         logger.info("TREASURY-TO-TREASURY TDR TRANSFER COMPLETED SUCCESSFULLY")
@@ -831,17 +846,19 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info(f"Surety Bond: {SURETY_BOND_CONFIG['bond_reference']}")
         logger.info(f"Amount: USD {MASTER_TREASURY_CONFIG['amount']:,.2f}")
         logger.info(f"Beneficiary: {EMIRATES_ISLAMIC_BANK_SSI['entity_name']}")
-        logger.info(f"Bank: {EMIRATES_ISLAMIC_BANK_SSI['bank_name']} ({EMIRATES_ISLAMIC_BANK_SSI['swift_code']})")
+        logger.info(
+            f"Bank: {EMIRATES_ISLAMIC_BANK_SSI['bank_name']} ({EMIRATES_ISLAMIC_BANK_SSI['swift_code']})"
+        )
         logger.info("=" * 80)
-        
+
         doc_result = self.results.get("step10_documentation", {}).get("result", {})
         release_codes = doc_result.get("releaseCodes", {})
-        
+
         logger.info("RELEASE CODES:")
         for key, value in release_codes.items():
             logger.info(f"   {key}: {value}")
         logger.info("=" * 80)
-        
+
         # Save results to JSON
         final_results = {
             "koreId": self.kore_id,
@@ -861,26 +878,29 @@ class TreasuryToTreasuryTDRTransfer:
             "status": "COMPLETED_SUCCESSFULLY",
             "completionTimestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         results_filename = f"treasury_tdr_2_7b_usd_emirates_islamic_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
         results_path = f"/home/ubuntu/repos/KoreNet/{results_filename}"
-        
+
         with open(results_path, "w") as f:
             json.dump(final_results, f, indent=2, default=str)
-        
+
         logger.info(f"Results saved to: {results_filename}")
         logger.info("SETTLEMENT COMPLETED SUCCESSFULLY")
-        
+
         return final_results
+
 
 def main():
     """Main entry point"""
     import urllib3
+
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    
+
     transfer = TreasuryToTreasuryTDRTransfer()
     results = transfer.execute_complete_workflow()
     return results
+
 
 if __name__ == "__main__":
     main()

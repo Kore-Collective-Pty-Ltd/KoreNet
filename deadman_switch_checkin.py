@@ -6,7 +6,7 @@ Posts a check-in to prevent automatic fund withdrawal triggers
 import requests
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Configuration
 # Try local development API first, then production
@@ -54,7 +54,7 @@ def post_checkin():
     print("=" * 80)
     print("🔐 DEAD MAN SWITCH CHECK-IN")
     print("=" * 80)
-    print(f"⏰ Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"👤 User: {USER_ID}")
     print()
     

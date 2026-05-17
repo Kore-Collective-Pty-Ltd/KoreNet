@@ -78,7 +78,7 @@ class ComprehensiveCardResyncProduction:
     def get_lick_headers(self, body_dict: dict):
         """Get LICK authentication headers for production API calls"""
         body = json.dumps(body_dict, separators=(",", ":"))  # compact JSON
-        ts = str(int(datetime.utcnow().timestamp()))  # current UNIX timestamp
+        ts = str(int(datetime.now(timezone.utc).timestamp()))  # current UNIX timestamp
 
         sig = self.generate_lick_signature(body, ts, "hex")
         if not sig:
@@ -159,7 +159,7 @@ class ComprehensiveCardResyncProduction:
     def log_operation(self, operation_type, status, details):
         """Log operation for comprehensive reporting"""
         log_entry = {
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "operation_type": operation_type,
             "status": status,
             "details": details,
@@ -176,7 +176,7 @@ class ComprehensiveCardResyncProduction:
             "bankName": "Capitec Business",
             "swiftCode": "CABLZAJJ",
             "accountNumber": "1053597150",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountHolder": "KORE COLLECTIVE (PTY)LTD",
             "accountType": "business",
         }
@@ -196,7 +196,7 @@ class ComprehensiveCardResyncProduction:
 
             print("ðŸ”— Step 1: Resyncing bank account pairing...")
             pairing_payload = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-PAIR",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-PAIR",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": capitec_account_details["accountNumber"],
@@ -367,7 +367,7 @@ class ComprehensiveCardResyncProduction:
         try:
             print("ðŸ’³ Resyncing Wise card pairing...")
             wise_pairing_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-WISE",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-WISE",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": "GB13TRWI23080192461400",
@@ -449,7 +449,7 @@ class ComprehensiveCardResyncProduction:
         try:
             print("ðŸ’³ Resyncing Tyme/Morrison card pairing...")
             tyme_pairing_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-TYME",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-TYME",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": "1560706447",
@@ -534,7 +534,7 @@ class ComprehensiveCardResyncProduction:
         try:
             print("ðŸ'³ Resyncing SARAH BETH THOMPSON card pairing...")
             sarah_pairing_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-SARAH",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-SARAH",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": "BE29TRWI23080192461401",
@@ -615,7 +615,7 @@ class ComprehensiveCardResyncProduction:
         try:
             print("ðŸ'³ Resyncing BW MAIDEN card pairing...")
             bw_pairing_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-BW",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-BW",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": "63143136273",
@@ -697,7 +697,7 @@ class ComprehensiveCardResyncProduction:
         try:
             print("ðŸ'³ Resyncing ABD E JOUBERT card pairing...")
             ej_pairing_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-EJ",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-EJ",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": "62424051332",
@@ -766,7 +766,7 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         card_load_request = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-LOAD",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-LOAD",
             "amount": 1000000,
             "currency": "ZAR",
             "targetAccount": card_info.get(
@@ -885,7 +885,7 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         transfer_request = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-XFER",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-XFER",
             "amount": 1000000,
             "currency": "ZAR",
             "targetAccount": account_info["account_number"],
@@ -1011,7 +1011,7 @@ class ComprehensiveCardResyncProduction:
             print(f"\nðŸ”“ Releasing funds from {vault_name} ({vault_id})")
 
             release_request = {
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-REL",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-REL",
                 "amount": 1000000,
                 "currency": "ZAR",
                 "targetAccount": self.master_vault_id,
@@ -1104,7 +1104,7 @@ class ComprehensiveCardResyncProduction:
         print("=" * 60)
 
         sync_request = {
-            "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-SYNC",
+            "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-SYNC",
             "amount": 1000000,
             "currency": "ZAR",
             "targetAccount": self.master_vault_id,
@@ -1215,7 +1215,7 @@ class ComprehensiveCardResyncProduction:
             init_request = {
                 "cardId": card_info["card_id"],
                 "features": initialization_features,
-                "koreId": f"KORE-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-INIT",
+                "koreId": f"KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-INIT",
             }
 
             headers = self.get_lick_headers(init_request)
@@ -1291,7 +1291,7 @@ class ComprehensiveCardResyncProduction:
         print("\nðŸ“„ GENERATING COMPREHENSIVE OPERATIONS REPORT")
         print("=" * 60)
 
-        timestamp = datetime.utcnow()
+        timestamp = datetime.now(timezone.utc)
         filename = f"COMPREHENSIVE_CARD_RESYNC_REPORT_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
         filepath = os.path.join(os.getcwd(), filename)
 
@@ -1454,7 +1454,7 @@ class ComprehensiveCardResyncProduction:
         """Execute comprehensive card resync workflow"""
         print("ðŸš€ STARTING COMPREHENSIVE CARD RESYNC PRODUCTION WORKFLOW")
         print("=" * 80)
-        print(f"â° Started at: {datetime.utcnow().isoformat()}Z")
+        print(f"â° Started at: {datetime.now(timezone.utc).isoformat()}Z")
         print(f"ðŸŒ Environment: PRODUCTION")
         print(f"ðŸ¦ Master Vault: {self.master_vault_id}")
         print(

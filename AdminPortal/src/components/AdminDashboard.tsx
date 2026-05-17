@@ -37,10 +37,12 @@ interface ClusterRegion {
   label: string;
   pods: number;
   healthy: number;
-  status: 'healthy' | 'degraded' | 'offline';
+  status: 'healthy' | 'degraded' | 'offline' | 'loading';
   latency: number;
   lastCheck: Date;
 }
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 interface ActivityEntry {
   id: number;
@@ -58,6 +60,36 @@ interface OrchestratorStatus {
   path: string;
 }
 
+interface AgentFleetEntry {
+  appId: string;
+  name: string;
+  title: string;
+  slug: string;
+  teamsEnabled: boolean;
+  copilotEnabled: boolean;
+  graphApiConfigured: boolean;
+  serviceBusConfigured: boolean;
+  eventHubEnabled: boolean;
+  dashboardLinked: boolean;
+  topologyLinked: boolean;
+  webhookConfigured: boolean;
+  commandCount: number;
+  environment: string;
+  controlPlanes: string[];
+}
+
+interface AgentFleetSnapshot {
+  environment: string;
+  totalAgents: number;
+  teamsEnabled: number;
+  copilotEnabled: number;
+  graphApiConfigured: boolean;
+  serviceBusConfigured: boolean;
+  eventHubEnabled: boolean;
+  dashboardLinked: number;
+  fleet: AgentFleetEntry[];
+}
+
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   'Finance': <ArrowUpDown size={14} />,
   'Blockchain': <Layers size={14} />,
@@ -68,7 +100,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserAction }) => {
   const navigate = useNavigate();
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [metrics, setMetrics] = useState<SystemMetrics>({
     totalUsers: 0,
@@ -94,9 +126,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const [signalRConnected, setSignalRConnected] = useState(false);
+  const [fleetSnapshot, setFleetSnapshot] = useState<AgentFleetSnapshot | null>(null);
 
   const loadMetrics = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/metrics`, {
@@ -123,7 +156,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadClusters = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/clusters`, {
@@ -139,7 +172,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadActivities = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/activity?limit=20`, {
@@ -155,7 +188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
   }, []);
 
   const loadOrchestrationStatus = useCallback(async () => {
-    const apiBase = process.env.REACT_APP_API_URL || 'https://api.korenet.cloud';
+    const apiBase = API_BASE_URL;
     const token = localStorage.getItem('korenet_admin_token');
     try {
       const res = await fetch(`${apiBase}/api/v1/admin/orchestration/status`, {
@@ -179,12 +212,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
     }
   }, []);
 
+  const loadFleetTopology = useCallback(async () => {
+    const apiBase = API_BASE_URL;
+    const token = localStorage.getItem('korenet_admin_token');
+    try {
+      const res = await fetch(`${apiBase}/api/dashboard/agent-fleet`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const fleet = (data.fleet ?? data.Fleet ?? []).map((entry: Record<string, unknown>) => ({
+        appId: String(entry.appId ?? entry.AppId ?? ''),
+        name: String(entry.name ?? entry.Name ?? ''),
+        title: String(entry.title ?? entry.Title ?? ''),
+        slug: String(entry.slug ?? entry.Slug ?? ''),
+        teamsEnabled: Boolean(entry.teamsEnabled ?? entry.TeamsEnabled),
+        copilotEnabled: Boolean(entry.copilotEnabled ?? entry.CopilotEnabled),
+        graphApiConfigured: Boolean(entry.graphApiConfigured ?? entry.GraphApiConfigured),
+        serviceBusConfigured: Boolean(entry.serviceBusConfigured ?? entry.ServiceBusConfigured),
+        eventHubEnabled: Boolean(entry.eventHubEnabled ?? entry.EventHubEnabled),
+        dashboardLinked: Boolean(entry.dashboardLinked ?? entry.DashboardLinked),
+        topologyLinked: Boolean(entry.topologyLinked ?? entry.TopologyLinked),
+        webhookConfigured: Boolean(entry.webhookConfigured ?? entry.WebhookConfigured),
+        commandCount: Number(entry.commandCount ?? entry.CommandCount ?? 0),
+        environment: String(entry.environment ?? entry.Environment ?? 'Production'),
+        controlPlanes: Array.isArray(entry.controlPlanes ?? entry.ControlPlanes)
+          ? ((entry.controlPlanes ?? entry.ControlPlanes) as string[])
+          : [],
+      }));
+
+      setFleetSnapshot({
+        environment: String(data.environment ?? data.Environment ?? 'Production'),
+        totalAgents: Number(data.totalAgents ?? data.TotalAgents ?? fleet.length),
+        teamsEnabled: Number(data.teamsEnabled ?? data.TeamsEnabled ?? fleet.filter((entry: AgentFleetEntry) => entry.teamsEnabled).length),
+        copilotEnabled: Number(data.copilotEnabled ?? data.CopilotEnabled ?? fleet.filter((entry: AgentFleetEntry) => entry.copilotEnabled).length),
+        graphApiConfigured: Boolean(data.graphApiConfigured ?? data.GraphApiConfigured),
+        serviceBusConfigured: Boolean(data.serviceBusConfigured ?? data.ServiceBusConfigured),
+        eventHubEnabled: Boolean(data.eventHubEnabled ?? data.EventHubEnabled),
+        dashboardLinked: Number(data.dashboardLinked ?? data.DashboardLinked ?? fleet.filter((entry: AgentFleetEntry) => entry.dashboardLinked).length),
+        fleet,
+      });
+    } catch {
+      // Keep current fleet snapshot if the endpoint is unavailable.
+    }
+  }, []);
+
   const refreshAll = useCallback(async () => {
     setIsRefreshing(true);
-    await Promise.all([loadMetrics(), loadClusters(), loadActivities(), loadOrchestrationStatus()]);
+    await Promise.all([loadMetrics(), loadClusters(), loadActivities(), loadOrchestrationStatus(), loadFleetTopology()]);
     setLastRefresh(new Date());
     setIsRefreshing(false);
-  }, [loadMetrics, loadClusters, loadActivities, loadOrchestrationStatus]);
+  }, [loadMetrics, loadClusters, loadActivities, loadOrchestrationStatus, loadFleetTopology]);
 
   useEffect(() => {
     onUserAction('Viewing admin dashboard');
@@ -232,6 +311,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
 
   const onlineCount = orchStatus.filter(s => s.status === 'online').length;
   const totalCount = orchStatus.length;
+  const fleetEntries = (fleetSnapshot?.fleet ?? []).slice(0, 8);
+  const enabledControlPlanes = fleetSnapshot?.fleet.reduce((planes, entry) => {
+    entry.controlPlanes.forEach(controlPlane => planes.add(controlPlane));
+    return planes;
+  }, new Set<string>()) ?? new Set<string>();
 
   return (
     <div className="admin-dashboard">
@@ -346,6 +430,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
             <span className="metric-subtitle">Awaiting action</span>
           </div>
         </div>
+        <div className="metric-card">
+          <div className="metric-icon"><Layers className="icon" /></div>
+          <div className="metric-content">
+            <h3>Agent Fleet</h3>
+            <div className="metric-value">{fleetSnapshot?.totalAgents ?? 0}</div>
+            <span className="metric-subtitle">{fleetSnapshot?.copilotEnabled ?? 0} Copilot · {fleetSnapshot?.teamsEnabled ?? 0} Teams</span>
+          </div>
+        </div>
       </div>
 
       {/* Main Content Row */}
@@ -427,6 +519,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
                   <p>No active alerts — platform operating at full capacity</p>
                 </div>
               </div>
+            )}
+          </div>
+        </div>
+
+        <div className="content-section fleet-section">
+          <h3>🧭 Fleet Control Plane</h3>
+          <div className="fleet-summary">
+            <div className="fleet-summary-card">
+              <span className="fleet-summary-label">Environment</span>
+              <strong>{fleetSnapshot?.environment ?? 'Unknown'}</strong>
+            </div>
+            <div className="fleet-summary-card">
+              <span className="fleet-summary-label">Graph API</span>
+              <strong>{fleetSnapshot?.graphApiConfigured ? 'Configured' : 'Pending'}</strong>
+            </div>
+            <div className="fleet-summary-card">
+              <span className="fleet-summary-label">Service Bus</span>
+              <strong>{fleetSnapshot?.serviceBusConfigured ? 'Connected' : 'Pending'}</strong>
+            </div>
+            <div className="fleet-summary-card">
+              <span className="fleet-summary-label">Event Hub</span>
+              <strong>{fleetSnapshot?.eventHubEnabled ? 'Enabled' : 'Disabled'}</strong>
+            </div>
+          </div>
+
+          <div className="fleet-control-planes">
+            {[...enabledControlPlanes].sort((left, right) => left.localeCompare(right)).map(controlPlane => (
+              <span key={controlPlane} className="fleet-chip">{controlPlane}</span>
+            ))}
+          </div>
+
+          <div className="fleet-agent-list">
+            {fleetEntries.length === 0 ? (
+              <div className="fleet-empty">Fleet topology is not reporting yet.</div>
+            ) : (
+              fleetEntries.map(entry => (
+                <div key={entry.appId || entry.slug} className="fleet-agent-row">
+                  <div className="fleet-agent-meta">
+                    <strong>{entry.name}</strong>
+                    <span>{entry.title}</span>
+                  </div>
+                  <div className="fleet-agent-state">
+                    <span>{entry.commandCount} commands</span>
+                    <span>{entry.topologyLinked ? 'Topology linked' : 'Topology pending'}</span>
+                    <span>{entry.dashboardLinked ? 'Dashboard linked' : 'Dashboard pending'}</span>
+                  </div>
+                </div>
+              ))
             )}
           </div>
         </div>

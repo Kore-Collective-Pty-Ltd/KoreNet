@@ -7,7 +7,7 @@ KoreNet certificate, Vault summary, and SSI documentation
 
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter, A4
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -101,7 +101,7 @@ def generate_black_screen_png():
     
     draw.text((100, y_pos), f"STATUS: ACTIVE | TYPE: PERPETUAL CALLABLE", fill=green, font=font_medium)
     y_pos += 50
-    draw.text((100, y_pos), f"CREATED: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", fill=green, font=font_small)
+    draw.text((100, y_pos), f"CREATED: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", fill=green, font=font_small)
     
     output_path = os.path.join(OUTPUT_DIR, "hire_one_vet_vault_blackscreen.png")
     img.save(output_path)
@@ -240,7 +240,7 @@ def generate_ledger_proof_of_funds_pdf():
     story.append(Spacer(1, 0.3*inch))
     
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
-    story.append(Paragraph(f"Notarized At: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
+    story.append(Paragraph(f"Notarized At: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", styles['Normal']))
     story.append(Spacer(1, 0.2*inch))
     
     signatures = [
@@ -411,7 +411,7 @@ def generate_jpmorgan_vault_certificate_pdf():
     story.append(Spacer(1, 0.4*inch))
     
     story.append(Paragraph(
-        f"This certificate is issued on {datetime.utcnow().strftime('%B %d, %Y')} and confirms the establishment "
+        f"This certificate is issued on {datetime.now(timezone.utc).strftime('%B %d, %Y')} and confirms the establishment "
         f"and activation of the above-referenced vault account. This document serves as official confirmation of "
         f"the banking relationship between JP Morgan Chase Bank N.A. and {ORGANIZATION}.",
         body_style
@@ -427,7 +427,7 @@ def generate_jpmorgan_vault_certificate_pdf():
         ["Senior Vice President", "Chief Compliance Officer"],
         ["JP Morgan Chase Bank N.A.", "JP Morgan Chase Bank N.A."],
         ["", ""],
-        [f"Date: {datetime.utcnow().strftime('%Y-%m-%d')}", f"Certificate #: {COMPLIANCE_CERT_NUM}"],
+        [f"Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d')}", f"Certificate #: {COMPLIANCE_CERT_NUM}"],
     ]
     
     sig_table = Table(sig_data, colWidths=[3*inch, 3*inch])
@@ -519,7 +519,7 @@ def generate_korenet_vault_certificate_pdf():
         ["Custodian:", CUSTODIAN],
         ["Jurisdiction:", JURISDICTION],
         ["Vault Type:", "Sovereign Perpetual Callable"],
-        ["Created:", datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')],
+        ["Created:", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')],
     ]
     
     vault_id_table = Table(vault_id_data, colWidths=[2*inch, 4*inch])
@@ -683,7 +683,7 @@ def generate_korenet_vault_certificate_pdf():
     story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
     story.append(Paragraph(
         f"This certificate has been digitally notarized and blockchain-anchored on "
-        f"{datetime.utcnow().strftime('%B %d, %Y at %H:%M:%S UTC')}. The notarization "
+        f"{datetime.now(timezone.utc).strftime('%B %d, %Y at %H:%M:%S UTC')}. The notarization "
         f"provides cryptographic proof of the vault's creation and configuration.",
         body_style
     ))
@@ -694,7 +694,7 @@ def generate_korenet_vault_certificate_pdf():
         ["", "Kore Society Sovereign DAO Cooperative"],
         ["", "General Benjii, Military Operations"],
         ["", "Notary Public, KoreNet Certification Authority"],
-        ["Notarization Date:", datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')],
+        ["Notarization Date:", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')],
         ["Blockchain Network:", "KoreNet Enterprise Blockchain"],
         ["Block Anchor:", BLOCKCHAIN_ANCHOR],
     ]
@@ -1008,7 +1008,7 @@ def generate_ssi_documentation_pdf():
         ["Signing Public Key", public_key_signing[:64]],
         ["Encryption Public Key", public_key_encryption[:64]],
         ["Key Algorithm", "Ed25519 (Signing), X25519 (Encryption)"],
-        ["Key Generation Date", datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')],
+        ["Key Generation Date", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')],
         ["Key Status", "ACTIVE"],
     ]
     
@@ -1091,7 +1091,7 @@ def generate_ssi_documentation_pdf():
         ["Blockchain Network", "KoreNet Enterprise Blockchain"],
         ["Anchor Transaction ID", BLOCKCHAIN_ANCHOR],
         ["Block Number", str(uuid.uuid4().int % 1000000)],
-        ["Timestamp", datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')],
+        ["Timestamp", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')],
         ["Anchor Hash", hashlib.sha256(BLOCKCHAIN_ANCHOR.encode()).hexdigest()[:32].upper()],
         ["Verification URL", f"https://explorer.korenet.cloud/tx/{BLOCKCHAIN_ANCHOR}"],
     ]

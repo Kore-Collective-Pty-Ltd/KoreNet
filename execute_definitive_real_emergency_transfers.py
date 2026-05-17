@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 DEFINITIVE REAL EMERGENCY TRANSFERS
 Using Azure Service Principal + Production JWT Secret + All 4 Methods
@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import uuid
+from datetime import timezone
 
 import jwt
 import requests
@@ -21,13 +22,13 @@ from azure.keyvault.secrets import SecretClient
 API_BASE_URL = "https://api.korenet.cloud/api"
 FABRIC_GRPC_URL = "fabric.korenet.cloud:443"
 
-PRODUCTION_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def setup_azure_authentication():
     """Setup Azure Service Principal authentication"""
     try:
-        azure_sp_json = os.getenv("Azure_Service_Principal", "")
+        azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
             print("âŒ Azure Service Principal credentials not available")
             return None
@@ -85,8 +86,8 @@ def generate_production_jwt_token():
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=24),
-            "iat": datetime.datetime.utcnow(),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=24),
+            "iat": datetime.datetime.now(timezone.utc),
             "sub": "bryan@korenet.cloud",
             "name": "Bryan Maiden",
             "username": "bryan@korenet.cloud",
@@ -227,7 +228,7 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
         try:
             print(f"\nðŸ”„ Executing {transfer['name']} with LICK authentication...")
 
-            timestamp = int(datetime.datetime.utcnow().timestamp() * 1000)
+            timestamp = int(datetime.datetime.now(timezone.utc).timestamp() * 1000)
             body_json = json.dumps(transfer["payload"], separators=(",", ":"))
             signature = generate_lick_signature(body_json, timestamp, hmac_key)
 
@@ -291,8 +292,8 @@ def method_3_direct_api_calls(jwt_token):
 
     tokens_to_try = [
         ("Generated Production JWT", jwt_token),
-        ("Environment JWT_BEARER", os.getenv("JWT_BEARER", "")),
-        ("Environment KORENET_PROD_TOKEN", os.getenv("KORENET_PROD_TOKEN", "")),
+        ("Environment JWT_BEARER", os.getenv("JWT_BEARER")),
+        ("Environment KORENET_PROD_TOKEN", os.getenv("KORENET_PROD_TOKEN")),
     ]
 
     transfers = [
@@ -455,7 +456,7 @@ def method_4_fabric_grpc_service(hmac_key, jwt_token):
             "audit_tags": ["org=KORE", "env=prod", "team=payments"],
         }
 
-        timestamp = int(datetime.datetime.utcnow().timestamp() * 1000)
+        timestamp = int(datetime.datetime.now(timezone.utc).timestamp() * 1000)
         body_json = json.dumps(luke_payload, separators=(",", ":"))
         canonical_string = body_json + "\n" + str(timestamp)
         signature = hmac.new(

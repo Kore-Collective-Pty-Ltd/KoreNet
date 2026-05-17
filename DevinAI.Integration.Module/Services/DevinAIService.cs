@@ -156,7 +156,7 @@ public class DevinAIService : IDevinAIService
     public Task<DevinAIHealth> GetServiceHealthAsync()
     {
         _logger.LogInformation("PRODUCTION: Getting Devin AI service health");
-        return Task.FromResult(new DevinAIHealth(true, "77.7.7", _sessions.Count, _tasks.Count, DateTime.UtcNow));
+        return Task.FromResult(new DevinAIHealth(true, "7.7.7", _sessions.Count, _tasks.Count, DateTime.UtcNow));
     }
 
     public Task<UsageReport> GetUsageReportAsync(DateTime from, DateTime to)

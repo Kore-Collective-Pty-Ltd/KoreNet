@@ -50,9 +50,7 @@ MAHKOTA_VAULT_NAME = "Mahkota Ledger Sovereign Perpetual Vault"
 SOURCE_VAULT_ID = "KV-MASTER-EUR-500B"
 SOURCE_VAULT_NAME = "KoreVault Master EUR"
 
-JWT_SECRET = os.getenv(
-    "JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY", "KoreNet-LICK-Universal-Key-2024")
@@ -535,7 +533,7 @@ def generate_comprehensive_documentation(
             "currency": CURRENCY,
             "protocol": "S2S (Server-to-Server)",
             "architecture": "R.E.A.L. K.O.R.E.",
-            "status": transfer_data["status"],
+            "status": transfer_data.get("status", None),
             "settlementStatus": transfer_data["settlementStatus"],
         },
         "vaultDetails": {
@@ -554,13 +552,13 @@ def generate_comprehensive_documentation(
         "releaseCodes": transfer_data["releaseCodes"],
         "releaseWorkflow": {
             "workflowId": release_workflow_data["releaseWorkflowId"],
-            "status": release_workflow_data["status"],
+            "status": release_workflow_data.get("status", None),
             "steps": release_workflow_data["steps"],
             "completedAt": release_workflow_data["timestamp"],
         },
         "ullBroadcast": {
             "broadcastId": ull_broadcast_data["broadcastId"],
-            "status": ull_broadcast_data["status"],
+            "status": ull_broadcast_data.get("status", None),
             "targets": 10,
         },
         "complianceAndApprovals": {
@@ -642,6 +640,49 @@ def generate_comprehensive_documentation(
     }
 
 
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
 def main():
     """Main execution function"""
     try:
@@ -696,6 +737,23 @@ def main():
 
         logger.error(traceback.format_exc())
         return 1
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

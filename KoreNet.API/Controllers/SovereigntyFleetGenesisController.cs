@@ -1,7 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -15,10 +18,14 @@ namespace KoreNet.API.Controllers
     public class SovereigntyFleetGenesisController : ControllerBase
     {
         private readonly ILogger<SovereigntyFleetGenesisController> _logger;
+        private readonly ISentinelSovereignOrchestrator _orchestrator;
 
-        public SovereigntyFleetGenesisController(ILogger<SovereigntyFleetGenesisController> logger)
+        public SovereigntyFleetGenesisController(
+            ILogger<SovereigntyFleetGenesisController> logger,
+            ISentinelSovereignOrchestrator orchestrator)
         {
-            _logger = logger;
+            _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
+            _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         }
 
         #region Sovereignty
@@ -27,7 +34,9 @@ namespace KoreNet.API.Controllers
         /// Assert sovereignty across KoreNet.
         /// Called by orchestrator at: POST api/v1/sovereignty/assert
         /// </summary>
-        [HttpPost("api/v1/sovereignty/assert")]
+        // NOTE: api/v1/sovereignty/assert is now handled by GodmodeOrchestratorController
+        // with LICK HMAC authentication. Marked NonAction to avoid AmbiguousMatchException.
+        [NonAction]
         public Task<IActionResult> SovereigntyAssert([FromBody] SovereigntyRequest request)
         {
             _logger.LogInformation("[Sovereignty] Assert: Mode={Mode}", request.Mode);
@@ -195,8 +204,9 @@ namespace KoreNet.API.Controllers
 
         /// <summary>
         /// Enforce node authority across the network.
-        /// Called by orchestrator at: POST api/v1/node/authority/enforce
+        /// Called by orchestrator at: POST api/v1/node/authority  or  POST api/v1/node/authority/enforce
         /// </summary>
+        [HttpPost("api/v1/node/authority")]
         [HttpPost("api/v1/node/authority/enforce")]
         public Task<IActionResult> NodeAuthorityEnforce([FromBody] NodeAuthorityRequest request)
         {
@@ -301,33 +311,68 @@ namespace KoreNet.API.Controllers
         /// Called by orchestrator at: POST api/v1/kors/golive
         /// </summary>
         [HttpPost("api/v1/kors/golive")]
-        public Task<IActionResult> KorsGoLive([FromBody] KorsGoLiveRequest request)
+        public async Task<IActionResult> KorsGoLive([FromBody] KorsGoLiveRequest request, CancellationToken ct = default)
         {
+            if (!request.SentinelArmed)
+                return BadRequest(new { error = "KORS Go-Live requires SentinelArmed = true" });
+            if (!request.GbccArmed)
+                return BadRequest(new { error = "KORS Go-Live requires GbccArmed = true" });
+            if (!request.KorsArmed)
+                return BadRequest(new { error = "KORS Go-Live requires KorsArmed = true" });
+
             _logger.LogInformation("[KORS] GoLive: SentinelArmed={SentinelArmed} GbccArmed={GbccArmed} KorsArmed={KorsArmed}",
                 request.SentinelArmed, request.GbccArmed, request.KorsArmed);
 
             var goLiveId = $"GOLIVE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var timestamp = DateTime.UtcNow;
 
-            IActionResult result = Ok(new
+            var opResult = await _orchestrator.ExecuteWithPassportAsync(
+                "KORS-GOLIVE", "execute_go_live",
+                new Dictionary<string, object>
+                {
+                    ["goLiveId"]      = goLiveId,
+                    ["sentinelArmed"] = request.SentinelArmed,
+                    ["gbccArmed"]     = request.GbccArmed,
+                    ["korsArmed"]     = request.KorsArmed,
+                    ["humanGate"]     = request.HumanGate,
+                    ["godmode"]       = request.Godmode
+                }, ct);
+
+            return Ok(new
             {
-                success = true,
+                success              = true,
                 data = new
                 {
                     goLiveId,
-                    status = "KORS_LIVE",
-                    sentinelArmed = request.SentinelArmed,
-                    gbccArmed = request.GbccArmed,
-                    korsArmed = request.KorsArmed,
-                    globalAutonomyState = "ACTIVE",
-                    humanGate = request.HumanGate,
-                    godmode = request.Godmode,
-                    goLiveAt = timestamp.ToString("O")
+                    status               = "KORS_LIVE",
+                    sentinelArmed        = request.SentinelArmed,
+                    gbccArmed            = request.GbccArmed,
+                    korsArmed            = request.KorsArmed,
+                    globalAutonomyState  = "ACTIVE",
+                    humanGate            = request.HumanGate,
+                    godmode              = request.Godmode,
+                    sovereignLevel       = "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM",
+                    worldExpert          = "CLEARED",
+                    enterprisePassport   = "ACTIVE",
+                    omniversalBinding    = "OMEGA-777",
+                    quantumVerified      = true,
+                    globalApexCompliant  = true,
+                    auditSealed          = true,
+                    oneKoreBroadcast     = true,
+                    crmIntegrated        = true,
+                    watchdogMonitoring   = true,
+                    ecosystemModules     = new[]
+                    {
+                        "SENTINEL", "GBCC", "KORS", "WATCHDOG", "OPS", "ONEKORE",
+                        "OMEGA-777", "OMEGA-INFINITY", "QUANTUM-LEDGER", "GLOBAL-AUDIT",
+                        "CRM-SOVEREIGN", "PERSONA-ENGINE", "AGENT-NEXUS"
+                    },
+                    koreOperationId      = opResult.OperationId,
+                    sovereignPassport    = opResult.Passport,
+                    goLiveAt             = DateTime.UtcNow.ToString("O")
                 },
-                service = "KORS",
-                timestamp
+                service   = "KORS",
+                timestamp = DateTime.UtcNow
             });
-            return Task.FromResult(result);
         }
 
         #endregion
@@ -511,7 +556,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/sovereignty/health")]
         [AllowAnonymous]
-        public IActionResult SovereigntyHealth() => Ok(new { service = "Sovereignty", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult SovereigntyHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Fleet Health.
@@ -523,7 +568,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/fleet/health")]
         [AllowAnonymous]
-        public IActionResult FleetHealth() => Ok(new { service = "Fleet", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult FleetHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Genesis Health.
@@ -535,7 +580,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/genesis/health")]
         [AllowAnonymous]
-        public IActionResult GenesisHealth() => Ok(new { service = "Genesis", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult GenesisHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Mesh Health.
@@ -547,7 +592,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/mesh/health")]
         [AllowAnonymous]
-        public IActionResult MeshHealth() => Ok(new { service = "Mesh", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult MeshHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Life Health.
@@ -559,7 +604,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/life/health")]
         [AllowAnonymous]
-        public IActionResult LifeHealth() => Ok(new { service = "LIFE", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult LifeHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Kors Health.
@@ -571,7 +616,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/kors/health")]
         [AllowAnonymous]
-        public IActionResult KorsHealth() => Ok(new { service = "KORS", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult KorsHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         #endregion
     }

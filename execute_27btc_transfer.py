@@ -7,22 +7,16 @@ Execute 27 BTC transfer using correct payload format based on validation errors
 """
 
 
-import requests
-
-import json
-
-import jwt
-
 import datetime
-
 import hashlib
-
+import json
+import time
 import uuid
 
-import time
+import jwt
+import requests
 
-
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -145,7 +139,7 @@ def execute_27btc_transfer():
 
             print("✅ TRANSFER REQUEST ACCEPTED!")
 
-            print(f"Response: {json.dumps(result, indent=2)}")
+            print(f"Response: {json.dumps(result, indent=2, default=str)}")
 
             tx_hash = (
                 result.get("transactionHash")
@@ -201,7 +195,7 @@ def execute_27btc_transfer():
 
                 error_data = response.json()
 
-                print(f"Error details: {json.dumps(error_data, indent=2)}")
+                print(f"Error details: {json.dumps(error_data, indent=2, default=str)}")
 
             except:
 
@@ -330,24 +324,17 @@ Execute 27 BTC transfer using correct payload format based on validation errors
 """
 
 
-import requests
-
-import json
-
-import jwt
-
 import datetime
-
 import hashlib
-
+import json
+import os
+import time
 import uuid
 
-import time
+import jwt
+import requests
 
-import os
-
-
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -474,7 +461,7 @@ def execute_27btc_transfer():
 
             print("✅ TRANSFER REQUEST ACCEPTED!")
 
-            print(f"Response: {json.dumps(result, indent=2)}")
+            print(f"Response: {json.dumps(result, indent=2, default=str)}")
 
             tx_hash = (
                 result.get("transactionHash")
@@ -530,7 +517,7 @@ def execute_27btc_transfer():
 
                 error_data = response.json()
 
-                print(f"Error details: {json.dumps(error_data, indent=2)}")
+                print(f"Error details: {json.dumps(error_data, indent=2, default=str)}")
 
             except:
 

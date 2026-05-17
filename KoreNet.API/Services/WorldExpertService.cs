@@ -275,6 +275,40 @@ namespace KoreNet.API.Services
             }
             return metrics;
         }
+
+        private async Task<JsonElement> PostToFabricDataAsync(string endpoint, object body, string capabilityName)
+        {
+            var client = _httpClientFactory.CreateClient("WorldExpert");
+            try
+            {
+                var payload = JsonSerializer.Serialize(body);
+                var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+                var response = await client.PostAsync($"{FabricDataBaseUrl}{endpoint}", content);
+                response.EnsureSuccessStatusCode();
+                var json = await response.Content.ReadAsStringAsync();
+                return JsonSerializer.Deserialize<JsonElement>(json);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to reach Fabric.Data for {Capability}", capabilityName);
+                throw new InvalidOperationException($"{capabilityName} requires real Fabric.Data API integration. Service unavailable.", ex);
+            }
+        }
+
+        public async Task<JsonElement> LickAuthenticateAsync(LickAuthenticateRequest request)
+            => await PostToFabricDataAsync("/api/world-expert/lick/authenticate", request, "LICK authentication");
+
+        public async Task<JsonElement> UvVisibilityAsync(UvVisibilityRequest request)
+            => await PostToFabricDataAsync("/api/world-expert/uv/visibility", request, "UV visibility");
+
+        public async Task<JsonElement> GfoExecuteAsync(GfoExecuteRequest request)
+            => await PostToFabricDataAsync("/api/world-expert/gfo/execute", request, "GFO execution");
+
+        public async Task<JsonElement> CrossIntegrationSyncAsync(CrossIntegrationSyncRequest request)
+            => await PostToFabricDataAsync("/api/world-expert/cross-integration/sync", request, "cross-integration sync");
+
+        public async Task<JsonElement> OrchestratorExecuteAsync(OrchestratorExecuteRequest request)
+            => await PostToFabricDataAsync("/api/world-expert/orchestrator/execute", request, "orchestrator execution");
     }
 
     public class WorldExpertRequest
@@ -407,5 +441,43 @@ namespace KoreNet.API.Services
         public double PerformanceScore { get; set; }
         public double InnovationIndex { get; set; }
         public DateTime Timestamp { get; set; }
+    }
+
+    public class LickAuthenticateRequest
+    {
+        public string KoreId { get; set; } = "";
+        public string AuthMode { get; set; } = "standard";
+        public string Passphrase { get; set; } = "";
+    }
+
+    public class UvVisibilityRequest
+    {
+        public string KoreId { get; set; } = "";
+        public string VisibilityMode { get; set; } = "full";
+        public string ApoTarget { get; set; } = "";
+    }
+
+    public class GfoExecuteRequest
+    {
+        public string KoreId { get; set; } = "";
+        public string[] Operations { get; set; } = Array.Empty<string>();
+        public bool DryRun { get; set; } = false;
+        public string AuthorityLevel { get; set; } = "";
+    }
+
+    public class CrossIntegrationSyncRequest
+    {
+        public string KoreId { get; set; } = "";
+        public string[] Targets { get; set; } = Array.Empty<string>();
+        public string SyncMode { get; set; } = "full";
+    }
+
+    public class OrchestratorExecuteRequest
+    {
+        public string KoreId { get; set; } = "";
+        public string WorkflowType { get; set; } = "";
+        public bool EscrowContract { get; set; } = false;
+        public bool KoreRouter { get; set; } = false;
+        public Dictionary<string, object> Parameters { get; set; } = new();
     }
 }

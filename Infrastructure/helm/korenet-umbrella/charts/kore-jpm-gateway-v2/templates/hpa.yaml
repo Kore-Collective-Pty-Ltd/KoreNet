@@ -3,8 +3,7 @@ apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
   name: {{ include "kore-jpm-gateway-v2.fullname" . }}
-  labels:
-    {{- include "kore-jpm-gateway-v2.labels" . | nindent 4 }}
+  labels: {{ include "kore-jpm-gateway-v2.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1

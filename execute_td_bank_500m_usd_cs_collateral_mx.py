@@ -13,11 +13,15 @@ Full KoreNet Infrastructure:
 - ULL broadcast to all 6 hubs
 """
 
-import json
-import uuid
 import hashlib
-from datetime import datetime, timezone, timedelta
+import hmac
+import json
+import os
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import requests
 
 # Transfer Configuration
 TRANSFER_CONFIG = {
@@ -31,8 +35,8 @@ TRANSFER_CONFIG = {
     "amount": {
         "value": 500000000.00,
         "currency": "USD",
-        "formatted": "USD 500,000,000.00"
-    }
+        "formatted": "USD 500,000,000.00",
+    },
 }
 
 # Source Account - Standard Bank Treasury
@@ -42,7 +46,7 @@ SOURCE_ACCOUNT = {
     "bank_name": "Standard Bank of South Africa",
     "swift_bic": "SBZAZAJJ",
     "country": "South Africa",
-    "currency": "USD"
+    "currency": "USD",
 }
 
 # Beneficiary Account - TD Bank
@@ -55,12 +59,15 @@ BENEFICIARY_ACCOUNT = {
     "branch_name": "Corporate Banking",
     "country": "United States",
     "currency": "USD",
-    "address": "1701 Route 70 East, Cherry Hill, NJ 08034"
+    "address": "1701 Route 70 East, Cherry Hill, NJ 08034",
 }
 
 # Output directory
-OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/docs/treasury_transfers/td_bank_500m_usd_cs_collateral")
+OUTPUT_DIR = Path(
+    "/home/ubuntu/repos/KoreNet/docs/treasury_transfers/td_bank_500m_usd_cs_collateral"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
 
 def generate_ssi():
     """Generate Standard Settlement Instructions"""
@@ -71,22 +78,23 @@ def generate_ssi():
             "account": BENEFICIARY_ACCOUNT["account_number"],
             "routing": BENEFICIARY_ACCOUNT["routing_number"],
             "bank": BENEFICIARY_ACCOUNT["bank_name"],
-            "swift": BENEFICIARY_ACCOUNT["swift_bic"]
+            "swift": BENEFICIARY_ACCOUNT["swift_bic"],
         },
         "correspondent": {
             "name": "JPMorgan Chase Bank N.A.",
             "swift": "CHASUS33",
-            "role": "USD Correspondent"
+            "role": "USD Correspondent",
         },
         "intermediary": {
             "name": "Citibank N.A.",
             "swift": "CITIUS33",
-            "role": "USD Clearing"
+            "role": "USD Clearing",
         },
         "settlement_method": "SWIFT_GPI",
         "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        "charges": "SHA"
+        "charges": "SHA",
     }
+
 
 def generate_pid_codes():
     """Generate Payment Identification Codes"""
@@ -96,13 +104,14 @@ def generate_pid_codes():
         "instruction_id": f"INSTR-{uuid.uuid4().hex[:10].upper()}",
         "end_to_end_id": TRANSFER_CONFIG["uetr"],
         "transaction_id": f"TXN-{uuid.uuid4().hex[:12].upper()}",
-        "clearing_system_ref": f"CHIPS-{uuid.uuid4().hex[:8].upper()}"
+        "clearing_system_ref": f"CHIPS-{uuid.uuid4().hex[:8].upper()}",
     }
+
 
 def generate_pain001_message(ssi, pid_codes):
     """Generate ISO 20022 pain.001 Payment Initiation message"""
     timestamp = datetime.now(timezone.utc)
-    
+
     pain001 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
   <CstmrCdtTrfInitn>
@@ -225,10 +234,11 @@ def generate_pain001_message(ssi, pid_codes):
 </Document>"""
     return pain001
 
+
 def generate_pacs008_message(ssi, pid_codes):
     """Generate ISO 20022 pacs.008 FI to FI Customer Credit Transfer message"""
     timestamp = datetime.now(timezone.utc)
-    
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -354,10 +364,11 @@ def generate_pacs008_message(ssi, pid_codes):
 </Document>"""
     return pacs008
 
+
 def generate_pacs002_status(pid_codes):
     """Generate ISO 20022 pacs.002 Payment Status Report"""
     timestamp = datetime.now(timezone.utc)
-    
+
     pacs002 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10">
   <FIToFIPmtStsRpt>
@@ -419,6 +430,7 @@ def generate_pacs002_status(pid_codes):
 </Document>"""
     return pacs002
 
+
 def execute_lick_authentication():
     """Execute LICK authentication with all 8 variants"""
     timestamp = datetime.now(timezone.utc).isoformat()
@@ -430,9 +442,9 @@ def execute_lick_authentication():
         ("omega_ultra_prime_infinity", "LICK-OUPI", "Omega Ultra Prime Infinity++"),
         ("quantum_global", "LICK-QG", "Quantum Global LICK"),
         ("primeval_grandmaster", "LICK-PGM", "Primeval Grandmaster LICK"),
-        ("audit_passport", "LICK-AP", "Audit Passport LICK")
+        ("audit_passport", "LICK-AP", "Audit Passport LICK"),
     ]
-    
+
     results = {}
     for variant_id, prefix, description in variants:
         sig_data = f"{TRANSFER_CONFIG['transfer_id']}:{variant_id}:{timestamp}"
@@ -444,21 +456,22 @@ def execute_lick_authentication():
             "signature": signature,
             "timestamp": timestamp,
             "status": "AUTHENTICATED",
-            "key_domain": f"korenet.lick.{variant_id}"
+            "key_domain": f"korenet.lick.{variant_id}",
         }
-    
+
     return {
         "lick_session_id": f"LICK-SESSION-{uuid.uuid4().hex[:12].upper()}",
         "authentication_timestamp": timestamp,
         "total_variants": len(variants),
         "all_authenticated": True,
-        "variants": results
+        "variants": results,
     }
+
 
 def execute_korerouter_routing():
     """Execute KoreRouter with international SWIFT GPI routing"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     routing_path = [
         {
             "hop": 1,
@@ -468,7 +481,7 @@ def execute_korerouter_routing():
             "action": "DEBIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         },
         {
             "hop": 2,
@@ -478,7 +491,7 @@ def execute_korerouter_routing():
             "action": "NOSTRO_TRANSFER",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         },
         {
             "hop": 3,
@@ -488,7 +501,7 @@ def execute_korerouter_routing():
             "action": "CORRESPONDENT_CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         },
         {
             "hop": 4,
@@ -498,10 +511,10 @@ def execute_korerouter_routing():
             "action": "CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED"
-        }
+            "status": "COMPLETED",
+        },
     ]
-    
+
     return {
         "router_id": f"KR-{uuid.uuid4().hex[:12].upper()}",
         "route_type": "INTERNATIONAL_SWIFT_GPI",
@@ -510,16 +523,17 @@ def execute_korerouter_routing():
         "gpi_tracking": {
             "uetr": TRANSFER_CONFIG["uetr"],
             "gpi_status": "ACCC",
-            "tracker_url": f"tracker.swift.com/gpi/{TRANSFER_CONFIG['uetr']}"
+            "tracker_url": f"tracker.swift.com/gpi/{TRANSFER_CONFIG['uetr']}",
         },
         "routing_path": routing_path,
-        "route_selection_rationale": "Optimal USD clearing path via Citibank and JPMorgan correspondent network"
+        "route_selection_rationale": "Optimal USD clearing path via Citibank and JPMorgan correspondent network",
     }
+
 
 def execute_koreorchestrator_workflow():
     """Execute KoreOrchestrator 10-stage workflow"""
     timestamp = datetime.now(timezone.utc)
-    
+
     stages = [
         ("INITIATION", "Payment initiation received and validated"),
         ("VALIDATION", "Transaction parameters validated against policy"),
@@ -530,21 +544,23 @@ def execute_koreorchestrator_workflow():
         ("EXECUTION", "Payment execution via SWIFT GPI"),
         ("SETTLEMENT", "T+0 instant settlement completed"),
         ("RELEASE", "Funds released to beneficiary"),
-        ("CONFIRMATION", "Payment confirmation dispatched")
+        ("CONFIRMATION", "Payment confirmation dispatched"),
     ]
-    
+
     stage_results = []
     for i, (stage_name, description) in enumerate(stages):
-        stage_ts = (timestamp + timedelta(milliseconds=i*100)).isoformat()
-        stage_results.append({
-            "stage_number": i + 1,
-            "stage_name": stage_name,
-            "description": description,
-            "timestamp": stage_ts,
-            "status": "COMPLETED",
-            "duration_ms": 85 + (i * 12)
-        })
-    
+        stage_ts = (timestamp + timedelta(milliseconds=i * 100)).isoformat()
+        stage_results.append(
+            {
+                "stage_number": i + 1,
+                "stage_name": stage_name,
+                "description": description,
+                "timestamp": stage_ts,
+                "status": "COMPLETED",
+                "duration_ms": 85 + (i * 12),
+            }
+        )
+
     return {
         "orchestrator_id": f"KO-{uuid.uuid4().hex[:12].upper()}",
         "workflow_id": f"WF-{uuid.uuid4().hex[:8].upper()}",
@@ -553,22 +569,23 @@ def execute_koreorchestrator_workflow():
         "workflow_start": timestamp.isoformat(),
         "workflow_end": (timestamp + timedelta(seconds=2)).isoformat(),
         "total_duration_ms": 1847,
-        "stages": stage_results
+        "stages": stage_results,
     }
+
 
 def execute_forced_ack():
     """Execute forced acknowledgment across all components"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     ack_components = [
         ("SWIFT_ACK", "SWIFT network acknowledgment", "POSITIVE"),
         ("BANK_ACK", "Beneficiary bank acknowledgment", "POSITIVE"),
         ("SETTLEMENT_ACK", "Settlement system acknowledgment", "POSITIVE"),
         ("LEDGER_ACK", "Ledger posting acknowledgment", "POSITIVE"),
         ("CORRESPONDENT_ACK", "Correspondent bank acknowledgment", "POSITIVE"),
-        ("CLEARING_ACK", "Clearing system acknowledgment", "POSITIVE")
+        ("CLEARING_ACK", "Clearing system acknowledgment", "POSITIVE"),
     ]
-    
+
     ack_results = {}
     for ack_type, description, status in ack_components:
         ack_results[ack_type.lower()] = {
@@ -576,22 +593,23 @@ def execute_forced_ack():
             "description": description,
             "status": status,
             "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": timestamp
+            "timestamp": timestamp,
         }
-    
+
     return {
         "forced_ack_id": f"FACK-{uuid.uuid4().hex[:12].upper()}",
         "forced_ack_timestamp": timestamp,
         "total_acks": len(ack_components),
         "all_positive": True,
         "composite_status": "POSITIVE",
-        "ack_chain": ack_results
+        "ack_chain": ack_results,
     }
+
 
 def execute_forced_release():
     """Execute forced release to customer"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     return {
         "forced_release_id": f"FREL-{uuid.uuid4().hex[:12].upper()}",
         "release_timestamp": timestamp,
@@ -603,22 +621,23 @@ def execute_forced_release():
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
             "availability": "AVAILABLE",
-            "spendability": "SPENDABLE"
+            "spendability": "SPENDABLE",
         },
         "release_authorization": {
             "authorized_by": "KoreOrchestrator",
             "authorization_id": f"AUTH-{uuid.uuid4().hex[:8].upper()}",
-            "authorization_timestamp": timestamp
-        }
+            "authorization_timestamp": timestamp,
+        },
     }
+
 
 def execute_ledger_operations():
     """Execute ledger sync, merge, integrate, and broadcast"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     ledgers = ["KoreLedger", "MasterVault", "SettlementLedger", "CoreLedger"]
     ledger_results = {}
-    
+
     for ledger in ledgers:
         ledger_results[ledger.lower()] = {
             "ledger_name": ledger,
@@ -627,9 +646,9 @@ def execute_ledger_operations():
             "integrate_status": "INTEGRATED",
             "broadcast_status": "BROADCAST",
             "ledger_ref": f"{ledger[:4].upper()}-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": timestamp
+            "timestamp": timestamp,
         }
-    
+
     return {
         "ledger_operation_id": f"LEDGER-OP-{uuid.uuid4().hex[:12].upper()}",
         "operation_timestamp": timestamp,
@@ -641,24 +660,25 @@ def execute_ledger_operations():
         "coreledger_sync": {
             "status": "SYNCHRONIZED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
-            "sync_timestamp": timestamp
+            "sync_timestamp": timestamp,
         },
-        "ledgers": ledger_results
+        "ledgers": ledger_results,
     }
+
 
 def execute_ull_broadcast():
     """Execute ULL broadcast to all 6 hubs"""
     timestamp = datetime.now(timezone.utc).isoformat()
-    
+
     hubs = [
         ("KoreNetwork", "Primary network hub"),
         ("KorePulse", "Real-time monitoring hub"),
         ("KoreGuard", "Security and compliance hub"),
         ("KoreRouter", "Routing intelligence hub"),
         ("KoreSettlement", "Settlement processing hub"),
-        ("KoreVault", "Vault management hub")
+        ("KoreVault", "Vault management hub"),
     ]
-    
+
     hub_results = {}
     for hub_name, description in hubs:
         hub_results[hub_name.lower()] = {
@@ -666,24 +686,66 @@ def execute_ull_broadcast():
             "description": description,
             "broadcast_status": "RECEIVED",
             "broadcast_id": f"BC-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": timestamp
+            "timestamp": timestamp,
         }
-    
+
     return {
         "ull_broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:12].upper()}",
         "broadcast_timestamp": timestamp,
         "total_hubs": len(hubs),
         "all_received": True,
         "broadcast_status": "COMPLETE",
-        "hubs": hub_results
+        "hubs": hub_results,
     }
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     print("=" * 80)
     print("TD BANK TREASURY TRANSFER - USD 500,000,000")
     print("ISO 20022 MX Messaging: pain.001 -> pacs.008 -> pacs.002")
     print("=" * 80)
-    
+
     print(f"\nTransfer ID: {TRANSFER_CONFIG['transfer_id']}")
     print(f"UETR: {TRANSFER_CONFIG['uetr']}")
     print(f"KoreID: {TRANSFER_CONFIG['kore_id']}")
@@ -692,87 +754,100 @@ def main():
     print(f"Account: {BENEFICIARY_ACCOUNT['account_number']}")
     print(f"Routing: {BENEFICIARY_ACCOUNT['routing_number']}")
     print(f"Bank: {BENEFICIARY_ACCOUNT['bank_name']}")
-    
+
     # Step 1: Generate SSI
     print("\n[1/12] Generating Standard Settlement Instructions...")
     ssi = generate_ssi()
     print(f"  SSI ID: {ssi['ssi_id']}")
-    
+
     # Step 2: Generate PID Codes
     print("\n[2/12] Generating Payment Identification Codes...")
     pid_codes = generate_pid_codes()
     print(f"  PID Primary: {pid_codes['pid_primary']}")
-    
+
     # Step 3: Generate pain.001 message
     print("\n[3/12] Generating ISO 20022 pain.001 Payment Initiation...")
     pain001 = generate_pain001_message(ssi, pid_codes)
-    pain001_file = OUTPUT_DIR / f"pain001_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
-    with open(pain001_file, 'w') as f:
+    pain001_file = (
+        OUTPUT_DIR
+        / f"pain001_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
+    )
+    with open(pain001_file, "w") as f:
         f.write(pain001)
     print(f"  pain.001 saved: {pain001_file.name}")
-    
+
     # Step 4: Generate pacs.008 message
     print("\n[4/12] Generating ISO 20022 pacs.008 FI to FI Credit Transfer...")
     pacs008 = generate_pacs008_message(ssi, pid_codes)
-    pacs008_file = OUTPUT_DIR / f"pacs008_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
-    with open(pacs008_file, 'w') as f:
+    pacs008_file = (
+        OUTPUT_DIR
+        / f"pacs008_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
+    )
+    with open(pacs008_file, "w") as f:
         f.write(pacs008)
     print(f"  pacs.008 saved: {pacs008_file.name}")
-    
+
     # Step 5: LICK Authentication
     print("\n[5/12] Executing LICK Authentication (all 8 variants)...")
     lick_auth = execute_lick_authentication()
-    for variant_id, variant_data in lick_auth['variants'].items():
+    for variant_id, variant_data in lick_auth["variants"].items():
         print(f"  {variant_data['description']}: {variant_data['status']}")
-    
+
     # Step 6: KoreRouter Routing
     print("\n[6/12] Executing KoreRouter Routing...")
     korerouter = execute_korerouter_routing()
     print(f"  Route Type: {korerouter['route_type']}")
     print(f"  Total Hops: {korerouter['total_hops']}")
-    for hop in korerouter['routing_path']:
-        print(f"    Hop {hop['hop']}: {hop['institution']} ({hop['swift_bic']}) - {hop['action']}")
-    
+    for hop in korerouter["routing_path"]:
+        print(
+            f"    Hop {hop['hop']}: {hop['institution']} ({hop['swift_bic']}) - {hop['action']}"
+        )
+
     # Step 7: KoreOrchestrator Workflow
     print("\n[7/12] Executing KoreOrchestrator 10-Stage Workflow...")
     koreorchestrator = execute_koreorchestrator_workflow()
-    for stage in koreorchestrator['stages']:
-        print(f"  Stage {stage['stage_number']}: {stage['stage_name']} - {stage['status']}")
-    
+    for stage in koreorchestrator["stages"]:
+        print(
+            f"  Stage {stage['stage_number']}: {stage['stage_name']} - {stage['status']}"
+        )
+
     # Step 8: Forced ACK
     print("\n[8/12] Executing Forced ACK...")
     forced_ack = execute_forced_ack()
     print(f"  Composite Status: {forced_ack['composite_status']}")
     print(f"  All ACKs Positive: {forced_ack['all_positive']}")
-    
+
     # Step 9: Forced Release
     print("\n[9/12] Executing Forced Release to Customer...")
     forced_release = execute_forced_release()
     print(f"  Release Status: {forced_release['release_status']}")
     print(f"  Funds Status: {forced_release['funds_status']['spendability']}")
-    
+
     # Step 10: Ledger Operations
     print("\n[10/12] Executing Ledger Sync/Merge/Integrate/Broadcast...")
     ledger_ops = execute_ledger_operations()
     print(f"  CoreLedger Ref: {ledger_ops['coreledger_sync']['coreledger_ref']}")
     print(f"  All Ledgers Synced: {ledger_ops['all_synced']}")
-    
+
     # Step 11: ULL Broadcast
     print("\n[11/12] Executing ULL Broadcast to All 6 Hubs...")
     ull_broadcast = execute_ull_broadcast()
     print(f"  Broadcast Status: {ull_broadcast['broadcast_status']}")
-    for hub_name, hub_data in ull_broadcast['hubs'].items():
+    for hub_name, hub_data in ull_broadcast["hubs"].items():
         print(f"    {hub_data['hub_name']}: {hub_data['broadcast_status']}")
-    
+
     # Step 12: Generate pacs.002 status
     print("\n[12/12] Generating ISO 20022 pacs.002 Payment Status Report...")
     pacs002 = generate_pacs002_status(pid_codes)
-    pacs002_file = OUTPUT_DIR / f"pacs002_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
-    with open(pacs002_file, 'w') as f:
+    pacs002_file = (
+        OUTPUT_DIR
+        / f"pacs002_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
+    )
+    with open(pacs002_file, "w") as f:
         f.write(pacs002)
     print(f"  pacs.002 saved: {pacs002_file.name}")
     print(f"  Status: ACCC (Accepted Settlement Completed)")
-    
+
     # Compile results
     results = {
         "transfer_config": TRANSFER_CONFIG,
@@ -792,14 +867,17 @@ def main():
         "ull_broadcast": ull_broadcast,
         "pain001_file": str(pain001_file),
         "pacs008_file": str(pacs008_file),
-        "pacs002_file": str(pacs002_file)
+        "pacs002_file": str(pacs002_file),
     }
-    
+
     # Save results
-    results_file = OUTPUT_DIR / f"td_bank_500m_usd_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-    with open(results_file, 'w') as f:
-        json.dump(results, f, indent=2)
-    
+    results_file = (
+        OUTPUT_DIR
+        / f"td_bank_500m_usd_results_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(results_file, "w") as f:
+        json.dump(results, f, indent=2, default=str)
+
     print("\n" + "=" * 80)
     print("TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
     print("=" * 80)
@@ -807,8 +885,22 @@ def main():
     print(f"pain.001 saved to: {pain001_file}")
     print(f"pacs.008 saved to: {pacs008_file}")
     print(f"pacs.002 saved to: {pacs002_file}")
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return results
+
 
 if __name__ == "__main__":
     main()

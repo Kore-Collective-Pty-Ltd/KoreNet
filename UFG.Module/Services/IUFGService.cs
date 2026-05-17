@@ -120,3 +120,5 @@ public record AlertQueryRequest(string? Severity = null, string? Type = null, bo
 public record GatewayAlert(string AlertId, string Type, string Severity, string Message, DateTime CreatedAt, bool IsAcknowledged);
 
 public record HealthCheckResult(bool IsHealthy, string Version, DateTime Timestamp, int ActiveRails, long TransactionsToday);
+public record ServiceRequest(string Operation, Dictionary<string, object> Parameters);
+public record ServiceResult(bool Success, string Message, Dictionary<string, object> Data);

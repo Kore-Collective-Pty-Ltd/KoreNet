@@ -4,16 +4,17 @@ Capitec Nkeza Trading 100M ZAR Final Settlement - PRODUCTION MODE
 Complete settlement workflow with dual LICK signatures, GL posting, mark-final, reconciliation, and ULL broadcasting
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import requests
-import logging
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -29,8 +30,11 @@ class CapitecNkeza100MFinalSettlement:
         self.uetr = str(uuid.uuid4())
         self.transfer_id = str(uuid.uuid4())
 
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 100000000.00
@@ -41,7 +45,7 @@ class CapitecNkeza100MFinalSettlement:
             "account_number": "1051447178",
             "bank": "Capitec Bank",
             "swift": "CABLZAJJ",
-            "branch_code": "450105",
+            "branch_code": "470010",
             "country": "ZA",
         }
 
@@ -477,6 +481,9 @@ class CapitecNkeza100MFinalSettlement:
         logger.info("=" * 80)
 
         return results
+
+    def generate_lick_signature(self, *args, **kwargs):
+        return self.get_auth_headers(*args, **kwargs)
 
 
 if __name__ == "__main__":

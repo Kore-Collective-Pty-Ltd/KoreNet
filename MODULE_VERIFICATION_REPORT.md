@@ -61,19 +61,19 @@
 
 ## Scaled Down Modules (38) - Awaiting Container Images
 
-These modules were scaled to 0 replicas due to missing container images (77.7.7 tag) in korenetsacr.azurecr.io:
+These modules were scaled to 0 replicas due to missing container images (7.7.7 tag) in korenetsacr.azurecr.io:
 
 ### Priority for Image Building:
-1. **korenet-koreid** - Identity service (missing image: korenet/koreid:77.7.7)
-2. **korenet-korepulse** - Pulse service (missing image: korenet/korepulse:77.7.7)
-3. **korenet-korevalues** - Values service (missing image: korenet/korevalues:77.7.7)
-4. **korenet-koredoctor** - Doctor service (missing image: korenet/koredoctor:77.7.7)
-5. **korenet-korehq** - HQ service (missing image: korenet/korehq:77.7.7)
-6. **korenet-koreledger** - Ledger service (missing image: korenet/koreledger:77.7.7)
-7. **korenet-koreoracle** - Oracle service (missing image: korenet/koreoracle:77.7.7)
-8. **korenet-korerouter** - Router service (missing image: korenet/korerouter:77.7.7)
-9. **korenet-korevault-api** - Vault API (missing image: korenet/korevault-api:77.7.7)
-10. **korenet-korevault-worker** - Vault worker (missing image: korenet/korevault-worker:77.7.7)
+1. **korenet-koreid** - Identity service (missing image: korenet/koreid:7.7.7)
+2. **korenet-korepulse** - Pulse service (missing image: korenet/korepulse:7.7.7)
+3. **korenet-korevalues** - Values service (missing image: korenet/korevalues:7.7.7)
+4. **korenet-koredoctor** - Doctor service (missing image: korenet/koredoctor:7.7.7)
+5. **korenet-korehq** - HQ service (missing image: korenet/korehq:7.7.7)
+6. **korenet-koreledger** - Ledger service (missing image: korenet/koreledger:7.7.7)
+7. **korenet-koreoracle** - Oracle service (missing image: korenet/koreoracle:7.7.7)
+8. **korenet-korerouter** - Router service (missing image: korenet/korerouter:7.7.7)
+9. **korenet-korevault-api** - Vault API (missing image: korenet/korevault-api:7.7.7)
+10. **korenet-korevault-worker** - Vault worker (missing image: korenet/korevault-worker:7.7.7)
 
 ### Other Scaled Down:
 korenet-admin, korenet-atomicswap, korenet-bitcoin-node, korenet-cardprocessor, korenet-cardtokenvault, korenet-controlcenter, korenet-cryptohost-service, korenet-escrow, korenet-fx, korenet-kcsa, korenet-keymanager, korenet-korebridge, korenet-korenet-v13-api, korenet-lick, korenet-liquiditycard, korenet-onekore, korenet-onofframp, korenet-payment-reconciliation, korenet-stablecoin, korenet-tokenization, korenet-treasury, korenet-ucc, korenet-ufg, korenet-ull, payment, sentinel-api
@@ -139,7 +139,7 @@ korenet-admin, korenet-atomicswap, korenet-bitcoin-node, korenet-cardprocessor, 
 4. ✅ **COMPLETED** - Verified HTTP/2 and gRPC configurations on ingresses
 
 ### Next Steps:
-1. **Build Missing Container Images** - Build and push 38 container images with tag 77.7.7
+1. **Build Missing Container Images** - Build and push 38 container images with tag 7.7.7
 2. **Scale Up Modules** - After images are available, scale deployments back to desired replicas
 3. **Fix Remaining Ingress Annotations** - Add HTTP/2 to processor and reconciliation ingresses
 4. **Test External Access** - Validate all public ingresses from external network

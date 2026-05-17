@@ -1,5 +1,5 @@
 """
-Azure Service Bus Error Event Bus - Sovereign Production Implementation v77.7.7
+Azure Service Bus Error Event Bus - Sovereign Production Implementation v7.7.7
 
 All errors MUST be:
 1. Logged (to structured logging)
@@ -21,29 +21,81 @@ from typing import Optional
 
 logger = logging.getLogger("korenet.error_event_bus")
 
-SERVICEBUS_CONNECTION_STRING = os.getenv(
-    "AZURE_SERVICEBUS_CONNECTION_STRING",
-    os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING", ""),
-)
+
+def _resolve_servicebus_connection_string() -> Optional[str]:
+    for env_var in (
+        "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "AZURE_SERVICE_BUS_CONNECTION_STRING",
+        "KORENET_SERVICEBUS_CONNECTION_STRING",
+        "SERVICEBUS_CONNECTION_STRING",
+    ):
+        value = os.getenv(env_var)
+        if value:
+            return value
+    return None
+
+
+SERVICEBUS_CONNECTION_STRING = _resolve_servicebus_connection_string()
 
 if not SERVICEBUS_CONNECTION_STRING or "${" in SERVICEBUS_CONNECTION_STRING:
     logger.warning(
         "Azure Service Bus connection string is not configured. "
-        "Set AZURE_SERVICEBUS_CONNECTION_STRING or KORENET_SERVICEBUS_CONNECTION_STRING. "
+        "Set AZURE_SERVICEBUS_CONNECTION_STRING, AZURE_SERVICE_BUS_CONNECTION_STRING, "
+        "KORENET_SERVICEBUS_CONNECTION_STRING, "
+        "or SERVICEBUS_CONNECTION_STRING. "
         "Error events will be logged and shown but NOT sent to Service Bus."
     )
 
 ERROR_TOPIC_NAME = os.getenv("KORENET_ERROR_TOPIC", "korenet-errors")
+PAYMENT_ERROR_TOPIC_NAME = os.getenv(
+    "KORENET_PAYMENT_ERROR_TOPIC", "korenet-payment-errors"
+)
+
+# Payment error categories that MUST route to Teams payment-errors channel
+PAYMENT_ERROR_CATEGORIES = [
+    "SETTLEMENT_FAILURE",
+    "RAIL_TIMEOUT",
+    "BIC_VALIDATION_ERROR",
+    "NOSTRO_MISMATCH",
+    "INSUFFICIENT_FUNDS",
+    "SANCTIONS_BLOCK",
+    "AML_FLAG",
+    "UETR_DUPLICATE",
+    "CORRIDOR_UNAVAILABLE",
+    "FX_RATE_EXPIRED",
+    "ESCROW_RELEASE_FAILED",
+    "LEDGER_INCONSISTENCY",
+    "VAULT_LOCK_VIOLATION",
+    "NCD_MATURITY_ERROR",
+    "CLEARING_HOUSE_REJECTION",
+    "RTGS_TIMEOUT",
+    "PAYSHAP_DECLINE",
+    "ACH_RETURN",
+    "FEDWIRE_REJECT",
+    "SWIFT_NACK",
+    "CREDIT_LINE_EXCEEDED",
+    "TREASURY_SEAL_BROKEN",
+    "HYDRATION_INCOMPLETE",
+    "TOPOLOGY_DRIFT",
+]
 
 
 class ErrorEvent:
     """Represents an error event to be published on the Azure Service Bus event bus."""
 
-    def __init__(self, service_name: str, operation: str, error_message: str,
-                 severity: str = "Error", stack_trace: Optional[str] = None,
-                 correlation_id: Optional[str] = None, transaction_id: Optional[str] = None,
-                 vault_id: Optional[str] = None, kore_id: Optional[str] = None,
-                 metadata: Optional[dict] = None):
+    def __init__(
+        self,
+        service_name: str,
+        operation: str,
+        error_message: str,
+        severity: str = "Error",
+        stack_trace: Optional[str] = None,
+        correlation_id: Optional[str] = None,
+        transaction_id: Optional[str] = None,
+        vault_id: Optional[str] = None,
+        kore_id: Optional[str] = None,
+        metadata: Optional[dict] = None,
+    ):
         self.error_id = uuid.uuid4().hex
         self.service_name = service_name
         self.operation = operation
@@ -83,24 +135,31 @@ class ErrorEvent:
         return json.dumps(self.to_dict(), default=str)
 
     @classmethod
-    def from_exception(cls, exc: Exception, service_name: str,
-                       operation: str) -> "ErrorEvent":
+    def from_exception(
+        cls, exc: Exception, service_name: str, operation: str
+    ) -> "ErrorEvent":
         import traceback
-        severity = "Warning" if isinstance(
-            exc, (ValueError, KeyError, TypeError)) else "Error"
+
+        severity = (
+            "Warning" if isinstance(exc, (ValueError, KeyError, TypeError)) else "Error"
+        )
         return cls(
-            service_name=service_name, operation=operation,
-            error_message=str(exc), severity=severity,
-            stack_trace=traceback.format_exc())
+            service_name=service_name,
+            operation=operation,
+            error_message=str(exc),
+            severity=severity,
+            stack_trace=traceback.format_exc(),
+        )
 
     @classmethod
-    def critical(cls, service_name: str, operation: str,
-                 message: str) -> "ErrorEvent":
+    def critical(cls, service_name: str, operation: str, message: str) -> "ErrorEvent":
         return cls(
-            service_name=service_name, operation=operation,
-            error_message=message, severity="Critical",
-            metadata={"priority": "high",
-                       "requires_immediate_attention": "true"})
+            service_name=service_name,
+            operation=operation,
+            error_message=message,
+            severity="Critical",
+            metadata={"priority": "high", "requires_immediate_attention": "true"},
+        )
 
 
 class AzureServiceBusErrorEventBus:
@@ -109,8 +168,9 @@ class AzureServiceBusErrorEventBus:
     All errors logged, shown (console), and sent on Azure Service Bus - no exceptions.
     """
 
-    def __init__(self, connection_string: Optional[str] = None,
-                 topic_name: Optional[str] = None):
+    def __init__(
+        self, connection_string: Optional[str] = None, topic_name: Optional[str] = None
+    ):
         self._connection_string = connection_string or SERVICEBUS_CONNECTION_STRING
         self._topic_name = topic_name or ERROR_TOPIC_NAME
         self._sender = None
@@ -125,16 +185,19 @@ class AzureServiceBusErrorEventBus:
                 if self._sender is None:
                     try:
                         from azure.servicebus import ServiceBusClient
+
                         self._client = ServiceBusClient.from_connection_string(
-                            self._connection_string)
+                            self._connection_string
+                        )
                         self._sender = self._client.get_topic_sender(
-                            topic_name=self._topic_name)
+                            topic_name=self._topic_name
+                        )
                     except ImportError:
                         logger.warning(
-                            "azure-servicebus not installed, using HTTP fallback")
+                            "azure-servicebus not installed, using HTTP fallback"
+                        )
                     except Exception as e:
-                        logger.error(
-                            "Failed to initialize Service Bus client: %s", e)
+                        logger.error("Failed to initialize Service Bus client: %s", e)
         return self._sender
 
     async def publish_error_async(self, error_event: ErrorEvent) -> None:
@@ -147,8 +210,7 @@ class AzureServiceBusErrorEventBus:
         self._log_and_show(error_event)
         self._send_to_servicebus_sync(error_event)
 
-    async def publish_critical_error_async(
-            self, error_event: ErrorEvent) -> None:
+    async def publish_critical_error_async(self, error_event: ErrorEvent) -> None:
         """Publishes critical error requiring immediate attention."""
         error_event.severity = "Critical"
         self._log_and_show(error_event)
@@ -162,83 +224,90 @@ class AzureServiceBusErrorEventBus:
         }.get(error_event.severity, logger.error)
         log_method(
             "ERROR [%s] %s/%s: %s | ErrorId=%s",
-            error_event.severity, error_event.service_name,
-            error_event.operation, error_event.error_message,
-            error_event.error_id)
+            error_event.severity,
+            error_event.service_name,
+            error_event.operation,
+            error_event.error_message,
+            error_event.error_id,
+        )
         print(
-            "[%s] [%s] %s/%s: %s" % (
-                error_event.timestamp, error_event.severity,
-                error_event.service_name, error_event.operation,
-                error_event.error_message),
-            file=sys.stderr)
+            "[%s] [%s] %s/%s: %s"
+            % (
+                error_event.timestamp,
+                error_event.severity,
+                error_event.service_name,
+                error_event.operation,
+                error_event.error_message,
+            ),
+            file=sys.stderr,
+        )
 
     async def _get_async_sender(self):
         if self._async_sender is None:
             try:
-                from azure.servicebus.aio import (
-                    ServiceBusClient as AsyncSBClient)
+                from azure.servicebus.aio import ServiceBusClient as AsyncSBClient
+
                 self._async_client = AsyncSBClient.from_connection_string(
-                    self._connection_string)
+                    self._connection_string
+                )
                 self._async_sender = self._async_client.get_topic_sender(
-                    topic_name=self._topic_name)
+                    topic_name=self._topic_name
+                )
             except ImportError:
                 raise
             except Exception as e:
-                logger.error(
-                    "Failed to initialize async Service Bus client: %s", e)
+                logger.error("Failed to initialize async Service Bus client: %s", e)
         return self._async_sender
 
-    async def _send_to_servicebus_async(
-            self, error_event: ErrorEvent) -> None:
+    async def _send_to_servicebus_async(self, error_event: ErrorEvent) -> None:
         try:
             from azure.servicebus import ServiceBusMessage
+
             sender = await self._get_async_sender()
             if sender is None:
                 import asyncio
+
                 loop = asyncio.get_running_loop()
-                await loop.run_in_executor(
-                    None, self._send_via_http_sync, error_event)
+                await loop.run_in_executor(None, self._send_via_http_sync, error_event)
                 return
             msg = ServiceBusMessage(
                 body=error_event.to_json(),
                 content_type="application/json",
-                subject="error.%s.%s" % (
-                    error_event.severity.lower(),
-                    error_event.service_name))
+                subject="error.%s.%s"
+                % (error_event.severity.lower(), error_event.service_name),
+            )
             await sender.send_messages(msg)
-            logger.info(
-                "Error event %s sent to Service Bus", error_event.error_id)
+            logger.info("Error event %s sent to Service Bus", error_event.error_id)
         except ImportError:
             import asyncio
+
             loop = asyncio.get_running_loop()
-            await loop.run_in_executor(
-                None, self._send_via_http_sync, error_event)
+            await loop.run_in_executor(None, self._send_via_http_sync, error_event)
         except Exception as e:
             logger.error(
-                "Failed to send error %s to Service Bus: %s",
-                error_event.error_id, e)
+                "Failed to send error %s to Service Bus: %s", error_event.error_id, e
+            )
 
     def _send_to_servicebus_sync(self, error_event: ErrorEvent) -> None:
         try:
             sender = self._get_sender()
             if sender:
                 from azure.servicebus import ServiceBusMessage
+
                 msg = ServiceBusMessage(
                     body=error_event.to_json(),
                     content_type="application/json",
-                    subject="error.%s.%s" % (
-                        error_event.severity.lower(),
-                        error_event.service_name))
+                    subject="error.%s.%s"
+                    % (error_event.severity.lower(), error_event.service_name),
+                )
                 sender.send_messages(msg)
-                logger.info(
-                    "Error event %s sent to Service Bus",
-                    error_event.error_id)
+                logger.info("Error event %s sent to Service Bus", error_event.error_id)
             else:
                 self._send_via_http_sync(error_event)
         except Exception as e:
             logger.error(
-                "Failed to send error %s to Service Bus: %s",
-                error_event.error_id, e)
+                "Failed to send error %s to Service Bus: %s", error_event.error_id, e
+            )
 
     @staticmethod
     def _parse_connection_string(conn_str: str) -> dict:
@@ -257,24 +326,26 @@ class AzureServiceBusErrorEventBus:
 
     def _send_via_http_sync(self, error_event: ErrorEvent) -> None:
         try:
-            import urllib.request
-            import hmac
-            import hashlib
             import base64
+            import hashlib
+            import hmac
             import time
+            import urllib.request
             from urllib.parse import quote_plus
 
             parts = self._parse_connection_string(self._connection_string)
 
-            endpoint = parts.get("Endpoint", "").replace(
-                "sb://", "https://").rstrip("/")
+            endpoint = (
+                parts.get("Endpoint", "").replace("sb://", "https://").rstrip("/")
+            )
             key_name = parts.get("SharedAccessKeyName", "")
             key = parts.get("SharedAccessKey", "")
             if not all([endpoint, key_name, key]):
                 logger.error(
                     "HTTP send skipped for %s: connection string missing "
                     "Endpoint, SharedAccessKeyName, or SharedAccessKey",
-                    error_event.error_id)
+                    error_event.error_id,
+                )
                 return
 
             resource_uri = endpoint.replace("https://", "") + "/" + self._topic_name
@@ -284,12 +355,15 @@ class AzureServiceBusErrorEventBus:
                 hmac.new(
                     base64.b64decode(key),
                     ("%s\n%d" % (uri, expiry)).encode(),
-                    hashlib.sha256
+                    hashlib.sha256,
                 ).digest()
             ).decode()
-            token = (
-                "SharedAccessSignature sr=%s&sig=%s&se=%d&skn=%s"
-                % (uri, quote_plus(sig), expiry, key_name))
+            token = "SharedAccessSignature sr=%s&sig=%s&se=%d&skn=%s" % (
+                uri,
+                quote_plus(sig),
+                expiry,
+                key_name,
+            )
 
             url = "%s/%s/messages" % (endpoint, self._topic_name)
             req = urllib.request.Request(
@@ -299,29 +373,27 @@ class AzureServiceBusErrorEventBus:
                     "Authorization": token,
                     "Content-Type": "application/json",
                 },
-                method="POST")
+                method="POST",
+            )
             with urllib.request.urlopen(req, timeout=10) as resp:
                 if resp.status in (200, 201):
-                    logger.info(
-                        "Error event %s sent via HTTP",
-                        error_event.error_id)
+                    logger.info("Error event %s sent via HTTP", error_event.error_id)
         except Exception as e:
-            logger.error(
-                "HTTP send failed for %s: %s", error_event.error_id, e)
+            logger.error("HTTP send failed for %s: %s", error_event.error_id, e)
 
     def close(self):
-        for obj in [self._sender, self._client,
-                     self._async_sender, self._async_client]:
+        for obj in [self._sender, self._client, self._async_sender, self._async_client]:
             if obj:
                 try:
                     obj.close()
                 except Exception:
-                    pass
+                    pass  # Best-effort cleanup on shutdown; nothing actionable
         self._sender = self._client = None
         self._async_sender = self._async_client = None
 
 
 _error_event_bus: Optional[AzureServiceBusErrorEventBus] = None
+_payment_error_event_bus: Optional[AzureServiceBusErrorEventBus] = None
 _singleton_lock = threading.Lock()
 
 
@@ -335,17 +407,130 @@ def get_error_event_bus() -> AzureServiceBusErrorEventBus:
     return _error_event_bus
 
 
-def publish_error(service_name: str, operation: str, error_message: str,
-                  severity: str = "Error", **kwargs) -> None:
+def get_payment_error_event_bus() -> AzureServiceBusErrorEventBus:
+    """Get or create the singleton payment error event bus (dedicated topic)."""
+    global _payment_error_event_bus
+    if _payment_error_event_bus is None:
+        with _singleton_lock:
+            if _payment_error_event_bus is None:
+                _payment_error_event_bus = AzureServiceBusErrorEventBus(
+                    topic_name=PAYMENT_ERROR_TOPIC_NAME
+                )
+    return _payment_error_event_bus
+
+
+def publish_error(
+    service_name: str,
+    operation: str,
+    error_message: str,
+    severity: str = "Error",
+    **kwargs,
+) -> None:
     """Convenience: publish error synchronously. Logs, shows, sends to Service Bus."""
     event = ErrorEvent(
-        service_name=service_name, operation=operation,
-        error_message=error_message, severity=severity, **kwargs)
+        service_name=service_name,
+        operation=operation,
+        error_message=error_message,
+        severity=severity,
+        **kwargs,
+    )
     get_error_event_bus().publish_error_sync(event)
 
 
-def publish_error_from_exception(exc: Exception, service_name: str,
-                                 operation: str) -> None:
+def publish_error_from_exception(
+    exc: Exception, service_name: str, operation: str
+) -> None:
     """Convenience: publish error from exception. Logs, shows, sends to Service Bus."""
     event = ErrorEvent.from_exception(exc, service_name, operation)
     get_error_event_bus().publish_error_sync(event)
+
+
+def publish_payment_error(
+    service_name: str,
+    operation: str,
+    error_message: str,
+    category: str = "SETTLEMENT_FAILURE",
+    transaction_id: Optional[str] = None,
+    corridor: str = "",
+    sender_bic: str = "",
+    receiver_bic: str = "",
+) -> None:
+    """Publish a payment error to EventBus and route to Teams payment-errors channel.
+
+    Every payment error MUST call this function. No silent fallbacks.
+    The error is:
+    1. Logged (structured logging)
+    2. Shown (console/stdout)
+    3. Sent to Azure Service Bus payment-errors topic
+    4. Routed to Teams Payment Errors channel via webhook
+    """
+    if category not in PAYMENT_ERROR_CATEGORIES:
+        logger.warning(
+            "Unknown payment error category '%s' — routing to default topic. "
+            "Valid categories: %s",
+            category,
+            PAYMENT_ERROR_CATEGORIES,
+        )
+
+    # Route to the correct Teams channel based on error category
+    if category in ("SANCTIONS_BLOCK", "AML_FLAG"):
+        teams_channel = "compliance-errors"
+    elif category in (
+        "VAULT_LOCK_VIOLATION",
+        "NCD_MATURITY_ERROR",
+        "CREDIT_LINE_EXCEEDED",
+        "TREASURY_SEAL_BROKEN",
+        "INSUFFICIENT_FUNDS",
+    ):
+        teams_channel = "vault-errors"
+    elif category in (
+        "RAIL_TIMEOUT",
+        "CORRIDOR_UNAVAILABLE",
+        "HYDRATION_INCOMPLETE",
+        "TOPOLOGY_DRIFT",
+        "LEDGER_INCONSISTENCY",
+        "RTGS_TIMEOUT",
+        "NOSTRO_MISMATCH",
+    ):
+        teams_channel = "infrastructure-errors"
+    elif category in ("SETTLEMENT_FAILURE", "ESCROW_RELEASE_FAILED"):
+        teams_channel = "settlement-errors"
+    else:
+        teams_channel = "payment-errors"
+
+    metadata = {
+        "payment_error_category": category,
+        "corridor": corridor,
+        "sender_bic": sender_bic,
+        "receiver_bic": receiver_bic,
+        "routed_to_teams": "true",
+        "teams_channel": teams_channel,
+    }
+    event = ErrorEvent(
+        service_name=service_name,
+        operation=operation,
+        error_message=f"[{category}] {error_message}",
+        severity=(
+            "Critical"
+            if category
+            in (
+                "SANCTIONS_BLOCK",
+                "AML_FLAG",
+                "VAULT_LOCK_VIOLATION",
+                "TREASURY_SEAL_BROKEN",
+            )
+            else "Error"
+        ),
+        transaction_id=transaction_id,
+        metadata=metadata,
+    )
+    get_payment_error_event_bus().publish_error_sync(event)
+    logger.error(
+        "PAYMENT ERROR [%s] %s/%s: %s | TxnId=%s Corridor=%s",
+        category,
+        service_name,
+        operation,
+        error_message,
+        transaction_id,
+        corridor,
+    )

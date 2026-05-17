@@ -10,6 +10,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.Models;
 using Common.Fabric.Compliance;
 using Common.Fabric.ULL;
+using Rails.Module.Services;
 
 namespace Common.Fabric.Services
 {
@@ -30,6 +31,7 @@ namespace Common.Fabric.Services
     public class OmegaEscrowOrchestrator : IOmegaEscrowOrchestrator
     {
         private readonly ILogger<OmegaEscrowOrchestrator> _logger;
+    private readonly IRailsService _railsService;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly IRegulatoryComplianceEngine _complianceEngine;
@@ -58,9 +60,11 @@ namespace Common.Fabric.Services
             IOmniversalIntegrationService omniversalService,
             IUniversalVisibilityService visibilityService,
             ISentinelPersonaService sentinelService,
-            IUniversalLiquidityLedgerService ullService)
+            IUniversalLiquidityLedgerService ullService,
+        IRailsService railsService)
         {
             _logger = logger;
+        _railsService = railsService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _complianceEngine = complianceEngine;

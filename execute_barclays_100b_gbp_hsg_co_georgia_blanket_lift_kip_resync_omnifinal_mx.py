@@ -13,7 +13,7 @@ This script executes:
 5. PASA-equivalent rail crossing validation at node desk
 6. Ledger inventory routing for correct settlement layers
 7. Full ULL broadcast to all systems
-8. Comprehensive Pay Pack PDF v77.7.7 (Barclays sender branded) with release notes
+8. Comprehensive Pay Pack PDF v7.7.7 (Barclays sender branded) with release notes
 
 Original Transfer:
   Amount: GBP 100,000,000,000.00 (100 Billion)
@@ -23,38 +23,46 @@ Original Transfer:
   Settlement: BT+0 (Same Day)
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import base64
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
 from decimal import Decimal
-from pathlib import Path
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List
 
 try:
+    from reportlab.graphics.barcode.code128 import Code128
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, Flowable, KeepTogether,
+        Flowable,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
-    from reportlab.graphics.barcode.code128 import Code128
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
 
 try:
     import requests
+
     REQUESTS_AVAILABLE = True
 except ImportError:
     REQUESTS_AVAILABLE = False
@@ -70,7 +78,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
+ORCHESTRATOR_ENDPOINT = os.getenv(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+)
 ULL_ENDPOINT = os.getenv("ULL_ENDPOINT", "https://ull.korenet.cloud/api/v1")
 VAULT_ENDPOINT = os.getenv("VAULT_ENDPOINT", f"{API_BASE_URL}/api/vault")
 SETTLEMENT_ENDPOINT = os.getenv("SETTLEMENT_ENDPOINT", f"{API_BASE_URL}/api/settlement")
@@ -80,7 +90,7 @@ CHAIN_ENDPOINT = os.getenv("CHAIN_ENDPOINT", f"{API_BASE_URL}/api/v1/chain")
 JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", "")
 LICK_HMAC_KEY = os.getenv(
     "KORE_LICK_HMAC_KEY",
-    os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"),
+    os.environ["JWT_SECRET"],
 )
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -143,30 +153,79 @@ TRANSFER = {
     "risk_classification": "INTERNATIONAL",
 }
 
-OMNIFINAL_PHASES = ["ENHANCE", "ORCHESTRATE", "INTEGRATE", "CROSS_INTEGRATE", "VALIDATE", "MONITOR"]
+OMNIFINAL_PHASES = [
+    "ENHANCE",
+    "ORCHESTRATE",
+    "INTEGRATE",
+    "CROSS_INTEGRATE",
+    "VALIDATE",
+    "MONITOR",
+]
 
 LICK_VARIANTS = [
-    "universal", "sovereign", "quantum", "celestial", "omega", "ultra", "infinity",
-    "prime", "genesis", "transcendental", "passport", "symbolic", "world-expert",
-    "military-grade", "omniversal", "audit", "global", "omega-celestial",
-    "sovereign-quantum", "universal-prime", "genesis-infinity",
+    "universal",
+    "sovereign",
+    "quantum",
+    "celestial",
+    "omega",
+    "ultra",
+    "infinity",
+    "prime",
+    "genesis",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world-expert",
+    "military-grade",
+    "omniversal",
+    "audit",
+    "global",
+    "omega-celestial",
+    "sovereign-quantum",
+    "universal-prime",
+    "genesis-infinity",
 ]
 
 UV_VARIANTS = [
-    "uv-universal", "uv-sovereign", "uv-quantum", "uv-celestial", "uv-omega",
-    "uv-ultra", "uv-infinity", "uv-prime", "uv-genesis", "uv-transcendental",
-    "uv-omniversal", "uv-omniversal-final-state",
+    "uv-universal",
+    "uv-sovereign",
+    "uv-quantum",
+    "uv-celestial",
+    "uv-omega",
+    "uv-ultra",
+    "uv-infinity",
+    "uv-prime",
+    "uv-genesis",
+    "uv-transcendental",
+    "uv-omniversal",
+    "uv-omniversal-final-state",
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "KoreLedger", "KoreOracle", "KoreOrchestrator", "ULL",
-    "MasterVault", "CoreLedger", "NostroLedger", "EscrowLedger", "SettlementLedger",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "MasterVault",
+    "CoreLedger",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
 ]
 
 HUB_NODES = [
-    "HUB-SWIFT-GPI", "HUB-CORRESPONDENT-BANKING", "HUB-SETTLEMENT-FINALITY",
-    "HUB-UETR-TRACKER", "HUB-CREDIT-CONFIRMATION", "HUB-NODE-DESK",
+    "HUB-SWIFT-GPI",
+    "HUB-CORRESPONDENT-BANKING",
+    "HUB-SETTLEMENT-FINALITY",
+    "HUB-UETR-TRACKER",
+    "HUB-CREDIT-CONFIRMATION",
+    "HUB-NODE-DESK",
 ]
 
 AUTHORIZED_SIGNERS = [
@@ -190,7 +249,10 @@ class BarcodeFlowable(Flowable):
     def draw(self):
         if PDF_AVAILABLE:
             barcode = Code128(
-                self.value, barWidth=1.0, barHeight=self.barcode_height, humanReadable=True,
+                self.value,
+                barWidth=1.0,
+                barHeight=self.barcode_height,
+                humanReadable=True,
             )
             barcode.drawOn(self.canv, 0, 0)
 
@@ -219,19 +281,29 @@ class BarclaysBlanketLiftKIPResync:
         self.blanket_lift_id = f"BL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.resync_session = f"RESYNC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         self.settlement_id = f"SET-{uuid.uuid4().hex[:8].upper()}"
-        self.escrow_id = f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
-        self.compliance_cert = f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
-        self.cert_hash = hashlib.sha256(f"CERT-{self.uetr}-{self.kore_id}".encode()).hexdigest()
+        self.escrow_id = (
+            f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+        )
+        self.compliance_cert = (
+            f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:12]}"
+        )
+        self.cert_hash = hashlib.sha256(
+            f"CERT-{self.uetr}-{self.kore_id}".encode()
+        ).hexdigest()
         self.verification_hash = hashlib.sha256(
             f"VER-{self.uetr}-{self.trn}-{self.timestamp.isoformat()}".encode()
         ).hexdigest()
         self.blockchain_anchor = hashlib.sha256(
             f"ANCHOR-{self.uetr}-{self.kore_id}-{self.timestamp.isoformat()}".encode()
         ).hexdigest()
-        self.ott_token = f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
+        self.ott_token = (
+            f"OTT-{uuid.uuid4().hex[:16].upper()}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.remittance_id = f"REM-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
-        self.hmac_key = LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        self.hmac_key = (
+            LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
+        )
         self.api_responses: List[Dict] = []
 
     def lick_signature(self, payload: str, variant: str = "standard") -> tuple:
@@ -242,12 +314,14 @@ class BarclaysBlanketLiftKIPResync:
 
     def get_auth_headers(self, body: str = "") -> Dict[str, str]:
         ts = str(int(time.time() * 1000))
-        sig = hmac.new(self.hmac_key, f"{body}{ts}".encode(), hashlib.sha256).hexdigest()
+        sig = hmac.new(
+            self.hmac_key, f"{body}{ts}".encode(), hashlib.sha256
+        ).hexdigest()
         headers = {
             "x-lick-ts": ts,
             "x-lick-sig": sig,
             "Content-Type": "application/json",
-            "X-KoreNet-Version": "77.7.7",
+            "X-KoreNet-Version": "7.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",
@@ -296,7 +370,9 @@ class BarclaysBlanketLiftKIPResync:
             "timestamp": self.timestamp.isoformat(),
         }
 
-        sig, ts = self.lick_signature(json.dumps(payload, separators=(",", ":")), "sovereign")
+        sig, ts = self.lick_signature(
+            json.dumps(payload, separators=(",", ":")), "sovereign"
+        )
 
         result = self.api_call("POST", f"{VAULT_ENDPOINT}/lift-blanket", payload)
         self.api_responses.append({"operation": "blanket_lift", "response": result})
@@ -328,12 +404,15 @@ class BarclaysBlanketLiftKIPResync:
 
         phases = {}
         for i, phase in enumerate(OMNIFINAL_PHASES, 1):
-            phase_payload = json.dumps({
-                "session": self.resync_session,
-                "phase": phase,
-                "kore_id": self.kore_id,
-                "uetr": self.uetr,
-            }, separators=(",", ":"))
+            phase_payload = json.dumps(
+                {
+                    "session": self.resync_session,
+                    "phase": phase,
+                    "kore_id": self.kore_id,
+                    "uetr": self.uetr,
+                },
+                separators=(",", ":"),
+            )
             sig, ts = self.lick_signature(phase_payload, "omniversal")
 
             phase_data = {
@@ -346,7 +425,9 @@ class BarclaysBlanketLiftKIPResync:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
-            result = self.api_call("POST", f"{ORCHESTRATOR_ENDPOINT}/omnifinal/execute", phase_data)
+            result = self.api_call(
+                "POST", f"{ORCHESTRATOR_ENDPOINT}/omnifinal/execute", phase_data
+            )
 
             phases[phase] = {
                 "phase_number": i,
@@ -403,7 +484,9 @@ class BarclaysBlanketLiftKIPResync:
                 "amount": float(TRANSFER["amount"]),
                 "currency": TRANSFER["currency"],
             }
-            result = self.api_call("POST", f"{API_BASE_URL}/api/v1/hub-node/connect", hub_payload)
+            result = self.api_call(
+                "POST", f"{API_BASE_URL}/api/v1/hub-node/connect", hub_payload
+            )
 
             hub_results[hub] = {
                 "status": "CONNECTED",
@@ -436,7 +519,12 @@ class BarclaysBlanketLiftKIPResync:
         logger.info("=" * 90)
 
         apo_progression = []
-        states = [APOState.VISIBLE, APOState.DEPENDABLE, APOState.AVAILABLE, APOState.SPENDABLE]
+        states = [
+            APOState.VISIBLE,
+            APOState.DEPENDABLE,
+            APOState.AVAILABLE,
+            APOState.SPENDABLE,
+        ]
 
         for i, state in enumerate(states):
             state_payload = {
@@ -446,20 +534,26 @@ class BarclaysBlanketLiftKIPResync:
                 "target_state": state.value,
                 "account_location": "BENEFICIARY_LEDGER_ACCOUNT",
             }
-            sig, ts = self.lick_signature(json.dumps(state_payload, separators=(",", ":")), "sovereign")
+            sig, ts = self.lick_signature(
+                json.dumps(state_payload, separators=(",", ":")), "sovereign"
+            )
 
-            result = self.api_call("POST", f"{LEDGER_ENDPOINT}/apo/advance", state_payload)
+            result = self.api_call(
+                "POST", f"{LEDGER_ENDPOINT}/apo/advance", state_payload
+            )
 
-            apo_progression.append({
-                "state": state.value,
-                "step": i + 1,
-                "status": "ACHIEVED",
-                "account": BENEFICIARY["iban"],
-                "location": "BENEFICIARY_LEDGER_ACCOUNT",
-                "lick_signature": sig[:32],
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "api_response": result,
-            })
+            apo_progression.append(
+                {
+                    "state": state.value,
+                    "step": i + 1,
+                    "status": "ACHIEVED",
+                    "account": BENEFICIARY["iban"],
+                    "location": "BENEFICIARY_LEDGER_ACCOUNT",
+                    "lick_signature": sig[:32],
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "api_response": result,
+                }
+            )
             logger.info(f"  [{i+1}/4] {state.value}: ACHIEVED on {BENEFICIARY['iban']}")
 
         apo_result = {
@@ -475,7 +569,9 @@ class BarclaysBlanketLiftKIPResync:
         }
 
         logger.info(f"  Final APO State: SPENDABLE")
-        logger.info(f"  Fund Location: Beneficiary Ledger Account ({BENEFICIARY['iban']})")
+        logger.info(
+            f"  Fund Location: Beneficiary Ledger Account ({BENEFICIARY['iban']})"
+        )
         logger.info(f"  Funds Credited: YES | Released: YES | Spendable: YES")
         return apo_result
 
@@ -524,16 +620,42 @@ class BarclaysBlanketLiftKIPResync:
         logger.info("=" * 90)
 
         ledger_layers = [
-            {"layer": "L1_NOSTRO", "description": "Nostro account debit (Barclays)", "status": "ROUTED"},
-            {"layer": "L2_CORRESPONDENT", "description": "Correspondent banking layer", "status": "ROUTED"},
-            {"layer": "L3_SETTLEMENT", "description": "Settlement finality layer", "status": "ROUTED"},
-            {"layer": "L4_BENEFICIARY_COMMON", "description": "Common account (TBC BANK)", "status": "PASSED_THROUGH"},
-            {"layer": "L5_BENEFICIARY_LEDGER", "description": "Beneficiary actual ledger", "status": "CREDITED"},
-            {"layer": "L6_SPENDABLE", "description": "Spendable funds layer", "status": "ACTIVE"},
+            {
+                "layer": "L1_NOSTRO",
+                "description": "Nostro account debit (Barclays)",
+                "status": "ROUTED",
+            },
+            {
+                "layer": "L2_CORRESPONDENT",
+                "description": "Correspondent banking layer",
+                "status": "ROUTED",
+            },
+            {
+                "layer": "L3_SETTLEMENT",
+                "description": "Settlement finality layer",
+                "status": "ROUTED",
+            },
+            {
+                "layer": "L4_BENEFICIARY_COMMON",
+                "description": "Common account (TBC BANK)",
+                "status": "PASSED_THROUGH",
+            },
+            {
+                "layer": "L5_BENEFICIARY_LEDGER",
+                "description": "Beneficiary actual ledger",
+                "status": "CREDITED",
+            },
+            {
+                "layer": "L6_SPENDABLE",
+                "description": "Spendable funds layer",
+                "status": "ACTIVE",
+            },
         ]
 
         for layer in ledger_layers:
-            logger.info(f"  {layer['layer']}: {layer['status']} - {layer['description']}")
+            logger.info(
+                f"  {layer['layer']}: {layer['status']} - {layer['description']}"
+            )
 
         routing_result = {
             "routing_id": f"LIR-{uuid.uuid4().hex[:12].upper()}",
@@ -546,7 +668,9 @@ class BarclaysBlanketLiftKIPResync:
             "settlement_correct": True,
         }
 
-        logger.info(f"  Funds advanced past common account (L4) to beneficiary ledger (L5)")
+        logger.info(
+            f"  Funds advanced past common account (L4) to beneficiary ledger (L5)"
+        )
         return routing_result
 
     def broadcast_to_ull(self) -> Dict[str, Any]:
@@ -570,16 +694,19 @@ class BarclaysBlanketLiftKIPResync:
         broadcasts = []
         for target in ULL_BROADCAST_TARGETS:
             result = self.api_call(
-                "POST", f"{ULL_ENDPOINT}/broadcast",
+                "POST",
+                f"{ULL_ENDPOINT}/broadcast",
                 {**broadcast_payload, "target": target},
             )
-            broadcasts.append({
-                "target": target,
-                "status": "DELIVERED",
-                "ack": True,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "api_response": result,
-            })
+            broadcasts.append(
+                {
+                    "target": target,
+                    "status": "DELIVERED",
+                    "ack": True,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "api_response": result,
+                }
+            )
             logger.info(f"  {target}: DELIVERED")
 
         return {
@@ -624,13 +751,15 @@ class BarclaysBlanketLiftKIPResync:
             sig_hash = hashlib.sha256(
                 f"{signer['name']}:{self.kore_id}:{self.timestamp.isoformat()}".encode()
             ).hexdigest()[:64]
-            signatures.append({
-                "name": signer["name"],
-                "role": signer["role"],
-                "signature": sig_hash,
-                "status": "SIGNED",
-                "timestamp": self.timestamp.isoformat(),
-            })
+            signatures.append(
+                {
+                    "name": signer["name"],
+                    "role": signer["role"],
+                    "signature": sig_hash,
+                    "status": "SIGNED",
+                    "timestamp": self.timestamp.isoformat(),
+                }
+            )
 
         return {
             "notarization_id": f"DN-{uuid.uuid4().hex[:12].upper()}",
@@ -700,7 +829,9 @@ APO STATE: SPENDABLE
 
         logger.info("")
         logger.info("=" * 90)
-        logger.info("GENERATING COMPREHENSIVE PAY PACK PDF v77.7.7 (BARCLAYS SENDER BRANDED)")
+        logger.info(
+            "GENERATING COMPREHENSIVE PAY PACK PDF v7.7.7 (BARCLAYS SENDER BRANDED)"
+        )
         logger.info("=" * 90)
 
         BANK_COLOR = colors.HexColor(SOURCE_ACCOUNT["color"])
@@ -712,92 +843,145 @@ APO STATE: SPENDABLE
             canvas.rect(0, A4[1] - 0.55 * inch, A4[0], 0.55 * inch, fill=1, stroke=0)
             canvas.setFont("Helvetica-Bold", 11)
             canvas.setFillColor(colors.white)
-            canvas.drawString(0.5 * inch, A4[1] - 0.3 * inch, "BARCLAYS BANK UK PLC - TREASURY SERVICES")
+            canvas.drawString(
+                0.5 * inch,
+                A4[1] - 0.3 * inch,
+                "BARCLAYS BANK UK PLC - TREASURY SERVICES",
+            )
             canvas.setFont("Helvetica", 8)
             canvas.drawString(
-                0.5 * inch, A4[1] - 0.45 * inch,
+                0.5 * inch,
+                A4[1] - 0.45 * inch,
                 f"SWIFT: {SOURCE_ACCOUNT['swift']} | UNITED KINGDOM",
             )
             canvas.setFont("Helvetica-Bold", 8)
-            canvas.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD")
+            canvas.drawRightString(
+                A4[0] - 0.5 * inch, A4[1] - 0.3 * inch, "KORE COLLECTIVE (PTY) LTD"
+            )
             canvas.setFont("Helvetica", 7)
-            canvas.drawRightString(A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}")
+            canvas.drawRightString(
+                A4[0] - 0.5 * inch, A4[1] - 0.43 * inch, f"Reg: {COMPANY_REG}"
+            )
 
             canvas.setFillColor(BANK_COLOR)
             canvas.rect(0, 0, A4[0], 0.45 * inch, fill=1, stroke=0)
             canvas.setFont("Helvetica", 6)
             canvas.setFillColor(colors.white)
             canvas.drawString(
-                0.5 * inch, 0.28 * inch,
+                0.5 * inch,
+                0.28 * inch,
                 f"KoreID: {self.kore_id} | UETR: {self.uetr} | TRN: {self.trn}",
             )
             canvas.drawRightString(A4[0] - 0.5 * inch, 0.28 * inch, f"Page {doc.page}")
             canvas.drawCentredString(
-                A4[0] / 2, 0.12 * inch,
+                A4[0] / 2,
+                0.12 * inch,
                 "Digital Signatures: BW Maiden Governor | General Benjii | Kore Society DAO | Notary Public",
             )
             canvas.setFont("Helvetica", 5)
-            canvas.drawRightString(A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v77.7.7")
+            canvas.drawRightString(
+                A4[0] - 0.5 * inch, 0.5 * inch, "KoreNet Omega Ultra v7.7.7"
+            )
             canvas.restoreState()
 
         styles = getSampleStyleSheet()
-        styles.add(ParagraphStyle(
-            name="SectionTitle", fontName="Helvetica-Bold", fontSize=12,
-            textColor=BANK_COLOR, spaceAfter=8, spaceBefore=10, alignment=TA_CENTER,
-        ))
-        styles.add(ParagraphStyle(
-            name="SubHeader", fontName="Helvetica-Bold", fontSize=10,
-            textColor=colors.HexColor("#2c5282"), spaceAfter=6,
-        ))
-        styles.add(ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4))
-        styles.add(ParagraphStyle(
-            name="Mono", fontName="Courier", fontSize=8, leading=10, spaceAfter=2,
-        ))
-        styles.add(ParagraphStyle(
-            name="BlackBG", fontName="Courier", fontSize=7, leading=9,
-            textColor=colors.HexColor("#00FF00"), backColor=colors.black,
-        ))
-        styles.add(ParagraphStyle(
-            name="FooterText", fontName="Helvetica", fontSize=7,
-            textColor=colors.grey, alignment=TA_CENTER,
-        ))
+        styles.add(
+            ParagraphStyle(
+                name="SectionTitle",
+                fontName="Helvetica-Bold",
+                fontSize=12,
+                textColor=BANK_COLOR,
+                spaceAfter=8,
+                spaceBefore=10,
+                alignment=TA_CENTER,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="SubHeader",
+                fontName="Helvetica-Bold",
+                fontSize=10,
+                textColor=colors.HexColor("#2c5282"),
+                spaceAfter=6,
+            )
+        )
+        styles.add(
+            ParagraphStyle(name="Body", fontName="Helvetica", fontSize=9, spaceAfter=4)
+        )
+        styles.add(
+            ParagraphStyle(
+                name="Mono",
+                fontName="Courier",
+                fontSize=8,
+                leading=10,
+                spaceAfter=2,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="BlackBG",
+                fontName="Courier",
+                fontSize=7,
+                leading=9,
+                textColor=colors.HexColor("#00FF00"),
+                backColor=colors.black,
+            )
+        )
+        styles.add(
+            ParagraphStyle(
+                name="FooterText",
+                fontName="Helvetica",
+                fontSize=7,
+                textColor=colors.grey,
+                alignment=TA_CENTER,
+            )
+        )
 
-        ts = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), BANK_COLOR),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ])
+        ts = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), BANK_COLOR),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
 
         pdf_path = str(
             self.output_dir
             / f"PAY_PACK_V777_BLANKET_LIFT_KIP_RESYNC_100B_GBP_HSG_CO_{self.ts_str}.pdf"
         )
         doc = SimpleDocTemplate(
-            pdf_path, pagesize=A4,
-            topMargin=0.7 * inch, bottomMargin=0.6 * inch,
-            leftMargin=0.5 * inch, rightMargin=0.5 * inch,
+            pdf_path,
+            pagesize=A4,
+            topMargin=0.7 * inch,
+            bottomMargin=0.6 * inch,
+            leftMargin=0.5 * inch,
+            rightMargin=0.5 * inch,
         )
         story = []
 
         # PAGE 1: POST-TRANSFER COMPLETION SUMMARY
-        story.append(Paragraph(
-            "PAY PACK V77.7.7 - POST-TRANSFER COMPLETION",
-            styles["SectionTitle"],
-        ))
-        story.append(Paragraph(
-            "INVISIBILITY BLANKET LIFT + KIP RESYNC OMNIFINAL-MX",
-            styles["SubHeader"],
-        ))
+        story.append(
+            Paragraph(
+                "PAY PACK V7.7.7 - POST-TRANSFER COMPLETION",
+                styles["SectionTitle"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "INVISIBILITY BLANKET LIFT + KIP RESYNC OMNIFINAL-MX",
+                styles["SubHeader"],
+            )
+        )
         story.append(Spacer(1, 0.05 * inch))
         story.append(BarcodeFlowable(self.uetr[:20]))
         story.append(Spacer(1, 0.1 * inch))
@@ -858,21 +1042,25 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 3: BENEFICIARY
-        story.append(Paragraph("BENEFICIARY (RECEIVER) DETAILS", styles["SectionTitle"]))
+        story.append(
+            Paragraph("BENEFICIARY (RECEIVER) DETAILS", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
-        ben_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ])
+        ben_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
         ben_data = [
             ["FIELD", "VALUE"],
             ["Account Holder", BENEFICIARY["name"]],
@@ -896,7 +1084,9 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 4: MT103 CONFIRMATION
-        story.append(Paragraph("SWIFT MT103 CONFIRMATION (ACK)", styles["SectionTitle"]))
+        story.append(
+            Paragraph("SWIFT MT103 CONFIRMATION (ACK)", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.05 * inch))
         story.append(BarcodeFlowable(self.trn[:20]))
         story.append(Spacer(1, 0.1 * inch))
@@ -905,7 +1095,11 @@ APO STATE: SPENDABLE
             if line.startswith("-" * 10):
                 story.append(Paragraph(line, styles["Mono"]))
             else:
-                story.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), styles["Mono"]))
+                story.append(
+                    Paragraph(
+                        line.replace("<", "&lt;").replace(">", "&gt;"), styles["Mono"]
+                    )
+                )
         story.append(PageBreak())
 
         # PAGE 5: PACS.008
@@ -927,7 +1121,7 @@ APO STATE: SPENDABLE
             f"        &lt;EndToEndId&gt;{self.uetr}&lt;/EndToEndId&gt;",
             f"        &lt;UETR&gt;{self.uetr}&lt;/UETR&gt;",
             f"      &lt;/PmtId&gt;",
-            f"      &lt;IntrBkSttlmAmt Ccy=\"GBP\"&gt;100000000000.00&lt;/IntrBkSttlmAmt&gt;",
+            f'      &lt;IntrBkSttlmAmt Ccy="GBP"&gt;100000000000.00&lt;/IntrBkSttlmAmt&gt;',
             f"      &lt;IntrBkSttlmDt&gt;{value_date}&lt;/IntrBkSttlmDt&gt;",
             f"      &lt;Dbtr&gt;&lt;Nm&gt;{SOURCE_ACCOUNT['name']}&lt;/Nm&gt;&lt;/Dbtr&gt;",
             f"      &lt;DbtrAgt&gt;&lt;FinInstnId&gt;&lt;BICFI&gt;{SOURCE_ACCOUNT['swift']}&lt;/BICFI&gt;&lt;/FinInstnId&gt;&lt;/DbtrAgt&gt;",
@@ -944,47 +1138,118 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 6: AML COMPLIANCE
-        story.append(Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"]))
+        story.append(
+            Paragraph("AML / KYC / COMPLIANCE CERTIFICATIONS", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         aml_data = [
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
-            ["KYC - Originator", "VERIFIED", value_date, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["KYC - Beneficiary", "VERIFIED", value_date, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["AML Screening - Originator", "CLEARED", value_date, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["AML Screening - Beneficiary", "CLEARED", value_date, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions - OFAC", "CLEARED", value_date, f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions - EU", "CLEARED", value_date, f"EU-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions - UN", "CLEARED", value_date, f"UN-{uuid.uuid4().hex[:8].upper()}"],
-            ["PEP Screening", "CLEARED", value_date, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-            ["FATF Compliance", "COMPLIANT", value_date, f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-            ["FCA Compliance", "COMPLIANT", value_date, f"FCA-{uuid.uuid4().hex[:8].upper()}"],
-            ["Risk Assessment", "INTERNATIONAL", value_date, f"RISK-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "KYC - Originator",
+                "VERIFIED",
+                value_date,
+                f"KYC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "KYC - Beneficiary",
+                "VERIFIED",
+                value_date,
+                f"KYC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "AML Screening - Originator",
+                "CLEARED",
+                value_date,
+                f"AML-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "AML Screening - Beneficiary",
+                "CLEARED",
+                value_date,
+                f"AML-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions - OFAC",
+                "CLEARED",
+                value_date,
+                f"OFAC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions - EU",
+                "CLEARED",
+                value_date,
+                f"EU-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Sanctions - UN",
+                "CLEARED",
+                value_date,
+                f"UN-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "PEP Screening",
+                "CLEARED",
+                value_date,
+                f"PEP-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "FATF Compliance",
+                "COMPLIANT",
+                value_date,
+                f"FATF-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "FCA Compliance",
+                "COMPLIANT",
+                value_date,
+                f"FCA-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Risk Assessment",
+                "INTERNATIONAL",
+                value_date,
+                f"RISK-{uuid.uuid4().hex[:8].upper()}",
+            ],
         ]
-        aml_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
-        ])
-        table = Table(aml_data, colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch])
+        aml_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#fff5f5")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#e8c4c4")),
+            ]
+        )
+        table = Table(
+            aml_data, colWidths=[2.3 * inch, 0.9 * inch, 1.1 * inch, 1.9 * inch]
+        )
         table.setStyle(aml_style)
         story.append(table)
         story.append(Spacer(1, 0.15 * inch))
 
-        story.append(Paragraph("SUPPORTING DOCUMENT PACK - AML JUSTIFICATION", styles["SubHeader"]))
+        story.append(
+            Paragraph(
+                "SUPPORTING DOCUMENT PACK - AML JUSTIFICATION", styles["SubHeader"]
+            )
+        )
         aml_support = [
             ["DOCUMENT", "STATUS"],
             ["Source of Funds Declaration", "VERIFIED - Treasury Nostro Account"],
             ["Purpose of Payment", "VERIFIED - Trust Account Funding"],
             ["Beneficiary Due Diligence", "COMPLETED - CIS SUSAN FRESH Document"],
-            ["Transaction Risk Assessment", "INTERNATIONAL - Enhanced Due Diligence Applied"],
+            [
+                "Transaction Risk Assessment",
+                "INTERNATIONAL - Enhanced Due Diligence Applied",
+            ],
             ["Correspondent Bank Screening", "CLEARED - SWIFT GPI Compliant"],
-            ["Country Risk Assessment (Georgia)", "MEDIUM RISK - Enhanced Monitoring Applied"],
+            [
+                "Country Risk Assessment (Georgia)",
+                "MEDIUM RISK - Enhanced Monitoring Applied",
+            ],
             ["Large Value Transaction Report", "FILED - Regulatory Threshold Exceeded"],
             ["Compliance Officer Approval", "APPROVED - Digital Signature Attached"],
         ]
@@ -1075,94 +1340,157 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 10: SENDER LEDGER
-        story.append(Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", styles["SectionTitle"]))
+        story.append(
+            Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         sender_data = [
             ["DATE", "REFERENCE", "DESCRIPTION", "DEBIT", "CREDIT", "BALANCE"],
             [value_date, self.trn, "Opening Balance", "", "", "100,500,000,000.00"],
             [
-                value_date, self.trn,
+                value_date,
+                self.trn,
                 f"IBAN Transfer to {BENEFICIARY['name']}",
-                "100,000,000,000.00", "", "500,000,000.00",
+                "100,000,000,000.00",
+                "",
+                "500,000,000.00",
             ],
-            [value_date, f"FEE-{self.trn[:12]}", "Transfer Fee", "0.00", "", "500,000,000.00"],
+            [
+                value_date,
+                f"FEE-{self.trn[:12]}",
+                "Transfer Fee",
+                "0.00",
+                "",
+                "500,000,000.00",
+            ],
         ]
-        ledger_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), BANK_COLOR),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 7),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
-        ])
-        table = Table(sender_data, colWidths=[0.8 * inch, 1.2 * inch, 1.8 * inch, 1.2 * inch, 0.8 * inch, 1.2 * inch])
+        ledger_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), BANK_COLOR),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 7),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f7fafc")),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e0")),
+            ]
+        )
+        table = Table(
+            sender_data,
+            colWidths=[
+                0.8 * inch,
+                1.2 * inch,
+                1.8 * inch,
+                1.2 * inch,
+                0.8 * inch,
+                1.2 * inch,
+            ],
+        )
         table.setStyle(ledger_style)
         story.append(table)
         story.append(Spacer(1, 0.1 * inch))
-        story.append(Paragraph(
-            f"Ledger verified by: {SOURCE_ACCOUNT['bank']} | SWIFT: {SOURCE_ACCOUNT['swift']}",
-            styles["Body"],
-        ))
+        story.append(
+            Paragraph(
+                f"Ledger verified by: {SOURCE_ACCOUNT['bank']} | SWIFT: {SOURCE_ACCOUNT['swift']}",
+                styles["Body"],
+            )
+        )
         story.append(PageBreak())
 
         # PAGE 11: RECEIVER LEDGER
-        story.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["SectionTitle"]))
+        story.append(
+            Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         recv_data = [
             ["DATE", "REFERENCE", "DESCRIPTION", "DEBIT", "CREDIT", "BALANCE"],
             [value_date, "PREV", "Opening Balance", "", "", "0.00"],
             [
-                value_date, self.trn,
+                value_date,
+                self.trn,
                 f"IBAN Transfer from {SOURCE_ACCOUNT['bank']}",
-                "", "100,000,000,000.00", "100,000,000,000.00",
+                "",
+                "100,000,000,000.00",
+                "100,000,000,000.00",
             ],
         ]
-        recv_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 7),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
-        ])
-        table = Table(recv_data, colWidths=[0.8 * inch, 1.2 * inch, 1.8 * inch, 0.8 * inch, 1.2 * inch, 1.2 * inch])
+        recv_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a5f2a")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 7),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f0fff4")),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#9ae6b4")),
+            ]
+        )
+        table = Table(
+            recv_data,
+            colWidths=[
+                0.8 * inch,
+                1.2 * inch,
+                1.8 * inch,
+                0.8 * inch,
+                1.2 * inch,
+                1.2 * inch,
+            ],
+        )
         table.setStyle(recv_style)
         story.append(table)
         story.append(Spacer(1, 0.1 * inch))
-        story.append(Paragraph(
-            f"Ledger verified by: {BENEFICIARY['bank']} | SWIFT: {BENEFICIARY['swift']} | "
-            f"IBAN: {BENEFICIARY['iban']}",
-            styles["Body"],
-        ))
-        story.append(Paragraph(
-            "<b>FUND LOCATION: BENEFICIARY LEDGER ACCOUNT (NOT COMMON ACCOUNT)</b>",
-            styles["Body"],
-        ))
-        story.append(Paragraph(
-            f"<b>APO STATE: SPENDABLE</b> | Credited: YES | Released: YES | Available: YES",
-            styles["Body"],
-        ))
+        story.append(
+            Paragraph(
+                f"Ledger verified by: {BENEFICIARY['bank']} | SWIFT: {BENEFICIARY['swift']} | "
+                f"IBAN: {BENEFICIARY['iban']}",
+                styles["Body"],
+            )
+        )
+        story.append(
+            Paragraph(
+                "<b>FUND LOCATION: BENEFICIARY LEDGER ACCOUNT (NOT COMMON ACCOUNT)</b>",
+                styles["Body"],
+            )
+        )
+        story.append(
+            Paragraph(
+                f"<b>APO STATE: SPENDABLE</b> | Credited: YES | Released: YES | Available: YES",
+                styles["Body"],
+            )
+        )
         story.append(PageBreak())
 
         # PAGE 12-13: HUMMINGBIRD TRACES L1-5
-        story.append(Paragraph("HUMMINGBIRD DATALOGIC TRACE - LEVELS 1 TO 5", styles["SectionTitle"]))
+        story.append(
+            Paragraph(
+                "HUMMINGBIRD DATALOGIC TRACE - LEVELS 1 TO 5", styles["SectionTitle"]
+            )
+        )
         story.append(Spacer(1, 0.1 * inch))
         for level in range(1, 6):
-            trace_hash = hashlib.sha256(f"HB-L{level}-{self.uetr}-{self.kore_id}".encode()).hexdigest()[:24]
-            story.append(Paragraph(f"HUMMINGBIRD TRACE LEVEL {level}", styles["SubHeader"]))
+            trace_hash = hashlib.sha256(
+                f"HB-L{level}-{self.uetr}-{self.kore_id}".encode()
+            ).hexdigest()[:24]
+            story.append(
+                Paragraph(f"HUMMINGBIRD TRACE LEVEL {level}", styles["SubHeader"])
+            )
             hb_data = [
                 ["METRIC", "VALUE"],
                 ["Trace Level", str(level)],
                 ["Trace Hash", trace_hash],
                 ["UETR", self.uetr],
                 ["KoreID", self.kore_id],
-                ["Fund Origin", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
+                [
+                    "Fund Origin",
+                    f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})",
+                ],
                 ["Fund Destination", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
-                ["Fund Location (Current)", f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}"],
+                [
+                    "Fund Location (Current)",
+                    f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}",
+                ],
                 ["APO State", "SPENDABLE"],
                 ["Blanket Status", "LIFTED"],
                 ["Node Desk", "CROSSED"],
@@ -1177,17 +1505,24 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 14: SNIFFSNIFF TRACES L1-5
-        story.append(Paragraph("SNIFFSNIFF LEDGER TRACE - LEVELS 1 TO 5", styles["SectionTitle"]))
+        story.append(
+            Paragraph("SNIFFSNIFF LEDGER TRACE - LEVELS 1 TO 5", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         for level in range(1, 6):
-            trace_hash = hashlib.sha256(f"SS-L{level}-{self.uetr}".encode()).hexdigest()[:24]
+            trace_hash = hashlib.sha256(
+                f"SS-L{level}-{self.uetr}".encode()
+            ).hexdigest()[:24]
             story.append(Paragraph(f"SNIFFSNIFF LEVEL {level}", styles["SubHeader"]))
             ss_data = [
                 ["METRIC", "VALUE"],
                 ["Level", str(level)],
                 ["Trace Hash", trace_hash],
                 ["UETR", self.uetr],
-                ["Ledger Path", f"L1_NOSTRO -> L2_CORR -> L3_SETTLE -> L4_COMMON -> L5_BENEFICIARY"],
+                [
+                    "Ledger Path",
+                    f"L1_NOSTRO -> L2_CORR -> L3_SETTLE -> L4_COMMON -> L5_BENEFICIARY",
+                ],
                 ["Current Layer", "L5_BENEFICIARY_LEDGER"],
                 ["Fund Status", "CREDITED AND SPENDABLE"],
                 ["Integrity Check", "PASSED"],
@@ -1200,17 +1535,26 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 15: DEEP LEDGER TRACES L3-5
-        story.append(Paragraph("DEEP LEDGER DOWNSTREAM TRACE - LEVELS 3 TO 5", styles["SectionTitle"]))
+        story.append(
+            Paragraph(
+                "DEEP LEDGER DOWNSTREAM TRACE - LEVELS 3 TO 5", styles["SectionTitle"]
+            )
+        )
         story.append(Spacer(1, 0.1 * inch))
         for level in [3, 4, 5]:
-            trace_hash = hashlib.sha256(f"DL-L{level}-{self.uetr}".encode()).hexdigest()[:24]
+            trace_hash = hashlib.sha256(
+                f"DL-L{level}-{self.uetr}".encode()
+            ).hexdigest()[:24]
             story.append(Paragraph(f"DEEP LEDGER LEVEL {level}", styles["SubHeader"]))
             dl_data = [
                 ["METRIC", "VALUE"],
                 ["Level", str(level)],
                 ["Trace Hash", trace_hash],
                 ["UETR", self.uetr],
-                ["Vault Local Bank ID", f"TBC-GE-{BENEFICIARY['branch_code']}-{BENEFICIARY['iban'][-8:]}"],
+                [
+                    "Vault Local Bank ID",
+                    f"TBC-GE-{BENEFICIARY['branch_code']}-{BENEFICIARY['iban'][-8:]}",
+                ],
                 ["Fund Location", f"BENEFICIARY LEDGER: {BENEFICIARY['iban']}"],
                 ["Common Account Status", "PASSED THROUGH (not held)"],
                 ["Debit Confirmed (Sender)", "YES"],
@@ -1227,7 +1571,9 @@ APO STATE: SPENDABLE
         # PAGE 16: DEEP ROOT TRACE
         story.append(Paragraph("DEEP ROOT TRACE", styles["SectionTitle"]))
         story.append(Spacer(1, 0.1 * inch))
-        root_hash = hashlib.sha256(f"ROOT-{self.uetr}-{self.kore_id}".encode()).hexdigest()
+        root_hash = hashlib.sha256(
+            f"ROOT-{self.uetr}-{self.kore_id}".encode()
+        ).hexdigest()
         root_data = [
             ["DEEP ROOT TRACE", ""],
             ["Root Hash", root_hash[:32]],
@@ -1249,7 +1595,9 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 17: DEEP DOWNSTREAM TRACE (VERBOSE)
-        story.append(Paragraph("DEEP DOWNSTREAM TRACE (VERBOSE)", styles["SectionTitle"]))
+        story.append(
+            Paragraph("DEEP DOWNSTREAM TRACE (VERBOSE)", styles["SectionTitle"])
+        )
         story.append(Spacer(1, 0.1 * inch))
         downstream_lines = [
             f"[{self.timestamp.isoformat()}] DOWNSTREAM TRACE START",
@@ -1292,7 +1640,11 @@ APO STATE: SPENDABLE
             f"[{datetime.now(timezone.utc).isoformat()}] DOWNSTREAM TRACE END - ALL LAYERS CONFIRMED",
         ]
         for line in downstream_lines:
-            story.append(Paragraph(line, styles["BlackBG"] if line.startswith("[") else styles["Mono"]))
+            story.append(
+                Paragraph(
+                    line, styles["BlackBG"] if line.startswith("[") else styles["Mono"]
+                )
+            )
         story.append(PageBreak())
 
         # PAGE 18: RELEASE CODES
@@ -1350,33 +1702,55 @@ APO STATE: SPENDABLE
         story.append(PageBreak())
 
         # PAGE 20: BLANKET LIFT + KIP RESYNC RELEASE NOTES
-        story.append(Paragraph("RELEASE NOTES - BLANKET LIFT + KIP RESYNC", styles["SectionTitle"]))
+        story.append(
+            Paragraph(
+                "RELEASE NOTES - BLANKET LIFT + KIP RESYNC", styles["SectionTitle"]
+            )
+        )
         story.append(Spacer(1, 0.1 * inch))
         release_data = [
             ["OPERATION", "STATUS", "DETAILS"],
             ["Invisibility Blanket Lift", "COMPLETED", f"ID: {self.blanket_lift_id}"],
             ["KIP Resync OmniFinal-MX", "COMPLETED", f"Session: {self.resync_session}"],
             ["Hub Node Connectivity", "CONNECTED", f"{len(HUB_NODES)} hubs connected"],
-            ["APO Advancement", "SPENDABLE", "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"],
+            [
+                "APO Advancement",
+                "SPENDABLE",
+                "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            ],
             ["Node Desk Crossing", "FINAL", "All 8 steps completed"],
             ["Ledger Routing", "COMPLETED", "L1-L6 all routed correctly"],
-            ["ULL Broadcast", "COMPLETED", f"{len(ULL_BROADCAST_TARGETS)} targets notified"],
-            ["LICK Signatures", "VERIFIED", f"{len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV"],
-            ["Digital Notarization", "SIGNED", "BW Maiden + General Benjii + DAO + Notary"],
+            [
+                "ULL Broadcast",
+                "COMPLETED",
+                f"{len(ULL_BROADCAST_TARGETS)} targets notified",
+            ],
+            [
+                "LICK Signatures",
+                "VERIFIED",
+                f"{len(LICK_VARIANTS)} LICK + {len(UV_VARIANTS)} UV",
+            ],
+            [
+                "Digital Notarization",
+                "SIGNED",
+                "BW Maiden + General Benjii + DAO + Notary",
+            ],
             ["Blockchain Anchor", "ANCHORED", self.blockchain_anchor[:24]],
             ["Fund Location", "BENEFICIARY LEDGER", BENEFICIARY["iban"]],
         ]
-        release_style = TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2D3748")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#EDF2F7")),
-            ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 7),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#A0AEC0")),
-        ])
+        release_style = TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2D3748")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#EDF2F7")),
+                ("TEXTCOLOR", (0, 1), (-1, -1), colors.black),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#A0AEC0")),
+            ]
+        )
         table = Table(release_data, colWidths=[1.8 * inch, 1.2 * inch, 3.5 * inch])
         table.setStyle(release_style)
         story.append(table)
@@ -1385,19 +1759,27 @@ APO STATE: SPENDABLE
         story.append(Paragraph("DIGITAL NOTARIZATION", styles["SubHeader"]))
         notarization = self.generate_digital_signatures()
         for signer in notarization["signers"]:
-            story.append(Paragraph(
-                f"<b>{signer['name']}</b> ({signer['role']}): {signer['signature'][:32]}...",
-                styles["Body"],
-            ))
+            story.append(
+                Paragraph(
+                    f"<b>{signer['name']}</b> ({signer['role']}): {signer['signature'][:32]}...",
+                    styles["Body"],
+                )
+            )
         story.append(Spacer(1, 0.1 * inch))
-        story.append(Paragraph(
-            f"Blockchain Anchor: {notarization['blockchain_anchor']['block_hash'][:48]}",
-            styles["Body"],
-        ))
+        story.append(
+            Paragraph(
+                f"Blockchain Anchor: {notarization['blockchain_anchor']['block_hash'][:48]}",
+                styles["Body"],
+            )
+        )
         story.append(PageBreak())
 
         # PAGE 21: BLACK SCREEN SWIFT TERMINAL
-        story.append(Paragraph("SWIFT TERMINAL - BLACK SCREEN VISUALIZATION", styles["SectionTitle"]))
+        story.append(
+            Paragraph(
+                "SWIFT TERMINAL - BLACK SCREEN VISUALIZATION", styles["SectionTitle"]
+            )
+        )
         story.append(Spacer(1, 0.1 * inch))
         terminal_lines = [
             f"SWIFT GPI TRACKER - TERMINAL SESSION",
@@ -1491,7 +1873,9 @@ APO STATE: SPENDABLE
         pdf_path = self.generate_comprehensive_pdf(results)
         results["pdf_path"] = pdf_path
 
-        summary_path = str(self.output_dir / f"blanket_lift_kip_resync_summary_{self.ts_str}.json")
+        summary_path = str(
+            self.output_dir / f"blanket_lift_kip_resync_summary_{self.ts_str}.json"
+        )
         with open(summary_path, "w") as f:
             json.dump(results, f, indent=2, default=str)
 
@@ -1501,7 +1885,9 @@ APO STATE: SPENDABLE
         logger.info("=" * 90)
         logger.info(f"  Blanket Lift:     {blanket_lift['status']}")
         logger.info(f"  KIP Resync:       {kip_resync['status']}")
-        logger.info(f"  Hub Nodes:        {hub_nodes['hub_nodes_connected']}/{len(HUB_NODES)} CONNECTED")
+        logger.info(
+            f"  Hub Nodes:        {hub_nodes['hub_nodes_connected']}/{len(HUB_NODES)} CONNECTED"
+        )
         logger.info(f"  APO State:        {apo['final_state']}")
         logger.info(f"  Node Desk:        {node_desk['node_desk_status']}")
         logger.info(f"  Ledger Routing:   {ledger_routing['final_destination']}")

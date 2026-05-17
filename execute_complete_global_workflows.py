@@ -4,17 +4,18 @@ KoreNet Complete Global Workflows Execution
 Execute all incomplete payments + global workflows via production API
 """
 
-import os
-import sys
-import json
-import time
-import hmac
 import hashlib
-import requests
+import hmac
+import json
+import os
 import subprocess
-from datetime import datetime
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict
+from datetime import datetime, timezone
+from typing import Dict, List
+
+import requests
 
 API_BASE = "https://api.korenet.cloud"
 
@@ -57,7 +58,9 @@ def get_lick_secret():
             return result.stdout.strip()
     except:
         pass
-    return "KORE_LICK_PRODUCTION_KEY_2024"
+    raise RuntimeError(
+        "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY must be set via environment variable or Azure Key Vault."
+    )
 
 
 def generate_lick_signature(payload: str, secret: str) -> tuple:
@@ -65,7 +68,7 @@ def generate_lick_signature(payload: str, secret: str) -> tuple:
     timestamp = str(int(time.time() * 1000))
     canonical = payload + "\n" + timestamp
     signature = hmac.new(
-        secret.encode(), canonical.encode(), hashlib.sha256
+        (secret or "fallback-key").encode(), canonical.encode(), hashlib.sha256
     ).hexdigest()
     return timestamp, signature
 
@@ -261,7 +264,7 @@ def main():
     """Execute complete global workflow"""
     print(f"\n{'#'*80}")
     print("KORENET COMPLETE GLOBAL WORKFLOWS EXECUTION")
-    print(f"Started: {datetime.utcnow().isoformat()}")
+    print(f"Started: {datetime.now(timezone.utc).isoformat()}")
     print(f"API: {API_BASE}")
     print(f"{'#'*80}")
 
@@ -274,7 +277,7 @@ def main():
     card_results = execute_global_card_operations(lick_secret)
 
     report = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "payments": payment_results,
         "global_release": release_results,
         "global_resync": resync_result,

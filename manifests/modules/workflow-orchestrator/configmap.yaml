@@ -8,8 +8,8 @@ metadata:
     component: production-workflow
 data:
   # API Configuration
-  api.base_url: "https://api.kore.network"
-  api.version: "v77.7.7"
+  api.base_url: "https://api.kore.korenet.cloud"
+  api.version: "v7.7.7"
   api.timeout: "30"
   
   # Workflow Configuration
@@ -20,11 +20,11 @@ data:
   
   # Integration Configuration
   vault.enabled: "true"
-  vault.base_url: "https://vault.kore.network"
+  vault.base_url: "https://vault.kore.korenet.cloud"
   ull.enabled: "true"
-  ull.broadcast_endpoint: "/api/v77.7.7/ull/broadcast"
+  ull.broadcast_endpoint: "/api/v7.7.7/ull/broadcast"
   swift.enabled: "true"
-  swift.endpoint: "/api/v77.7.7/swift/transfer"
+  swift.endpoint: "/api/v7.7.7/swift/transfer"
   
   # Security Configuration
   auth.jwt_required: "true"

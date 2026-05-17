@@ -11,7 +11,7 @@ Automatically approves all pending payment approvals requiring Bryan and Benjii 
 
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
@@ -319,7 +319,7 @@ def main():
 
     print(f"\n🎯 Automatic Approval Processing Complete!")
 
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print(f"   Authorized Approvers: Bryan Maiden, GeneralBenjii")
 
@@ -654,7 +654,7 @@ def main():
 
     print(f"\n🎯 Automatic Approval Processing Complete!")
 
-    print(f"   Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"   Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 
     print(f"   Authorized Approvers: Bryan Maiden, GeneralBenjii")
 

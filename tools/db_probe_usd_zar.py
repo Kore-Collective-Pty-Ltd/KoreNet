@@ -1,7 +1,7 @@
-import sys
 import json
 import os
-from typing import List, Dict, Any, Tuple
+import sys
+from typing import Any, Dict, List, Tuple
 
 CANDIDATE_TABLES = [
     "vaults",
@@ -37,11 +37,8 @@ def connect(host: str, port: int, db: str, user: str, password: str):
 
 
 def run_query(cur, sql: str) -> List[Tuple]:
-    try:
-        cur.execute(sql)
-        return cur.fetchall()
-    except Exception:
-        return []
+    cur.execute(sql)
+    return cur.fetchall()
 
 
 def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
@@ -56,10 +53,8 @@ def normalize_row(r: Tuple, keys: List[str]) -> Dict[str, Any]:
         "accountNumber": d.get("account_number"),
     }
     bal = d.get("available_balance")
-    try:
-        out["available_balance"] = float(bal) if bal is not None else None
-    except Exception:
-        out["available_balance"] = None
+    if bal is not None:
+        out["available_balance"] = float(bal)
     return out
 
 
@@ -127,47 +122,35 @@ def pick_candidates(items: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def main():
-    try:
-        import psycopg2  # noqa: F401
-    except Exception:
-        print(
-            "psycopg2 is required. Install with: pip install psycopg2-binary",
-            file=sys.stderr,
-        )
-        sys.exit(3)
+    import psycopg2  # noqa: F401
+
     args = sys.argv[1:]
     conn = None
-    try:
-        if len(args) == 1 and args[0].startswith("postgres"):
-            conn = connect_via_dsn(args[0])
-        elif len(args) >= 5:
-            host = args[0]
-            port = int(args[1])
-            db = args[2]
-            user = args[3]
-            password = args[4]
+    if len(args) == 1 and args[0].startswith("postgres"):
+        conn = connect_via_dsn(args[0])
+    elif len(args) >= 5:
+        host = args[0]
+        port = int(args[1])
+        db = args[2]
+        user = args[3]
+        password = args[4]
+        conn = connect(host, port, db, user, password)
+    else:
+        dsn = os.environ.get("PG_DSN")
+        if not dsn:
+            host = os.environ.get("PGHOST", "127.0.0.1")
+            port = int(os.environ.get("PGPORT", "15432"))
+            db = os.environ.get("PGDATABASE", "korenet_fabric")
+            user = os.environ.get("PGUSER", "korenet")
+            password = os.environ["PGPASSWORD"]
             conn = connect(host, port, db, user, password)
         else:
-            dsn = os.environ.get("PG_DSN", "")
-            if not dsn:
-                host = os.environ.get("PGHOST", "127.0.0.1")
-                port = int(os.environ.get("PGPORT", "15432"))
-                db = os.environ.get("PGDATABASE", "korenet_fabric")
-                user = os.environ.get("PGUSER", "korenet")
-                password = os.environ.get("PGPASSWORD", "")
-                conn = connect(host, port, db, user, password)
-            else:
-                conn = connect_via_dsn(dsn)
-        cur = conn.cursor()
-        items = probe_tables(cur)
-        out = pick_candidates(items)
-        print(json.dumps(out, indent=2))
-    finally:
-        try:
-            if conn:
-                conn.close()
-        except Exception:
-            pass
+            conn = connect_via_dsn(dsn)
+    cur = conn.cursor()
+    items = probe_tables(cur)
+    out = pick_candidates(items)
+    print(json.dumps(out, indent=2))
+    conn.close()
 
 
 if __name__ == "__main__":

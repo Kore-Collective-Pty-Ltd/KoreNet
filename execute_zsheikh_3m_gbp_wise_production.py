@@ -10,29 +10,32 @@ Amount: 3,000,000.00 GBP
 PRODUCTION ONLY - NO SIMULATION OR MOCK CODE
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import requests
-import logging
 import time
+import uuid
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4, letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
+execution_results = []
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,6 +46,7 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger(__name__)
+
 
 class ZSheikh3MWiseProductionTransfer:
     """Execute 3M GBP transfer to Z Sheikh at Wise in production mode"""
@@ -58,9 +62,11 @@ class ZSheikh3MWiseProductionTransfer:
         self.uetr = str(uuid.uuid4())
         self.trn = f"TRN-{self.workflow_id}"
 
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("JWT_SECRET")
-
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
         self.quest_api_url = "https://controlcenter-backend.azurewebsites.net/api/v1/quest/transaction/process"
 
         self.amount = 3000000.00  # 3M GBP
@@ -613,6 +619,7 @@ PACS.008 MESSAGE GENERATED - PRODUCTION MODE
             self.save_execution_summary()
             return False
 
+
 def main():
     """Main execution function"""
     logger.info("=" * 80)
@@ -628,6 +635,7 @@ def main():
     else:
         logger.error("\n❌ Transfer execution failed")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

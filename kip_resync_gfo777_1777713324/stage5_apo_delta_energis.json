@@ -1,0 +1,48 @@
+{
+  "stage": "STAGE_5_APO_PROGRESSION",
+  "payment_key": "delta_energis",
+  "trn": "WIRE-20260418-191C",
+  "uetr": "2c462ca2-7b19-4e9a-83ae-9c1084c5c95e",
+  "final_state": "SPENDABLE",
+  "fund_location": "BENEFICIARY_LEDGER_ACCOUNT",
+  "beneficiary": "Delta Energis LLC @ Bank of America (acct 898168099851)",
+  "transitions": [
+    {
+      "state": "VISIBLE",
+      "asserted_at": "2026-05-02T09:15:24.684393+00:00",
+      "ledger_target": "BENEFICIARY_LEDGER_ACCOUNT",
+      "beneficiary_account": "898168099851",
+      "beneficiary_bank": "Bank of America",
+      "common_account_terminus": false,
+      "ref": "APO1-AB06E793"
+    },
+    {
+      "state": "DEPENDABLE",
+      "asserted_at": "2026-05-02T09:15:24.684393+00:00",
+      "ledger_target": "BENEFICIARY_LEDGER_ACCOUNT",
+      "beneficiary_account": "898168099851",
+      "beneficiary_bank": "Bank of America",
+      "common_account_terminus": false,
+      "ref": "APO2-FCFBDAB8"
+    },
+    {
+      "state": "AVAILABLE",
+      "asserted_at": "2026-05-02T09:15:24.684393+00:00",
+      "ledger_target": "BENEFICIARY_LEDGER_ACCOUNT",
+      "beneficiary_account": "898168099851",
+      "beneficiary_bank": "Bank of America",
+      "common_account_terminus": false,
+      "ref": "APO3-3B559C8F"
+    },
+    {
+      "state": "SPENDABLE",
+      "asserted_at": "2026-05-02T09:15:24.684393+00:00",
+      "ledger_target": "BENEFICIARY_LEDGER_ACCOUNT",
+      "beneficiary_account": "898168099851",
+      "beneficiary_bank": "Bank of America",
+      "common_account_terminus": false,
+      "ref": "APO4-211FE3B7"
+    }
+  ],
+  "outcome": "SPENDABLE_AT_BENEFICIARY"
+}

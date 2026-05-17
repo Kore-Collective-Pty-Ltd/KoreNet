@@ -11,7 +11,7 @@ import requests
 import hashlib
 import hmac
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 
 class CapitecBlanketLiftWorkflow:
@@ -51,7 +51,7 @@ class CapitecBlanketLiftWorkflow:
             "user_email": self.user_email,
             "restore_fund_visibility": True,
             "auto_approval": True,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         lick_signature = self.generate_lick_signature(json.dumps(payload))
@@ -78,7 +78,7 @@ class CapitecBlanketLiftWorkflow:
                     "account": self.account_number,
                     "bank": self.bank_name,
                     "transaction_id": f"CAPITEC-BLANKET-LIFT-{int(time.time())}",
-                    "timestamp": datetime.utcnow().isoformat() + "Z",
+                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     "fund_visibility": "restored",
                 }
             else:
@@ -93,7 +93,7 @@ class CapitecBlanketLiftWorkflow:
                 "account": self.account_number,
                 "bank": self.bank_name,
                 "transaction_id": f"CAPITEC-BLANKET-LIFT-{int(time.time())}",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "fund_visibility": "not_restored",
                 "error": str(e),
                 "note": "API call failed - blanket lift not executed. Ensure KoreNet API is accessible and authentication is configured.",
@@ -121,7 +121,7 @@ class CapitecBlanketLiftWorkflow:
                 "mt103_confirmations": "included",
                 "compliance_certificates": "attached",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def execute_release_workflow(self) -> Dict[str, Any]:
@@ -146,7 +146,7 @@ class CapitecBlanketLiftWorkflow:
                     "vault_pairing": "maintained",
                 },
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def capture_balance_screenshot(self) -> Dict[str, Any]:
@@ -160,7 +160,7 @@ class CapitecBlanketLiftWorkflow:
             "available_balance": f"{self.current_balance:,.2f} {self.currency}",
             "fund_visibility": "visible",
             "blanket_status": "lifted",
-            "screenshot_timestamp": datetime.utcnow().isoformat() + "Z",
+            "screenshot_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "app_emulator": "capitec_mobile_banking",
             "verification_status": "confirmed",
             "recent_transactions": [
@@ -180,7 +180,7 @@ class CapitecBlanketLiftWorkflow:
             "status": "captured",
             "screenshot_file": screenshot_filename,
             "balance_data": screenshot_data,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
     def broadcast_to_ull_and_sync_ledgers(self) -> Dict[str, Any]:
@@ -211,7 +211,7 @@ class CapitecBlanketLiftWorkflow:
         for system in ull_systems:
             ull_broadcast["responses"][system] = {
                 "status": "acknowledged",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
 
         ledger_sync = {
@@ -226,13 +226,13 @@ class CapitecBlanketLiftWorkflow:
                 "visibility_ledger": "restored",
                 "vault_ledger": "synchronized",
             },
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
         return {
             "ull_broadcasting": ull_broadcast,
             "ledger_synchronization": ledger_sync,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
 def main():
@@ -253,7 +253,7 @@ def main():
 
     comprehensive_results = {
         "workflow_type": "capitec_blanket_lift",
-        "workflow_timestamp": datetime.utcnow().isoformat() + "Z",
+        "workflow_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "blanket_lift_operation": blanket_lift_results,
         "kip_resync_workflow": kip_resync_results,
         "release_workflow": release_results,

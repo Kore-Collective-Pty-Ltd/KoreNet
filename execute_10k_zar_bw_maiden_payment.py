@@ -15,20 +15,22 @@ from typing import Any, Dict
 import jwt
 import requests
 
+
 def get_production_jwt_secret():
     """Get the production JWT secret - same logic as generate_superadmin_jwt_token.py"""
     secret = (
         os.getenv("KORENET_JWT_SECRET")
-        or os.getenv("JWT_SECRET")
-        or os.getenv("JWT_SECRET_KEY")
+        or os.environ["JWT_SECRET"]
+        or os.getenv("JWT_SECRET_KEY", os.environ["JWT_SECRET"])
     )
     if not secret:
-        secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        secret = os.environ["JWT_SECRET"]
     return secret
+
 
 def generate_production_superadmin_jwt():
     """Generate superadmin JWT token using production secret - or use pre-generated token"""
-    existing_token = os.getenv("KORENET_PROD_TOKEN")
+    existing_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if existing_token:
         print(f"✅ Using pre-generated superadmin JWT token from environment")
         return existing_token
@@ -60,6 +62,7 @@ def generate_production_superadmin_jwt():
     print(f"✅ Generated production superadmin JWT token (length: {len(token)} chars)")
     return token
 
+
 def generate_korenet_koreid() -> str:
     """Generate KoreID following KoreNet specification"""
     date_part = datetime.datetime.now().strftime("%d%m%y") + "02"
@@ -70,6 +73,7 @@ def generate_korenet_koreid() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:5]}"
 
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
+
 
 def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
     """Execute T+0 force credit transfer for 10K ZAR"""
@@ -196,6 +200,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
         "status_code": 0,
     }
 
+
 def execute_mt199_nudge(
     token: str, koreid: str, transaction_ref: str
 ) -> Dict[str, Any]:
@@ -267,6 +272,7 @@ def execute_mt199_nudge(
         },
     }
 
+
 def generate_comprehensive_documentation(
     koreid: str, transaction_ref: str, uetr: str, results: Dict
 ) -> Dict[str, Any]:
@@ -330,6 +336,7 @@ def generate_comprehensive_documentation(
         "components": list(documentation.keys()),
         "compliance_verified": True,
     }
+
 
 def main():
     """Main execution function for 10K ZAR payment to BW Maiden"""
@@ -426,6 +433,7 @@ def main():
     print("=" * 60)
 
     return results
+
 
 if __name__ == "__main__":
     main()

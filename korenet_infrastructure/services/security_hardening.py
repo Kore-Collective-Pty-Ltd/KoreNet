@@ -158,7 +158,14 @@ class SecurityHardeningManager:
     """
 
     def __init__(self, signing_key: str = "") -> None:
-        self._signing_key = signing_key or os.environ.get("KORENET_SIGNING_KEY", "korenet-default-signing-key")
+        _resolved_key = signing_key or os.environ.get("KORENET_SIGNING_KEY")
+        if not _resolved_key:
+            raise RuntimeError(
+                "[SIGNING_KEY_MISSING] KORENET_SIGNING_KEY env var not set and no signing_key provided "
+                "— SecurityHardening refuses to initialize with an insecure default key. "
+                "Set KORENET_SIGNING_KEY from Azure Key Vault."
+            )
+        self._signing_key = _resolved_key
         self._events: List[SecurityEvent] = []
         self._mtls_configs: Dict[str, MTLSConfig] = {}
         self._url_allowlist: Set[str] = set()

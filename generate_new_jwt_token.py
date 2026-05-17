@@ -6,6 +6,7 @@ Using the exact payload structure from JWT_BEARER but with fresh timestamps
 
 import jwt
 import datetime
+from datetime import timezone
 import requests
 import os
 
@@ -13,7 +14,7 @@ import os
 def generate_new_jwt_token():
     """Generate new JWT token using exact format from JWT_BEARER with fresh timestamps"""
 
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
     exp_time = now + datetime.timedelta(hours=48)  # 48 hour expiration
 
     payload = {
@@ -33,7 +34,7 @@ def generate_new_jwt_token():
         "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
     }
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
 

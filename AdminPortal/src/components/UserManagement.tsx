@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Users, Plus, Edit, Trash2, Shield, Search, Brain, UserCheck, AlertTriangle } from 'lucide-react';
+import { Users, Plus, Edit, Trash2, Shield, Search } from 'lucide-react';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.korenet.cloud';
 
 interface User {
   id: string;
@@ -30,52 +32,12 @@ interface ManagedUser {
 }
 
 export const UserManagement: React.FC<UserManagementProps> = ({
+  user,
   onUserAction
 }) => {
-  const [users, setUsers] = useState<ManagedUser[]>([
-    {
-      id: '1', username: 'bryan.maiden', email: 'bryan.maiden@korenet.cloud',
-      role: 'Administrator', status: 'active', lastLogin: new Date(),
-      koreId: 'KORE-ADMIN-001', vipAddress: 'admin.korenet.vip',
-      permissions: ['all'], mfaEnabled: true
-    },
-    {
-      id: '2', username: 'vault.manager', email: 'vault.manager@korenet.cloud',
-      role: 'Vault Manager', status: 'active', lastLogin: new Date(Date.now() - 3600000),
-      koreId: 'KORE-VAULT-001', vipAddress: 'vault.manager.korenet.vip',
-      permissions: ['vault_management', 'payment_approval'], mfaEnabled: true
-    },
-    {
-      id: '3', username: 'security.analyst', email: 'security.analyst@korenet.cloud',
-      role: 'Security Analyst', status: 'active', lastLogin: new Date(Date.now() - 7200000),
-      koreId: 'KORE-SEC-001', vipAddress: 'security.analyst.korenet.vip',
-      permissions: ['security_monitoring', 'audit_logs'], mfaEnabled: true
-    },
-    {
-      id: '4', username: 'settlement.desk', email: 'settlement.desk@korenet.cloud',
-      role: 'Settlement Desk', status: 'active', lastLogin: new Date(Date.now() - 14400000),
-      koreId: 'KORE-SETL-001', vipAddress: 'settlement.korenet.vip',
-      permissions: ['settlement_execute', 'ledger_read', 'payment_approval'], mfaEnabled: true
-    },
-    {
-      id: '5', username: 'compliance.officer', email: 'compliance.officer@korenet.cloud',
-      role: 'Compliance Officer', status: 'active', lastLogin: new Date(Date.now() - 28800000),
-      koreId: 'KORE-COMP-001', vipAddress: 'compliance.korenet.vip',
-      permissions: ['audit_logs', 'compliance_report', 'security_monitoring'], mfaEnabled: true
-    },
-    {
-      id: '6', username: 'api.operator', email: 'api.operator@korenet.cloud',
-      role: 'Operator', status: 'active', lastLogin: new Date(Date.now() - 43200000),
-      koreId: 'KORE-OPS-002', vipAddress: 'api.ops.korenet.vip',
-      permissions: ['api_access', 'ledger_read'], mfaEnabled: false
-    },
-    {
-      id: '7', username: 'legacy.ops', email: 'legacy.ops@korenet.cloud',
-      role: 'Operator', status: 'suspended', lastLogin: new Date(Date.now() - 259200000),
-      koreId: 'KORE-OPS-001', vipAddress: 'legacy.ops.korenet.vip',
-      permissions: [], mfaEnabled: false
-    }
-  ]);
+  const [users, setUsers] = useState<ManagedUser[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRole, setSelectedRole] = useState('all');
@@ -89,6 +51,53 @@ export const UserManagement: React.FC<UserManagementProps> = ({
     onUserAction('Viewing user management');
   }, [onUserAction]);
 
+  useEffect(() => {
+    const token = localStorage.getItem('korenet_admin_token') || user.id;
+
+    const loadUsers = async () => {
+      setIsLoading(true);
+      setLoadError('');
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/v1/usermanagement/users`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+
+        if (!response.ok) {
+          throw new Error('Live user directory is not available from the API');
+        }
+
+        const payload = await response.json();
+        const liveUsers = Array.isArray(payload) ? payload : payload.users;
+
+        if (!Array.isArray(liveUsers)) {
+          throw new Error('Live user directory returned an invalid payload');
+        }
+
+        setUsers(liveUsers.map((entry: any) => ({
+          id: String(entry.id ?? entry.email ?? entry.username ?? crypto.randomUUID()),
+          username: entry.username ?? entry.email ?? 'unknown',
+          email: entry.email ?? '',
+          role: entry.role ?? 'Unknown',
+          status: (entry.status ?? 'inactive') as ManagedUser['status'],
+          lastLogin: entry.lastLogin ? new Date(entry.lastLogin) : new Date(0),
+          koreId: entry.koreId ?? '',
+          vipAddress: entry.vipAddress ?? '',
+          permissions: Array.isArray(entry.permissions) ? entry.permissions : [],
+          mfaEnabled: Boolean(entry.mfaEnabled),
+        })));
+      } catch (error) {
+        console.error('Failed to load live user directory:', error);
+        setUsers([]);
+        setLoadError(error instanceof Error ? error.message : 'Failed to load live user directory');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadUsers();
+  }, [user.id]);
+
   const filteredUsers = users.filter(u => {
     const matchesSearch = u.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          u.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -97,35 +106,13 @@ export const UserManagement: React.FC<UserManagementProps> = ({
   });
 
   const handleCreateUser = () => {
-    setIsCreatingUser(true);
-    onUserAction('Creating new user');
+    setLoadError('Live user creation is not wired to a supported admin directory endpoint yet.');
+    onUserAction('Attempted to create user');
   };
 
   const handleSubmitNewUser = useCallback(() => {
-    if (!newUsername.trim() || !newEmail.trim()) return;
-    const id = String(Date.now());
-    const roleTag = newRole.toUpperCase().replace(/\s+/g, '-').slice(0, 4);
-    setUsers(prev => [
-      ...prev,
-      {
-        id,
-        username: newUsername.trim(),
-        email: newEmail.trim(),
-        role: newRole,
-        status: 'active',
-        lastLogin: new Date(),
-        koreId: `KORE-${roleTag}-${id.slice(-3)}`,
-        vipAddress: `${newUsername.trim().toLowerCase().replace(/\s+/g, '.')}.korenet.vip`,
-        permissions: [],
-        mfaEnabled: newMfa
-      }
-    ]);
-    onUserAction(`Created user: ${newUsername}`);
+    setLoadError('Live user creation is not wired to a supported admin directory endpoint yet.');
     setIsCreatingUser(false);
-    setNewUsername('');
-    setNewEmail('');
-    setNewRole('Operator');
-    setNewMfa(false);
   }, [newUsername, newEmail, newRole, newMfa, onUserAction]);
 
   const handleEditUser = (userId: string) => {
@@ -133,8 +120,8 @@ export const UserManagement: React.FC<UserManagementProps> = ({
   };
 
   const handleDeleteUser = (userId: string) => {
-    setUsers(prev => prev.filter(u => u.id !== userId));
-    onUserAction(`Deleted user: ${userId}`);
+    setLoadError('Live user deletion is not wired to a supported admin directory endpoint yet.');
+    onUserAction(`Attempted to delete user: ${userId}`);
   };
 
   const getStatusColor = (status: string) => {
@@ -165,7 +152,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({
               className="search-input"
             />
           </div>
-          
+
           <select
             title="Filter by role"
             value={selectedRole}
@@ -202,7 +189,13 @@ export const UserManagement: React.FC<UserManagementProps> = ({
           <div className="header-cell">Actions</div>
         </div>
 
-        {filteredUsers.map(managedUser => (
+        {isLoading && (
+          <div className="table-row">
+            <div className="cell live-data-message">Loading live user directory...</div>
+          </div>
+        )}
+
+        {!isLoading && filteredUsers.map(managedUser => (
           <div key={managedUser.id} className="table-row">
             <div className="cell user-cell">
               <div className="user-info">
@@ -245,6 +238,14 @@ export const UserManagement: React.FC<UserManagementProps> = ({
             </div>
           </div>
         ))}
+
+        {!isLoading && filteredUsers.length === 0 && (
+          <div className="table-row">
+            <div className="cell live-data-message">
+              {loadError || 'No live user directory data is available for this screen.'}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="user-stats">
@@ -263,6 +264,10 @@ export const UserManagement: React.FC<UserManagementProps> = ({
           </div>
         </div>
       </div>
+
+      {loadError && (
+        <div className="error-banner">{loadError}</div>
+      )}
 
       {isCreatingUser && (
         <div className="modal-overlay">

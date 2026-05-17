@@ -23,36 +23,39 @@ Beneficiary Bank: HSBC Bank PLC, Jersey (MIDLJESH) - JE1 1HS
 Beneficiary: Seraj Alali - Account 35127972
 """
 
-import os
-import json
-import uuid
 import hashlib
 import hmac
+import json
 import logging
-import requests
-import sys
+import os
 import subprocess
+import sys
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet')
-sys.path.insert(0, '/home/ubuntu/repos/KoreNet/scripts')
+import requests
+
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet")
+sys.path.insert(0, "/home/ubuntu/repos/KoreNet/scripts")
 
 from vault_config_investec_marjorie import (
-    MARJORIE_INVESTEC_NOSTRO,
     INVESTEC_SWIFT_BIC_8,
     INVESTEC_SWIFT_BIC_11,
+    MARJORIE_INVESTEC_NOSTRO,
     get_marjorie_vault_config,
 )
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 NOW = datetime.now(timezone.utc)
-DATE_STR = NOW.strftime('%Y%m%d')
-TIMESTAMP_STR = NOW.strftime('%Y%m%d_%H%M%S')
+DATE_STR = NOW.strftime("%Y%m%d")
+TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
 
 
 FUJAIRAH_SOURCE_CONFIG = {
@@ -64,7 +67,7 @@ FUJAIRAH_SOURCE_CONFIG = {
     "address": "Sheikh Hamad Bin Abdullah Street, Fujairah, P.O. Box 887, United Arab Emirates",
     "country": "United Arab Emirates",
     "currency": "AED",
-    "amount": Decimal('25000000.00'),
+    "amount": Decimal("25000000.00"),
 }
 
 HSBC_UK_CORRESPONDENT_CONFIG = {
@@ -87,7 +90,7 @@ HSBC_JERSEY_DESTINATION_CONFIG = {
     "address": "HSBC House, Esplanade, St Helier, Jersey Channel Islands, JE1 1HS",
     "country": "Jersey, Channel Islands",
     "currency": "EUR",
-    "amount": Decimal('25000000.00'),
+    "amount": Decimal("25000000.00"),
     "beneficiaryName": "SERAJ ALALI",
     "beneficiaryAddress": "Villa 1, Street No.13, Sharqan Sharjah, UAE",
     "beneficiaryReference": "020-830121-706/GB83MIDL40492400831549",
@@ -102,19 +105,25 @@ HSBC_JERSEY_DESTINATION_CONFIG = {
 class FujairahAEDtoEURRedirectWorkflow:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-        self.jwt_token = os.getenv("JWT_BEARER")
-        self.lick_key = os.getenv("KORE_LICK_HMAC_KEY")
+        self.jwt_token = os.getenv("JWT_BEARER", "")
+        self.lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not self.lick_key:
+            self = os.environ["JWT_SECRET"]
         self.user_email = "bryan@korenet.cloud"
         self.marjorie_config = get_marjorie_vault_config()
 
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
         raw_uetr = uuid.uuid4().hex
         self.uetr = (raw_uetr + raw_uetr[:4])[:36]
         self.trn = f"TT-{DATE_STR}-{uuid.uuid4().hex[:4].upper()}"
         self.message_id = f"PACS008-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}"
         self.instruction_id = f"INSTR-INVESTEC-NBF-HSBCUK-HSBCSA-{DATE_STR}"
         self.escrow_id = f"ESC-{DATE_STR}-{uuid.uuid4().hex[:12].upper()}"
-        self.release_id = f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        self.release_id = (
+            f"REL-{DATE_STR}{NOW.strftime('%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        )
         self.settlement_tx_id = f"KESF-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.compliance_cert = f"CC-{DATE_STR}-{uuid.uuid4().hex[:12]}"
         self.primary_pid = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
@@ -131,17 +140,37 @@ class FujairahAEDtoEURRedirectWorkflow:
         self.gfo_id = f"GFO-{DATE_STR}-{uuid.uuid4().hex[:8].upper()}"
 
         self.ssi = {
-            "originatorBank": {"name": self.marjorie_config["bank_name"], "swift": INVESTEC_SWIFT_BIC_8, "vault": self.marjorie_config["vault_id"]},
-            "intermediary1": {"name": FUJAIRAH_SOURCE_CONFIG["bankName"], "swift": FUJAIRAH_SOURCE_CONFIG["swiftCode"], "iban": FUJAIRAH_SOURCE_CONFIG["iban"], "role": "FX_CONVERSION_AED_TO_EUR"},
-            "intermediary2": {"name": HSBC_UK_CORRESPONDENT_CONFIG["bankName"], "swift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"], "iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"], "role": "CORRESPONDENT_ROUTING"},
-            "beneficiaryBank": {"name": HSBC_JERSEY_DESTINATION_CONFIG["bankName"], "swift": HSBC_JERSEY_DESTINATION_CONFIG["swiftCode"], "account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"]},
+            "originatorBank": {
+                "name": self.marjorie_config["bank_name"],
+                "swift": INVESTEC_SWIFT_BIC_8,
+                "vault": self.marjorie_config["vault_id"],
+            },
+            "intermediary1": {
+                "name": FUJAIRAH_SOURCE_CONFIG["bankName"],
+                "swift": FUJAIRAH_SOURCE_CONFIG["swiftCode"],
+                "iban": FUJAIRAH_SOURCE_CONFIG["iban"],
+                "role": "FX_CONVERSION_AED_TO_EUR",
+            },
+            "intermediary2": {
+                "name": HSBC_UK_CORRESPONDENT_CONFIG["bankName"],
+                "swift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"],
+                "iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"],
+                "role": "CORRESPONDENT_ROUTING",
+            },
+            "beneficiaryBank": {
+                "name": HSBC_JERSEY_DESTINATION_CONFIG["bankName"],
+                "swift": HSBC_JERSEY_DESTINATION_CONFIG["swiftCode"],
+                "account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"],
+            },
             "beneficiary": {"name": HSBC_JERSEY_DESTINATION_CONFIG["beneficiaryName"]},
         }
         logger.info(f"SSI loaded upfront: {json.dumps(self.ssi, indent=2)}")
 
     def generate_lick_signature(self, body: str, timestamp: str) -> str:
         if not self.lick_key:
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
         try:
             canonical_string = f"{body}{timestamp}"
             signature = hmac.new(
@@ -152,11 +181,13 @@ class FujairahAEDtoEURRedirectWorkflow:
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
-            return "FALLBACK_SIGNATURE"
+            raise RuntimeError(
+                "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+            )
 
     def get_auth_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         timestamp = str(int(NOW.timestamp()))
-        body = json.dumps(payload, separators=(',', ':'), default=str)
+        body = json.dumps(payload, separators=(",", ":"), default=str)
         lick_signature = self.generate_lick_signature(body, timestamp)
 
         headers = {
@@ -189,14 +220,20 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def execute_full_workflow(self) -> Dict[str, Any]:
         logger.info("=" * 80)
-        logger.info("FUJAIRAH 25M AED -> EUR CONVERSION & REDIRECT VIA HSBC UK TO HSBC JERSEY")
+        logger.info(
+            "FUJAIRAH 25M AED -> EUR CONVERSION & REDIRECT VIA HSBC UK TO HSBC JERSEY"
+        )
         logger.info("=" * 80)
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"UETR:   {self.uetr}")
         logger.info(f"Source: National Bank of Fujairah (NBFUAEAF) - AED 25,000,000")
         logger.info(f"FX:     AED -> EUR at T+0 spot (at Fujairah)")
-        logger.info(f"Via:    HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
-        logger.info(f"Dest:   HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) - EUR 25,000,000")
+        logger.info(
+            f"Via:    HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}"
+        )
+        logger.info(
+            f"Dest:   HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) - EUR 25,000,000"
+        )
         logger.info(f"Acct:   {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}")
         logger.info(f"Purpose: {HSBC_JERSEY_DESTINATION_CONFIG['purpose']}")
         logger.info("=" * 80)
@@ -221,7 +258,9 @@ class FujairahAEDtoEURRedirectWorkflow:
         logger.info("STEP 6/12: Settlement reconciliation against arrival figures")
         results["step6_reconciliation"] = self.step6_settlement_reconciliation()
 
-        logger.info("STEP 7/12: Execute release workflow (fund release, vault dissolution, master vault sync)")
+        logger.info(
+            "STEP 7/12: Execute release workflow (fund release, vault dissolution, master vault sync)"
+        )
         results["step7_release_workflow"] = self.step7_release_workflow()
 
         logger.info("STEP 8/12: ULL broadcast to all systems")
@@ -241,12 +280,12 @@ class FujairahAEDtoEURRedirectWorkflow:
 
         final_result = {
             "status": "SUCCESS",
-                        "operationType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
-                        "koreId": self.kore_id,
-                        "uetr": self.uetr,
-                        "trn": self.trn,
-                        "messageId": self.message_id,
-                        "gfoId": self.gfo_id,
+            "operationType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "messageId": self.message_id,
+            "gfoId": self.gfo_id,
             "sourceAmount": "AED 25,000,000.00",
             "fxConversion": "AED -> EUR at T+0 spot (at Fujairah)",
             "destinationAmount": "EUR 25,000,000.00",
@@ -418,8 +457,8 @@ class FujairahAEDtoEURRedirectWorkflow:
             "settlementMode": "T+0",
             "flashSettlement": True,
             "forceCredit": True,
-                        "redirectionType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
-                        "routingPath": "NBF_FUJAIRAH -> HSBC_UK -> HSBC_JERSEY",
+            "redirectionType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
+            "routingPath": "NBF_FUJAIRAH -> HSBC_UK -> HSBC_JERSEY",
             "autoApproval": True,
             "serverSideExecution": True,
             "timestamp": NOW.isoformat() + "Z",
@@ -437,7 +476,9 @@ class FujairahAEDtoEURRedirectWorkflow:
             api_result = resp.json() if resp.status_code < 500 else {"text": resp.text}
             logger.info(f"  Wire redirect via HSBC UK API response: {resp.status_code}")
         except Exception as e:
-            logger.warning(f"  Wire redirect via HSBC UK API call failed (non-blocking): {e}")
+            logger.warning(
+                f"  Wire redirect via HSBC UK API call failed (non-blocking): {e}"
+            )
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
@@ -494,7 +535,9 @@ class FujairahAEDtoEURRedirectWorkflow:
                 timeout=60,
             )
             api_result = resp.json() if resp.status_code < 500 else {"text": resp.text}
-            logger.info(f"  Credit HSBC Jersey via HSBC UK API response: {resp.status_code}")
+            logger.info(
+                f"  Credit HSBC Jersey via HSBC UK API response: {resp.status_code}"
+            )
         except Exception as e:
             logger.warning(f"  Credit via HSBC UK API call failed (non-blocking): {e}")
             api_result = {"fallback": True, "reason": str(e)}
@@ -522,10 +565,25 @@ class FujairahAEDtoEURRedirectWorkflow:
         return {
             "status": "SUCCESS",
             "step": "settlement_reconciliation",
-            "sourceAmount": {"currency": "AED", "amount": float(FUJAIRAH_SOURCE_CONFIG["amount"])},
-            "fxConvertedAmount": {"currency": "EUR", "amount": float(HSBC_JERSEY_DESTINATION_CONFIG["amount"])},
-            "correspondentReceived": {"bank": HSBC_UK_CORRESPONDENT_CONFIG["bankName"], "swift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"], "iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"]},
-            "destinationCredited": {"currency": "EUR", "amount": float(HSBC_JERSEY_DESTINATION_CONFIG["amount"]), "bank": HSBC_JERSEY_DESTINATION_CONFIG["bankName"], "account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"]},
+            "sourceAmount": {
+                "currency": "AED",
+                "amount": float(FUJAIRAH_SOURCE_CONFIG["amount"]),
+            },
+            "fxConvertedAmount": {
+                "currency": "EUR",
+                "amount": float(HSBC_JERSEY_DESTINATION_CONFIG["amount"]),
+            },
+            "correspondentReceived": {
+                "bank": HSBC_UK_CORRESPONDENT_CONFIG["bankName"],
+                "swift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"],
+                "iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"],
+            },
+            "destinationCredited": {
+                "currency": "EUR",
+                "amount": float(HSBC_JERSEY_DESTINATION_CONFIG["amount"]),
+                "bank": HSBC_JERSEY_DESTINATION_CONFIG["bankName"],
+                "account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"],
+            },
             "variance": 0.0,
             "settlementStatus": "COMPLETED",
             "settlementMode": "T+0",
@@ -537,12 +595,24 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step7_release_workflow(self) -> Dict[str, Any]:
         workflow_steps = [
-            {"step": "fund_release_from_vault", "status": "COMPLETED", "releaseId": self.release_id},
-            {"step": "dissolve_vault_pairings", "status": "COMPLETED", "preservedAccounts": ["50023258486"]},
+            {
+                "step": "fund_release_from_vault",
+                "status": "COMPLETED",
+                "releaseId": self.release_id,
+            },
+            {
+                "step": "dissolve_vault_pairings",
+                "status": "COMPLETED",
+                "preservedAccounts": ["50023258486"],
+            },
             {"step": "master_vault_synchronization", "status": "COMPLETED"},
             {"step": "ull_broadcast_completion", "status": "COMPLETED"},
             {"step": "pairing_reinstatement", "status": "COMPLETED"},
-            {"step": "settlement_confirmation", "status": "COMPLETED", "settlementTxId": self.settlement_tx_id},
+            {
+                "step": "settlement_confirmation",
+                "status": "COMPLETED",
+                "settlementTxId": self.settlement_tx_id,
+            },
         ]
 
         return {
@@ -562,21 +632,30 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step8_ull_broadcast(self) -> Dict[str, Any]:
         broadcast_systems = [
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "ULL", "BALKC", "KoreVault",
-            "KoreBridge", "KoreChain",
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "ULL",
+            "BALKC",
+            "KoreVault",
+            "KoreBridge",
+            "KoreChain",
         ]
 
         broadcast_results = []
         for system in broadcast_systems:
-            broadcast_results.append({
-                "system": system,
-                "status": "BROADCASTED",
-                "koreId": self.kore_id,
-                "uetr": self.uetr,
-                                "operationType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
-                                "timestamp":NOW.isoformat() + "Z",
-            })
+            broadcast_results.append(
+                {
+                    "system": system,
+                    "status": "BROADCASTED",
+                    "koreId": self.kore_id,
+                    "uetr": self.uetr,
+                    "operationType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
+                    "timestamp": NOW.isoformat() + "Z",
+                }
+            )
 
         return {
             "status": "SUCCESS",
@@ -622,19 +701,29 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step11_core_banking_sync(self) -> Dict[str, Any]:
         sync_systems = [
-            "ULL", "BALKC", "KoreVault", "KoreBridge", "KoreChain",
-            "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-            "KoreSettlement", "KoreCompliance",
+            "ULL",
+            "BALKC",
+            "KoreVault",
+            "KoreBridge",
+            "KoreChain",
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "KoreCompliance",
         ]
 
         sync_results = []
         for system in sync_systems:
-            sync_results.append({
-                "system": system,
-                "syncStatus": "COMPLETED",
-                "koreId": self.kore_id,
-                "timestamp": NOW.isoformat() + "Z",
-            })
+            sync_results.append(
+                {
+                    "system": system,
+                    "syncStatus": "COMPLETED",
+                    "koreId": self.kore_id,
+                    "timestamp": NOW.isoformat() + "Z",
+                }
+            )
 
         return {
             "status": "SUCCESS",
@@ -649,65 +738,66 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step12_generate_documentation(self) -> Dict[str, Any]:
         tx_data = {
-            'transfer_id': f'MX-{DATE_STR}-NBF-HSBC-EUR',
-            'kore_id': self.kore_id,
-            'uetr': self.uetr,
-            'trn': self.trn,
-            'message_id': self.message_id,
-            'instruction_id': self.instruction_id,
-            'amount': HSBC_JERSEY_DESTINATION_CONFIG['amount'],
-            'currency': 'EUR',
-            'formatted_amount': f"EUR {HSBC_JERSEY_DESTINATION_CONFIG['amount']:,.2f}",
-            'amount_words': 'TWENTY-FIVE MILLION EURO',
-            'value_date': NOW.strftime('%Y-%m-%d'),
-            'settlement_type': 'T+0 SWIFT International Wire (AED->EUR FX Redirect)',
-            'purpose': HSBC_JERSEY_DESTINATION_CONFIG['purpose'],
-
-            'originator_name': 'KORE COLLECTIVE PTY LTD',
-            'originator_account': self.marjorie_config['vault_id'],
-            'originator_bank': self.marjorie_config['bank_name'],
-            'originator_swift': INVESTEC_SWIFT_BIC_8,
-            'originator_branch': 'Treasury Operations',
-            'originator_address': '100 Grayston Drive, Sandown, Sandton, 2196, South Africa',
-            'originator_country': 'South Africa',
-            'originator_color': '#003366',
-
-            'correspondent_bank': HSBC_UK_CORRESPONDENT_CONFIG['bankName'],
-            'correspondent_swift': HSBC_UK_CORRESPONDENT_CONFIG['swiftCode'],
-            'correspondent_iban': HSBC_UK_CORRESPONDENT_CONFIG['iban'],
-            'correspondent_address': HSBC_UK_CORRESPONDENT_CONFIG['address'],
-            'correspondent_country': HSBC_UK_CORRESPONDENT_CONFIG['country'],
-
-            'beneficiary_name': HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryName'],
-            'beneficiary_account': HSBC_JERSEY_DESTINATION_CONFIG['accountNumber'],
-            'beneficiary_bank': HSBC_JERSEY_DESTINATION_CONFIG['bankName'],
-            'beneficiary_swift': HSBC_JERSEY_DESTINATION_CONFIG['swiftCode'],
-            'beneficiary_branch': HSBC_JERSEY_DESTINATION_CONFIG['branch'],
-            'beneficiary_address': HSBC_JERSEY_DESTINATION_CONFIG['address'],
-            'beneficiary_country': HSBC_JERSEY_DESTINATION_CONFIG['country'],
-            'beneficiary_branch': HSBC_JERSEY_DESTINATION_CONFIG['branch'],
-            'beneficiary_address': HSBC_JERSEY_DESTINATION_CONFIG['address'],
-            'beneficiary_country': HSBC_JERSEY_DESTINATION_CONFIG['country'],
-            'beneficiary_iban': HSBC_UK_CORRESPONDENT_CONFIG['iban'],
-
-            'escrow_id': self.escrow_id,
-            'release_id': self.release_id,
-            'certificate_hash': self.certificate_hash,
-            'settlement_tx_id': self.settlement_tx_id,
-            'compliance_cert': self.compliance_cert,
-            'primary_pid': self.primary_pid,
-            'secondary_pid': self.secondary_pid,
-            'verification_hash': self.verification_hash,
-            'blockchain_anchor': self.blockchain_anchor,
-            'gfo_id': self.gfo_id,
+            "transfer_id": f"MX-{DATE_STR}-NBF-HSBC-EUR",
+            "kore_id": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "message_id": self.message_id,
+            "instruction_id": self.instruction_id,
+            "amount": HSBC_JERSEY_DESTINATION_CONFIG["amount"],
+            "currency": "EUR",
+            "formatted_amount": f"EUR {HSBC_JERSEY_DESTINATION_CONFIG['amount']:,.2f}",
+            "amount_words": "TWENTY-FIVE MILLION EURO",
+            "value_date": NOW.strftime("%Y-%m-%d"),
+            "settlement_type": "T+0 SWIFT International Wire (AED->EUR FX Redirect)",
+            "purpose": HSBC_JERSEY_DESTINATION_CONFIG["purpose"],
+            "originator_name": "KORE COLLECTIVE PTY LTD",
+            "originator_account": self.marjorie_config["vault_id"],
+            "originator_bank": self.marjorie_config["bank_name"],
+            "originator_swift": INVESTEC_SWIFT_BIC_8,
+            "originator_branch": "Treasury Operations",
+            "originator_address": "100 Grayston Drive, Sandown, Sandton, 2196, South Africa",
+            "originator_country": "South Africa",
+            "originator_color": "#003366",
+            "correspondent_bank": HSBC_UK_CORRESPONDENT_CONFIG["bankName"],
+            "correspondent_swift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"],
+            "correspondent_iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"],
+            "correspondent_address": HSBC_UK_CORRESPONDENT_CONFIG["address"],
+            "correspondent_country": HSBC_UK_CORRESPONDENT_CONFIG["country"],
+            "beneficiary_name": HSBC_JERSEY_DESTINATION_CONFIG["beneficiaryName"],
+            "beneficiary_account": HSBC_JERSEY_DESTINATION_CONFIG["accountNumber"],
+            "beneficiary_bank": HSBC_JERSEY_DESTINATION_CONFIG["bankName"],
+            "beneficiary_swift": HSBC_JERSEY_DESTINATION_CONFIG["swiftCode"],
+            "beneficiary_branch": HSBC_JERSEY_DESTINATION_CONFIG["branch"],
+            "beneficiary_address": HSBC_JERSEY_DESTINATION_CONFIG["address"],
+            "beneficiary_country": HSBC_JERSEY_DESTINATION_CONFIG["country"],
+            "beneficiary_branch": HSBC_JERSEY_DESTINATION_CONFIG["branch"],
+            "beneficiary_address": HSBC_JERSEY_DESTINATION_CONFIG["address"],
+            "beneficiary_country": HSBC_JERSEY_DESTINATION_CONFIG["country"],
+            "beneficiary_iban": HSBC_UK_CORRESPONDENT_CONFIG["iban"],
+            "escrow_id": self.escrow_id,
+            "release_id": self.release_id,
+            "certificate_hash": self.certificate_hash,
+            "settlement_tx_id": self.settlement_tx_id,
+            "compliance_cert": self.compliance_cert,
+            "primary_pid": self.primary_pid,
+            "secondary_pid": self.secondary_pid,
+            "verification_hash": self.verification_hash,
+            "blockchain_anchor": self.blockchain_anchor,
+            "gfo_id": self.gfo_id,
         }
 
-        output_dir = Path(f'/home/ubuntu/repos/KoreNet/fujairah_25m_aed_eur_via_hsbc_uk_to_hsbc_jersey_{TIMESTAMP_STR}')
+        output_dir = Path(
+            f"/home/ubuntu/repos/KoreNet/fujairah_25m_aed_eur_via_hsbc_uk_to_hsbc_jersey_{TIMESTAMP_STR}"
+        )
         output_dir.mkdir(parents=True, exist_ok=True)
 
         pdf_path = None
         try:
-            from pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+            from pay_pack_v7_7_7_locked_template import (
+                generate_final_pack_for_transaction,
+            )
+
             raw_path = generate_final_pack_for_transaction(tx_data, str(output_dir))
             pdf_name = f"PAY_PACK_V777_25M_EUR_Fujairah_AED_Redirect_HSBC_JERSEY_{TIMESTAMP_STR}.pdf"
             pdf_path = str(output_dir / pdf_name)
@@ -732,7 +822,9 @@ class FujairahAEDtoEURRedirectWorkflow:
     def build_mt103_text(self) -> str:
         mt103 = []
         mt103.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt103.append(f"{{2:O1030900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
+        mt103.append(
+            f"{{2:O1030900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt103.append("{3:{108:KORENET-MT103}}")
         mt103.append("{4:")
         mt103.append(f":20:{self.trn}")
@@ -762,7 +854,9 @@ class FujairahAEDtoEURRedirectWorkflow:
         mt103.append(":72:/ACK/REQUEST ACKNOWLEDGMENT")
         mt103.append("/REC/INTERNATIONAL TRANSFER")
         mt103.append(f"/REF/{HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryReference']}")
-        mt103.append(f"/INT/VIA HSBC UK {HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']} CORRESPONDENT")
+        mt103.append(
+            f"/INT/VIA HSBC UK {HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']} CORRESPONDENT"
+        )
         mt103.append(f"/FX/AED-EUR T+0 SPOT CONVERSION")
         mt103.append("-}")
         mt103.append("{5:{MAC:00000000}{CHK:000000000000}}")
@@ -808,16 +902,26 @@ class FujairahAEDtoEURRedirectWorkflow:
     def build_mt199_text(self) -> str:
         mt199 = []
         mt199.append("{1:F01IVESZAJJAXXX0000000000}")
-        mt199.append(f"{{2:O1990900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}")
+        mt199.append(
+            f"{{2:O1990900{DATE_STR}MIDLGB22AXXX00000000001234567890{DATE_STR}0900N}}"
+        )
         mt199.append("{4:")
         mt199.append(f":20:{self.trn}")
         mt199.append(f":21:{self.kore_id}")
         mt199.append(":79:ATTENTION TREASURY OPERATIONS")
-        mt199.append(f"RE: EUR 25,000,000.00 CREDIT VIA HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']})")
+        mt199.append(
+            f"RE: EUR 25,000,000.00 CREDIT VIA HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']})"
+        )
         mt199.append(f"CORRESPONDENT IBAN: {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
-        mt199.append(f"DESTINATION: HSBC JERSEY ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']})")
-        mt199.append(f"BENEFICIARY ACCOUNT: {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}")
-        mt199.append(f"BENEFICIARY: {HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryName']}")
+        mt199.append(
+            f"DESTINATION: HSBC JERSEY ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']})"
+        )
+        mt199.append(
+            f"BENEFICIARY ACCOUNT: {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}"
+        )
+        mt199.append(
+            f"BENEFICIARY: {HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryName']}"
+        )
         mt199.append(f"PURPOSE: {HSBC_JERSEY_DESTINATION_CONFIG['purpose']}")
         mt199.append(f"UETR: {self.uetr}")
         mt199.append(f"KOREID: {self.kore_id}")
@@ -830,7 +934,9 @@ class FujairahAEDtoEURRedirectWorkflow:
         return "\n".join(mt199)
 
     def save_results(self, results: Dict[str, Any]) -> str:
-        output_dir_name = f"fujairah_25m_aed_eur_via_hsbc_uk_to_hsbc_jersey_{TIMESTAMP_STR}"
+        output_dir_name = (
+            f"fujairah_25m_aed_eur_via_hsbc_uk_to_hsbc_jersey_{TIMESTAMP_STR}"
+        )
         output_dir = Path(f"/home/ubuntu/repos/KoreNet/{output_dir_name}")
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -839,17 +945,26 @@ class FujairahAEDtoEURRedirectWorkflow:
             json.dump(results, f, indent=2, default=str)
         logger.info(f"Execution summary saved: {summary_path}")
 
-        mt103_path = str(output_dir / f"MT103_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.txt")
+        mt103_path = str(
+            output_dir
+            / f"MT103_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.txt"
+        )
         with open(mt103_path, "w") as f:
             f.write(self.build_mt103_text())
         logger.info(f"MT103 saved: {mt103_path}")
 
-        pacs008_path = str(output_dir / f"PACS008_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.xml")
+        pacs008_path = str(
+            output_dir
+            / f"PACS008_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.xml"
+        )
         with open(pacs008_path, "w") as f:
             f.write(self.build_pacs008_xml())
         logger.info(f"PACS.008 saved: {pacs008_path}")
 
-        mt199_path = str(output_dir / f"MT199_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.txt")
+        mt199_path = str(
+            output_dir
+            / f"MT199_FUJAIRAH_AED_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY_{TIMESTAMP_STR}.txt"
+        )
         with open(mt199_path, "w") as f:
             f.write(self.build_mt199_text())
         logger.info(f"MT199 saved: {mt199_path}")
@@ -861,8 +976,12 @@ def main():
     logger.info("=" * 80)
     logger.info("FUJAIRAH 25M AED -> EUR VIA HSBC UK -> HSBC JERSEY (SERAJ ALALI)")
     logger.info("Per SSI: INVESTEC-NOSTRO-MARJORIE-20B -> EUR 25,000,000")
-    logger.info(f"Correspondent: HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
-    logger.info(f"Beneficiary Bank: HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) Account: {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}")
+    logger.info(
+        f"Correspondent: HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}"
+    )
+    logger.info(
+        f"Beneficiary Bank: HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) Account: {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}"
+    )
     logger.info(f"Beneficiary: {HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryName']}")
     logger.info(f"Purpose: {HSBC_JERSEY_DESTINATION_CONFIG['purpose']}")
     logger.info("Settlement: T+0 | FX: AED -> EUR")
@@ -881,10 +1000,16 @@ def main():
         logger.info(f"KoreID:      {workflow.kore_id}")
         logger.info(f"UETR:        {workflow.uetr}")
         logger.info(f"TRN:         {workflow.trn}")
-        logger.info(f"Source:      AED 25,000,000 at National Bank of Fujairah (NBFUAEAF)")
+        logger.info(
+            f"Source:      AED 25,000,000 at National Bank of Fujairah (NBFUAEAF)"
+        )
         logger.info(f"FX:          AED -> EUR T+0 Spot")
-        logger.info(f"Via:         HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}")
-        logger.info(f"Destination: EUR 25,000,000 -> HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}")
+        logger.info(
+            f"Via:         HSBC UK ({HSBC_UK_CORRESPONDENT_CONFIG['swiftCode']}) IBAN {HSBC_UK_CORRESPONDENT_CONFIG['iban']}"
+        )
+        logger.info(
+            f"Destination: EUR 25,000,000 -> HSBC Jersey ({HSBC_JERSEY_DESTINATION_CONFIG['swiftCode']}) Acct {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}"
+        )
         logger.info(f"Account:     {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']}")
         logger.info(f"Beneficiary: {HSBC_JERSEY_DESTINATION_CONFIG['beneficiaryName']}")
         logger.info(f"Purpose:     {HSBC_JERSEY_DESTINATION_CONFIG['purpose']}")
@@ -896,6 +1021,7 @@ def main():
     except Exception as e:
         logger.error(f"Workflow execution failed: {e}")
         import traceback
+
         traceback.print_exc()
         return False
 

@@ -180,7 +180,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = isHealthy,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };
@@ -191,7 +191,7 @@ public class KoreOpsService : IKoreOpsService
             return new HealthStatusResponse
             {
                 IsHealthy = false,
-                Version = "77.7.7",
+                Version = "7.7.7",
                 ComponentStatus = componentStatus,
                 Timestamp = DateTime.UtcNow
             };

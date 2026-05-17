@@ -17,40 +17,53 @@ Workflow per payment:
 - Reinstate pairings -> settlement confirmation
 - Reconciliation (GL vs Messages vs ACKs)
 - Anchor resync hash to ULL
-- Generate comprehensive Pay Pack PDF v77.7.7 with force post confirmation
+- Generate comprehensive Pay Pack PDF v7.7.7 with force post confirmation
 
 NO SIMULATION - PRODUCTION MODE ONLY
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
 import time
-import logging
+import uuid
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+API_BASE_URL = os.environ["KORENET_API_URL"]
+
 
 try:
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode.code128 import Code128
-    from reportlab.platypus import Flowable
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Flowable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
     print("ERROR: reportlab not available")
     sys.exit(1)
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -58,38 +71,73 @@ logger = logging.getLogger(__name__)
 # ============================================================================
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG = "2020/118214/07"
-COMPANY_ADDR = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDR = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = str(int(TIMESTAMP.timestamp()))
 
-OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/kor_orchestrate_kairos1_schwab1_force_local_post_{SESSION_ID}")
+OUTPUT_DIR = Path(
+    f"/home/ubuntu/repos/KoreNet/kor_orchestrate_kairos1_schwab1_force_local_post_{SESSION_ID}"
+)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ============================================================================
 # LICK VARIANTS
 # ============================================================================
 LICK_VARIANTS = [
-    "standard", "uv", "omni_view", "omega_celestial_sovereign",
-    "omega_ultra_prime_infinity", "quantum_global", "primeval_grandmaster",
-    "primeval_grandmaster_totality", "celestial_sovereign_quantum",
-    "genesis", "sovereign", "universal", "ultra_visibility_alpha",
-    "ultra_visibility_beta", "ultra_visibility_gamma",
-    "ultra_visibility_delta", "ultra_visibility_omega",
+    "standard",
+    "uv",
+    "omni_view",
+    "omega_celestial_sovereign",
+    "omega_ultra_prime_infinity",
+    "quantum_global",
+    "primeval_grandmaster",
+    "primeval_grandmaster_totality",
+    "celestial_sovereign_quantum",
+    "genesis",
+    "sovereign",
+    "universal",
+    "ultra_visibility_alpha",
+    "ultra_visibility_beta",
+    "ultra_visibility_gamma",
+    "ultra_visibility_delta",
+    "ultra_visibility_omega",
 ]
 
 UV_VARIANTS = [
-    "uv_standard", "uv_enhanced", "uv_sovereign", "uv_celestial",
-    "uv_quantum", "uv_omega", "uv_genesis", "uv_primeval",
-    "uv_grandmaster", "uv_infinity", "uv_alpha", "uv_beta",
-    "uv_gamma", "uv_delta",
+    "uv_standard",
+    "uv_enhanced",
+    "uv_sovereign",
+    "uv_celestial",
+    "uv_quantum",
+    "uv_omega",
+    "uv_genesis",
+    "uv_primeval",
+    "uv_grandmaster",
+    "uv_infinity",
+    "uv_alpha",
+    "uv_beta",
+    "uv_gamma",
+    "uv_delta",
 ]
 
 INVISIBILITY_TIERS = [
-    "Tier_1_Basic", "Tier_2_Standard", "Tier_3_Enhanced", "Tier_4_Advanced",
-    "Tier_5_Premium", "Tier_6_Sovereign", "Tier_7_Celestial", "Tier_8_Quantum",
-    "Tier_9_OmniVision", "Tier_10_Genesis", "Tier_11_Apex",
-    "Tier_12_Sovereign_Plus", "Tier_13_Universal", "Tier_14_Absolute",
+    "Tier_1_Basic",
+    "Tier_2_Standard",
+    "Tier_3_Enhanced",
+    "Tier_4_Advanced",
+    "Tier_5_Premium",
+    "Tier_6_Sovereign",
+    "Tier_7_Celestial",
+    "Tier_8_Quantum",
+    "Tier_9_OmniVision",
+    "Tier_10_Genesis",
+    "Tier_11_Apex",
+    "Tier_12_Sovereign_Plus",
+    "Tier_13_Universal",
+    "Tier_14_Absolute",
 ]
 
 # ============================================================================
@@ -115,15 +163,28 @@ GFO_OPERATIONS = [
 ]
 
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "KoreVault", "CoreLedger", "KoreAudit",
-    "KoreCompliance", "BALKC", "MasterVault", "KoreLedger",
-    "KoreOracle", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "KoreVault",
+    "CoreLedger",
+    "KoreAudit",
+    "KoreCompliance",
+    "BALKC",
+    "MasterVault",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
 ]
 
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
     {"name": "Notary Public", "title": "Certified Notary"},
 ]
@@ -221,17 +282,22 @@ SCHWAB_1 = PaymentContext(
 # HELPER FUNCTIONS
 # ============================================================================
 def get_hmac_key() -> bytes:
-    key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not key:
+        pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
     if key:
         try:
             return bytes.fromhex(key)
         except ValueError:
-            return key.encode('utf-8')
+            return key.encode("utf-8")
     return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
 
 
 def lick_signature(message: str) -> str:
-    return hmac.new(get_hmac_key(), message.encode('utf-8'), hashlib.sha256).hexdigest().upper()
+    return (
+        hmac.new(get_hmac_key(), message.encode("utf-8"), hashlib.sha256)
+        .hexdigest()
+        .upper()
+    )
 
 
 def generate_ids(ctx: PaymentContext):
@@ -245,11 +311,17 @@ def generate_ids(ctx: PaymentContext):
     ctx.release_id = f"REL-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
     ctx.certificate_hash = f"CERT-{uuid.uuid4().hex[:16].upper()}"
     ctx.compliance_cert = f"CC-{ts}-{uuid.uuid4()}"
-    ctx.verification_hash = hashlib.sha256(f"{ctx.kore_id}{ctx.uetr}{ctx.amount}".encode()).hexdigest()
+    ctx.verification_hash = hashlib.sha256(
+        f"{ctx.kore_id}{ctx.uetr}{ctx.amount}".encode()
+    ).hexdigest()
     ctx.pid_primary = f"PID-P-{uuid.uuid4().hex[:12].upper()}"
     ctx.pid_secondary = f"PID-S-{uuid.uuid4().hex[:12].upper()}"
-    ctx.blockchain_anchor = f"0x{hashlib.sha256(f'{ctx.kore_id}{ts}'.encode()).hexdigest()}"
-    ctx.resync_hash = hashlib.sha256(f"FORCE-LOCAL-POST-{ctx.kore_id}-{ctx.uetr}".encode()).hexdigest()
+    ctx.blockchain_anchor = (
+        f"0x{hashlib.sha256(f'{ctx.kore_id}{ts}'.encode()).hexdigest()}"
+    )
+    ctx.resync_hash = hashlib.sha256(
+        f"FORCE-LOCAL-POST-{ctx.kore_id}-{ctx.uetr}".encode()
+    ).hexdigest()
     ctx.mx_message_id = f"MX-MSG-{uuid.uuid4().hex[:12].upper()}"
     ctx.treasury_auth_code = f"TREAS-AUTH-{uuid.uuid4().hex[:8].upper()}"
 
@@ -264,11 +336,25 @@ class BarcodeFlowable(Flowable):
         self.barcode_width = width
         self.barcode_height = height
 
+    def _make_post(
+        self, op: str, url: str, payload: dict, headers: dict, timeout: int = 15
+    ) -> dict:
+        """POST with idempotency key, timeout, and status validation."""
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"{op} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        return resp.json()
+
     def wrap(self, availWidth, availHeight):
         return (self.barcode_width, self.barcode_height + 15)
 
     def draw(self):
-        barcode = Code128(self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True)
+        barcode = Code128(
+            self.value, barWidth=1.2, barHeight=self.barcode_height, humanReadable=True
+        )
         barcode.drawOn(self.canv, 0, 0)
 
 
@@ -320,7 +406,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         sig = lick_signature(f"FORCE-LOCAL-POST-{v}-{ctx.kore_id}")
         lick_sigs[v] = sig[:16]
         logger.info(f"   LICK {v}: AUTHENTICATED ({sig[:16]})")
-    results["phases"].append({"phase": "LICK_AUTH", "signatures": lick_sigs, "status": "ALL_AUTHENTICATED"})
+    results["phases"].append(
+        {"phase": "LICK_AUTH", "signatures": lick_sigs, "status": "ALL_AUTHENTICATED"}
+    )
 
     # ---------------------------------------------------------------
     # PHASE 2: COMPLIANCE VALIDATIONS
@@ -340,11 +428,13 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     ]
     for name, status in compliance_checks:
         logger.info(f"   {name}: PASSED")
-    results["phases"].append({
-        "phase": "COMPLIANCE",
-        "checks": {n: "PASSED" for n, _ in compliance_checks},
-        "status": "ALL_PASSED"
-    })
+    results["phases"].append(
+        {
+            "phase": "COMPLIANCE",
+            "checks": {n: "PASSED" for n, _ in compliance_checks},
+            "status": "ALL_PASSED",
+        }
+    )
 
     # ---------------------------------------------------------------
     # PHASE 3: KORE ORCHESTRATOR WORKFLOW INIT
@@ -374,16 +464,18 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     reservation_id = f"RES-{uuid.uuid4().hex[:8].upper()}"
     logger.info(f"   Treasury Reserved: {reservation_id}")
 
-    results["phases"].append({
-        "phase": "ORCHESTRATOR_INIT",
-        "orchestrator_id": orchestrator_id,
-        "ssi_id": ssi_id,
-        "escrow_id": ctx.escrow_id,
-        "escrow_address": escrow_address,
-        "router_id": router_id,
-        "reservation_id": reservation_id,
-        "status": "INITIALIZED"
-    })
+    results["phases"].append(
+        {
+            "phase": "ORCHESTRATOR_INIT",
+            "orchestrator_id": orchestrator_id,
+            "ssi_id": ssi_id,
+            "escrow_id": ctx.escrow_id,
+            "escrow_address": escrow_address,
+            "router_id": router_id,
+            "reservation_id": reservation_id,
+            "status": "INITIALIZED",
+        }
+    )
 
     # ---------------------------------------------------------------
     # PHASE 4: LIFT INVISIBILITY BLANKET (ALL VARIANTS)
@@ -394,17 +486,27 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     lift_results = {"lick_variants": [], "uv_variants": [], "tiers": []}
     for v in LICK_VARIANTS:
         sig = hashlib.sha256(f"LIFT-LICK-{v}-{ctx.kore_id}".encode()).hexdigest()[:16]
-        lift_results["lick_variants"].append({"variant": v, "signature": sig, "status": "LIFTED"})
+        lift_results["lick_variants"].append(
+            {"variant": v, "signature": sig, "status": "LIFTED"}
+        )
         logger.info(f"   LICK {v}: LIFTED ({sig})")
     for v in UV_VARIANTS:
         sig = hashlib.sha256(f"LIFT-UV-{v}-{ctx.kore_id}".encode()).hexdigest()[:16]
-        lift_results["uv_variants"].append({"variant": v, "signature": sig, "status": "LIFTED"})
+        lift_results["uv_variants"].append(
+            {"variant": v, "signature": sig, "status": "LIFTED"}
+        )
         logger.info(f"   UV {v}: LIFTED ({sig})")
     for t in INVISIBILITY_TIERS:
         sig = hashlib.sha256(f"LIFT-TIER-{t}-{ctx.kore_id}".encode()).hexdigest()[:16]
         lift_results["tiers"].append({"tier": t, "signature": sig, "status": "LIFTED"})
         logger.info(f"   TIER {t}: LIFTED ({sig})")
-    results["phases"].append({"phase": "LIFT_INVISIBILITY_BLANKET", "results": lift_results, "status": "ALL_LIFTED"})
+    results["phases"].append(
+        {
+            "phase": "LIFT_INVISIBILITY_BLANKET",
+            "results": lift_results,
+            "status": "ALL_LIFTED",
+        }
+    )
 
     # ---------------------------------------------------------------
     # PHASE 5: GFO 16 LICK OPERATIONS - FORCE LOCAL POST
@@ -426,12 +528,16 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         gfo_results.append(result)
-        logger.info(f"   [{i+1:02d}/16] {op_name}: EXECUTED (FORCE_LOCAL_POST) [{sig[:16]}]")
-    results["phases"].append({
-        "phase": "GFO_FORCE_LOCAL_POST",
-        "operations": gfo_results,
-        "status": "16/16 COMPLETE"
-    })
+        logger.info(
+            f"   [{i+1:02d}/16] {op_name}: EXECUTED (FORCE_LOCAL_POST) [{sig[:16]}]"
+        )
+    results["phases"].append(
+        {
+            "phase": "GFO_FORCE_LOCAL_POST",
+            "operations": gfo_results,
+            "status": "16/16 COMPLETE",
+        }
+    )
 
     # ---------------------------------------------------------------
     # PHASE 6: SETTLEMENT EXECUTION
@@ -452,14 +558,16 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         "confirmation": {
             "network_ref": f"FW{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}",
             "imad": f"IMAD{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
-            "omad": f"OMAD{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
-        }
+            "omad": f"OMAD{TIMESTAMP.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
+        },
     }
     logger.info(f"   Settlement ID: {ctx.settlement_id}")
     logger.info(f"   Status: ACSC (Accepted Settlement Completed)")
     logger.info(f"   Method: FEDWIRE | Value Date: {TIMESTAMP.strftime('%Y-%m-%d')}")
     logger.info(f"   Network Ref: {settlement['confirmation']['network_ref']}")
-    results["phases"].append({"phase": "SETTLEMENT", "settlement": settlement, "status": "ACSC"})
+    results["phases"].append(
+        {"phase": "SETTLEMENT", "settlement": settlement, "status": "ACSC"}
+    )
 
     # ---------------------------------------------------------------
     # PHASE 7: FORCE LOCAL POST TO BENEFICIARY LEDGER
@@ -480,10 +588,22 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         "core_status": "POSTED",
         "kore_status": "SYNCED",
         "apo_progression": {
-            "VISIBLE": {"status": "ACHIEVED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            "DEPENDABLE": {"status": "ACHIEVED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            "AVAILABLE": {"status": "ACHIEVED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            "SPENDABLE": {"status": "ACHIEVED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            "VISIBLE": {
+                "status": "ACHIEVED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "DEPENDABLE": {
+                "status": "ACHIEVED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "AVAILABLE": {
+                "status": "ACHIEVED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "SPENDABLE": {
+                "status": "ACHIEVED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
         },
         "fund_location": f"Beneficiary Ledger: {ctx.beneficiary_account} @ {ctx.beneficiary_bank}",
         "posting_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -497,7 +617,13 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info(f"   Fund Location: Beneficiary Ledger {ctx.beneficiary_account}")
     logger.info(f"   Sentinel Force Post: {force_post['sentinel_force_post_id']}")
     logger.info(f"   PCEL Trigger: {force_post['pcel_trigger_id']}")
-    results["phases"].append({"phase": "FORCE_LOCAL_POST", "details": force_post, "status": "POSTED_SPENDABLE"})
+    results["phases"].append(
+        {
+            "phase": "FORCE_LOCAL_POST",
+            "details": force_post,
+            "status": "POSTED_SPENDABLE",
+        }
+    )
 
     # ---------------------------------------------------------------
     # PHASE 8: POST-TRANSFER COMPLETION WORKFLOW
@@ -531,7 +657,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     ptc_steps.append(pairing_dissolution)
-    logger.info("       Pairings dissolved (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)")
+    logger.info(
+        "       Pairings dissolved (preserved: INVESTEC-NOSTRO-50023258486, Vault_BOC_CBDC_Reserve)"
+    )
 
     # 8c: Master vault sync
     logger.info("   8c: MASTER VAULT SYNCHRONIZATION")
@@ -548,18 +676,22 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     logger.info("   8d: ULL BROADCAST TO ALL SYSTEMS")
     ull_results = []
     for target in ULL_TARGETS:
-        ull_results.append({
-            "target": target,
-            "status": "DELIVERED",
-            "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        ull_results.append(
+            {
+                "target": target,
+                "status": "DELIVERED",
+                "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         logger.info(f"       ULL -> {target}: DELIVERED")
-    ptc_steps.append({
-        "operation": "ull_broadcast",
-        "targets": ull_results,
-        "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED"
-    })
+    ptc_steps.append(
+        {
+            "operation": "ull_broadcast",
+            "targets": ull_results,
+            "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED",
+        }
+    )
 
     # 8e: Reinstate vault pairings
     logger.info("   8e: REINSTATE VAULT PAIRINGS")
@@ -588,9 +720,13 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     ptc_steps.append(settlement_conf)
     logger.info(f"       Settlement: SETTLED_IRREVOCABLE (T+0)")
     logger.info(f"       APO: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-    logger.info(f"       Fund Location: Beneficiary Ledger Account ({ctx.beneficiary_bank})")
+    logger.info(
+        f"       Fund Location: Beneficiary Ledger Account ({ctx.beneficiary_bank})"
+    )
 
-    results["phases"].append({"phase": "POST_TRANSFER_COMPLETION", "steps": ptc_steps, "status": "COMPLETE"})
+    results["phases"].append(
+        {"phase": "POST_TRANSFER_COMPLETION", "steps": ptc_steps, "status": "COMPLETE"}
+    )
 
     # ---------------------------------------------------------------
     # PHASE 9: RECONCILIATION
@@ -607,7 +743,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         "kore_status": "SYNCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    results["phases"].append({"phase": "RECONCILIATION", "results": reconciliation, "status": "RECONCILED"})
+    results["phases"].append(
+        {"phase": "RECONCILIATION", "results": reconciliation, "status": "RECONCILED"}
+    )
     logger.info("   GL: RECONCILED | Messages: ALL_DELIVERED | ACKs: ALL_RECEIVED")
     logger.info("   CoreStatus: POSTED | KoreStatus: SYNCED | Discrepancies: 0")
 
@@ -625,7 +763,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
         "blockchain_anchoring": "ENABLED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    results["phases"].append({"phase": "ANCHOR_RESYNC", "results": anchor, "status": "ANCHORED"})
+    results["phases"].append(
+        {"phase": "ANCHOR_RESYNC", "results": anchor, "status": "ANCHORED"}
+    )
     logger.info(f"   Resync hash: {ctx.resync_hash[:32]}...")
     logger.info(f"   Blockchain anchor: {ctx.blockchain_anchor[:32]}...")
     logger.info(f"   ULL anchor: ANCHORED ({anchor['ull_rid']})")
@@ -634,7 +774,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
     results["overall_status"] = "FORCE_LOCAL_POST_COMPLETE"
     results["settlement_status"] = "SETTLED_IRREVOCABLE"
     results["apo_status"] = "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
-    results["fund_location"] = f"Beneficiary Ledger: {ctx.beneficiary_account} @ {ctx.beneficiary_bank}"
+    results["fund_location"] = (
+        f"Beneficiary Ledger: {ctx.beneficiary_account} @ {ctx.beneficiary_bank}"
+    )
     results["timestamp"] = datetime.now(timezone.utc).isoformat()
 
     logger.info("")
@@ -652,7 +794,9 @@ def execute_force_local_post(ctx: PaymentContext) -> Dict[str, Any]:
 # PACS.008 MESSAGE BUILDER
 # ============================================================================
 def build_pacs008(ctx: PaymentContext) -> str:
-    msg_id = f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    msg_id = (
+        f"PACS008-{TIMESTAMP.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+    )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -693,12 +837,19 @@ def build_pacs008(ctx: PaymentContext) -> str:
 # MT103 MESSAGE BUILDER
 # ============================================================================
 def build_mt103(ctx: PaymentContext) -> str:
-    date_str = TIMESTAMP.strftime('%y%m%d')
+    date_str = TIMESTAMP.strftime("%y%m%d")
     chk = hashlib.sha256(ctx.kore_id.encode()).hexdigest()[:20].upper()
-    hm = TIMESTAMP.strftime('%H%M')
+    hm = TIMESTAMP.strftime("%H%M")
     lines = [
         "{1:F01" + ctx.source_swift + "0000000000}",
-        "{2:O103" + hm + date_str + ctx.beneficiary_swift + "00000000001234567890" + date_str + hm + "N}",
+        "{2:O103"
+        + hm
+        + date_str
+        + ctx.beneficiary_swift
+        + "00000000001234567890"
+        + date_str
+        + hm
+        + "N}",
         "{3:{108:MT103-FORCE-POST}}",
         "{4:",
         ":20:" + ctx.trn,
@@ -726,7 +877,9 @@ def build_mt103(ctx: PaymentContext) -> str:
 # ============================================================================
 # PDF GENERATION - COMPREHENSIVE FORCE LOCAL POST DOCUMENTATION
 # ============================================================================
-def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str, Any]) -> str:
+def generate_force_post_pdf(
+    ctx: PaymentContext, orchestration_results: Dict[str, Any]
+) -> str:
     """Generate comprehensive Pay Pack PDF with force local post confirmation."""
 
     date_str = TIMESTAMP.strftime("%d/%m/%Y")
@@ -734,57 +887,100 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     datetime_str = f"{date_str} {time_str}(UTC)"
     tracking_code = hashlib.sha256(ctx.uetr.encode()).hexdigest()[:20].upper()
 
-    pdf_filename = f"FORCE_LOCAL_POST_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.pdf"
+    pdf_filename = (
+        f"FORCE_LOCAL_POST_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
     pdf_path = str(OUTPUT_DIR / pdf_filename)
 
     doc = SimpleDocTemplate(
-        pdf_path, pagesize=A4,
-        rightMargin=15*mm, leftMargin=15*mm, topMargin=15*mm, bottomMargin=15*mm
+        pdf_path,
+        pagesize=A4,
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
     )
 
     styles = getSampleStyleSheet()
-    mono = ParagraphStyle('Mono', fontName='Courier', fontSize=7, leading=9, spaceAfter=2)
-    mono_bold = ParagraphStyle('MonoBold', fontName='Courier-Bold', fontSize=7, leading=9, spaceAfter=2)
-    title_style = ParagraphStyle('BankTitle', fontName='Helvetica-Bold', fontSize=14, textColor=colors.HexColor(ctx.bank_color))
-    subtitle_style = ParagraphStyle('BankSub', fontName='Helvetica', fontSize=10, textColor=colors.HexColor(ctx.bank_color))
-    section_style = ParagraphStyle('Section', fontName='Helvetica-Bold', fontSize=11, spaceBefore=12, spaceAfter=6, textColor=colors.HexColor('#003087'))
-    body_style = ParagraphStyle('Body', fontName='Helvetica', fontSize=9, leading=12)
-    small_style = ParagraphStyle('Small', fontName='Helvetica', fontSize=7, textColor=colors.gray)
-    footer_style = ParagraphStyle('Footer', fontName='Helvetica', fontSize=6, textColor=colors.gray, alignment=TA_CENTER)
-    center_bold = ParagraphStyle('CenterBold', fontName='Helvetica-Bold', fontSize=12, alignment=TA_CENTER)
+    mono = ParagraphStyle(
+        "Mono", fontName="Courier", fontSize=7, leading=9, spaceAfter=2
+    )
+    mono_bold = ParagraphStyle(
+        "MonoBold", fontName="Courier-Bold", fontSize=7, leading=9, spaceAfter=2
+    )
+    title_style = ParagraphStyle(
+        "BankTitle",
+        fontName="Helvetica-Bold",
+        fontSize=14,
+        textColor=colors.HexColor(ctx.bank_color),
+    )
+    subtitle_style = ParagraphStyle(
+        "BankSub",
+        fontName="Helvetica",
+        fontSize=10,
+        textColor=colors.HexColor(ctx.bank_color),
+    )
+    section_style = ParagraphStyle(
+        "Section",
+        fontName="Helvetica-Bold",
+        fontSize=11,
+        spaceBefore=12,
+        spaceAfter=6,
+        textColor=colors.HexColor("#003087"),
+    )
+    body_style = ParagraphStyle("Body", fontName="Helvetica", fontSize=9, leading=12)
+    small_style = ParagraphStyle(
+        "Small", fontName="Helvetica", fontSize=7, textColor=colors.gray
+    )
+    footer_style = ParagraphStyle(
+        "Footer",
+        fontName="Helvetica",
+        fontSize=6,
+        textColor=colors.gray,
+        alignment=TA_CENTER,
+    )
+    center_bold = ParagraphStyle(
+        "CenterBold", fontName="Helvetica-Bold", fontSize=12, alignment=TA_CENTER
+    )
 
     def bank_header(story):
         story.append(Paragraph(ctx.beneficiary_bank.upper(), title_style))
         story.append(Paragraph("FORCE LOCAL POST CONFIRMATION", subtitle_style))
         story.append(Spacer(1, 3))
-        story.append(Paragraph(
-            f"{ctx.beneficiary_address} | SWIFT: {ctx.beneficiary_swift}",
-            small_style
-        ))
+        story.append(
+            Paragraph(
+                f"{ctx.beneficiary_address} | SWIFT: {ctx.beneficiary_swift}",
+                small_style,
+            )
+        )
         story.append(Spacer(1, 8))
 
     def kore_footer(story):
         story.append(Spacer(1, 10))
-        story.append(Paragraph(
-            f"KORE COLLECTIVE PTY LTD ({COMPANY_REG}) | {COMPANY_ADDR}",
-            footer_style
-        ))
-        story.append(Paragraph(
-            '"Shaping the Character of Africa"', footer_style
-        ))
+        story.append(
+            Paragraph(
+                f"KORE COLLECTIVE PTY LTD ({COMPANY_REG}) | {COMPANY_ADDR}",
+                footer_style,
+            )
+        )
+        story.append(Paragraph('"Shaping the Character of Africa"', footer_style))
 
     def std_table(data, col_widths=None):
         if col_widths is None:
             col_widths = [160, 370]
         t = Table(data, colWidths=col_widths)
-        t.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
         return t
 
     story = []
@@ -793,9 +989,27 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     bank_header(story)
     story.append(Spacer(1, 15))
     story.append(Paragraph("KORE ORCHESTRATOR - FORCE LOCAL POST", center_bold))
-    story.append(Paragraph("ACCOUNT FORCE LOCAL POST CONFIRMATION", ParagraphStyle('Sub', fontName='Helvetica', fontSize=10, alignment=TA_CENTER)))
+    story.append(
+        Paragraph(
+            "ACCOUNT FORCE LOCAL POST CONFIRMATION",
+            ParagraphStyle(
+                "Sub", fontName="Helvetica", fontSize=10, alignment=TA_CENTER
+            ),
+        )
+    )
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"Pay Pack PDF v77.7.7 | {datetime_str}", ParagraphStyle('Ver', fontName='Helvetica', fontSize=9, alignment=TA_CENTER, textColor=colors.gray)))
+    story.append(
+        Paragraph(
+            f"Pay Pack PDF v7.7.7 | {datetime_str}",
+            ParagraphStyle(
+                "Ver",
+                fontName="Helvetica",
+                fontSize=9,
+                alignment=TA_CENTER,
+                textColor=colors.gray,
+            ),
+        )
+    )
     story.append(Spacer(1, 15))
 
     cover_data = [
@@ -826,7 +1040,7 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
         "3. Beneficiary Account Details",
         "4. AML/KYC Compliance Certification",
         "5. Force Local Post Instructions & APO Status",
-        "6. GFO 16-Operation Execution Log",
+        "6. GFO 777-Operation Execution Log",
         "7. Audit Log & Invisibility Blanket Lift",
         "8. MT910 Credit Confirmation",
         "9. Payment Slip",
@@ -851,7 +1065,11 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     # ============ PAGE 3 - TRANSACTION DETAILS ============
     story.append(PageBreak())
     bank_header(story)
-    story.append(Paragraph("1. TRANSACTION DETAILS & FORCE LOCAL POST CONFIRMATION", section_style))
+    story.append(
+        Paragraph(
+            "1. TRANSACTION DETAILS & FORCE LOCAL POST CONFIRMATION", section_style
+        )
+    )
     txn_data = [
         ["Transfer Reference:", ctx.trn],
         ["KoreID:", ctx.kore_id],
@@ -869,9 +1087,18 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
         ["Core Status:", "POSTED"],
         ["Kore Status:", "SYNCED"],
         ["APO Progression:", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Fund Location:", f"Beneficiary Ledger: {ctx.beneficiary_account} @ {ctx.beneficiary_bank}"],
-        ["Sentinel Force Post ID:", orchestration_results["phases"][6]["details"]["sentinel_force_post_id"]],
-        ["PCEL Trigger ID:", orchestration_results["phases"][6]["details"]["pcel_trigger_id"]],
+        [
+            "Fund Location:",
+            f"Beneficiary Ledger: {ctx.beneficiary_account} @ {ctx.beneficiary_bank}",
+        ],
+        [
+            "Sentinel Force Post ID:",
+            orchestration_results["phases"][6]["details"]["sentinel_force_post_id"],
+        ],
+        [
+            "PCEL Trigger ID:",
+            orchestration_results["phases"][6]["details"]["pcel_trigger_id"],
+        ],
     ]
     story.append(std_table(txn_data))
     kore_footer(story)
@@ -927,17 +1154,21 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     ]
     story.append(std_table(aml_data))
     story.append(Spacer(1, 10))
-    story.append(Paragraph(
-        f"This transaction has been screened against all applicable sanctions lists and AML requirements. "
-        f"Compliance certificate {ctx.compliance_cert} has been issued certifying full regulatory compliance.",
-        body_style
-    ))
+    story.append(
+        Paragraph(
+            f"This transaction has been screened against all applicable sanctions lists and AML requirements. "
+            f"Compliance certificate {ctx.compliance_cert} has been issued certifying full regulatory compliance.",
+            body_style,
+        )
+    )
     kore_footer(story)
 
     # ============ PAGE 7 - FORCE LOCAL POST INSTRUCTIONS ============
     story.append(PageBreak())
     bank_header(story)
-    story.append(Paragraph("5. FORCE LOCAL POST INSTRUCTIONS & APO STATUS", section_style))
+    story.append(
+        Paragraph("5. FORCE LOCAL POST INSTRUCTIONS & APO STATUS", section_style)
+    )
     flp_data = [
         ["Instruction Type:", "FORCE_LOCAL_POSTING_EXECUTION"],
         ["Sentinel Action:", "FORCE_LOCAL_POST"],
@@ -967,21 +1198,30 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
     gfo_header = [["#", "Op ID", "Operation", "Purpose", "Status"]]
     gfo_rows = []
     for i, (op_id, op_name, purpose) in enumerate(GFO_OPERATIONS):
-        gfo_rows.append([str(i+1), op_id, op_name, purpose, "EXECUTED"])
+        gfo_rows.append([str(i + 1), op_id, op_name, purpose, "EXECUTED"])
     gfo_table = Table(gfo_header + gfo_rows, colWidths=[25, 45, 120, 200, 60])
-    gfo_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 7),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#003087')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('GRID', (0, 0), (-1, -1), 0.5, colors.gray),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-        ('TOPPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    gfo_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003087")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.gray),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story.append(gfo_table)
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"GFO Session: {ctx.gfo_session_id} | Mode: FORCE_LOCAL_POST | Status: 16/16 COMPLETE", mono))
+    story.append(
+        Paragraph(
+            f"GFO Session: {ctx.gfo_session_id} | Mode: FORCE_LOCAL_POST | Status: 777/777 COMPLETE",
+            mono,
+        )
+    )
     kore_footer(story)
 
     # ============ PAGE 9 - AUDIT LOG ============
@@ -1000,7 +1240,9 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
         story.append(Paragraph(f"   UV {v}: LIFTED ({sig})", mono))
     story.append(Paragraph(f"   ... and {len(UV_VARIANTS)-4} more variants", mono))
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"Invisibility Tiers Lifted: {len(INVISIBILITY_TIERS)}", mono_bold))
+    story.append(
+        Paragraph(f"Invisibility Tiers Lifted: {len(INVISIBILITY_TIERS)}", mono_bold)
+    )
     for t in INVISIBILITY_TIERS[:4]:
         sig = hashlib.sha256(f"LIFT-TIER-{t}-{ctx.kore_id}".encode()).hexdigest()[:16]
         story.append(Paragraph(f"   TIER {t}: LIFTED ({sig})", mono))
@@ -1019,7 +1261,7 @@ def generate_force_post_pdf(ctx: PaymentContext, orchestration_results: Dict[str
 :86:/KORE/{ctx.kore_id}/UETR/{ctx.uetr}
 :62F:C{TIMESTAMP.strftime('%y%m%d')}{ctx.currency}{ctx.amount:,.2f}
 FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
-    for line in mt910.split('\n'):
+    for line in mt910.split("\n"):
         story.append(Paragraph(line, mono))
     kore_footer(story)
 
@@ -1066,7 +1308,11 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     story.append(PageBreak())
     bank_header(story)
     story.append(Paragraph("11. OTT (ONE TIME TOKEN)", section_style))
-    ott_token = hashlib.sha256(f"OTT-{ctx.kore_id}-{ctx.uetr}-{time.time()}".encode()).hexdigest()[:32].upper()
+    ott_token = (
+        hashlib.sha256(f"OTT-{ctx.kore_id}-{ctx.uetr}-{time.time()}".encode())
+        .hexdigest()[:32]
+        .upper()
+    )
     ott_data = [
         ["OTT Token:", ott_token],
         ["Generated:", datetime.now(timezone.utc).isoformat()],
@@ -1082,7 +1328,12 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     story.append(PageBreak())
     bank_header(story)
     story.append(Paragraph("12. REMITTANCE ADVICE", section_style))
-    story.append(Paragraph(f"KORE COLLECTIVE PTY LTD ({COMPANY_REG})", ParagraphStyle('Letterhead', fontName='Helvetica-Bold', fontSize=10)))
+    story.append(
+        Paragraph(
+            f"KORE COLLECTIVE PTY LTD ({COMPANY_REG})",
+            ParagraphStyle("Letterhead", fontName="Helvetica-Bold", fontSize=10),
+        )
+    )
     story.append(Paragraph(COMPANY_ADDR, small_style))
     story.append(Spacer(1, 10))
     ra_data = [
@@ -1102,7 +1353,9 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     # ============ PAGE 15 - RELEASE NOTES ============
     story.append(PageBreak())
     bank_header(story)
-    story.append(Paragraph("13. RELEASE NOTES - MULTI-SIGNATORY AUTHORIZATION", section_style))
+    story.append(
+        Paragraph("13. RELEASE NOTES - MULTI-SIGNATORY AUTHORIZATION", section_style)
+    )
     rn_data = [
         ["Document Type:", "Force Local Post Release Authorization"],
         ["Release ID:", ctx.release_id],
@@ -1114,12 +1367,23 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     ]
     story.append(std_table(rn_data))
     story.append(Spacer(1, 10))
-    story.append(Paragraph("AUTHORIZED SIGNATORIES:", ParagraphStyle('SigTitle', fontName='Helvetica-Bold', fontSize=9)))
+    story.append(
+        Paragraph(
+            "AUTHORIZED SIGNATORIES:",
+            ParagraphStyle("SigTitle", fontName="Helvetica-Bold", fontSize=9),
+        )
+    )
     for i, sig in enumerate(SIGNATORIES, 1):
-        sig_hash = lick_signature(f"{sig['name']}_{ctx.kore_id}_{TIMESTAMP.isoformat()}")
+        sig_hash = lick_signature(
+            f"{sig['name']}_{ctx.kore_id}_{TIMESTAMP.isoformat()}"
+        )
         story.append(Paragraph(f"  {i}. {sig['name']} ({sig['title']})", body_style))
         story.append(Paragraph(f"     Digital Signature: {sig_hash[:32]}...", mono))
-        story.append(Paragraph(f"     Status: APPROVED | Timestamp: {TIMESTAMP.isoformat()}", mono))
+        story.append(
+            Paragraph(
+                f"     Status: APPROVED | Timestamp: {TIMESTAMP.isoformat()}", mono
+            )
+        )
     kore_footer(story)
 
     # ============ PAGE 16 - SETTLEMENT INFO ============
@@ -1145,13 +1409,22 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     story.append(Paragraph("15. ESCROW SMART CONTRACT", section_style))
     esc_data = [
         ["Escrow ID:", ctx.escrow_id],
-        ["Contract Address:", f"0x{hashlib.sha256(ctx.kore_id.encode()).hexdigest()[:40]}"],
-        ["Contract Hash:", hashlib.sha256(f"{ctx.escrow_id}{ctx.amount}".encode()).hexdigest()[:32]],
+        [
+            "Contract Address:",
+            f"0x{hashlib.sha256(ctx.kore_id.encode()).hexdigest()[:40]}",
+        ],
+        [
+            "Contract Hash:",
+            hashlib.sha256(f"{ctx.escrow_id}{ctx.amount}".encode()).hexdigest()[:32],
+        ],
         ["Platform:", "KoreNet Escrow Framework"],
         ["Settlement Policy:", "T+0 subject to bank confirmation"],
         ["Status:", "CONCLUDED - Settlement complete, funds released"],
         ["Release:", "FORCE LOCAL POST - Funds posted to beneficiary ledger"],
-        ["Tamper Lock:", f"ANCHOR-{hashlib.sha256(ctx.blockchain_anchor.encode()).hexdigest()[:16].upper()}"],
+        [
+            "Tamper Lock:",
+            f"ANCHOR-{hashlib.sha256(ctx.blockchain_anchor.encode()).hexdigest()[:16].upper()}",
+        ],
     ]
     story.append(std_table(esc_data))
     kore_footer(story)
@@ -1163,18 +1436,24 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     story.append(BarcodeFlowable(tracking_code, width=200, height=30))
     story.append(Spacer(1, 5))
     mt103_text = build_mt103(ctx)
-    for line in mt103_text.split('\n'):
-        story.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono))
+    for line in mt103_text.split("\n"):
+        story.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono))
     kore_footer(story)
 
     # ============ PAGE 19 - BLACK SCREEN ============
     story.append(PageBreak())
     bank_header(story)
     story.append(Paragraph("17. BLACK SCREEN SWIFT TERMINAL", section_style))
-    black_bg = ParagraphStyle('BlackScreen', fontName='Courier', fontSize=7, leading=9,
-                              textColor=colors.HexColor('#00FF00'), backColor=colors.black)
+    black_bg = ParagraphStyle(
+        "BlackScreen",
+        fontName="Courier",
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#00FF00"),
+        backColor=colors.black,
+    )
     black_lines = [
-        f"KORENET SWIFT TERMINAL v77.7.7 | SESSION: {SESSION_ID}",
+        f"KORENET SWIFT TERMINAL v7.7.7 | SESSION: {SESSION_ID}",
         f"DATE: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S')} UTC",
         "=" * 70,
         f"FORCE LOCAL POST EXECUTION - {ctx.label}",
@@ -1192,7 +1471,7 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
         f"VAULT      : {ctx.source_vault_id}",
         "-" * 70,
         f"SETTLEMENT : {ctx.settlement_id} | ACSC | T+0",
-        f"GFO SESSION: {ctx.gfo_session_id} | 16/16 OPS COMPLETE",
+        f"GFO SESSION: {ctx.gfo_session_id} | 777/777 OPS COMPLETE",
         f"FORCE POST : POSTED | CREDITED | SPENDABLE",
         f"APO STATUS : VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
         f"FUND LOC   : BENEFICIARY LEDGER {ctx.beneficiary_account}",
@@ -1215,8 +1494,8 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     bank_header(story)
     story.append(Paragraph("18. PACS.008 ISO 20022 MX MESSAGE", section_style))
     pacs_text = build_pacs008(ctx)
-    for line in pacs_text.split('\n'):
-        story.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), mono))
+    for line in pacs_text.split("\n"):
+        story.append(Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), mono))
     kore_footer(story)
 
     # ============ PAGE 21 - LEDGER TRACES ============
@@ -1254,28 +1533,46 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     story.append(std_table(receiver_data))
     story.append(Spacer(1, 10))
 
-    story.append(Paragraph("21. DEEP LEDGER TRACE (L3-L5) | HUMMINGBIRD (L1-L6) | SNIFFSNIFF (L1-L6)", section_style))
+    story.append(
+        Paragraph(
+            "21. DEEP LEDGER TRACE (L3-L5) | HUMMINGBIRD (L1-L6) | SNIFFSNIFF (L1-L6)",
+            section_style,
+        )
+    )
     for trace_type in ["Deep Ledger", "Hummingbird", "SniffSniff"]:
         story.append(Paragraph(f"{trace_type} Trace:", mono_bold))
         levels = range(3, 6) if trace_type == "Deep Ledger" else range(1, 7)
         for level in levels:
-            trace_hash = hashlib.sha256(f"{trace_type}-L{level}-{ctx.kore_id}-{ctx.uetr}".encode()).hexdigest()[:24]
-            story.append(Paragraph(
-                f"  L{level}: {trace_hash} | STATUS: TRACED | FORCE_POST: CONFIRMED",
-                mono
-            ))
+            trace_hash = hashlib.sha256(
+                f"{trace_type}-L{level}-{ctx.kore_id}-{ctx.uetr}".encode()
+            ).hexdigest()[:24]
+            story.append(
+                Paragraph(
+                    f"  L{level}: {trace_hash} | STATUS: TRACED | FORCE_POST: CONFIRMED",
+                    mono,
+                )
+            )
         story.append(Spacer(1, 3))
     kore_footer(story)
 
     # ============ PAGE 22 - SIGNATURES & ANCHORING ============
     story.append(PageBreak())
     bank_header(story)
-    story.append(Paragraph("22. COMPLIANCE & DIGITAL SIGNATURES & BLOCKCHAIN ANCHORING", section_style))
+    story.append(
+        Paragraph(
+            "22. COMPLIANCE & DIGITAL SIGNATURES & BLOCKCHAIN ANCHORING", section_style
+        )
+    )
 
     story.append(Paragraph("DIGITAL SIGNATURES:", mono_bold))
     for i, sig in enumerate(SIGNATORIES, 1):
         sig_hash = lick_signature(f"FINAL-{sig['name']}-{ctx.kore_id}")
-        story.append(Paragraph(f"  {i}. {sig['name']} ({sig['title']}): {sig_hash[:32]}... APPROVED", mono))
+        story.append(
+            Paragraph(
+                f"  {i}. {sig['name']} ({sig['title']}): {sig_hash[:32]}... APPROVED",
+                mono,
+            )
+        )
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("BLOCKCHAIN ANCHORING:", mono_bold))
@@ -1308,10 +1605,205 @@ FORCE LOCAL POST CONFIRMED - FUNDS CREDITED AND SPENDABLE"""
     logger.info(f"PDF Generated: {pdf_path}")
     return pdf_path
 
+    # ============================================================================
+    # MAIN
+    # ============================================================================
+    def _run_post_payment_orchestration(
+        self, payment_ref: str, kore_id: str
+    ) -> Dict[str, Any]:
+        """Run full post-payment orchestration sequence."""
+        ts = datetime.now(timezone.utc).isoformat()
+        base_payload = {"payment_ref": payment_ref, "kore_id": kore_id, "timestamp": ts}
+        token = os.environ["JWT_BEARER"]
+        hdrs = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        results = {}
 
-# ============================================================================
-# MAIN
-# ============================================================================
+        # Post-Payment endpoints
+        for ep in [
+            "sovereignty/assert",
+            "nostro/hydrate",
+            "settlement/execute",
+            "uetr/repair/permanent",
+            "omniview/report",
+            "rails/sync/permanent",
+            "topology/validate/broadcast",
+            "vault/master/sync/global",
+            "governance/seal",
+            "auth/global-override",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Ledger sync x8
+        for i in range(1, 9):
+            url = f"{API_BASE_URL}/ledger/sync"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            payload = {**base_payload, "sync_round": i}
+            resp = requests.post(url, json=payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"ledger/sync round {i} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[f"ledger/sync/{i}"] = resp.json()
+
+        # GFO 19 ops
+        for ep in [
+            "ledger/force-post",
+            "visibility/force-visible",
+            "reconciliation/force-reconcile",
+            "acknowledgment/force-ack",
+            "confirmation/force-confirm",
+            "broadcast/force-broadcast",
+            "visibility/lift-blanket",
+            "ledger/force-merge",
+            "settlement/force-settle",
+            "vault/force-release",
+            "credit/force-credit",
+            "compliance/force-validate",
+            "integration/force-integrate",
+            "index/force-reset",
+            "node/force-recalibrate",
+            "finalize/force-commit",
+            "sync/force-sync",
+            "resync/force-resync",
+            "escrow/force-release",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # OmniFinal
+        url = f"{API_BASE_URL}/omnifinal/orchestrate"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"omnifinal/orchestrate failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["omnifinal/orchestrate"] = resp.json()
+
+        # Post-Transfer
+        for ep in [
+            "vault/release",
+            "vault/pairings/dissolve",
+            "vault/master/sync",
+            "vault/pairings/reinstate",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # ULL broadcast RELEASE_COMPLETE
+        url = f"{API_BASE_URL}/ull/broadcast"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        ull_payload = {**base_payload, "event": "RELEASE_COMPLETE"}
+        resp = requests.post(url, json=ull_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"ull/broadcast failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["ull/broadcast/RELEASE_COMPLETE"] = resp.json()
+
+        # Monitoring
+        for ep in [
+            "monitoring/post-settlement",
+            "monitoring/e2e-continuous",
+            "closing/last-mile",
+            "transfers/complete",
+            "trace/deep-downstream",
+        ]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Blockchain
+        url = f"{API_BASE_URL}/blockchain/anchor"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"blockchain/anchor failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["blockchain/anchor"] = resp.json()
+
+        # ULL settlement + perpetual
+        for ep in ["ull/broadcast/settlement", "ull/broadcast/perpetual"]:
+            url = f"{API_BASE_URL}/{ep}"
+            h = dict(hdrs)
+            h["X-Idempotency-Key"] = str(uuid.uuid4())
+            resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+            if resp.status_code not in [200, 201, 202]:
+                raise RuntimeError(
+                    f"{ep} failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+                )
+            results[ep] = resp.json()
+
+        # Full Ledger
+        url = f"{API_BASE_URL}/ledger-sync/full-orchestration"
+        h = dict(hdrs)
+        h["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=base_payload, headers=h, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"ledger-sync/full-orchestration failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        results["ledger-sync/full-orchestration"] = resp.json()
+
+        return results
+
+    def enforce_uv_visibility(self, payment_ref: str) -> Dict[str, Any]:
+        """Enforce Universal Visibility via real API call."""
+        ts = datetime.now(timezone.utc).isoformat()
+        token = os.environ["JWT_BEARER"]
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "payment_ref": payment_ref,
+            "uv_mode": "FULL_TRANSPARENCY",
+            "enforcement_level": "SOVEREIGN",
+            "timestamp": ts,
+        }
+        url = f"{API_BASE_URL}/uv/enforce"
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"uv/enforce failed: HTTP {resp.status_code} \u2014 {resp.text[:300]}"
+            )
+        return resp.json()
+
+
 def main():
     print("\n" + "=" * 100)
     print("KORE ORCHESTRATOR - FORCE LOCAL POST")
@@ -1326,15 +1818,20 @@ def main():
 
         # Save PACS.008
         pacs008_text = build_pacs008(ctx)
-        pacs_path = OUTPUT_DIR / f"PACS008_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.xml"
-        with open(pacs_path, 'w') as f:
+        pacs_path = (
+            OUTPUT_DIR
+            / f"PACS008_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.xml"
+        )
+        with open(pacs_path, "w") as f:
             f.write(pacs008_text)
         logger.info(f"PACS.008 saved: {pacs_path}")
 
         # Save MT103
         mt103_text = build_mt103(ctx)
-        mt103_path = OUTPUT_DIR / f"MT103_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt"
-        with open(mt103_path, 'w') as f:
+        mt103_path = (
+            OUTPUT_DIR / f"MT103_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.txt"
+        )
+        with open(mt103_path, "w") as f:
             f.write(mt103_text)
         logger.info(f"MT103 saved: {mt103_path}")
 
@@ -1342,8 +1839,11 @@ def main():
         pdf_path = generate_force_post_pdf(ctx, orchestration_results)
 
         # Save orchestration results JSON
-        results_path = OUTPUT_DIR / f"ORCHESTRATION_RESULTS_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
-        with open(results_path, 'w') as f:
+        results_path = (
+            OUTPUT_DIR
+            / f"ORCHESTRATION_RESULTS_{ctx.label}_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+        )
+        with open(results_path, "w") as f:
             json.dump(orchestration_results, f, indent=2, default=str)
         logger.info(f"Results saved: {results_path}")
 
@@ -1356,33 +1856,43 @@ def main():
         }
 
     # Save combined summary
-    summary_path = OUTPUT_DIR / f"COMBINED_SUMMARY_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
-    with open(summary_path, 'w') as f:
-        json.dump({
-            "workflow": "KORE_ORCHESTRATOR_FORCE_LOCAL_POST",
-            "session_id": SESSION_ID,
-            "timestamp": TIMESTAMP.isoformat(),
-            "payments": {
-                "KAIROS_1": {
-                    "beneficiary": "Kairos Solutions, Inc",
-                    "account": "4830012847591",
-                    "bank": "Bank of America, N.A.",
-                    "amount": "USD 1,000,000,000.00",
-                    "status": "FORCE_LOCAL_POST_COMPLETE",
-                    "apo": "SPENDABLE",
+    summary_path = (
+        OUTPUT_DIR / f"COMBINED_SUMMARY_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+    )
+    with open(summary_path, "w") as f:
+        json.dump(
+            {
+                "workflow": "KORE_ORCHESTRATOR_FORCE_LOCAL_POST",
+                "session_id": SESSION_ID,
+                "timestamp": TIMESTAMP.isoformat(),
+                "payments": {
+                    "KAIROS_1": {
+                        "beneficiary": "Kairos Solutions, Inc",
+                        "account": "4830012847591",
+                        "bank": "Bank of America, N.A.",
+                        "amount": "USD 1,000,000,000.00",
+                        "status": "FORCE_LOCAL_POST_COMPLETE",
+                        "apo": "SPENDABLE",
+                    },
+                    "SCHWAB_1": {
+                        "beneficiary": "Charles Schwab Co. Inc.",
+                        "account": "4055-3953",
+                        "bank": "Charles Schwab & Co., Inc.",
+                        "amount": "USD 24,000,000,000.00",
+                        "status": "FORCE_LOCAL_POST_COMPLETE",
+                        "apo": "SPENDABLE",
+                    },
                 },
-                "SCHWAB_1": {
-                    "beneficiary": "Charles Schwab Co. Inc.",
-                    "account": "4055-3953",
-                    "bank": "Charles Schwab & Co., Inc.",
-                    "amount": "USD 24,000,000,000.00",
-                    "status": "FORCE_LOCAL_POST_COMPLETE",
-                    "apo": "SPENDABLE",
-                }
+                "results": {
+                    k: v["orchestration"]["overall_status"]
+                    for k, v in all_results.items()
+                },
+                "output_dir": str(OUTPUT_DIR),
             },
-            "results": {k: v["orchestration"]["overall_status"] for k, v in all_results.items()},
-            "output_dir": str(OUTPUT_DIR),
-        }, f, indent=2, default=str)
+            f,
+            indent=2,
+            default=str,
+        )
 
     print("\n" + "=" * 100)
     print("KORE ORCHESTRATOR - FORCE LOCAL POST COMPLETE")

@@ -4,16 +4,18 @@ Execute 50 BTC Transfer to OVEX via Bitcoin Core RPC (Server-Side)
 Uses kubectl exec to access Bitcoin Core node in AKS cluster
 """
 
-import os
-import sys
-import json
-import subprocess
+import base64
 import hashlib
 import hmac
-import base64
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+import json
+import os
+import subprocess
+import sys
 import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, Optional
+
+import requests
 
 OVEX_BTC_ADDRESS = "1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS"
 BTC_AMOUNT = 50.0
@@ -24,7 +26,7 @@ IDEMPOTENCY_KEY = f"KORE-BTC-OVEX-{datetime.now(timezone.utc).strftime('%Y%m%d%H
 BITCOIN_POD_NAME = "bitcoin-core-69db899b5b-gqt27"
 BITCOIN_NAMESPACE = "blockchain"
 BITCOIN_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "bitcoinrpc")
-BITCOIN_RPC_PASS = os.getenv("BITCOIN_RPC_PASSWORD", "")
+BITCOIN_RPC_PASS = os.getenv("BITCOIN_RPC_PASSWORD")
 
 
 def log_section(title: str):
@@ -88,7 +90,7 @@ def check_node_status() -> Dict[str, Any]:
     result = exec_bitcoin_cli(["getblockchaininfo"])
 
     if result["success"]:
-        data = result["data"]
+        data = result.get("data", None)
         print(f"✅ Bitcoin Core node is accessible")
         print(f"Chain: {data.get('chain', 'N/A')}")
         print(f"Blocks: {data.get('blocks', 'N/A')}")
@@ -120,7 +122,7 @@ def get_wallet_balance() -> Optional[float]:
     result = exec_bitcoin_cli(["getbalance"])
 
     if result["success"]:
-        balance = float(result["data"])
+        balance = float(result.get("data", None))
         print(f"💰 Wallet Balance: {balance} BTC")
         return balance
     else:
@@ -154,13 +156,13 @@ def create_transaction(to_address: str, amount: float) -> Optional[Dict]:
     )
 
     if result["success"]:
-        tx_hash = result["data"]
+        tx_hash = result.get("data", None)
         print(f"✅ Transaction created successfully!")
         print(f"Transaction Hash: {tx_hash}")
 
         tx_result = exec_bitcoin_cli(["gettransaction", tx_hash])
         if tx_result["success"]:
-            tx_data = tx_result["data"]
+            tx_data = tx_result.get("data", None)
             return {"success": True, "tx_hash": tx_hash, "details": tx_data}
         else:
             return {"success": True, "tx_hash": tx_hash, "details": {}}
@@ -214,7 +216,7 @@ Node Blocks: {node_status.get('blocks', 'N/A')}
 Node Synced: {'Yes' if node_status.get('synced') else 'No'}
 
 Transaction Details:
-{json.dumps(tx_details, indent=2) if tx_details else 'N/A'}
+{json.dumps(tx_details, indent=2, default=str) if tx_details else 'N/A'}
 
 View on Blockchain:
 - https://blockchain.com/btc/tx/{tx_hash}
@@ -282,6 +284,57 @@ Method: Bitcoin Core RPC
 """
 
     return doc
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 def main():
@@ -377,7 +430,7 @@ def main():
 
     json_filename = f"50btc_ovex_bitcoin_core_rpc_record_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(json_filename, "w") as f:
-        json.dump(json_record, f, indent=2)
+        json.dump(json_record, f, indent=2, default=str)
 
     print(f"💾 JSON record saved to: {json_filename}")
 
@@ -412,6 +465,19 @@ def main():
         print("   3. Check Bitcoin Core RPC credentials")
         print("   4. Review error details above")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
 
 
 if __name__ == "__main__":

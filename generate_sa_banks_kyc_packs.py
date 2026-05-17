@@ -18,7 +18,7 @@ Each bank pack includes:
 - Blackscreen PNGs for each bank
 - AUTHORISED branding on every page (green stamp, header/footer bars, digital signatures)
 
-Pay Pack v77.7.7 Standard | AUTHORISED | LICK Authentication
+Pay Pack v7.7.7 Standard | AUTHORISED | LICK Authentication
 
 Author: Devin AI
 Date: 2026-03-17
@@ -284,7 +284,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
     lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
     return signature, str(timestamp)
 
 

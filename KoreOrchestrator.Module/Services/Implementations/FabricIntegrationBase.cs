@@ -48,7 +48,29 @@ public abstract class FabricIntegrationBase
             }
         }
 
-        _redis = ConnectionMultiplexer.Connect(redisConnectionString);
+        // Azure Cache for Redis — optional. When AzureRedis:ConnectionString (or legacy Redis:ConnectionString)
+        // is not set, Redis is skipped entirely; Service Bus (primary) and gRPC (tertiary) remain active.
+        if (!string.IsNullOrWhiteSpace(redisConnectionString))
+        {
+            try
+            {
+                var redisConfig = StackExchange.Redis.ConfigurationOptions.Parse(redisConnectionString);
+                redisConfig.AbortOnConnectFail = false;
+                redisConfig.ConnectTimeout = 5000;
+                redisConfig.SyncTimeout = 5000;
+                _redis = ConnectionMultiplexer.Connect(redisConfig);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Azure Cache for Redis unavailable for {ServiceName} — Service Bus and gRPC fallbacks will be used", serviceName);
+                _redis = null!;
+            }
+        }
+        else
+        {
+            _logger.LogInformation("Azure Cache for Redis not configured for {ServiceName} — Service Bus primary, gRPC fallback", serviceName);
+            _redis = null!;
+        }
     }
 
     /// <summary>
@@ -131,6 +153,7 @@ public abstract class FabricIntegrationBase
 
     private async Task<bool> PublishToRedisAsync<T>(string eventType, T payload, string correlationId, CancellationToken ct)
     {
+        if (_redis == null) throw new InvalidOperationException("Azure Cache for Redis not configured");
         var db = _redis.GetDatabase();
         var channel = $"korenet:{_serviceName.ToLower()}:{eventType.ToLower()}";
 
@@ -241,6 +264,7 @@ public abstract class FabricIntegrationBase
 
     private async Task<T> SubscribeFromRedisAsync<T>(string eventType, TimeSpan timeout, CancellationToken ct)
     {
+        if (_redis == null) throw new InvalidOperationException("Azure Cache for Redis not configured");
         var subscriber = _redis.GetSubscriber();
         var channel = $"korenet:{_serviceName.ToLower()}:{eventType.ToLower()}";
 

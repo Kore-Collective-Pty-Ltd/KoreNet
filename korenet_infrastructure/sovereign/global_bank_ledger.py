@@ -4,12 +4,30 @@ Global Bank Ledger Integration — Production-grade sub-accounts, ledgers, corri
 Each bank: TREASURY (40%), OPERATING (30%), RESERVE (20%), NCD (10%) sub-accounts,
 corridor mesh, ledger entries, hydration records, compliance status, quantum handshake.
 """
+
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+try:
+    from korenet_infrastructure.middleware.event_bus_singleton import (
+        publish_account,
+        publish_ledger,
+    )
+except ImportError:
+
+    def publish_account(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+    def publish_ledger(event_type: str, details: dict, severity: str = "INFO") -> None:
+        pass
+
+
+logger = logging.getLogger("korenet.global_bank_ledger")
 
 
 def _utcnow() -> str:
@@ -80,7 +98,16 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "vault_per_bank": 5_000_000_000.0,
         "central_vault": 150_000_000_000.0,
         "rails": ["Fedwire", "CHIPS", "FedNow", "ACH", "SWIFT"],
-        "regulators": ["Federal Reserve", "OCC", "FDIC", "SEC", "CFTC", "FinCEN", "CFPB", "FHFA"],
+        "regulators": [
+            "Federal Reserve",
+            "OCC",
+            "FDIC",
+            "SEC",
+            "CFTC",
+            "FinCEN",
+            "CFPB",
+            "FHFA",
+        ],
         "banks": [
             ("jpmorgan_chase", "JPMorgan Chase", "CHASUS33XXX", "New York", "USD"),
             ("bank_of_america", "Bank of America", "BOFAUS3NXXX", "Charlotte", "USD"),
@@ -96,22 +123,52 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             ("capital_one", "Capital One", "HIBKUS33XXX", "McLean", "USD"),
             ("bny_mellon", "BNY Mellon", "IRVTUS3NXXX", "New York", "USD"),
             ("state_street", "State Street", "SBOSUS33XXX", "Boston", "USD"),
-            ("citizens_financial", "Citizens Financial", "CTZNUS33XXX", "Providence", "USD"),
+            (
+                "citizens_financial",
+                "Citizens Financial",
+                "CTZNUS33XXX",
+                "Providence",
+                "USD",
+            ),
             ("fifth_third", "Fifth Third Bank", "FTBCUS3CXXX", "Cincinnati", "USD"),
             ("keycorp", "KeyCorp", "KEYBUS33XXX", "Cleveland", "USD"),
             ("northern_trust", "Northern Trust", "CNORUS44XXX", "Chicago", "USD"),
             ("huntington", "Huntington Bancshares", "HUNTUS33XXX", "Columbus", "USD"),
-            ("regions_financial", "Regions Financial", "REGSUS33XXX", "Birmingham", "USD"),
+            (
+                "regions_financial",
+                "Regions Financial",
+                "REGSUS33XXX",
+                "Birmingham",
+                "USD",
+            ),
             ("mandt_bank", "M&T Bank", "MANTUS33XXX", "Buffalo", "USD"),
             ("comerica", "Comerica", "MNBDUS33XXX", "Dallas", "USD"),
             ("zions_bancorp", "Zions Bancorp", "ZFNBUS55XXX", "Salt Lake City", "USD"),
-            ("webster_financial", "Webster Financial", "WEBFUS33XXX", "Stamford", "USD"),
-            ("cullen_frost", "Cullen/Frost Bankers", "FRSTUS44XXX", "San Antonio", "USD"),
+            (
+                "webster_financial",
+                "Webster Financial",
+                "WEBFUS33XXX",
+                "Stamford",
+                "USD",
+            ),
+            (
+                "cullen_frost",
+                "Cullen/Frost Bankers",
+                "FRSTUS44XXX",
+                "San Antonio",
+                "USD",
+            ),
             ("first_horizon", "First Horizon", "FHNNUS44XXX", "Memphis", "USD"),
             ("wintrust", "Wintrust Financial", "WNTRUS33XXX", "Rosemont", "USD"),
             ("glacier_bancorp", "Glacier Bancorp", "GLBKUS33XXX", "Kalispell", "USD"),
             ("synovus", "Synovus Financial", "SYNVUS33XXX", "Columbus", "USD"),
-            ("east_west_bancorp", "East West Bancorp", "EWBKUS6LXXX", "Pasadena", "USD"),
+            (
+                "east_west_bancorp",
+                "East West Bancorp",
+                "EWBKUS6LXXX",
+                "Pasadena",
+                "USD",
+            ),
         ],
     },
     "europe": {
@@ -119,7 +176,16 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "vault_per_bank": 5_000_000_000.0,
         "central_vault": 150_000_000_000.0,
         "rails": ["TARGET2", "SEPA", "CHAPS", "BACS", "Faster Payments", "SWIFT"],
-        "regulators": ["ECB", "EBA", "ESMA", "Bank of England", "BaFin", "AMF", "FINMA", "PRA"],
+        "regulators": [
+            "ECB",
+            "EBA",
+            "ESMA",
+            "Bank of England",
+            "BaFin",
+            "AMF",
+            "FINMA",
+            "PRA",
+        ],
         "banks": [
             ("hsbc", "HSBC Holdings", "HSBCGB2LXXX", "London", "GBP"),
             ("bnp_paribas", "BNP Paribas", "BNPAFRPPXXX", "Paris", "EUR"),
@@ -136,7 +202,13 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             ("nordea", "Nordea", "NDEAFIHHXXX", "Helsinki", "EUR"),
             ("commerzbank", "Commerzbank", "COBADEFFXXX", "Frankfurt", "EUR"),
             ("danske_bank", "Danske Bank", "DABADKKKXXX", "Copenhagen", "DKK"),
-            ("standard_chartered", "Standard Chartered", "SCBLGB2LXXX", "London", "GBP"),
+            (
+                "standard_chartered",
+                "Standard Chartered",
+                "SCBLGB2LXXX",
+                "London",
+                "GBP",
+            ),
             ("natwest", "NatWest Group", "NWBKGB2LXXX", "Edinburgh", "GBP"),
             ("lloyds", "Lloyds Banking Group", "LOYDGB2LXXX", "London", "GBP"),
             ("rabobank", "Rabobank", "RABONL2UXXX", "Utrecht", "EUR"),
@@ -157,12 +229,33 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "name": "Asia-Pacific",
         "vault_per_bank": 3_000_000_000.0,
         "central_vault": 75_000_000_000.0,
-        "rails": ["CNAPS", "BOJ-NET", "FAST", "NPP", "RTGS-India", "BAHTNET", "BI-RTGS", "SWIFT"],
+        "rails": [
+            "CNAPS",
+            "BOJ-NET",
+            "FAST",
+            "NPP",
+            "RTGS-India",
+            "BAHTNET",
+            "BI-RTGS",
+            "SWIFT",
+        ],
         "regulators": ["PBOC", "BOJ", "MAS", "RBA", "RBI", "BOK", "BOT"],
         "banks": [
             ("icbc", "ICBC", "ICBKCNBJXXX", "Beijing", "CNY"),
-            ("china_construction", "China Construction Bank", "PCBCCNBJXXX", "Beijing", "CNY"),
-            ("agricultural_bank_china", "Agricultural Bank of China", "ABOCCNBJXXX", "Beijing", "CNY"),
+            (
+                "china_construction",
+                "China Construction Bank",
+                "PCBCCNBJXXX",
+                "Beijing",
+                "CNY",
+            ),
+            (
+                "agricultural_bank_china",
+                "Agricultural Bank of China",
+                "ABOCCNBJXXX",
+                "Beijing",
+                "CNY",
+            ),
             ("bank_of_china", "Bank of China", "BKCHCNBJXXX", "Beijing", "CNY"),
             ("mitsubishi_ufj", "MUFG Bank", "BOTKJPJTXXX", "Tokyo", "JPY"),
             ("sumitomo_mitsui", "Sumitomo Mitsui", "SMBCJPJTXXX", "Tokyo", "JPY"),
@@ -195,17 +288,41 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "regulators": ["CBUAE", "SAMA", "CBK", "CBO", "QCB"],
         "banks": [
             ("qatar_national", "Qatar National Bank", "QNBAQAQAXXX", "Doha", "QAR"),
-            ("first_abu_dhabi", "First Abu Dhabi Bank", "NBADAEADXXX", "Abu Dhabi", "AED"),
+            (
+                "first_abu_dhabi",
+                "First Abu Dhabi Bank",
+                "NBADAEADXXX",
+                "Abu Dhabi",
+                "AED",
+            ),
             ("emirates_nbd", "Emirates NBD", "EMIRAEADXXX", "Dubai", "AED"),
             ("saudi_national", "Saudi National Bank", "NCBKSAJEXXX", "Riyadh", "SAR"),
             ("al_rajhi", "Al Rajhi Bank", "RJHISARIXXX", "Riyadh", "SAR"),
-            ("national_bank_kuwait", "National Bank of Kuwait", "NBOKKWKWXXX", "Kuwait City", "KWD"),
+            (
+                "national_bank_kuwait",
+                "National Bank of Kuwait",
+                "NBOKKWKWXXX",
+                "Kuwait City",
+                "KWD",
+            ),
             ("bank_muscat", "Bank Muscat", "BMUSCMCMXXX", "Muscat", "OMR"),
             ("arab_bank", "Arab Bank", "ARABJOAMXXX", "Amman", "JOD"),
-            ("gulf_international", "Gulf International Bank", "GULABHBMXXX", "Manama", "BHD"),
+            (
+                "gulf_international",
+                "Gulf International Bank",
+                "GULABHBMXXX",
+                "Manama",
+                "BHD",
+            ),
             ("mashreq_bank", "Mashreq Bank", "MSHQAEADXXX", "Dubai", "AED"),
             ("ahli_united", "Ahli United Bank", "AUBBBHBMXXX", "Manama", "BHD"),
-            ("commercial_bank_qatar", "Commercial Bank of Qatar", "CBQAQAQAXXX", "Doha", "QAR"),
+            (
+                "commercial_bank_qatar",
+                "Commercial Bank of Qatar",
+                "CBQAQAQAXXX",
+                "Doha",
+                "QAR",
+            ),
             ("bank_abc", "Bank ABC", "ABCOBHBMXXX", "Manama", "BHD"),
             ("burgan_bank", "Burgan Bank", "BURGKWKWXXX", "Kuwait City", "KWD"),
             ("riyad_bank", "Riyad Bank", "RIBLSARIXXX", "Riyadh", "SAR"),
@@ -215,7 +332,14 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "name": "Latin America",
         "vault_per_bank": 2_000_000_000.0,
         "central_vault": 30_000_000_000.0,
-        "rails": ["SPB-Brazil", "SPEI-Mexico", "LBTR-Chile", "CUD-Colombia", "LBTR-Peru", "SWIFT"],
+        "rails": [
+            "SPB-Brazil",
+            "SPEI-Mexico",
+            "LBTR-Chile",
+            "CUD-Colombia",
+            "LBTR-Peru",
+            "SWIFT",
+        ],
         "regulators": ["BCB", "Banxico", "CMF-Chile", "BanRep", "BCRP"],
         "banks": [
             ("itau_unibanco", "Itau Unibanco", "ITAUBRSPXXX", "Sao Paulo", "BRL"),
@@ -239,33 +363,70 @@ REGIONS: Dict[str, Dict[str, Any]] = {
         "name": "Africa Commercial",
         "vault_per_bank": 1_000_000_000.0,
         "central_vault": 25_000_000_000.0,
-        "rails": ["PAPSS", "RTGS-Nigeria", "RTGS-Kenya", "RTGS-Egypt", "ACH-SADC", "SWIFT"],
+        "rails": [
+            "PAPSS",
+            "RTGS-Nigeria",
+            "RTGS-Kenya",
+            "RTGS-Egypt",
+            "ACH-SADC",
+            "SWIFT",
+        ],
         "regulators": ["CBN", "CBK", "CBE", "BCEAO", "BEAC"],
         "banks": [
             ("ecobank", "Ecobank Transnational", "ECOCTGTGXXX", "Lome", "XOF"),
             ("attijariwafa", "Attijariwafa Bank", "ATTIWAMCXXX", "Casablanca", "MAD"),
-            ("first_bank_nigeria", "First Bank of Nigeria", "FBNINGLALAG", "Lagos", "NGN"),
+            (
+                "first_bank_nigeria",
+                "First Bank of Nigeria",
+                "FBNINGLALAG",
+                "Lagos",
+                "NGN",
+            ),
             ("zenith_bank", "Zenith Bank", "ZEBLNGLXXXX", "Lagos", "NGN"),
             ("access_bank", "Access Bank", "ABNGNGLALAG", "Lagos", "NGN"),
             ("guaranty_trust", "Guaranty Trust Bank", "GTBINGLALAG", "Lagos", "NGN"),
             ("equity_bank", "Equity Bank Kenya", "EQBLKENAXXX", "Nairobi", "KES"),
             ("kcb_group", "KCB Group", "KCBLKENAXXX", "Nairobi", "KES"),
-            ("cooperative_bank_ke", "Co-operative Bank Kenya", "KCOOKENA", "Nairobi", "KES"),
+            (
+                "cooperative_bank_ke",
+                "Co-operative Bank Kenya",
+                "KCOOKENA",
+                "Nairobi",
+                "KES",
+            ),
             ("stanbic_ibtc", "Stanbic IBTC", "SBICNGLXXXX", "Lagos", "NGN"),
-            ("uba", "United Bank for Africa", "UNABORAFNGLAXXX", "Lagos", "NGN"),
+            ("uba", "United Bank for Africa", "UNAFNGLAXXX", "Lagos", "NGN"),
             ("banque_misr", "Banque Misr", "BMISEGCXXXX", "Cairo", "EGP"),
-            ("national_bank_egypt", "National Bank of Egypt", "NBEGEGCXXXX", "Cairo", "EGP"),
+            (
+                "national_bank_egypt",
+                "National Bank of Egypt",
+                "NBEGEGCXXXX",
+                "Cairo",
+                "EGP",
+            ),
             ("cfc_stanbic", "CfC Stanbic Kenya", "CFCBKENAXXX", "Nairobi", "KES"),
             ("bank_of_kigali", "Bank of Kigali", "BKIGRWRWXXX", "Kigali", "RWF"),
             ("crdb_bank", "CRDB Bank", "CRDBTZTXXXX", "Dar es Salaam", "TZS"),
             ("i_and_m_bank", "I&M Bank", "IMBLKENAXXX", "Nairobi", "KES"),
             ("absa_africa", "Absa Group Africa", "ABSAZAJJXXX", "Johannesburg", "ZAR"),
-            ("standard_bank_africa", "Standard Bank Africa", "SBZAZAJJXXX", "Johannesburg", "ZAR"),
+            (
+                "standard_bank_africa",
+                "Standard Bank Africa",
+                "SBZAZAJJXXX",
+                "Johannesburg",
+                "ZAR",
+            ),
             ("nedbank_africa", "Nedbank Africa", "NEDSZAJJXXX", "Johannesburg", "ZAR"),
             ("fnb_africa", "FirstRand Africa", "FIRNZAJJXXX", "Johannesburg", "ZAR"),
             ("rawbank", "Rawbank", "RAWBCDKIXXX", "Kinshasa", "CDF"),
             ("bgfi_bank", "BGFI Bank", "BGFIGABOXXX", "Libreville", "XAF"),
-            ("coris_bank", "Coris Bank International", "COABABFOXXX", "Ouagadougou", "XOF"),
+            (
+                "coris_bank",
+                "Coris Bank International",
+                "COABABFOXXX",
+                "Ouagadougou",
+                "XOF",
+            ),
             ("bank_of_africa", "Bank of Africa", "AFRIBOMAXXXX", "Bamako", "XOF"),
         ],
     },
@@ -292,7 +453,13 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             ("bidvest_bank", "Bidvest Bank", "BIDVZAJJXXX", "Johannesburg", "ZAR"),
             ("ithala", "Ithala Bank", "ITHLZAJJXXX", "Durban", "ZAR"),
             ("finbond", "Finbond Group", "FNBDZAJJXXX", "Johannesburg", "ZAR"),
-            ("mercantile_bank", "Mercantile Bank", "MERCZAJJXXX", "Johannesburg", "ZAR"),
+            (
+                "mercantile_bank",
+                "Mercantile Bank",
+                "LISAZAJJXXX",
+                "Johannesburg",
+                "ZAR",
+            ),
             ("habib_bank_sa", "HBZ Bank", "HABZZAJJXXX", "Durban", "ZAR"),
         ],
     },
@@ -308,7 +475,13 @@ REGIONS: Dict[str, Dict[str, Any]] = {
             ("bmo", "Bank of Montreal", "BOFMCAM2XXX", "Montreal", "CAD"),
             ("scotiabank", "Scotiabank", "NOSCCATTXXX", "Toronto", "CAD"),
             ("cibc", "CIBC", "CIBCCATTXXX", "Toronto", "CAD"),
-            ("national_bank_canada", "National Bank of Canada", "BNDCCAMMXXX", "Montreal", "CAD"),
+            (
+                "national_bank_canada",
+                "National Bank of Canada",
+                "BNDCCAMMXXX",
+                "Montreal",
+                "CAD",
+            ),
             ("desjardins", "Desjardins Group", "CCDQCAMMXXX", "Levis", "CAD"),
             ("hsbc_canada", "HSBC Canada", "HKBCCATTXXX", "Vancouver", "CAD"),
         ],
@@ -327,7 +500,9 @@ class GlobalBankLedgerIntegration:
         self._ledger_entries: List[BankLedgerEntry] = []
         self._corridors: List[BankCorridor] = []
         self._hydrations: List[HydrationRecord] = []
-        self._hydrated_banks: set[str] = set()  # track already-hydrated bank slugs for idempotency
+        self._hydrated_banks: set[str] = (
+            set()
+        )  # track already-hydrated bank slugs for idempotency
         self._toggles: Dict[str, bool] = {
             "auto_hydrate": True,
             "auto_corridor_mesh": True,
@@ -349,11 +524,16 @@ class GlobalBankLedgerIntegration:
     def get_toggles(self) -> Dict[str, bool]:
         return dict(self._toggles)
 
-    def create_sub_accounts_for_bank(self, bank_slug: str, bank_name: str,
-                                      currency: str, vault_amount: float) -> List[SubAccount]:
+    def create_sub_accounts_for_bank(
+        self, bank_slug: str, bank_name: str, currency: str, vault_amount: float
+    ) -> List[SubAccount]:
         accounts = []
-        for acct_type, pct in [("TREASURY", 0.40), ("OPERATING", 0.30),
-                                ("RESERVE", 0.20), ("NCD", 0.10)]:
+        for acct_type, pct in [
+            ("TREASURY", 0.40),
+            ("OPERATING", 0.30),
+            ("RESERVE", 0.20),
+            ("NCD", 0.10),
+        ]:
             acct = SubAccount(
                 account_id=f"ACCT-{bank_slug.upper()}-{acct_type}-{uuid.uuid4().hex[:8].upper()}",
                 bank_slug=bank_slug,
@@ -364,10 +544,21 @@ class GlobalBankLedgerIntegration:
             )
             accounts.append(acct)
             self._sub_accounts.append(acct)
+            publish_account(
+                "SUB_ACCOUNT_CREATED",
+                {
+                    "account_id": acct.account_id,
+                    "bank_slug": bank_slug,
+                    "account_type": acct_type,
+                    "balance": acct.balance,
+                    "currency": currency,
+                },
+            )
         return accounts
 
-    def post_hydration_ledger_entries(self, bank_slug: str, accounts: List[SubAccount],
-                                       currency: str) -> List[BankLedgerEntry]:
+    def post_hydration_ledger_entries(
+        self, bank_slug: str, accounts: List[SubAccount], currency: str
+    ) -> List[BankLedgerEntry]:
         entries = []
         for acct in accounts:
             entry = BankLedgerEntry(
@@ -384,6 +575,16 @@ class GlobalBankLedgerIntegration:
             )
             entries.append(entry)
             self._ledger_entries.append(entry)
+            publish_ledger(
+                "HYDRATION_LEDGER_POSTED",
+                {
+                    "entry_id": entry.entry_id,
+                    "bank_slug": bank_slug,
+                    "account_id": acct.account_id,
+                    "credit": acct.balance,
+                    "entry_type": "HYDRATION",
+                },
+            )
         return entries
 
     def create_corridor_mesh(self, region_key: str) -> List[BankCorridor]:
@@ -411,11 +612,15 @@ class GlobalBankLedgerIntegration:
                 self._corridors.append(corridor)
         return corridors
 
-    def hydrate_region(self, region_key: str, amount_override: Optional[float] = None) -> Dict[str, Any]:
+    def hydrate_region(
+        self, region_key: str, amount_override: Optional[float] = None
+    ) -> Dict[str, Any]:
         if region_key not in REGIONS:
             raise ValueError(f"Unknown region: {region_key}")
         config = REGIONS[region_key]
-        amount = amount_override if amount_override is not None else config["vault_per_bank"]
+        amount = (
+            amount_override if amount_override is not None else config["vault_per_bank"]
+        )
         banks = config["banks"]
         region_hydrations = []
         for slug, name, bic, city, ccy in banks:
@@ -442,11 +647,23 @@ class GlobalBankLedgerIntegration:
             corridors = self.create_corridor_mesh(region_key)
             for h in region_hydrations:
                 h.corridors_activated = len(corridors)
+        publish_ledger(
+            "REGION_HYDRATED",
+            {
+                "region": config["name"],
+                "banks_hydrated": len(region_hydrations),
+                "corridors_activated": len(corridors),
+            },
+        )
         return {
             "region": config["name"],
             "banks_hydrated": len(region_hydrations),
-            "sub_accounts_created": sum(h.sub_accounts_created for h in region_hydrations),
-            "ledger_entries_posted": sum(h.ledger_entries_posted for h in region_hydrations),
+            "sub_accounts_created": sum(
+                h.sub_accounts_created for h in region_hydrations
+            ),
+            "ledger_entries_posted": sum(
+                h.ledger_entries_posted for h in region_hydrations
+            ),
             "corridors_activated": len(corridors),
             "total_vault_amount": amount * len(banks),
             "quantum_handshake": True,
@@ -461,6 +678,15 @@ class GlobalBankLedgerIntegration:
         total_sub_accounts = sum(r["sub_accounts_created"] for r in results.values())
         total_ledger_entries = sum(r["ledger_entries_posted"] for r in results.values())
         total_corridors = sum(r["corridors_activated"] for r in results.values())
+        publish_ledger(
+            "ALL_REGIONS_HYDRATED",
+            {
+                "total_banks": total_banks,
+                "total_sub_accounts": total_sub_accounts,
+                "total_ledger_entries": total_ledger_entries,
+                "total_corridors": total_corridors,
+            },
+        )
         return {
             "regions": results,
             "total_banks": total_banks,
@@ -532,7 +758,12 @@ class GlobalBankLedgerIntegration:
             "hydrations": len(hydrations),
             "total_balance": sum(a.balance for a in accounts),
             "account_details": [
-                {"id": a.account_id, "type": a.account_type, "balance": a.balance, "currency": a.currency}
+                {
+                    "id": a.account_id,
+                    "type": a.account_type,
+                    "balance": a.balance,
+                    "currency": a.currency,
+                }
                 for a in accounts
             ],
         }
@@ -540,12 +771,14 @@ class GlobalBankLedgerIntegration:
     def get_audit_log(self) -> List[Dict[str, Any]]:
         log = []
         for h in self._hydrations:
-            log.append({
-                "action": "HYDRATE",
-                "bank": h.bank_name,
-                "region": h.region,
-                "amount": h.amount,
-                "quantum_handshake": h.quantum_handshake,
-                "timestamp": h.created_at,
-            })
+            log.append(
+                {
+                    "action": "HYDRATE",
+                    "bank": h.bank_name,
+                    "region": h.region,
+                    "amount": h.amount,
+                    "quantum_handshake": h.quantum_handshake,
+                    "timestamp": h.created_at,
+                }
+            )
         return log

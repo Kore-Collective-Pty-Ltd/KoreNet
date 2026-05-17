@@ -874,7 +874,7 @@ class ABCNCDIssuanceOrchestrator:
             "instrument_kore_id": self.instrument_kore_id,
             "uetr": self.uetr,
             "escrow_id": self.escrow_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

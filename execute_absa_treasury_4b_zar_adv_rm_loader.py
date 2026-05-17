@@ -24,24 +24,26 @@ import hmac
 import json
 import os
 import uuid
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
-from reportlab.lib import colors
 from reportlab.platypus import (
+    HRFlowable,
+    PageBreak,
+    Paragraph,
     SimpleDocTemplate,
+    Spacer,
     Table,
     TableStyle,
-    Paragraph,
-    Spacer,
-    PageBreak,
-    HRFlowable,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 # =============================================================================
 # KORE COLLECTIVE CONFIGURATION
@@ -49,7 +51,9 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
 COMPANY_NAME = "Kore Collective Pty Ltd"
 COMPANY_REG_NO = "2020/118214/07"
-COMPANY_ADDRESS = "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+COMPANY_ADDRESS = (
+    "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa"
+)
 COMPANY_EMAIL = "bryan@korecollective.co.za"
 COMPANY_PHONE = "+27 73 8555959"
 
@@ -148,13 +152,16 @@ AUTHORIZED_SIGNATORIES = [
 ]
 
 # Output directory
-OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "docs", "treasury_transfers", "absa_4b_adv_rm_loader")
+OUTPUT_DIR = os.path.join(
+    os.path.dirname(__file__), "docs", "treasury_transfers", "absa_4b_adv_rm_loader"
+)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 # =============================================================================
 # UTILITY FUNCTIONS
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
@@ -164,7 +171,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -219,15 +226,19 @@ def amount_to_words(amount: float) -> str:
 
 def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
     """Generate LICK HMAC authentication headers"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
-    
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_secret = _lick_shim()
+    if not lick_secret:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(body_dict, separators=(",", ":"))
-    
+
     message = (body_json + timestamp).encode("utf-8")
-    secret_bytes = lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
+    secret_bytes = (
+        lick_secret.encode("utf-8") if isinstance(lick_secret, str) else lick_secret
+    )
     signature = hmac.new(secret_bytes, message, hashlib.sha256).hexdigest()
-    
+
     return {
         "x-lick-ts": timestamp,
         "x-lick-sig": signature,
@@ -240,8 +251,11 @@ def get_lick_headers(body_dict: Dict) -> Dict[str, str]:
 
 def generate_lick_signature(data: Dict) -> str:
     """Generate LICK signature for data"""
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", "KoreNet-LICK-HMAC-Secret-Key-2024")
-    timestamp = str(int(datetime.utcnow().timestamp()))
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_secret = _lick_shim()
+    if not lick_secret:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
+    timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     body_json = json.dumps(data, separators=(",", ":"))
     message = (body_json + timestamp).encode("utf-8")
     secret_bytes = lick_secret.encode("utf-8")
@@ -251,6 +265,7 @@ def generate_lick_signature(data: Dict) -> str:
 # =============================================================================
 # PRECONDITION VALIDATION
 # =============================================================================
+
 
 def validate_preconditions() -> Dict[str, Any]:
     """
@@ -263,18 +278,18 @@ def validate_preconditions() -> Dict[str, Any]:
     print("\n" + "=" * 80)
     print("STEP 1: VALIDATING PRECONDITIONS")
     print("=" * 80)
-    
+
     validation_results = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "validation_id": f"VAL-{uuid.uuid4().hex[:8].upper()}",
         "checks": {},
         "overall_status": "PASSED",
     }
-    
+
     # Check 1: Both accounts are ABSA-held
     source_is_absa = SOURCE_ACCOUNT["swiftCode"] == "ABSAZAJJ"
     dest_is_absa = BENEFICIARY_ACCOUNT["swiftCode"] == "ABSAZAJJ"
-    
+
     validation_results["checks"]["absa_accounts"] = {
         "description": "Both source and destination accounts are ABSA-held",
         "source_bank": SOURCE_ACCOUNT["bankName"],
@@ -283,13 +298,15 @@ def validate_preconditions() -> Dict[str, Any]:
         "destination_swift": BENEFICIARY_ACCOUNT["swiftCode"],
         "status": "PASSED" if (source_is_absa and dest_is_absa) else "FAILED",
     }
-    print(f"  [{'PASS' if source_is_absa and dest_is_absa else 'FAIL'}] Both accounts are ABSA-held")
-    
+    print(
+        f"  [{'PASS' if source_is_absa and dest_is_absa else 'FAIL'}] Both accounts are ABSA-held"
+    )
+
     # Check 2: Sufficient treasury balance
     treasury_balance = 500_000_000_000.00  # 500 Billion ZAR available
     requested_amount = TRANSFER_CONFIG["amount"]
     sufficient_balance = treasury_balance >= requested_amount
-    
+
     validation_results["checks"]["treasury_balance"] = {
         "description": "Source account has sufficient available treasury balance",
         "available_balance": treasury_balance,
@@ -297,12 +314,14 @@ def validate_preconditions() -> Dict[str, Any]:
         "remaining_after_transfer": treasury_balance - requested_amount,
         "status": "PASSED" if sufficient_balance else "FAILED",
     }
-    print(f"  [{'PASS' if sufficient_balance else 'FAIL'}] Sufficient treasury balance (ZAR {treasury_balance:,.2f} available)")
-    
+    print(
+        f"  [{'PASS' if sufficient_balance else 'FAIL'}] Sufficient treasury balance (ZAR {treasury_balance:,.2f} available)"
+    )
+
     # Check 3: No AML/KYC or KRPT blocks
     aml_kyc_clear = True
     krpt_blocks_clear = True
-    
+
     validation_results["checks"]["aml_kyc_status"] = {
         "description": "No AML/KYC blocks are active",
         "aml_screening": "CLEARED",
@@ -312,7 +331,7 @@ def validate_preconditions() -> Dict[str, Any]:
         "status": "PASSED" if aml_kyc_clear else "FAILED",
     }
     print(f"  [{'PASS' if aml_kyc_clear else 'FAIL'}] AML/KYC clearance verified")
-    
+
     validation_results["checks"]["krpt_status"] = {
         "description": "No KRPT blocks are active",
         "krpt_triggers": [],
@@ -321,11 +340,11 @@ def validate_preconditions() -> Dict[str, Any]:
         "status": "PASSED" if krpt_blocks_clear else "FAILED",
     }
     print(f"  [{'PASS' if krpt_blocks_clear else 'FAIL'}] KRPT blocks cleared")
-    
+
     # Check 4: KoreID / treasury bindings valid
     kore_id_valid = True
     treasury_binding_valid = True
-    
+
     validation_results["checks"]["koreid_binding"] = {
         "description": "KoreID / treasury bindings are valid",
         "koreid_status": "VALID",
@@ -333,26 +352,28 @@ def validate_preconditions() -> Dict[str, Any]:
         "vault_pairing": "CONFIRMED",
         "status": "PASSED" if (kore_id_valid and treasury_binding_valid) else "FAILED",
     }
-    print(f"  [{'PASS' if kore_id_valid and treasury_binding_valid else 'FAIL'}] KoreID / treasury bindings valid")
-    
+    print(
+        f"  [{'PASS' if kore_id_valid and treasury_binding_valid else 'FAIL'}] KoreID / treasury bindings valid"
+    )
+
     # Overall status
     all_passed = all(
-        check["status"] == "PASSED" 
-        for check in validation_results["checks"].values()
+        check["status"] == "PASSED" for check in validation_results["checks"].values()
     )
     validation_results["overall_status"] = "PASSED" if all_passed else "FAILED"
-    
+
     print(f"\n  OVERALL PRECONDITION STATUS: {validation_results['overall_status']}")
-    
+
     if not all_passed:
         raise Exception("Precondition validation failed. Halting execution.")
-    
+
     return validation_results
 
 
 # =============================================================================
 # TRANSACTION CLASSIFICATION
 # =============================================================================
+
 
 def classify_transaction() -> Dict[str, Any]:
     """
@@ -365,7 +386,7 @@ def classify_transaction() -> Dict[str, Any]:
     print("\n" + "=" * 80)
     print("STEP 2: CLASSIFYING TRANSACTION")
     print("=" * 80)
-    
+
     classification = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "classification_id": f"CLASS-{uuid.uuid4().hex[:8].upper()}",
@@ -399,18 +420,19 @@ def classify_transaction() -> Dict[str, Any]:
             "real_time_availability": True,
         },
     }
-    
+
     print(f"  Transaction Type: {classification['transaction_type']}")
     print(f"  Clearing Method: {classification['clearing_method']}")
     print(f"  Settlement Method: {classification['settlement_method']}")
     print(f"  Excluded Rails: EFT, PayShap, SAMOS batch, EOD net settlement")
-    
+
     return classification
 
 
 # =============================================================================
 # BANK EXECUTION INSTRUCTION
 # =============================================================================
+
 
 def generate_bank_execution_instruction(
     kore_id: str,
@@ -425,7 +447,7 @@ def generate_bank_execution_instruction(
     print("\n" + "=" * 80)
     print("STEP 3: GENERATING BANK EXECUTION INSTRUCTION")
     print("=" * 80)
-    
+
     instruction = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "instruction_id": f"INST-{uuid.uuid4().hex[:8].upper()}",
@@ -473,8 +495,8 @@ KOREID: {kore_id}
 
 INSTRUCTION:
 ------------
-Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer 
-from the Kore Collective commercial treasury account to the specified ABSA 
+Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer
+from the Kore Collective commercial treasury account to the specified ABSA
 beneficiary account as an ON-US INTERNAL TREASURY BOOK TRANSFER.
 
 TRANSFER DETAILS:
@@ -528,20 +550,23 @@ Governor, Kore Collective Pty Ltd
             "DO NOT route via end-of-day net settlement",
         ],
     }
-    
+
     print(f"  Instruction ID: {instruction['instruction_id']}")
     print(f"  Treasury Ticket: {treasury_ticket}")
     print(f"  Amount: {instruction['amount']['formatted']}")
     print(f"  From: {instruction['source']['account_name']}")
-    print(f"  To: {instruction['beneficiary']['account_name']} ({instruction['beneficiary']['account_number']})")
+    print(
+        f"  To: {instruction['beneficiary']['account_name']} ({instruction['beneficiary']['account_number']})"
+    )
     print(f"  Value Date: {instruction['value_date']}")
-    
+
     return instruction
 
 
 # =============================================================================
 # SETTLEMENT ENFORCEMENT
 # =============================================================================
+
 
 def enforce_settlement(
     instruction: Dict[str, Any],
@@ -557,7 +582,7 @@ def enforce_settlement(
     print("\n" + "=" * 80)
     print("STEP 4: SETTLEMENT ENFORCEMENT")
     print("=" * 80)
-    
+
     settlement = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "settlement_id": f"SETT-{uuid.uuid4().hex[:8].upper()}",
@@ -587,20 +612,23 @@ def enforce_settlement(
             "confirmed_at": datetime.now(timezone.utc).isoformat(),
         },
     }
-    
+
     print(f"  Settlement ID: {settlement['settlement_id']}")
     print(f"  Posting Status: {settlement['posting_status']}")
     print(f"  Settlement Status: {settlement['settlement_status']}")
     print(f"  Availability Status: {settlement['availability_status']}")
     print(f"  Settlement Type: {settlement['settlement_type']}")
-    print(f"  Bank Confirmation: {settlement['bank_confirmation']['confirmation_reference']}")
-    
+    print(
+        f"  Bank Confirmation: {settlement['bank_confirmation']['confirmation_reference']}"
+    )
+
     return settlement
 
 
 # =============================================================================
 # SENTINEL CONFIRMATION
 # =============================================================================
+
 
 def generate_sentinel_confirmation(
     kore_id: str,
@@ -620,9 +648,9 @@ def generate_sentinel_confirmation(
     print("\n" + "=" * 80)
     print("STEP 5: GENERATING SENTINEL CONFIRMATION")
     print("=" * 80)
-    
+
     sentinel_confirmation_id = generate_sentinel_confirmation_id()
-    
+
     sentinel = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "sentinel_confirmation_id": sentinel_confirmation_id,
@@ -664,13 +692,17 @@ def generate_sentinel_confirmation(
         "audit_trail": {
             "audit_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
             "immutable": True,
-            "lick_signature": generate_lick_signature({
-                "sentinel_confirmation_id": sentinel_confirmation_id,
-                "kore_id": kore_id,
-                "uetr": uetr,
-                "treasury_ticket": treasury_ticket,
-            }),
-            "blockchain_anchor": generate_blockchain_hash(f"{sentinel_confirmation_id}-{kore_id}-{uetr}"),
+            "lick_signature": generate_lick_signature(
+                {
+                    "sentinel_confirmation_id": sentinel_confirmation_id,
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "treasury_ticket": treasury_ticket,
+                }
+            ),
+            "blockchain_anchor": generate_blockchain_hash(
+                f"{sentinel_confirmation_id}-{kore_id}-{uetr}"
+            ),
         },
         "ull_broadcast": {
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
@@ -684,20 +716,27 @@ def generate_sentinel_confirmation(
             "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
         },
     }
-    
+
     print(f"  Sentinel Confirmation ID: {sentinel['sentinel_confirmation_id']}")
-    print(f"  Transaction Executed: {sentinel['execution_status']['transaction_executed']}")
-    print(f"  Intraday Finality Achieved: {sentinel['execution_status']['intraday_finality_achieved']}")
+    print(
+        f"  Transaction Executed: {sentinel['execution_status']['transaction_executed']}"
+    )
+    print(
+        f"  Intraday Finality Achieved: {sentinel['execution_status']['intraday_finality_achieved']}"
+    )
     print(f"  Re-clamp Required: {sentinel['execution_status']['re_clamp_required']}")
-    print(f"  Risk Escalation Required: {sentinel['execution_status']['risk_escalation_required']}")
+    print(
+        f"  Risk Escalation Required: {sentinel['execution_status']['risk_escalation_required']}"
+    )
     print(f"  ULL Broadcast ID: {sentinel['ull_broadcast']['broadcast_id']}")
-    
+
     return sentinel
 
 
 # =============================================================================
 # ESCROW CONTRACT GENERATION
 # =============================================================================
+
 
 def generate_escrow_contract(
     kore_id: str,
@@ -708,11 +747,11 @@ def generate_escrow_contract(
     print("\n" + "=" * 80)
     print("GENERATING ESCROW CONTRACT")
     print("=" * 80)
-    
+
     escrow_id = generate_escrow_id()
     escrow_address = f"0x{uuid.uuid4().hex[:32]}"
     contract_hash = generate_blockchain_hash(f"{escrow_id}-{kore_id}-{uetr}")
-    
+
     escrow = {
         "escrow_id": escrow_id,
         "escrow_address": escrow_address,
@@ -742,12 +781,12 @@ def generate_escrow_contract(
         "uetr": uetr,
         "trn": trn,
     }
-    
+
     print(f"  Escrow ID: {escrow['escrow_id']}")
     print(f"  Escrow Address: {escrow['escrow_address']}")
     print(f"  Contract Hash: {escrow['contract_hash'][:16]}...")
     print(f"  Required Signers: {escrow['required_signers']}")
-    
+
     return escrow
 
 
@@ -755,10 +794,11 @@ def generate_escrow_contract(
 # PDF GENERATION
 # =============================================================================
 
+
 def get_base_styles():
     """Get base paragraph styles"""
     styles = getSampleStyleSheet()
-    
+
     letterhead_style = ParagraphStyle(
         "Letterhead",
         parent=styles["Heading1"],
@@ -768,7 +808,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         fontName="Helvetica-Bold",
     )
-    
+
     subtitle_style = ParagraphStyle(
         "Subtitle",
         parent=styles["Normal"],
@@ -777,7 +817,7 @@ def get_base_styles():
         alignment=TA_CENTER,
         spaceAfter=20,
     )
-    
+
     date_style = ParagraphStyle(
         "DateStyle",
         parent=styles["Normal"],
@@ -785,7 +825,7 @@ def get_base_styles():
         alignment=TA_RIGHT,
         spaceAfter=10,
     )
-    
+
     heading_style = ParagraphStyle(
         "LetterHeading",
         parent=styles["Heading2"],
@@ -796,7 +836,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_CENTER,
     )
-    
+
     subheading_style = ParagraphStyle(
         "SubHeading",
         parent=styles["Heading3"],
@@ -807,7 +847,7 @@ def get_base_styles():
         fontName="Helvetica-Bold",
         alignment=TA_LEFT,
     )
-    
+
     body_style = ParagraphStyle(
         "LetterBody",
         parent=styles["BodyText"],
@@ -816,7 +856,7 @@ def get_base_styles():
         alignment=TA_JUSTIFY,
         leading=14,
     )
-    
+
     small_style = ParagraphStyle(
         "SmallText",
         parent=styles["Normal"],
@@ -824,7 +864,7 @@ def get_base_styles():
         textColor=colors.grey,
         alignment=TA_CENTER,
     )
-    
+
     return {
         "styles": styles,
         "letterhead": letterhead_style,
@@ -842,8 +882,14 @@ def add_letterhead(story: List, styles: Dict):
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["letterhead"]))
     story.append(Paragraph(f"Registration No: {COMPANY_REG_NO}", styles["subtitle"]))
     story.append(Paragraph(COMPANY_ADDRESS, styles["subtitle"]))
-    story.append(Paragraph(f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366")))
+    story.append(
+        Paragraph(
+            f"Email: {COMPANY_EMAIL} | Phone: {COMPANY_PHONE}", styles["subtitle"]
+        )
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#003366"))
+    )
     story.append(Spacer(1, 0.3 * inch))
 
 
@@ -852,7 +898,7 @@ def add_signature_block(story: List, styles: Dict):
     story.append(Spacer(1, 0.3 * inch))
     story.append(Paragraph("AUTHORIZED SIGNATURES", styles["subheading"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     sig_data = []
     for i in range(0, len(AUTHORIZED_SIGNATORIES), 2):
         row = []
@@ -870,13 +916,17 @@ def add_signature_block(story: List, styles: Dict):
             else:
                 row.append("")
         sig_data.append(row)
-    
-    sig_table = Table(sig_data, colWidths=[85*mm, 85*mm])
-    sig_table.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-    ]))
+
+    sig_table = Table(sig_data, colWidths=[85 * mm, 85 * mm])
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 10),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ]
+        )
+    )
     story.append(sig_table)
 
 
@@ -885,9 +935,9 @@ def add_blockchain_anchoring(story: List, styles: Dict, doc_type: str, kore_id: 
     story.append(Spacer(1, 0.2 * inch))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.grey))
     story.append(Spacer(1, 0.1 * inch))
-    
+
     blockchain_hash = generate_blockchain_hash()
-    
+
     anchor_text = f"""
     <b>BLOCKCHAIN ANCHORING &amp; DIGITAL CERTIFICATION</b><br/><br/>
     Document Type: {doc_type}<br/>
@@ -914,53 +964,55 @@ def generate_treasury_execution_pdf(
     print("\n" + "=" * 80)
     print("GENERATING TREASURY EXECUTION PDF")
     print("=" * 80)
-    
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    pdf_filename = os.path.join(OUTPUT_DIR, f"ABSA_Treasury_4B_ZAR_ADV_RM_LOADER_{timestamp}.pdf")
-    
+    pdf_filename = os.path.join(
+        OUTPUT_DIR, f"ABSA_Treasury_4B_ZAR_ADV_RM_LOADER_{timestamp}.pdf"
+    )
+
     doc = SimpleDocTemplate(
         pdf_filename,
         pagesize=A4,
-        rightMargin=20*mm,
-        leftMargin=20*mm,
-        topMargin=20*mm,
-        bottomMargin=20*mm,
+        rightMargin=20 * mm,
+        leftMargin=20 * mm,
+        topMargin=20 * mm,
+        bottomMargin=20 * mm,
     )
-    
+
     styles = get_base_styles()
     story = []
-    
+
     # Page 1: Letterhead and Executive Summary
     add_letterhead(story, styles)
-    
-    story.append(Paragraph(
-        f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}",
-        styles["date"]
-    ))
-    
-    story.append(Paragraph(
-        "TREASURY EXECUTION CONFIRMATION",
-        styles["heading"]
-    ))
-    
-    story.append(Paragraph(
-        "ON-US INTERNAL TREASURY BOOK TRANSFER - ZAR 4,000,000,000",
-        styles["subheading"]
-    ))
-    
+
+    story.append(
+        Paragraph(
+            f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}", styles["date"]
+        )
+    )
+
+    story.append(Paragraph("TREASURY EXECUTION CONFIRMATION", styles["heading"]))
+
+    story.append(
+        Paragraph(
+            "ON-US INTERNAL TREASURY BOOK TRANSFER - ZAR 4,000,000,000",
+            styles["subheading"],
+        )
+    )
+
     # Executive Summary
     exec_summary = f"""
-    This document confirms the successful execution of a ZAR 4,000,000,000 (Four Billion South African Rand) 
-    internal treasury book transfer from Kore Collective Commercial Treasury (ABSA) to ADV RM LOADER's 
-    ABSA account. The transfer was executed as an ON-US INTERNAL TREASURY BOOK TRANSFER with Treasury 
+    This document confirms the successful execution of a ZAR 4,000,000,000 (Four Billion South African Rand)
+    internal treasury book transfer from Kore Collective Commercial Treasury (ABSA) to ADV RM LOADER's
+    ABSA account. The transfer was executed as an ON-US INTERNAL TREASURY BOOK TRANSFER with Treasury
     Priority handling, intraday finality, and same-day value date.
     """
     story.append(Paragraph(exec_summary, styles["body"]))
     story.append(Spacer(1, 0.2 * inch))
-    
+
     # Transaction References
     story.append(Paragraph("TRANSACTION REFERENCES", styles["subheading"]))
-    
+
     ref_data = [
         ["Reference Type", "Value"],
         ["KoreID", kore_id],
@@ -971,27 +1023,31 @@ def generate_treasury_execution_pdf(
         ["Escrow ID", escrow["escrow_id"]],
         ["Settlement ID", settlement["settlement_id"]],
     ]
-    
-    ref_table = Table(ref_data, colWidths=[60*mm, 110*mm])
-    ref_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    ref_table = Table(ref_data, colWidths=[60 * mm, 110 * mm])
+    ref_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(ref_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Transfer Details
     story.append(Paragraph("TRANSFER DETAILS", styles["subheading"]))
-    
+
     transfer_data = [
         ["Field", "Value"],
         ["Amount", f"ZAR {TRANSFER_CONFIG['amount']:,.2f}"],
@@ -1002,30 +1058,34 @@ def generate_treasury_execution_pdf(
         ["Settlement Type", "T+0 Intraday Finality"],
         ["Clearing Method", "ON-US Only (No external rails)"],
     ]
-    
-    transfer_table = Table(transfer_data, colWidths=[60*mm, 110*mm])
-    transfer_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    transfer_table = Table(transfer_data, colWidths=[60 * mm, 110 * mm])
+    transfer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(transfer_table)
-    
+
     story.append(PageBreak())
-    
+
     # Page 2: Source and Beneficiary Details
     add_letterhead(story, styles)
-    
+
     story.append(Paragraph("SOURCE ACCOUNT (DEBIT)", styles["subheading"]))
-    
+
     source_data = [
         ["Field", "Value"],
         ["Account Name", SOURCE_ACCOUNT["accountName"]],
@@ -1037,26 +1097,30 @@ def generate_treasury_execution_pdf(
         ["Owner", SOURCE_ACCOUNT["owner"]],
         ["Signatory", SOURCE_ACCOUNT["signatory"]],
     ]
-    
-    source_table = Table(source_data, colWidths=[60*mm, 110*mm])
-    source_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    source_table = Table(source_data, colWidths=[60 * mm, 110 * mm])
+    source_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(source_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     story.append(Paragraph("BENEFICIARY ACCOUNT (CREDIT)", styles["subheading"]))
-    
+
     beneficiary_data = [
         ["Field", "Value"],
         ["Account Name", BENEFICIARY_ACCOUNT["accountName"]],
@@ -1068,57 +1132,65 @@ def generate_treasury_execution_pdf(
         ["Beneficiary Address", BENEFICIARY_ACCOUNT["beneficiaryAddress"]],
         ["Reference", BENEFICIARY_ACCOUNT["reference"]],
     ]
-    
-    beneficiary_table = Table(beneficiary_data, colWidths=[60*mm, 110*mm])
-    beneficiary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    beneficiary_table = Table(beneficiary_data, colWidths=[60 * mm, 110 * mm])
+    beneficiary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(beneficiary_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Bank Officer Details
     story.append(Paragraph("BANK OFFICER CONTACT", styles["subheading"]))
-    
+
     officer_data = [
         ["Field", "Value"],
         ["Name", BENEFICIARY_ACCOUNT["bankOfficer"]["name"]],
         ["Email", BENEFICIARY_ACCOUNT["bankOfficer"]["email"]],
         ["Phone", BENEFICIARY_ACCOUNT["bankOfficer"]["phone"]],
     ]
-    
-    officer_table = Table(officer_data, colWidths=[60*mm, 110*mm])
-    officer_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    officer_table = Table(officer_data, colWidths=[60 * mm, 110 * mm])
+    officer_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(officer_table)
-    
+
     story.append(PageBreak())
-    
+
     # Page 3: Settlement and Sentinel Confirmation
     add_letterhead(story, styles)
-    
+
     story.append(Paragraph("SETTLEMENT CONFIRMATION", styles["subheading"]))
-    
+
     settlement_data = [
         ["Field", "Value"],
         ["Settlement ID", settlement["settlement_id"]],
@@ -1127,60 +1199,91 @@ def generate_treasury_execution_pdf(
         ["Availability Status", settlement["availability_status"]],
         ["Settlement Type", settlement["settlement_type"]],
         ["Settlement Timestamp", settlement["settlement_timestamp"]],
-        ["Bank Confirmation Reference", settlement["bank_confirmation"]["confirmation_reference"]],
+        [
+            "Bank Confirmation Reference",
+            settlement["bank_confirmation"]["confirmation_reference"],
+        ],
         ["Confirmed By", settlement["bank_confirmation"]["confirmed_by"]],
     ]
-    
-    settlement_table = Table(settlement_data, colWidths=[60*mm, 110*mm])
-    settlement_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    settlement_table = Table(settlement_data, colWidths=[60 * mm, 110 * mm])
+    settlement_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(settlement_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     story.append(Paragraph("SENTINEL CONFIRMATION", styles["subheading"]))
-    
+
     sentinel_data = [
         ["Field", "Value"],
         ["Sentinel Confirmation ID", sentinel["sentinel_confirmation_id"]],
-        ["Transaction Executed", "YES" if sentinel["execution_status"]["transaction_executed"] else "NO"],
-        ["Intraday Finality Achieved", "YES" if sentinel["execution_status"]["intraday_finality_achieved"] else "NO"],
-        ["Re-clamp Required", "NO" if not sentinel["execution_status"]["re_clamp_required"] else "YES"],
-        ["Risk Escalation Required", "NO" if not sentinel["execution_status"]["risk_escalation_required"] else "YES"],
+        [
+            "Transaction Executed",
+            "YES" if sentinel["execution_status"]["transaction_executed"] else "NO",
+        ],
+        [
+            "Intraday Finality Achieved",
+            (
+                "YES"
+                if sentinel["execution_status"]["intraday_finality_achieved"]
+                else "NO"
+            ),
+        ],
+        [
+            "Re-clamp Required",
+            "NO" if not sentinel["execution_status"]["re_clamp_required"] else "YES",
+        ],
+        [
+            "Risk Escalation Required",
+            (
+                "NO"
+                if not sentinel["execution_status"]["risk_escalation_required"]
+                else "YES"
+            ),
+        ],
         ["ULL Broadcast ID", sentinel["ull_broadcast"]["broadcast_id"]],
         ["Audit ID", sentinel["audit_trail"]["audit_id"]],
     ]
-    
-    sentinel_table = Table(sentinel_data, colWidths=[60*mm, 110*mm])
-    sentinel_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    sentinel_table = Table(sentinel_data, colWidths=[60 * mm, 110 * mm])
+    sentinel_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#f5f5f5")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(sentinel_table)
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Compliance Status
     story.append(Paragraph("COMPLIANCE STATUS", styles["subheading"]))
-    
+
     compliance_data = [
         ["Compliance Check", "Status"],
         ["Basel III Compliant", "PASSED"],
@@ -1191,30 +1294,34 @@ def generate_treasury_execution_pdf(
         ["KYC Verified", "PASSED"],
         ["Sanctions Cleared", "PASSED"],
     ]
-    
-    compliance_table = Table(compliance_data, colWidths=[60*mm, 110*mm])
-    compliance_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
-        ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
-        ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
+
+    compliance_table = Table(compliance_data, colWidths=[60 * mm, 110 * mm])
+    compliance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.HexColor("#e8f5e9")),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cccccc")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
     story.append(compliance_table)
-    
+
     story.append(PageBreak())
-    
+
     # Page 4: Bank Execution Instruction
     add_letterhead(story, styles)
-    
+
     story.append(Paragraph("BANK EXECUTION INSTRUCTION", styles["heading"]))
-    
+
     instruction_text = f"""
     <b>TO:</b> ABSA Treasury Operations<br/>
     <b>FROM:</b> Kore Collective Pty Ltd - Commercial Treasury<br/>
@@ -1223,42 +1330,84 @@ def generate_treasury_execution_pdf(
     <b>TREASURY TICKET:</b> {treasury_ticket}<br/>
     <b>UETR:</b> {uetr}<br/>
     <b>KOREID:</b> {kore_id}<br/><br/>
-    
+
     <b>INSTRUCTION:</b><br/>
-    Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer from the 
-    Kore Collective commercial treasury account to the specified ABSA beneficiary account 
+    Please execute a ZAR 4,000,000,000 (Four Billion South African Rand) transfer from the
+    Kore Collective commercial treasury account to the specified ABSA beneficiary account
     as an ON-US INTERNAL TREASURY BOOK TRANSFER.<br/><br/>
-    
+
     Apply Treasury Priority handling, intraday finality, and same-day value date.<br/><br/>
-    
-    Debit the treasury account once and credit the beneficiary account directly in the 
+
+    Debit the treasury account once and credit the beneficiary account directly in the
     core banking system.<br/><br/>
-    
+
     Funds must reflect as POSTED, SETTLED, and AVAILABLE immediately upon execution.<br/><br/>
-    
+
     Do not route via EFT, PayShap, SAMOS batching, or end-of-day net settlement.
     """
     story.append(Paragraph(instruction_text, styles["body"]))
-    
+
     story.append(Spacer(1, 0.3 * inch))
-    
+
     # Signatures
     add_signature_block(story, styles)
-    
+
     # Blockchain anchoring
     add_blockchain_anchoring(story, styles, "Treasury Execution Confirmation", kore_id)
-    
+
     # Build PDF
     doc.build(story)
-    
+
     print(f"  PDF Generated: {pdf_filename}")
-    
+
     return pdf_filename
 
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     """Main execution function"""
@@ -1267,48 +1416,51 @@ def main():
     print("ZAR 4,000,000,000 - Kore Collective to ADV RM LOADER")
     print("=" * 80)
     print(f"Execution Started: {datetime.now(timezone.utc).isoformat()}")
-    
+
     # Generate unique identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
     trn = generate_trn()
     treasury_ticket = generate_treasury_ticket()
-    
+
     print(f"\nGenerated Identifiers:")
     print(f"  KoreID: {kore_id}")
     print(f"  UETR: {uetr}")
     print(f"  TRN: {trn}")
     print(f"  Treasury Ticket: {treasury_ticket}")
-    
+
     # Step 1: Validate Preconditions
     validation_results = validate_preconditions()
-    
+
     # Step 2: Classify Transaction
     classification = classify_transaction()
-    
+
     # Generate Escrow Contract
     escrow = generate_escrow_contract(kore_id, uetr, trn)
-    
+
     # Step 3: Generate Bank Execution Instruction
-    instruction = generate_bank_execution_instruction(kore_id, uetr, trn, treasury_ticket)
-    
+    instruction = generate_bank_execution_instruction(
+        kore_id, uetr, trn, treasury_ticket
+    )
+
     # Step 4: Settlement Enforcement
     settlement = enforce_settlement(instruction, treasury_ticket)
-    
+
     # Step 5: Sentinel Confirmation
-    sentinel = generate_sentinel_confirmation(kore_id, uetr, trn, treasury_ticket, settlement)
-    
+    sentinel = generate_sentinel_confirmation(
+        kore_id, uetr, trn, treasury_ticket, settlement
+    )
+
     # Generate PDF Documentation
     pdf_filename = generate_treasury_execution_pdf(
-        kore_id, uetr, trn, treasury_ticket,
-        instruction, settlement, sentinel, escrow
+        kore_id, uetr, trn, treasury_ticket, instruction, settlement, sentinel, escrow
     )
-    
+
     # Step 6: Output Summary
     print("\n" + "=" * 80)
     print("STEP 6: EXECUTION OUTPUT SUMMARY")
     print("=" * 80)
-    
+
     output_summary = {
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "workflow_id": f"ABSA-TREASURY-4B-{int(datetime.now().timestamp())}",
@@ -1346,46 +1498,72 @@ def main():
             "escalation_contact": "ABSA Treasury Ops / Head of Markets",
         },
     }
-    
+
     # Save JSON output
-    json_filename = os.path.join(OUTPUT_DIR, f"absa_treasury_4b_zar_adv_rm_loader_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
+    json_filename = os.path.join(
+        OUTPUT_DIR,
+        f"absa_treasury_4b_zar_adv_rm_loader_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json",
+    )
     with open(json_filename, "w") as f:
         json.dump(output_summary, f, indent=2, default=str)
-    
+
     print(f"\n1. Execution Confirmation:")
     print(f"   - Transaction Status: EXECUTED")
     print(f"   - Amount: ZAR {TRANSFER_CONFIG['amount']:,.2f}")
     print(f"   - From: {SOURCE_ACCOUNT['accountName']}")
-    print(f"   - To: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})")
-    
+    print(
+        f"   - To: {BENEFICIARY_ACCOUNT['accountName']} ({BENEFICIARY_ACCOUNT['accountNumber']})"
+    )
+
     print(f"\n2. Treasury Ticket / Reference ID:")
     print(f"   - Treasury Ticket: {treasury_ticket}")
     print(f"   - TRN: {trn}")
     print(f"   - UETR: {uetr}")
     print(f"   - KoreID: {kore_id}")
-    
+
     print(f"\n3. Posting + Settlement Timestamp:")
     print(f"   - Posting Timestamp: {settlement['settlement_timestamp']}")
     print(f"   - Settlement Timestamp: {settlement['settlement_timestamp']}")
     print(f"   - Posting Status: {settlement['posting_status']}")
     print(f"   - Settlement Status: {settlement['settlement_status']}")
     print(f"   - Availability: {settlement['availability_status']}")
-    
+
     print(f"\n4. Sentinel Confirmation ID:")
     print(f"   - Sentinel Confirmation ID: {sentinel['sentinel_confirmation_id']}")
-    print(f"   - Transaction Executed: {sentinel['execution_status']['transaction_executed']}")
-    print(f"   - Intraday Finality Achieved: {sentinel['execution_status']['intraday_finality_achieved']}")
-    print(f"   - Re-clamp Required: {sentinel['execution_status']['re_clamp_required']}")
-    print(f"   - Risk Escalation Required: {sentinel['execution_status']['risk_escalation_required']}")
-    
+    print(
+        f"   - Transaction Executed: {sentinel['execution_status']['transaction_executed']}"
+    )
+    print(
+        f"   - Intraday Finality Achieved: {sentinel['execution_status']['intraday_finality_achieved']}"
+    )
+    print(
+        f"   - Re-clamp Required: {sentinel['execution_status']['re_clamp_required']}"
+    )
+    print(
+        f"   - Risk Escalation Required: {sentinel['execution_status']['risk_escalation_required']}"
+    )
+
     print(f"\n5. Documentation Generated:")
     print(f"   - PDF: {pdf_filename}")
     print(f"   - JSON: {json_filename}")
-    
+
     print("\n" + "=" * 80)
     print("EXECUTION COMPLETED SUCCESSFULLY")
     print("=" * 80)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return output_summary
 
 

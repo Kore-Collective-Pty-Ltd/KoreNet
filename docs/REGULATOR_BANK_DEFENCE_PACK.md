@@ -1,6 +1,6 @@
 # KoreNet Regulator & Bank Defence Pack
 
-**Version 77.7.7 - Omega Prompt Totality Execution**
+**Version 7.7.7 - Omega Prompt Totality Execution**
 
 This document provides the canonical regulatory description, definitions, and guarantees for the KoreNet deterministic settlement system.
 
@@ -205,7 +205,7 @@ For regulatory inquiries:
 
 | Field | Value |
 |-------|-------|
-| Version | 77.7.7 |
+| Version | 7.7.7 |
 | Classification | Regulator-Safe |
 | Last Updated | 2026-01-14 |
 | Author | KoreNet Omega Prompt Execution |

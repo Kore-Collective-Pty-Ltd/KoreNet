@@ -12,7 +12,7 @@ import json
 import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Dict, Any
 from pathlib import Path
 
@@ -186,7 +186,7 @@ class OmniversalOrchestrator:
             "features_integrated": [],
             "personas_added": [],
             "toolbox_items": [],
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -326,7 +326,7 @@ class OmniversalOrchestrator:
         logger.info(
             f"Starting parallel integration for {len(ALL_MODULES)} modules with {self.max_workers} workers"
         )
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
             future_to_module = {
@@ -348,7 +348,7 @@ class OmniversalOrchestrator:
                     logger.error(f"Exception for module {module}: {e}")
                     self.errors.append({"module": module, "error": str(e)})
 
-        end_time = datetime.utcnow()
+        end_time = datetime.now(timezone.utc)
         duration = (end_time - start_time).total_seconds()
 
         summary = {

@@ -158,7 +158,7 @@ public class TransactionEntityTests
 
         Assert.Equal(1, txn.EscalationTier);
 
-        txn.Escalate(3, "T3 ops escalation", "ops@korenet.cloud", "escalation-service");
+        txn.Escalate(3, "T3 ops escalation", "acbops@korenet.cloud", "escalation-service");
         Assert.Equal(3, txn.EscalationTier);
     }
 

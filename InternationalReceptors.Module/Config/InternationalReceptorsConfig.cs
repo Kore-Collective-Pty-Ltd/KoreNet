@@ -7,7 +7,7 @@ public class InternationalReceptorsConfig
     public string KeyVaultUri { get; set; } = "https://koreconfigsa.vault.azure.net/";
     public string ServiceBusNamespace { get; set; } = "korenet-servicebus.servicebus.windows.net";
     public string ServiceBusConnectionString { get; set; } = string.Empty;
-    public string FabricGrpcEndpoint { get; set; } = "fabric-data.default.svc.cluster.local:50051";
+    public string FabricGrpcEndpoint { get; set; } = "fabric-data.korenet.svc.cluster.local:50051";
 
     public InboundConfig Inbound { get; set; } = new();
     public OutboundConfig Outbound { get; set; } = new();

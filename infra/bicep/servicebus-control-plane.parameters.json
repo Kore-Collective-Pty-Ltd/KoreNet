@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "serviceBusNamespaceName": {
+      "value": "korenet-bond-servicebus"
+    },
+    "controlPlaneManagedIdentityPrincipalId": {
+      "reference": {
+        "keyVault": {
+          "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.KeyVault/vaults/koreconfigsa"
+        },
+        "secretName": "control-plane-identity-principal-id"
+      }
+    },
+    "decisionLogTtl": {
+      "value": "P7D"
+    },
+    "errorTopicTtl": {
+      "value": "P3D"
+    },
+    "lockDuration": {
+      "value": "PT5M"
+    },
+    "maxDeliveryCount": {
+      "value": 10
+    }
+  }
+}

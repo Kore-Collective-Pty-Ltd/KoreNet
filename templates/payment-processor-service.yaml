@@ -5,12 +5,12 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.io/version: "77.7.7"
-    korenet.io/module-tag: "77.7.7"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
   annotations:
-    korenet.io/service-type: "payment-processing"
-    korenet.io/version: "77.7.7"
-    korenet.io/escrow-enabled: {{ .Values.paymentProcessor.config.enableEscrow | quote }}
+    korenet.cloud/service-type: "payment-processing"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/escrow-enabled: {{ .Values.paymentProcessor.config.enableEscrow | quote }}
 spec:
   type: {{ .Values.paymentProcessor.service.type }}
   ports:
@@ -33,13 +33,13 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: payment-processor
-    korenet.io/version: "77.7.7"
-    korenet.io/module-tag: "77.7.7"
+    korenet.cloud/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
 data:
   config.yaml: |
     korenet:
-      version: "77.7.7"
-      tag: "77.7.7"
+      version: "7.7.7"
+      tag: "7.7.7"
       payment_processor:
         processing_mode: {{ .Values.paymentProcessor.config.processingMode | quote }}
         enable_escrow: {{ .Values.paymentProcessor.config.enableEscrow }}
@@ -86,7 +86,7 @@ data:
     version: 1
     formatters:
       default:
-        format: '[%(asctime)s] [KoreNet v77.7.7] %(levelname)s in %(module)s: %(message)s'
+        format: '[%(asctime)s] [KoreNet v7.7.7] %(levelname)s in %(module)s: %(message)s'
     handlers:
       console:
         class: logging.StreamHandler

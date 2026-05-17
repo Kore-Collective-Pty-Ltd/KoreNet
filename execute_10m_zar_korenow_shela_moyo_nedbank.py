@@ -9,6 +9,7 @@ import json
 import jwt
 import hashlib
 import datetime
+from datetime import timezone
 import logging
 import os
 from typing import Dict, Any
@@ -29,7 +30,7 @@ CURRENCY = "ZAR"
 API_BASE_URL = "https://api.korenet.cloud/api"
 KORENOW_ENDPOINT = f"{API_BASE_URL}/KoreNow/process-payment"
 
-JWT_SECRET = os.getenv("JWT_SECRET", "default-jwt-secret-for-development")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 def generate_jwt_token() -> str:
     """Generate JWT token for KoreNow authentication"""
@@ -40,8 +41,8 @@ def generate_jwt_token() -> str:
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
             "sub": "korenow-payment-processor",
-            "iat": datetime.datetime.utcnow(),
-            "exp": datetime.datetime.utcnow() + datetime.timedelta(hours=1),
+            "iat": datetime.datetime.now(timezone.utc),
+            "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(hours=1),
             "roles": [
                 "superadmin",
                 "korevault.write",

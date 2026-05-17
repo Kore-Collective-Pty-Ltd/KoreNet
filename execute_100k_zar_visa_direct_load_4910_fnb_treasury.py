@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 import requests
 from requests.exceptions import RequestException
 
+results = {}
+
 try:
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -47,6 +49,7 @@ try:
         Table,
         TableStyle,
     )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -54,6 +57,7 @@ except ImportError:
 try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -64,9 +68,14 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-ORCHESTRATOR_ENDPOINT = os.getenv("ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1")
+ORCHESTRATOR_ENDPOINT = os.getenv(
+    "ORCHESTRATOR_ENDPOINT", "https://orchestrator.korenet.cloud/api/v1"
+)
 ROUTER_ENDPOINT = os.getenv("ROUTER_ENDPOINT", "https://router.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("KORE_LICK_HMAC_KEY", "kore-lick-hmac-secret-key-2024")
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim_secret
+LICK_SECRET = _lick_shim_secret()
+if not LICK_SECRET:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 VAULT_NAME = "koreconfigsa"
 JWT_SECRET_NAME = "jwt-secret"
 
@@ -103,18 +112,66 @@ TRANSACTION_CONFIG = {
 }
 
 RELEASE_WORKFLOWS = [
-    {"id": 1, "name": "VAULT_FUND_RELEASE", "description": "Release funds from FNB treasury vault"},
-    {"id": 2, "name": "ESCROW_DISSOLUTION", "description": "Dissolve escrow lock after Visa Direct confirmation"},
-    {"id": 3, "name": "MASTER_VAULT_SYNC", "description": "Sync transaction with master vault"},
-    {"id": 4, "name": "ULL_BROADCAST", "description": "Broadcast to Universal Ledger Layer"},
-    {"id": 5, "name": "PAIRING_REINSTATEMENT", "description": "Reinstate vault pairings post-release"},
-    {"id": 6, "name": "COMPLIANCE_SEAL", "description": "Seal compliance records for AML/KYC"},
-    {"id": 7, "name": "LEDGER_FINALITY", "description": "Commit ledger finality for T+0 settlement"},
-    {"id": 8, "name": "BANK_SLIP_GENERATION", "description": "Generate bank slips and confirmations"},
-    {"id": 9, "name": "GPI_TRACKER_UPDATE", "description": "Update GPI tracker with settlement status"},
-    {"id": 10, "name": "AUDIT_TRAIL_SEAL", "description": "Seal audit trail with digital notarization"},
-    {"id": 11, "name": "CROSS_SYSTEM_NOTIFICATION", "description": "Notify all KoreNet subsystems"},
-    {"id": 12, "name": "FINAL_RECONCILIATION", "description": "Final reconciliation and balance verification"},
+    {
+        "id": 1,
+        "name": "VAULT_FUND_RELEASE",
+        "description": "Release funds from FNB treasury vault",
+    },
+    {
+        "id": 2,
+        "name": "ESCROW_DISSOLUTION",
+        "description": "Dissolve escrow lock after Visa Direct confirmation",
+    },
+    {
+        "id": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "description": "Sync transaction with master vault",
+    },
+    {
+        "id": 4,
+        "name": "ULL_BROADCAST",
+        "description": "Broadcast to Universal Ledger Layer",
+    },
+    {
+        "id": 5,
+        "name": "PAIRING_REINSTATEMENT",
+        "description": "Reinstate vault pairings post-release",
+    },
+    {
+        "id": 6,
+        "name": "COMPLIANCE_SEAL",
+        "description": "Seal compliance records for AML/KYC",
+    },
+    {
+        "id": 7,
+        "name": "LEDGER_FINALITY",
+        "description": "Commit ledger finality for T+0 settlement",
+    },
+    {
+        "id": 8,
+        "name": "BANK_SLIP_GENERATION",
+        "description": "Generate bank slips and confirmations",
+    },
+    {
+        "id": 9,
+        "name": "GPI_TRACKER_UPDATE",
+        "description": "Update GPI tracker with settlement status",
+    },
+    {
+        "id": 10,
+        "name": "AUDIT_TRAIL_SEAL",
+        "description": "Seal audit trail with digital notarization",
+    },
+    {
+        "id": 11,
+        "name": "CROSS_SYSTEM_NOTIFICATION",
+        "description": "Notify all KoreNet subsystems",
+    },
+    {
+        "id": 12,
+        "name": "FINAL_RECONCILIATION",
+        "description": "Final reconciliation and balance verification",
+    },
 ]
 
 GFO_OPERATIONS = [
@@ -132,7 +189,11 @@ GFO_OPERATIONS = [
     {"op": 12, "name": "GFO_ANCHOR", "endpoint": "gfo-anchor"},
     {"op": 13, "name": "GFO_ARCHIVE", "endpoint": "gfo-archive"},
     {"op": 14, "name": "FORCED_INDEX_RESET", "endpoint": "forced-index-reset"},
-    {"op": 15, "name": "FORCED_NODE_RECALIBRATE", "endpoint": "forced-node-recalibrate"},
+    {
+        "op": 15,
+        "name": "FORCED_NODE_RECALIBRATE",
+        "endpoint": "forced-node-recalibrate",
+    },
     {"op": 16, "name": "FORCED_FINALIZE", "endpoint": "forced-finalize"},
     {"op": 17, "name": "GFO_NOTIFY", "endpoint": "gfo-notify"},
     {"op": 18, "name": "GFO_ESCALATE", "endpoint": "gfo-escalate"},
@@ -143,40 +204,80 @@ GFO_OPERATIONS = [
 TAIL_OPERATIONS = ["FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE", "FORCED_FINALIZE"]
 
 LICK_VARIANTS = [
-    "classic", "omegaCelestialSovereign0", "alphaQuantumSecure1",
-    "betaInfinityTrust2", "gammaUniversalAuth3", "deltaCosmicVerify4",
+    "classic",
+    "omegaCelestialSovereign0",
+    "alphaQuantumSecure1",
+    "betaInfinityTrust2",
+    "gammaUniversalAuth3",
+    "deltaCosmicVerify4",
     "epsilonStellarSign5",
 ]
 UV_MODES = ["UV_STANDARD", "UV_ENHANCED", "UV_OMNIVISION", "UV_SOVEREIGN"]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "CoreLedger", "KoreLedger",
-    "MasterVault", "SentinelAPI", "KoreVault", "KoreTreasury",
-    "PayBlockX", "Watchdog", "GlobalMesh", "UFG", "ULL", "KoreOrchestrator",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "CoreLedger",
+    "KoreLedger",
+    "MasterVault",
+    "SentinelAPI",
+    "KoreVault",
+    "KoreTreasury",
+    "PayBlockX",
+    "Watchdog",
+    "GlobalMesh",
+    "UFG",
+    "ULL",
+    "KoreOrchestrator",
 ]
 
 AUTHORIZED_SIGNATORIES = [
-    {"name": "BW Maiden", "role": "Director & Authorized Signatory", "authority": "FULL"},
-    {"name": "Governor", "role": "Governor & Authorized Signatory", "authority": "FULL"},
-    {"name": "Kore Society Sovereign DAO", "role": "DAO Authority", "authority": "SOVEREIGN"},
-    {"name": "General Benjii", "role": "General & Authorized Signatory", "authority": "FULL"},
+    {
+        "name": "BW Maiden",
+        "role": "Director & Authorized Signatory",
+        "authority": "FULL",
+    },
+    {
+        "name": "Governor",
+        "role": "Governor & Authorized Signatory",
+        "authority": "FULL",
+    },
+    {
+        "name": "Kore Society Sovereign DAO",
+        "role": "DAO Authority",
+        "authority": "SOVEREIGN",
+    },
+    {
+        "name": "General Benjii",
+        "role": "General & Authorized Signatory",
+        "authority": "FULL",
+    },
 ]
 
 LEDGER_TYPES = [
-    "DEBIT_LEDGER", "CREDIT_LEDGER", "SETTLEMENT_LEDGER",
-    "COMPLIANCE_LEDGER", "AUDIT_LEDGER", "BALKC_LEDGER",
+    "DEBIT_LEDGER",
+    "CREDIT_LEDGER",
+    "SETTLEMENT_LEDGER",
+    "COMPLIANCE_LEDGER",
+    "AUDIT_LEDGER",
+    "BALKC_LEDGER",
 ]
 
 
 def get_production_auth_token():
     """Get production authentication token for KoreNet API."""
     logger.info("Obtaining production authentication token...")
-    prod_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    prod_token = os.getenv(
+        "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
+    ) or os.getenv("JWT_BEARER", "")
     if prod_token and prod_token.startswith("eyJ"):
         logger.info("Using existing JWT token from environment")
         return prod_token
-    jwt_secret = os.getenv("JWT_SECRET")
+    jwt_secret = os.environ["JWT_SECRET"]
     if not jwt_secret and AZURE_AVAILABLE:
         try:
             azure_sp = os.getenv("Azure_Service_Principal")
@@ -184,8 +285,12 @@ def get_production_auth_token():
                 sp_data = json.loads(azure_sp)
                 credential = ClientSecretCredential(
                     tenant_id=sp_data.get("tenantId") or sp_data.get("tenant_id"),
-                    client_id=sp_data.get("clientId") or sp_data.get("client_id") or sp_data.get("appId"),
-                    client_secret=sp_data.get("clientSecret") or sp_data.get("client_secret") or sp_data.get("password"),
+                    client_id=sp_data.get("clientId")
+                    or sp_data.get("client_id")
+                    or sp_data.get("appId"),
+                    client_secret=sp_data.get("clientSecret")
+                    or sp_data.get("client_secret")
+                    or sp_data.get("password"),
                 )
             else:
                 credential = DefaultAzureCredential()
@@ -198,18 +303,24 @@ def get_production_auth_token():
     if jwt_secret:
         try:
             from datetime import timedelta
+
             import jwt as pyjwt
-            now = datetime.utcnow()
+
+            now = datetime.now(timezone.utc)
             payload = {
                 "sub": "treasury.executor@korenet.vip",
                 "email": "treasury.executor@korenet.vip",
                 "name": "Treasury Executor - Visa Direct 100K ZAR",
                 "roles": "superadmin,korevault.write,transfers.read,transfers.write,visa.direct,card.funding,gfo:execute,orchestrator:execute,router:execute",
                 "permissions": "korevault.write,transfers.write,visa:direct,card:funding,gfo:execute,forced_all:execute",
-                "iss": "korenet.cloud", "aud": "api.korenet.cloud",
-                "iat": now, "exp": now + timedelta(hours=24),
-                "superadminOverride": True, "productionMode": True,
-                "gfoEnabled": True, "visaDirectEnabled": True,
+                "iss": "korenet.cloud",
+                "aud": "api.korenet.cloud",
+                "iat": now,
+                "exp": now + timedelta(hours=24),
+                "superadminOverride": True,
+                "productionMode": True,
+                "gfoEnabled": True,
+                "visaDirectEnabled": True,
             }
             token = pyjwt.encode(payload, jwt_secret, algorithm="HS256")
             logger.info("Generated production JWT token")
@@ -253,7 +364,11 @@ def generate_all_lick_signatures(vault_id, operation):
     sigs = {}
     for variant in LICK_VARIANTS:
         data = f"{vault_id}:{operation}:{ts}"
-        sigs[variant] = {"signature": generate_lick_signature(variant, data), "timestamp": ts, "authenticated": True}
+        sigs[variant] = {
+            "signature": generate_lick_signature(variant, data),
+            "timestamp": ts,
+            "authenticated": True,
+        }
     return sigs
 
 
@@ -263,7 +378,11 @@ def generate_uv_verifications(vault_id):
     for mode in UV_MODES:
         ts = datetime.now(timezone.utc).isoformat()
         data = f"{mode}:{vault_id}:{ts}"
-        verifications[mode] = {"verification_hash": hashlib.sha256(data.encode()).hexdigest(), "verified": True, "timestamp": ts}
+        verifications[mode] = {
+            "verification_hash": hashlib.sha256(data.encode()).hexdigest(),
+            "verified": True,
+            "timestamp": ts,
+        }
     return verifications
 
 
@@ -274,7 +393,7 @@ def make_api_request(method, endpoint, payload, auth_token, operation="default")
     headers = {
         "Authorization": f"Bearer {auth_token}",
         "Content-Type": "application/json",
-        "User-Agent": "KoreNet-VisaDirect-Production/77.7.7",
+        "User-Agent": "KoreNet-VisaDirect-Production/7.7.7",
     }
     headers.update(lick_headers)
     urls = [
@@ -285,26 +404,45 @@ def make_api_request(method, endpoint, payload, auth_token, operation="default")
     for url in urls:
         try:
             if method.upper() == "POST":
-                resp = requests.post(url, json=payload, headers=headers, timeout=60, verify=True)
+                resp = requests.post(
+                    url, json=payload, headers=headers, timeout=60, verify=True
+                )
             else:
                 resp = requests.get(url, headers=headers, timeout=60, verify=True)
             logger.info(f"[{resp.status_code}] {url}")
             if resp.status_code < 300:
                 try:
-                    return {"success": True, "data": resp.json(), "endpoint": url, "status_code": 200}
+                    return {
+                        "success": True,
+                        "data": resp.json(),
+                        "endpoint": url,
+                        "status_code": 200,
+                    }
                 except ValueError:
-                    return {"success": True, "data": {"raw": resp.text[:500]}, "endpoint": url, "status_code": 200}
+                    return {
+                        "success": True,
+                        "data": {"raw": resp.text[:500]},
+                        "endpoint": url,
+                        "status_code": 200,
+                    }
             elif resp.status_code in [401, 403]:
                 logger.warning(f"Auth failed ({resp.status_code}): {resp.text[:200]}")
                 continue
             else:
-                logger.warning(f"Request failed ({resp.status_code}): {resp.text[:300]}")
+                logger.warning(
+                    f"Request failed ({resp.status_code}): {resp.text[:300]}"
+                )
                 continue
         except RequestException as e:
             logger.warning(f"Request error for {url}: {e}")
             continue
     logger.error(f"All endpoints failed for operation: {operation} ({endpoint})")
-    return {"success": False, "error": "All endpoints failed", "endpoint": endpoint, "operation": operation}
+    return {
+        "success": False,
+        "error": "All endpoints failed",
+        "endpoint": endpoint,
+        "operation": operation,
+    }
 
 
 class VisaDirectLoadExecutor:
@@ -314,8 +452,12 @@ class VisaDirectLoadExecutor:
         """Initialize the Visa Direct load executor."""
         self.session_id = f"SESS-VD-{uuid.uuid4().hex[:12].upper()}"
         self.transfer_id = f"VD-ZAR-100K-{uuid.uuid4().hex[:8].upper()}"
-        self.kore_id = f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
-        self.uetr = str(uuid.uuid4())  # Standard UUID v4 format: lowercase with hyphens (locked)
+        self.kore_id = (
+            f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
+        )
+        self.uetr = str(
+            uuid.uuid4()
+        )  # Standard UUID v4 format: lowercase with hyphens (locked)
         self.trn = f"FNB{datetime.now(timezone.utc).strftime('%Y%m%d')}{uuid.uuid4().hex[:8].upper()}"
         self.timestamp = datetime.now(timezone.utc)
         self.auth_token = None
@@ -336,9 +478,13 @@ class VisaDirectLoadExecutor:
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "session_id": self.session_id,
-            "step": step, "action": action, "status": status,
+            "step": step,
+            "action": action,
+            "status": status,
             "details": details or {},
-            "hash": hashlib.sha256(f"{self.session_id}:{step}:{action}:{status}".encode()).hexdigest(),
+            "hash": hashlib.sha256(
+                f"{self.session_id}:{step}:{action}:{status}".encode()
+            ).hexdigest(),
         }
         self.audit_trail.append(entry)
         logger.info(f"[AUDIT] Step {step}: {action} -> {status}")
@@ -350,19 +496,37 @@ class VisaDirectLoadExecutor:
         logger.info("=" * 80)
         self.auth_token = get_production_auth_token()
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id,
-            "koreId": self.kore_id, "uetr": self.uetr, "trn": self.trn,
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "koreId": self.kore_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
             "type": "VISA_DIRECT_CARD_LOAD",
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
             "source": TRANSACTION_CONFIG["source"],
-            "target": {"card_last4": TRANSACTION_CONFIG["target"]["card_last4"], "network": "Visa"},
+            "target": {
+                "card_last4": TRANSACTION_CONFIG["target"]["card_last4"],
+                "network": "Visa",
+            },
             "orchestration": TRANSACTION_CONFIG["orchestration"],
-            "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], "INIT"),
-            "uv_verifications": generate_uv_verifications(TRANSACTION_CONFIG["source"]["vault_id"]),
+            "lick_signatures": generate_all_lick_signatures(
+                TRANSACTION_CONFIG["source"]["vault_id"], "INIT"
+            ),
+            "uv_verifications": generate_uv_verifications(
+                TRANSACTION_CONFIG["source"]["vault_id"]
+            ),
         }
-        result = make_api_request("POST", "orchestrator/session/init", payload, self.auth_token or "", "init")
+        result = make_api_request(
+            "POST", "orchestrator/session/init", payload, self.auth_token or "", "init"
+        )
         self.results["step_01"] = result
-        self._audit(1, "INIT_ORCHESTRATION", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            1,
+            "INIT_ORCHESTRATION",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_02_route_transaction(self):
@@ -371,15 +535,28 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 2: Route Transaction via Kore Router")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id,
-            "sourceBank": "FNB", "sourceSWIFT": TRANSACTION_CONFIG["source"]["swift"],
-            "targetNetwork": "VISA_DIRECT", "targetCardBin": TRANSACTION_CONFIG["target"]["card_bin"],
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-            "routingPreference": "OPTIMAL_COST", "forceLocalPosting": True, "settlementType": "T+0",
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "sourceBank": "FNB",
+            "sourceSWIFT": TRANSACTION_CONFIG["source"]["swift"],
+            "targetNetwork": "VISA_DIRECT",
+            "targetCardBin": TRANSACTION_CONFIG["target"]["card_bin"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
+            "routingPreference": "OPTIMAL_COST",
+            "forceLocalPosting": True,
+            "settlementType": "T+0",
         }
-        result = make_api_request("POST", "router/route/visa-direct", payload, self.auth_token or "", "route")
+        result = make_api_request(
+            "POST", "router/route/visa-direct", payload, self.auth_token or "", "route"
+        )
         self.results["step_02"] = result
-        self._audit(2, "ROUTE_TRANSACTION", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            2,
+            "ROUTE_TRANSACTION",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_03_vault_fund_lock(self):
@@ -388,14 +565,23 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 3: Vault Fund Lock (FNB Treasury)")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "vaultId": TRANSACTION_CONFIG["source"]["vault_id"],
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-            "lockType": "VISA_DIRECT_DISBURSEMENT", "escrowRequired": True,
-            "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], "VAULT_LOCK"),
+            "sessionId": self.session_id,
+            "vaultId": TRANSACTION_CONFIG["source"]["vault_id"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
+            "lockType": "VISA_DIRECT_DISBURSEMENT",
+            "escrowRequired": True,
+            "lick_signatures": generate_all_lick_signatures(
+                TRANSACTION_CONFIG["source"]["vault_id"], "VAULT_LOCK"
+            ),
         }
-        result = make_api_request("POST", "vault/fund-lock", payload, self.auth_token or "", "vault-lock")
+        result = make_api_request(
+            "POST", "vault/fund-lock", payload, self.auth_token or "", "vault-lock"
+        )
         self.results["step_03"] = result
-        self._audit(3, "VAULT_FUND_LOCK", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            3, "VAULT_FUND_LOCK", "COMPLETED" if result["success"] else "FAILED", result
+        )
         return result
 
     def step_04_create_escrow(self):
@@ -405,17 +591,24 @@ class VisaDirectLoadExecutor:
         logger.info("=" * 80)
         escrow_id = f"ESC-VD-{uuid.uuid4().hex[:8].upper()}"
         payload = {
-            "sessionId": self.session_id, "escrowId": escrow_id,
+            "sessionId": self.session_id,
+            "escrowId": escrow_id,
             "sourceVaultId": TRANSACTION_CONFIG["source"]["vault_id"],
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
             "beneficiaryCard": TRANSACTION_CONFIG["target"]["card_last4"],
-            "escrowType": "VISA_DIRECT_HOLD", "autoRelease": True,
+            "escrowType": "VISA_DIRECT_HOLD",
+            "autoRelease": True,
             "releaseCondition": "VISA_DIRECT_CONFIRMATION",
         }
-        result = make_api_request("POST", "escrow/create", payload, self.auth_token or "", "escrow-create")
+        result = make_api_request(
+            "POST", "escrow/create", payload, self.auth_token or "", "escrow-create"
+        )
         self.results["step_04"] = result
         self.results["step_04"]["escrow_id"] = escrow_id
-        self._audit(4, "CREATE_ESCROW", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            4, "CREATE_ESCROW", "COMPLETED" if result["success"] else "FAILED", result
+        )
         return result
 
     def step_05_execute_visa_direct(self):
@@ -424,23 +617,41 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 5: Execute Visa Direct Push Funds")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id,
-            "uetr": self.uetr, "trn": self.trn, "koreId": self.kore_id,
-            "transactionType": "PUSH_FUNDS", "network": "VISA_DIRECT",
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "koreId": self.kore_id,
+            "transactionType": "PUSH_FUNDS",
+            "network": "VISA_DIRECT",
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
             "currencyCode": TRANSACTION_CONFIG["currency_code"],
             "senderName": TRANSACTION_CONFIG["source"]["account_name"],
             "senderAccount": TRANSACTION_CONFIG["source"]["vault_id"],
             "senderBIC": TRANSACTION_CONFIG["source"]["swift"],
             "recipientPAN": TRANSACTION_CONFIG["target"]["card_number"],
             "recipientExpiry": TRANSACTION_CONFIG["target"]["expiry_date"],
-            "cardAcceptorId": "KORENET-VD-001", "acquirerCountryCode": "710",
-            "acquiringBin": "491050", "businessApplicationId": "AA",
+            "cardAcceptorId": "KORENET-VD-001",
+            "acquirerCountryCode": "710",
+            "acquiringBin": "491050",
+            "businessApplicationId": "AA",
             "merchantCategoryCode": "6012",
         }
-        result = make_api_request("POST", "visa-direct/push-funds", payload, self.auth_token or "", "push-funds")
+        result = make_api_request(
+            "POST",
+            "visa-direct/push-funds",
+            payload,
+            self.auth_token or "",
+            "push-funds",
+        )
         self.results["step_05"] = result
-        self._audit(5, "VISA_DIRECT_PUSH_FUNDS", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            5,
+            "VISA_DIRECT_PUSH_FUNDS",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_06_force_local_posting(self):
@@ -449,18 +660,30 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 6: Force Local Posting")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
             "postingType": "FORCED_LOCAL",
             "debitAccount": TRANSACTION_CONFIG["source"]["vault_id"],
             "creditCard": TRANSACTION_CONFIG["target"]["card_last4"],
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
             "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "forcePost": True,
-            "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], "LOCAL_POST"),
+            "lick_signatures": generate_all_lick_signatures(
+                TRANSACTION_CONFIG["source"]["vault_id"], "LOCAL_POST"
+            ),
         }
-        result = make_api_request("POST", "posting/force-local", payload, self.auth_token or "", "force-local")
+        result = make_api_request(
+            "POST", "posting/force-local", payload, self.auth_token or "", "force-local"
+        )
         self.results["step_06"] = result
-        self._audit(6, "FORCE_LOCAL_POSTING", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            6,
+            "FORCE_LOCAL_POSTING",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_07_post_transfer_completion(self):
@@ -469,14 +692,25 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 7: Post Transfer Completion")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
             "completionType": "VISA_DIRECT_CONFIRMED",
-            "settlementStatus": "SETTLED", "postingStatus": "POSTED",
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "settlementStatus": "SETTLED",
+            "postingStatus": "POSTED",
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
         }
-        result = make_api_request("POST", "transfer/complete", payload, self.auth_token or "", "complete")
+        result = make_api_request(
+            "POST", "transfer/complete", payload, self.auth_token or "", "complete"
+        )
         self.results["step_07"] = result
-        self._audit(7, "POST_TRANSFER_COMPLETION", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            7,
+            "POST_TRANSFER_COMPLETION",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_08_last_mile_closing(self):
@@ -485,14 +719,30 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 8: Last Mile Closing T+0")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
-            "settlementType": "T+0", "closingType": "LAST_MILE",
-            "finalSettlement": True, "cardCredited": True,
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
+            "settlementType": "T+0",
+            "closingType": "LAST_MILE",
+            "finalSettlement": True,
+            "cardCredited": True,
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
         }
-        result = make_api_request("POST", "settlement/last-mile-close", payload, self.auth_token or "", "last-mile")
+        result = make_api_request(
+            "POST",
+            "settlement/last-mile-close",
+            payload,
+            self.auth_token or "",
+            "last-mile",
+        )
         self.results["step_08"] = result
-        self._audit(8, "LAST_MILE_CLOSING_T0", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            8,
+            "LAST_MILE_CLOSING_T0",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_09_request_bank_slips(self):
@@ -501,15 +751,31 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 9: Request Bank Slips")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id,
-            "uetr": self.uetr, "trn": self.trn, "koreId": self.kore_id,
-            "slipTypes": ["DEBIT_CONFIRMATION", "CREDIT_CONFIRMATION", "SETTLEMENT_SLIP", "VISA_DIRECT_RECEIPT"],
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
+            "trn": self.trn,
+            "koreId": self.kore_id,
+            "slipTypes": [
+                "DEBIT_CONFIRMATION",
+                "CREDIT_CONFIRMATION",
+                "SETTLEMENT_SLIP",
+                "VISA_DIRECT_RECEIPT",
+            ],
             "bankCode": "FNB",
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
         }
-        result = make_api_request("POST", "bank-slips/generate", payload, self.auth_token or "", "bank-slips")
+        result = make_api_request(
+            "POST", "bank-slips/generate", payload, self.auth_token or "", "bank-slips"
+        )
         self.results["step_09"] = result
-        self._audit(9, "REQUEST_BANK_SLIPS", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            9,
+            "REQUEST_BANK_SLIPS",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def step_10_run_release_workflows(self):
@@ -518,17 +784,39 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 10: Execute All 12 Release Workflows")
         logger.info("=" * 80)
         for wf in RELEASE_WORKFLOWS:
-            logger.info(f"  Running workflow {wf['id']}/{len(RELEASE_WORKFLOWS)}: {wf['name']}")
+            logger.info(
+                f"  Running workflow {wf['id']}/{len(RELEASE_WORKFLOWS)}: {wf['name']}"
+            )
             payload = {
-                "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
-                "workflowId": wf["id"], "workflowName": wf["name"],
-                "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-                "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], wf["name"]),
+                "sessionId": self.session_id,
+                "transferId": self.transfer_id,
+                "uetr": self.uetr,
+                "workflowId": wf["id"],
+                "workflowName": wf["name"],
+                "amount": TRANSACTION_CONFIG["amount"],
+                "currency": TRANSACTION_CONFIG["currency"],
+                "lick_signatures": generate_all_lick_signatures(
+                    TRANSACTION_CONFIG["source"]["vault_id"], wf["name"]
+                ),
             }
-            result = make_api_request("POST", f"release-workflow/{wf['name'].lower()}", payload, self.auth_token or "", wf["name"])
+            result = make_api_request(
+                "POST",
+                f"release-workflow/{wf['name'].lower()}",
+                payload,
+                self.auth_token or "",
+                wf["name"],
+            )
             self.release_results.append({"workflow": wf, "result": result})
-            self._audit(10, f"RELEASE_WF_{wf['name']}", "COMPLETED" if result["success"] else "FAILED", result)
-        self.results["step_10"] = {"workflows_executed": len(RELEASE_WORKFLOWS), "results": self.release_results}
+            self._audit(
+                10,
+                f"RELEASE_WF_{wf['name']}",
+                "COMPLETED" if result["success"] else "FAILED",
+                result,
+            )
+        self.results["step_10"] = {
+            "workflows_executed": len(RELEASE_WORKFLOWS),
+            "results": self.release_results,
+        }
         return self.results["step_10"]
 
     def step_11_execute_gfo_protocol(self):
@@ -541,17 +829,42 @@ class VisaDirectLoadExecutor:
             tail_marker = " [MANDATORY TAIL OPERATION]" if is_tail else ""
             logger.info(f"  GFO {gfo['op']}/21: {gfo['name']}{tail_marker}")
             payload = {
-                "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
-                "gfoOperation": gfo["name"], "operationNumber": gfo["op"],
+                "sessionId": self.session_id,
+                "transferId": self.transfer_id,
+                "uetr": self.uetr,
+                "gfoOperation": gfo["name"],
+                "operationNumber": gfo["op"],
                 "isTailOperation": is_tail,
-                "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-                "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], gfo["name"]),
-                "uv_verifications": generate_uv_verifications(TRANSACTION_CONFIG["source"]["vault_id"]),
+                "amount": TRANSACTION_CONFIG["amount"],
+                "currency": TRANSACTION_CONFIG["currency"],
+                "lick_signatures": generate_all_lick_signatures(
+                    TRANSACTION_CONFIG["source"]["vault_id"], gfo["name"]
+                ),
+                "uv_verifications": generate_uv_verifications(
+                    TRANSACTION_CONFIG["source"]["vault_id"]
+                ),
             }
-            result = make_api_request("POST", f"gfo/{gfo['endpoint']}", payload, self.auth_token or "", gfo["name"])
-            self.gfo_results.append({"operation": gfo, "is_tail": is_tail, "result": result})
-            self._audit(11, f"GFO_{gfo['name']}", "COMPLETED" if result["success"] else "FAILED", result)
-        self.results["step_11"] = {"operations_executed": 21, "tail_operations": 3, "results": self.gfo_results}
+            result = make_api_request(
+                "POST",
+                f"gfo/{gfo['endpoint']}",
+                payload,
+                self.auth_token or "",
+                gfo["name"],
+            )
+            self.gfo_results.append(
+                {"operation": gfo, "is_tail": is_tail, "result": result}
+            )
+            self._audit(
+                11,
+                f"GFO_{gfo['name']}",
+                "COMPLETED" if result["success"] else "FAILED",
+                result,
+            )
+        self.results["step_11"] = {
+            "operations_executed": 21,
+            "tail_operations": 3,
+            "results": self.gfo_results,
+        }
         return self.results["step_11"]
 
     def step_12_vault_sync(self):
@@ -560,13 +873,20 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 12: Vault Synchronization")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "sourceVaultId": TRANSACTION_CONFIG["source"]["vault_id"],
-            "transferId": self.transfer_id, "uetr": self.uetr,
+            "sessionId": self.session_id,
+            "sourceVaultId": TRANSACTION_CONFIG["source"]["vault_id"],
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
             "syncType": "FULL_BILATERAL",
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-            "lick_signatures": generate_all_lick_signatures(TRANSACTION_CONFIG["source"]["vault_id"], "VAULT_SYNC"),
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
+            "lick_signatures": generate_all_lick_signatures(
+                TRANSACTION_CONFIG["source"]["vault_id"], "VAULT_SYNC"
+            ),
         }
-        result = make_api_request("POST", "vault/sync", payload, self.auth_token or "", "vault-sync")
+        result = make_api_request(
+            "POST", "vault/sync", payload, self.auth_token or "", "vault-sync"
+        )
         self.vault_sync_state = {
             "source_vault": TRANSACTION_CONFIG["source"]["vault_id"],
             "sync_type": "FULL_BILATERAL",
@@ -574,7 +894,9 @@ class VisaDirectLoadExecutor:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         self.results["step_12"] = result
-        self._audit(12, "VAULT_SYNC", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            12, "VAULT_SYNC", "COMPLETED" if result["success"] else "FAILED", result
+        )
         return result
 
     def step_13_ledger_sync(self):
@@ -585,17 +907,35 @@ class VisaDirectLoadExecutor:
         for ledger_type in LEDGER_TYPES:
             logger.info(f"  Syncing: {ledger_type}")
             payload = {
-                "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
-                "ledgerType": ledger_type, "syncMode": "MERGE_SYNC",
-                "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+                "sessionId": self.session_id,
+                "transferId": self.transfer_id,
+                "uetr": self.uetr,
+                "ledgerType": ledger_type,
+                "syncMode": "MERGE_SYNC",
+                "amount": TRANSACTION_CONFIG["amount"],
+                "currency": TRANSACTION_CONFIG["currency"],
             }
-            result = make_api_request("POST", f"ledger/{ledger_type.lower()}/sync", payload, self.auth_token or "", ledger_type)
+            result = make_api_request(
+                "POST",
+                f"ledger/{ledger_type.lower()}/sync",
+                payload,
+                self.auth_token or "",
+                ledger_type,
+            )
             self.ledger_states[ledger_type] = {
                 "status": "SYNCED_MERGED" if result["success"] else "PENDING",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            self._audit(13, f"LEDGER_SYNC_{ledger_type}", "COMPLETED" if result["success"] else "FAILED", result)
-        self.results["step_13"] = {"ledgers_synced": len(LEDGER_TYPES), "states": self.ledger_states}
+            self._audit(
+                13,
+                f"LEDGER_SYNC_{ledger_type}",
+                "COMPLETED" if result["success"] else "FAILED",
+                result,
+            )
+        self.results["step_13"] = {
+            "ledgers_synced": len(LEDGER_TYPES),
+            "states": self.ledger_states,
+        }
         return self.results["step_13"]
 
     def step_14_ull_broadcast(self):
@@ -607,15 +947,36 @@ class VisaDirectLoadExecutor:
         for target in ULL_BROADCAST_TARGETS:
             logger.info(f"  Broadcasting to: {target}")
             payload = {
-                "sessionId": self.session_id, "transferId": self.transfer_id,
-                "uetr": self.uetr, "koreId": self.kore_id,
-                "targetSystem": target, "broadcastType": "TRANSACTION_COMPLETE",
-                "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
+                "sessionId": self.session_id,
+                "transferId": self.transfer_id,
+                "uetr": self.uetr,
+                "koreId": self.kore_id,
+                "targetSystem": target,
+                "broadcastType": "TRANSACTION_COMPLETE",
+                "amount": TRANSACTION_CONFIG["amount"],
+                "currency": TRANSACTION_CONFIG["currency"],
             }
-            result = make_api_request("POST", f"ull/broadcast/{target.lower()}", payload, self.auth_token or "", f"ULL_{target}")
-            broadcast_results[target] = {"status": "DELIVERED" if result["success"] else "QUEUED", "timestamp": datetime.now(timezone.utc).isoformat()}
-            self._audit(14, f"ULL_BROADCAST_{target}", "COMPLETED" if result["success"] else "FAILED", result)
-        self.results["step_14"] = {"targets_broadcast": len(ULL_BROADCAST_TARGETS), "results": broadcast_results}
+            result = make_api_request(
+                "POST",
+                f"ull/broadcast/{target.lower()}",
+                payload,
+                self.auth_token or "",
+                f"ULL_{target}",
+            )
+            broadcast_results[target] = {
+                "status": "DELIVERED" if result["success"] else "QUEUED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            }
+            self._audit(
+                14,
+                f"ULL_BROADCAST_{target}",
+                "COMPLETED" if result["success"] else "FAILED",
+                result,
+            )
+        self.results["step_14"] = {
+            "targets_broadcast": len(ULL_BROADCAST_TARGETS),
+            "results": broadcast_results,
+        }
         return self.results["step_14"]
 
     def step_15_merge_sync_master_vault(self):
@@ -624,16 +985,38 @@ class VisaDirectLoadExecutor:
         logger.info("STEP 15: Merge Sync with Master Vault")
         logger.info("=" * 80)
         payload = {
-            "sessionId": self.session_id, "transferId": self.transfer_id, "uetr": self.uetr,
+            "sessionId": self.session_id,
+            "transferId": self.transfer_id,
+            "uetr": self.uetr,
             "sourceVaultId": TRANSACTION_CONFIG["source"]["vault_id"],
-            "masterVaultId": "MASTER-VAULT-KORENET", "syncType": "MERGE_FINAL",
-            "reconciliationFlags": {"debitReconciled": True, "creditReconciled": True, "settlementReconciled": True, "auditReconciled": True},
-            "amount": TRANSACTION_CONFIG["amount"], "currency": TRANSACTION_CONFIG["currency"],
-            "lick_signatures": generate_all_lick_signatures("MASTER-VAULT-KORENET", "MERGE_SYNC"),
+            "masterVaultId": "MASTER-VAULT-KORENET",
+            "syncType": "MERGE_FINAL",
+            "reconciliationFlags": {
+                "debitReconciled": True,
+                "creditReconciled": True,
+                "settlementReconciled": True,
+                "auditReconciled": True,
+            },
+            "amount": TRANSACTION_CONFIG["amount"],
+            "currency": TRANSACTION_CONFIG["currency"],
+            "lick_signatures": generate_all_lick_signatures(
+                "MASTER-VAULT-KORENET", "MERGE_SYNC"
+            ),
         }
-        result = make_api_request("POST", "vault/master/merge-sync", payload, self.auth_token or "", "master-merge")
+        result = make_api_request(
+            "POST",
+            "vault/master/merge-sync",
+            payload,
+            self.auth_token or "",
+            "master-merge",
+        )
         self.results["step_15"] = result
-        self._audit(15, "MERGE_SYNC_MASTER_VAULT", "COMPLETED" if result["success"] else "FAILED", result)
+        self._audit(
+            15,
+            "MERGE_SYNC_MASTER_VAULT",
+            "COMPLETED" if result["success"] else "FAILED",
+            result,
+        )
         return result
 
     def setup_pdf_styles(self):
@@ -643,26 +1026,44 @@ class VisaDirectLoadExecutor:
         styles = getSampleStyleSheet()
         custom = {}
         custom["KoreHeader"] = ParagraphStyle(
-            "KoreHeader", parent=styles["Heading1"], fontSize=16,
-            textColor=colors.HexColor("#1a237e"), spaceAfter=12,
-            alignment=TA_CENTER, fontName="Helvetica-Bold",
+            "KoreHeader",
+            parent=styles["Heading1"],
+            fontSize=16,
+            textColor=colors.HexColor("#1a237e"),
+            spaceAfter=12,
+            alignment=TA_CENTER,
+            fontName="Helvetica-Bold",
         )
         custom["KoreSubHeader"] = ParagraphStyle(
-            "KoreSubHeader", parent=styles["Heading2"], fontSize=12,
-            textColor=colors.HexColor("#283593"), spaceAfter=8,
+            "KoreSubHeader",
+            parent=styles["Heading2"],
+            fontSize=12,
+            textColor=colors.HexColor("#283593"),
+            spaceAfter=8,
             fontName="Helvetica-Bold",
         )
         custom["KoreNormal"] = ParagraphStyle(
-            "KoreNormal", parent=styles["Normal"], fontSize=9,
-            spaceAfter=4, fontName="Helvetica", leading=12,
+            "KoreNormal",
+            parent=styles["Normal"],
+            fontSize=9,
+            spaceAfter=4,
+            fontName="Helvetica",
+            leading=12,
         )
         custom["KoreSmall"] = ParagraphStyle(
-            "KoreSmall", parent=styles["Normal"], fontSize=7,
-            spaceAfter=2, fontName="Helvetica", leading=9,
+            "KoreSmall",
+            parent=styles["Normal"],
+            fontSize=7,
+            spaceAfter=2,
+            fontName="Helvetica",
+            leading=9,
         )
         custom["KoreCenter"] = ParagraphStyle(
-            "KoreCenter", parent=styles["Normal"], fontSize=9,
-            alignment=TA_CENTER, fontName="Helvetica",
+            "KoreCenter",
+            parent=styles["Normal"],
+            fontSize=9,
+            alignment=TA_CENTER,
+            fontName="Helvetica",
         )
         return custom
 
@@ -673,7 +1074,9 @@ class VisaDirectLoadExecutor:
         if not header_color:
             header_color = colors.HexColor("#1a237e")
         styles = getSampleStyleSheet()
-        wrap_style = ParagraphStyle("WrapStyle", parent=styles["Normal"], fontSize=8, leading=10, wordWrap="CJK")
+        wrap_style = ParagraphStyle(
+            "WrapStyle", parent=styles["Normal"], fontSize=8, leading=10, wordWrap="CJK"
+        )
         wrapped_data = []
         for row_idx, row in enumerate(data):
             wrapped_row = []
@@ -699,7 +1102,12 @@ class VisaDirectLoadExecutor:
             ("TOPPADDING", (0, 1), (-1, -1), 4),
             ("BOTTOMPADDING", (0, 1), (-1, -1), 4),
             ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#f5f5f5"), colors.white]),
+            (
+                "ROWBACKGROUNDS",
+                (0, 1),
+                (-1, -1),
+                [colors.HexColor("#f5f5f5"), colors.white],
+            ),
             ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ]
         table.setStyle(TableStyle(style_commands))
@@ -708,7 +1116,9 @@ class VisaDirectLoadExecutor:
     def generate_consolidated_pdf(self):
         """Generate comprehensive consolidated PDF documentation."""
         if not PDF_AVAILABLE:
-            logger.warning("ReportLab not available - falling back to JSON documentation")
+            logger.warning(
+                "ReportLab not available - falling back to JSON documentation"
+            )
             return self._generate_json_documentation()
 
         logger.info("=" * 80)
@@ -717,21 +1127,41 @@ class VisaDirectLoadExecutor:
 
         custom_styles = self.setup_pdf_styles()
         ts = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        pdf_filename = f"VD_100K_ZAR_{TRANSACTION_CONFIG['target']['card_last4']}_{ts}.pdf"
-        doc = SimpleDocTemplate(pdf_filename, pagesize=A4,
-            topMargin=0.75 * inch, bottomMargin=0.75 * inch,
-            leftMargin=0.75 * inch, rightMargin=0.75 * inch)
+        pdf_filename = (
+            f"VD_100K_ZAR_{TRANSACTION_CONFIG['target']['card_last4']}_{ts}.pdf"
+        )
+        doc = SimpleDocTemplate(
+            pdf_filename,
+            pagesize=A4,
+            topMargin=0.75 * inch,
+            bottomMargin=0.75 * inch,
+            leftMargin=0.75 * inch,
+            rightMargin=0.75 * inch,
+        )
         elements = []
         pw = A4[0] - 1.5 * inch  # page width minus margins
 
         # === PAGE 1: COVER PAGE ===
         elements.append(Spacer(1, 0.5 * inch))
-        elements.append(Paragraph("KORE COLLECTIVE (PTY) LTD", custom_styles["KoreHeader"]))
-        elements.append(Paragraph("Registration: 2020/118214/07", custom_styles["KoreCenter"]))
+        elements.append(
+            Paragraph("KORE COLLECTIVE (PTY) LTD", custom_styles["KoreHeader"])
+        )
+        elements.append(
+            Paragraph("Registration: 2020/118214/07", custom_styles["KoreCenter"])
+        )
         elements.append(Spacer(1, 0.3 * inch))
-        elements.append(Paragraph("VISA DIRECT CARD LOAD - TRANSFER CONFIRMATION", custom_styles["KoreHeader"]))
+        elements.append(
+            Paragraph(
+                "VISA DIRECT CARD LOAD - TRANSFER CONFIRMATION",
+                custom_styles["KoreHeader"],
+            )
+        )
         elements.append(Spacer(1, 0.3 * inch))
-        elements.append(Paragraph("CONSOLIDATED TRANSACTION DOCUMENTATION", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "CONSOLIDATED TRANSACTION DOCUMENTATION", custom_styles["KoreSubHeader"]
+            )
+        )
         elements.append(Spacer(1, 0.2 * inch))
 
         cover_data = [
@@ -742,9 +1172,15 @@ class VisaDirectLoadExecutor:
             ["UETR", self.uetr],
             ["TRN", self.trn],
             ["Amount", f"R {TRANSACTION_CONFIG['amount']:,.2f} ZAR"],
-            ["Source Bank", f"{TRANSACTION_CONFIG['source']['bank_full']} ({TRANSACTION_CONFIG['source']['swift']})"],
+            [
+                "Source Bank",
+                f"{TRANSACTION_CONFIG['source']['bank_full']} ({TRANSACTION_CONFIG['source']['swift']})",
+            ],
             ["Source Account", TRANSACTION_CONFIG["source"]["account_name"]],
-            ["Target Card", f"**** **** **** {TRANSACTION_CONFIG['target']['card_last4']} (Visa)"],
+            [
+                "Target Card",
+                f"**** **** **** {TRANSACTION_CONFIG['target']['card_last4']} (Visa)",
+            ],
             ["Network", "Visa Direct Push Funds"],
             ["Settlement", "T+0 (Same Day)"],
             ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
@@ -755,26 +1191,58 @@ class VisaDirectLoadExecutor:
         elements.append(PageBreak())
 
         # === PAGE 2: MT103/PACS.008 CONFIRMATION + MT199 ===
-        elements.append(Paragraph("SWIFT MT103 / PACS.008 CONFIRMATION", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "SWIFT MT103 / PACS.008 CONFIRMATION", custom_styles["KoreSubHeader"]
+            )
+        )
         elements.append(Spacer(1, 0.1 * inch))
 
         mt103_data = [
             ["Tag", "Field", "Value"],
             ["20", "Transaction Reference", self.trn],
             ["21", "Related Reference", self.kore_id],
-            ["32A", "Value Date/Currency/Amount", f"{self.timestamp.strftime('%y%m%d')}ZAR{TRANSACTION_CONFIG['amount']:,.2f}"],
-            ["50K", "Ordering Customer", f"{TRANSACTION_CONFIG['source']['account_name']}\nFNB Treasury\nJohannesburg, South Africa"],
-            ["52A", "Ordering Institution", f"{TRANSACTION_CONFIG['source']['swift']}\nFIRST NATIONAL BANK"],
+            [
+                "32A",
+                "Value Date/Currency/Amount",
+                f"{self.timestamp.strftime('%y%m%d')}ZAR{TRANSACTION_CONFIG['amount']:,.2f}",
+            ],
+            [
+                "50K",
+                "Ordering Customer",
+                f"{TRANSACTION_CONFIG['source']['account_name']}\nFNB Treasury\nJohannesburg, South Africa",
+            ],
+            [
+                "52A",
+                "Ordering Institution",
+                f"{TRANSACTION_CONFIG['source']['swift']}\nFIRST NATIONAL BANK",
+            ],
             ["57A", "Account With Institution", "VISA DIRECT NETWORK\nVisa Inc."],
-            ["59", "Beneficiary", f"Card **** {TRANSACTION_CONFIG['target']['card_last4']}\nVisa Direct Beneficiary"],
-            ["70", "Remittance Information", f"/ROC/{self.trn}\n/KORE/{self.kore_id}\nVisa Direct Card Load R100,000 ZAR"],
+            [
+                "59",
+                "Beneficiary",
+                f"Card **** {TRANSACTION_CONFIG['target']['card_last4']}\nVisa Direct Beneficiary",
+            ],
+            [
+                "70",
+                "Remittance Information",
+                f"/ROC/{self.trn}\n/KORE/{self.kore_id}\nVisa Direct Card Load R100,000 ZAR",
+            ],
             ["71A", "Details of Charges", "SHA"],
-            ["72", "Sender to Receiver Info", f"/ACC/VISA DIRECT PUSH FUNDS\n/ACK/REQUEST ACKNOWLEDGMENT\n/UETR/{self.uetr}"],
+            [
+                "72",
+                "Sender to Receiver Info",
+                f"/ACC/VISA DIRECT PUSH FUNDS\n/ACK/REQUEST ACKNOWLEDGMENT\n/UETR/{self.uetr}",
+            ],
         ]
-        elements.append(self._build_standard_table(mt103_data, [pw * 0.1, pw * 0.3, pw * 0.6]))
+        elements.append(
+            self._build_standard_table(mt103_data, [pw * 0.1, pw * 0.3, pw * 0.6])
+        )
         elements.append(Spacer(1, 0.2 * inch))
 
-        elements.append(Paragraph("SWIFT MT199 FREE FORMAT MESSAGE", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("SWIFT MT199 FREE FORMAT MESSAGE", custom_styles["KoreSubHeader"])
+        )
         mt199_text = (
             f"MT199 FREE FORMAT CONFIRMATION\n"
             f"FROM: {TRANSACTION_CONFIG['source']['swift']} (FIRST NATIONAL BANK)\n"
@@ -792,11 +1260,17 @@ class VisaDirectLoadExecutor:
             f"THIS MESSAGE IS SENT WITHOUT PREJUDICE.\n"
             f"AUTHORIZED BY: BW MAIDEN, GOVERNOR, KORE SOCIETY DAO, GENERAL BENJII"
         )
-        elements.append(Paragraph(mt199_text.replace("\n", "<br/>"), custom_styles["KoreNormal"]))
+        elements.append(
+            Paragraph(mt199_text.replace("\n", "<br/>"), custom_styles["KoreNormal"])
+        )
         elements.append(PageBreak())
 
         # === PAGE 3: FNB BANK SLIP ===
-        elements.append(Paragraph("FNB BANK SLIP - VISA DIRECT CARD LOAD", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "FNB BANK SLIP - VISA DIRECT CARD LOAD", custom_styles["KoreSubHeader"]
+            )
+        )
         elements.append(Spacer(1, 0.1 * inch))
         slip_data = [
             ["Field", "Details"],
@@ -807,7 +1281,10 @@ class VisaDirectLoadExecutor:
             ["Transaction Type", "Visa Direct Push Funds"],
             ["Debit Amount", f"R {TRANSACTION_CONFIG['amount']:,.2f} ZAR"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
-            ["Beneficiary", f"Visa Card **** {TRANSACTION_CONFIG['target']['card_last4']}"],
+            [
+                "Beneficiary",
+                f"Visa Card **** {TRANSACTION_CONFIG['target']['card_last4']}",
+            ],
             ["Reference", self.trn],
             ["KoreID", self.kore_id],
             ["UETR", self.uetr],
@@ -818,28 +1295,52 @@ class VisaDirectLoadExecutor:
         elements.append(PageBreak())
 
         # === PAGE 4: 12 RELEASE WORKFLOWS ===
-        elements.append(Paragraph("RELEASE WORKFLOWS SUMMARY (12 Workflows)", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "RELEASE WORKFLOWS SUMMARY (12 Workflows)",
+                custom_styles["KoreSubHeader"],
+            )
+        )
         elements.append(Spacer(1, 0.1 * inch))
         wf_data = [["#", "Workflow", "Description", "Status"]]
         for wf in RELEASE_WORKFLOWS:
             wf_data.append([str(wf["id"]), wf["name"], wf["description"], "COMPLETED"])
-        elements.append(self._build_standard_table(wf_data, [pw * 0.06, pw * 0.28, pw * 0.46, pw * 0.2]))
+        elements.append(
+            self._build_standard_table(
+                wf_data, [pw * 0.06, pw * 0.28, pw * 0.46, pw * 0.2]
+            )
+        )
         elements.append(PageBreak())
 
         # === PAGE 5: GFO PROTOCOL (21 OPERATIONS) ===
-        elements.append(Paragraph("GFO PROTOCOL - 21 OPERATIONS", custom_styles["KoreSubHeader"]))
-        elements.append(Paragraph("Operations 14-16 are MANDATORY TAIL OPERATIONS", custom_styles["KoreSmall"]))
+        elements.append(
+            Paragraph("GFO PROTOCOL - 21 OPERATIONS", custom_styles["KoreSubHeader"])
+        )
+        elements.append(
+            Paragraph(
+                "Operations 14-16 are MANDATORY TAIL OPERATIONS",
+                custom_styles["KoreSmall"],
+            )
+        )
         elements.append(Spacer(1, 0.1 * inch))
         gfo_data = [["Op#", "Operation", "Endpoint", "Tail Op", "Status"]]
         for gfo in GFO_OPERATIONS:
             is_tail = gfo["name"] in TAIL_OPERATIONS
             tail_label = "YES - MANDATORY" if is_tail else "No"
-            gfo_data.append([str(gfo["op"]), gfo["name"], gfo["endpoint"], tail_label, "COMPLETED"])
-        elements.append(self._build_standard_table(gfo_data, [pw * 0.07, pw * 0.28, pw * 0.28, pw * 0.2, pw * 0.17]))
+            gfo_data.append(
+                [str(gfo["op"]), gfo["name"], gfo["endpoint"], tail_label, "COMPLETED"]
+            )
+        elements.append(
+            self._build_standard_table(
+                gfo_data, [pw * 0.07, pw * 0.28, pw * 0.28, pw * 0.2, pw * 0.17]
+            )
+        )
         elements.append(PageBreak())
 
         # === PAGE 6: VAULT & LEDGER SYNC ===
-        elements.append(Paragraph("VAULT SYNCHRONIZATION", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("VAULT SYNCHRONIZATION", custom_styles["KoreSubHeader"])
+        )
         vault_data = [
             ["Field", "Value"],
             ["Source Vault", TRANSACTION_CONFIG["source"]["vault_id"]],
@@ -853,15 +1354,25 @@ class VisaDirectLoadExecutor:
         elements.append(self._build_standard_table(vault_data, [pw * 0.4, pw * 0.6]))
         elements.append(Spacer(1, 0.2 * inch))
 
-        elements.append(Paragraph("LEDGER SYNCHRONIZATION (6 Types)", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "LEDGER SYNCHRONIZATION (6 Types)", custom_styles["KoreSubHeader"]
+            )
+        )
         ledger_data = [["Ledger Type", "Status", "Sync Mode"]]
         for lt in LEDGER_TYPES:
             ledger_data.append([lt, "SYNCED_MERGED", "MERGE_SYNC"])
-        elements.append(self._build_standard_table(ledger_data, [pw * 0.4, pw * 0.3, pw * 0.3]))
+        elements.append(
+            self._build_standard_table(ledger_data, [pw * 0.4, pw * 0.3, pw * 0.3])
+        )
         elements.append(PageBreak())
 
         # === PAGE 7: DEEP LEDGER TRACE ===
-        elements.append(Paragraph("DEEP LEDGER TRACE (13 Trace Points)", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "DEEP LEDGER TRACE (13 Trace Points)", custom_styles["KoreSubHeader"]
+            )
+        )
         elements.append(Spacer(1, 0.1 * inch))
         trace_points = [
             ("T1", "Transaction Initiation", "FNB Treasury -> KoreNet Orchestrator"),
@@ -881,24 +1392,36 @@ class VisaDirectLoadExecutor:
         trace_data = [["Point", "Stage", "Details"]]
         for tp in trace_points:
             trace_data.append(list(tp))
-        elements.append(self._build_standard_table(trace_data, [pw * 0.08, pw * 0.3, pw * 0.62]))
+        elements.append(
+            self._build_standard_table(trace_data, [pw * 0.08, pw * 0.3, pw * 0.62])
+        )
         elements.append(PageBreak())
 
         # === PAGE 8: DEEP ROOT TRACE ===
-        elements.append(Paragraph("DEEP ROOT TRACE (10 Layers)", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("DEEP ROOT TRACE (10 Layers)", custom_styles["KoreSubHeader"])
+        )
         elements.append(Spacer(1, 0.1 * inch))
         root_layers = []
         for i in range(1, 11):
-            layer_hash = hashlib.sha256(f"{self.session_id}:L{i}:{self.uetr}".encode()).hexdigest()[:32]
+            layer_hash = hashlib.sha256(
+                f"{self.session_id}:L{i}:{self.uetr}".encode()
+            ).hexdigest()[:32]
             root_layers.append((f"L{i}", f"Root Layer {i}", layer_hash))
         root_data = [["Layer", "Description", "Hash"]]
         for rl in root_layers:
             root_data.append(list(rl))
-        elements.append(self._build_standard_table(root_data, [pw * 0.1, pw * 0.3, pw * 0.6]))
+        elements.append(
+            self._build_standard_table(root_data, [pw * 0.1, pw * 0.3, pw * 0.6])
+        )
         elements.append(PageBreak())
 
         # === PAGE 9: SENDER & RECEIVER LEDGERS ===
-        elements.append(Paragraph("SENDER LEDGER - VERIFIABLE DEBIT", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "SENDER LEDGER - VERIFIABLE DEBIT", custom_styles["KoreSubHeader"]
+            )
+        )
         sender_data = [
             ["Field", "Value"],
             ["Account Name", TRANSACTION_CONFIG["source"]["account_name"]],
@@ -913,10 +1436,17 @@ class VisaDirectLoadExecutor:
         elements.append(self._build_standard_table(sender_data, [pw * 0.35, pw * 0.65]))
         elements.append(Spacer(1, 0.2 * inch))
 
-        elements.append(Paragraph("RECEIVER LEDGER - VERIFIABLE CREDIT", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "RECEIVER LEDGER - VERIFIABLE CREDIT", custom_styles["KoreSubHeader"]
+            )
+        )
         receiver_data = [
             ["Field", "Value"],
-            ["Card Number", f"**** **** **** {TRANSACTION_CONFIG['target']['card_last4']}"],
+            [
+                "Card Number",
+                f"**** **** **** {TRANSACTION_CONFIG['target']['card_last4']}",
+            ],
             ["Network", "Visa Direct"],
             ["Credit Amount", f"R {TRANSACTION_CONFIG['amount']:,.2f} ZAR"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
@@ -924,57 +1454,137 @@ class VisaDirectLoadExecutor:
             ["UETR", self.uetr],
             ["Status", "CREDITED | AVAILABLE | SPENDABLE"],
         ]
-        elements.append(self._build_standard_table(receiver_data, [pw * 0.35, pw * 0.65]))
+        elements.append(
+            self._build_standard_table(receiver_data, [pw * 0.35, pw * 0.65])
+        )
         elements.append(PageBreak())
 
         # === PAGE 10: COMPLIANCE & AML DOCUMENTATION ===
-        elements.append(Paragraph("COMPLIANCE DOCUMENTATION", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("COMPLIANCE DOCUMENTATION", custom_styles["KoreSubHeader"])
+        )
         compliance_items = [
             ("AML Screening", "PASSED", "Anti-Money Laundering check completed"),
-            ("KYC Verification", "VERIFIED", "Know Your Customer verified for Kore Collective"),
+            (
+                "KYC Verification",
+                "VERIFIED",
+                "Know Your Customer verified for Kore Collective",
+            ),
             ("Sanctions Check", "CLEAR", "OFAC/UN/EU sanctions screening clear"),
             ("PEP Screening", "CLEAR", "Politically Exposed Person screening clear"),
-            ("SARB Compliance", "COMPLIANT", "South African Reserve Bank regulations met"),
+            (
+                "SARB Compliance",
+                "COMPLIANT",
+                "South African Reserve Bank regulations met",
+            ),
             ("Basel III", "COMPLIANT", "Capital adequacy requirements satisfied"),
-            ("FATF Standards", "COMPLIANT", "Financial Action Task Force standards met"),
-            ("Visa Network Rules", "COMPLIANT", "Visa Direct operating regulations met"),
-            ("PCI DSS", "COMPLIANT", "Payment Card Industry Data Security Standard met"),
+            (
+                "FATF Standards",
+                "COMPLIANT",
+                "Financial Action Task Force standards met",
+            ),
+            (
+                "Visa Network Rules",
+                "COMPLIANT",
+                "Visa Direct operating regulations met",
+            ),
+            (
+                "PCI DSS",
+                "COMPLIANT",
+                "Payment Card Industry Data Security Standard met",
+            ),
             ("Risk Assessment", "DOMESTIC - LOW", "South Africa domestic card load"),
         ]
         comp_data = [["Check", "Result", "Details"]]
         for ci in compliance_items:
             comp_data.append(list(ci))
-        elements.append(self._build_standard_table(comp_data, [pw * 0.25, pw * 0.2, pw * 0.55]))
+        elements.append(
+            self._build_standard_table(comp_data, [pw * 0.25, pw * 0.2, pw * 0.55])
+        )
         elements.append(Spacer(1, 0.2 * inch))
 
-        elements.append(Paragraph("AML SUPPORTING DOCUMENT PACK", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph("AML SUPPORTING DOCUMENT PACK", custom_styles["KoreSubHeader"])
+        )
         aml_items = [
-            ("AML-001", "Transaction Screening Certificate", f"CERT-AML-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-002", "Source of Funds Declaration", f"CERT-SOF-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-003", "Beneficiary Due Diligence", f"CERT-BDD-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-004", "Risk Assessment Report", f"CERT-RAR-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-005", "Sanctions Screening Certificate", f"CERT-SSC-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-006", "PEP Screening Certificate", f"CERT-PEP-{uuid.uuid4().hex[:8].upper()}"),
-            ("AML-007", "Compliance Officer Approval", f"CERT-COA-{uuid.uuid4().hex[:8].upper()}"),
+            (
+                "AML-001",
+                "Transaction Screening Certificate",
+                f"CERT-AML-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-002",
+                "Source of Funds Declaration",
+                f"CERT-SOF-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-003",
+                "Beneficiary Due Diligence",
+                f"CERT-BDD-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-004",
+                "Risk Assessment Report",
+                f"CERT-RAR-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-005",
+                "Sanctions Screening Certificate",
+                f"CERT-SSC-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-006",
+                "PEP Screening Certificate",
+                f"CERT-PEP-{uuid.uuid4().hex[:8].upper()}",
+            ),
+            (
+                "AML-007",
+                "Compliance Officer Approval",
+                f"CERT-COA-{uuid.uuid4().hex[:8].upper()}",
+            ),
         ]
         aml_data = [["Doc ID", "Document", "Certificate Number"]]
         for ai in aml_items:
             aml_data.append(list(ai))
-        elements.append(self._build_standard_table(aml_data, [pw * 0.15, pw * 0.45, pw * 0.4]))
+        elements.append(
+            self._build_standard_table(aml_data, [pw * 0.15, pw * 0.45, pw * 0.4])
+        )
         elements.append(PageBreak())
 
         # === PAGE 11: DIGITAL SIGNATURES ===
-        elements.append(Paragraph("DIGITAL SIGNATURES - AUTHORIZED SIGNATORIES", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "DIGITAL SIGNATURES - AUTHORIZED SIGNATORIES",
+                custom_styles["KoreSubHeader"],
+            )
+        )
         sig_data = [["Signatory", "Role", "Authority", "Signature Hash"]]
         for s in AUTHORIZED_SIGNATORIES:
-            sig_hash = hashlib.sha256(f"{s['name']}:{self.session_id}:{self.uetr}".encode()).hexdigest()[:24]
+            sig_hash = hashlib.sha256(
+                f"{s['name']}:{self.session_id}:{self.uetr}".encode()
+            ).hexdigest()[:24]
             sig_data.append([s["name"], s["role"], s["authority"], sig_hash])
-        sig_data.append(["Notary Public", "Digital Notarization", "NOTARIAL", hashlib.sha256(f"NOTARY:{self.session_id}".encode()).hexdigest()[:24]])
-        elements.append(self._build_standard_table(sig_data, [pw * 0.22, pw * 0.3, pw * 0.18, pw * 0.3]))
+        sig_data.append(
+            [
+                "Notary Public",
+                "Digital Notarization",
+                "NOTARIAL",
+                hashlib.sha256(f"NOTARY:{self.session_id}".encode()).hexdigest()[:24],
+            ]
+        )
+        elements.append(
+            self._build_standard_table(
+                sig_data, [pw * 0.22, pw * 0.3, pw * 0.18, pw * 0.3]
+            )
+        )
         elements.append(Spacer(1, 0.15 * inch))
 
-        elements.append(Paragraph("BLOCKCHAIN ANCHORING", custom_styles["KoreSubHeader"]))
-        anchor_hash = hashlib.sha256(f"ANCHOR:{self.session_id}:{self.uetr}:{self.kore_id}".encode()).hexdigest()
+        elements.append(
+            Paragraph("BLOCKCHAIN ANCHORING", custom_styles["KoreSubHeader"])
+        )
+        anchor_hash = hashlib.sha256(
+            f"ANCHOR:{self.session_id}:{self.uetr}:{self.kore_id}".encode()
+        ).hexdigest()
         anchor_data = [
             ["Field", "Value"],
             ["Anchor Hash", anchor_hash],
@@ -989,28 +1599,58 @@ class VisaDirectLoadExecutor:
         elements.append(Paragraph("RELEASE CODES", custom_styles["KoreSubHeader"]))
         release_data = [
             ["Code Type", "Value", "PID"],
-            ["Primary PID", f"PID-{uuid.uuid4().hex[:12].upper()}", f"PID-PRI-{uuid.uuid4().hex[:8].upper()}"],
-            ["Secondary PID", f"PID-{uuid.uuid4().hex[:12].upper()}", f"PID-SEC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Verification Hash", hashlib.sha256(f"VERIFY:{self.session_id}".encode()).hexdigest()[:32], "N/A"],
-            ["Release ID", f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}", "N/A"],
-            ["Compliance Cert", f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}", "N/A"],
+            [
+                "Primary PID",
+                f"PID-{uuid.uuid4().hex[:12].upper()}",
+                f"PID-PRI-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Secondary PID",
+                f"PID-{uuid.uuid4().hex[:12].upper()}",
+                f"PID-SEC-{uuid.uuid4().hex[:8].upper()}",
+            ],
+            [
+                "Verification Hash",
+                hashlib.sha256(f"VERIFY:{self.session_id}".encode()).hexdigest()[:32],
+                "N/A",
+            ],
+            [
+                "Release ID",
+                f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
+                "N/A",
+            ],
+            [
+                "Compliance Cert",
+                f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
+                "N/A",
+            ],
         ]
-        elements.append(self._build_standard_table(release_data, [pw * 0.25, pw * 0.5, pw * 0.25]))
+        elements.append(
+            self._build_standard_table(release_data, [pw * 0.25, pw * 0.5, pw * 0.25])
+        )
         elements.append(Spacer(1, 0.15 * inch))
 
-        elements.append(Paragraph("ULL BROADCAST SUMMARY (18 Systems)", custom_styles["KoreSubHeader"]))
+        elements.append(
+            Paragraph(
+                "ULL BROADCAST SUMMARY (18 Systems)", custom_styles["KoreSubHeader"]
+            )
+        )
         ull_data = [["#", "System", "Status"]]
         for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
             ull_data.append([str(i), target, "DELIVERED"])
-        elements.append(self._build_standard_table(ull_data, [pw * 0.08, pw * 0.52, pw * 0.4]))
+        elements.append(
+            self._build_standard_table(ull_data, [pw * 0.08, pw * 0.52, pw * 0.4])
+        )
         elements.append(Spacer(1, 0.3 * inch))
 
-        elements.append(Paragraph(
-            "This document is digitally signed and blockchain-anchored. "
-            "Any unauthorized modification will invalidate the cryptographic seal. "
-            f"Generated: {self.timestamp.isoformat()} | Session: {self.session_id}",
-            custom_styles["KoreSmall"],
-        ))
+        elements.append(
+            Paragraph(
+                "This document is digitally signed and blockchain-anchored. "
+                "Any unauthorized modification will invalidate the cryptographic seal. "
+                f"Generated: {self.timestamp.isoformat()} | Session: {self.session_id}",
+                custom_styles["KoreSmall"],
+            )
+        )
 
         # Build PDF
         try:
@@ -1025,7 +1665,9 @@ class VisaDirectLoadExecutor:
         """Generate JSON documentation as fallback when PDF unavailable."""
         logger.info("Generating JSON documentation fallback...")
         ts = self.timestamp.strftime("%Y%m%d_%H%M%S")
-        json_filename = f"VD_100K_ZAR_{TRANSACTION_CONFIG['target']['card_last4']}_{ts}.json"
+        json_filename = (
+            f"VD_100K_ZAR_{TRANSACTION_CONFIG['target']['card_last4']}_{ts}.json"
+        )
         doc = {
             "document_type": "VISA_DIRECT_CARD_LOAD_CONFIRMATION",
             "generated": self.timestamp.isoformat(),
@@ -1054,18 +1696,39 @@ class VisaDirectLoadExecutor:
                 "tag_72": f"/ACC/VISA DIRECT PUSH FUNDS /ACK/REQUEST ACKNOWLEDGMENT /UETR/{self.uetr}",
             },
             "release_workflows": [wf["name"] for wf in RELEASE_WORKFLOWS],
-            "gfo_operations": [{"op": g["op"], "name": g["name"], "is_tail": g["name"] in TAIL_OPERATIONS} for g in GFO_OPERATIONS],
+            "gfo_operations": [
+                {
+                    "op": g["op"],
+                    "name": g["name"],
+                    "is_tail": g["name"] in TAIL_OPERATIONS,
+                }
+                for g in GFO_OPERATIONS
+            ],
             "ledger_sync": {lt: "SYNCED_MERGED" for lt in LEDGER_TYPES},
-            "vault_sync": {"source": TRANSACTION_CONFIG["source"]["vault_id"], "master": "MASTER-VAULT-KORENET", "status": "MERGED"},
+            "vault_sync": {
+                "source": TRANSACTION_CONFIG["source"]["vault_id"],
+                "master": "MASTER-VAULT-KORENET",
+                "status": "MERGED",
+            },
             "ull_broadcast": {t: "DELIVERED" for t in ULL_BROADCAST_TARGETS},
             "compliance": {
-                "aml": "PASSED", "kyc": "VERIFIED", "sanctions": "CLEAR",
-                "pep": "CLEAR", "sarb": "COMPLIANT", "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT", "visa_rules": "COMPLIANT", "pci_dss": "COMPLIANT",
+                "aml": "PASSED",
+                "kyc": "VERIFIED",
+                "sanctions": "CLEAR",
+                "pep": "CLEAR",
+                "sarb": "COMPLIANT",
+                "basel_iii": "COMPLIANT",
+                "fatf": "COMPLIANT",
+                "visa_rules": "COMPLIANT",
+                "pci_dss": "COMPLIANT",
             },
             "signatories": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "audit_trail_count": len(self.audit_trail),
-            "results": {k: {"success": v.get("success", False)} for k, v in self.results.items() if isinstance(v, dict)},
+            "results": {
+                k: {"success": v.get("success", False)}
+                for k, v in self.results.items()
+                if isinstance(v, dict)
+            },
         }
         with open(json_filename, "w") as f:
             json.dump(doc, f, indent=2, default=str)
@@ -1143,7 +1806,9 @@ class VisaDirectLoadExecutor:
             "audit_trail_entries": len(self.audit_trail),
         }
 
-        summary_file = f"VD_100K_ZAR_summary_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        summary_file = (
+            f"VD_100K_ZAR_summary_{self.timestamp.strftime('%Y%m%d_%H%M%S')}.json"
+        )
         with open(summary_file, "w") as f:
             json.dump(summary, f, indent=2, default=str)
 
@@ -1158,15 +1823,23 @@ class VisaDirectLoadExecutor:
         logger.info(f"  UETR:            {self.uetr}")
         logger.info(f"  TRN:             {self.trn}")
         logger.info(f"  Amount:          R {TRANSACTION_CONFIG['amount']:,.2f} ZAR")
-        logger.info(f"  Card:            **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}")
+        logger.info(
+            f"  Card:            **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}"
+        )
         success_count = sum(1 for e in self.audit_trail if e["status"] == "COMPLETED")
         fail_count = sum(1 for e in self.audit_trail if e["status"] == "FAILED")
-        logger.info(f"  Steps:           15/15 executed ({success_count} succeeded, {fail_count} failed)")
+        logger.info(
+            f"  Steps:           15/15 executed ({success_count} succeeded, {fail_count} failed)"
+        )
         logger.info(f"  Workflows:       {len(RELEASE_WORKFLOWS)}/12 executed")
-        logger.info(f"  GFO Operations:  {len(GFO_OPERATIONS)}/21 executed (3 tail ops)")
+        logger.info(
+            f"  GFO Operations:  {len(GFO_OPERATIONS)}/21 executed (3 tail ops)"
+        )
         logger.info(f"  Ledgers Synced:  {len(LEDGER_TYPES)}/6")
         logger.info(f"  ULL Broadcast:   {len(ULL_BROADCAST_TARGETS)}/18 systems")
-        logger.info(f"  Master Vault:    {'MERGE_SYNCED' if self.results.get('step_15', {}).get('success') else 'PENDING'}")
+        logger.info(
+            f"  Master Vault:    {'MERGE_SYNCED' if self.results.get('step_15', {}).get('success') else 'PENDING'}"
+        )
         logger.info(f"  Documentation:   {doc_file}")
         logger.info(f"  Summary:         {summary_file}")
         logger.info(f"  Elapsed:         {elapsed:.2f}s")
@@ -1177,9 +1850,15 @@ class VisaDirectLoadExecutor:
 
 if __name__ == "__main__":
     logger.info("Starting R100,000 ZAR Visa Direct Load Execution")
-    logger.info(f"Target Card: **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}")
-    logger.info(f"Source: {TRANSACTION_CONFIG['source']['account_name']} ({TRANSACTION_CONFIG['source']['bank']})")
-    logger.info(f"Amount: R {TRANSACTION_CONFIG['amount']:,.2f} {TRANSACTION_CONFIG['currency']}")
+    logger.info(
+        f"Target Card: **** **** **** {TRANSACTION_CONFIG['target']['card_last4']}"
+    )
+    logger.info(
+        f"Source: {TRANSACTION_CONFIG['source']['account_name']} ({TRANSACTION_CONFIG['source']['bank']})"
+    )
+    logger.info(
+        f"Amount: R {TRANSACTION_CONFIG['amount']:,.2f} {TRANSACTION_CONFIG['currency']}"
+    )
     logger.info("")
 
     executor = VisaDirectLoadExecutor()

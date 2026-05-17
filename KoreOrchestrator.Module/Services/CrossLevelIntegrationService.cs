@@ -33,18 +33,32 @@ public class CrossLevelIntegrationService : ICrossLevelIntegrationService
         
         try
         {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.PostAsJsonAsync($"{integrationEndpoint}/execute", new { currentLevel, parameters }, cancellationToken);
+            var client = _httpClientFactory.CreateClient("CrossLevel");
+            using var response = await client.PostAsJsonAsync($"{integrationEndpoint}/execute", new { currentLevel, parameters }, cancellationToken);
             if (response.IsSuccessStatusCode)
             {
-                _logger.LogInformation("Cross-level integrations executed successfully for level {Level}", currentLevel);
+                var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                var integrations = System.Text.Json.JsonSerializer.Deserialize<List<CrossLevelIntegration>>(content,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                
+                if (integrations != null && integrations.Count > 0)
+                {
+                    _logger.LogInformation("Cross-level integrations executed successfully for level {Level}: {Count} integrations", currentLevel, integrations.Count);
+                    return integrations;
+                }
+                
+                _logger.LogInformation("Cross-level integrations executed for level {Level} but returned empty result set", currentLevel);
+            }
+            else
+            {
+                _logger.LogWarning("Cross-level integration service returned {StatusCode} for level {Level}", response.StatusCode, currentLevel);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to execute cross-level integrations via API");
+            _logger.LogError(ex, "Cross-level integration service unavailable for level {Level}", currentLevel);
         }
-        
-        return new List<CrossLevelIntegration>(); // Production: empty list return
+
+        return new List<CrossLevelIntegration>();
     }
 }

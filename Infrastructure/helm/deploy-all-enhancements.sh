@@ -5,7 +5,7 @@ set -euo pipefail
 NAMESPACE="korenet"
 BATCH_SIZE=8
 REGISTRY="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 VALUES_FILE="Infrastructure/helm/cross-integration-values.yaml"
 MONITORING_VALUES="Infrastructure/helm/monitoring-stack-values.yaml"
 

@@ -6,7 +6,7 @@ metadata:
   labels:
     app: korenet
     component: carbon-energy
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   carbon-energy-config.json: |
     {
@@ -169,7 +169,7 @@ data:
       },
       "spotCommodityExchange": {
         "name": "KoreNet Spot Commodity Exchange",
-        "version": "77.7.7",
+        "version": "7.7.7",
         "enabled": true,
         "tradingEngine": {
           "orderMatching": "fifo_price_time_priority",

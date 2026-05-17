@@ -104,6 +104,12 @@ keyVault:
     - objectName: "LICK-SIGNING-TOKEN"
       objectType: secret
       envVar: "LICK_SIGNING_TOKEN"
+    - objectName: "JWT-BEARER"
+      objectType: secret
+      envVar: "JWT_BEARER"
+    - objectName: "HSM-SIGNING-KEY-NAME"
+      objectType: secret
+      envVar: "HSM_SIGNING_KEY_NAME"
 
 istio:
   enabled: false
@@ -113,25 +119,30 @@ istio:
     host: umbrella.korenet.cloud
 
 # -----------------------------------------------------------------
-# Cluster: akskoreneet  |  Region: eastus  |  Single-cluster setup
-# Static IPs locked to MC_korenetprod_akskoreneet_eastus
+# ingress-nginx moved to regional values files (values-eastus.yaml,
+# values-southafricanorth.yaml) to avoid eastus-specific LB IP and
+# resource group annotation bleeding into other clusters.
 # -----------------------------------------------------------------
-
-ingress-nginx:
-  controller:
-    service:
-      loadBalancerIP: "172.191.98.135"
-      annotations:
-        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
 
 global:
   environment: "production"
   region: "eastus"
-  imageTag: "77.7.7"
+  imageTag: "20260429-live1"
   namespace: "korenet-umbrella"
+  # Key Vault CSI binding uses the node-attached UAMI
+  # `azurekeyvaultsecretsprovider-akskoreneet` (clientId 71ab2b92-...).
+  # Previous value ce73af7e-... was the KoreNet-Deploy AAD app registration
+  # (not a UAMI), which the secrets-store CSI driver cannot resolve and
+  # caused all SA pods to fail MountVolume with "Identity not found".
   workloadIdentity:
-    clientId: "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288"
+    clientId: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+  azure:
+    clientSecret: "AiY8Q~K36goLV4VPEKcq-TbJY8geyOnRrt8v-czo"
+  database:
+    connectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    postgresConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
+    ledgerFinalityConnectionString: "Host=korenetprog.postgres.database.azure.com;Database=korenet_ledger_finality;Port=5432;Username=bryanadmin;Password=S!exy!@#12345;SSL Mode=Require;"
   messageBus:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs="
 
@@ -159,8 +170,20 @@ ingress:
 bitcoin-node:
   enabled: true
   image:
-    repository: bitcoin/bitcoin
-    tag: "25.0"
+    repository: korenetsacr.azurecr.io/korebtc-node
+    tag: "27.0-1.0.0"
+  podSecurityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    fsGroup: 1000
+  securityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    runAsGroup: 0
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    capabilities:
+      drop: []
   persistence:
     enabled: true
     size: "16384Gi"
@@ -179,6 +202,9 @@ bitcoin-node:
     rpcpassword: "korenet-btc-rpc-prod"
     maxconnections: 125
     dbcache: 8192
+  # Clear corrupt blocks on next start (auto-skips if block data is healthy)
+  clearCorruptBlocks: true
+  command: []
 
 globalmeshDashboard:
   enabled: true
@@ -293,9 +319,51 @@ sentinel-ledger-finality:
 sentinel-worker:
   metrics:
     enabled: false
+
+# Portal image tag overrides — only tag available in ACR is 3.0.0
+card-pairing-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
+
+cards-portal:
+  image:
+    tag: "3.0.0"
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+    fsGroup: 0
+  securityContext:
+    capabilities:
+      drop: []
+    readOnlyRootFilesystem: false
+    allowPrivilegeEscalation: true
+    runAsNonRoot: false
+    runAsUser: 0
 sovereign-core:
   metrics:
     enabled: false
 treasury:
   metrics:
     enabled: false
+
+# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+kbtcnode:
+  enabled: false
+
+
+korechain-besu:
+  keyVault:
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    clientId: ""
+    useVMManagedIdentity: "true"

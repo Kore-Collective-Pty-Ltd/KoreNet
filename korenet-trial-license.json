@@ -20,7 +20,7 @@
   "modules": {
     "KoreCard": {
       "enabled": true,
-      "version": "77.7.7",
+      "version": "7.7.7",
       "features": [
         "card_issuance",
         "card_pairing",

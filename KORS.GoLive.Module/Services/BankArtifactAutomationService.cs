@@ -60,8 +60,8 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
                 $"{orchestratorUrl}/api/v1/artifacts/missing", ct);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("[SECTION 11] Orchestrator returned HTTP {StatusCode} for artifacts/missing — proceeding with empty list", response.StatusCode);
-                missingItems = new List<MissingArtifactItem>();
+                throw new InvalidOperationException(
+                    $"Artifact discovery returned HTTP {response.StatusCode}.");
             }
             else
             {
@@ -72,8 +72,8 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
         }
         catch (HttpRequestException ex)
         {
-            _logger.LogWarning(ex, "[SECTION 11] Orchestrator unreachable for artifacts/missing — proceeding with empty list");
-            missingItems = new List<MissingArtifactItem>();
+            _logger.LogError(ex, "[SECTION 11] Orchestrator unreachable for artifacts/missing — FAIL CLOSED");
+            throw new InvalidOperationException("Orchestrator unreachable for missing artifact discovery.", ex);
         }
 
         _logger.LogInformation("[SECTION 11] Found {Count} missing artifacts to request", missingItems.Count);
@@ -138,8 +138,14 @@ public class BankArtifactAutomationService : IBankArtifactAutomationService
         var response = await _httpClient.PostAsync(
             $"{orchestratorUrl}/api/v1/artifacts/request", requestContent, ct);
 
-        var status = response.IsSuccessStatusCode ? ArtifactRequestStatuses.SENT : ArtifactRequestStatuses.FAILED;
-        var errorMessage = response.IsSuccessStatusCode ? null : $"HTTP {response.StatusCode}";
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Artifact request {requestId} returned HTTP {response.StatusCode}.");
+        }
+
+        var status = ArtifactRequestStatuses.SENT;
+        var errorMessage = (string?)null;
 
         var request = new ArtifactRequest(
             RequestId: requestId,

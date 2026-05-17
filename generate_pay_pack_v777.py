@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PAY PACK V77.7.7 - Citibank NY 1M USD to Funamu General Company Limited
+PAY PACK V7.7.7 - Citibank NY 1M USD to Funamu General Company Limited
 Comprehensive 22-page financial documentation with Citibank sender branding
 """
 
@@ -134,7 +134,7 @@ def main():
         canvas.drawCentredString(A4[0]/2, 0.12*inch, 'Digital Signatures: BW Maiden Governor | General Benjii | Kore Society Sovereign DAO | Notary Public')
         
         canvas.setFont('Helvetica', 5)
-        canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v77.7.7')
+        canvas.drawRightString(A4[0] - 0.5*inch, 0.5*inch, 'KoreNet Omega Ultra v7.7.7')
         
         canvas.restoreState()
 
@@ -184,7 +184,7 @@ def main():
     value_date = tx['value_date']
 
     # PAGE 1: TRANSACTION DETAILS
-    story.append(Paragraph('PAY PACK V77.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
+    story.append(Paragraph('PAY PACK V7.7.7 - COMPREHENSIVE DOCUMENTATION', styles['SectionTitle']))
     story.append(Paragraph('OMNIFINAL-MX T+0 SETTLEMENT - CITIBANK NY TREASURY', styles['SubHeader']))
     story.append(Spacer(1, 0.1*inch))
 
@@ -220,7 +220,7 @@ def main():
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.15*inch))
-    story.append(Paragraph(f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v77.7.7', styles['FooterText']))
+    story.append(Paragraph(f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v7.7.7', styles['FooterText']))
     story.append(PageBreak())
 
     # PAGE 2: ORIGINATOR DETAILS
@@ -650,7 +650,7 @@ KAMPALA, UGANDA
     black_lines = [
         "+" + "="*74 + "+",
         "|  SWIFT ALLIANCE LITE2 - KORENET SETTLEMENT NODE                          |",
-        "|  KoreNet Enterprise System v77.7.7 - Kore Collective (Pty) Ltd            |",
+        "|  KoreNet Enterprise System v7.7.7 - Kore Collective (Pty) Ltd            |",
         "+" + "="*74 + "+",
         "|  MESSAGE TYPE: MT103 SINGLE CUSTOMER CREDIT TRANSFER                     |",
         "|  DIRECTION: OUTGOING                                                     |",
@@ -947,15 +947,15 @@ KAMPALA, UGANDA
     table.setStyle(table_style)
     story.append(table)
     story.append(Spacer(1, 0.3*inch))
-    story.append(Paragraph('END OF PAY PACK V77.7.7 - COMPREHENSIVE DOCUMENTATION', styles['FooterText']))
-    story.append(Paragraph(f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v77.7.7', styles['FooterText']))
+    story.append(Paragraph('END OF PAY PACK V7.7.7 - COMPREHENSIVE DOCUMENTATION', styles['FooterText']))
+    story.append(Paragraph(f'Generated: {timestamp.isoformat()} | KoreNet Omega Ultra v7.7.7', styles['FooterText']))
     story.append(Paragraph('Kore Collective (Pty) Ltd | Reg: 2020/118214/07', styles['FooterText']))
 
     # Build PDF
     doc.build(story, onFirstPage=create_page_template, onLaterPages=create_page_template)
 
     print("=" * 80)
-    print("PAY PACK V77.7.7 GENERATION COMPLETED (REFRESHED)")
+    print("PAY PACK V7.7.7 GENERATION COMPLETED (REFRESHED)")
     print("=" * 80)
     print(f"\nPDF: {output_path}")
     print(f"\nPages: 23 (includes African Rails Sync)")

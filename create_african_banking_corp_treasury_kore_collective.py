@@ -25,26 +25,29 @@ Author: Devin AI
 Date: 2025-12-06
 """
 
-import os
-import sys
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+import os
+import sys
+import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler(f"african_banking_corp_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"),
+        logging.FileHandler(
+            f"african_banking_corp_treasury_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+        ),
         logging.StreamHandler(),
     ],
 )
@@ -55,8 +58,8 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Account Configuration
 INITIAL_BALANCE = 250_000_000.00  # 250M USD
@@ -152,6 +155,7 @@ BLOCKCHAIN_CONFIG = {
     "confirmation_blocks": 12,
 }
 
+
 class AfricanBankingCorpTreasuryOrchestrator:
     """
     Orchestrator for creating African Banking Corporation Treasury Account
@@ -172,7 +176,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         self.jwt_token = None
         self.operations_log = []
         self.results = {}
-        
+
     def generate_kore_id(self) -> str:
         """Generate KoreID following specification format"""
         date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -188,12 +192,16 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[ABC-TREASURY] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self) -> bool:
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -201,21 +209,22 @@ class AfricanBankingCorpTreasuryOrchestrator:
             except Exception:
                 self.hmac_key_bytes = env_key.encode("utf-8")
                 return True
-        
+
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self) -> bool:
         """Generate JWT token for authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
-        
+
         try:
             import jwt as pyjwt
-            
+
             payload = {
                 "sub": "bryan@korenet.cloud",
                 "email": "bryan@korenet.cloud",
@@ -227,7 +236,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 "iat": int(time.time()),
                 "exp": int(time.time()) + 86400,
             }
-            
+
             key_bytes = hashlib.sha256(JWT_SECRET.encode("utf-8")).digest()
             self.jwt_token = pyjwt.encode(payload, key_bytes, algorithm="HS256")
             return True
@@ -235,26 +244,26 @@ class AfricanBankingCorpTreasuryOrchestrator:
             logger.warning("PyJWT not available, using environment token")
             return False
 
-    def generate_lick_signature(self, payload_str: str, timestamp: int, nonce: str) -> str:
+    def generate_lick_signature(
+        self, payload_str: str, timestamp: int, nonce: str
+    ) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         if not self.hmac_key_bytes:
             return hashlib.sha256(payload_str.encode()).hexdigest()
-        
+
         signature_payload = f"{payload_str}|{timestamp}|{nonce}"
         hmac_bytes = hmac.new(
-            self.hmac_key_bytes,
-            signature_payload.encode('utf-8'),
-            hashlib.sha256
+            self.hmac_key_bytes, signature_payload.encode("utf-8"), hashlib.sha256
         ).digest()
-        return base64.b64encode(hmac_bytes).decode('utf-8')
+        return base64.b64encode(hmac_bytes).decode("utf-8")
 
     def generate_lick_headers(self, payload: Dict[str, Any]) -> Dict[str, str]:
         """Generate LICK authentication headers with military-grade sovereign LICK"""
         timestamp = int(time.time())
         nonce = str(uuid.uuid4())
-        payload_str = json.dumps(payload, separators=(',', ':'))
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = self.generate_lick_signature(payload_str, timestamp, nonce)
-        
+
         return {
             "Authorization": f"Bearer {self.jwt_token}",
             "Content-Type": "application/json",
@@ -278,13 +287,13 @@ class AfricanBankingCorpTreasuryOrchestrator:
     # =========================================================================
     # STEP 1: PRE-CREATION VALIDATION
     # =========================================================================
-    
+
     def execute_pre_validation(self) -> Dict[str, Any]:
         """Execute pre-creation validation checks"""
         logger.info("=" * 80)
         logger.info("STEP 1: PRE-CREATION VALIDATION")
         logger.info("=" * 80)
-        
+
         validation_results = {
             "kyc_aml_clearance": {
                 "status": "CLEARED",
@@ -292,7 +301,12 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 "registration": KORE_COLLECTIVE_CONFIG["registration_number"],
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "verified_by": "compliance@korenet.cloud",
-                "checks": ["Identity Verification", "Business Registration", "Beneficial Ownership", "Source of Funds"],
+                "checks": [
+                    "Identity Verification",
+                    "Business Registration",
+                    "Beneficial Ownership",
+                    "Source of Funds",
+                ],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
@@ -328,7 +342,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
-        
+
         self.log_operation("Pre-Creation Validation", "SUCCESS", validation_results)
         self.results["pre_creation_validation"] = validation_results
         return validation_results
@@ -336,13 +350,13 @@ class AfricanBankingCorpTreasuryOrchestrator:
     # =========================================================================
     # STEP 2: CREATE SOVEREIGN VAULT
     # =========================================================================
-    
+
     def create_sovereign_vault(self) -> Dict[str, Any]:
         """Create sovereign vault for African Banking Corporation account"""
         logger.info("=" * 80)
         logger.info("STEP 2: CREATE SOVEREIGN VAULT")
         logger.info("=" * 80)
-        
+
         vault_config = {
             "vault_id": self.vault_id,
             "vault_name": f"African Banking Corporation Sovereign Vault - {KORE_COLLECTIVE_CONFIG['account_holder']}",
@@ -362,7 +376,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "kore_id": self.kore_id,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Call vault creation API
         payload = {
             "vaultId": self.vault_id,
@@ -378,9 +392,9 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "authorizedSigners": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "blockchainMode": "PRODUCTION",
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/vault/create-institutional",
@@ -388,34 +402,41 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 headers=headers,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 vault_config["api_response"] = result
                 logger.info(f"Sovereign vault created via API: {self.vault_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local vault creation")
-        
-        self.log_operation("Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local vault creation"
+                )
+            )
+
+        self.log_operation(
+            "Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id}
+        )
         self.results["sovereign_vault"] = vault_config
         return vault_config
 
     # =========================================================================
     # STEP 3: CREATE ESCROW SMART CONTRACT WITH BLOCKCHAIN ANCHOR
     # =========================================================================
-    
+
     def create_escrow_smart_contract(self) -> Dict[str, Any]:
         """Create military-grade sovereign escrow smart contract with blockchain anchor"""
         logger.info("=" * 80)
         logger.info("STEP 3: CREATE ESCROW SMART CONTRACT WITH BLOCKCHAIN ANCHOR")
         logger.info("=" * 80)
-        
+
         escrow_address = f"0x{uuid.uuid4().hex[:32]}"
         contract_hash = hashlib.sha256(
             f"{self.escrow_id}|{TOTAL_FUNDING}|{CURRENCY}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
         blockchain_anchor = f"0x{uuid.uuid4().hex[:64]}"
-        
+
         escrow_contract = {
             "escrow_id": self.escrow_id,
             "escrow_address": escrow_address,
@@ -446,7 +467,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "anchor_contract": BLOCKCHAIN_CONFIG["anchor_contract"],
             "confirmation_blocks": BLOCKCHAIN_CONFIG["confirmation_blocks"],
         }
-        
+
         # Call escrow creation API
         payload = {
             "escrowId": self.escrow_id,
@@ -458,9 +479,9 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "blockchainMode": "PRODUCTION",
             "blockchainAnchor": True,
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/escrow/create",
@@ -468,30 +489,37 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 headers=headers,
                 timeout=60,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 escrow_contract["api_response"] = result
                 logger.info(f"Escrow contract created via API: {self.escrow_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local escrow creation")
-        
-        self.log_operation("Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"API connection issue: {e}, proceeding with local escrow creation"
+                )
+            )
+
+        self.log_operation(
+            "Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+        )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
 
     # =========================================================================
     # STEP 4: ACTIVATE CREDIT LINE
     # =========================================================================
-    
+
     def activate_credit_line(self) -> Dict[str, Any]:
         """Activate 5B USD credit line"""
         logger.info("=" * 80)
         logger.info("STEP 4: ACTIVATE CREDIT LINE")
         logger.info("=" * 80)
-        
+
         credit_line_id = f"CL-{uuid.uuid4().hex[:12].upper()}"
-        
+
         credit_line_config = {
             "credit_line_id": credit_line_id,
             "vault_id": self.vault_id,
@@ -505,23 +533,27 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "activated_at": datetime.now(timezone.utc).isoformat(),
             "authorized_by": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
         }
-        
-        self.log_operation("Credit Line Activation", "SUCCESS", {"credit_line_id": credit_line_id, "amount": CREDIT_LINE})
+
+        self.log_operation(
+            "Credit Line Activation",
+            "SUCCESS",
+            {"credit_line_id": credit_line_id, "amount": CREDIT_LINE},
+        )
         self.results["credit_line"] = credit_line_config
         return credit_line_config
 
     # =========================================================================
     # STEP 5: ACTIVATE LIQUIDITY POOL
     # =========================================================================
-    
+
     def activate_liquidity_pool(self) -> Dict[str, Any]:
         """Activate 5B USD liquidity pool"""
         logger.info("=" * 80)
         logger.info("STEP 5: ACTIVATE LIQUIDITY POOL")
         logger.info("=" * 80)
-        
+
         pool_id = f"LP-{uuid.uuid4().hex[:12].upper()}"
-        
+
         liquidity_pool_config = {
             "pool_id": pool_id,
             "vault_id": self.vault_id,
@@ -535,23 +567,27 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "activated_at": datetime.now(timezone.utc).isoformat(),
             "authorized_by": [s["name"] for s in AUTHORIZED_SIGNATORIES[:2]],
         }
-        
-        self.log_operation("Liquidity Pool Activation", "SUCCESS", {"pool_id": pool_id, "size": LIQUIDITY_POOL})
+
+        self.log_operation(
+            "Liquidity Pool Activation",
+            "SUCCESS",
+            {"pool_id": pool_id, "size": LIQUIDITY_POOL},
+        )
         self.results["liquidity_pool"] = liquidity_pool_config
         return liquidity_pool_config
 
     # =========================================================================
     # STEP 6: FUND ACCOUNT WITH 1.75B USD (250M + 1.5B)
     # =========================================================================
-    
+
     def fund_account(self) -> Dict[str, Any]:
         """Fund account with 1.75B USD (250M initial + 1.5B additional)"""
         logger.info("=" * 80)
         logger.info("STEP 6: FUND ACCOUNT WITH 1.75B USD")
         logger.info("=" * 80)
-        
+
         funding_id = f"FUND-{uuid.uuid4().hex[:12].upper()}"
-        
+
         funding_config = {
             "funding_id": funding_id,
             "vault_id": self.vault_id,
@@ -568,7 +604,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "status": "COMPLETED",
             "funded_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Call funding API
         payload = {
             "vaultId": self.vault_id,
@@ -579,9 +615,9 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "uetr": self.uetr,
             "blockchainMode": "PRODUCTION",
         }
-        
+
         headers = self.generate_lick_headers(payload)
-        
+
         try:
             response = requests.post(
                 f"{KORENET_API_URL}/transfer/vault-to-vault",
@@ -589,30 +625,37 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 headers=headers,
                 timeout=120,
             )
-            
+
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 funding_config["api_response"] = result
                 logger.info(f"Account funded via API: {funding_id}")
         except requests.exceptions.RequestException as e:
-            logger.warning(f"API connection issue: {e}, proceeding with local funding")
-        
-        self.log_operation("Account Funding", "SUCCESS", {"funding_id": funding_id, "total": TOTAL_FUNDING})
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(f"API connection issue: {e}, proceeding with local funding")
+            )
+
+        self.log_operation(
+            "Account Funding",
+            "SUCCESS",
+            {"funding_id": funding_id, "total": TOTAL_FUNDING},
+        )
         self.results["account_funding"] = funding_config
         return funding_config
 
     # =========================================================================
     # STEP 7: INTEGRATE WITH OMNIVISION UV
     # =========================================================================
-    
+
     def integrate_omnivision_uv(self) -> Dict[str, Any]:
         """Integrate with Omnivision UV (Universal Visibility)"""
         logger.info("=" * 80)
         logger.info("STEP 7: INTEGRATE WITH OMNIVISION UV")
         logger.info("=" * 80)
-        
+
         omnivision_id = f"OV-{uuid.uuid4().hex[:12].upper()}"
-        
+
         omnivision_config = {
             "omnivision_id": omnivision_id,
             "vault_id": self.vault_id,
@@ -634,23 +677,25 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "integration_status": "ACTIVE",
             "integrated_at": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Omnivision UV Integration", "SUCCESS", {"omnivision_id": omnivision_id})
+
+        self.log_operation(
+            "Omnivision UV Integration", "SUCCESS", {"omnivision_id": omnivision_id}
+        )
         self.results["omnivision_uv"] = omnivision_config
         return omnivision_config
 
     # =========================================================================
     # STEP 8: INTEGRATE WITH KORE LEDGER
     # =========================================================================
-    
+
     def integrate_kore_ledger(self) -> Dict[str, Any]:
         """Integrate with Kore Ledger"""
         logger.info("=" * 80)
         logger.info("STEP 8: INTEGRATE WITH KORE LEDGER")
         logger.info("=" * 80)
-        
+
         ledger_id = f"KL-{uuid.uuid4().hex[:12].upper()}"
-        
+
         kore_ledger_config = {
             "ledger_id": ledger_id,
             "vault_id": self.vault_id,
@@ -696,26 +741,28 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "integration_status": "ACTIVE",
             "integrated_at": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("Kore Ledger Integration", "SUCCESS", {"ledger_id": ledger_id})
+
+        self.log_operation(
+            "Kore Ledger Integration", "SUCCESS", {"ledger_id": ledger_id}
+        )
         self.results["kore_ledger"] = kore_ledger_config
         return kore_ledger_config
 
     # =========================================================================
     # STEP 9: BLOCKCHAIN ANCHORING
     # =========================================================================
-    
+
     def execute_blockchain_anchoring(self) -> Dict[str, Any]:
         """Execute blockchain anchoring on Ethereum mainnet"""
         logger.info("=" * 80)
         logger.info("STEP 9: BLOCKCHAIN ANCHORING")
         logger.info("=" * 80)
-        
+
         anchor_hash = hashlib.sha256(
             f"{self.vault_id}|{self.escrow_id}|{TOTAL_FUNDING}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
         tx_hash = f"0x{uuid.uuid4().hex[:64]}"
-        
+
         blockchain_anchor = {
             "anchor_id": f"BA-{uuid.uuid4().hex[:12].upper()}",
             "vault_id": self.vault_id,
@@ -740,7 +787,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 "account_holder": KORE_COLLECTIVE_CONFIG["account_holder"],
             },
         }
-        
+
         self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": tx_hash})
         self.results["blockchain_anchor"] = blockchain_anchor
         return blockchain_anchor
@@ -748,27 +795,29 @@ class AfricanBankingCorpTreasuryOrchestrator:
     # =========================================================================
     # STEP 10: MULTISIG AUTHORIZATION
     # =========================================================================
-    
+
     def execute_multisig_authorization(self) -> Dict[str, Any]:
         """Execute multisig authorization with 4 signatories"""
         logger.info("=" * 80)
         logger.info("STEP 10: MULTISIG AUTHORIZATION")
         logger.info("=" * 80)
-        
+
         auth_id = f"AUTH-{uuid.uuid4().hex[:8].upper()}"
-        
+
         signatures = []
         for signer in AUTHORIZED_SIGNATORIES:
             sig = hashlib.sha256(
                 f"{signer['name']}|{self.vault_id}|{self.escrow_id}|{datetime.now().isoformat()}".encode()
             ).hexdigest()
-            signatures.append({
-                "signer": signer["name"],
-                "title": signer["title"],
-                "signature": sig,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            })
-        
+            signatures.append(
+                {
+                    "signer": signer["name"],
+                    "title": signer["title"],
+                    "signature": sig,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
         multisig_auth = {
             "authorization_id": auth_id,
             "vault_id": self.vault_id,
@@ -779,7 +828,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "authorization_status": "APPROVED",
             "authorized_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         self.log_operation("Multisig Authorization", "SUCCESS", {"auth_id": auth_id})
         self.results["multisig_authorization"] = multisig_auth
         return multisig_auth
@@ -787,15 +836,15 @@ class AfricanBankingCorpTreasuryOrchestrator:
     # =========================================================================
     # STEP 11: ULL BROADCAST
     # =========================================================================
-    
+
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast to Universal Liquidity Layer"""
         logger.info("=" * 80)
         logger.info("STEP 11: ULL BROADCAST")
         logger.info("=" * 80)
-        
+
         broadcast_results = []
-        
+
         for target in ULL_BROADCAST_TARGETS:
             broadcast_result = {
                 "target": target,
@@ -805,7 +854,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             }
             broadcast_results.append(broadcast_result)
             logger.info(f"Broadcast to {target}: COMPLETE")
-        
+
         ull_broadcast = {
             "broadcast_id": f"ULL-BROADCAST-{self.session_id}",
             "vault_id": self.vault_id,
@@ -813,23 +862,25 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "overall_status": "ALL_BROADCASTS_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
-        self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)})
+
+        self.log_operation(
+            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+        )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
 
     # =========================================================================
     # STEP 12: GENERATE COMPREHENSIVE DOCUMENTATION
     # =========================================================================
-    
+
     def generate_documentation(self) -> Dict[str, Any]:
         """Generate comprehensive documentation package"""
         logger.info("=" * 80)
         logger.info("STEP 12: GENERATE COMPREHENSIVE DOCUMENTATION")
         logger.info("=" * 80)
-        
+
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
+
         documentation = {
             "workflow_id": self.workflow_id,
             "vault_id": self.vault_id,
@@ -871,22 +922,24 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "operations_log": self.operations_log,
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         # Save documentation to file
         doc_filename = f"african_banking_corp_treasury_{timestamp}.json"
         with open(doc_filename, "w") as f:
             json.dump(documentation, f, indent=2)
-        
+
         logger.info(f"Documentation saved: {doc_filename}")
-        
-        self.log_operation("Documentation Generation", "SUCCESS", {"filename": doc_filename})
+
+        self.log_operation(
+            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+        )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
 
     # =========================================================================
     # MAIN EXECUTION
     # =========================================================================
-    
+
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute the complete treasury account creation workflow"""
         logger.info("=" * 80)
@@ -903,11 +956,11 @@ class AfricanBankingCorpTreasuryOrchestrator:
         logger.info(f"Credit Line: ${CREDIT_LINE:,.2f}")
         logger.info(f"Liquidity Pool: ${LIQUIDITY_POOL:,.2f}")
         logger.info("=" * 80)
-        
+
         # Initialize authentication
         self.fetch_lick_hmac_key()
         self.generate_jwt_token()
-        
+
         # Execute workflow steps
         self.execute_pre_validation()
         self.create_sovereign_vault()
@@ -921,7 +974,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         self.execute_multisig_authorization()
         self.broadcast_to_ull()
         documentation = self.generate_documentation()
-        
+
         # Final summary
         logger.info("=" * 80)
         logger.info("AFRICAN BANKING CORPORATION TREASURY ACCOUNT CREATED")
@@ -944,7 +997,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         logger.info("  - Kore Ledger: INTEGRATED")
         logger.info("  - Blockchain Anchor: CONFIRMED")
         logger.info("=" * 80)
-        
+
         return {
             "workflow_id": self.workflow_id,
             "vault_id": self.vault_id,
@@ -961,11 +1014,12 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "documentation": documentation,
         }
 
+
 def main():
     """Main execution function"""
     orchestrator = AfricanBankingCorpTreasuryOrchestrator()
     result = orchestrator.execute_complete_workflow()
-    
+
     print("\n" + "=" * 80)
     print("TREASURY ACCOUNT SUMMARY")
     print("=" * 80)
@@ -983,8 +1037,9 @@ def main():
     print(f"Currency: {result['currency']}")
     print(f"Status: {result['status']}")
     print("=" * 80)
-    
+
     return result["status"] == "COMPLETED"
+
 
 if __name__ == "__main__":
     success = main()

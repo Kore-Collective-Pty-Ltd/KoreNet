@@ -50,8 +50,8 @@ KORE_COLLECTIVE = {
     "vat_number": "4567890123",
     "company_type": "Private Company",
     "industry": "Financial Technology / Digital Asset Custody",
-    "website": "https://korecollective.io",
-    "email": "compliance@korecollective.io",
+    "website": "https://korecollective.korenet.cloud",
+    "email": "compliance@korecollective.korenet.cloud",
     "phone": "+27 11 784 0000"
 }
 
@@ -326,8 +326,8 @@ def create_header_footer(canvas_obj, doc):
     canvas_obj.setFont("Helvetica", 8)
     canvas_obj.setFillColor(colors.grey)
     canvas_obj.drawString(72, 45, "1 Sandton Drive, Sandton, Johannesburg, 2196, South Africa")
-    canvas_obj.drawCentredString(A4[0] / 2, 45, "compliance@korecollective.io | +27 11 784 0000")
-    canvas_obj.drawRightString(A4[0] - 72, 45, "https://korecollective.io")
+    canvas_obj.drawCentredString(A4[0] / 2, 45, "compliance@korecollective.korenet.cloud | +27 11 784 0000")
+    canvas_obj.drawRightString(A4[0] - 72, 45, "https://korecollective.korenet.cloud")
     
     # Footer line
     canvas_obj.setStrokeColor(colors.grey)

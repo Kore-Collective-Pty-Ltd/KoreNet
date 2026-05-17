@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
@@ -28,7 +28,7 @@ ENV DOTNET_RUNNING_IN_CONTAINER=true
 
 LABEL org.opencontainers.image.title="KoreNet JPM Regulator Hologram"
 LABEL org.opencontainers.image.description="Multi-Jurisdiction Regulatory Compliance Engine"
-LABEL org.opencontainers.image.version="77.7.7"
+LABEL org.opencontainers.image.version="7.7.7"
 LABEL org.opencontainers.image.vendor="Kore Collective Pty Ltd"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "azureaifoundry.fullname" . }}
-  labels:
-    {{- include "azureaifoundry.labels" . | nindent 4 }}
+  labels: {{ include "azureaifoundry.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "azureaifoundry.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "azureaifoundry.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "azureaifoundry.selectorLabels" . | nindent 8 }}
+      labels: {{ include "azureaifoundry.selectorLabels" . | nindent 8 }}
     spec:
       containers:
       - name: {{ .Chart.Name }}
@@ -31,18 +28,6 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: http
-          initialDelaySeconds: 15
-          periodSeconds: 5
         env:
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -104,6 +89,31 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-servicebus-connection-string
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-tenant-id
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-id
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: azure-client-secret
+          - name: ConnectionStrings__PostgresConnection
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
+          - name: POSTGRES_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: postgres-connection-string
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration

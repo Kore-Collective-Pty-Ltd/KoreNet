@@ -14,7 +14,7 @@ namespace Common.Fabric.Services
     /// <summary>
     /// Omega Ultra Sovereign Edition - Bank Officer Letter Generation Service
     /// Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// Generates per-bank officer letters with 4-signatory requirement
     /// </summary>
     public interface IOmegaUltraLetterService
@@ -290,7 +290,7 @@ namespace Common.Fabric.Services
                 "General Benjii - Military Signatory",
                 "Notary Public - Legal Witness",
                 "",
-                "Version 77.7.7 - GLOBALLY ACTIVATED"
+                "Version 7.7.7 - GLOBALLY ACTIVATED"
             };
 
             var contentStream = new StringBuilder();
@@ -470,7 +470,7 @@ namespace Common.Fabric.Services
             sb.AppendLine();
             sb.AppendLine("**Kore Collective Pty Ltd**");
             sb.AppendLine("*Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*");
-            sb.AppendLine("*Version 77.7.7 - GLOBALLY ACTIVATED*");
+            sb.AppendLine("*Version 7.7.7 - GLOBALLY ACTIVATED*");
 
             return sb.ToString();
         }
@@ -579,7 +579,7 @@ _____________________________
 
 **Kore Collective Pty Ltd**
 *Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator*
-*Version 77.7.7 - GLOBALLY ACTIVATED*
+*Version 7.7.7 - GLOBALLY ACTIVATED*
 ";
         }
     }

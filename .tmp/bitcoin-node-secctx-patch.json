@@ -1,0 +1,25 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "securityContext": {
+          "fsGroup": 1000
+        },
+        "containers": [
+          {
+            "name": "bitcoin-node",
+            "securityContext": {
+              "runAsNonRoot": false,
+              "runAsUser": 0,
+              "runAsGroup": 0,
+              "capabilities": {
+                "drop": []
+              },
+              "readOnlyRootFilesystem": false
+            }
+          }
+        ]
+      }
+    }
+  }
+}

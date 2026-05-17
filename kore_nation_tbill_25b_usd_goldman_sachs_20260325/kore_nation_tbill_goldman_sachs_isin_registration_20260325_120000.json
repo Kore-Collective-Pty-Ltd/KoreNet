@@ -1,6 +1,6 @@
 {
   "isin_registration": {
-    "isin": "ZAKN2TBILL57",
+    "isin": "ZA38141GKN30",
     "status": "REGISTERED",
     "registration_date": "2026-03-25",
     "instrument_type": "TREASURY_BILL",
@@ -12,14 +12,21 @@
     "issuer": "Kore Collective Pty Ltd",
     "issuer_country": "ZA",
     "currency": "USD",
-    "isin_check_digit": "7",
-    "cusip": "KN2TBILL5",
-    "cusip_check_digit": "5",
+    "isin_check_digit": "0",
+    "cusip": "38141GKN3",
+    "cusip_check_digit": "3",
     "isin_cusip_cross_reference": "VALID",
     "numbering_agency": "STRATE (Pty) Ltd",
     "numbering_agency_country": "South Africa",
     "anna_dsb_registered": true,
-    "anna_dsb_status": "ACTIVE"
+    "anna_dsb_status": "ACTIVE",
+    "cins": "S3814GK29",
+    "cins_status": "REGISTERED",
+    "cins_numbering_agency": "Standard & Poor's CUSIP Service Bureau",
+    "validation": {
+      "cins_valid": true,
+      "cins_cusip_cross_reference": true
+    }
   },
   "registration_databases": {
     "anna_dsb": {
@@ -40,15 +47,18 @@
     },
     "clearstream": {
       "status": "REGISTERED",
-      "searchable": true
+      "searchable": true,
+      "cins": "S3814GK29"
     },
     "euroclear": {
       "status": "REGISTERED",
-      "searchable": true
+      "searchable": true,
+      "cins": "S3814GK29"
     },
     "binance": {
       "status": "REGISTERED",
-      "searchable": true
+      "searchable": true,
+      "cins": "S3814GK29"
     },
     "dtcc": {
       "status": "REGISTERED",
@@ -86,5 +96,17 @@
       "status": "REGISTERED",
       "searchable": true
     }
+  },
+  "custodial_depository": {
+    "custodian": "Banco Santander, S.A.",
+    "custodian_swift": "BSCHESMMXXX",
+    "custodian_lei": "5493006QMFDDMYWIAM13",
+    "custodian_address": "Ciudad Grupo Santander, 28660 Boadilla del Monte, Madrid, Spain",
+    "custodian_jurisdiction": "Spain",
+    "custodian_regulator": "Banco de Espana / Comision Nacional del Mercado de Valores (CNMV)",
+    "custodian_type": "COMMERCIAL_BANK",
+    "depository_account": "SANT-CUST-EDSA-TBILL-25B-001",
+    "custody_status": "ACTIVE",
+    "custody_type": "FULL_CUSTODY_AND_DEPOSITORY"
   }
 }

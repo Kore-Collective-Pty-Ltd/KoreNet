@@ -29,13 +29,13 @@ info:
   version: 4.1.0
   contact:
     name: KoreNet Sentinel Security Team
-    url: https://sentinel.korenet.com/support
-    email: security@korenet.com
+    url: https://sentinel.korenet.cloud/support
+    email: security@korenet.cloud
 
 servers:
-  - url: https://sentinel.korenet.com/api/v4
+  - url: https://sentinel.korenet.cloud/api/v4
     description: Production security monitoring
-  - url: https://staging-sentinel.korenet.com/api/v4
+  - url: https://staging-sentinel.korenet.cloud/api/v4
     description: Staging security environment
 
 security:

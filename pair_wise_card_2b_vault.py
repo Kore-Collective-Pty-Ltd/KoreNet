@@ -3,7 +3,7 @@
 import json
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 import urllib3
@@ -230,7 +230,7 @@ def main():
     """Main execution function"""
     print("ðŸš€ WISE CARD VAULT PAIRING & FUNDING")
     print("=" * 60)
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"Operation: Pair Wise card with 2B vault + 3M GBP funding")
     print(f"Cardholder: {CARD_DETAILS['cardholderName']}")
     print("=" * 60)

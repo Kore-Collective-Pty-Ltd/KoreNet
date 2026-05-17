@@ -5,7 +5,7 @@
 The LICK Sovereign Onboarding Kit is a comprehensive enterprise-grade system for onboarding sovereign entities with full JWT zero-trust enforcement, certificate automation, SLA tracking, and Postman automation.
 
 **Owner**: General Benjii Command Center  
-**Version**: 77.7.7  
+**Version**: 7.7.7  
 **Repository**: Kore-Collective-Pty-Ltd/KoreNet
 
 ## Features
@@ -218,11 +218,11 @@ Content-Type: application/json
 
 ```bash
 # Build the container image
-docker build -t korenetsacr.azurecr.io/licksovereign:77.7.7 -f LICKSovereign.Module/Dockerfile .
+docker build -t korenetsacr.azurecr.io/licksovereign:7.7.7 -f LICKSovereign.Module/Dockerfile .
 
 # Push to Azure Container Registry
 az acr login --name korenetsacr
-docker push korenetsacr.azurecr.io/licksovereign:77.7.7
+docker push korenetsacr.azurecr.io/licksovereign:7.7.7
 ```
 
 ### Deploy with Helm
@@ -233,7 +233,7 @@ helm upgrade --install licksovereign \
   ./Infrastructure/helm/korenet-umbrella/charts/licksovereign \
   --namespace default \
   --create-namespace \
-  --set image.tag=77.7.7
+  --set image.tag=7.7.7
 
 # Verify deployment
 kubectl get pods -l app.kubernetes.io/name=licksovereign

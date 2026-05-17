@@ -24,14 +24,13 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 KORENET_API_BASE = "https://api.korenet.cloud/api/v1"
 WISE_API_BASE = "https://api.transferwise.com"
 
-WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN", ""))
+WISE_API_TOKEN = os.getenv("WISE_API", os.getenv("WISE_API_TOKEN"))
 WISE_PROFILE_ID = 70201339  # Numeric ID for Infinite Power Systems, LLC
-JWT_SECRET = os.getenv("JWT_SECRET", "")
-BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME", "")
-BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD", "")
+JWT_SECRET = os.environ["JWT_SECRET"]
+BTC_RPC_USER = os.getenv("BITCOIN_RPC_USERNAME")
+BTC_RPC_PASSWORD = os.getenv("BITCOIN_RPC_PASSWORD")
 
-LICK_HMAC_KEY_B64 = os.getenv("KORE_LICK_HMAC_KEY", "")
-LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
+LICK_HMAC_KEY_B64 = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()LICK_HMAC_KEY = base64.b64decode(LICK_HMAC_KEY_B64)
 
 BITCOIN_POD = "bitcoin-core-0"
 BITCOIN_NAMESPACE = "bitcoin-core"
@@ -154,7 +153,7 @@ def execute_btc_transfer(payment):
     sync_result = exec_bitcoin_cli(["getblockchaininfo"])
     if sync_result["success"]:
         try:
-            sync_info = json.loads(sync_result["data"])
+            sync_info = json.loads(sync_result.get("data", None))
             blocks = sync_info.get("blocks", 0)
             headers = sync_info.get("headers", 0)
             ibd = sync_info.get("initialblockdownload", True)
@@ -176,7 +175,7 @@ def execute_btc_transfer(payment):
     wallets_result = exec_bitcoin_cli(["listwallets"])
     if wallets_result["success"]:
         try:
-            wallets = json.loads(wallets_result["data"])
+            wallets = json.loads(wallets_result.get("data", None))
             print(f"   Loaded wallets: {wallets}")
             if not wallets:
                 print(f"⚠️  WARNING: No wallet loaded")
@@ -188,7 +187,7 @@ def execute_btc_transfer(payment):
     balance_result = exec_bitcoin_cli(["getbalance"])
     if balance_result["success"]:
         try:
-            balance = float(balance_result["data"])
+            balance = float(balance_result.get("data", None))
             print(f"💰 Wallet Balance: {balance} BTC")
             if balance < payment["amount"]:
                 print(
@@ -200,7 +199,7 @@ def execute_btc_transfer(payment):
                 }
         except:
             print(f"⚠️  Could not parse balance: {balance_result['data']}")
-            return {"success": False, "error": balance_result["data"]}
+            return {"success": False, "error": balance_result.get("data", None)}
     else:
         print(f"❌ Balance check failed: {balance_result['error']}")
         return {"success": False, "error": balance_result["error"]}
@@ -217,7 +216,7 @@ def execute_btc_transfer(payment):
     result = exec_bitcoin_cli(cmd_args)
 
     if result["success"]:
-        txid = result["data"]
+        txid = result.get("data", None)
         print(f"✅ BITCOIN TRANSACTION BROADCASTED!")
         print(f"   TXID: {txid}")
         print(f"   Explorer: https://mempool.space/tx/{txid}")

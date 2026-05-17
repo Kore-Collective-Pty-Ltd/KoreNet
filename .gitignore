@@ -1,9 +1,12 @@
-mnmbm
+
 !.github/workflows/*.yml
 # AKS Client Certificates - NEVER commit private keys!
+# APK build artifacts (too large for GitHub, stored locally)
 # Backup files (to prevent merge conflict marker CI failures)
 # Backup files created by automated merge-marker removal
+# Bidvest/BCA vault output directories
 # Binary files
+# Blackstone NcD Final Pack — timestamped test-run directories (not production)
 # Built frontend artifacts
 # CLI tools and exports
 # Compressed archives (per user policy)
@@ -11,20 +14,30 @@ mnmbm
 # Exclude compressed tar archives
 # Exclude production MT199 PDFs
 # Exclude tgz files from all PRs
-# Blackstone NcD Final Pack — timestamped test-run directories (not production)
-blackstone_ncd_final_pack_4pack_*/
 # Execution logs and production artifacts
 # Generated escrow settlement documentation
+# Global central bank vault output (too large for git - generate on demand)
+# Helm chart packages
+# Kore ecosystem NCD output directories (generate on demand)
 # Large binary files
 # Node.js dependencies
+# Payment artifacts (transaction-specific generated files)
 # Production credentials - NEVER commit
 # Python cache
 # Python cache directories
+# Python virtual environment
+# Script execution results (contain sensitive data)
 # Settlement documentation files (can contain decorative separators that trigger false positive conflict marker detection)
+# Standard Bank officer assignment script output
+# MT199 SWIFT trace output (contain PII and sensitive transaction data)
+mt199_trace_bozeman_pnc_*/
+# Wells Fargo Kore ops1 onboarding and ACH execution output (contain secrets/sensitive data)
+**/*.tgz
 **/Chart.lock
 **/bin/
 **/obj/
 **/publish/
+*.apk
 *.backup
 *.bak
 *.crt
@@ -51,6 +64,7 @@ blackstone_ncd_final_pack_4pack_*/
 *.suo
 *.tar
 *.tar.gz
+*.tfplan
 *.tfstate
 *.tfstate.backup
 *.tgz
@@ -69,108 +83,122 @@ blackstone_ncd_final_pack_4pack_*/
 .installed.cfg
 .terraform.lock.hcl
 .terraform/
+.venv/
 .vs/
 Chart.lock
-PRODUCTION_MT199_*.pdf
-SentinelCLI/bin/
-SentinelCLI/obj/
-WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
-__pycache__/
-appsettings.Development.json
-build/
-cli-exports/
-configure-production-credentials.sh
-credentials/
-<<<<<<< HEAD
-develop-eggs/
-dist/
-downloads/
-eggs/
-escrow_settlement_*.json
-frontend/build/
-kip_out/
-kip_out_*/
-ucc_deed_kip_pack_*/
-unified_global_release_resync_*/
-global_comprehensive_release_*/
-kubeconfig-*.yaml
-kubectl
-lib/
-lib64/
-node_modules/
-nostro_settlement_*.json
-packages/
-parts/
-sdist/
-secrets/
-var/
-wheels/
-*.tgz
-**/*.tgz
-transaction_repair_summary_*.json
-live_repair_execution.log
-deep_payment_diagnostic_report_*.json
-diagnostic_output*.log
-diagnostic_final_output.log
-credit_line_activations/
-citibank_ny_confirmations/
-jpmorgan_chase_forced_credits_*/
-*.tgz
-jpmorgan_chase_post_settlement_*/
-*.tgz
-
-# Script execution results (contain sensitive data)
-abn_amro_*_results_*.json
-
-# Payment artifacts (transaction-specific generated files)
-payment_artifacts/
-
-# Helm chart packages
-*.tfplan
-tfplan
-bofa_treasury_10m_kairos_mx_t0_*/
-jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
-fedaykin_50k_eur_currency_cloud_*/
-payment_confirmations/
-
-# Global central bank vault output (too large for git - generate on demand)
-global_central_bank_vault_documents_*/
-# Bidvest/BCA vault output directories
-bidvest_bca_vault_documents_*/
-# APK build artifacts (too large for GitHub, stored locally)
-apk-builds/
-*.apk
-wwwroot/mobile/*.apk
 Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
-Infrastructure/helm/korenet-umbrella/charts/stripehook/values.yaml
-Infrastructure/helm/KoreNet-umbrella/charts/verify/values.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/_helpers.tpl
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/deployment.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/ingress.yaml
 Infrastructure/helm/KoreNet-umbrella/charts/verify/templates/service.yaml
-standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
-kore_operations_output/
-
-# Standard Bank officer assignment script output
-std_bank_officers_*.log
-standard_bank_officers_assignment_*.json
+Infrastructure/helm/KoreNet-umbrella/charts/verify/values.yaml
+Infrastructure/helm/korenet-umbrella/charts/stripehook/values.yaml
+PRODUCTION_MT199_*.pdf
+SentinelCLI/bin/
+SentinelCLI/obj/
 Standard_Bank_Officers_Assignment_*.pdf
-
-# Wells Fargo Kore ops1 onboarding and ACH execution output (contain secrets/sensitive data)
-kore_ops1_onboarding_*/
-kore_ops1_ach_media_law_*/
-mtls_config_status_*.json
-kore_ops1_onboarding_*.log
-kore_ops1_ach_media_law_*.log
-
-# Kore ecosystem NCD output directories (generate on demand)
+WellsFargo_*_Comprehensive_KIP_Report_Pack_*.pdf
+__pycache__/
+abn_amro_*_results_*.json
+apk-builds/
+appsettings.Development.json
+bidvest_bca_vault_documents_*/
+blackstone_ncd_final_pack_4pack_*/
+bofa_treasury_10m_kairos_mx_t0_*/
+build/
+citibank_ny_confirmations/
+cli-exports/
+configure-production-credentials.sh
+credentials/
+credit_line_activations/
+deep_payment_diagnostic_report_*.json
+develop-eggs/
+diagnostic_final_output.log
+diagnostic_output*.log
+dist/
+downloads/
+eggs/
+escrow_settlement_*.json
+fedaykin_50k_eur_currency_cloud_*/
+fnb_payment_documents_*/
+frontend/build/
+global_central_bank_vault_documents_*/
+genesis_master_output/
+investec_payment_documents_*/
+Kore_Collective_Bank_Windhoek_Reopen_Onboarding_*/
+Kore_Collective_Investec_Onboarding_*/
+Kore_Collective_Investec_Ops_Package_*/
+global_comprehensive_release_*/
+jpm_treasury_12m_media_law_iolta_fedwire_t0_*/
+jpmorgan_chase_forced_credits_*/
+jpmorgan_chase_post_settlement_*/
+kip_out/
+kip_out_*/
 kore_ecosystem_corporate_ncds_*/
-
-# Python virtual environment
-.venv/
-=======
-node_modules
->>>>>>> azure/devin/1752434612-fabric-data-fixes
-Infrastructure/helm/KoreNet-umbrella/charts/quest/templates/ingress.yaml
-
+kore_operations_output/
+kore_ops1_ach_media_law_*.log
+kore_ops1_ach_media_law_*/
+kore_ops1_onboarding_*.log
+kore_ops1_onboarding_*/
+kubeconfig-*.yaml
+kubectl
+lib/
+lib64/
+live_repair_execution.log
+mnmbm
+mtls_config_status_*.json
+node_modules/
+nostro_settlement_*.json
+packages/
+parts/
+payment_artifacts/
+artifacts/citibank_pacs008/
+payment_confirmations/
+sdist/
+secrets/
+standard_bank_officers_assignment_*.json
+standard_bank_payment_documents_*/
+standard_bank_treasury_jungjuruti_4_1b_zar_consolidated_*/
+std_bank_officers_*.log
 stubs.txt
+*.tgz
+tfplan
+transaction_repair_summary_*.json
+ucc_deed_kip_pack_*/
+unified_global_release_resync_*/
+var/
+wheels/
+wwwroot/mobile/*.apk
+*.csproj.lscache
+
+# --- Whitepaper branded PDF assets (tracked) ---
+!docs/whitepapers/pdf/
+!docs/whitepapers/pdf/*.pdf
+!docs/whitepapers/infographics/
+!docs/whitepapers/infographics/*.svg
+!docs/whitepapers/assets/
+!docs/whitepapers/assets/*.png
+!docs/whitepapers/build/
+!docs/whitepapers/build/*.py
+docs/whitepapers/build/_staging/
+docs/whitepapers/build/_courses_staging/
+docs/whitepapers/build/courses/_worker_prompts/
+docs/whitepapers/build/_atlas_staging/
+docs/whitepapers/build/_prospectus_staging/
+docs/whitepapers/build/__pycache__/
+docs/whitepapers/build/content/__pycache__/
+!docs/whitepapers/atlas/
+!docs/whitepapers/atlas/*.pdf
+!docs/whitepapers/courses_pdf/
+!docs/whitepapers/courses_pdf/**/*.pdf
+!docs/whitepapers/prospectus/
+!docs/whitepapers/prospectus/*.pdf
+!docs/whitepapers/assets/heroes/
+!docs/whitepapers/assets/heroes/*.png
+!docs/whitepapers/build/content/
+!docs/whitepapers/build/content/*.py
+depository_notifications_*/
+bloomberg_notifications_*/
+
+# Global sovereign binder output (generated on demand)
+global_sovereign_binder_output/

@@ -6,9 +6,9 @@ metadata:
     name: koreid-deals
     app.kubernetes.io/name: koreid-deals
     app.kubernetes.io/part-of: korenet
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: kubectl
   annotations:
     description: "KoreID Transaction Portal — deals.korenet.cloud"
-    contact: "ops@korenet.cloud"
+    contact: "acbops@korenet.cloud"
     environment: "production"

@@ -45,21 +45,21 @@ channels:
   microservice-comm:
     description: "Primary channel for inter-microservice communication"
     orderers:
-      - orderer0.korenet.com
-      - orderer1.korenet.com
-      - orderer2.korenet.com
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
+      - orderer2.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer2.korenet.com:
+      peer2.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -69,15 +69,15 @@ channels:
   transaction-channel:
     description: "Dedicated channel for transaction processing microservices"
     orderers:
-      - orderer0.korenet.com
-      - orderer1.korenet.com
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -87,15 +87,15 @@ channels:
   settlement-channel:
     description: "Dedicated channel for settlement processing microservices"
     orderers:
-      - orderer0.korenet.com
-      - orderer1.korenet.com
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -105,15 +105,15 @@ channels:
   compliance-channel:
     description: "Dedicated channel for compliance and audit microservices"
     orderers:
-      - orderer0.korenet.com
-      - orderer1.korenet.com
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -123,19 +123,19 @@ channels:
   notification-channel:
     description: "Channel for service notifications and events"
     orderers:
-      - orderer0.korenet.com
+      - orderer0.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer2.korenet.com:
+      peer2.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -145,15 +145,15 @@ channels:
   krpt-channel:
     description: "Dedicated channel for KRPT automation and triggers"
     orderers:
-      - orderer0.korenet.com
-      - orderer1.korenet.com
+      - orderer0.korenet.cloud
+      - orderer1.korenet.cloud
     peers:
-      peer0.korenet.com:
+      peer0.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
         eventSource: true
-      peer1.korenet.com:
+      peer1.korenet.cloud:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -166,13 +166,13 @@ organizations:
     
     # Certificate Authorities
     certificateAuthorities:
-      - ca.korenet.com
+      - ca.korenet.cloud
     
     # Organizational peers
     peers:
-      - peer0.korenet.com
-      - peer1.korenet.com
-      - peer2.korenet.com
+      - peer0.korenet.cloud
+      - peer1.korenet.cloud
+      - peer2.korenet.cloud
     
     # Admin users
     adminPrivateKeyPEM:
@@ -182,13 +182,13 @@ organizations:
 
 # Orderer definitions
 orderers:
-  orderer0.korenet.com:
-    url: orderer0.korenet.com:7050
+  orderer0.korenet.cloud:
+    url: orderer0.korenet.cloud:7050
     
     # gRPC options
     grpcOptions:
-      ssl-target-name-override: orderer0.korenet.com
-      hostnameOverride: orderer0.korenet.com
+      ssl-target-name-override: orderer0.korenet.cloud
+      hostnameOverride: orderer0.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -197,14 +197,14 @@ orderers:
     
     # TLS CA certificate
     tlsCACerts:
-      path: /etc/fabric/certs/orderers/orderer0.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/orderers/orderer0.korenet.cloud/tls/ca.crt
   
-  orderer1.korenet.com:
-    url: orderer1.korenet.com:7050
+  orderer1.korenet.cloud:
+    url: orderer1.korenet.cloud:7050
     
     grpcOptions:
-      ssl-target-name-override: orderer1.korenet.com
-      hostnameOverride: orderer1.korenet.com
+      ssl-target-name-override: orderer1.korenet.cloud
+      hostnameOverride: orderer1.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -212,14 +212,14 @@ orderers:
       allow-insecure: false
     
     tlsCACerts:
-      path: /etc/fabric/certs/orderers/orderer1.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/orderers/orderer1.korenet.cloud/tls/ca.crt
   
-  orderer2.korenet.com:
-    url: orderer2.korenet.com:7050
+  orderer2.korenet.cloud:
+    url: orderer2.korenet.cloud:7050
     
     grpcOptions:
-      ssl-target-name-override: orderer2.korenet.com
-      hostnameOverride: orderer2.korenet.com
+      ssl-target-name-override: orderer2.korenet.cloud
+      hostnameOverride: orderer2.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -227,17 +227,17 @@ orderers:
       allow-insecure: false
     
     tlsCACerts:
-      path: /etc/fabric/certs/orderers/orderer2.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/orderers/orderer2.korenet.cloud/tls/ca.crt
 
 # Peer definitions
 peers:
-  peer0.korenet.com:
-    url: peer0.korenet.com:7051
+  peer0.korenet.cloud:
+    url: peer0.korenet.cloud:7051
     
     # gRPC options
     grpcOptions:
-      ssl-target-name-override: peer0.korenet.com
-      hostnameOverride: peer0.korenet.com
+      ssl-target-name-override: peer0.korenet.cloud
+      hostnameOverride: peer0.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -246,14 +246,14 @@ peers:
     
     # TLS CA certificate
     tlsCACerts:
-      path: /etc/fabric/certs/peers/peer0.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/peers/peer0.korenet.cloud/tls/ca.crt
   
-  peer1.korenet.com:
-    url: peer1.korenet.com:7051
+  peer1.korenet.cloud:
+    url: peer1.korenet.cloud:7051
     
     grpcOptions:
-      ssl-target-name-override: peer1.korenet.com
-      hostnameOverride: peer1.korenet.com
+      ssl-target-name-override: peer1.korenet.cloud
+      hostnameOverride: peer1.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -261,14 +261,14 @@ peers:
       allow-insecure: false
     
     tlsCACerts:
-      path: /etc/fabric/certs/peers/peer1.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/peers/peer1.korenet.cloud/tls/ca.crt
   
-  peer2.korenet.com:
-    url: peer2.korenet.com:7051
+  peer2.korenet.cloud:
+    url: peer2.korenet.cloud:7051
     
     grpcOptions:
-      ssl-target-name-override: peer2.korenet.com
-      hostnameOverride: peer2.korenet.com
+      ssl-target-name-override: peer2.korenet.cloud
+      hostnameOverride: peer2.korenet.cloud
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
@@ -276,12 +276,12 @@ peers:
       allow-insecure: false
     
     tlsCACerts:
-      path: /etc/fabric/certs/peers/peer2.korenet.com/tls/ca.crt
+      path: /etc/fabric/certs/peers/peer2.korenet.cloud/tls/ca.crt
 
 # Certificate Authority definitions
 certificateAuthorities:
-  ca.korenet.com:
-    url: ca.korenet.com:7054
+  ca.korenet.cloud:
+    url: ca.korenet.cloud:7054
     
     # CA certificate
     tlsCACerts:
@@ -298,38 +298,38 @@ certificateAuthorities:
 # Entity matchers for dynamic discovery
 entityMatchers:
   peer:
-    - pattern: (\w*)peer0.korenet.com(\w*)
-      urlSubstitutionExp: peer0.korenet.com:7051
-      sslTargetOverrideUrlSubstitutionExp: peer0.korenet.com
-      mappedHost: peer0.korenet.com
+    - pattern: (\w*)peer0.korenet.cloud(\w*)
+      urlSubstitutionExp: peer0.korenet.cloud:7051
+      sslTargetOverrideUrlSubstitutionExp: peer0.korenet.cloud
+      mappedHost: peer0.korenet.cloud
     
-    - pattern: (\w*)peer1.korenet.com(\w*)
-      urlSubstitutionExp: peer1.korenet.com:7051
-      sslTargetOverrideUrlSubstitutionExp: peer1.korenet.com
-      mappedHost: peer1.korenet.com
+    - pattern: (\w*)peer1.korenet.cloud(\w*)
+      urlSubstitutionExp: peer1.korenet.cloud:7051
+      sslTargetOverrideUrlSubstitutionExp: peer1.korenet.cloud
+      mappedHost: peer1.korenet.cloud
     
-    - pattern: (\w*)peer2.korenet.com(\w*)
-      urlSubstitutionExp: peer2.korenet.com:7051
-      sslTargetOverrideUrlSubstitutionExp: peer2.korenet.com
-      mappedHost: peer2.korenet.com
+    - pattern: (\w*)peer2.korenet.cloud(\w*)
+      urlSubstitutionExp: peer2.korenet.cloud:7051
+      sslTargetOverrideUrlSubstitutionExp: peer2.korenet.cloud
+      mappedHost: peer2.korenet.cloud
   
   orderer:
-    - pattern: (\w*)orderer0.korenet.com(\w*)
-      urlSubstitutionExp: orderer0.korenet.com:7050
-      sslTargetOverrideUrlSubstitutionExp: orderer0.korenet.com
-      mappedHost: orderer0.korenet.com
+    - pattern: (\w*)orderer0.korenet.cloud(\w*)
+      urlSubstitutionExp: orderer0.korenet.cloud:7050
+      sslTargetOverrideUrlSubstitutionExp: orderer0.korenet.cloud
+      mappedHost: orderer0.korenet.cloud
     
-    - pattern: (\w*)orderer1.korenet.com(\w*)
-      urlSubstitutionExp: orderer1.korenet.com:7050
-      sslTargetOverrideUrlSubstitutionExp: orderer1.korenet.com
-      mappedHost: orderer1.korenet.com
+    - pattern: (\w*)orderer1.korenet.cloud(\w*)
+      urlSubstitutionExp: orderer1.korenet.cloud:7050
+      sslTargetOverrideUrlSubstitutionExp: orderer1.korenet.cloud
+      mappedHost: orderer1.korenet.cloud
     
-    - pattern: (\w*)orderer2.korenet.com(\w*)
-      urlSubstitutionExp: orderer2.korenet.com:7050
-      sslTargetOverrideUrlSubstitutionExp: orderer2.korenet.com
-      mappedHost: orderer2.korenet.com
+    - pattern: (\w*)orderer2.korenet.cloud(\w*)
+      urlSubstitutionExp: orderer2.korenet.cloud:7050
+      sslTargetOverrideUrlSubstitutionExp: orderer2.korenet.cloud
+      mappedHost: orderer2.korenet.cloud
   
   certificateAuthority:
-    - pattern: (\w*)ca.korenet.com(\w*)
-      urlSubstitutionExp: ca.korenet.com:7054
-      mappedHost: ca.korenet.com
+    - pattern: (\w*)ca.korenet.cloud(\w*)
+      urlSubstitutionExp: ca.korenet.cloud:7054
+      mappedHost: ca.korenet.cloud

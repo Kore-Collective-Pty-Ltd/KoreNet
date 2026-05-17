@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0e1a"/>
+      <stop offset="1" stop-color="#0f1a2e"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5c648"/>
+      <stop offset="1" stop-color="#e09a2b"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#30d670"/>
+      <stop offset="1" stop-color="#1ea75a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4cc9f0"/>
+      <stop offset="1" stop-color="#3a86ff"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9d4edd"/>
+      <stop offset="1" stop-color="#5a189a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e8eef7"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f5c648"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="1600" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="600" y="80" text-anchor="middle" fill="#ffffff" font-size="44" font-weight="700">Receiving a KoreNet Payment</text>
+  <text x="600" y="120" text-anchor="middle" fill="#9ab2d4" font-size="22">Your money is yours from minute one — even before the banks settle</text>
+  <line x1="100" y1="150" x2="1100" y2="150" stroke="#27314a" stroke-width="1"/>
+
+  <!-- Step 1: payment arrives -->
+  <g transform="translate(60,200)">
+    <rect width="1080" height="170" rx="14" fill="#131a2c" stroke="#26314d" stroke-width="1"/>
+    <circle cx="60" cy="85" r="32" fill="url(#blue)"/>
+    <text x="60" y="95" text-anchor="middle" fill="#0a0e1a" font-size="32" font-weight="700">1</text>
+    <text x="120" y="55" fill="#ffffff" font-size="24" font-weight="600">A payment leaves a KoreNet rail to your bank account</text>
+    <text x="120" y="90" fill="#c8d3e8" font-size="16">SWIFT MT103/MT202, RTGS, vault egress, or on-chain transfer.</text>
+    <text x="120" y="115" fill="#c8d3e8" font-size="16">KoreNet's KMA layer resolves your destination bank account to a wallet paired to that account.</text>
+    <text x="120" y="142" fill="#7d92b8" font-size="14" font-style="italic">Resolution fails closed — if KMA can't resolve, the mint aborts safely. No tokens are sent to addresses no one controls.</text>
+  </g>
+
+  <line x1="600" y1="380" x2="600" y2="420" stroke="#e8eef7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: tokens minted -->
+  <g transform="translate(60,430)">
+    <rect width="1080" height="200" rx="14" fill="#131a2c" stroke="#26314d" stroke-width="1"/>
+    <circle cx="60" cy="100" r="32" fill="url(#gold)"/>
+    <text x="60" y="110" text-anchor="middle" fill="#0a0e1a" font-size="32" font-weight="700">2</text>
+    <text x="120" y="55" fill="#ffffff" font-size="24" font-weight="600">Mirror tokens are minted into your wallet — instantly</text>
+    <text x="120" y="90" fill="#c8d3e8" font-size="16">1 KorePaymentMirror token = 1 unit of the payment currency.</text>
+    <text x="120" y="115" fill="#c8d3e8" font-size="16">A receipt NFT (UETR + sender + amount + rail) is also minted as your on-chain audit trail.</text>
+    <g transform="translate(120,135)">
+      <rect width="380" height="42" rx="8" fill="#1d2a47"/>
+      <text x="20" y="27" fill="#9ab2d4" font-size="14">Sent: USD 50,000</text>
+      <text x="190" y="27" fill="#f5c648" font-size="14" font-weight="600">→ 50,000 mirror tokens</text>
+    </g>
+    <g transform="translate(520,135)">
+      <rect width="540" height="42" rx="8" fill="#1d2a47"/>
+      <text x="20" y="27" fill="#9ab2d4" font-size="14">Backed 1:1 by tombstone fiat + Citi Infinity credit + BENJI MMF reserve</text>
+    </g>
+  </g>
+
+  <line x1="600" y1="640" x2="600" y2="680" stroke="#e8eef7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: choose what to do -->
+  <text x="600" y="720" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="600">Pick what to do — all 1-for-1, all reversible:</text>
+
+  <g transform="translate(60,750)">
+    <!-- Hold -->
+    <g>
+      <rect width="340" height="240" rx="14" fill="#131a2c" stroke="#26314d" stroke-width="1"/>
+      <rect x="0" y="0" width="340" height="6" rx="3" fill="url(#blue)"/>
+      <text x="20" y="50" fill="#4cc9f0" font-size="20" font-weight="700">HOLD</text>
+      <text x="20" y="90" fill="#ffffff" font-size="16">Do nothing.</text>
+      <text x="20" y="115" fill="#c8d3e8" font-size="14">When the bank clears the inbound</text>
+      <text x="20" y="135" fill="#c8d3e8" font-size="14">credit, your tokens automatically</text>
+      <text x="20" y="155" fill="#c8d3e8" font-size="14">burn against the released fiat.</text>
+      <text x="20" y="195" fill="#7d92b8" font-size="13" font-style="italic">No fees. No action.</text>
+      <text x="20" y="215" fill="#7d92b8" font-size="13" font-style="italic">Same as a normal inbound — but visible.</text>
+    </g>
+    <!-- Spend -->
+    <g transform="translate(370,0)">
+      <rect width="340" height="240" rx="14" fill="#131a2c" stroke="#26314d" stroke-width="1"/>
+      <rect x="0" y="0" width="340" height="6" rx="3" fill="url(#green)"/>
+      <text x="20" y="50" fill="#30d670" font-size="20" font-weight="700">SPEND OR SWAP</text>
+      <text x="20" y="90" fill="#ffffff" font-size="16">Use the tokens immediately.</text>
+      <text x="20" y="115" fill="#c8d3e8" font-size="14">Transfer on-chain, or swap to</text>
+      <text x="20" y="135" fill="#c8d3e8" font-size="14">USDT/USDC via the venue router</text>
+      <text x="20" y="155" fill="#c8d3e8" font-size="14">(CryptoHost → KoreExchange → Uniswap).</text>
+      <text x="20" y="195" fill="#7d92b8" font-size="13" font-style="italic">Best-execution, basis-point spread only.</text>
+      <text x="20" y="215" fill="#7d92b8" font-size="13" font-style="italic">Treasury offsets your sale.</text>
+    </g>
+    <!-- Redeem -->
+    <g transform="translate(740,0)">
+      <rect width="340" height="240" rx="14" fill="#131a2c" stroke="#26314d" stroke-width="1"/>
+      <rect x="0" y="0" width="340" height="6" rx="3" fill="url(#gold)"/>
+      <text x="20" y="50" fill="#f5c648" font-size="20" font-weight="700">REDEEM TO FIAT NOW</text>
+      <text x="20" y="90" fill="#ffffff" font-size="16">Tap "Redeem to fiat".</text>
+      <text x="20" y="115" fill="#c8d3e8" font-size="14">KoreNet burns your tokens and</text>
+      <text x="20" y="135" fill="#c8d3e8" font-size="14">releases tombstone fiat — or bridges</text>
+      <text x="20" y="155" fill="#c8d3e8" font-size="14">via the Citi Infinity credit line.</text>
+      <text x="20" y="195" fill="#7d92b8" font-size="13" font-style="italic">Cash lands in your bank.</text>
+      <text x="20" y="215" fill="#7d92b8" font-size="13" font-style="italic">No waiting for the rail.</text>
+    </g>
+  </g>
+
+  <!-- Invariant -->
+  <g transform="translate(60,1030)">
+    <rect width="1080" height="160" rx="14" fill="#101728" stroke="#3a86ff" stroke-width="2"/>
+    <text x="540" y="45" text-anchor="middle" fill="#4cc9f0" font-size="20" font-weight="700">THE INVARIANT</text>
+    <text x="540" y="85" text-anchor="middle" fill="#ffffff" font-size="22" font-family="JetBrains Mono, Menlo, Consolas, monospace">
+      outstanding_tokens + fiat_redeemed + usdt_received  =  payment_amount
+    </text>
+    <text x="540" y="125" text-anchor="middle" fill="#c8d3e8" font-size="15">Enforced on-chain by the KorePaymentMirror smart contract.</text>
+    <text x="540" y="148" text-anchor="middle" fill="#c8d3e8" font-size="15">Every mint and every burn reverts if any path would break this equality.</text>
+  </g>
+
+  <!-- Costs strip -->
+  <g transform="translate(60,1220)">
+    <text x="0" y="20" fill="#ffffff" font-size="22" font-weight="600">What it costs you</text>
+    <g transform="translate(0,40)">
+      <rect width="340" height="100" rx="10" fill="#131a2c" stroke="#26314d"/>
+      <text x="20" y="35" fill="#30d670" font-size="14" font-weight="700">RECEIVE / HOLD / AUTO-REDEEM</text>
+      <text x="20" y="65" fill="#ffffff" font-size="22" font-weight="700">Free</text>
+      <text x="20" y="88" fill="#9ab2d4" font-size="13">No fee at par. KoreChain gas covered.</text>
+    </g>
+    <g transform="translate(370,40)">
+      <rect width="340" height="100" rx="10" fill="#131a2c" stroke="#26314d"/>
+      <text x="20" y="35" fill="#f5c648" font-size="14" font-weight="700">USDT / USDC SWAP</text>
+      <text x="20" y="65" fill="#ffffff" font-size="22" font-weight="700">Basis-point spread</text>
+      <text x="20" y="88" fill="#9ab2d4" font-size="13">Best-execution across CryptoHost / KoreExchange / Uniswap.</text>
+    </g>
+    <g transform="translate(740,40)">
+      <rect width="340" height="100" rx="10" fill="#131a2c" stroke="#26314d"/>
+      <text x="20" y="35" fill="#9d4edd" font-size="14" font-weight="700">CROSS-CHAIN BRIDGE</text>
+      <text x="20" y="65" fill="#ffffff" font-size="22" font-weight="700">Bridge fee</text>
+      <text x="20" y="88" fill="#9ab2d4" font-size="13">Only if you bridge to Polygon / Ethereum mainnet.</text>
+    </g>
+  </g>
+
+  <!-- Footer comparison -->
+  <g transform="translate(60,1390)">
+    <rect width="1080" height="180" rx="14" fill="#101728" stroke="#26314d"/>
+    <text x="540" y="38" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="600">Traditional payment vs KoreNet payment</text>
+    <line x1="20" y1="55" x2="1060" y2="55" stroke="#26314d"/>
+    <text x="40" y="85" fill="#9ab2d4" font-size="15">Time until usable</text>
+    <text x="540" y="85" fill="#7d92b8" font-size="15">Hours to days</text>
+    <text x="900" y="85" fill="#30d670" font-size="15" font-weight="600">Seconds</text>
+    <text x="40" y="115" fill="#9ab2d4" font-size="15">Spendable while bank-side pending</text>
+    <text x="540" y="115" fill="#7d92b8" font-size="15">No</text>
+    <text x="900" y="115" fill="#30d670" font-size="15" font-weight="600">Yes — instantly</text>
+    <text x="40" y="145" fill="#9ab2d4" font-size="15">Audit trail</text>
+    <text x="540" y="145" fill="#7d92b8" font-size="15">Bank statement only</text>
+    <text x="900" y="145" fill="#30d670" font-size="15" font-weight="600">+ On-chain receipt NFT + UETR</text>
+    <text x="40" y="170" fill="#9ab2d4" font-size="15">Action required to use</text>
+    <text x="540" y="170" fill="#7d92b8" font-size="15">Wait</text>
+    <text x="900" y="170" fill="#30d670" font-size="15" font-weight="600">None — your choice</text>
+  </g>
+</svg>

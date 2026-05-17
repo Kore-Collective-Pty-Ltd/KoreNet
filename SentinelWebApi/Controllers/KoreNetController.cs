@@ -147,12 +147,12 @@ public class KoreNetController : ControllerBase
     private Task<string> AnchorResultAsync(bool isValid, string circuitId)
     {
         _logger.LogWarning("Service integration pending; returning default.");
-        return Guid.NewGuid().ToString();
+        return Task.FromResult(Guid.NewGuid().ToString());
     }
 
     private async Task<FormulaExecutionResult> ExecuteInSecureEnclaveAsync(string formulaId, Dictionary<string, object>? parameters)
     {
-        return new FormulaExecutionResult { Success = true };
+        return new FormulaExecutionResult();
     }
 }
 

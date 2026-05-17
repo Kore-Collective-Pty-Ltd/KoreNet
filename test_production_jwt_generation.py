@@ -10,8 +10,7 @@ import requests
 
 def generate_production_jwt():
     """Generate JWT token using production secret key"""
-    secret_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-
+    secret_key = os.environ["JWT_SECRET"]
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",

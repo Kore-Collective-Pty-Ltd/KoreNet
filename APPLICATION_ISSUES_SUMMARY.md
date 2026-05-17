@@ -78,9 +78,9 @@ System.ArgumentException: Keyword not supported: 'port'
 1. **Redis Images**: Changed from unavailable `bitnami/redis:7.0.5-debian-11-r7` to `redis:7.0`
 2. **RabbitMQ Image**: Changed from unavailable `bitnami/rabbitmq:3.11.3-debian-11-r0` to `rabbitmq:3.11-management`
 3. **API Database Connection String**: Updated to use Kubernetes service DNS
-4. **Image Paths Fixed**: 10+ deployments updated from `korenetsacr.azurecr.io/api:77.7.7` to `korenetsacr.azurecr.io/korenet-api:77.7.7`
+4. **Image Paths Fixed**: 10+ deployments updated from `korenetsacr.azurecr.io/api:7.7.7` to `korenetsacr.azurecr.io/korenet-api:7.7.7`
    - compliance, flashmint, governance, isdo, korebridge, koredoctor, korehq, koreledger, korenow, koreoracle
-5. **Bitcoin Node Image**: Fixed to use `korenetsacr.azurecr.io/bitcoin-service:77.7.7`
+5. **Bitcoin Node Image**: Fixed to use `korenetsacr.azurecr.io/bitcoin-service:7.7.7`
 
 ## 🔧 Required Solutions
 

@@ -3,6 +3,29 @@ kind: Namespace
 metadata:
   name: bitcoin-core
 ---
+# K8s Secret: bitcoin-core-rpc-credentials
+# Managed by External Secrets Operator from koreconfigsa
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: bitcoin-core-rpc-credentials
+  namespace: bitcoin-core
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: koreconfigsa
+    kind: ClusterSecretStore
+  target:
+    name: bitcoin-core-rpc-credentials
+    creationPolicy: Owner
+  data:
+    - secretKey: KOREBTC_RPC_USER
+      remoteRef:
+        key: KOREBTC-RPC-USER
+    - secretKey: KOREBTC_RPC_PASSWORD
+      remoteRef:
+        key: KOREBTC-RPC-PASSWORD
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -36,22 +59,41 @@ spec:
       labels:
         app: bitcoin-core
     spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
       containers:
       - name: bitcoin-core
-        image: btcpayserver/bitcoin:27.0
+        image: korenetsacr.azurecr.io/korebtc-node:27.0-1.0.0
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8332
           name: rpc
         - containerPort: 8333
           name: p2p
         env:
-        - name: BITCOIN_NETWORK
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-core-rpc-credentials
+              key: KOREBTC_RPC_USER
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-core-rpc-credentials
+              key: KOREBTC_RPC_PASSWORD
+        - name: KOREBTC_NETWORK
           value: "mainnet"
-        - name: BITCOIN_EXTRA_ARGS
-          value: "-txindex=1 -prune=0 -dbcache=4096 -maxmempool=2048"
+        - name: BITCOIN_DATA
+          value: /home/bitcoin/.bitcoin
+        - name: KOREBTC_EXTRA_CONF
+          value: |
+            txindex=1
+            prune=0
+            dbcache=4096
+            maxmempool=2048
         volumeMounts:
         - name: bitcoin-data
-          mountPath: /data
+          mountPath: /home/bitcoin/.bitcoin
         resources:
           requests:
             cpu: "2"
@@ -59,28 +101,45 @@ spec:
           limits:
             cpu: "8"
             memory: "16Gi"
+        startupProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
+          periodSeconds: 30
+          timeoutSeconds: 30
+          failureThreshold: 480
         livenessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - getblockchaininfo
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
           initialDelaySeconds: 300
           periodSeconds: 60
           timeoutSeconds: 30
+          failureThreshold: 5
         readinessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - getblockchaininfo
+            - sh
+            - -c
+            - "bitcoin-cli -rpcuser=$KOREBTC_RPC_USER -rpcpassword=$KOREBTC_RPC_PASSWORD -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo"
           initialDelaySeconds: 60
           periodSeconds: 30
           timeoutSeconds: 30
+          failureThreshold: 3
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
   volumeClaimTemplates:
   - metadata:
       name: bitcoin-data
     spec:
       accessModes: ["ReadWriteOnce"]
-      storageClassName: managed-premium
+      storageClassName: managed-csi-premium
       resources:
         requests:
           storage: 1Ti

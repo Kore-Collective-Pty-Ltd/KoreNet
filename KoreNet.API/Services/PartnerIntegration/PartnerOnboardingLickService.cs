@@ -22,6 +22,8 @@ namespace KoreNet.API.Services.PartnerIntegration
         Task<PartnerLickLifecycleResult> ManageLifecycleAsync(string applicationId, string operationId, string action);
         Task<List<PartnerLickSignatureEntity>> GetSignaturesAsync(string applicationId);
         Task RevokeSignatureAsync(long signatureId, string reason);
+        Task<global::Common.Fabric.Services.LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default);
+        Task<global::Common.Fabric.Services.LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, CancellationToken ct = default);
     }
 
     public class PartnerLickSignatureResult
@@ -360,6 +362,31 @@ namespace KoreNet.API.Services.PartnerIntegration
             using var sha256 = SHA256.Create();
             var hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(data));
             return Convert.ToHexString(hashBytes).ToLower()[..64];
+        }
+
+        public async Task<global::Common.Fabric.Services.LickSignatureResult> GenerateLickSignatureAsync(string payload, string signerId, CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+            var hash = ComputeDataHash(payload);
+            return new global::Common.Fabric.Services.LickSignatureResult
+            {
+                Success = true,
+                Signature = hash,
+                SignerId = signerId,
+                SignatureAlgorithm = "SHA256-PARTNER",
+                GeneratedAt = DateTime.UtcNow
+            };
+        }
+
+        public async Task<global::Common.Fabric.Services.LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, CancellationToken ct = default)
+        {
+            await Task.CompletedTask;
+            return new global::Common.Fabric.Services.LickKeyRotationResult
+            {
+                Success = true,
+                KeyDomain = keyDomain,
+                RotatedAt = DateTime.UtcNow
+            };
         }
     }
 }

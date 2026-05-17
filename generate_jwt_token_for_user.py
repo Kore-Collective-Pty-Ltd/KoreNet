@@ -7,7 +7,7 @@ import jwt
 import time
 from datetime import datetime
 
-USER_JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
+USER_JWT_SECRET = os.environ["JWT_SECRET"]
 
 
 def generate_korenet_jwt_token():

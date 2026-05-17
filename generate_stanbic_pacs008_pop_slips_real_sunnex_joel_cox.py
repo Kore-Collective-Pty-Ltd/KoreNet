@@ -16,24 +16,24 @@ import os
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, Any, List
-from xml.etree.ElementTree import Element, SubElement, tostring
+from typing import Any, Dict, List
 from xml.dom.minidom import parseString
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.units import inch
     from reportlab.lib import colors
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        PageBreak,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        PageBreak,
     )
-    from reportlab.lib.enums import TA_CENTER
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -335,9 +335,10 @@ def build_raw_pacs008_xml(beneficiary: Dict[str, Any]) -> str:
 
     # Pretty print XML
     raw_xml = tostring(doc, encoding="unicode", xml_declaration=False)
-    xml_str = '<?xml version="1.0" encoding="UTF-8"?>\n' + parseString(raw_xml).toprettyxml(
-        indent="  "
-    ).split("\n", 1)[1]
+    xml_str = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        + parseString(raw_xml).toprettyxml(indent="  ").split("\n", 1)[1]
+    )
 
     return xml_str
 
@@ -422,11 +423,18 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
 
     # Header - Bank name only, no logo/branding
     story.append(Paragraph("STANBIC BANK UGANDA LIMITED", title_style))
-    story.append(Paragraph(
-        "Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda",
-        bank_name_style,
-    ))
-    story.append(Paragraph(f"SWIFT: SBICUGKX | Branch Code: {SOURCE_BANK['branch_code']}", subtitle_style))
+    story.append(
+        Paragraph(
+            "Crested Towers, Short Tower, Hannington Road, P.O. Box 7131, Kampala, Uganda",
+            bank_name_style,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"SWIFT: SBICUGKX | Branch Code: {SOURCE_BANK['branch_code']}",
+            subtitle_style,
+        )
+    )
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("PROOF OF PAYMENT", title_style))
@@ -446,15 +454,17 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
 
     ref_table = Table(ref_data, colWidths=[2.2 * inch, 4.2 * inch])
     ref_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Courier"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(ref_table)
     story.append(Spacer(1, 10))
@@ -472,15 +482,17 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     ]
     orig_table = Table(orig_data, colWidths=[2.2 * inch, 4.2 * inch])
     orig_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(orig_table)
     story.append(Spacer(1, 10))
@@ -497,15 +509,17 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     ]
     ben_table = Table(ben_data, colWidths=[2.2 * inch, 4.2 * inch])
     ben_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(ben_table)
     story.append(Spacer(1, 10))
@@ -522,17 +536,19 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     ]
     amt_table = Table(amt_data, colWidths=[2.2 * inch, 4.2 * inch])
     amt_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (1, 0), (1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (1, 0), (1, 0), 12),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                ("FONTNAME", (1, 0), (1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (1, 0), (1, 0), 12),
+            ]
+        )
     )
     story.append(amt_table)
     story.append(Spacer(1, 10))
@@ -548,15 +564,17 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     ]
     status_table = Table(status_data, colWidths=[2.2 * inch, 4.2 * inch])
     status_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(status_table)
     story.append(Spacer(1, 10))
@@ -564,26 +582,31 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     # Remittance
     story.append(Paragraph("REMITTANCE INFORMATION", section_style))
     rem_data = [
-        ["Remittance", (
-            f"ACH DIRECT DEBIT {beneficiary['amount_formatted']} - "
-            f"KORE COLLECTIVE - {beneficiary['name'].upper()} - TREASURY TRANSFER"
-        )],
+        [
+            "Remittance",
+            (
+                f"ACH DIRECT DEBIT {beneficiary['amount_formatted']} - "
+                f"KORE COLLECTIVE - {beneficiary['name'].upper()} - TREASURY TRANSFER"
+            ),
+        ],
         ["KoreID", KORE_ID],
         ["Escrow Contract", ESCROW_ID],
         ["GFO Session", GFO_SESSION],
     ]
     rem_table = Table(rem_data, colWidths=[2.2 * inch, 4.2 * inch])
     rem_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("WORDWRAP", (0, 0), (-1, -1), True),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                ("WORDWRAP", (0, 0), (-1, -1), True),
+            ]
+        )
     )
     story.append(rem_table)
     story.append(Spacer(1, 10))
@@ -599,32 +622,38 @@ def generate_pop_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> str:
     ]
     officer_table = Table(officer_data, colWidths=[2.2 * inch, 4.2 * inch])
     officer_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(officer_table)
     story.append(Spacer(1, 15))
 
     # Footer disclaimer
-    story.append(Paragraph(
-        "This document serves as official Proof of Payment issued by Stanbic Bank Uganda Limited. "
-        "The transaction has been processed and settled on a T+0 basis. "
-        "For verification, contact the Corporate Banking division at the details provided above.",
-        footer_style,
-    ))
+    story.append(
+        Paragraph(
+            "This document serves as official Proof of Payment issued by Stanbic Bank Uganda Limited. "
+            "The transaction has been processed and settled on a T+0 basis. "
+            "For verification, contact the Corporate Banking division at the details provided above.",
+            footer_style,
+        )
+    )
     story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        f"Document generated: {TIMESTAMP.strftime('%d %B %Y %H:%M:%S UTC')} | "
-        f"Ref: {beneficiary['trn']} | UETR: {beneficiary['uetr']}",
-        footer_style,
-    ))
+    story.append(
+        Paragraph(
+            f"Document generated: {TIMESTAMP.strftime('%d %B %Y %H:%M:%S UTC')} | "
+            f"Ref: {beneficiary['trn']} | UETR: {beneficiary['uetr']}",
+            footer_style,
+        )
+    )
 
     doc.build(story)
     return filepath
@@ -711,15 +740,19 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     # Header - Receiving bank
     story.append(Paragraph(beneficiary["bank"].upper(), title_style))
     story.append(Paragraph(beneficiary["address"], bank_style))
-    story.append(Paragraph(
-        f"SWIFT: {beneficiary['swift']} | "
-        f"Branch: {beneficiary.get('branch_name', beneficiary['branch'])} ({beneficiary['branch']})",
-        subtitle_style,
-    ))
+    story.append(
+        Paragraph(
+            f"SWIFT: {beneficiary['swift']} | "
+            f"Branch: {beneficiary.get('branch_name', beneficiary['branch'])} ({beneficiary['branch']})",
+            subtitle_style,
+        )
+    )
     story.append(Spacer(1, 8))
 
     story.append(Paragraph("DEPOSIT SLIP", title_style))
-    story.append(Paragraph("Beneficiary Copy - Official Customer Document", subtitle_style))
+    story.append(
+        Paragraph("Beneficiary Copy - Official Customer Document", subtitle_style)
+    )
     story.append(Spacer(1, 6))
 
     # Deposit Details
@@ -729,20 +762,25 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
         ["Account Number", beneficiary["account"]],
         ["Bank", beneficiary["bank"]],
         ["SWIFT/BIC", beneficiary["swift"]],
-        ["Branch", f"{beneficiary.get('branch_name', beneficiary['branch'])} ({beneficiary['branch']})"],
+        [
+            "Branch",
+            f"{beneficiary.get('branch_name', beneficiary['branch'])} ({beneficiary['branch']})",
+        ],
         ["Country", f"Uganda ({beneficiary['country']})"],
     ]
     dep_table = Table(dep_data, colWidths=[2.2 * inch, 4.2 * inch])
     dep_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(dep_table)
     story.append(Spacer(1, 10))
@@ -761,17 +799,19 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     ]
     amt_table = Table(amt_data, colWidths=[2.2 * inch, 4.2 * inch])
     amt_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-            ("FONTNAME", (1, 0), (1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (1, 0), (1, 0), 12),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+                ("FONTNAME", (1, 0), (1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (1, 0), (1, 0), 12),
+            ]
+        )
     )
     story.append(amt_table)
     story.append(Spacer(1, 10))
@@ -790,15 +830,17 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     ]
     source_table = Table(source_data, colWidths=[2.2 * inch, 4.2 * inch])
     source_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(source_table)
     story.append(Spacer(1, 10))
@@ -817,15 +859,17 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     ]
     ref_table = Table(ref_data, colWidths=[2.2 * inch, 4.2 * inch])
     ref_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Courier"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Courier"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(ref_table)
     story.append(Spacer(1, 10))
@@ -835,21 +879,23 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     settlement_data = [
         ["Settlement Status", "ACCEPTED SETTLEMENT COMPLETED (ACSC)"],
         ["Settlement Type", "T+0 (Same Day Value)"],
-        ["GFO Protocol", "16 Operations - ALL COMPLETED"],
+        ["GFO Protocol", "777 Operations - ALL COMPLETED"],
         ["Compliance Status", "AML/KYC/PEP - CLEARED"],
         ["Customer Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
     ]
     settlement_table = Table(settlement_data, colWidths=[2.2 * inch, 4.2 * inch])
     settlement_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(settlement_table)
     story.append(Spacer(1, 10))
@@ -865,32 +911,38 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
     ]
     officer_table = Table(officer_data, colWidths=[2.2 * inch, 4.2 * inch])
     officer_table.setStyle(
-        TableStyle([
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-            ("TOPPADDING", (0, 0), (-1, -1), 5),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
-        ])
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0f0f0")),
+            ]
+        )
     )
     story.append(officer_table)
     story.append(Spacer(1, 15))
 
     # Footer
-    story.append(Paragraph(
-        "This deposit slip is an official document confirming the credit of funds to the "
-        "beneficiary account listed above. Settlement was completed on a T+0 basis. "
-        "Funds are immediately available and spendable.",
-        footer_style,
-    ))
+    story.append(
+        Paragraph(
+            "This deposit slip is an official document confirming the credit of funds to the "
+            "beneficiary account listed above. Settlement was completed on a T+0 basis. "
+            "Funds are immediately available and spendable.",
+            footer_style,
+        )
+    )
     story.append(Spacer(1, 4))
-    story.append(Paragraph(
-        f"Document generated: {TIMESTAMP.strftime('%d %B %Y %H:%M:%S UTC')} | "
-        f"Ref: {beneficiary['trn']} | UETR: {beneficiary['uetr']}",
-        footer_style,
-    ))
+    story.append(
+        Paragraph(
+            f"Document generated: {TIMESTAMP.strftime('%d %B %Y %H:%M:%S UTC')} | "
+            f"Ref: {beneficiary['trn']} | UETR: {beneficiary['uetr']}",
+            footer_style,
+        )
+    )
 
     doc.build(story)
     return filepath

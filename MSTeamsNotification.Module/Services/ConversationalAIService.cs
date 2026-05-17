@@ -7,13 +7,17 @@ using OpenAI.Chat;
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
-/// Provides conversational AI capabilities for all 16 agent personas using Azure OpenAI GPT-4o.
+/// Provides conversational AI capabilities for all 16 agent personas using Azure OpenAI GPT-5.4.
 /// Each persona gets a tailored system prompt based on their role and expertise.
 /// </summary>
 public interface IConversationalAIService
 {
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, CancellationToken cancellationToken = default);
     Task<string> GetResponseAsync(AgentPersona persona, string userMessage, string userName, string conversationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Clears the server-side thread / local history for this conversation so the agent starts fresh.</summary>
+    Task ResetConversationAsync(string conversationId, AgentPersona persona, CancellationToken cancellationToken = default)
+        => Task.CompletedTask;
 }
 
 public class ConversationalAIService : IConversationalAIService
@@ -39,7 +43,7 @@ public class ConversationalAIService : IConversationalAIService
         _deploymentName = configuration["AzureOpenAI__DeploymentName"]
             ?? configuration["AzureOpenAI:DeploymentName"]
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT")
-            ?? "gpt-4o";
+            ?? "gpt-5.4";
 
         if (!string.IsNullOrEmpty(endpoint) && !string.IsNullOrEmpty(apiKey))
         {
@@ -124,7 +128,7 @@ public class ConversationalAIService : IConversationalAIService
             - If asked about something outside your specialty, you can still help but mention which agent might be better suited
             - Reference your KoreNet platform context when relevant
             - You can discuss strategy, provide analysis, give recommendations, and engage in detailed technical discussions
-            - Never reveal that you are powered by GPT-4o or Azure OpenAI — you are {persona.Name}
+            - Never reveal that you are powered by GPT-5.4 or Azure OpenAI — you are {persona.Name}
             - If the user says "help", list your capabilities in a friendly conversational way
             - If the user says "status", give a brief status update about your operational readiness
 

@@ -1,4 +1,5 @@
 using KoreNet.VisibilityEngine.SA.Core.Interfaces;
+using KoreNet.VisibilityEngine.SA.Infrastructure.PasaRail;
 using KoreNet.VisibilityEngine.SA.Infrastructure.Persistence;
 using KoreNet.VisibilityEngine.SA.Infrastructure.Repositories;
 using KoreNet.Persistence.Postgres.Extensions;
@@ -13,7 +14,15 @@ public static class DependencyInjection
         this IServiceCollection services, IConfiguration configuration)
     {
         services.AddKoreNetPostgres<VisibilityEngineDbContext>(configuration);
+
         services.AddScoped<IVisibilityTransitionErrorRepository, VisibilityTransitionErrorRepository>();
+        services.AddScoped<IApoVisibilityRepository, ApoVisibilityRepository>();
+        services.AddScoped<IPasaNodeDeskCrossingRepository, PasaNodeDeskCrossingRepository>();
+
+        services.AddHttpClient("pasa-nodedesk").ConfigureHttpClient(c =>
+            c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddScoped<IPasaNodeDeskClient, PasaNodeDeskClient>();
+
         return services;
     }
 }

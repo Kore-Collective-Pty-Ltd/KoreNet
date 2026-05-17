@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,12 +10,13 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using Common.Fabric.Messaging;
 using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
 
 namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// REAL-TIME EXECUTIVE DASHBOARD SERVICE (Section 8)
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Dashboard: Settlement Truth Control Panel
     /// 
@@ -30,9 +30,9 @@ namespace Common.Fabric.SettlementTruth
     /// - Treasury bypass activations
     /// 
     /// Views:
-    /// - Board (high-level risk & exposure)
-    /// - Treasury (liquidity & availability)
-    /// - Legal/Compliance (incidents & notices)
+    /// - Board (high-level risk &amp; exposure)
+    /// - Treasury (liquidity &amp; availability)
+    /// - Legal/Compliance (incidents &amp; notices)
     /// 
     /// Updates are event-driven, not batch.
     /// </summary>
@@ -136,34 +136,35 @@ namespace Common.Fabric.SettlementTruth
         private readonly ILickSigner _lickSigner;
         private readonly IMessageBus _messageBus;
         private readonly IBankRegulatorProfileService _bankProfileService;
-
-        // In-memory state tracking (in production, this would be backed by a database)
-        private static readonly ConcurrentDictionary<string, TransactionSettlementState> _transactionStates = new();
-        private static readonly ConcurrentDictionary<string, DateTime> _slaStartTimes = new();
-        private static int _regulatorEscalationsIssued = 0;
-        private static int _legalNoticesSent = 0;
-        private static int _treasuryBypassActivations = 0;
-        private static readonly List<TreasuryBypassSummary> _treasuryBypasses = new();
-        private static readonly List<LegalIncidentSummary> _legalIncidents = new();
-        private static readonly object _metricsLock = new();
+        private readonly ISettlementTruthStateRepository _stateRepository;
+        private readonly IConfiguration _configuration;
 
         public SettlementTruthDashboardService(
             ILogger<SettlementTruthDashboardService> logger,
             IAuditTrail auditTrail,
             ILickSigner lickSigner,
             IMessageBus messageBus,
-            IBankRegulatorProfileService bankProfileService)
+            IBankRegulatorProfileService bankProfileService,
+            ISettlementTruthStateRepository stateRepository,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
             _messageBus = messageBus;
             _bankProfileService = bankProfileService;
+            _stateRepository = stateRepository;
+            _configuration = configuration;
+
+            SettlementTruthProductionGuard.EnsurePersistentStoreConfigured(
+                _configuration,
+                nameof(SettlementTruthDashboardService));
         }
 
         public async Task<SettlementTruthDashboardData> GetDashboardDataAsync(DashboardView view, CancellationToken ct = default)
         {
             _logger.LogInformation("SettlementTruthDashboard: Getting dashboard data for view {View}", view);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
 
             var dashboardData = new SettlementTruthDashboardData
             {
@@ -172,9 +173,9 @@ namespace Common.Fabric.SettlementTruth
                 BankVsTruthMismatchCount = await GetMismatchCountAsync(ct),
                 TimeInStateHeatmap = await GetTimeInStateHeatmapAsync(ct),
                 SlaBreachCountdowns = await GetSlaBreachCountdownsAsync(ct),
-                RegulatorEscalationsIssued = _regulatorEscalationsIssued,
-                LegalNoticesSent = _legalNoticesSent,
-                TreasuryBypassActivations = _treasuryBypassActivations,
+                RegulatorEscalationsIssued = counters.RegulatorEscalationsIssued,
+                LegalNoticesSent = counters.LegalNoticesSent,
+                TreasuryBypassActivations = counters.TreasuryBypassActivations,
                 GeneratedAt = DateTime.UtcNow
             };
 
@@ -202,25 +203,25 @@ namespace Common.Fabric.SettlementTruth
             return dashboardData;
         }
 
-        public Task<List<TransactionSettlementState>> GetTransactionStatesAsync(string? bankCode = null, CancellationToken ct = default)
+        public async Task<List<TransactionSettlementState>> GetTransactionStatesAsync(string? bankCode = null, CancellationToken ct = default)
         {
-            var states = _transactionStates.Values.ToList();
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
 
             if (!string.IsNullOrEmpty(bankCode))
             {
                 states = states.Where(s => s.BankCode.Equals(bankCode, StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
-            return Task.FromResult(states); // Production: sync result wrapped
+            return states;
         }
 
-        public Task<int> GetMismatchCountAsync(CancellationToken ct = default)
+        public async Task<int> GetMismatchCountAsync(CancellationToken ct = default)
         {
-            var count = _transactionStates.Values.Count(s => s.Mismatch);
-            return Task.FromResult(count); // Production: sync result wrapped
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+            return states.Count(s => s.Mismatch);
         }
 
-        public Task<Dictionary<string, int>> GetTimeInStateHeatmapAsync(CancellationToken ct = default)
+        public async Task<Dictionary<string, int>> GetTimeInStateHeatmapAsync(CancellationToken ct = default)
         {
             var heatmap = new Dictionary<string, int>
             {
@@ -234,7 +235,8 @@ namespace Common.Fabric.SettlementTruth
                 { ">24hr", 0 }
             };
 
-            foreach (var state in _transactionStates.Values)
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+            foreach (var state in states)
             {
                 var minutes = state.TimeInCurrentState.TotalMinutes;
 
@@ -248,23 +250,24 @@ namespace Common.Fabric.SettlementTruth
                 else heatmap[">24hr"]++;
             }
 
-            return Task.FromResult(heatmap); // Production: sync result wrapped
+            return heatmap;
         }
 
         public async Task<List<SlaBreachCountdown>> GetSlaBreachCountdownsAsync(CancellationToken ct = default)
         {
             var countdowns = new List<SlaBreachCountdown>();
 
-            foreach (var kvp in _transactionStates)
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+            foreach (var state in states)
             {
-                var state = kvp.Value;
                 if (state.SettlementStatus != SettlementStatus.SETTLEMENT_PROVEN) continue;
 
                 var bankProfile = await _bankProfileService.GetBankProfileAsync(state.BankCode, ct);
 
-                if (_slaStartTimes.TryGetValue(state.KoreId, out var startTime))
+                var startTime = await _stateRepository.GetSlaStartTimeAsync(state.KoreId, ct);
+                if (startTime.HasValue)
                 {
-                    var elapsed = (int)(DateTime.UtcNow - startTime).TotalMinutes;
+                    var elapsed = (int)(DateTime.UtcNow - startTime.Value).TotalMinutes;
                     var remaining = bankProfile.PostingSlaMinutes - elapsed;
 
                     countdowns.Add(new SlaBreachCountdown
@@ -275,7 +278,7 @@ namespace Common.Fabric.SettlementTruth
                         ElapsedMinutes = elapsed,
                         RemainingMinutes = Math.Max(0, remaining),
                         Breached = remaining < 0,
-                        DeadlineUtc = startTime.AddMinutes(bankProfile.PostingSlaMinutes)
+                        DeadlineUtc = startTime.Value.AddMinutes(bankProfile.PostingSlaMinutes)
                     });
                 }
             }
@@ -283,9 +286,10 @@ namespace Common.Fabric.SettlementTruth
             return countdowns.OrderBy(c => c.RemainingMinutes).ToList();
         }
 
-        public Task<DashboardMetrics> GetMetricsAsync(CancellationToken ct = default)
+        public async Task<DashboardMetrics> GetMetricsAsync(CancellationToken ct = default)
         {
-            var states = _transactionStates.Values.ToList();
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
 
             var metrics = new DashboardMetrics
             {
@@ -295,13 +299,13 @@ namespace Common.Fabric.SettlementTruth
                 LedgerImpairedCount = states.Count(s => s.SettlementStatus == SettlementStatus.LEDGER_IMPAIRED),
                 MismatchCount = states.Count(s => s.Mismatch),
                 SlaBreachCount = states.Count(s => s.SettlementStatus == SettlementStatus.ESCALATED),
-                RegulatorEscalationsIssued = _regulatorEscalationsIssued,
-                LegalNoticesSent = _legalNoticesSent,
-                TreasuryBypassActivations = _treasuryBypassActivations,
+                RegulatorEscalationsIssued = counters.RegulatorEscalationsIssued,
+                LegalNoticesSent = counters.LegalNoticesSent,
+                TreasuryBypassActivations = counters.TreasuryBypassActivations,
                 LastUpdated = DateTime.UtcNow
             };
 
-            return Task.FromResult(metrics); // Production: sync result wrapped
+            return metrics;
         }
 
         public async Task UpdateTransactionStateAsync(
@@ -315,7 +319,7 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("SettlementTruthDashboard: Updating transaction state for {KoreId}", koreId);
 
             var now = DateTime.UtcNow;
-            var existingState = _transactionStates.GetValueOrDefault(koreId);
+            var existingState = await _stateRepository.GetTransactionStateAsync(koreId, ct);
             var timeInState = existingState != null
                 ? now - existingState.LastUpdated
                 : TimeSpan.Zero;
@@ -332,12 +336,12 @@ namespace Common.Fabric.SettlementTruth
                 LastUpdated = now
             };
 
-            _transactionStates.AddOrUpdate(koreId, newState, (_, _) => newState);
+            await _stateRepository.UpsertTransactionStateAsync(newState, ct);
 
             // Track SLA start time when settlement is proven
-            if (status == SettlementStatus.SETTLEMENT_PROVEN && !_slaStartTimes.ContainsKey(koreId))
+            if (status == SettlementStatus.SETTLEMENT_PROVEN)
             {
-                _slaStartTimes.TryAdd(koreId, now);
+                await _stateRepository.EnsureSlaStartTimeAsync(koreId, now, ct);
             }
 
             // Publish state update event (event-driven, not batch)
@@ -368,17 +372,15 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("SettlementTruthDashboard: Recording regulator escalation for {KoreId} to {Regulator}",
                 koreId, regulator);
 
-            lock (_metricsLock)
-            {
-                _regulatorEscalationsIssued++;
-            }
+            await _stateRepository.IncrementRegulatorEscalationsAsync(ct);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
 
             await _messageBus.PublishAsync("dashboard-events", new
             {
                 EventType = "REGULATOR_ESCALATION_RECORDED",
                 KoreId = koreId,
                 Regulator = regulator.ToString(),
-                TotalEscalations = _regulatorEscalationsIssued,
+                TotalEscalations = counters.RegulatorEscalationsIssued,
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -388,25 +390,26 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("SettlementTruthDashboard: Recording legal notice for {KoreId}, Type: {Type}",
                 koreId, noticeType);
 
-            lock (_metricsLock)
+            await _stateRepository.IncrementLegalNoticesAsync(ct);
+            var state = await _stateRepository.GetTransactionStateAsync(koreId, ct);
+            var incident = new LegalIncidentSummary
             {
-                _legalNoticesSent++;
-                _legalIncidents.Add(new LegalIncidentSummary
-                {
-                    IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
-                    KoreId = koreId,
-                    IncidentType = noticeType.ToString(),
-                    Status = "ISSUED",
-                    CreatedAt = DateTime.UtcNow
-                });
-            }
+                IncidentId = $"INC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 40),
+                KoreId = koreId,
+                BankCode = state?.BankCode ?? string.Empty,
+                IncidentType = noticeType.ToString(),
+                Status = "ISSUED",
+                CreatedAt = DateTime.UtcNow
+            };
+            await _stateRepository.AppendLegalIncidentAsync(incident, ct);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
 
             await _messageBus.PublishAsync("dashboard-events", new
             {
                 EventType = "LEGAL_NOTICE_RECORDED",
                 KoreId = koreId,
                 NoticeType = noticeType.ToString(),
-                TotalNotices = _legalNoticesSent,
+                TotalNotices = counters.LegalNoticesSent,
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -416,17 +419,15 @@ namespace Common.Fabric.SettlementTruth
             _logger.LogInformation("SettlementTruthDashboard: Recording treasury bypass for {KoreId}, Amount: {Amount} {Currency}",
                 koreId, amount, currency);
 
-            lock (_metricsLock)
+            await _stateRepository.IncrementTreasuryBypassActivationsAsync(ct);
+            await _stateRepository.AppendTreasuryBypassAsync(new TreasuryBypassSummary
             {
-                _treasuryBypassActivations++;
-                _treasuryBypasses.Add(new TreasuryBypassSummary
-                {
-                    KoreId = koreId,
-                    Amount = amount,
-                    Currency = currency,
-                    ActivatedAt = DateTime.UtcNow
-                });
-            }
+                KoreId = koreId,
+                Amount = amount,
+                Currency = currency,
+                ActivatedAt = DateTime.UtcNow
+            }, ct);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
 
             await _messageBus.PublishAsync("dashboard-events", new
             {
@@ -434,7 +435,7 @@ namespace Common.Fabric.SettlementTruth
                 KoreId = koreId,
                 Amount = amount,
                 Currency = currency,
-                TotalBypasses = _treasuryBypassActivations,
+                TotalBypasses = counters.TreasuryBypassActivations,
                 Timestamp = DateTime.UtcNow
             });
         }
@@ -443,7 +444,8 @@ namespace Common.Fabric.SettlementTruth
         {
             _logger.LogInformation("SettlementTruthDashboard: Getting Board view data");
 
-            var states = _transactionStates.Values.ToList();
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
             var boardView = new BoardViewData();
 
             // Calculate risk levels based on SLA breach and mismatch status
@@ -451,9 +453,10 @@ namespace Common.Fabric.SettlementTruth
             {
                 var bankProfile = await _bankProfileService.GetBankProfileAsync(state.BankCode, ct);
 
-                if (_slaStartTimes.TryGetValue(state.KoreId, out var startTime))
+                var startTime = await _stateRepository.GetSlaStartTimeAsync(state.KoreId, ct);
+                if (startTime.HasValue)
                 {
-                    var elapsed = (DateTime.UtcNow - startTime).TotalMinutes;
+                    var elapsed = (DateTime.UtcNow - startTime.Value).TotalMinutes;
                     var breachRatio = elapsed / bankProfile.PostingSlaMinutes;
 
                     if (breachRatio > 2 || state.SettlementStatus == SettlementStatus.LEDGER_IMPAIRED)
@@ -486,31 +489,32 @@ namespace Common.Fabric.SettlementTruth
             {
                 boardView.CriticalAlerts.Add($"{boardView.HighRiskTransactions} transactions at HIGH RISK");
             }
-            if (_regulatorEscalationsIssued > 0)
+            if (counters.RegulatorEscalationsIssued > 0)
             {
-                boardView.CriticalAlerts.Add($"{_regulatorEscalationsIssued} regulator escalations issued");
+                boardView.CriticalAlerts.Add($"{counters.RegulatorEscalationsIssued} regulator escalations issued");
             }
 
             return boardView;
         }
 
-        public Task<TreasuryViewData> GetTreasuryViewAsync(CancellationToken ct = default)
+        public async Task<TreasuryViewData> GetTreasuryViewAsync(CancellationToken ct = default)
         {
             _logger.LogInformation("SettlementTruthDashboard: Getting Treasury view data");
 
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
+            var bypasses = await _stateRepository.GetTreasuryBypassesAsync(ct);
+            var states = await _stateRepository.GetTransactionStatesAsync(ct);
+
             var treasuryView = new TreasuryViewData
             {
-                TreasuryBypassesActive = _treasuryBypassActivations
+                TreasuryBypassesActive = counters.TreasuryBypassActivations
             };
 
-            lock (_metricsLock)
-            {
-                treasuryView.RecentBypasses = _treasuryBypasses.TakeLast(10).ToList();
-                treasuryView.TreasuryBypassTotalAmount = _treasuryBypasses.Sum(b => b.Amount);
-            }
+            treasuryView.RecentBypasses = bypasses.TakeLast(10).ToList();
+            treasuryView.TreasuryBypassTotalAmount = bypasses.Sum(b => b.Amount);
 
             // Aggregate liquidity by bank
-            foreach (var state in _transactionStates.Values)
+            foreach (var state in states)
             {
                 if (!treasuryView.LiquidityByBank.ContainsKey(state.BankCode))
                     treasuryView.LiquidityByBank[state.BankCode] = 0;
@@ -523,26 +527,28 @@ namespace Common.Fabric.SettlementTruth
                     treasuryView.TotalLiquidityBlocked++;
             }
 
-            return Task.FromResult(treasuryView); // Production: sync result wrapped
+            return treasuryView;
         }
 
-        public Task<LegalComplianceViewData> GetLegalComplianceViewAsync(CancellationToken ct = default)
+        public async Task<LegalComplianceViewData> GetLegalComplianceViewAsync(CancellationToken ct = default)
         {
             _logger.LogInformation("SettlementTruthDashboard: Getting Legal/Compliance view data");
 
+            var counters = await _stateRepository.GetDashboardCountersAsync(ct);
+            var incidents = await _stateRepository.GetLegalIncidentsAsync(ct);
+
             var legalView = new LegalComplianceViewData
             {
-                LegalNoticesDelivered = _legalNoticesSent,
-                RegulatorEscalationsSubmitted = _regulatorEscalationsIssued
+                LegalNoticesDelivered = counters.LegalNoticesSent,
+                RegulatorEscalationsSubmitted = counters.RegulatorEscalationsIssued
             };
 
-            lock (_metricsLock)
-            {
-                legalView.TotalIncidents = _legalIncidents.Count;
-                legalView.RecentIncidents = _legalIncidents.TakeLast(10).ToList();
+            legalView.TotalIncidents = incidents.Count;
+            legalView.RecentIncidents = incidents.TakeLast(10).ToList();
 
-                // Aggregate by bank
-                foreach (var incident in _legalIncidents)
+            foreach (var incident in incidents)
+            {
+                if (!string.IsNullOrWhiteSpace(incident.BankCode))
                 {
                     if (!legalView.IncidentsByBank.ContainsKey(incident.BankCode))
                         legalView.IncidentsByBank[incident.BankCode] = 0;
@@ -550,7 +556,7 @@ namespace Common.Fabric.SettlementTruth
                 }
             }
 
-            return Task.FromResult(legalView); // Production: sync result wrapped
+            return legalView;
         }
     }
 }

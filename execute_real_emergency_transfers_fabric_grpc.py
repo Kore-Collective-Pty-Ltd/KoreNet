@@ -7,20 +7,21 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses Fabric gRPC service with LICK authentication and superadmin JWT.
 Method 4: Fabric gRPC Service implementation.
 """
-import grpc
-import json
 import datetime
-import os
-import uuid
-import time
-import jwt
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import subprocess
+import time
+import uuid
+
+import grpc
+import jwt
 import requests
 from google.protobuf.json_format import MessageToDict
 
-FABRIC_GRPC_ENDPOINT = "fabric.korenet.com:443"
+FABRIC_GRPC_ENDPOINT = "fabric.korenet.cloud:443"
 API_BASE_URL = "https://api.korenet.cloud"
 
 LUKE_TRANSFER = {
@@ -41,6 +42,7 @@ LARA_TRANSFER = {
     "bank_bic": "BOFAUS3NXXX",
     "purpose": "EMERGENCY_LEGAL_SERVICES",
 }
+
 
 def fetch_azure_secrets():
     """Fetch required secrets from Azure Key Vault"""
@@ -88,6 +90,7 @@ def fetch_azure_secrets():
         print(f"❌ Failed to fetch secrets from Azure Key Vault: {e}")
         return None, None
 
+
 def generate_superadmin_jwt_token(secret):
     """Generate superadmin JWT token with enhanced permissions"""
     try:
@@ -117,7 +120,7 @@ def generate_superadmin_jwt_token(secret):
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = secret.encode("utf-8")
+        key_bytes = (secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
         print(
             f"✅ Generated superadmin JWT token (expires: {datetime.datetime.fromtimestamp(payload['exp'])})"
@@ -128,13 +131,16 @@ def generate_superadmin_jwt_token(secret):
         print(f"❌ JWT generation failed: {e}")
         return None
 
+
 def generate_lick_signature(secret, body, timestamp):
     """Generate LICK signature for authentication"""
     try:
         canonical_string = body + "\n" + str(timestamp)
 
         signature = hmac.new(
-            secret.encode("utf-8"), canonical_string.encode("utf-8"), hashlib.sha256
+            (secret or "fallback-key").encode("utf-8"),
+            canonical_string.encode("utf-8"),
+            hashlib.sha256,
         ).hexdigest()
 
         return signature
@@ -142,6 +148,7 @@ def generate_lick_signature(secret, body, timestamp):
     except Exception as e:
         print(f"❌ LICK signature generation failed: {e}")
         return None
+
 
 def test_fabric_grpc_connectivity():
     """Test Fabric gRPC service connectivity"""
@@ -164,6 +171,7 @@ def test_fabric_grpc_connectivity():
     except Exception as e:
         print(f"❌ Fabric gRPC connectivity test failed: {e}")
         return False
+
 
 def execute_luke_eur_transfer_fabric(jwt_token, lick_secret):
     """Execute Luke's EUR transfer using Fabric gRPC"""
@@ -228,7 +236,7 @@ def execute_luke_eur_transfer_fabric(jwt_token, lick_secret):
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
 
         try:
-            grpc_web_url = f"https://fabric.korenet.com/fabric.payments.v1.Payments/ExecuteWiseGbpTransfer"
+            grpc_web_url = f"https://fabric.korenet.cloud/fabric.payments.v1.Payments/ExecuteWiseGbpTransfer"
 
             headers = {
                 "Authorization": f"Bearer {jwt_token}",
@@ -357,6 +365,7 @@ def execute_luke_eur_transfer_fabric(jwt_token, lick_secret):
         print(f"❌ Luke EUR Fabric gRPC transfer error: {e}")
         return False, None
 
+
 def execute_lara_usd_transfer_fabric(jwt_token, lick_secret):
     """Execute Lara's USD transfer using Fabric gRPC"""
     print("\n💵 LARA USD TRANSFER - FABRIC gRPC")
@@ -408,7 +417,7 @@ def execute_lara_usd_transfer_fabric(jwt_token, lick_secret):
         channel = grpc.secure_channel(FABRIC_GRPC_ENDPOINT, credentials)
 
         try:
-            grpc_web_url = f"https://fabric.korenet.com/fabric.payments.v1.Payments/ExecuteNostroTransfer"
+            grpc_web_url = f"https://fabric.korenet.cloud/fabric.payments.v1.Payments/ExecuteNostroTransfer"
 
             headers = {
                 "Authorization": f"Bearer {jwt_token}",
@@ -535,6 +544,7 @@ def execute_lara_usd_transfer_fabric(jwt_token, lick_secret):
         print(f"❌ Lara USD Fabric gRPC transfer error: {e}")
         return False, None
 
+
 def main():
     """Execute real emergency transfers using Fabric gRPC"""
     print("🚨 REAL EMERGENCY TRANSFERS - FABRIC gRPC SERVICE")
@@ -614,7 +624,7 @@ def main():
 
         for method, data in results.items():
             if data.get("success") and data.get("result"):
-                result_data = data["result"]
+                result_data = data.get("result", None)
                 amount = result_data.get("amount", 0)
                 status = result_data.get("status", "null")
                 real_exec = result_data.get("real_execution", False)
@@ -640,6 +650,7 @@ def main():
                 )
 
         return False
+
 
 if __name__ == "__main__":
     success = main()

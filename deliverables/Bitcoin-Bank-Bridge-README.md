@@ -240,7 +240,7 @@ For issues, questions, or contributions:
 
 ## License
 
-This collection is part of the KoreNet Universal Payment Gateway & Settlement System v77.7.7.
+This collection is part of the KoreNet Universal Payment Gateway & Settlement System v7.7.7.
 
 ---
 

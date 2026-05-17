@@ -1,6 +1,6 @@
 # Global GAPA Suite - Implementation Notes
 
-## Version: 77.7.7
+## Version: 7.7.7
 
 ## Overview
 
@@ -12,7 +12,7 @@ The Global GAPA (Global Available Pending Outstanding) Suite is a comprehensive 
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                        Global GAPA Suite v77.7.7                        │
+│                        Global GAPA Suite v7.7.7                        │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │                                                                             │
 │  ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐         │
@@ -360,6 +360,6 @@ See `RUNBOOK.md` for deployment procedures and `Infrastructure/azure-logic-apps/
 
 ---
 
-**Document Version**: 77.7.7
+**Document Version**: 7.7.7
 **Last Updated**: 2025-12-19
 **Author**: KoreNet Treasury Operations Division

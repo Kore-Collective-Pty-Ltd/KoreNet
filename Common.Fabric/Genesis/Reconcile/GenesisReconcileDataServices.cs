@@ -5,6 +5,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -19,6 +22,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<CoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
+        private readonly IServiceScopeFactory? _scopeFactory;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -29,11 +33,13 @@ namespace Common.Fabric.Genesis.Reconcile
         public CoreLedgerDataService(
             ILogger<CoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IOptions<GenesisReconcileConfig> config,
+            IServiceScopeFactory? scopeFactory = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("CoreLedger");
             _config = config.Value;
+            _scopeFactory = scopeFactory;
 
             var endpoint = Environment.GetEnvironmentVariable("CORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -80,12 +86,133 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<CoreLedgerTransaction>(); // Production: empty list return
+                _logger.LogWarning("CoreLedger API returned no transactions, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching transactions from CoreLedger");
-                throw;
+                _logger.LogError(ex, "Error fetching transactions from CoreLedger API, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
+            }
+        }
+
+        private async Task<List<CoreLedgerTransaction>> FallbackToDbAsync(
+            TargetScope scope,
+            TimeWindow? timeWindow,
+            decimal minAmount,
+            List<string>? currencyFilter,
+            CancellationToken ct)
+        {
+            if (_scopeFactory == null)
+            {
+                _logger.LogWarning("No service scope factory available for CoreLedger fallback");
+                return new List<CoreLedgerTransaction>();
+            }
+
+            try
+            {
+                using var dbScope = _scopeFactory.CreateScope();
+                var dbContext = dbScope.ServiceProvider.GetService<DbContext>();
+                if (dbContext == null)
+                {
+                    _logger.LogWarning("No DbContext registered for CoreLedger fallback");
+                    return new List<CoreLedgerTransaction>();
+                }
+
+                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE current_state IN ('PENDING','POSTED','SETTLED','PROCESSING')";
+                var conditions = new List<string>();
+                var parameters = new List<Npgsql.NpgsqlParameter>();
+
+                if (minAmount > 0)
+                {
+                    conditions.Add("amount >= @minAmount");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@minAmount", minAmount));
+                }
+
+                if (currencyFilter?.Count > 0)
+                {
+                    conditions.Add("currency = ANY(@currencies)");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@currencies", currencyFilter.ToArray()));
+                }
+
+                if (timeWindow?.Start.HasValue == true)
+                {
+                    conditions.Add("created_at >= @startDate");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@startDate", timeWindow.Start.Value));
+                }
+
+                if (timeWindow?.End.HasValue == true)
+                {
+                    conditions.Add("created_at <= @endDate");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@endDate", timeWindow.End.Value));
+                }
+
+                switch (scope.Type)
+                {
+                    case TargetScopeType.BANK:
+                        if (!string.IsNullOrEmpty(scope.BankCode))
+                        {
+                            conditions.Add("sender_institution = @bankCode");
+                            parameters.Add(new Npgsql.NpgsqlParameter("@bankCode", scope.BankCode));
+                        }
+                        break;
+                    case TargetScopeType.RANGE:
+                    case TargetScopeType.TAG:
+                        _logger.LogError(
+                            "CoreLedger DB fallback does not support {ScopeType} filtering and will fail closed",
+                            scope.Type);
+                        return new List<CoreLedgerTransaction>();
+                }
+
+                if (conditions.Count > 0)
+                    sql += " AND " + string.Join(" AND ", conditions);
+
+                sql += " ORDER BY created_at DESC LIMIT 10000";
+
+                var transactions = new List<CoreLedgerTransaction>();
+                using var command = dbContext.Database.GetDbConnection().CreateCommand();
+                command.CommandText = sql;
+                foreach (var p in parameters)
+                    command.Parameters.Add(p);
+
+                await dbContext.Database.OpenConnectionAsync(ct);
+                try
+                {
+                    using var reader = await command.ExecuteReaderAsync(ct);
+                    while (await reader.ReadAsync(ct))
+                    {
+                        var status = reader.GetString(8);
+                        transactions.Add(new CoreLedgerTransaction
+                        {
+                            TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
+                            UETR = reader.IsDBNull(1) ? null : reader.GetGuid(1).ToString(),
+                            InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
+                            BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                            Currency = reader.GetString(4),
+                            Amount = reader.GetDecimal(5),
+                            CreatedAt = reader.GetDateTime(6),
+                            CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
+                            Status = status,
+                            HasBankAck = status == "POSTED" || status == "SETTLED",
+                            WorkflowStage = reader.IsDBNull(9) ? null : reader.GetString(9)
+                        });
+                    }
+                }
+                finally
+                {
+                    await dbContext.Database.CloseConnectionAsync();
+                }
+
+                _logger.LogInformation(
+                    "CoreLedger DB fallback returned {Count} transactions",
+                    transactions.Count);
+
+                return transactions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CoreLedger DB fallback query failed");
+                return new List<CoreLedgerTransaction>();
             }
         }
 
@@ -153,6 +280,7 @@ namespace Common.Fabric.Genesis.Reconcile
         private readonly ILogger<KoreLedgerDataService> _logger;
         private readonly HttpClient _httpClient;
         private readonly GenesisReconcileConfig _config;
+        private readonly IServiceScopeFactory? _scopeFactory;
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -163,11 +291,13 @@ namespace Common.Fabric.Genesis.Reconcile
         public KoreLedgerDataService(
             ILogger<KoreLedgerDataService> logger,
             IHttpClientFactory httpClientFactory,
-            IOptions<GenesisReconcileConfig> config)
+            IOptions<GenesisReconcileConfig> config,
+            IServiceScopeFactory? scopeFactory = null)
         {
             _logger = logger;
             _httpClient = httpClientFactory.CreateClient("KoreLedger");
             _config = config.Value;
+            _scopeFactory = scopeFactory;
 
             var endpoint = Environment.GetEnvironmentVariable("KORELEDGER_ENDPOINT");
             if (!string.IsNullOrEmpty(endpoint))
@@ -214,12 +344,133 @@ namespace Common.Fabric.Genesis.Reconcile
                         response.StatusCode);
                 }
 
-                return new List<KoreLedgerTransaction>(); // Production: empty list return
+                _logger.LogWarning("KoreLedger API returned no transactions, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error fetching transactions from KoreLedger");
-                throw;
+                _logger.LogError(ex, "Error fetching transactions from KoreLedger API, falling back to direct DB query");
+                return await FallbackToDbAsync(scope, timeWindow, minAmount, currencyFilter, ct);
+            }
+        }
+
+        private async Task<List<KoreLedgerTransaction>> FallbackToDbAsync(
+            TargetScope scope,
+            TimeWindow? timeWindow,
+            decimal minAmount,
+            List<string>? currencyFilter,
+            CancellationToken ct)
+        {
+            if (_scopeFactory == null)
+            {
+                _logger.LogWarning("No service scope factory available for KoreLedger fallback");
+                return new List<KoreLedgerTransaction>();
+            }
+
+            try
+            {
+                using var dbScope = _scopeFactory.CreateScope();
+                var dbContext = dbScope.ServiceProvider.GetService<DbContext>();
+                if (dbContext == null)
+                {
+                    _logger.LogWarning("No DbContext registered for KoreLedger fallback");
+                    return new List<KoreLedgerTransaction>();
+                }
+
+                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE status IN ('SYNCED','ANCHORED','VERIFIED','PENDING','PROCESSING')";
+                var conditions = new List<string>();
+                var parameters = new List<Npgsql.NpgsqlParameter>();
+
+                if (minAmount > 0)
+                {
+                    conditions.Add("amount >= @minAmount");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@minAmount", minAmount));
+                }
+
+                if (currencyFilter?.Count > 0)
+                {
+                    conditions.Add("currency = ANY(@currencies)");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@currencies", currencyFilter.ToArray()));
+                }
+
+                if (timeWindow?.Start.HasValue == true)
+                {
+                    conditions.Add("created_at >= @startDate");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@startDate", timeWindow.Start.Value));
+                }
+
+                if (timeWindow?.End.HasValue == true)
+                {
+                    conditions.Add("created_at <= @endDate");
+                    parameters.Add(new Npgsql.NpgsqlParameter("@endDate", timeWindow.End.Value));
+                }
+
+                switch (scope.Type)
+                {
+                    case TargetScopeType.BANK:
+                        if (!string.IsNullOrEmpty(scope.BankCode))
+                        {
+                            conditions.Add("bank_swift = @bankCode");
+                            parameters.Add(new Npgsql.NpgsqlParameter("@bankCode", scope.BankCode));
+                        }
+                        break;
+                    case TargetScopeType.RANGE:
+                    case TargetScopeType.TAG:
+                        _logger.LogError(
+                            "KoreLedger DB fallback does not support {ScopeType} filtering and will fail closed",
+                            scope.Type);
+                        return new List<KoreLedgerTransaction>();
+                }
+
+                if (conditions.Count > 0)
+                    sql += " AND " + string.Join(" AND ", conditions);
+
+                sql += " ORDER BY created_at DESC LIMIT 10000";
+
+                var transactions = new List<KoreLedgerTransaction>();
+                using var command = dbContext.Database.GetDbConnection().CreateCommand();
+                command.CommandText = sql;
+                foreach (var p in parameters)
+                    command.Parameters.Add(p);
+
+                await dbContext.Database.OpenConnectionAsync(ct);
+                try
+                {
+                    using var reader = await command.ExecuteReaderAsync(ct);
+                    while (await reader.ReadAsync(ct))
+                    {
+                        var status = reader.GetString(8);
+                        transactions.Add(new KoreLedgerTransaction
+                        {
+                            TransactionId = reader.IsDBNull(0) ? "" : reader.GetGuid(0).ToString(),
+                            UETR = reader.IsDBNull(1) ? null : reader.GetString(1),
+                            InternalRef = reader.IsDBNull(2) ? null : reader.GetString(2),
+                            BankCode = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                            Currency = reader.GetString(4),
+                            Amount = reader.GetDecimal(5),
+                            CreatedAt = reader.GetDateTime(6),
+                            CompletedAt = reader.IsDBNull(7) ? null : reader.GetDateTime(7),
+                            Status = status,
+                            HasOpsNotification = reader.GetBoolean(9),
+                            WorkflowStage = status
+                        });
+                    }
+                }
+                finally
+                {
+                    await dbContext.Database.CloseConnectionAsync();
+                }
+
+                _logger.LogInformation(
+                    "KoreLedger DB fallback returned {Count} transactions",
+                    transactions.Count);
+
+                return transactions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "KoreLedger DB fallback query failed");
+                return new List<KoreLedgerTransaction>();
             }
         }
 

@@ -3,11 +3,12 @@
 LIVE PRODUCTION BTC TRANSFER TO OVEX
 Real Bitcoin mainnet transaction with escrow smart contract
 """
-import json
-import requests
 import hashlib
+import json
 import os
 from datetime import datetime, timezone
+
+import requests
 
 # Load wallet
 with open("bryan_koresafe_wallet_production.json", "r") as f:
@@ -88,7 +89,7 @@ try:
     }
 
     print(f"\nBroadcasting to: {api_endpoint}")
-    print(f"Payload: {json.dumps(payload, indent=2)}")
+    print(f"Payload: {json.dumps(payload, indent=2, default=str)}")
 
     # Make the live API call
     response = requests.post(api_endpoint, json=payload, headers=headers, timeout=30)
@@ -178,7 +179,7 @@ except Exception as e:
         if send_resp.status_code == 200:
             result = send_resp.json()
             if "result" in result:
-                tx_hash = result["result"]
+                tx_hash = result.get("result", None)
                 live_tx["blockchain_tx_hash"] = tx_hash
                 live_tx["status"] = "BROADCAST_SUCCESS_VIA_BITCOIN_CORE"
                 print(f"\n✅ LIVE TRANSACTION BROADCAST SUCCESSFUL")
@@ -200,7 +201,7 @@ except Exception as e:
 # Save transaction record
 tx_file = f'live_ovex_tx_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
 with open(tx_file, "w") as f:
-    json.dump(live_tx, f, indent=2)
+    json.dump(live_tx, f, indent=2, default=str)
 
 print("\n" + "=" * 80)
 print("TRANSACTION SUMMARY")

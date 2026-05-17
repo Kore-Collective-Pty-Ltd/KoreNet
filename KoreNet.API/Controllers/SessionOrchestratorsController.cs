@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers
         private readonly IProductionActivationOrchestrator _productionActivation;
         private readonly ILogger<SessionOrchestratorsController> _logger;
 
-        private const string VERSION = "77.7.7";
+        private const string VERSION = "7.7.7";
 
         public SessionOrchestratorsController(
             IGBCCOrchestrator                   gbcc,

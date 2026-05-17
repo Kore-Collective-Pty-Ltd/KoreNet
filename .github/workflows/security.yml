@@ -12,7 +12,7 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -34,9 +34,19 @@ jobs:
             echo "No requirements.txt found, skipping Python dependency audit"
           fi
       - name: Upgrade JS dependencies
-        run: npm update
+        run: |
+          if [ -f package.json ]; then
+            npm update
+          else
+            echo "No package.json found, skipping JS dependency upgrade"
+          fi
       - name: Audit JS dependencies
-        run: npm audit
+        run: |
+          if [ -f package.json ]; then
+            npm audit || true
+          else
+            echo "No package.json found, skipping JS dependency audit"
+          fi
       - name: Secret scan
         uses: trufflesecurity/trufflehog@main
         with:

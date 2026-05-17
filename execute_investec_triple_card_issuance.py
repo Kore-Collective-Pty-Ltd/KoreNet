@@ -10,16 +10,16 @@ Endpoint: POST https://api.korenet.cloud/api/investec/InvestecOnboarding/issue-c
 Auth:      LICK HMAC-SHA256 + Bearer JWT
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import hmac
-import hashlib
-import base64
 import time
-from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import Dict, Any, List
+from datetime import datetime, timezone
+from typing import Any, Dict, List
 
 import requests
 
@@ -27,54 +27,57 @@ import requests
 # Configuration
 # ---------------------------------------------------------------------------
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-ENDPOINT_PATH  = "/api/investec/InvestecOnboarding/issue-card"
-ENDPOINT_URL   = f"{KORENET_API_URL}{ENDPOINT_PATH}"
+ENDPOINT_PATH = "/api/investec/InvestecOnboarding/issue-card"
+ENDPOINT_URL = f"{KORENET_API_URL}{ENDPOINT_PATH}"
 
-JWT_BEARER     = os.getenv("JWT_BEARER", "")
-LICK_HMAC_KEY  = os.getenv("LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY", "")
-
-INPUT_FILE  = os.path.join(os.path.dirname(__file__), "investec_34_accounts_with_cards_20260404_132212.json")
-TIMESTAMP   = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-OUTPUT_FILE = os.path.join(os.path.dirname(__file__), f"investec_card_issuance_results_{TIMESTAMP}.json")
+JWT_BEARER = os.getenv("JWT_BEARER", "")
+LICK_HMAC_KEY = os.getenv("LICK_HMAC_KEY") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()INPUT_FILE = os.path.join(
+    os.path.dirname(__file__), "investec_34_accounts_with_cards_20260404_132212.json"
+)
+TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+OUTPUT_FILE = os.path.join(
+    os.path.dirname(__file__), f"investec_card_issuance_results_{TIMESTAMP}.json"
+)
 
 DELIVERY_ADDRESS = {
-    "street":     "4 Benson Place",
-    "unit":       "",
-    "city":       "Northcliff",
-    "province":   "Gauteng",
+    "street": "4 Benson Place",
+    "unit": "",
+    "city": "Northcliff",
+    "province": "Gauteng",
     "postalCode": "2195",
-    "country":    "South Africa"
+    "country": "South Africa",
 }
 
 CARD_DEFINITIONS = [
     {
-        "cardType":    "Investec Premier Card",
+        "cardType": "Investec Premier Card",
         "cardProgram": "Investec Premier Private Client",
         "cardNetwork": "Visa",
         "productCode": "PREMIER",
-        "spendingLimit":    10_000_000,
-        "cashAdvanceLimit":  2_000_000,
+        "spendingLimit": 10_000_000,
+        "cashAdvanceLimit": 2_000_000,
     },
     {
-        "cardType":    "Visa Infinite Card",
+        "cardType": "Visa Infinite Card",
         "cardProgram": "Visa Infinite Signature",
         "cardNetwork": "Visa",
         "productCode": "VISA-INF",
-        "spendingLimit":    25_000_000,
-        "cashAdvanceLimit":  5_000_000,
+        "spendingLimit": 25_000_000,
+        "cashAdvanceLimit": 5_000_000,
     },
     {
-        "cardType":    "Mastercard World Elite Black Series",
+        "cardType": "Mastercard World Elite Black Series",
         "cardProgram": "Mastercard World Elite Black Series",
         "cardNetwork": "Mastercard",
         "productCode": "MC-WLBK",
-        "spendingLimit":    25_000_000,
-        "cashAdvanceLimit":  5_000_000,
+        "spendingLimit": 25_000_000,
+        "cashAdvanceLimit": 5_000_000,
     },
 ]
 
-MAX_WORKERS  = 6
+MAX_WORKERS = 6
 REQUEST_TIMEOUT = 60
+
 
 # ---------------------------------------------------------------------------
 # LICK Auth
@@ -87,10 +90,10 @@ def _lick_signature(method: str, path: str, body: str, timestamp: str) -> str:
 
 
 def _headers(body_json: str) -> Dict[str, str]:
-    ts  = datetime.now(timezone.utc).isoformat()
+    ts = datetime.now(timezone.utc).isoformat()
     sig = _lick_signature("POST", ENDPOINT_PATH, body_json, ts) if LICK_HMAC_KEY else ""
     h = {
-        "Content-Type":     "application/json",
+        "Content-Type": "application/json",
         "X-LICK-Timestamp": ts,
         "X-LICK-Universal": "true",
         "X-LICK-Sovereign": "true",
@@ -105,20 +108,22 @@ def _headers(body_json: str) -> Dict[str, str]:
 # ---------------------------------------------------------------------------
 # Core issuance
 # ---------------------------------------------------------------------------
-def issue_card(account_id: str, cardholder_name: str, card_def: Dict[str, Any]) -> Dict[str, Any]:
+def issue_card(
+    account_id: str, cardholder_name: str, card_def: Dict[str, Any]
+) -> Dict[str, Any]:
     payload = {
-        "accountId":          account_id,
-        "cardholderName":     cardholder_name,
-        "cardType":           card_def["cardType"],
-        "cardNetwork":        card_def["cardNetwork"],
-        "cardProgram":        card_def["cardProgram"],
-        "productCode":        card_def["productCode"],
-        "spendingLimit":      card_def["spendingLimit"],
-        "cashAdvanceLimit":   card_def["cashAdvanceLimit"],
-        "currency":           "ZAR",
+        "accountId": account_id,
+        "cardholderName": cardholder_name,
+        "cardType": card_def["cardType"],
+        "cardNetwork": card_def["cardNetwork"],
+        "cardProgram": card_def["cardProgram"],
+        "productCode": card_def["productCode"],
+        "spendingLimit": card_def["spendingLimit"],
+        "cashAdvanceLimit": card_def["cashAdvanceLimit"],
+        "currency": "ZAR",
         "internationalEnabled": True,
-        "contactlessEnabled":   True,
-        "deliveryAddress":    DELIVERY_ADDRESS,
+        "contactlessEnabled": True,
+        "deliveryAddress": DELIVERY_ADDRESS,
     }
     body_json = json.dumps(payload, separators=(",", ":"))
 
@@ -136,23 +141,23 @@ def issue_card(account_id: str, cardholder_name: str, card_def: Dict[str, Any]) 
             return result
         else:
             return {
-                "_issued":      False,
+                "_issued": False,
                 "_productCode": card_def["productCode"],
-                "error":        resp.text,
-                "status_code":  resp.status_code,
+                "error": resp.text,
+                "status_code": resp.status_code,
             }
     except Exception as exc:
         return {
-            "_issued":      False,
+            "_issued": False,
             "_productCode": card_def["productCode"],
-            "error":        str(exc),
+            "error": str(exc),
         }
 
 
 def process_account(account: Dict[str, Any]) -> Dict[str, Any]:
-    entity      = account.get("entity", account.get("accountNumber", "UNKNOWN"))
-    account_id  = account.get("accountId", "")
-    cardholder  = account.get("entity", entity)
+    entity = account.get("entity", account.get("accountNumber", "UNKNOWN"))
+    account_id = account.get("accountId", "")
+    cardholder = account.get("entity", entity)
 
     print(f"  [START] {entity}")
     issued_cards = []
@@ -162,20 +167,20 @@ def process_account(account: Dict[str, Any]) -> Dict[str, Any]:
         status = "✓" if result.get("_issued") else "✗"
         print(f"    {status} {card_def['cardType']} — {entity}")
         issued_cards.append(result)
-        time.sleep(0.1)          # avoid burst throttling
+        time.sleep(0.1)  # avoid burst throttling
 
     success_count = sum(1 for c in issued_cards if c.get("_issued"))
 
     return {
-        "entity":          entity,
-        "accountId":       account_id,
-        "accountNumber":   account.get("accountNumber", ""),
-        "koreId":          account.get("koreId", ""),
-        "issuedCards":     issued_cards,
-        "cardsIssued":     success_count,
-        "cardsFailed":     len(CARD_DEFINITIONS) - success_count,
-        "allSuccess":      success_count == len(CARD_DEFINITIONS),
-        "processedAt":     datetime.now(timezone.utc).isoformat(),
+        "entity": entity,
+        "accountId": account_id,
+        "accountNumber": account.get("accountNumber", ""),
+        "koreId": account.get("koreId", ""),
+        "issuedCards": issued_cards,
+        "cardsIssued": success_count,
+        "cardsFailed": len(CARD_DEFINITIONS) - success_count,
+        "allSuccess": success_count == len(CARD_DEFINITIONS),
+        "processedAt": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -189,7 +194,9 @@ def main():
     print(f"API Endpoint : {ENDPOINT_URL}")
     print(f"Input file   : {INPUT_FILE}")
     print(f"Output file  : {OUTPUT_FILE}")
-    print(f"Auth         : LICK={'YES' if LICK_HMAC_KEY else 'NO'} | JWT={'YES' if JWT_BEARER else 'NO'}")
+    print(
+        f"Auth         : LICK={'YES' if LICK_HMAC_KEY else 'NO'} | JWT={'YES' if JWT_BEARER else 'NO'}"
+    )
     print(f"Cards/account: {', '.join(c['cardType'] for c in CARD_DEFINITIONS)}")
     print("=" * 80)
 
@@ -200,10 +207,12 @@ def main():
     with open(INPUT_FILE) as f:
         accounts = json.load(f)
 
-    print(f"\nLoaded {len(accounts)} accounts. Issuing {len(accounts) * len(CARD_DEFINITIONS)} cards...\n")
+    print(
+        f"\nLoaded {len(accounts)} accounts. Issuing {len(accounts) * len(CARD_DEFINITIONS)} cards...\n"
+    )
 
-    results   = []
-    start_ts  = time.time()
+    results = []
+    start_ts = time.time()
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {executor.submit(process_account, acct): acct for acct in accounts}
@@ -211,9 +220,9 @@ def main():
             results.append(future.result())
 
     elapsed = time.time() - start_ts
-    total_issued  = sum(r["cardsIssued"] for r in results)
-    total_failed  = sum(r["cardsFailed"] for r in results)
-    all_ok        = all(r["allSuccess"] for r in results)
+    total_issued = sum(r["cardsIssued"] for r in results)
+    total_failed = sum(r["cardsFailed"] for r in results)
+    all_ok = all(r["allSuccess"] for r in results)
 
     print("\n" + "=" * 80)
     print("ISSUANCE COMPLETE")
@@ -230,19 +239,21 @@ def main():
         for r in results:
             for card in r["issuedCards"]:
                 if not card.get("_issued"):
-                    print(f"    ✗ {r['entity']} | {card['_productCode']} | {card.get('error','?')}")
+                    print(
+                        f"    ✗ {r['entity']} | {card['_productCode']} | {card.get('error','?')}"
+                    )
 
     output = {
-        "workflow":      "investec_triple_card_issuance",
-        "executedAt":    datetime.now(timezone.utc).isoformat(),
+        "workflow": "investec_triple_card_issuance",
+        "executedAt": datetime.now(timezone.utc).isoformat(),
         "totalAccounts": len(results),
-        "totalCards":    len(accounts) * len(CARD_DEFINITIONS),
-        "cardsIssued":   total_issued,
-        "cardsFailed":   total_failed,
-        "allSuccess":    all_ok,
+        "totalCards": len(accounts) * len(CARD_DEFINITIONS),
+        "cardsIssued": total_issued,
+        "cardsFailed": total_failed,
+        "allSuccess": all_ok,
         "elapsedSeconds": round(elapsed, 2),
         "cardPrograms": [c["cardType"] for c in CARD_DEFINITIONS],
-        "accounts":      results,
+        "accounts": results,
     }
 
     with open(OUTPUT_FILE, "w") as f:

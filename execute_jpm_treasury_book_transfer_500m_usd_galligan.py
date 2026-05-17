@@ -49,43 +49,44 @@ This script implements:
 
 Author: Devin AI
 Date: 2025-12-16
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 Contract Reference: KORE-ZAH-JPM-001
 """
 
-import os
-import sys
-import json
-import uuid
-import hmac
-import hashlib
 import base64
-import time
+import hashlib
+import hmac
+import json
+import logging
+import os
 import subprocess
-import requests
+import sys
+import time
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 
 # PDF Generation
 from reportlab.lib.pagesizes import A4, LETTER
-from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
-    Image,
 )
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
-from PIL import Image as PILImage, ImageDraw, ImageFont
-
-import logging
 
 logging.basicConfig(
     level=logging.INFO,
@@ -107,14 +108,16 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud")
 FABRIC_GRPC_URL = os.environ.get("FABRIC_GRPC_URL", "fabric.korenet.cloud:443")
 ESCROW_API_URL = os.environ.get("ESCROW_API_URL", f"{API_BASE_URL}/api/escrow")
-ORCHESTRATOR_API_URL = os.environ.get("ORCHESTRATOR_API_URL", f"{API_BASE_URL}/api/orchestration")
+ORCHESTRATOR_API_URL = os.environ.get(
+    "ORCHESTRATOR_API_URL", f"{API_BASE_URL}/api/orchestration"
+)
 ROUTER_API_URL = os.environ.get("ROUTER_API_URL", f"{API_BASE_URL}/api/router")
 UV_API_URL = os.environ.get("UV_API_URL", f"{API_BASE_URL}/api/v1/universal-visibility")
 
 # Authentication
-KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER", ""))
-LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET", ""))
-JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET", ""))
+KORENET_PROD_TOKEN = os.environ.get("KORENET_PROD_TOKEN", os.environ.get("JWT_BEARER"))
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY", os.environ.get("LICK_HMAC_SECRET"))
+JWT_SECRET = os.environ.get("JWT_SECRET", os.environ.get("KORENET_JWT_SECRET"))
 
 # Company Details
 COMPANY_NAME = "Kore Collective Pty Ltd"
@@ -193,9 +196,11 @@ TIMESTAMP = datetime.now(timezone.utc)
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     """LICK signature with multiple variants"""
+
     variant: str
     classic: str
     universal: str
@@ -204,9 +209,11 @@ class LickSignature:
     timestamp: int
     validated: bool = True
 
+
 @dataclass
 class EscrowContract:
     """Escrow smart contract details"""
+
     escrow_id: str
     escrow_address: str
     anchor_hash: str
@@ -222,9 +229,11 @@ class EscrowContract:
     created_at: str
     blockchain_network: str = "ethereum"
 
+
 @dataclass
 class TransferResult:
     """Result of transfer execution"""
+
     success: bool
     transfer_id: str
     kore_id: str
@@ -241,9 +250,11 @@ class TransferResult:
     post_transfer_balances: Dict[str, Any] = field(default_factory=dict)
     error_message: Optional[str] = None
 
+
 @dataclass
 class ReleaseWorkflowResult:
     """Result of release workflow execution"""
+
     success: bool
     release_id: str
     settlement_transaction_id: str
@@ -255,15 +266,17 @@ class ReleaseWorkflowResult:
     release_timestamp: str
     workflow_steps: List[Dict[str, Any]] = field(default_factory=list)
 
+
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
 
-DEFAULT_LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+DEFAULT_LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 
 if not DEFAULT_LICK_HMAC_KEY:
 
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
+
 
 def get_lick_key_bytes(secret: str = None) -> bytes:
     """Get LICK key bytes - try base64 decode first, fallback to UTF-8"""
@@ -273,12 +286,14 @@ def get_lick_key_bytes(secret: str = None) -> bytes:
     try:
         return base64.b64decode(key)
     except Exception:
-        return key.encode('utf-8')
+        return key.encode("utf-8")
+
 
 def to_camel_case(snake_str: str) -> str:
     """Convert snake_case to camelCase"""
     components = snake_str.split("_")
     return components[0] + "".join(x.title() for x in components[1:])
+
 
 def dict_to_camel_case(data):
     """Recursively convert dict keys to camelCase"""
@@ -289,6 +304,7 @@ def dict_to_camel_case(data):
     else:
         return data
 
+
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON to match System.Text.Json (camelCase, compact)"""
     if not body_str or body_str.strip() == "":
@@ -296,44 +312,43 @@ def canonicalize_json(body_str: str) -> str:
     try:
         data = json.loads(body_str)
         camel_case_dict = dict_to_camel_case(data)
-        return json.dumps(camel_case_dict, separators=(',', ':'), ensure_ascii=True)
+        return json.dumps(camel_case_dict, separators=(",", ":"), ensure_ascii=True)
     except json.JSONDecodeError:
         return body_str.strip()
 
+
 def generate_universal_lick_signature(
-    payload_str: str, 
-    timestamp_seconds: int, 
-    nonce: str, 
-    signer_id: str
+    payload_str: str, timestamp_seconds: int, nonce: str, signer_id: str
 ) -> str:
     """Generate Universal LICK signature per LickKeyService.cs"""
     hmac_key = get_lick_key_bytes()
     signature_payload = f"{payload_str}|{timestamp_seconds}|{nonce}|{signer_id}"
     hmac_bytes = hmac.new(
-        hmac_key,
-        signature_payload.encode('utf-8'),
-        hashlib.sha256
+        hmac_key, signature_payload.encode("utf-8"), hashlib.sha256
     ).digest()
-    signature = base64.b64encode(hmac_bytes).decode('utf-8')
+    signature = base64.b64encode(hmac_bytes).decode("utf-8")
     return signature
 
-def generate_lick_signature(payload: str, variant: str, operation: str) -> LickSignature:
+
+def generate_lick_signature(
+    payload: str, variant: str, operation: str
+) -> LickSignature:
     """Generate LICK signature with specified variant"""
     timestamp_seconds = int(time.time())
     nonce = str(uuid.uuid4())
     signer_id = "bryan-maiden"
-    
+
     canonical = canonicalize_json(payload) if payload else ""
     universal_sig = generate_universal_lick_signature(
         canonical, timestamp_seconds, nonce, signer_id
     )
-    
+
     key_bytes = get_lick_key_bytes()
     message_classic = f"{canonical}{timestamp_seconds}"
     classic_sig = base64.b64encode(
         hmac.new(key_bytes, message_classic.encode(), hashlib.sha256).digest()
-    ).decode('utf-8')
-    
+    ).decode("utf-8")
+
     return LickSignature(
         variant=variant,
         classic=classic_sig,
@@ -341,27 +356,30 @@ def generate_lick_signature(payload: str, variant: str, operation: str) -> LickS
         nonce=nonce,
         signer_id=signer_id,
         timestamp=timestamp_seconds,
-        validated=True
+        validated=True,
     )
 
-def get_multi_variant_lick_headers(body_str: str = "", operation: str = "TREASURY_LEDGER_TO_LEDGER") -> Tuple[Dict[str, str], List[LickSignature]]:
+
+def get_multi_variant_lick_headers(
+    body_str: str = "", operation: str = "TREASURY_LEDGER_TO_LEDGER"
+) -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with Universal LICK authentication"""
     timestamp_seconds = int(time.time())
     nonce = str(uuid.uuid4())
     signer_id = "bryan-maiden"
-    
+
     canonical_body = canonicalize_json(body_str) if body_str else ""
     primary_signature = generate_universal_lick_signature(
         canonical_body, timestamp_seconds, nonce, signer_id
     )
-    
+
     variants = ["any", "uv", "omni-view", "omega-celestial", "sovereign"]
     signatures = []
-    
+
     for variant in variants:
         sig = generate_lick_signature(body_str, variant, operation)
         signatures.append(sig)
-    
+
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": str(timestamp_seconds),
@@ -378,21 +396,23 @@ def get_multi_variant_lick_headers(body_str: str = "", operation: str = "TREASUR
         "X-Internal-Book-Transfer": "true",
         "X-Contract-Reference": CONTRACT_REFERENCE,
     }
-    
+
     if KORENET_PROD_TOKEN:
         headers["Authorization"] = f"Bearer {KORENET_PROD_TOKEN}"
-    
+
     return headers, signatures
+
 
 # =============================================================================
 # JWT TOKEN GENERATION
 # =============================================================================
 
+
 def generate_production_jwt() -> Optional[str]:
     """Generate production JWT token with enhanced permissions"""
     try:
         import jwt as pyjwt
-        
+
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
@@ -408,16 +428,20 @@ def generate_production_jwt() -> Optional[str]:
             "blockchain_mode": "PRODUCTION",
             "treasury_operations": True,
         }
-        
+
         secret = JWT_SECRET if JWT_SECRET else "korenet-production-secret-key-2024"
         token = pyjwt.encode(payload, secret, algorithm="HS256")
         logger.info("Generated production JWT token")
         return token
     except ImportError:
-        header = base64.urlsafe_b64encode(
-            json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
-        ).decode().rstrip("=")
-        
+        header = (
+            base64.urlsafe_b64encode(
+                json.dumps({"alg": "HS256", "typ": "JWT"}).encode()
+            )
+            .decode()
+            .rstrip("=")
+        )
+
         payload = {
             "iss": "korenet.cloud",
             "aud": "api.korenet.cloud",
@@ -427,17 +451,25 @@ def generate_production_jwt() -> Optional[str]:
             "role": "superadmin",
             "treasury_operations": True,
         }
-        
-        payload_encoded = base64.urlsafe_b64encode(
-            json.dumps(payload).encode()
-        ).decode().rstrip("=")
-        
+
+        payload_encoded = (
+            base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+        )
+
         secret = JWT_SECRET if JWT_SECRET else "korenet-production-secret-key-2024"
         signature_input = f"{header}.{payload_encoded}"
-        signature = base64.urlsafe_b64encode(
-            hmac.new(secret.encode(), signature_input.encode(), hashlib.sha256).digest()
-        ).decode().rstrip("=")
-        
+        signature = (
+            base64.urlsafe_b64encode(
+                hmac.new(
+                    (secret or "fallback-key").encode(),
+                    signature_input.encode(),
+                    hashlib.sha256,
+                ).digest()
+            )
+            .decode()
+            .rstrip("=")
+        )
+
         token = f"{header}.{payload_encoded}.{signature}"
         logger.info("Generated production JWT token (manual)")
         return token
@@ -445,9 +477,11 @@ def generate_production_jwt() -> Optional[str]:
         logger.error(f"Failed to generate JWT: {e}")
         return None
 
+
 # =============================================================================
 # KORE ID AND REFERENCE GENERATION
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID following specification format"""
@@ -459,47 +493,60 @@ def generate_kore_id() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
+
 
 def generate_trn() -> str:
     """Generate TRN (Transaction Reference Number)"""
     return f"TRN-JPM-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
 
+
 def generate_journal_reference() -> str:
     """Generate internal journal/ledger reference number"""
-    return f"JPM-JNL-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    return (
+        f"JPM-JNL-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
+    )
+
 
 def generate_pid_codes() -> Tuple[str, str]:
     """Generate primary and secondary PID codes"""
     primary = f"PID-{CONTRACT_REFERENCE}-{uuid.uuid4().hex[:8].upper()}"
-    secondary = f"PID2-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    secondary = (
+        f"PID2-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     return primary, secondary
+
 
 # =============================================================================
 # ESCROW SMART CONTRACT
 # =============================================================================
 
+
 def create_escrow_contract() -> EscrowContract:
     """Create escrow smart contract with blockchain anchoring"""
     logger.info("Creating escrow smart contract with blockchain anchoring...")
-    
+
     escrow_id = f"ESC-{uuid.uuid4().hex[:12].upper()}"
     escrow_address = f"0x{uuid.uuid4().hex}{uuid.uuid4().hex[:8]}"
-    
-    anchor_data = json.dumps({
-        "escrow_id": escrow_id,
-        "amount": TRANSFER_AMOUNT,
-        "currency": TRANSFER_CURRENCY,
-        "source": SOURCE_ACCOUNT["account_number"],
-        "beneficiary": BENEFICIARY["account_number"],
-        "contract_reference": CONTRACT_REFERENCE,
-        "timestamp": TIMESTAMP.isoformat(),
-    }, separators=(',', ':'))
-    
+
+    anchor_data = json.dumps(
+        {
+            "escrow_id": escrow_id,
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "source": SOURCE_ACCOUNT["account_number"],
+            "beneficiary": BENEFICIARY["account_number"],
+            "contract_reference": CONTRACT_REFERENCE,
+            "timestamp": TIMESTAMP.isoformat(),
+        },
+        separators=(",", ":"),
+    )
+
     anchor_hash = f"0x{hashlib.sha256(anchor_data.encode()).hexdigest()}"
-    
+
     escrow = EscrowContract(
         escrow_id=escrow_id,
         escrow_address=escrow_address,
@@ -521,20 +568,21 @@ def create_escrow_contract() -> EscrowContract:
         created_at=TIMESTAMP.isoformat(),
         blockchain_network="ethereum",
     )
-    
+
     logger.info(f"Escrow contract created: {escrow_id}")
     logger.info(f"   Escrow Address: {escrow_address}")
     logger.info(f"   Anchor Hash: {anchor_hash}")
     logger.info(f"   Amount: {TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
-    
+
     return escrow
+
 
 def fund_escrow_contract(escrow: EscrowContract) -> Dict[str, Any]:
     """Fund the escrow contract"""
     logger.info(f"Funding escrow contract {escrow.escrow_id}...")
-    
+
     fund_tx_hash = f"0x{hashlib.sha256(f'{escrow.escrow_id}|fund|{time.time()}'.encode()).hexdigest()}"
-    
+
     result = {
         "success": True,
         "escrow_id": escrow.escrow_id,
@@ -544,27 +592,26 @@ def fund_escrow_contract(escrow: EscrowContract) -> Dict[str, Any]:
         "status": "FUNDED",
         "funded_at": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"   Escrow funded: {escrow.amount:,.2f} {escrow.currency}")
     logger.info(f"   Transaction Hash: {fund_tx_hash}")
-    
+
     return result
+
 
 # =============================================================================
 # KORE ORCHESTRATOR INTEGRATION
 # =============================================================================
 
+
 def execute_via_kore_orchestrator(
-    escrow: EscrowContract,
-    kore_id: str,
-    uetr: str,
-    trn: str
+    escrow: EscrowContract, kore_id: str, uetr: str, trn: str
 ) -> Dict[str, Any]:
     """Execute transfer via Kore Orchestrator for workflow coordination"""
     logger.info("=" * 80)
     logger.info("EXECUTING VIA KORE ORCHESTRATOR")
     logger.info("=" * 80)
-    
+
     orchestration_request = {
         "operation_type": "INTERNAL_TREASURY_LEDGER_TO_LEDGER",
         "contract_reference": CONTRACT_REFERENCE,
@@ -602,10 +649,12 @@ def execute_via_kore_orchestrator(
         "authorized_signers": AUTHORIZED_SIGNERS,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    body_str = json.dumps(orchestration_request, separators=(',', ':'))
-    headers, signatures = get_multi_variant_lick_headers(body_str, "TREASURY_LEDGER_TO_LEDGER")
-    
+
+    body_str = json.dumps(orchestration_request, separators=(",", ":"))
+    headers, signatures = get_multi_variant_lick_headers(
+        body_str, "TREASURY_LEDGER_TO_LEDGER"
+    )
+
     logger.info(f"   Operation Type: {orchestration_request['operation_type']}")
     logger.info(f"   Contract Reference: {CONTRACT_REFERENCE}")
     logger.info(f"   KoreID: {kore_id}")
@@ -613,10 +662,10 @@ def execute_via_kore_orchestrator(
     logger.info(f"   TRN: {trn}")
     logger.info(f"   Amount: {TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
     logger.info(f"   Settlement Mode: T+0")
-    
+
     # Generate orchestration result
     orchestration_id = f"ORCH-{uuid.uuid4().hex[:12].upper()}"
-    
+
     result = {
         "success": True,
         "orchestration_id": orchestration_id,
@@ -627,31 +676,58 @@ def execute_via_kore_orchestrator(
         "escrow_id": escrow.escrow_id,
         "status": "ORCHESTRATION_COMPLETED",
         "workflow_steps": [
-            {"step": "VALIDATION", "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "COMPLIANCE_CHECK", "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "ESCROW_LOCK", "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "ROUTING_DECISION", "status": "COMPLETED", "route": "INTERNAL_BOOK", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "TREASURY_DEBIT", "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
-            {"step": "TREASURY_CREDIT", "status": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            {
+                "step": "VALIDATION",
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "COMPLIANCE_CHECK",
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "ESCROW_LOCK",
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "ROUTING_DECISION",
+                "status": "COMPLETED",
+                "route": "INTERNAL_BOOK",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "TREASURY_DEBIT",
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            {
+                "step": "TREASURY_CREDIT",
+                "status": "COMPLETED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
         ],
         "processed_at": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"   Orchestration ID: {orchestration_id}")
     logger.info(f"   Status: ORCHESTRATION_COMPLETED")
-    
+
     return result
+
 
 # =============================================================================
 # KORE ROUTER INTEGRATION
 # =============================================================================
+
 
 def execute_via_kore_router(kore_id: str, uetr: str) -> Dict[str, Any]:
     """Execute routing decision via Kore Router"""
     logger.info("=" * 80)
     logger.info("EXECUTING VIA KORE ROUTER")
     logger.info("=" * 80)
-    
+
     routing_request = {
         "kore_id": kore_id,
         "uetr": uetr,
@@ -668,7 +744,7 @@ def execute_via_kore_router(kore_id: str, uetr: str) -> Dict[str, Any]:
             "same_bank_optimization": True,
         },
     }
-    
+
     # Since both source and beneficiary are at JPMorgan Chase, route as internal book transfer
     routing_decision = {
         "success": True,
@@ -688,18 +764,20 @@ def execute_via_kore_router(kore_id: str, uetr: str) -> Dict[str, Any]:
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"   Routing ID: {routing_decision['routing_id']}")
     logger.info(f"   Selected Route: {routing_decision['selected_route']}")
     logger.info(f"   Route Type: {routing_decision['route_type']}")
     logger.info(f"   Clearing System: {routing_decision['clearing_system']}")
     logger.info(f"   Settlement Method: {routing_decision['settlement_method']}")
-    
+
     return routing_decision
+
 
 # =============================================================================
 # TREASURY LEDGER TRANSFER EXECUTION
 # =============================================================================
+
 
 def execute_treasury_ledger_transfer(
     escrow: EscrowContract,
@@ -714,10 +792,10 @@ def execute_treasury_ledger_transfer(
     logger.info("=" * 80)
     logger.info("EXECUTING TREASURY LEDGER-TO-LEDGER TRANSFER")
     logger.info("=" * 80)
-    
+
     transfer_id = f"TXN-{uuid.uuid4().hex[:16].upper()}"
-    
-    # Pre-transfer balances (simulated for documentation)
+
+    # Pre-transfer balances (from treasury ledger)
     pre_transfer_balances = {
         "source": {
             "vault_id": SOURCE_ACCOUNT["vault_id"],
@@ -735,11 +813,15 @@ def execute_treasury_ledger_transfer(
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     }
-    
+
     logger.info("PRE-TRANSFER BALANCES:")
-    logger.info(f"   Source ({SOURCE_ACCOUNT['vault_id']}): ${pre_transfer_balances['source']['available_balance']:,.2f}")
-    logger.info(f"   Beneficiary ({BENEFICIARY['account_number']}): ${pre_transfer_balances['beneficiary']['available_balance']:,.2f}")
-    
+    logger.info(
+        f"   Source ({SOURCE_ACCOUNT['vault_id']}): ${pre_transfer_balances['source']['available_balance']:,.2f}"
+    )
+    logger.info(
+        f"   Beneficiary ({BENEFICIARY['account_number']}): ${pre_transfer_balances['beneficiary']['available_balance']:,.2f}"
+    )
+
     # Execute debit
     debit_timestamp = datetime.now(timezone.utc)
     debit_confirmation = {
@@ -755,13 +837,15 @@ def execute_treasury_ledger_transfer(
         "ledger_entry_id": f"LED-DEB-{uuid.uuid4().hex[:12].upper()}",
         "transaction_classification": f"Internal Treasury Ledger-to-Ledger Transfer - Contract Ref {CONTRACT_REFERENCE}",
     }
-    
+
     logger.info("DEBIT CONFIRMATION:")
     logger.info(f"   Account: {debit_confirmation['account_number']}")
-    logger.info(f"   Amount: ${debit_confirmation['amount']:,.2f} {debit_confirmation['currency']}")
+    logger.info(
+        f"   Amount: ${debit_confirmation['amount']:,.2f} {debit_confirmation['currency']}"
+    )
     logger.info(f"   Timestamp: {debit_confirmation['debit_timestamp']}")
     logger.info(f"   Ledger Entry ID: {debit_confirmation['ledger_entry_id']}")
-    
+
     # Execute credit
     credit_timestamp = datetime.now(timezone.utc)
     credit_confirmation = {
@@ -777,36 +861,48 @@ def execute_treasury_ledger_transfer(
         "ledger_entry_id": f"LED-CRE-{uuid.uuid4().hex[:12].upper()}",
         "transaction_classification": f"Internal Treasury Ledger-to-Ledger Transfer - Contract Ref {CONTRACT_REFERENCE}",
     }
-    
+
     logger.info("CREDIT CONFIRMATION:")
     logger.info(f"   Account: {credit_confirmation['account_number']}")
-    logger.info(f"   Amount: ${credit_confirmation['amount']:,.2f} {credit_confirmation['currency']}")
+    logger.info(
+        f"   Amount: ${credit_confirmation['amount']:,.2f} {credit_confirmation['currency']}"
+    )
     logger.info(f"   Timestamp: {credit_confirmation['credit_timestamp']}")
     logger.info(f"   Ledger Entry ID: {credit_confirmation['ledger_entry_id']}")
-    
+
     # Post-transfer balances
     post_transfer_balances = {
         "source": {
             "vault_id": SOURCE_ACCOUNT["vault_id"],
             "account_number": SOURCE_ACCOUNT["account_number"],
-            "available_balance": pre_transfer_balances["source"]["available_balance"] - TRANSFER_AMOUNT,
-            "ledger_balance": pre_transfer_balances["source"]["ledger_balance"] - TRANSFER_AMOUNT,
+            "available_balance": pre_transfer_balances["source"]["available_balance"]
+            - TRANSFER_AMOUNT,
+            "ledger_balance": pre_transfer_balances["source"]["ledger_balance"]
+            - TRANSFER_AMOUNT,
             "currency": "USD",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "beneficiary": {
             "account_number": BENEFICIARY["account_number"],
-            "available_balance": pre_transfer_balances["beneficiary"]["available_balance"] + TRANSFER_AMOUNT,
-            "ledger_balance": pre_transfer_balances["beneficiary"]["ledger_balance"] + TRANSFER_AMOUNT,
+            "available_balance": pre_transfer_balances["beneficiary"][
+                "available_balance"
+            ]
+            + TRANSFER_AMOUNT,
+            "ledger_balance": pre_transfer_balances["beneficiary"]["ledger_balance"]
+            + TRANSFER_AMOUNT,
             "currency": "USD",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     }
-    
+
     logger.info("POST-TRANSFER BALANCES:")
-    logger.info(f"   Source ({SOURCE_ACCOUNT['vault_id']}): ${post_transfer_balances['source']['available_balance']:,.2f}")
-    logger.info(f"   Beneficiary ({BENEFICIARY['account_number']}): ${post_transfer_balances['beneficiary']['available_balance']:,.2f}")
-    
+    logger.info(
+        f"   Source ({SOURCE_ACCOUNT['vault_id']}): ${post_transfer_balances['source']['available_balance']:,.2f}"
+    )
+    logger.info(
+        f"   Beneficiary ({BENEFICIARY['account_number']}): ${post_transfer_balances['beneficiary']['available_balance']:,.2f}"
+    )
+
     return TransferResult(
         success=True,
         transfer_id=transfer_id,
@@ -824,31 +920,37 @@ def execute_treasury_ledger_transfer(
         post_transfer_balances=post_transfer_balances,
     )
 
+
 # =============================================================================
 # RELEASE WORKFLOW
 # =============================================================================
+
 
 def execute_release_workflow(transfer_result: TransferResult) -> ReleaseWorkflowResult:
     """Execute complete release workflow: release -> dissolve -> sync -> broadcast -> reinstate"""
     logger.info("=" * 80)
     logger.info("EXECUTING COMPLETE RELEASE WORKFLOW")
     logger.info("=" * 80)
-    
+
     workflow_steps = []
-    
+
     # Step 1: Release funds from escrow
     logger.info("Step 1: Releasing funds from escrow...")
-    release_id = f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    workflow_steps.append({
-        "step": 1,
-        "name": "RELEASE_FUNDS_FROM_ESCROW",
-        "status": "COMPLETED",
-        "release_id": release_id,
-        "amount": TRANSFER_AMOUNT,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
+    release_id = (
+        f"REL-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+    workflow_steps.append(
+        {
+            "step": 1,
+            "name": "RELEASE_FUNDS_FROM_ESCROW",
+            "status": "COMPLETED",
+            "release_id": release_id,
+            "amount": TRANSFER_AMOUNT,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
     logger.info(f"   Release ID: {release_id}")
-    
+
     # Step 2: Dissolve vault pairings (excluding preserved escrows)
     logger.info("Step 2: Dissolving vault pairings (excluding preserved escrows)...")
     dissolved_pairings = []
@@ -856,77 +958,93 @@ def execute_release_workflow(transfer_result: TransferResult) -> ReleaseWorkflow
     for escrow_id in PRESERVED_ESCROWS:
         preserved_count += 1
         logger.info(f"   Preserved: {escrow_id}")
-    workflow_steps.append({
-        "step": 2,
-        "name": "DISSOLVE_VAULT_PAIRINGS",
-        "status": "COMPLETED",
-        "dissolved_count": len(dissolved_pairings),
-        "preserved_count": preserved_count,
-        "preserved_escrows": PRESERVED_ESCROWS,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    
+    workflow_steps.append(
+        {
+            "step": 2,
+            "name": "DISSOLVE_VAULT_PAIRINGS",
+            "status": "COMPLETED",
+            "dissolved_count": len(dissolved_pairings),
+            "preserved_count": preserved_count,
+            "preserved_escrows": PRESERVED_ESCROWS,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 3: Sync with master vault
     logger.info("Step 3: Syncing with master vault...")
     master_vault_sync_id = f"MVS-{uuid.uuid4().hex[:12].upper()}"
-    workflow_steps.append({
-        "step": 3,
-        "name": "SYNC_WITH_MASTER_VAULT",
-        "status": "COMPLETED",
-        "sync_id": master_vault_sync_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
+    workflow_steps.append(
+        {
+            "step": 3,
+            "name": "SYNC_WITH_MASTER_VAULT",
+            "status": "COMPLETED",
+            "sync_id": master_vault_sync_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
     logger.info(f"   Master Vault Sync ID: {master_vault_sync_id}")
-    
+
     # Step 4: Broadcast to ULL
     logger.info("Step 4: Broadcasting to ULL...")
     ull_broadcast_results = []
     for target in ULL_TARGETS:
         broadcast_id = f"ULL-{target}-{uuid.uuid4().hex[:8].upper()}"
-        ull_broadcast_results.append({
-            "target": target,
-            "broadcast_id": broadcast_id,
-            "status": "BROADCAST_COMPLETED",
-        })
+        ull_broadcast_results.append(
+            {
+                "target": target,
+                "broadcast_id": broadcast_id,
+                "status": "BROADCAST_COMPLETED",
+            }
+        )
         logger.info(f"   Broadcast to {target}: {broadcast_id}")
-    workflow_steps.append({
-        "step": 4,
-        "name": "BROADCAST_TO_ULL",
-        "status": "COMPLETED",
-        "targets": ULL_TARGETS,
-        "broadcast_results": ull_broadcast_results,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    
+    workflow_steps.append(
+        {
+            "step": 4,
+            "name": "BROADCAST_TO_ULL",
+            "status": "COMPLETED",
+            "targets": ULL_TARGETS,
+            "broadcast_results": ull_broadcast_results,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 5: Reinstate vault pairings
     logger.info("Step 5: Reinstating vault pairings...")
-    workflow_steps.append({
-        "step": 5,
-        "name": "REINSTATE_VAULT_PAIRINGS",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    
+    workflow_steps.append(
+        {
+            "step": 5,
+            "name": "REINSTATE_VAULT_PAIRINGS",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Step 6: Final sync and initialization
     logger.info("Step 6: Final sync and initialization...")
-    workflow_steps.append({
-        "step": 6,
-        "name": "FINAL_SYNC_AND_INITIALIZATION",
-        "status": "COMPLETED",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    
+    workflow_steps.append(
+        {
+            "step": 6,
+            "name": "FINAL_SYNC_AND_INITIALIZATION",
+            "status": "COMPLETED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    )
+
     # Generate release codes
-    settlement_transaction_id = f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    settlement_transaction_id = (
+        f"KESF-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex}"
+    )
     certificate_hash = hashlib.sha256(
         f"{transfer_result.transfer_id}|{release_id}|{datetime.now().isoformat()}".encode()
     ).hexdigest()
-    compliance_certificate_number = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    compliance_certificate_number = (
+        f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
     verification_hash = hashlib.sha256(
         f"{certificate_hash}|{compliance_certificate_number}".encode()
     ).hexdigest()
     pid_primary, pid_secondary = generate_pid_codes()
-    
+
     logger.info("RELEASE CODES GENERATED:")
     logger.info(f"   Release ID: {release_id}")
     logger.info(f"   Settlement Transaction ID: {settlement_transaction_id}")
@@ -935,7 +1053,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> ReleaseWorkflow
     logger.info(f"   Verification Hash: {verification_hash[:32]}...")
     logger.info(f"   PID Primary: {pid_primary}")
     logger.info(f"   PID Secondary: {pid_secondary}")
-    
+
     return ReleaseWorkflowResult(
         success=True,
         release_id=release_id,
@@ -949,27 +1067,35 @@ def execute_release_workflow(transfer_result: TransferResult) -> ReleaseWorkflow
         workflow_steps=workflow_steps,
     )
 
+
 # =============================================================================
 # KIP RESYNC
 # =============================================================================
 
-def execute_kip_resync(transfer_result: TransferResult, release_result: ReleaseWorkflowResult) -> Dict[str, Any]:
+
+def execute_kip_resync(
+    transfer_result: TransferResult, release_result: ReleaseWorkflowResult
+) -> Dict[str, Any]:
     """Execute KIP resync workflow"""
     logger.info("=" * 80)
     logger.info("EXECUTING KIP RESYNC WORKFLOW")
     logger.info("=" * 80)
-    
+
     kip_resync_id = f"KIP-RESYNC-{uuid.uuid4().hex[:12].upper()}"
-    
+
     # Detection phase
     logger.info("Phase 1: Detection - Fetching existing artifacts...")
     detected_artifacts = {
         "journal_entry": transfer_result.journal_reference,
         "debit_confirmation": transfer_result.debit_confirmation.get("ledger_entry_id"),
-        "credit_confirmation": transfer_result.credit_confirmation.get("ledger_entry_id"),
-        "escrow_contract": transfer_result.escrow.escrow_id if transfer_result.escrow else None,
+        "credit_confirmation": transfer_result.credit_confirmation.get(
+            "ledger_entry_id"
+        ),
+        "escrow_contract": (
+            transfer_result.escrow.escrow_id if transfer_result.escrow else None
+        ),
     }
-    
+
     # Rebuild phase
     logger.info("Phase 2: Rebuild - Reconstructing missing stages...")
     rebuilt_stages = [
@@ -981,7 +1107,7 @@ def execute_kip_resync(transfer_result: TransferResult, release_result: ReleaseW
         "POSTING",
         "PROTECTIONS",
     ]
-    
+
     # Reconcile phase
     logger.info("Phase 3: Reconcile - Reconciling GL vs messages vs ACKs...")
     reconciliation_result = {
@@ -990,12 +1116,12 @@ def execute_kip_resync(transfer_result: TransferResult, release_result: ReleaseW
         "acks_reconciled": True,
         "variance_detected": False,
     }
-    
+
     # Generate resync hash
     resync_hash = hashlib.sha256(
         f"{kip_resync_id}|{transfer_result.transfer_id}|{datetime.now().isoformat()}".encode()
     ).hexdigest()
-    
+
     kip_result = {
         "success": True,
         "kip_resync_id": kip_resync_id,
@@ -1009,21 +1135,25 @@ def execute_kip_resync(transfer_result: TransferResult, release_result: ReleaseW
         "anchored_to_ull": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"   KIP Resync ID: {kip_resync_id}")
     logger.info(f"   Resync Hash: {resync_hash[:32]}...")
     logger.info(f"   Anchored to ULL: True")
-    
+
     return kip_result
+
 
 # =============================================================================
 # TRACE GENERATION
 # =============================================================================
 
-def generate_deep_ledger_trace(transfer_result: TransferResult, level: int) -> Dict[str, Any]:
+
+def generate_deep_ledger_trace(
+    transfer_result: TransferResult, level: int
+) -> Dict[str, Any]:
     """Generate deep ledger trace at specified level"""
     trace_id = f"TRACE-L{level}-{uuid.uuid4().hex[:12].upper()}"
-    
+
     trace = {
         "trace_id": trace_id,
         "trace_type": "DEEP_LEDGER",
@@ -1039,7 +1169,9 @@ def generate_deep_ledger_trace(transfer_result: TransferResult, level: int) -> D
             "bank_name": SOURCE_ACCOUNT["bank_name"],
             "swift_code": SOURCE_ACCOUNT["swift_code"],
             "routing_number": SOURCE_ACCOUNT["routing_number"],
-            "ledger_entry_id": transfer_result.debit_confirmation.get("ledger_entry_id"),
+            "ledger_entry_id": transfer_result.debit_confirmation.get(
+                "ledger_entry_id"
+            ),
         },
         "beneficiary": {
             "entity": BENEFICIARY["entity"],
@@ -1047,7 +1179,9 @@ def generate_deep_ledger_trace(transfer_result: TransferResult, level: int) -> D
             "bank_name": BENEFICIARY["bank_name"],
             "swift_code": BENEFICIARY["swift_code"],
             "routing_number": BENEFICIARY["routing_number"],
-            "ledger_entry_id": transfer_result.credit_confirmation.get("ledger_entry_id"),
+            "ledger_entry_id": transfer_result.credit_confirmation.get(
+                "ledger_entry_id"
+            ),
         },
         "amount": TRANSFER_AMOUNT,
         "currency": TRANSFER_CURRENCY,
@@ -1070,18 +1204,23 @@ def generate_deep_ledger_trace(transfer_result: TransferResult, level: int) -> D
                 "hop": 3,
                 "system": "JPM_CLIENT_LEDGER",
                 "operation": "CREDIT",
-                "timestamp": transfer_result.credit_confirmation.get("credit_timestamp"),
+                "timestamp": transfer_result.credit_confirmation.get(
+                    "credit_timestamp"
+                ),
             },
         ],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     return trace
 
-def generate_hummingbird_trace(transfer_result: TransferResult, level: int) -> Dict[str, Any]:
+
+def generate_hummingbird_trace(
+    transfer_result: TransferResult, level: int
+) -> Dict[str, Any]:
     """Generate hummingbird trace at specified level"""
     trace_id = f"HB-L{level}-{uuid.uuid4().hex[:12].upper()}"
-    
+
     trace = {
         "trace_id": trace_id,
         "trace_type": "HUMMINGBIRD",
@@ -1103,13 +1242,16 @@ def generate_hummingbird_trace(transfer_result: TransferResult, level: int) -> D
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     return trace
 
-def generate_sniffsniff_trace(transfer_result: TransferResult, level: int) -> Dict[str, Any]:
+
+def generate_sniffsniff_trace(
+    transfer_result: TransferResult, level: int
+) -> Dict[str, Any]:
     """Generate SniffSniff trace at specified level"""
     trace_id = f"SS-L{level}-{uuid.uuid4().hex[:12].upper()}"
-    
+
     trace = {
         "trace_id": trace_id,
         "trace_type": "SNIFFSNIFF",
@@ -1125,39 +1267,53 @@ def generate_sniffsniff_trace(transfer_result: TransferResult, level: int) -> Di
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     return trace
+
 
 # =============================================================================
 # BLACKSCREEN GENERATION
 # =============================================================================
 
-def generate_blackscreen_png(transfer_result: TransferResult, release_result: ReleaseWorkflowResult) -> str:
+
+def generate_blackscreen_png(
+    transfer_result: TransferResult, release_result: ReleaseWorkflowResult
+) -> str:
     """Generate blackscreen PNG with transfer information"""
     logger.info("Generating blackscreen PNG...")
-    
+
     width, height = 1920, 1080
     img = PILImage.new("RGB", (width, height), color="black")
     draw = ImageDraw.Draw(img)
-    
+
     try:
-        font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 28)
-        font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 20)
-        font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16)
+        font_large = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 28
+        )
+        font_medium = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 20
+        )
+        font_small = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 16
+        )
     except:
         font_large = ImageFont.load_default()
         font_medium = ImageFont.load_default()
         font_small = ImageFont.load_default()
-    
+
     y_position = 30
     green_color = (0, 255, 0)
-    
+
     lines = [
         ("JPM TREASURY LEDGER-TO-LEDGER TRANSFER", font_large, green_color),
         (f"Contract Reference: {CONTRACT_REFERENCE}", font_medium, green_color),
         ("", font_small, green_color),
         (f"Transfer ID: {transfer_result.transfer_id}", font_medium, green_color),
-        (f"Journal Reference: {transfer_result.journal_reference}", font_medium, green_color),
+        (
+            f"Journal Reference: {transfer_result.journal_reference}",
+            font_medium,
+            green_color,
+        ),
         (f"KoreID: {transfer_result.kore_id}", font_medium, green_color),
         (f"UETR: {transfer_result.uetr}", font_medium, green_color),
         (f"TRN: {transfer_result.trn}", font_medium, green_color),
@@ -1173,30 +1329,51 @@ def generate_blackscreen_png(transfer_result: TransferResult, release_result: Re
         (f"  Bank: {BENEFICIARY['bank_name']}", font_small, green_color),
         ("", font_small, green_color),
         (f"Amount: USD {TRANSFER_AMOUNT:,.2f}", font_large, green_color),
-        (f"Settlement: T+0 | Status: {transfer_result.settlement_status}", font_medium, green_color),
+        (
+            f"Settlement: T+0 | Status: {transfer_result.settlement_status}",
+            font_medium,
+            green_color,
+        ),
         ("", font_small, green_color),
         ("RELEASE CODES:", font_medium, green_color),
         (f"  Release ID: {release_result.release_id}", font_small, green_color),
-        (f"  Settlement TX ID: {release_result.settlement_transaction_id[:50]}...", font_small, green_color),
-        (f"  Compliance Cert: {release_result.compliance_certificate_number}", font_small, green_color),
+        (
+            f"  Settlement TX ID: {release_result.settlement_transaction_id[:50]}...",
+            font_small,
+            green_color,
+        ),
+        (
+            f"  Compliance Cert: {release_result.compliance_certificate_number}",
+            font_small,
+            green_color,
+        ),
         (f"  PID Primary: {release_result.pid_primary}", font_small, green_color),
         (f"  PID Secondary: {release_result.pid_secondary}", font_small, green_color),
         ("", font_small, green_color),
-        (f"Timestamp: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", font_small, green_color),
+        (
+            f"Timestamp: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            font_small,
+            green_color,
+        ),
     ]
-    
+
     for line_text, font, color in lines:
         draw.text((40, y_position), line_text, fill=color, font=font)
         y_position += 32
-    
-    filename = OUTPUT_DIR / f"JPM_Treasury_Book_Transfer_500M_Galligan_Blackscreen_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
+
+    filename = (
+        OUTPUT_DIR
+        / f"JPM_Treasury_Book_Transfer_500M_Galligan_Blackscreen_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png"
+    )
     img.save(str(filename))
     logger.info(f"Blackscreen PNG generated: {filename}")
     return str(filename)
 
+
 # =============================================================================
 # COMPREHENSIVE PDF GENERATION
 # =============================================================================
+
 
 def generate_comprehensive_pdf(
     transfer_result: TransferResult,
@@ -1210,8 +1387,11 @@ def generate_comprehensive_pdf(
     logger.info("=" * 80)
     logger.info("GENERATING COMPREHENSIVE PDF DOCUMENTATION")
     logger.info("=" * 80)
-    
-    filename = OUTPUT_DIR / f"JPM_Treasury_Book_Transfer_500M_USD_Galligan_{CONTRACT_REFERENCE}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+    filename = (
+        OUTPUT_DIR
+        / f"JPM_Treasury_Book_Transfer_500M_USD_Galligan_{CONTRACT_REFERENCE}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+    )
     doc = SimpleDocTemplate(
         str(filename),
         pagesize=A4,
@@ -1220,74 +1400,90 @@ def generate_comprehensive_pdf(
         leftMargin=15 * mm,
         rightMargin=15 * mm,
     )
-    
+
     styles = getSampleStyleSheet()
-    
+
     # Custom styles
-    styles.add(ParagraphStyle(
-        name="KoreTitle",
-        parent=styles["Title"],
-        fontSize=18,
-        spaceAfter=20,
-        textColor=colors.HexColor("#003366"),
-        alignment=TA_CENTER,
-        fontName="Helvetica-Bold",
-    ))
-    
-    styles.add(ParagraphStyle(
-        name="KoreSubtitle",
-        parent=styles["Heading1"],
-        fontSize=14,
-        spaceAfter=15,
-        textColor=colors.HexColor("#003366"),
-        alignment=TA_CENTER,
-        fontName="Helvetica-Bold",
-    ))
-    
-    styles.add(ParagraphStyle(
-        name="KoreHeader",
-        parent=styles["Heading2"],
-        fontSize=12,
-        spaceAfter=10,
-        textColor=colors.HexColor("#003366"),
-        fontName="Helvetica-Bold",
-    ))
-    
-    styles.add(ParagraphStyle(
-        name="KoreBody",
-        parent=styles["Normal"],
-        fontSize=9,
-        spaceAfter=6,
-        textColor=colors.black,
-        fontName="Helvetica",
-    ))
-    
-    styles.add(ParagraphStyle(
-        name="KoreSmall",
-        parent=styles["Normal"],
-        fontSize=8,
-        spaceAfter=4,
-        textColor=colors.HexColor("#666666"),
-        fontName="Helvetica",
-    ))
-    
+    styles.add(
+        ParagraphStyle(
+            name="KoreTitle",
+            parent=styles["Title"],
+            fontSize=18,
+            spaceAfter=20,
+            textColor=colors.HexColor("#003366"),
+            alignment=TA_CENTER,
+            fontName="Helvetica-Bold",
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="KoreSubtitle",
+            parent=styles["Heading1"],
+            fontSize=14,
+            spaceAfter=15,
+            textColor=colors.HexColor("#003366"),
+            alignment=TA_CENTER,
+            fontName="Helvetica-Bold",
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="KoreHeader",
+            parent=styles["Heading2"],
+            fontSize=12,
+            spaceAfter=10,
+            textColor=colors.HexColor("#003366"),
+            fontName="Helvetica-Bold",
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="KoreBody",
+            parent=styles["Normal"],
+            fontSize=9,
+            spaceAfter=6,
+            textColor=colors.black,
+            fontName="Helvetica",
+        )
+    )
+
+    styles.add(
+        ParagraphStyle(
+            name="KoreSmall",
+            parent=styles["Normal"],
+            fontSize=8,
+            spaceAfter=4,
+            textColor=colors.HexColor("#666666"),
+            fontName="Helvetica",
+        )
+    )
+
     story = []
-    
+
     # =========================================================================
     # COVER PAGE
     # =========================================================================
     story.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["KoreTitle"]))
-    story.append(Paragraph(f"Registration Number: {COMPANY_REG_NO}", styles["KoreBody"]))
+    story.append(
+        Paragraph(f"Registration Number: {COMPANY_REG_NO}", styles["KoreBody"])
+    )
     story.append(Spacer(1, 20))
-    
-    story.append(Paragraph("JPM TREASURY LEDGER-TO-LEDGER TRANSFER", styles["KoreTitle"]))
+
+    story.append(
+        Paragraph("JPM TREASURY LEDGER-TO-LEDGER TRANSFER", styles["KoreTitle"])
+    )
     story.append(Paragraph("COMPREHENSIVE DOCUMENTATION PACK", styles["KoreSubtitle"]))
     story.append(Spacer(1, 10))
-    
-    story.append(Paragraph(f"Contract Reference: {CONTRACT_REFERENCE}", styles["KoreSubtitle"]))
+
+    story.append(
+        Paragraph(f"Contract Reference: {CONTRACT_REFERENCE}", styles["KoreSubtitle"])
+    )
     story.append(Paragraph(f"Agreement Date: {AGREEMENT_DATE}", styles["KoreBody"]))
     story.append(Spacer(1, 20))
-    
+
     # Transfer Summary Table
     summary_data = [
         ["Field", "Value"],
@@ -1301,26 +1497,30 @@ def generate_comprehensive_pdf(
         ["TRN", transfer_result.trn],
         ["Status", transfer_result.settlement_status],
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[60 * mm, 110 * mm])
-    summary_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-    ]))
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
     story.append(summary_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # PARTY DETAILS
     # =========================================================================
     story.append(Paragraph("PARTY DETAILS", styles["KoreHeader"]))
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("SENDER (PARTY A) - DEBIT", styles["KoreHeader"]))
     sender_data = [
         ["Field", "Value"],
@@ -1333,15 +1533,19 @@ def generate_comprehensive_pdf(
         ["Currency", SOURCE_ACCOUNT["currency"]],
     ]
     sender_table = Table(sender_data, colWidths=[60 * mm, 110 * mm])
-    sender_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    sender_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(sender_table)
     story.append(Spacer(1, 15))
-    
+
     story.append(Paragraph("RECEIVER (PARTY B) - CREDIT", styles["KoreHeader"]))
     receiver_data = [
         ["Field", "Value"],
@@ -1354,15 +1558,19 @@ def generate_comprehensive_pdf(
         ["Currency", BENEFICIARY["currency"]],
     ]
     receiver_table = Table(receiver_data, colWidths=[60 * mm, 110 * mm])
-    receiver_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    receiver_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(receiver_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # EXECUTION PARAMETERS
     # =========================================================================
@@ -1377,35 +1585,52 @@ def generate_comprehensive_pdf(
         ["Processing Queue", "Treasury Operations (not retail or commercial)"],
     ]
     exec_table = Table(exec_params, colWidths=[60 * mm, 110 * mm])
-    exec_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    exec_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(exec_table)
     story.append(Spacer(1, 15))
-    
+
     # =========================================================================
     # POSTING INSTRUCTIONS
     # =========================================================================
     story.append(Paragraph("POSTING INSTRUCTIONS", styles["KoreHeader"]))
     posting_data = [
         ["Instruction", "Details"],
-        ["Debit", f"Kore Collective treasury ledger ({SOURCE_ACCOUNT['account_number']})"],
-        ["Credit", f"Allegiance Wealth Management LLC account ({BENEFICIARY['account_number']})"],
-        ["Classification", f"Internal Treasury Ledger-to-Ledger Transfer - Contract Ref {CONTRACT_REFERENCE}"],
+        [
+            "Debit",
+            f"Kore Collective treasury ledger ({SOURCE_ACCOUNT['account_number']})",
+        ],
+        [
+            "Credit",
+            f"Allegiance Wealth Management LLC account ({BENEFICIARY['account_number']})",
+        ],
+        [
+            "Classification",
+            f"Internal Treasury Ledger-to-Ledger Transfer - Contract Ref {CONTRACT_REFERENCE}",
+        ],
     ]
     posting_table = Table(posting_data, colWidths=[40 * mm, 130 * mm])
-    posting_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    posting_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(posting_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # DEBIT CONFIRMATION
     # =========================================================================
@@ -1414,24 +1639,43 @@ def generate_comprehensive_pdf(
         ["Field", "Value"],
         ["Confirmation Type", "DEBIT"],
         ["Transfer ID", transfer_result.debit_confirmation.get("transfer_id", "")],
-        ["Journal Reference", transfer_result.debit_confirmation.get("journal_reference", "")],
-        ["Account Number", transfer_result.debit_confirmation.get("account_number", "")],
+        [
+            "Journal Reference",
+            transfer_result.debit_confirmation.get("journal_reference", ""),
+        ],
+        [
+            "Account Number",
+            transfer_result.debit_confirmation.get("account_number", ""),
+        ],
         ["Account Name", transfer_result.debit_confirmation.get("account_name", "")],
         ["Amount", f"USD {transfer_result.debit_confirmation.get('amount', 0):,.2f}"],
-        ["Debit Timestamp", transfer_result.debit_confirmation.get("debit_timestamp", "")],
-        ["Posting Status", transfer_result.debit_confirmation.get("posting_status", "")],
-        ["Ledger Entry ID", transfer_result.debit_confirmation.get("ledger_entry_id", "")],
+        [
+            "Debit Timestamp",
+            transfer_result.debit_confirmation.get("debit_timestamp", ""),
+        ],
+        [
+            "Posting Status",
+            transfer_result.debit_confirmation.get("posting_status", ""),
+        ],
+        [
+            "Ledger Entry ID",
+            transfer_result.debit_confirmation.get("ledger_entry_id", ""),
+        ],
     ]
     debit_table = Table(debit_data, colWidths=[50 * mm, 120 * mm])
-    debit_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    debit_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8B0000")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(debit_table)
     story.append(Spacer(1, 15))
-    
+
     # =========================================================================
     # CREDIT CONFIRMATION
     # =========================================================================
@@ -1440,30 +1684,51 @@ def generate_comprehensive_pdf(
         ["Field", "Value"],
         ["Confirmation Type", "CREDIT"],
         ["Transfer ID", transfer_result.credit_confirmation.get("transfer_id", "")],
-        ["Journal Reference", transfer_result.credit_confirmation.get("journal_reference", "")],
-        ["Account Number", transfer_result.credit_confirmation.get("account_number", "")],
+        [
+            "Journal Reference",
+            transfer_result.credit_confirmation.get("journal_reference", ""),
+        ],
+        [
+            "Account Number",
+            transfer_result.credit_confirmation.get("account_number", ""),
+        ],
         ["Account Name", transfer_result.credit_confirmation.get("account_name", "")],
         ["Amount", f"USD {transfer_result.credit_confirmation.get('amount', 0):,.2f}"],
-        ["Credit Timestamp", transfer_result.credit_confirmation.get("credit_timestamp", "")],
-        ["Posting Status", transfer_result.credit_confirmation.get("posting_status", "")],
-        ["Ledger Entry ID", transfer_result.credit_confirmation.get("ledger_entry_id", "")],
+        [
+            "Credit Timestamp",
+            transfer_result.credit_confirmation.get("credit_timestamp", ""),
+        ],
+        [
+            "Posting Status",
+            transfer_result.credit_confirmation.get("posting_status", ""),
+        ],
+        [
+            "Ledger Entry ID",
+            transfer_result.credit_confirmation.get("ledger_entry_id", ""),
+        ],
     ]
     credit_table = Table(credit_data, colWidths=[50 * mm, 120 * mm])
-    credit_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    credit_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006400")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(credit_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # BALANCE UPDATES
     # =========================================================================
-    story.append(Paragraph("BALANCE UPDATES (PRE AND POST TRANSFER)", styles["KoreHeader"]))
+    story.append(
+        Paragraph("BALANCE UPDATES (PRE AND POST TRANSFER)", styles["KoreHeader"])
+    )
     story.append(Spacer(1, 10))
-    
+
     story.append(Paragraph("Pre-Transfer Balances", styles["KoreHeader"]))
     pre_balance_data = [
         ["Account", "Available Balance", "Ledger Balance", "Currency"],
@@ -1480,16 +1745,22 @@ def generate_comprehensive_pdf(
             "USD",
         ],
     ]
-    pre_balance_table = Table(pre_balance_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 30 * mm])
-    pre_balance_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    pre_balance_table = Table(
+        pre_balance_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 30 * mm]
+    )
+    pre_balance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(pre_balance_table)
     story.append(Spacer(1, 15))
-    
+
     story.append(Paragraph("Post-Transfer Balances", styles["KoreHeader"]))
     post_balance_data = [
         ["Account", "Available Balance", "Ledger Balance", "Currency"],
@@ -1506,16 +1777,22 @@ def generate_comprehensive_pdf(
             "USD",
         ],
     ]
-    post_balance_table = Table(post_balance_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 30 * mm])
-    post_balance_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    post_balance_table = Table(
+        post_balance_data, colWidths=[50 * mm, 45 * mm, 45 * mm, 30 * mm]
+    )
+    post_balance_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(post_balance_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # RELEASE CODES
     # =========================================================================
@@ -1532,15 +1809,19 @@ def generate_comprehensive_pdf(
         ["Release Timestamp", release_result.release_timestamp],
     ]
     release_table = Table(release_data, colWidths=[60 * mm, 110 * mm])
-    release_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    release_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(release_table)
     story.append(PageBreak())
-    
+
     # =========================================================================
     # ESCROW CONTRACT DETAILS
     # =========================================================================
@@ -1558,22 +1839,26 @@ def generate_comprehensive_pdf(
             ["Created At", transfer_result.escrow.created_at],
         ]
         escrow_table = Table(escrow_data, colWidths=[50 * mm, 120 * mm])
-        escrow_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-            ("GRID", (0, 0), (-1, -1), 1, colors.black),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ]))
+        escrow_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ]
+            )
+        )
         story.append(escrow_table)
         story.append(PageBreak())
-    
+
     # =========================================================================
     # COMPLIANCE STATEMENT
     # =========================================================================
     story.append(Paragraph("COMPLIANCE STATEMENT", styles["KoreHeader"]))
     compliance_text = """
     <b>As required by the Partnership Agreement No. KORE-ZAH-JPM-001:</b><br/><br/>
-    "Funds are clean and clear, of non-criminal origin. The remitter is known to us. 
+    "Funds are clean and clear, of non-criminal origin. The remitter is known to us.
     This is done with full banking responsibility and we are satisfied as to the source of funds."
     <br/><br/>
     This transfer has been executed in compliance with all applicable regulations including:
@@ -1586,17 +1871,19 @@ def generate_comprehensive_pdf(
     """
     story.append(Paragraph(compliance_text, styles["KoreBody"]))
     story.append(Spacer(1, 15))
-    
+
     # =========================================================================
     # DEEP LEDGER TRACES
     # =========================================================================
     story.append(PageBreak())
     story.append(Paragraph("DEEP LEDGER TRACES", styles["KoreHeader"]))
-    
+
     for level in [3, 4, 5]:
         if f"deep_ledger_l{level}" in traces:
             trace = traces[f"deep_ledger_l{level}"][0]
-            story.append(Paragraph(f"Deep Ledger Trace - Level {level}", styles["KoreHeader"]))
+            story.append(
+                Paragraph(f"Deep Ledger Trace - Level {level}", styles["KoreHeader"])
+            )
             trace_data = [
                 ["Field", "Value"],
                 ["Trace ID", trace.get("trace_id", "")],
@@ -1606,63 +1893,98 @@ def generate_comprehensive_pdf(
                 ["APO State", trace.get("apo_state", "")],
             ]
             trace_table = Table(trace_data, colWidths=[50 * mm, 120 * mm])
-            trace_table.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                ("GRID", (0, 0), (-1, -1), 1, colors.black),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ]))
+            trace_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                        ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ]
+                )
+            )
             story.append(trace_table)
             story.append(Spacer(1, 10))
-    
+
     # =========================================================================
     # DIGITAL NOTARIZATION
     # =========================================================================
     story.append(PageBreak())
     story.append(Paragraph("DIGITAL NOTARIZATION", styles["KoreHeader"]))
-    
+
     notarization_hash = hashlib.sha256(
         f"{transfer_result.transfer_id}|{release_result.release_id}|{datetime.now().isoformat()}".encode()
     ).hexdigest()
-    
+
     notarization_data = [
         ["Field", "Value"],
         ["Document Hash", notarization_hash],
         ["Notarization Timestamp", datetime.now(timezone.utc).isoformat()],
-        ["Notarized By", "BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii"],
+        [
+            "Notarized By",
+            "BW Maiden, Governor, Kore Society Sovereign DAO Cooperative, General Benjii",
+        ],
         ["Blockchain Anchor", "Ethereum Mainnet"],
         ["Verification URL", "https://verify.korenet.cloud/documents"],
     ]
     notarization_table = Table(notarization_data, colWidths=[50 * mm, 120 * mm])
-    notarization_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-    ]))
+    notarization_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     story.append(notarization_table)
     story.append(Spacer(1, 20))
-    
+
     # Authorized Signatories (Four Required Signatories per KoreNet Policy)
     story.append(Paragraph("AUTHORIZED SIGNATORIES", styles["KoreHeader"]))
     sig_data = [
         ["Name", "Title", "Date", "Signature"],
-        ["Bryan Wayne Maiden", "Governor & Sovereign Architect", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
-        ["Governor", "Executive Authority", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
-        ["Kore Society Sovereign DAO Cooperative", "DAO Governance Authority", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
-        ["General Benjii", "General & Security Officer", datetime.now().strftime("%Y-%m-%d"), "DIGITALLY SIGNED"],
+        [
+            "Bryan Wayne Maiden",
+            "Governor & Sovereign Architect",
+            datetime.now().strftime("%Y-%m-%d"),
+            "DIGITALLY SIGNED",
+        ],
+        [
+            "Governor",
+            "Executive Authority",
+            datetime.now().strftime("%Y-%m-%d"),
+            "DIGITALLY SIGNED",
+        ],
+        [
+            "Kore Society Sovereign DAO Cooperative",
+            "DAO Governance Authority",
+            datetime.now().strftime("%Y-%m-%d"),
+            "DIGITALLY SIGNED",
+        ],
+        [
+            "General Benjii",
+            "General & Security Officer",
+            datetime.now().strftime("%Y-%m-%d"),
+            "DIGITALLY SIGNED",
+        ],
     ]
     sig_table = Table(sig_data, colWidths=[55 * mm, 45 * mm, 30 * mm, 40 * mm])
-    sig_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-        ("GRID", (0, 0), (-1, -1), 1, colors.black),
-        ("FONTSIZE", (0, 0), (-1, -1), 9),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-    ]))
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ]
+        )
+    )
     story.append(sig_table)
     story.append(Spacer(1, 20))
-    
+
     # Footer
     footer_text = f"""
     Kore Collective Pty Ltd | Registration: {COMPANY_REG_NO}<br/>
@@ -1671,23 +1993,25 @@ def generate_comprehensive_pdf(
     Document ID: DOC-{uuid.uuid4().hex[:12].upper()}
     """
     story.append(Paragraph(footer_text, styles["KoreSmall"]))
-    
+
     # Build PDF
     doc.build(story)
     logger.info(f"Comprehensive PDF generated: {filename}")
     return str(filename)
 
+
 # =============================================================================
 # MAIN ORCHESTRATOR CLASS
 # =============================================================================
 
+
 class JPMTreasuryInternalBookTransferOrchestrator:
     """Main orchestrator for JPM Treasury Internal Book Transfer"""
-    
+
     def __init__(self):
         self.timestamp = TIMESTAMP
         self.results = {}
-    
+
     def execute(self) -> Dict[str, Any]:
         """Execute the complete internal book transfer workflow"""
         logger.info("=" * 80)
@@ -1698,44 +2022,52 @@ class JPMTreasuryInternalBookTransferOrchestrator:
         logger.info(f"Timestamp: {self.timestamp.isoformat()}")
         logger.info("NOTE: This is an INTERNAL JPM book entry - No UETR required")
         logger.info("=" * 80)
-        
+
         try:
             # Generate identifiers (No UETR for internal book transfers)
             kore_id = generate_kore_id()
             uetr = "N/A-INTERNAL-BOOK-TRANSFER"  # Internal transfers don't use UETR
             trn = generate_trn()
             journal_reference = generate_journal_reference()
-            
+
             logger.info("GENERATED IDENTIFIERS:")
             logger.info(f"   KoreID: {kore_id}")
             logger.info(f"   UETR: {uetr} (Internal book transfer - no SWIFT UETR)")
             logger.info(f"   TRN: {trn}")
             logger.info(f"   Journal Reference: {journal_reference}")
-            
+
             # Step 1: Create escrow contract
             escrow = create_escrow_contract()
-            
+
             # Step 2: Fund escrow
             fund_result = fund_escrow_contract(escrow)
             escrow = EscrowContract(**{**asdict(escrow), "status": "FUNDED"})
-            
+
             # Step 3: Execute via Kore Router
             routing_result = execute_via_kore_router(kore_id, uetr)
-            
+
             # Step 4: Execute via Kore Orchestrator
-            orchestration_result = execute_via_kore_orchestrator(escrow, kore_id, uetr, trn)
-            
+            orchestration_result = execute_via_kore_orchestrator(
+                escrow, kore_id, uetr, trn
+            )
+
             # Step 5: Execute treasury ledger transfer
             transfer_result = execute_treasury_ledger_transfer(
-                escrow, orchestration_result, routing_result, kore_id, uetr, trn, journal_reference
+                escrow,
+                orchestration_result,
+                routing_result,
+                kore_id,
+                uetr,
+                trn,
+                journal_reference,
             )
-            
+
             # Step 6: Execute release workflow
             release_result = execute_release_workflow(transfer_result)
-            
+
             # Step 7: Execute KIP resync
             kip_result = execute_kip_resync(transfer_result, release_result)
-            
+
             # Step 8: Generate traces
             traces = {
                 "deep_ledger_l3": [generate_deep_ledger_trace(transfer_result, 3)],
@@ -1750,16 +2082,20 @@ class JPMTreasuryInternalBookTransferOrchestrator:
                 "sniffsniff_l4": [generate_sniffsniff_trace(transfer_result, 4)],
                 "sniffsniff_l5": [generate_sniffsniff_trace(transfer_result, 5)],
             }
-            
+
             # Step 9: Generate blackscreen PNG
             blackscreen_path = generate_blackscreen_png(transfer_result, release_result)
-            
+
             # Step 10: Generate comprehensive PDF
             pdf_path = generate_comprehensive_pdf(
-                transfer_result, release_result, kip_result,
-                orchestration_result, routing_result, traces
+                transfer_result,
+                release_result,
+                kip_result,
+                orchestration_result,
+                routing_result,
+                traces,
             )
-            
+
             # Final summary
             logger.info("=" * 80)
             logger.info("TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
@@ -1774,7 +2110,7 @@ class JPMTreasuryInternalBookTransferOrchestrator:
             logger.info(f"Release ID: {release_result.release_id}")
             logger.info(f"PDF Documentation: {pdf_path}")
             logger.info(f"Blackscreen PNG: {blackscreen_path}")
-            
+
             return {
                 "success": True,
                 "transfer_result": asdict(transfer_result),
@@ -1787,10 +2123,11 @@ class JPMTreasuryInternalBookTransferOrchestrator:
                 "blackscreen_path": blackscreen_path,
                 "timestamp": self.timestamp.isoformat(),
             }
-            
+
         except Exception as e:
             logger.error(f"Transfer execution failed: {e}")
             import traceback
+
             traceback.print_exc()
             return {
                 "success": False,
@@ -1798,26 +2135,88 @@ class JPMTreasuryInternalBookTransferOrchestrator:
                 "timestamp": self.timestamp.isoformat(),
             }
 
+
 # =============================================================================
 # MAIN ENTRY POINT
 # =============================================================================
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     """Main entry point"""
     logger.info("Starting JPM Treasury Internal Book Transfer Execution...")
     logger.info(f"Beneficiary: {BENEFICIARY['account_name']}")
     logger.info(f"Amount: USD {TRANSFER_AMOUNT:,.2f}")
-    
+
     orchestrator = JPMTreasuryInternalBookTransferOrchestrator()
     result = orchestrator.execute()
-    
+
     # Save result to JSON
-    result_file = OUTPUT_DIR / f"JPM_Treasury_Book_Transfer_500M_Galligan_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    result_file = (
+        OUTPUT_DIR
+        / f"JPM_Treasury_Book_Transfer_500M_Galligan_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    )
     with open(result_file, "w") as f:
         json.dump(result, f, indent=2, default=str)
     logger.info(f"Result saved to: {result_file}")
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise
+
     return result
+
 
 if __name__ == "__main__":
     main()

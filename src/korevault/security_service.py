@@ -6,7 +6,7 @@ Maximum security blockchain vault with quantum-resistant protection
 import os
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from fastapi import FastAPI, HTTPException, Depends, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -136,7 +136,7 @@ async def health_check():
         "hsm_enabled": korevault.hsm_enabled,
         "quantum_resistant": korevault.quantum_resistant,
         "zero_trust_mode": korevault.zero_trust_mode,
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
@@ -167,7 +167,7 @@ async def encrypt_data(
             "encryption_method": (
                 "quantum-resistant" if korevault.quantum_resistant else "standard"
             ),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     except Exception as e:
         logger.error(f"Encryption request failed: {e}")
@@ -188,7 +188,7 @@ async def vault_status(credentials: HTTPAuthorizationCredentials = Security(secu
         "zero_trust": "enforced",
         "encryption_standards": "post-quantum ready",
         "compliance": "SA regulatory approved",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 

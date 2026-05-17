@@ -801,7 +801,7 @@ class DNBVaultDocumentGenerator:
         content.append(Paragraph("PROOF OF FUNDS VERIFICATION", s["black_title"]))
         content.append(Paragraph(vault_config["vault_type"].upper(), s["black_sub"]))
         content.append(Spacer(1, 8))
-        content.append(Paragraph(f"SYSTEM: KORENET VAULT MANAGEMENT v77.7.7", s["black_text"]))
+        content.append(Paragraph(f"SYSTEM: KORENET VAULT MANAGEMENT v7.7.7", s["black_text"]))
         content.append(Paragraph(f"TIMESTAMP: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}", s["black_text"]))
         content.append(Paragraph(f"SESSION: {uuid.uuid4().hex[:16].upper()}", s["black_text"]))
         content.append(Paragraph(f"AUTHENTICATION: LICK SOVEREIGN VERIFIED", s["black_text"]))

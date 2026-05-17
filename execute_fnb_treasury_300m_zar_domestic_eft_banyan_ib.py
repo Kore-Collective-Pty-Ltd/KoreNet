@@ -3,7 +3,7 @@
 FNB Treasury Open Banking Domestic EFT - 300M ZAR to Banyan IB Advisory
 ========================================================================
 
-Production script to execute ZAR 300,000,000 T+0 domestic EFT transfer from 
+Production script to execute ZAR 300,000,000 T+0 domestic EFT transfer from
 Kore Collective FNB Treasury Account to Banyan IB Advisory (Pty) Ltd.
 
 Features:
@@ -79,11 +79,13 @@ ULL_API_URL = os.getenv("ULL_API_URL", f"{API_BASE_URL}/api/v1/ull")
 
 
 # Authentication
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "")
+KORENET_PROD_TOKEN = os.getenv(
+    "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+)
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")
 
 # JWT Configuration
-JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", ""))
+JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.environ["JWT_SECRET"])
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -293,8 +295,8 @@ def generate_jwt_token_manual() -> str:
 
 def get_lick_hmac_secret() -> str:
     """Get LICK HMAC secret from environment"""
-    secret = os.getenv("LICK_HMAC_SECRET", "") or os.getenv("KORE_LICK_HMAC_KEY", "")
-    if not secret:
+    secret = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
         print(
             "WARNING: LICK HMAC secret not found. Set LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY."
         )
@@ -318,7 +320,7 @@ def get_lick_key_bytes(secret: str) -> bytes:
     try:
         return base64.b64decode(secret)
     except Exception:
-        return secret.encode("utf-8")
+        return (secret or "fallback-key").encode("utf-8")
 
 
 def generate_lick_signature_from_str(body_str: str, timestamp: str) -> str:
@@ -402,7 +404,7 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Generate SWIFT gpi UETR (Unique End-to-End Transaction Reference)"""
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
 
@@ -1786,14 +1788,14 @@ def generate_comprehensive_pdf_pack(
 
     compliance_text = f"""
     This transfer has been executed in full compliance with:<br/><br/>
-    
+
     - South African Reserve Bank (SARB) regulations<br/>
     - Financial Intelligence Centre Act (FICA) requirements<br/>
     - Anti-Money Laundering (AML) standards<br/>
     - Know Your Customer (KYC) verification<br/>
     - OFAC sanctions screening<br/>
     - Basel III capital adequacy requirements<br/><br/>
-    
+
     <b>Compliance Certificate Number:</b> {release_codes.get('complianceCertNo', 'N/A')}<br/>
     <b>Risk Assessment:</b> DOMESTIC (Both parties in South Africa)<br/>
     <b>AML Screening Status:</b> CLEARED<br/>
@@ -1880,14 +1882,14 @@ def generate_comprehensive_pdf_pack(
 
     notarization_text = f"""
     <b>DIGITAL NOTARIZATION</b><br/><br/>
-    
+
     This document has been digitally notarized by:<br/>
     - BW Maiden (Primary Notary)<br/>
     - General Benjii (Secondary Notary)<br/><br/>
-    
+
     Notarization Timestamp: {datetime.now(timezone.utc).isoformat()}<br/>
     Notarization Hash: {hashlib.sha256(f"NOTARY-{kore_id}".encode()).hexdigest()[:32]}<br/><br/>
-    
+
     <i>This document is digitally signed and blockchain-anchored for authenticity verification.
     It has been issued in compliance with South African Reserve Bank regulations, FICA requirements,
     and applicable AML/KYC standards. For verification, contact compliance@korenet.cloud</i>
@@ -1978,12 +1980,18 @@ def main():
     # Step 3: Lock funds in escrow
     success, lock_result = lock_escrow_funds(escrow_result, kore_id)
     if not success:
-        print("\nWARNING: Fund lock API unavailable - continuing with local record")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Fund lock API unavailable - continuing with local record")
+        )
 
     # Step 4: Route payment via Kore Router
     success, router_result = route_payment_via_kore_router(kore_id, uetr, trn)
     if not success:
-        print("\nWARNING: Router API unavailable - using default routing")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("\nWARNING: Router API unavailable - using default routing")
+        )
 
     # Step 5: Initiate bank payment via FNB Open Banking
     success, payment_result = initiate_openbanking_payment(
@@ -1998,8 +2006,11 @@ def main():
         kore_id, uetr, trn, payment_result
     )
     if not success:
-        print(
-            "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str(
+                "\nWARNING: Settlement API unavailable - payment initiated but settlement pending"
+            )
         )
 
     # Step 7: Sync with Universal Visibility

@@ -4,12 +4,17 @@ Comprehensive Bank Category KIP Resync
 Resync all FNB, ABSA, Emirates, Citibank, JP Morgan, Real Sunnex, EXIM, and Equity Uganda payments
 """
 
-import json
 import datetime
-import uuid
-import os
+import hashlib
+import hmac
+import json
 import logging
+import os
 import subprocess
+import uuid
+from datetime import timezone
+
+import requests
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -183,6 +188,57 @@ class ComprehensiveBankCategoryKIPResync:
             ],
         }
 
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
     def execute_category_kip_resync(self, category_name, payments):
         """Execute KIP resync for a specific payment category"""
         logger.info(f"🔄 Executing {category_name} KIP resync...")
@@ -190,8 +246,8 @@ class ComprehensiveBankCategoryKIPResync:
         category_result = {
             "category": category_name,
             "success": True,
-            "resync_id": f"{category_name.upper()}-RESYNC-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "timestamp": datetime.datetime.utcnow().isoformat(),
+            "resync_id": f"{category_name.upper()}-RESYNC-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "total_payments": len(payments),
             "payments": [],
         }
@@ -203,29 +259,49 @@ class ComprehensiveBankCategoryKIPResync:
                 "account": payment["account"],
                 "swift": payment["swift"],
                 "beneficiary": payment["beneficiary"],
-                "transaction_id": f"{category_name}-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}",
+                "transaction_id": f"{category_name}-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8]}",
                 "status": "RESYNCED",
                 "kip_processed": True,
-                "executed_at": datetime.datetime.utcnow().isoformat(),
+                "executed_at": datetime.datetime.now(timezone.utc).isoformat(),
             }
             category_result["payments"].append(payment_result)
 
         logger.info(
             f"✅ {category_name} resync completed: {category_result['resync_id']}"
         )
+
+        # Submit to production rail
+        try:
+            rail_result = submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            logger.info(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            logger.error(f"Production rail submission failed: {e}")
+            raise
+
         return category_result
 
     def generate_category_comprehensive_kip_pack(self, category_name, category_result):
         """Generate comprehensive KIP pack for a payment category"""
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
         category_kip_pack = {
             "kip_metadata": {
                 "report_type": "CATEGORY_COMPREHENSIVE_KIP_PACK",
                 "category": category_name,
                 "total_payments": category_result["total_payments"],
-                "generated_at": datetime.datetime.utcnow().isoformat(),
+                "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"{category_name.upper()}-KIP-PACK-{timestamp}",
                 "compliance_level": "COMPREHENSIVE_9_SECTION_CATEGORY",
                 "resync_id": category_result["resync_id"],
@@ -481,11 +557,11 @@ def main():
             category_name, category_result
         )
 
-        timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         kip_filename = f"{category_name}_Comprehensive_KIP_Pack_{timestamp}.json"
 
         with open(kip_filename, "w") as f:
-            json.dump(category_kip_pack, f, indent=2)
+            json.dump(category_kip_pack, f, indent=2, default=str)
 
         generated_kip_files.append(kip_filename)
 

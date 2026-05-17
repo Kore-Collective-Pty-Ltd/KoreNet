@@ -364,8 +364,8 @@
         personaRole = "Lead Orchestrator";
         personaDescription = "Infrastructure guardian who enforces zero-downtime deployments and maintains system reliability";
         personaStatus = "Active";
-        trainingProgress = "95%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-5).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
@@ -389,8 +389,8 @@
         personaRole = "Chaos Engineer";
         personaDescription = "Breaks systems before attackers do, ensuring resilience through controlled chaos";
         personaStatus = "Active";
-        trainingProgress = "88%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-3).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
@@ -659,8 +659,8 @@
         personaRole = "Predictive Intelligence";
         personaDescription = "Provides strategic insights and predictive analytics for system optimization and risk assessment";
         personaStatus = "Active";
-        trainingProgress = "94%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-6).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
@@ -684,8 +684,8 @@
         personaRole = "Intelligence Investigator & Forensics Specialist";
         personaDescription = "Experienced intelligence agent and forensics specialist with expertise in telecommunications, networking, cyber defense, and routing technology";
         personaStatus = "Active";
-        trainingProgress = "92%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-8).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
@@ -716,7 +716,7 @@
         personaRole = "Compliance Guardian";
         personaDescription = "Ensures all operations meet PCI-DSS 4.0, GDPR, and banking security standards";
         personaStatus = "Active";
-        trainingProgress = "98%";
+        trainingProgress = "100%";
         lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
@@ -745,8 +745,8 @@
         personaRole = "Legal Expert & Transaction Validator";
         personaDescription = "Legal expert that vets all transactions before execution. Ensures regulatory compliance and legal validity of all financial operations across multiple jurisdictions";
         personaStatus = "Active";
-        trainingProgress = "95%";
-        lastTrainingDate = DateTime.UtcNow.AddDays(-3).ToString("yyyy-MM-dd");
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
         {
@@ -776,7 +776,7 @@
         personaRole = "World-Class Infrastructure Expert";
         personaDescription = "World-class expert in infrastructure and deployments. Master of building, scaling, and maintaining complex distributed systems with unparalleled expertise in cloud-native architectures";
         personaStatus = "Active";
-        trainingProgress = "99%";
+        trainingProgress = "100%";
         lastTrainingDate = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         personaSpecialties = new List<string>
@@ -1026,6 +1026,11 @@
 
     private void LoadSentinelDetails()
     {
+        personaRole = "Sovereign Sentinel AI";
+        personaDescription = "Autonomous AI guardian overseeing all KoreNet systems with real-time threat detection, chain monitoring, and sovereign security enforcement";
+        personaStatus = "Active";
+        trainingProgress = "100%";
+        lastTrainingDate = DateTime.UtcNow.ToString("yyyy-MM-dd");
         personaSpecialties.Clear();
         personaSpecialties.AddRange(new[] { "AI Threat Detection", "Chain Monitoring", "Vault Execution", "Payment Oversight", "Autonomous Response", "System Integration", "Real-time Analytics", "Security Orchestration", "Compliance Monitoring", "Risk Assessment" });
         

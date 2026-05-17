@@ -36,7 +36,7 @@ CORPORATE_ACCOUNT = {
     "trading_as": "Kore Collective",
     "registration_number": "2020/118214/07",
     "tax_id": "US-TAX-KC-2019",
-    "email": "corporate@korecollective.com",
+    "email": "corporate@korecollective.korenet.cloud",
     "phone": "+1-212-555-0199",
     "address": {
         "street": "550 Hunts Point Ave.",
@@ -130,7 +130,7 @@ TREASURY_SERVICES_CONTACT = {
 AUTHORIZED_SIGNATORIES = [
     {"name": "BW Maiden", "role": "Governor", "email": "bryan@korechain.cloud", "signature_id": "SIG-BWM-001"},
     {"name": "General Benjii", "role": "Military Signatory", "email": "benjii@korenet.cloud", "signature_id": "SIG-GBJ-002"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.org", "signature_id": "SIG-DAO-003"},
+    {"name": "Kore Society Sovereign DAO Cooperative", "role": "DAO Authority", "email": "dao@koresociety.korenet.cloud", "signature_id": "SIG-DAO-003"},
     {"name": "Notary Public", "role": "Legal Witness", "email": "notary@korenet.cloud", "signature_id": "SIG-NTP-004"}
 ]
 

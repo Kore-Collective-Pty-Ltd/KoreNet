@@ -56,8 +56,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade"
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+JWT_SECRET = os.environ["JWT_SECRET"]
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 AGREEMENT_NUMBER = "MX103CT/50BEUROS/20260212"
 TRANSACTION_CODE = "20260212/MX103CT/50B (BDCG1915149.714-TRC.HP01T)"

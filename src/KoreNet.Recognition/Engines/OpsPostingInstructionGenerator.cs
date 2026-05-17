@@ -13,7 +13,7 @@ namespace KoreNet.Recognition.Engines
     /// <summary>
     /// Ops Posting Instruction Generator Interface.
     /// Generates posting instructions in ops language only - no financial terminology.
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// </summary>
     public interface IOpsPostingInstructionGenerator
     {

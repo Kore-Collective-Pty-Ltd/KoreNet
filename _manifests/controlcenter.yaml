@@ -5,10 +5,10 @@ kind: ServiceAccount
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-77.7.7
+    helm.sh/chart: controlcenter-7.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 ---
 # Source: controlcenter/templates/service.yaml
@@ -17,10 +17,10 @@ kind: Service
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-77.7.7
+    helm.sh/chart: controlcenter-7.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -39,10 +39,10 @@ kind: Deployment
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-77.7.7
+    helm.sh/chart: controlcenter-7.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
 spec:
   replicas: 2
@@ -73,7 +73,7 @@ spec:
             runAsUser: 0
             seccompProfile:
               type: RuntimeDefault
-          image: "korenetsacr.azurecr.io/korenet/controlcenter:77.7.7"
+          image: "korenetsacr.azurecr.io/korenet/controlcenter:7.7.7"
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -94,6 +94,7 @@ spec:
                 secretKeyRef:
                   key: ConnectionStrings__RabbitMQ
                   name: korenet-secrets
+                  optional: true
           livenessProbe:
             httpGet:
               path: /health
@@ -126,10 +127,10 @@ kind: Ingress
 metadata:
   name: controlcenter
   labels:
-    helm.sh/chart: controlcenter-77.7.7
+    helm.sh/chart: controlcenter-7.7.7
     app.kubernetes.io/name: controlcenter
     app.kubernetes.io/instance: controlcenter
-    app.kubernetes.io/version: "77.7.7"
+    app.kubernetes.io/version: "7.7.7"
     app.kubernetes.io/managed-by: Helm
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -140,10 +141,12 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     kubernetes.io/ingress.class: nginx
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-    nginx.ingress.kubernetes.io/enable-http2: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:

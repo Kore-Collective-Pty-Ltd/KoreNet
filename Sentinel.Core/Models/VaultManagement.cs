@@ -980,7 +980,16 @@ public class MultiDestinationPaymentRequest
     public string RoutingNumber { get; set; } = string.Empty;
     public string Reference { get; set; } = string.Empty;
     public string VaultId { get; set; } = string.Empty;
-    public List<Sentinel.Core.Services.QuantumSignature> Signatures { get; set; } = new();
+    public List<QuantumSignature> Signatures { get; set; } = new();
+}
+
+public class QuantumSignature
+{
+    public string Signer { get; set; } = string.Empty;
+    public string Signature { get; set; } = string.Empty;
+    public string QuantumProof { get; set; } = string.Empty;
+    public string BiometricHash { get; set; } = string.Empty;
+    public DateTime Timestamp { get; set; }
 }
 
 public class PaymentResult
@@ -1227,4 +1236,15 @@ public class SentinelOperatorApprovalRequest
     public string ApprovalReason { get; set; } = string.Empty;
     public List<string> ApprovedRoles { get; set; } = new();
     public byte[] CeoSignature { get; set; } = Array.Empty<byte>();
+}
+
+public class SuspiciousActivity
+{
+    public Guid Id { get; set; }
+    public Guid EntityId { get; set; }
+    public string ActivityType { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string RiskLevel { get; set; } = string.Empty;
+    public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
+    public string Status { get; set; } = string.Empty;
 }

@@ -4,7 +4,7 @@
 
 The KoreNet Production Comprehensive Workflow System is a fully integrated, production-ready orchestration platform for managing complex multi-billion currency transfer operations. This system integrates seamlessly with the existing KoreNet infrastructure and provides enterprise-grade workflow automation.
 
-### Version: 77.7.7
+### Version: 7.7.7
 ### Status: ✅ Production Ready
 ### Last Updated: 2025-01-24
 
@@ -62,8 +62,8 @@ python manage_production_workflows.py health
 1. **Build and Push Container**
    ```bash
    cd src/services/workflow
-   docker build -t korenetsacr.azurecr.io/korenet/workflow-orchestrator:77.7.7 .
-   docker push korenetsacr.azurecr.io/korenet/workflow-orchestrator:77.7.7
+   docker build -t korenetsacr.azurecr.io/korenet/workflow-orchestrator:7.7.7 .
+   docker push korenetsacr.azurecr.io/korenet/workflow-orchestrator:7.7.7
    ```
 
 2. **Deploy to Kubernetes**
@@ -85,8 +85,8 @@ python manage_production_workflows.py health
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `KORENET_API_BASE_URL` | KoreNet API base URL | `https://api.kore.network` |
-| `KORENET_API_VERSION` | API version | `v77.7.7` |
+| `KORENET_API_BASE_URL` | KoreNet API base URL | `https://api.kore.korenet.cloud` |
+| `KORENET_API_VERSION` | API version | `v7.7.7` |
 | `MAX_CONCURRENT_WORKFLOWS` | Max concurrent workflows | `10` |
 | `WORKFLOW_TIMEOUT_SECONDS` | Workflow timeout | `300` |
 | `VAULT_SYSTEM_ENABLED` | Enable vault operations | `true` |
@@ -113,7 +113,7 @@ import requests
 
 # Start workflow
 response = requests.post(
-    "https://workflow.kore.network/workflow/execute",
+    "https://workflow.kore.korenet.cloud/workflow/execute",
     headers={"Authorization": "Bearer PRODUCTION_TOKEN"},
     json={
         "transfers": [
@@ -136,7 +136,7 @@ workflow_id = response.json()["workflow_id"]
 
 # Monitor progress
 status_response = requests.get(
-    f"https://workflow.kore.network/workflow/{workflow_id}/status",
+    f"https://workflow.kore.korenet.cloud/workflow/{workflow_id}/status",
     headers={"Authorization": "Bearer PRODUCTION_TOKEN"}
 )
 ```
@@ -351,7 +351,7 @@ For production support:
 
 ## 🏷️ Version History
 
-- **v77.7.7** (2025-01-24): Production release with full integration
+- **v7.7.7** (2025-01-24): Production release with full integration
 - **v7.7.6**: Enhanced error handling and monitoring
 - **v7.7.5**: Initial production deployment capabilities
 - **v7.7.4**: API authentication and security improvements

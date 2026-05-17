@@ -34,6 +34,9 @@ logger = logging.getLogger("KoreNet.BankingRails.Capitec")
 # Capitec Bank configuration
 CAPITEC_BIC = "CABLZAJJ"
 CAPITEC_BRANCH = "470010"
+CAPITEC_LEGACY_BRANCH_ALIASES = {
+    "450105": CAPITEC_BRANCH,
+}
 CAPITEC_API_BASE = "https://api.capitecbank.co.za/open-banking/v1"
 
 # Capitec account number format: 10 digits
@@ -81,10 +84,12 @@ class CapitecConnector(SARailConnector):
         - Branch code must be 470010 (universal)
         - CDV (Check Digit Verification) for Capitec format
         """
-        result = super().validate_beneficiary(account, branch, account_type)
+        normalized_branch = CAPITEC_LEGACY_BRANCH_ALIASES.get(branch, branch)
+        result = super().validate_beneficiary(account, normalized_branch, account_type)
 
         # Capitec-specific validation
         capitec_errors: List[str] = []
+        warnings: List[str] = list(result.get("warnings", []))
 
         if account and len(account) != CAPITEC_ACCOUNT_LENGTH:
             capitec_errors.append(
@@ -92,7 +97,12 @@ class CapitecConnector(SARailConnector):
                 f"got {len(account)}"
             )
 
-        if branch and branch != CAPITEC_BRANCH:
+        if branch in CAPITEC_LEGACY_BRANCH_ALIASES:
+            warnings.append(
+                "Capitec legacy branch code "
+                f"{branch} normalized to universal branch {CAPITEC_BRANCH}"
+            )
+        elif branch and branch != CAPITEC_BRANCH:
             capitec_errors.append(
                 f"Capitec universal branch code is {CAPITEC_BRANCH}, got {branch}"
             )
@@ -104,6 +114,8 @@ class CapitecConnector(SARailConnector):
         result["bank"] = "Capitec Bank"
         result["bic"] = CAPITEC_BIC
         result["universal_branch"] = CAPITEC_BRANCH
+        result["normalized_branch"] = normalized_branch
+        result["warnings"] = warnings
 
         return result
 

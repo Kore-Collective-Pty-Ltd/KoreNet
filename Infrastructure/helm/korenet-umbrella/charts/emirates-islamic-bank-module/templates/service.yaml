@@ -2,8 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ include "emirates-islamic-bank-module.fullname" . }}
-  labels:
-    {{- include "emirates-islamic-bank-module.labels" . | nindent 4 }}
+  labels: {{ include "emirates-islamic-bank-module.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -11,5 +10,4 @@ spec:
       targetPort: {{ .Values.service.targetPort }}
       protocol: TCP
       name: http
-  selector:
-    {{- include "emirates-islamic-bank-module.selectorLabels" . | nindent 4 }}
+  selector: {{ include "emirates-islamic-bank-module.selectorLabels" . | nindent 4 }}

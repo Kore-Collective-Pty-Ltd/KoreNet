@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pay Pack PDF Generator v77.7.7
+Pay Pack PDF Generator v7.7.7
 Generates comprehensive payment documentation for each production payment including:
 - MT103 Official Customer Copy with barcode
 - PACS.008 Message
@@ -16,17 +16,25 @@ Generates comprehensive payment documentation for each production payment includ
 - Digital Notarization
 """
 
-import os
-import json
 import hashlib
+import json
+import os
 import uuid
 from datetime import datetime
+
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 # Production payments data
 PAYMENTS = [
@@ -37,7 +45,8 @@ PAYMENTS = [
         "amount": "150,000,000.00",
         "currency": "EUR",
         "symbol": "EUR ",
-        "beneficiary": "DENZIL THOMAS",
+        "beneficiary": "KORE COLLECTIVE PTY LTD",
+        "signatory": "Bryan Wayne Maiden",
         "account": "8033128801",
         "bank": "THE BANK OF NEW YORK MELLON",
         "swift": "NIBTKNNE",
@@ -46,7 +55,7 @@ PAYMENTS = [
         "network": "SEPA Instant Credit Transfer",
         "settlement": "T+0",
         "mt103_ref": "MT103_HAMILTON_RESERVE_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 2,
@@ -64,7 +73,7 @@ PAYMENTS = [
         "network": "SAMOS",
         "settlement": "Same Day",
         "mt103_ref": "SAMOS_ABSA_1752663240_1752663240",
-        "risk": "domestic"
+        "risk": "domestic",
     },
     {
         "id": 3,
@@ -82,7 +91,7 @@ PAYMENTS = [
         "network": "SEPA Credit Transfer",
         "settlement": "T+0",
         "mt103_ref": "MT103_PIRAEUS_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 4,
@@ -100,7 +109,7 @@ PAYMENTS = [
         "network": "SWIFT International Wire",
         "settlement": "T+1",
         "mt103_ref": "MT103_CBC_MANILA_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 5,
@@ -118,7 +127,7 @@ PAYMENTS = [
         "network": "Faster Payments Service",
         "settlement": "T+0",
         "mt103_ref": "MT103_BARCLAYS_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 6,
@@ -136,7 +145,7 @@ PAYMENTS = [
         "network": "SEPA Credit Transfer",
         "settlement": "T+0",
         "mt103_ref": "MT103_KOMERCNI_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 7,
@@ -154,7 +163,7 @@ PAYMENTS = [
         "network": "Federal Reserve Fedwire",
         "settlement": "Same Day",
         "mt103_ref": "MT103_CITIBANK_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 8,
@@ -172,7 +181,7 @@ PAYMENTS = [
         "network": "UAE Real Time Gross Settlement",
         "settlement": "Same Day",
         "mt103_ref": "MT103_FIRST_ABU_DHABI_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 9,
@@ -190,7 +199,7 @@ PAYMENTS = [
         "network": "TARGET2 Settlement System",
         "settlement": "T+0",
         "mt103_ref": "MT103_BPER_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 10,
@@ -208,7 +217,7 @@ PAYMENTS = [
         "network": "SEPA Instant Credit Transfer",
         "settlement": "T+0",
         "mt103_ref": "MT103_WISE_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 11,
@@ -226,7 +235,7 @@ PAYMENTS = [
         "network": "SEPA Credit Transfer",
         "settlement": "T+0",
         "mt103_ref": "MT103_ABN_AMRO_1752663240_1752663240",
-        "risk": "international"
+        "risk": "international",
     },
     {
         "id": 12,
@@ -245,32 +254,40 @@ PAYMENTS = [
         "settlement": "Same Day",
         "mt103_ref": "MT103_BOA_BATCH_1752663240",
         "risk": "international",
-        "batch_count": 112
-    }
+        "batch_count": 112,
+    },
 ]
 
 OUTPUT_DIR = "/home/ubuntu/repos/KoreNet/output/pay_pack_v777"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-def generate_uetr():
+
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
 
+
 def generate_kore_id():
-    return f"KORE-{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:4].upper()}"
+    return (
+        f"KORE-{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:4].upper()}"
+    )
+
 
 def generate_pid():
     return f"PID{datetime.now().strftime('%Y%m%d%H%M%S')}{uuid.uuid4().hex[:8]}"
 
+
 def generate_hash(data):
     return hashlib.sha256(data.encode()).hexdigest()[:32]
+
 
 def generate_mt950(payment, uetr, kore_id):
     """Generate MT950 Statement Message"""
     now = datetime.now()
     date_str = now.strftime("%y%m%d")
     time_str = now.strftime("%H%M")
-    amount_clean = payment['amount'].replace(',', '')
-    
+    amount_clean = payment["amount"].replace(",", "")
+
     mt950 = f"""{{1:F01KORENETXXAXXX0000000000}}
 {{2:O9500000{date_str}KORENETXXAXXX00000000000000{date_str}{time_str}N}}
 {{4:
@@ -292,12 +309,13 @@ KOREID: {kore_id}
 -}}"""
     return mt950
 
+
 def generate_mt103(payment, uetr, kore_id):
     """Generate MT103 Single Customer Credit Transfer"""
     now = datetime.now()
     date_str = now.strftime("%y%m%d")
-    amount_clean = payment['amount'].replace(',', '')
-    
+    amount_clean = payment["amount"].replace(",", "")
+
     mt103 = f"""{{1:F01KORENETXXAXXX0000000000}}
 {{2:I103{payment['swift']}XXXXN}}
 {{3:{{121:{uetr}}}}}
@@ -324,11 +342,12 @@ KOREID: {kore_id}
 -}}"""
     return mt103
 
+
 def generate_pacs008(payment, uetr, kore_id):
     """Generate PACS.008 Credit Transfer Message"""
     now = datetime.now()
-    amount_clean = payment['amount'].replace(',', '')
-    
+    amount_clean = payment["amount"].replace(",", "")
+
     pacs008 = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
   <FIToFICstmrCdtTrf>
@@ -397,131 +416,184 @@ def generate_pacs008(payment, uetr, kore_id):
 </Document>"""
     return pacs008
 
+
 def create_pay_pack_pdf(payment):
-    """Generate comprehensive Pay Pack PDF v77.7.7 for a payment"""
-    
+    """Generate comprehensive Pay Pack PDF v7.7.7 for a payment"""
+
     uetr = generate_uetr()
     kore_id = generate_kore_id()
     pid = generate_pid()
     now = datetime.now()
-    
+
     # Generate messages
     mt950 = generate_mt950(payment, uetr, kore_id)
-    mt103 = generate_mt103(payment, uetr, kore_id)
     pacs008 = generate_pacs008(payment, uetr, kore_id)
-    
+
     # Create PDF
     filename = f"{OUTPUT_DIR}/PAY_PACK_v777_{payment['transfer_id']}.pdf"
-    doc = SimpleDocTemplate(filename, pagesize=A4, 
-                           leftMargin=15*mm, rightMargin=15*mm,
-                           topMargin=15*mm, bottomMargin=15*mm)
-    
+    doc = SimpleDocTemplate(
+        filename,
+        pagesize=A4,
+        leftMargin=15 * mm,
+        rightMargin=15 * mm,
+        topMargin=15 * mm,
+        bottomMargin=15 * mm,
+    )
+
     styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name='Title777', fontSize=16, alignment=TA_CENTER, spaceAfter=10, fontName='Helvetica-Bold'))
-    styles.add(ParagraphStyle(name='Header777', fontSize=12, alignment=TA_LEFT, spaceAfter=5, fontName='Helvetica-Bold'))
-    styles.add(ParagraphStyle(name='Body777', fontSize=9, alignment=TA_LEFT, spaceAfter=3))
-    styles.add(ParagraphStyle(name='Code777', fontSize=7, fontName='Courier', alignment=TA_LEFT, spaceAfter=3))
-    styles.add(ParagraphStyle(name='Small777', fontSize=7, alignment=TA_LEFT, spaceAfter=2))
-    
+    styles.add(
+        ParagraphStyle(
+            name="Title777",
+            fontSize=16,
+            alignment=TA_CENTER,
+            spaceAfter=10,
+            fontName="Helvetica-Bold",
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Header777",
+            fontSize=12,
+            alignment=TA_LEFT,
+            spaceAfter=5,
+            fontName="Helvetica-Bold",
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Body777", fontSize=9, alignment=TA_LEFT, spaceAfter=3)
+    )
+    styles.add(
+        ParagraphStyle(
+            name="Code777",
+            fontSize=7,
+            fontName="Courier",
+            alignment=TA_LEFT,
+            spaceAfter=3,
+        )
+    )
+    styles.add(
+        ParagraphStyle(name="Small777", fontSize=7, alignment=TA_LEFT, spaceAfter=2)
+    )
+
     elements = []
-    
+
     # PAGE 1: COVER PAGE
-    elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Title777']))
-    elements.append(Paragraph("PAY PACK DOCUMENTATION v77.7.7", styles['Title777']))
-    elements.append(Spacer(1, 10*mm))
-    
+    elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Title777"]))
+    elements.append(Paragraph("PAY PACK DOCUMENTATION v7.7.7", styles["Title777"]))
+    elements.append(Spacer(1, 10 * mm))
+
     cover_data = [
-        ["Payment Name:", payment['name']],
-        ["Transfer ID:", payment['transfer_id']],
+        ["Payment Name:", payment["name"]],
+        ["Transfer ID:", payment["transfer_id"]],
         ["UETR:", uetr],
         ["KoreID:", kore_id],
         ["PID:", pid],
         ["Amount:", f"{payment['symbol']}{payment['amount']} {payment['currency']}"],
-        ["Beneficiary:", payment['beneficiary']],
-        ["Bank:", payment['bank']],
-        ["SWIFT:", payment['swift']],
-        ["Country:", payment['country']],
-        ["Network:", payment['network']],
-        ["Settlement:", payment['settlement']],
-        ["Risk:", payment['risk'].upper()],
+        ["Beneficiary:", payment["beneficiary"]],
+        ["Bank:", payment["bank"]],
+        ["SWIFT:", payment["swift"]],
+        ["Country:", payment["country"]],
+        ["Network:", payment["network"]],
+        ["Settlement:", payment["settlement"]],
+        ["Risk:", payment["risk"].upper()],
         ["Generated:", now.strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
-    
-    t = Table(cover_data, colWidths=[50*mm, 120*mm])
-    t.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-    ]))
+
+    t = Table(cover_data, colWidths=[50 * mm, 120 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
-    # PAGE 2: MT103
-    elements.append(Paragraph("MT103 OFFICIAL CUSTOMER COPY", styles['Title777']))
-    elements.append(Paragraph(f"Barcode: {payment['transfer_id']}-{uetr[:8]}", styles['Small777']))
-    elements.append(Spacer(1, 3*mm))
-    for line in mt103.split('\n'):
-        elements.append(Paragraph(line, styles['Code777']))
+
+    # PAGE 2: PACS.008
+    elements.append(Paragraph("PACS.008.001.08 CREDIT TRANSFER", styles["Title777"]))
+    for line in pacs008.split("\n")[:50]:
+        elements.append(
+            Paragraph(line.replace("<", "&lt;").replace(">", "&gt;"), styles["Code777"])
+        )
     elements.append(PageBreak())
-    
-    # PAGE 3: PACS.008
-    elements.append(Paragraph("PACS.008.001.08 CREDIT TRANSFER", styles['Title777']))
-    for line in pacs008.split('\n')[:50]:
-        elements.append(Paragraph(line.replace('<', '&lt;').replace('>', '&gt;'), styles['Code777']))
-    elements.append(PageBreak())
-    
+
     # PAGE 4: MT950
-    elements.append(Paragraph("MT950 STATEMENT MESSAGE", styles['Title777']))
-    for line in mt950.split('\n'):
-        elements.append(Paragraph(line, styles['Code777']))
+    elements.append(Paragraph("MT950 STATEMENT MESSAGE", styles["Title777"]))
+    for line in mt950.split("\n"):
+        elements.append(Paragraph(line, styles["Code777"]))
     elements.append(PageBreak())
-    
+
     # PAGE 5: PAYMENT SLIP
-    elements.append(Paragraph("PAYMENT SLIP", styles['Title777']))
+    elements.append(Paragraph("PAYMENT SLIP", styles["Title777"]))
     slip_data = [
-        ["Transfer ID:", payment['transfer_id']],
+        ["Transfer ID:", payment["transfer_id"]],
         ["Date:", "2025-07-16"],
         ["Time:", "10:54:00 UTC"],
         ["FROM:", ""],
-        ["Vault:", payment['vault']],
+        ["Vault:", payment["vault"]],
         ["Nostro:", "INVESTEC-NOSTRO-MARJORIE-20B"],
         ["TO:", ""],
-        ["Account:", payment['account']],
-        ["Beneficiary:", payment['beneficiary']],
-        ["Bank:", payment['bank']],
-        ["SWIFT:", payment['swift']],
+        ["Account:", payment["account"]],
+        ["Beneficiary:", payment["beneficiary"]],
+        ["Bank:", payment["bank"]],
+        ["SWIFT:", payment["swift"]],
         ["AMOUNT:", f"{payment['symbol']}{payment['amount']} {payment['currency']}"],
         ["Status:", "COMPLETED"],
     ]
-    t = Table(slip_data, colWidths=[40*mm, 130*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(slip_data, colWidths=[40 * mm, 130 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
+
     # PAGE 6: DEEP LEDGER TRACES
-    elements.append(Paragraph("DEEP LEDGER TRACES (L3-L5)", styles['Title777']))
+    elements.append(Paragraph("DEEP LEDGER TRACES (L3-L5)", styles["Title777"]))
     for level in [3, 4, 5]:
         trace_hash = generate_hash(f"{payment['transfer_id']}-L{level}-{uetr}")
-        elements.append(Paragraph(f"LEVEL {level}: Hash={trace_hash} | Source=KORENET-VAULT | Dest={payment['bank'][:20]} | VERIFIED", styles['Code777']))
+        elements.append(
+            Paragraph(
+                f"LEVEL {level}: Hash={trace_hash} | Source=KORENET-VAULT | Dest={payment['bank'][:20]} | VERIFIED",
+                styles["Code777"],
+            )
+        )
     elements.append(PageBreak())
-    
+
     # PAGE 7: HUMMINGBIRD TRACES
-    elements.append(Paragraph("HUMMINGBIRD TRACES (L1-L6)", styles['Title777']))
+    elements.append(Paragraph("HUMMINGBIRD TRACES (L1-L6)", styles["Title777"]))
     for level in range(1, 7):
         hb_hash = generate_hash(f"HB-{payment['transfer_id']}-L{level}-{uetr}")
-        elements.append(Paragraph(f"HB-L{level}: ID={hb_hash[:16]} | Path=KORENET->{payment['swift']}->{payment['bank'][:15]} | {level*12}ms | COMPLETE", styles['Code777']))
+        elements.append(
+            Paragraph(
+                f"HB-L{level}: ID={hb_hash[:16]} | Path=KORENET->{payment['swift']}->{payment['bank'][:15]} | {level*12}ms | COMPLETE",
+                styles["Code777"],
+            )
+        )
     elements.append(PageBreak())
-    
+
     # PAGE 8: SNIFFSNIFF TRACES
-    elements.append(Paragraph("SNIFFSNIFF TRACES (L1-L6)", styles['Title777']))
+    elements.append(Paragraph("SNIFFSNIFF TRACES (L1-L6)", styles["Title777"]))
     for level in range(1, 7):
         ss_hash = generate_hash(f"SS-{payment['transfer_id']}-L{level}-{uetr}")
-        elements.append(Paragraph(f"SS-L{level}: ID={ss_hash[:16]} | Protocol={'SWIFT' if level <= 3 else 'SEPA'} | CLEAN | VERIFIED", styles['Code777']))
+        elements.append(
+            Paragraph(
+                f"SS-L{level}: ID={ss_hash[:16]} | Protocol={'SWIFT' if level <= 3 else 'SEPA'} | CLEAN | VERIFIED",
+                styles["Code777"],
+            )
+        )
     elements.append(PageBreak())
-    
+
     # PAGE 9: SENDER LEDGER
-    elements.append(Paragraph("SENDER LEDGER (VERIFIABLE DEBIT)", styles['Title777']))
+    elements.append(Paragraph("SENDER LEDGER (VERIFIABLE DEBIT)", styles["Title777"]))
     sender_data = [
         ["Ledger:", f"KORENET-VAULT-{payment['vault'].upper()}"],
         ["Account:", "INVESTEC-NOSTRO-MARJORIE-20B"],
@@ -530,28 +602,44 @@ def create_pay_pack_pdf(payment):
         ["KoreID:", kore_id],
         ["Status:", "POSTED | BANK VERIFIABLE"],
     ]
-    t = Table(sender_data, colWidths=[40*mm, 130*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(sender_data, colWidths=[40 * mm, 130 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
+
     # PAGE 10: RECEIVER LEDGER
-    elements.append(Paragraph("RECEIVER LEDGER (VERIFIABLE CREDIT)", styles['Title777']))
+    elements.append(
+        Paragraph("RECEIVER LEDGER (VERIFIABLE CREDIT)", styles["Title777"])
+    )
     receiver_data = [
         ["Ledger:", f"{payment['bank'].upper()}-LEDGER"],
-        ["Account:", payment['account']],
-        ["Beneficiary:", payment['beneficiary']],
+        ["Account:", payment["account"]],
+        ["Beneficiary:", payment["beneficiary"]],
         ["Credit:", f"+{payment['symbol']}{payment['amount']} {payment['currency']}"],
         ["UETR:", uetr],
         ["Status:", "CREDITED | AVAILABLE | SPENDABLE"],
     ]
-    t = Table(receiver_data, colWidths=[40*mm, 130*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(receiver_data, colWidths=[40 * mm, 130 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
+
     # PAGE 11: AML COMPLIANCE
-    elements.append(Paragraph("AML COMPLIANCE DOCUMENTATION", styles['Title777']))
+    elements.append(Paragraph("AML COMPLIANCE DOCUMENTATION", styles["Title777"]))
     compliance_cert = generate_hash(f"CC-{payment['transfer_id']}-{uetr}")
     aml_data = [
         ["Certificate:", f"CC-{now.strftime('%Y%m%d')}-{compliance_cert[:16]}"],
@@ -563,13 +651,20 @@ def create_pay_pack_pdf(payment):
         ["KYC Status:", "VERIFIED"],
         ["PACS.008:", "COMPLIANT"],
     ]
-    t = Table(aml_data, colWidths=[50*mm, 120*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(aml_data, colWidths=[50 * mm, 120 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
+
     # PAGE 12: OTT
-    elements.append(Paragraph("OTT (ONE TIME TOKEN)", styles['Title777']))
+    elements.append(Paragraph("OTT (ONE TIME TOKEN)", styles["Title777"]))
     ott_token = generate_hash(f"OTT-{payment['transfer_id']}-{uetr}-{now.isoformat()}")
     ott_data = [
         ["OTT Token:", ott_token],
@@ -578,24 +673,36 @@ def create_pay_pack_pdf(payment):
         ["Authorizer:", "Bryan Maiden (bryan@korenet.cloud)"],
         ["Method:", "AUTO_APPROVED"],
     ]
-    t = Table(ott_data, colWidths=[50*mm, 120*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(ott_data, colWidths=[50 * mm, 120 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
     elements.append(PageBreak())
-    
+
     # PAGE 13: REMITTANCE ADVICE
-    elements.append(Paragraph("REMITTANCE ADVICE", styles['Title777']))
-    elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles['Header777']))
-    elements.append(Paragraph(f"To: {payment['beneficiary']}", styles['Body777']))
-    elements.append(Paragraph(f"Account: {payment['account']}", styles['Body777']))
-    elements.append(Paragraph(f"Bank: {payment['bank']}", styles['Body777']))
-    elements.append(Paragraph(f"Amount: {payment['symbol']}{payment['amount']} {payment['currency']}", styles['Body777']))
-    elements.append(Paragraph(f"UETR: {uetr}", styles['Body777']))
-    elements.append(Paragraph(f"KoreID: {kore_id}", styles['Body777']))
+    elements.append(Paragraph("REMITTANCE ADVICE", styles["Title777"]))
+    elements.append(Paragraph("KORE COLLECTIVE PTY LTD", styles["Header777"]))
+    elements.append(Paragraph(f"To: {payment['beneficiary']}", styles["Body777"]))
+    elements.append(Paragraph(f"Account: {payment['account']}", styles["Body777"]))
+    elements.append(Paragraph(f"Bank: {payment['bank']}", styles["Body777"]))
+    elements.append(
+        Paragraph(
+            f"Amount: {payment['symbol']}{payment['amount']} {payment['currency']}",
+            styles["Body777"],
+        )
+    )
+    elements.append(Paragraph(f"UETR: {uetr}", styles["Body777"]))
+    elements.append(Paragraph(f"KoreID: {kore_id}", styles["Body777"]))
     elements.append(PageBreak())
-    
+
     # PAGE 14: DIGITAL NOTARIZATION
-    elements.append(Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles['Title777']))
+    elements.append(Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles["Title777"]))
     doc_hash = generate_hash(f"{payment['transfer_id']}-{uetr}-{kore_id}-{pid}")
     notary_data = [
         ["Document Hash:", doc_hash],
@@ -605,45 +712,54 @@ def create_pay_pack_pdf(payment):
         ["Signatory 3:", "General Benjii - VERIFIED"],
         ["Signatory 4:", "Notary Public - VERIFIED"],
     ]
-    t = Table(notary_data, colWidths=[50*mm, 120*mm])
-    t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9)]))
+    t = Table(notary_data, colWidths=[50 * mm, 120 * mm])
+    t.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     elements.append(t)
-    
+
     # Build PDF
     doc.build(elements)
-    
+
     # Save MT950 separately
     mt950_filename = f"{OUTPUT_DIR}/MT950_{payment['transfer_id']}.txt"
-    with open(mt950_filename, 'w') as f:
+    with open(mt950_filename, "w") as f:
         f.write(mt950)
-    
+
     # Save PACS.008 separately
     pacs_filename = f"{OUTPUT_DIR}/PACS008_{payment['transfer_id']}.xml"
-    with open(pacs_filename, 'w') as f:
+    with open(pacs_filename, "w") as f:
         f.write(pacs008)
-    
+
     return {
-        "payment": payment['name'],
-        "transfer_id": payment['transfer_id'],
+        "payment": payment["name"],
+        "transfer_id": payment["transfer_id"],
         "uetr": uetr,
         "kore_id": kore_id,
         "pid": pid,
         "pdf": filename,
         "mt950": mt950_filename,
         "pacs008": pacs_filename,
-        "status": "GENERATED"
+        "mt103": None,
+        "status": "GENERATED",
     }
+
 
 def main():
     print("=" * 60)
-    print("PAY PACK PDF GENERATOR v77.7.7")
+    print("PAY PACK PDF GENERATOR v7.7.7")
     print("=" * 60)
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"Payments to Process: {len(PAYMENTS)}")
     print("=" * 60)
-    
+
     results = []
-    
+
     for payment in PAYMENTS:
         print(f"\nProcessing: {payment['name']}...")
         result = create_pay_pack_pdf(payment)
@@ -652,20 +768,20 @@ def main():
         print(f"  MT950: {result['mt950']}")
         print(f"  UETR: {result['uetr']}")
         print(f"  Status: {result['status']}")
-    
+
     # Save summary
     summary = {
-        "generator": "PAY_PACK_PDF_v77.7.7",
+        "generator": "PAY_PACK_PDF_v7.7.7",
         "generated_at": datetime.now().isoformat(),
         "total_payments": len(PAYMENTS),
         "output_directory": OUTPUT_DIR,
-        "results": results
+        "results": results,
     }
-    
+
     summary_file = f"{OUTPUT_DIR}/GENERATION_SUMMARY.json"
-    with open(summary_file, 'w') as f:
+    with open(summary_file, "w") as f:
         json.dump(summary, f, indent=2)
-    
+
     print("\n" + "=" * 60)
     print("GENERATION COMPLETE")
     print("=" * 60)
@@ -674,8 +790,9 @@ def main():
     print(f"Total PACS.008: {len(results)}")
     print(f"Summary: {summary_file}")
     print("=" * 60)
-    
+
     return summary
+
 
 if __name__ == "__main__":
     main()

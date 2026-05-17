@@ -36,7 +36,7 @@ class KoreAIIntegrationService:
         self.korenet_api_url = os.getenv(
             "KORENET_API_URL", "https://api.korenet.cloud/api/v1"
         )
-        self.api_key = os.getenv("KORE_AI_API_KEY", "")
+        self.api_key = os.getenv("KORE_AI_API_KEY")
         self.integration_enabled = (
             os.getenv("KORE_AI_INTEGRATION_ENABLED", "true").lower() == "true"
         )

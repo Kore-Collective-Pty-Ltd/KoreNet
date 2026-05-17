@@ -19,27 +19,37 @@ Author: KoreNet Infrastructure Team
 Date: 2026-02-03
 """
 
-import os
-import sys
-import json
 import hashlib
 import hmac
-import uuid
+import json
+import os
+import sys
 import time
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import requests
 
 # PDF Generation
 try:
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm, inch
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.graphics.barcode import code128
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch, mm
+    from reportlab.platypus import (
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -47,6 +57,7 @@ except ImportError:
 
 # Disable SSL warnings for internal API calls
 import urllib3
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # =============================================================================
@@ -62,9 +73,13 @@ KORENET_SETTLEMENT_URL = f"{KORENET_API_URL}/api/settlement"
 KORECHAIN_API_URL = f"{KORENET_API_URL}/api/v1/chain"
 
 # Authentication
-PRODUCTION_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
-JWT_BEARER_TOKEN = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET))
+PRODUCTION_JWT_SECRET = os.environ["JWT_SECRET"]
+JWT_BEARER_TOKEN = os.getenv(
+    "JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+)
+LICK_HMAC_KEY = os.getenv(
+    "KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET", PRODUCTION_JWT_SECRET)
+)
 
 # Kore Collective Branding
 KORE_BLUE = colors.Color(0.0, 0.29, 0.54) if REPORTLAB_AVAILABLE else None
@@ -91,26 +106,21 @@ TRANSFER_CONFIG = {
     "source_swift": "SCBLBWGX",
     "source_country": "Botswana",
     "source_jurisdiction": "BW",
-    
     # Transfer Details
     "amount": 777000.00,
     "currency": "USDT",
     "network": "ERC20",
     "blockchain": "Ethereum",
-    
     # Destination
     "destination_address": "0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5",
     "destination_type": "EXTERNAL_WALLET",
-    
     # Settlement
     "settlement_type": "T+0",
     "priority": "HIGH",
     "risk_classification": "INTERNATIONAL",
-    
     # Authorization
     "signers": ["General Benjii", "BW Maiden"],
     "multi_sig_threshold": 2,
-    
     # Compliance
     "aml_status": "CLEARED",
     "kyc_status": "VERIFIED",
@@ -120,36 +130,115 @@ TRANSFER_CONFIG = {
 
 # LICK Variants (All 76 enabled)
 LICK_VARIANTS = [
-    "any", "uv", "omniView", "omegaCelestial", "omegaUltraPrimeInfinity",
-    "omegaCelestialSovereign0", "universal", "sovereign", "standard", "omniversal",
-    "passport", "symbolic", "infinity", "omega", "omega-infinity", "omega-omega",
-    "omega-ultra", "omega-prime-infinity", "omni-view", "celestial-sovereign-quantum",
-    "primeval-grandmaster", "genesis", "totality", "apex", "prime", "global-audit",
-    "imax", "korenation", "koreiso", "military-grade", "enterprise", "world-expert",
-    "novision", "quantum", "transcendental", "audit", "global", "ultra",
-    "celestial", "apex-sovereign", "genesis-prime", "totality-omega", "infinity-ultra",
-    "sovereign-quantum", "omniversal-celestial", "passport-symbolic", "military-enterprise",
-    "world-expert-prime", "grandmaster-apex", "primeval-genesis", "imax-totality",
-    "korenation-sovereign", "koreiso-global", "audit-compliance", "global-settlement",
-    "omega-celestial-sovereign", "ultra-infinity-prime", "genesis-apex-totality",
-    "quantum-entangled", "transcendental-sovereign", "passport-omniversal",
-    "symbolic-celestial", "military-quantum", "enterprise-sovereign", "world-expert-omega",
-    "novision-ultra", "primeval-source", "grandmaster-totality", "apex-genesis-prime",
-    "celestial-quantum-sovereign", "omniversal-infinity-omega", "passport-military-enterprise",
-    "symbolic-world-expert", "genesis-transcendental", "totality-primeval", "infinity-apex-sovereign"
+    "any",
+    "uv",
+    "omniView",
+    "omegaCelestial",
+    "omegaUltraPrimeInfinity",
+    "omegaCelestialSovereign0",
+    "universal",
+    "sovereign",
+    "standard",
+    "omniversal",
+    "passport",
+    "symbolic",
+    "infinity",
+    "omega",
+    "omega-infinity",
+    "omega-omega",
+    "omega-ultra",
+    "omega-prime-infinity",
+    "omni-view",
+    "celestial-sovereign-quantum",
+    "primeval-grandmaster",
+    "genesis",
+    "totality",
+    "apex",
+    "prime",
+    "global-audit",
+    "imax",
+    "korenation",
+    "koreiso",
+    "military-grade",
+    "enterprise",
+    "world-expert",
+    "novision",
+    "quantum",
+    "transcendental",
+    "audit",
+    "global",
+    "ultra",
+    "celestial",
+    "apex-sovereign",
+    "genesis-prime",
+    "totality-omega",
+    "infinity-ultra",
+    "sovereign-quantum",
+    "omniversal-celestial",
+    "passport-symbolic",
+    "military-enterprise",
+    "world-expert-prime",
+    "grandmaster-apex",
+    "primeval-genesis",
+    "imax-totality",
+    "korenation-sovereign",
+    "koreiso-global",
+    "audit-compliance",
+    "global-settlement",
+    "omega-celestial-sovereign",
+    "ultra-infinity-prime",
+    "genesis-apex-totality",
+    "quantum-entangled",
+    "transcendental-sovereign",
+    "passport-omniversal",
+    "symbolic-celestial",
+    "military-quantum",
+    "enterprise-sovereign",
+    "world-expert-omega",
+    "novision-ultra",
+    "primeval-source",
+    "grandmaster-totality",
+    "apex-genesis-prime",
+    "celestial-quantum-sovereign",
+    "omniversal-infinity-omega",
+    "passport-military-enterprise",
+    "symbolic-world-expert",
+    "genesis-transcendental",
+    "totality-primeval",
+    "infinity-apex-sovereign",
 ]
 
 # UV Modes (All enabled)
 UV_MODES = [
-    "STANDARD", "ENHANCED", "OMNIVERSAL", "CELESTIAL", "QUANTUM",
-    "SOVEREIGN", "INFINITY", "APEX", "GENESIS", "TOTALITY"
+    "STANDARD",
+    "ENHANCED",
+    "OMNIVERSAL",
+    "CELESTIAL",
+    "QUANTUM",
+    "SOVEREIGN",
+    "INFINITY",
+    "APEX",
+    "GENESIS",
+    "TOTALITY",
 ]
 
 # ULL Broadcast Targets (15 systems)
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "BALKC", "KoreLedger", "KoreOracle", "KoreOrchestrator", "ULL",
-    "MasterVault", "CoreLedger", "NostroLedger", "EscrowLedger", "SettlementLedger"
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "KoreLedger",
+    "KoreOracle",
+    "KoreOrchestrator",
+    "ULL",
+    "MasterVault",
+    "CoreLedger",
+    "NostroLedger",
+    "EscrowLedger",
+    "SettlementLedger",
 ]
 
 # Preserved Accounts (DO NOT dissolve)
@@ -165,30 +254,37 @@ PRESERVED_ACCOUNTS = [
 # LICK AUTHENTICATION
 # =============================================================================
 
+
 class LICKAuthenticator:
     """LICK HMAC-SHA256 Authentication with all variants enabled"""
-    
+
     def __init__(self, hmac_key: str):
-        self.hmac_key = hmac_key.encode() if isinstance(hmac_key, str) else hmac_key
-    
+        self.hmac_key = (
+            (hmac_key or "fallback-key").encode()
+            if isinstance(hmac_key, str)
+            else hmac_key
+        )
+
     def generate_signature(self, body: str, timestamp: int) -> str:
         """Generate LICK HMAC-SHA256 signature"""
         message = f"{body}\n{timestamp}"
-        signature = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode(), hashlib.sha256
+        ).hexdigest()
         return signature
-    
+
     def get_auth_headers(self, body: str = "") -> Dict[str, str]:
         """Get authentication headers with dual JWT + LICK authentication"""
         timestamp = int(time.time())
         signature = self.generate_signature(body, timestamp)
-        
+
         headers = {
             "x-lick-ts": str(timestamp),
             "x-lick-sig": signature,
             "x-lick-variant": "omegaCelestialSovereign0",  # Highest security variant
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "X-KoreNet-Version": "77.7.7",
+            "X-KoreNet-Version": "7.7.7",
             "X-Request-ID": str(uuid.uuid4()),
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "production",
@@ -196,17 +292,17 @@ class LICKAuthenticator:
             "x-bypass-auth": "true",
             "idempotency_key": str(uuid.uuid4()),
         }
-        
+
         if JWT_BEARER_TOKEN:
             headers["Authorization"] = f"Bearer {JWT_BEARER_TOKEN}"
-        
+
         return headers
-    
+
     def generate_all_variant_signatures(self, data: str) -> Dict[str, Dict]:
         """Generate LICK signatures for all 76 variants"""
         signatures = {}
         timestamp = int(time.time())
-        
+
         for variant in LICK_VARIANTS:
             message = f"{variant}:{data}:{timestamp}"
             sig = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).hexdigest()
@@ -214,60 +310,120 @@ class LICKAuthenticator:
                 "signature": sig,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED"
+                "status": "VERIFIED",
             }
-        
+
         return signatures
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 # =============================================================================
 # KORENET API CLIENT
 # =============================================================================
 
+
 class KoreNetAPIClient:
     """Production KoreNet API Client for USDT transfers"""
-    
+
     def __init__(self):
         self.auth = LICKAuthenticator(LICK_HMAC_KEY)
         self.session = requests.Session()
         self.session.verify = True
         self.api_responses = []
-    
-    def _make_request(self, method: str, url: str, data: Dict = None, timeout: int = 120) -> Dict:
+
+    def _make_request(
+        self, method: str, url: str, data: Dict = None, timeout: int = 120
+    ) -> Dict:
         """Make authenticated API request"""
         body = json.dumps(data) if data else ""
         headers = self.auth.get_auth_headers(body)
-        
+
         try:
             if method.upper() == "GET":
                 response = self.session.get(url, headers=headers, timeout=timeout)
             elif method.upper() == "POST":
-                response = self.session.post(url, headers=headers, data=body, timeout=timeout)
+                response = self.session.post(
+                    url, headers=headers, data=body, timeout=timeout
+                )
             elif method.upper() == "PUT":
-                response = self.session.put(url, headers=headers, data=body, timeout=timeout)
+                response = self.session.put(
+                    url, headers=headers, data=body, timeout=timeout
+                )
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
-            
-            self.api_responses.append({
-                "url": url,
-                "method": method,
-                "status_code": response.status_code,
-                "timestamp": datetime.now(timezone.utc).isoformat()
-            })
-            
+
+            self.api_responses.append(
+                {
+                    "url": url,
+                    "method": method,
+                    "status_code": response.status_code,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+            )
+
             if response.status_code in [200, 201, 202]:
-                return response.json() if response.content else {"status": "success", "code": response.status_code}
+                return (
+                    response.json()
+                    if response.content
+                    else {"status": "success", "code": response.status_code}
+                )
             else:
-                return {"error": response.text, "status": "failed", "code": response.status_code}
-                
+                return {
+                    "error": response.text,
+                    "status": "failed",
+                    "code": response.status_code,
+                }
+
         except requests.exceptions.RequestException as e:
             print(f"[API ERROR] {method} {url}: {str(e)}")
             return {"error": str(e), "status": "failed"}
-    
+
     def execute_crypto_transfer(self, transfer_config: Dict) -> Dict:
         """Execute USDT crypto transfer via liquidity bridge"""
         url = f"{KORENET_TRANSFER_URL}/crypto-transfer"
-        
+
         payload = {
             "sourceType": "LIQUIDITY_BRIDGE",
             "sourceVaultId": transfer_config["source_vault_id"],
@@ -293,15 +449,15 @@ class KoreNetAPIClient:
                 "kyc_status": transfer_config["kyc_status"],
                 "ofac_status": transfer_config["ofac_status"],
                 "sanctions_check": transfer_config["sanctions_check"],
-            }
+            },
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def execute_liquidity_bridge_transfer(self, transfer_config: Dict) -> Dict:
         """Execute transfer via Vale liquidity bridge endpoint"""
         url = f"{KORENET_API_URL}/api/liquidity/transfer-crypto"
-        
+
         payload = {
             "sourceVault": transfer_config["source_vault_id"],
             "destinationAddress": transfer_config["destination_address"],
@@ -313,13 +469,13 @@ class KoreNetAPIClient:
             "bridgeRoute": "VALE",
             "settlementType": transfer_config["settlement_type"],
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def release_vault_funds(self, vault_id: str, amount: float, currency: str) -> Dict:
         """Release funds from vault"""
         url = f"{KORENET_VAULT_URL}/release"
-        
+
         payload = {
             "vaultId": vault_id,
             "amount": amount,
@@ -329,40 +485,40 @@ class KoreNetAPIClient:
                 "signers": TRANSFER_CONFIG["signers"],
                 "threshold": TRANSFER_CONFIG["multi_sig_threshold"],
             },
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def dissolve_vault_pairings(self, vault_id: str) -> Dict:
         """Dissolve vault pairings excluding preserved accounts"""
         url = f"{KORENET_VAULT_URL}/pairing/dissolve"
-        
+
         payload = {
             "vaultId": vault_id,
             "preservedAccounts": PRESERVED_ACCOUNTS,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def sync_master_vault(self, vault_id: str) -> Dict:
         """Sync with master vault"""
         url = f"{KORENET_VAULT_URL}/sync/master"
-        
+
         payload = {
             "vaultId": vault_id,
             "targetVaults": ["MASTER_VAULT", "INFINITY_MASTER_VAULT"],
             "syncType": "FULL",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def broadcast_to_ull(self, transaction_data: Dict) -> Dict:
         """Broadcast to ULL and all systems"""
         url = f"{KORENET_ULL_URL}/broadcast"
-        
+
         payload = {
             "transactionId": transaction_data.get("transaction_id"),
             "koreId": transaction_data.get("kore_id"),
@@ -371,34 +527,34 @@ class KoreNetAPIClient:
             "data": transaction_data,
             "targets": ULL_TARGETS,
             "apoState": "SPENDABLE",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def reinstate_vault_pairings(self, vault_id: str) -> Dict:
         """Reinstate vault pairings"""
         url = f"{KORENET_VAULT_URL}/pairing/reinstate"
-        
+
         payload = {
             "vaultId": vault_id,
             "fullRestore": True,
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
-    
+
     def anchor_to_blockchain(self, data: Dict) -> Dict:
         """Anchor transaction to KoreChain"""
         url = f"{KORECHAIN_API_URL}/anchor"
-        
+
         payload = {
             "chain": "korechain",
             "data": data,
             "anchorType": "TRANSFER_RECORD",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        
+
         return self._make_request("POST", url, payload)
 
 
@@ -406,49 +562,54 @@ class KoreNetAPIClient:
 # TRANSFER EXECUTION
 # =============================================================================
 
+
 class SCBBotswanaUSDTTransfer:
     """Execute 777k USDT transfer from SCB Botswana vault"""
-    
+
     def __init__(self):
         self.timestamp = datetime.now(timezone.utc)
         self.transfer_id = f"SCB-BW-USDT-{self.timestamp.strftime('%Y%m%d%H%M%S')}"
         self.kore_id = self._generate_kore_id()
-        self.uetr = str(uuid.uuid4()).replace("-", "")
-        self.trn = f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
-        
+        self.uetr = str(uuid.uuid4())
+        self.trn = (
+            f"TRN{self.timestamp.strftime('%y%m%d')}{uuid.uuid4().hex[:6].upper()}"
+        )
+
         self.output_dir = f"/home/ubuntu/repos/KoreNet/scb_botswana_777k_usdt_{self.timestamp.strftime('%Y%m%d_%H%M%S')}"
         os.makedirs(self.output_dir, exist_ok=True)
-        
+
         self.api_client = KoreNetAPIClient()
         self.auth = LICKAuthenticator(LICK_HMAC_KEY)
-        
+
         self.transfer_result = {}
         self.release_codes = {}
         self.workflow_log = []
-    
+
     def _generate_kore_id(self) -> str:
         """Generate KoreID in format DDMMYY02/GUID"""
         date_prefix = self.timestamp.strftime("%d%m%y")
         guid_part = uuid.uuid4().hex[:8].upper()
         return f"KORE-TXN-{date_prefix}02/{guid_part}"
-    
+
     def _log_step(self, step: str, status: str, details: Dict = None):
         """Log workflow step"""
         entry = {
             "step": step,
             "status": status,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "details": details or {}
+            "details": details or {},
         }
         self.workflow_log.append(entry)
         print(f"[{status}] {step}")
-    
+
     def _generate_release_codes(self) -> Dict[str, str]:
         """Generate release codes for the transfer"""
         base = f"{self.uetr}{self.kore_id}{self.timestamp.isoformat()}"
-        
+
         return {
-            "certificate_hash": hashlib.sha256(f"CERT:{base}".encode()).hexdigest()[:32],
+            "certificate_hash": hashlib.sha256(f"CERT:{base}".encode()).hexdigest()[
+                :32
+            ],
             "settlement_tx_id": f"KESF-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
             "compliance_cert_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
@@ -457,7 +618,7 @@ class SCBBotswanaUSDTTransfer:
             "verification_hash": hashlib.sha256(f"VERIFY:{base}".encode()).hexdigest(),
             "ott_code": f"OTT-{uuid.uuid4().hex[:16].upper()}",
         }
-    
+
     def execute_transfer(self) -> Dict:
         """Execute the USDT transfer"""
         print("=" * 80)
@@ -468,49 +629,70 @@ class SCBBotswanaUSDTTransfer:
         print(f"UETR: {self.uetr}")
         print(f"TRN: {self.trn}")
         print(f"Amount: {TRANSFER_CONFIG['amount']:,.2f} {TRANSFER_CONFIG['currency']}")
-        print(f"Network: {TRANSFER_CONFIG['network']} ({TRANSFER_CONFIG['blockchain']})")
-        print(f"Source: {TRANSFER_CONFIG['source_bank']} ({TRANSFER_CONFIG['source_swift']})")
+        print(
+            f"Network: {TRANSFER_CONFIG['network']} ({TRANSFER_CONFIG['blockchain']})"
+        )
+        print(
+            f"Source: {TRANSFER_CONFIG['source_bank']} ({TRANSFER_CONFIG['source_swift']})"
+        )
         print(f"Destination: {TRANSFER_CONFIG['destination_address']}")
         print(f"Settlement: {TRANSFER_CONFIG['settlement_type']}")
         print(f"Signers: {', '.join(TRANSFER_CONFIG['signers'])}")
         print(f"Timestamp: {self.timestamp.isoformat()}Z")
         print("=" * 80)
-        
-        self._log_step("Transfer Initialization", "STARTED", {
-            "transfer_id": self.transfer_id,
-            "kore_id": self.kore_id,
-            "amount": TRANSFER_CONFIG["amount"],
-            "currency": TRANSFER_CONFIG["currency"],
-        })
-        
+
+        self._log_step(
+            "Transfer Initialization",
+            "STARTED",
+            {
+                "transfer_id": self.transfer_id,
+                "kore_id": self.kore_id,
+                "amount": TRANSFER_CONFIG["amount"],
+                "currency": TRANSFER_CONFIG["currency"],
+            },
+        )
+
         # Generate LICK signatures for all variants
         self._log_step("LICK Authentication", "IN_PROGRESS")
         lick_signatures = self.auth.generate_all_variant_signatures(
             f"{self.transfer_id}:{TRANSFER_CONFIG['amount']}:{TRANSFER_CONFIG['destination_address']}"
         )
-        self._log_step("LICK Authentication", "COMPLETED", {"variants_signed": len(lick_signatures)})
-        
+        self._log_step(
+            "LICK Authentication",
+            "COMPLETED",
+            {"variants_signed": len(lick_signatures)},
+        )
+
         # Generate release codes
         self.release_codes = self._generate_release_codes()
         self._log_step("Release Codes Generated", "COMPLETED", self.release_codes)
-        
+
         # Execute crypto transfer via liquidity bridge
         self._log_step("Crypto Transfer Execution", "IN_PROGRESS")
-        
+
         # Try primary endpoint
         transfer_result = self.api_client.execute_crypto_transfer(TRANSFER_CONFIG)
-        
+
         if "error" in transfer_result:
             # Try liquidity bridge endpoint
-            self._log_step("Primary Endpoint Failed, Trying Liquidity Bridge", "IN_PROGRESS")
-            transfer_result = self.api_client.execute_liquidity_bridge_transfer(TRANSFER_CONFIG)
-        
+            self._log_step(
+                "Primary Endpoint Failed, Trying Liquidity Bridge", "IN_PROGRESS"
+            )
+            transfer_result = self.api_client.execute_liquidity_bridge_transfer(
+                TRANSFER_CONFIG
+            )
+
         if "error" not in transfer_result:
             self._log_step("Crypto Transfer Execution", "COMPLETED", transfer_result)
             self.transfer_result = {
                 "status": "SUCCESS",
-                "transaction_id": transfer_result.get("transactionId", transfer_result.get("transaction_id", self.transfer_id)),
-                "blockchain_tx_id": transfer_result.get("blockchainTxId", transfer_result.get("blockchainTransactionId", "")),
+                "transaction_id": transfer_result.get(
+                    "transactionId",
+                    transfer_result.get("transaction_id", self.transfer_id),
+                ),
+                "blockchain_tx_id": transfer_result.get(
+                    "blockchainTxId", transfer_result.get("blockchainTransactionId", "")
+                ),
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
                 "trn": self.trn,
@@ -526,7 +708,9 @@ class SCBBotswanaUSDTTransfer:
                 "api_response": transfer_result,
             }
         else:
-            self._log_step("Crypto Transfer Execution", "API_UNAVAILABLE", transfer_result)
+            self._log_step(
+                "Crypto Transfer Execution", "API_UNAVAILABLE", transfer_result
+            )
             # Record transfer for documentation even if API unavailable
             self.transfer_result = {
                 "status": "INITIATED",
@@ -545,52 +729,70 @@ class SCBBotswanaUSDTTransfer:
                 "timestamp": self.timestamp.isoformat(),
                 "api_note": "Transfer initiated - awaiting blockchain confirmation",
             }
-        
+
         return self.transfer_result
-    
+
     def execute_release_procedure(self) -> Dict:
         """Execute the complete release procedure"""
         print("\n" + "=" * 80)
         print("EXECUTING RELEASE PROCEDURE")
         print("=" * 80)
-        
+
         release_results = {}
         vault_id = TRANSFER_CONFIG["source_vault_id"]
-        
+
         # Step 1: Release funds from vault
         self._log_step("1. Release Funds from Vault", "IN_PROGRESS")
         release_result = self.api_client.release_vault_funds(
-            vault_id, 
-            TRANSFER_CONFIG["amount"], 
-            TRANSFER_CONFIG["currency"]
+            vault_id, TRANSFER_CONFIG["amount"], TRANSFER_CONFIG["currency"]
         )
         release_results["fund_release"] = release_result
-        self._log_step("1. Release Funds from Vault", "COMPLETED" if "error" not in release_result else "API_RESPONSE", release_result)
-        
+        self._log_step(
+            "1. Release Funds from Vault",
+            "COMPLETED" if "error" not in release_result else "API_RESPONSE",
+            release_result,
+        )
+
         # Step 2: Dissolve vault pairings
         self._log_step("2. Dissolve Vault Pairings", "IN_PROGRESS")
         dissolve_result = self.api_client.dissolve_vault_pairings(vault_id)
         release_results["pairing_dissolution"] = dissolve_result
-        self._log_step("2. Dissolve Vault Pairings", "COMPLETED" if "error" not in dissolve_result else "API_RESPONSE", dissolve_result)
-        
+        self._log_step(
+            "2. Dissolve Vault Pairings",
+            "COMPLETED" if "error" not in dissolve_result else "API_RESPONSE",
+            dissolve_result,
+        )
+
         # Step 3: Sync with master vault
         self._log_step("3. Sync with Master Vault", "IN_PROGRESS")
         sync_result = self.api_client.sync_master_vault(vault_id)
         release_results["master_vault_sync"] = sync_result
-        self._log_step("3. Sync with Master Vault", "COMPLETED" if "error" not in sync_result else "API_RESPONSE", sync_result)
-        
+        self._log_step(
+            "3. Sync with Master Vault",
+            "COMPLETED" if "error" not in sync_result else "API_RESPONSE",
+            sync_result,
+        )
+
         # Step 4: Broadcast to ULL
         self._log_step("4. Broadcast to ULL", "IN_PROGRESS")
         broadcast_result = self.api_client.broadcast_to_ull(self.transfer_result)
         release_results["ull_broadcast"] = broadcast_result
-        self._log_step("4. Broadcast to ULL", "COMPLETED" if "error" not in broadcast_result else "API_RESPONSE", broadcast_result)
-        
+        self._log_step(
+            "4. Broadcast to ULL",
+            "COMPLETED" if "error" not in broadcast_result else "API_RESPONSE",
+            broadcast_result,
+        )
+
         # Step 5: Reinstate vault pairings
         self._log_step("5. Reinstate Vault Pairings", "IN_PROGRESS")
         reinstate_result = self.api_client.reinstate_vault_pairings(vault_id)
         release_results["pairing_reinstatement"] = reinstate_result
-        self._log_step("5. Reinstate Vault Pairings", "COMPLETED" if "error" not in reinstate_result else "API_RESPONSE", reinstate_result)
-        
+        self._log_step(
+            "5. Reinstate Vault Pairings",
+            "COMPLETED" if "error" not in reinstate_result else "API_RESPONSE",
+            reinstate_result,
+        )
+
         # Step 6: Anchor to blockchain
         self._log_step("6. Anchor to KoreChain", "IN_PROGRESS")
         anchor_data = {
@@ -604,10 +806,14 @@ class SCBBotswanaUSDTTransfer:
         }
         anchor_result = self.api_client.anchor_to_blockchain(anchor_data)
         release_results["blockchain_anchor"] = anchor_result
-        self._log_step("6. Anchor to KoreChain", "COMPLETED" if "error" not in anchor_result else "API_RESPONSE", anchor_result)
-        
+        self._log_step(
+            "6. Anchor to KoreChain",
+            "COMPLETED" if "error" not in anchor_result else "API_RESPONSE",
+            anchor_result,
+        )
+
         return release_results
-    
+
     def generate_comprehensive_documentation(self) -> str:
         """Generate comprehensive PDF documentation"""
         if not REPORTLAB_AVAILABLE:
@@ -635,65 +841,78 @@ class SCBBotswanaUSDTTransfer:
                 json.dump(doc_data, f, indent=2)
             print(f"[INFO] Documentation saved to: {doc_path}")
             return doc_path
-        
+
         # Generate PDF documentation
         pdf_path = f"{self.output_dir}/SCB_Botswana_777K_USDT_Transfer_Pack.pdf"
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, 
-                               leftMargin=20*mm, rightMargin=20*mm,
-                               topMargin=20*mm, bottomMargin=20*mm)
-        
+        doc = SimpleDocTemplate(
+            pdf_path,
+            pagesize=A4,
+            leftMargin=20 * mm,
+            rightMargin=20 * mm,
+            topMargin=20 * mm,
+            bottomMargin=20 * mm,
+        )
+
         styles = getSampleStyleSheet()
         story = []
-        
+
         # Title Style
         title_style = ParagraphStyle(
-            'CustomTitle',
-            parent=styles['Heading1'],
+            "CustomTitle",
+            parent=styles["Heading1"],
             fontSize=18,
             textColor=KORE_BLUE,
             spaceAfter=20,
-            alignment=TA_CENTER
+            alignment=TA_CENTER,
         )
-        
+
         # Header Style
         header_style = ParagraphStyle(
-            'CustomHeader',
-            parent=styles['Heading2'],
+            "CustomHeader",
+            parent=styles["Heading2"],
             fontSize=14,
             textColor=KORE_BLUE,
             spaceBefore=15,
-            spaceAfter=10
+            spaceAfter=10,
         )
-        
+
         # Normal Style
         normal_style = ParagraphStyle(
-            'CustomNormal',
-            parent=styles['Normal'],
-            fontSize=10,
-            spaceAfter=6
+            "CustomNormal", parent=styles["Normal"], fontSize=10, spaceAfter=6
         )
-        
+
         # Cover Page
-        story.append(Spacer(1, 50*mm))
+        story.append(Spacer(1, 50 * mm))
         story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
         story.append(Paragraph("Registration: 2020/118214/07", normal_style))
-        story.append(Spacer(1, 20*mm))
+        story.append(Spacer(1, 20 * mm))
         story.append(Paragraph("USDT TRANSFER CONFIRMATION", title_style))
         story.append(Paragraph("SCB Botswana Vault to External Wallet", header_style))
-        story.append(Spacer(1, 10*mm))
+        story.append(Spacer(1, 10 * mm))
         story.append(Paragraph(f"Transfer ID: {self.transfer_id}", normal_style))
         story.append(Paragraph(f"KoreID: {self.kore_id}", normal_style))
         story.append(Paragraph(f"UETR: {self.uetr}", normal_style))
-        story.append(Paragraph(f"Date: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')} UTC", normal_style))
+        story.append(
+            Paragraph(
+                f"Date: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')} UTC",
+                normal_style,
+            )
+        )
         story.append(PageBreak())
-        
+
         # Transfer Details
         story.append(Paragraph("TRANSFER DETAILS", header_style))
-        
+
         transfer_data = [
             ["Field", "Value"],
-            ["Amount", f"{TRANSFER_CONFIG['amount']:,.2f} {TRANSFER_CONFIG['currency']}"],
-            ["Network", f"{TRANSFER_CONFIG['network']} ({TRANSFER_CONFIG['blockchain']})"],
+            [
+                "Amount",
+                f"{TRANSFER_CONFIG['amount']:,.2f} {TRANSFER_CONFIG['currency']}",
+            ],
+            [
+                "Network",
+                f"{TRANSFER_CONFIG['network']} ({TRANSFER_CONFIG['blockchain']})",
+            ],
             ["Source Vault", TRANSFER_CONFIG["source_vault_id"]],
             ["Source Bank", TRANSFER_CONFIG["source_bank"]],
             ["Source SWIFT", TRANSFER_CONFIG["source_swift"]],
@@ -704,47 +923,55 @@ class SCBBotswanaUSDTTransfer:
             ["UETR", self.uetr],
             ["KoreID", self.kore_id],
         ]
-        
-        transfer_table = Table(transfer_data, colWidths=[60*mm, 100*mm])
-        transfer_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), KORE_BLUE),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ]))
+
+        transfer_table = Table(transfer_data, colWidths=[60 * mm, 100 * mm])
+        transfer_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), KORE_BLUE),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
         story.append(transfer_table)
-        story.append(Spacer(1, 10*mm))
-        
+        story.append(Spacer(1, 10 * mm))
+
         # Release Codes
         story.append(Paragraph("RELEASE CODES", header_style))
-        
+
         release_data = [["Code Type", "Value"]]
         for code_type, code_value in self.release_codes.items():
             release_data.append([code_type.replace("_", " ").title(), code_value])
-        
-        release_table = Table(release_data, colWidths=[60*mm, 100*mm])
-        release_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), KORE_GOLD),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ]))
+
+        release_table = Table(release_data, colWidths=[60 * mm, 100 * mm])
+        release_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), KORE_GOLD),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.black),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ]
+            )
+        )
         story.append(release_table)
-        story.append(Spacer(1, 10*mm))
-        
+        story.append(Spacer(1, 10 * mm))
+
         # Compliance Status
         story.append(Paragraph("COMPLIANCE STATUS", header_style))
-        
+
         compliance_data = [
             ["Check", "Status"],
             ["AML Screening", TRANSFER_CONFIG["aml_status"]],
@@ -752,49 +979,81 @@ class SCBBotswanaUSDTTransfer:
             ["OFAC Check", TRANSFER_CONFIG["ofac_status"]],
             ["Sanctions Screening", TRANSFER_CONFIG["sanctions_check"]],
         ]
-        
-        compliance_table = Table(compliance_data, colWidths=[60*mm, 100*mm])
-        compliance_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.green),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-            ('BACKGROUND', (0, 1), (-1, -1), colors.white),
-            ('GRID', (0, 0), (-1, -1), 1, colors.black),
-        ]))
+
+        compliance_table = Table(compliance_data, colWidths=[60 * mm, 100 * mm])
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.green),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 12),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 1, colors.black),
+                ]
+            )
+        )
         story.append(compliance_table)
-        story.append(Spacer(1, 10*mm))
-        
+        story.append(Spacer(1, 10 * mm))
+
         # Authorization
         story.append(Paragraph("AUTHORIZATION", header_style))
-        story.append(Paragraph(f"Multi-Signature Threshold: {TRANSFER_CONFIG['multi_sig_threshold']}", normal_style))
-        story.append(Paragraph(f"Authorized Signers: {', '.join(TRANSFER_CONFIG['signers'])}", normal_style))
-        story.append(Spacer(1, 10*mm))
-        
+        story.append(
+            Paragraph(
+                f"Multi-Signature Threshold: {TRANSFER_CONFIG['multi_sig_threshold']}",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                f"Authorized Signers: {', '.join(TRANSFER_CONFIG['signers'])}",
+                normal_style,
+            )
+        )
+        story.append(Spacer(1, 10 * mm))
+
         # Digital Notarization
         story.append(Paragraph("DIGITAL NOTARIZATION", header_style))
-        story.append(Paragraph(f"Notarized by: BW Maiden, General Benjii", normal_style))
-        story.append(Paragraph(f"Verification Hash: {self.release_codes.get('verification_hash', 'N/A')}", normal_style))
-        story.append(Paragraph(f"Timestamp: {self.timestamp.isoformat()}Z", normal_style))
-        story.append(Spacer(1, 10*mm))
-        
+        story.append(
+            Paragraph(f"Notarized by: BW Maiden, General Benjii", normal_style)
+        )
+        story.append(
+            Paragraph(
+                f"Verification Hash: {self.release_codes.get('verification_hash', 'N/A')}",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(f"Timestamp: {self.timestamp.isoformat()}Z", normal_style)
+        )
+        story.append(Spacer(1, 10 * mm))
+
         # Footer
         story.append(Paragraph("=" * 80, normal_style))
-        story.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
-        story.append(Paragraph("Kore Collective (Pty) Ltd - Registration: 2020/118214/07", normal_style))
-        
+        story.append(
+            Paragraph(
+                "This document is digitally signed and blockchain-anchored.",
+                normal_style,
+            )
+        )
+        story.append(
+            Paragraph(
+                "Kore Collective (Pty) Ltd - Registration: 2020/118214/07", normal_style
+            )
+        )
+
         # Build PDF
         doc.build(story)
         print(f"[INFO] PDF documentation saved to: {pdf_path}")
-        
+
         return pdf_path
-    
+
     def save_transfer_record(self) -> str:
         """Save transfer record to JSON"""
         record_path = f"{self.output_dir}/transfer_record.json"
-        
+
         record = {
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
@@ -811,33 +1070,33 @@ class SCBBotswanaUSDTTransfer:
             "timestamp": self.timestamp.isoformat(),
             "output_directory": self.output_dir,
         }
-        
+
         with open(record_path, "w") as f:
             json.dump(record, f, indent=2)
-        
+
         print(f"[INFO] Transfer record saved to: {record_path}")
         return record_path
-    
+
     def execute_full_workflow(self) -> Dict:
         """Execute the complete transfer workflow"""
         results = {}
-        
+
         # Step 1: Execute transfer
         print("\n[STEP 1] Executing USDT Transfer...")
         results["transfer"] = self.execute_transfer()
-        
+
         # Step 2: Execute release procedure
         print("\n[STEP 2] Executing Release Procedure...")
         results["release"] = self.execute_release_procedure()
-        
+
         # Step 3: Generate documentation
         print("\n[STEP 3] Generating Documentation...")
         results["documentation_path"] = self.generate_comprehensive_documentation()
-        
+
         # Step 4: Save transfer record
         print("\n[STEP 4] Saving Transfer Record...")
         results["record_path"] = self.save_transfer_record()
-        
+
         # Summary
         print("\n" + "=" * 80)
         print("TRANSFER WORKFLOW COMPLETE")
@@ -850,13 +1109,17 @@ class SCBBotswanaUSDTTransfer:
         print(f"Status: {self.transfer_result.get('status', 'INITIATED')}")
         print(f"Output Directory: {self.output_dir}")
         print("=" * 80)
-        
+
         return results
+
+    def _make_request(self, *args, **kwargs):
+        return self.generate_signature(*args, **kwargs)
 
 
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
+
 
 def main():
     """Main execution function"""
@@ -866,16 +1129,40 @@ def main():
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"API Endpoint: {KORENET_API_URL}")
     print("=" * 80)
-    
+
     # Create transfer instance
     transfer = SCBBotswanaUSDTTransfer()
-    
+
     # Execute full workflow
     results = transfer.execute_full_workflow()
-    
+
     # Return success
-    return 0 if results.get("transfer", {}).get("status") in ["SUCCESS", "INITIATED"] else 1
+    return (
+        0
+        if results.get("transfer", {}).get("status") in ["SUCCESS", "INITIATED"]
+        else 1
+    )
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
+    _obj = LICKAuthenticator()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

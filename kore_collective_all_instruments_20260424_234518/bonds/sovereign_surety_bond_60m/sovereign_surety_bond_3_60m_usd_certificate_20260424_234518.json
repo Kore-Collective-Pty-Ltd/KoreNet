@@ -1,0 +1,25 @@
+{
+  "artefact_type": "BOND_CERTIFICATE",
+  "bond_id": "BOND-SSB3-20260424-45E6A046",
+  "kore_id": "KORE-BOND-C5DD0CD6-FFE5",
+  "uetr": "60bf5eca-3d24-4852-8216-ec81aaedc8d9",
+  "isin": "AD4526A07AC0",
+  "coreledger_isin": "CLBK20260424B9E554",
+  "bond_name": "Sovereign Surety Bond #3",
+  "bond_type": "SOVEREIGN SURETY BOND",
+  "principal": 60000000,
+  "currency": "USD",
+  "rate": "5.00% per annum",
+  "term": "5 Years",
+  "issue_date": "2026-04-24",
+  "maturity_date": "2031-04-23",
+  "issuer": "Kore Collective Pty Ltd",
+  "beneficiary": "Kore Collective Pty Ltd (Tertiary Surety)",
+  "status": "ISSUED | ACTIVE | ANCHORED",
+  "hashes": {
+    "cert_hash": "6d642b47e08b7f6ec0e90062405357015e2df87edbff1834128a5f01369ccc46",
+    "anchor": "0f5a5bfe21c63ee8b269ea5b042e50d6ec273c585b6836f4addbf5d056322aa2",
+    "lick_sig": "dfc95498f5f97047fae52831ff0f3af978006c19d06e53a73a4c1576a6c05ff8"
+  },
+  "generated_at": "2026-04-24T23:45:18Z"
+}

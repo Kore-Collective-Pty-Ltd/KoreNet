@@ -23,7 +23,7 @@ print("100K ZAR FNB PAYMENT - AUTO-APPROVAL MODE")
 print("=" * 60)
 
 # Use production JWT secret
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Payment details
 PAYMENT = {

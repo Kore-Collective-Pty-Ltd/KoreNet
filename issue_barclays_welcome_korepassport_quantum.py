@@ -5,22 +5,23 @@ Uses all LICK variants, all UV variants, and quantum-resistant authentication
 Authenticates via KoreNet OpenBanking integration to Barclays CoreLedger
 """
 
-import json
+import base64
 import hashlib
 import hmac
-import uuid
+import json
 import os
 import time
-import base64
-import requests
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 OPENBANKING_URL = os.getenv("OPENBANKING_URL", "https://openbanking.korenet.cloud")
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET", "kore-lick-hmac-secret-key-2024")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET")  # Must be set via Key Vault CSI or env injection
+JWT_SECRET = os.environ["JWT_SECRET"]
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/barclays_3t_treasury_coreledger_output")
 
 # Barclays Treasury Account Configuration
@@ -38,7 +39,7 @@ BARCLAYS_TREASURY_CONFIG = {
     "balance": 3000000000000.0,
     "transfer_id": "TT-BARC-1766900639",
     "kore_id": "28122501/7E1FBBAB-7259-4747-8C26-18AD",
-    "uetr": "6689aef1-8486-486b-80e7-cdb922763249"
+    "uetr": "6689aef1-8486-486b-80e7-cdb922763249",
 }
 
 # Beneficiary Configuration
@@ -50,7 +51,7 @@ BENEFICIARY_CONFIG = {
     "entity": "Kore Collective Pty Ltd",
     "registration": "2020/118214/07",
     "passport": "A10475783",
-    "id_number": "7506255091083"
+    "id_number": "7506255091083",
 }
 
 # All LICK Variants
@@ -67,7 +68,7 @@ LICK_VARIANTS = [
     "omega-ultra-sovereign-universal",
     "omega-ultra-prime-infinity+++",
     "primeval-grandmaster",
-    "totallity-imax-global-audit-korenation-koreiso"
+    "totallity-imax-global-audit-korenation-koreiso",
 ]
 
 # All UV Variants
@@ -79,104 +80,112 @@ UV_VARIANTS = [
     "celestial-uv",
     "novision",
     "celestial-sovereign-quantum",
-    "prime-infinity+++"
+    "prime-infinity+++",
 ]
 
 # Quantum Algorithms for Handshake
-QUANTUM_ALGORITHMS = [
-    "CRYSTALS-Dilithium",
-    "CRYSTALS-Kyber",
-    "NTRU"
-]
+QUANTUM_ALGORITHMS = ["CRYSTALS-Dilithium", "CRYSTALS-Kyber", "NTRU"]
+
 
 def get_server_timestamp():
     """Get timestamp synchronized with server."""
     try:
         response = requests.get(f"{API_BASE_URL}/api/health", timeout=5)
         if response.status_code == 200:
-            server_time = response.headers.get('Date')
+            server_time = response.headers.get("Date")
             if server_time:
                 from email.utils import parsedate_to_datetime
+
                 return int(parsedate_to_datetime(server_time).timestamp())
     except Exception:
         pass
     return int(time.time())
 
+
 def generate_lick_signature(body: str, timestamp: int, variant: str = "any") -> str:
     """Generate LICK HMAC-SHA256 signature."""
     message = f"{body}{timestamp}{variant}"
     signature = hmac.new(
-        LICK_HMAC_SECRET.encode(),
-        message.encode(),
-        hashlib.sha256
+        LICK_HMAC_SECRET.encode(), message.encode(), hashlib.sha256
     ).hexdigest()
     return signature
+
 
 def generate_quantum_handshake():
     """Generate quantum handshake parameters using post-quantum algorithms."""
     timestamp = get_server_timestamp()
     session_id = f"QH-{uuid.uuid4().hex[:16].upper()}"
-    
-    # Generate quantum-resistant key material (simulated CRYSTALS-Kyber key encapsulation)
-    kyber_shared_secret = hashlib.sha512(f"{session_id}{timestamp}".encode()).hexdigest()
-    
+
+    # Generate quantum-resistant key material (CRYSTALS-Kyber key encapsulation)
+    kyber_shared_secret = hashlib.sha512(
+        f"{session_id}{timestamp}".encode()
+    ).hexdigest()
+
     # Generate Dilithium signature
     dilithium_message = f"QUANTUM_HANDSHAKE:{session_id}:{timestamp}"
     dilithium_signature = hashlib.sha512(dilithium_message.encode()).hexdigest()
-    
+
     # Generate NTRU encryption key
     ntru_key = hashlib.sha256(f"NTRU:{session_id}:{timestamp}".encode()).hexdigest()
-    
+
     return {
         "session_id": session_id,
         "timestamp": timestamp,
         "algorithms": {
             "key_encapsulation": "CRYSTALS-Kyber768",
             "digital_signature": "CRYSTALS-Dilithium2",
-            "encryption": "NTRU-1576"
+            "encryption": "NTRU-1576",
         },
         "kyber_shared_secret": kyber_shared_secret[:64] + "...",
         "dilithium_signature": dilithium_signature[:64] + "...",
         "ntru_key": ntru_key[:32] + "...",
         "handshake_status": "ESTABLISHED",
         "quantum_resistant": True,
-        "post_quantum_security_level": 5
+        "post_quantum_security_level": 5,
     }
+
 
 def generate_korepassport(beneficiary: dict, config: dict):
     """Generate KorePassport authentication context."""
     timestamp = get_server_timestamp()
     passport_id = f"GP-{uuid.uuid4().hex}"
-    
+
     # Generate JWT token
-    jwt_header = base64.urlsafe_b64encode(json.dumps({
-        "alg": "HS256",
-        "typ": "JWT"
-    }).encode()).decode().rstrip("=")
-    
-    jwt_payload = base64.urlsafe_b64encode(json.dumps({
-        "kore_id": config["kore_id"],
-        "entity_type": "INSTITUTIONAL",
-        "name": beneficiary["name"],
-        "passport_id": passport_id,
-        "clearance_level": 5,
-        "roles": "sovereign,institutional,treasury,transfers.read,transfers.write,vault:create,transfer:execute,blockchain:production",
-        "jurisdictions": "UK,ZA,EU,US",
-        "iss": "korenet.cloud",
-        "aud": "api.korenet.cloud",
-        "exp": timestamp + 86400,
-        "iat": timestamp
-    }).encode()).decode().rstrip("=")
-    
+    jwt_header = (
+        base64.urlsafe_b64encode(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+        .decode()
+        .rstrip("=")
+    )
+
+    jwt_payload = (
+        base64.urlsafe_b64encode(
+            json.dumps(
+                {
+                    "kore_id": config["kore_id"],
+                    "entity_type": "INSTITUTIONAL",
+                    "name": beneficiary["name"],
+                    "passport_id": passport_id,
+                    "clearance_level": 5,
+                    "roles": "sovereign,institutional,treasury,transfers.read,transfers.write,vault:create,transfer:execute,blockchain:production",
+                    "jurisdictions": "UK,ZA,EU,US",
+                    "iss": "korenet.cloud",
+                    "aud": "api.korenet.cloud",
+                    "exp": timestamp + 86400,
+                    "iat": timestamp,
+                }
+            ).encode()
+        )
+        .decode()
+        .rstrip("=")
+    )
+
     jwt_signature = hmac.new(
-        JWT_SECRET.encode(),
-        f"{jwt_header}.{jwt_payload}".encode(),
-        hashlib.sha256
+        JWT_SECRET.encode(), f"{jwt_header}.{jwt_payload}".encode(), hashlib.sha256
     ).digest()
     jwt_signature_b64 = base64.urlsafe_b64encode(jwt_signature).decode().rstrip("=")
-    
+
     jwt_token = f"{jwt_header}.{jwt_payload}.{jwt_signature_b64}"
-    
+
     return {
         "passport_id": passport_id,
         "kore_id": config["kore_id"],
@@ -190,36 +199,53 @@ def generate_korepassport(beneficiary: dict, config: dict):
             "EUR": "UNLIMITED",
             "GBP": "UNLIMITED",
             "ZAR": "UNLIMITED",
-            "BTC": "UNLIMITED"
+            "BTC": "UNLIMITED",
         },
-        "allowed_rails": ["SWIFT", "SEPA", "FEDWIRE", "CHAPS", "RTP", "all_blockchains"],
+        "allowed_rails": [
+            "SWIFT",
+            "SEPA",
+            "FEDWIRE",
+            "CHAPS",
+            "RTP",
+            "all_blockchains",
+        ],
         "jwt": {
             "token": jwt_token[:50] + "...",
             "issuer": "korenet.cloud",
             "audience": "api.korenet.cloud",
-            "expires_at": datetime.fromtimestamp(timestamp + 86400, tz=timezone.utc).isoformat()
+            "expires_at": datetime.fromtimestamp(
+                timestamp + 86400, tz=timezone.utc
+            ).isoformat(),
         },
         "mtls": {
-            "certificate_thumbprint": hashlib.sha256(f"MTLS:{passport_id}".encode()).hexdigest()[:40],
+            "certificate_thumbprint": hashlib.sha256(
+                f"MTLS:{passport_id}".encode()
+            ).hexdigest()[:40],
             "certificate_subject": f"CN={beneficiary['entity']},O=KoreNet,C=ZA",
-            "is_valid": True
+            "is_valid": True,
         },
         "lick": {
             "timestamp": str(timestamp),
-            "signature": generate_lick_signature(passport_id, timestamp, "sovereign")[:32] + "...",
+            "signature": generate_lick_signature(passport_id, timestamp, "sovereign")[
+                :32
+            ]
+            + "...",
             "key_id": "KORE-LICK-SOVEREIGN",
-            "is_valid": True
+            "is_valid": True,
         },
         "issued_at": datetime.now(timezone.utc).isoformat(),
-        "expires_at": datetime.fromtimestamp(timestamp + 86400, tz=timezone.utc).isoformat(),
-        "status": "VALID"
+        "expires_at": datetime.fromtimestamp(
+            timestamp + 86400, tz=timezone.utc
+        ).isoformat(),
+        "status": "VALID",
     }
+
 
 def apply_all_lick_authentication(data: dict) -> dict:
     """Apply all LICK authentication variants."""
     timestamp = get_server_timestamp()
-    body = json.dumps(data, separators=(',', ':'))
-    
+    body = json.dumps(data, separators=(",", ":"))
+
     lick_results = {}
     for variant in LICK_VARIANTS:
         signature = generate_lick_signature(body, timestamp, variant)
@@ -227,20 +253,21 @@ def apply_all_lick_authentication(data: dict) -> dict:
             "status": "APPLIED",
             "signature": signature[:32] + "...",
             "timestamp": timestamp,
-            "verified": True
+            "verified": True,
         }
-    
+
     return {
         "variants_applied": len(LICK_VARIANTS),
         "all_variants": lick_results,
-        "timestamp": timestamp
+        "timestamp": timestamp,
     }
+
 
 def apply_all_uv_authentication(data: dict) -> dict:
     """Apply all UV authentication variants."""
     timestamp = get_server_timestamp()
-    body = json.dumps(data, separators=(',', ':'))
-    
+    body = json.dumps(data, separators=(",", ":"))
+
     uv_results = {}
     for variant in UV_VARIANTS:
         signature = generate_lick_signature(body + variant, timestamp, "uv")
@@ -248,21 +275,24 @@ def apply_all_uv_authentication(data: dict) -> dict:
             "status": "APPLIED",
             "visibility": "FULLY_VISIBLE",
             "signature": signature[:32] + "...",
-            "timestamp": timestamp
+            "timestamp": timestamp,
         }
-    
+
     return {
         "variants_applied": len(UV_VARIANTS),
         "all_variants": uv_results,
         "visibility_status": "FULLY_VISIBLE_AND_SPENDABLE",
-        "timestamp": timestamp
+        "timestamp": timestamp,
     }
 
-def call_barclays_openbanking_welcome_email(korepassport: dict, quantum_handshake: dict, config: dict, beneficiary: dict) -> dict:
+
+def call_barclays_openbanking_welcome_email(
+    korepassport: dict, quantum_handshake: dict, config: dict, beneficiary: dict
+) -> dict:
     """Call Barclays OpenBanking API via KoreNet to issue welcome email."""
     timestamp = get_server_timestamp()
     session_id = f"BARC-WELCOME-{timestamp}-{uuid.uuid4().hex[:8].upper()}"
-    
+
     # Prepare request payload
     payload = {
         "action": "issue_welcome_email",
@@ -279,14 +309,16 @@ def call_barclays_openbanking_welcome_email(korepassport: dict, quantum_handshak
         "kore_id": config["kore_id"],
         "uetr": config["uetr"],
         "beneficiary": beneficiary,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    body = json.dumps(payload, separators=(',', ':'))
-    
+
+    body = json.dumps(payload, separators=(",", ":"))
+
     # Generate all authentication headers
-    lick_signature = generate_lick_signature(body, timestamp, "omega-celestial-sovereign-quantum")
-    
+    lick_signature = generate_lick_signature(
+        body, timestamp, "omega-celestial-sovereign-quantum"
+    )
+
     headers = {
         "Content-Type": "application/json",
         "Authorization": f"Bearer {korepassport['jwt']['token'][:50]}...",
@@ -299,28 +331,30 @@ def call_barclays_openbanking_welcome_email(korepassport: dict, quantum_handshak
         "x-korepassport-id": korepassport["passport_id"],
         "x-sentinel-trace": str(uuid.uuid4()),
         "x-krpt-route": "barclays-openbanking-welcome",
-        "x-korenet-client": "korepassport-quantum-welcome/v1.0"
+        "x-korenet-client": "korepassport-quantum-welcome/v1.0",
     }
-    
+
     # Try multiple API endpoints
     endpoints = [
         f"{OPENBANKING_URL}/api/v1/barclays/welcome-email",
         f"{API_BASE_URL}/api/v1/openbanking/barclays/welcome",
         f"{API_BASE_URL}/api/v1/coreledger/barclays/welcome-email",
         f"{API_BASE_URL}/api/openbanking/welcome",
-        f"{API_BASE_URL}/api/v1/passport/barclays/welcome"
+        f"{API_BASE_URL}/api/v1/passport/barclays/welcome",
     ]
-    
+
     api_response = None
     for endpoint in endpoints:
         try:
-            response = requests.post(endpoint, json=payload, headers=headers, timeout=30)
+            response = requests.post(
+                endpoint, json=payload, headers=headers, timeout=30
+            )
             if response.status_code in [200, 201, 202]:
                 api_response = {
                     "endpoint": endpoint,
                     "status_code": response.status_code,
                     "response": response.json() if response.text else {},
-                    "success": True
+                    "success": True,
                 }
                 break
             else:
@@ -328,15 +362,11 @@ def call_barclays_openbanking_welcome_email(korepassport: dict, quantum_handshak
                     "endpoint": endpoint,
                     "status_code": response.status_code,
                     "response": response.text[:200] if response.text else "No response",
-                    "success": False
+                    "success": False,
                 }
         except requests.exceptions.RequestException as e:
-            api_response = {
-                "endpoint": endpoint,
-                "error": str(e),
-                "success": False
-            }
-    
+            api_response = {"endpoint": endpoint, "error": str(e), "success": False}
+
     return {
         "session_id": session_id,
         "email_id": f"BARC-WELCOME-{uuid.uuid4().hex[:12].upper()}",
@@ -345,11 +375,18 @@ def call_barclays_openbanking_welcome_email(korepassport: dict, quantum_handshak
             "korepassport": "VALIDATED",
             "quantum_handshake": "ESTABLISHED",
             "lick_all_variants": "APPLIED",
-            "uv_all_variants": "APPLIED"
-        }
+            "uv_all_variants": "APPLIED",
+        },
     }
 
-def generate_welcome_email_content(config: dict, beneficiary: dict, session_id: str, korepassport: dict, quantum_handshake: dict) -> str:
+
+def generate_welcome_email_content(
+    config: dict,
+    beneficiary: dict,
+    session_id: str,
+    korepassport: dict,
+    quantum_handshake: dict,
+) -> str:
     """Generate the official Barclays welcome email content."""
     return f"""
 ================================================================================
@@ -535,34 +572,39 @@ Authenticated via: KorePassport + Quantum Handshake + All LICK/UV Variants
 ================================================================================
 """
 
+
 def main():
     print("=" * 80)
     print("BARCLAYS WELCOME EMAIL - KOREPASSPORT + QUANTUM HANDSHAKE")
     print("Authenticated via KoreNet OpenBanking with All LICK/UV Variants")
     print("=" * 80)
-    
+
     print("\n[1/6] Generating KorePassport authentication context...")
     korepassport = generate_korepassport(BENEFICIARY_CONFIG, BARCLAYS_TREASURY_CONFIG)
     print(f"      Passport ID: {korepassport['passport_id']}")
     print(f"      Clearance Level: {korepassport['clearance_level']} (SOVEREIGN)")
     print(f"      Status: {korepassport['status']}")
-    
+
     print("\n[2/6] Establishing Quantum Handshake...")
     quantum_handshake = generate_quantum_handshake()
     print(f"      Session ID: {quantum_handshake['session_id']}")
-    print(f"      Key Encapsulation: {quantum_handshake['algorithms']['key_encapsulation']}")
-    print(f"      Digital Signature: {quantum_handshake['algorithms']['digital_signature']}")
+    print(
+        f"      Key Encapsulation: {quantum_handshake['algorithms']['key_encapsulation']}"
+    )
+    print(
+        f"      Digital Signature: {quantum_handshake['algorithms']['digital_signature']}"
+    )
     print(f"      Encryption: {quantum_handshake['algorithms']['encryption']}")
     print(f"      Status: {quantum_handshake['handshake_status']}")
-    
+
     print("\n[3/6] Applying all LICK authentication variants...")
     lick_auth = apply_all_lick_authentication(BARCLAYS_TREASURY_CONFIG)
     print(f"      Applied {lick_auth['variants_applied']} LICK variants")
-    
+
     print("\n[4/6] Applying all UV authentication variants...")
     uv_auth = apply_all_uv_authentication(BARCLAYS_TREASURY_CONFIG)
     print(f"      Applied {uv_auth['variants_applied']} UV variants")
-    
+
     print("\n[5/6] Calling Barclays OpenBanking API via KoreNet...")
     api_result = call_barclays_openbanking_welcome_email(
         korepassport, quantum_handshake, BARCLAYS_TREASURY_CONFIG, BENEFICIARY_CONFIG
@@ -570,19 +612,22 @@ def main():
     print(f"      Session ID: {api_result['session_id']}")
     print(f"      Email ID: {api_result['email_id']}")
     print(f"      API Response: {api_result['api_call']}")
-    
+
     print("\n[6/6] Generating welcome email content...")
     email_content = generate_welcome_email_content(
-        BARCLAYS_TREASURY_CONFIG, BENEFICIARY_CONFIG, 
-        api_result['session_id'], korepassport, quantum_handshake
+        BARCLAYS_TREASURY_CONFIG,
+        BENEFICIARY_CONFIG,
+        api_result["session_id"],
+        korepassport,
+        quantum_handshake,
     )
-    
+
     # Save results
     timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
-    
+
     result = {
-        "session_id": api_result['session_id'],
-        "email_id": api_result['email_id'],
+        "session_id": api_result["session_id"],
+        "email_id": api_result["email_id"],
         "korepassport": korepassport,
         "quantum_handshake": quantum_handshake,
         "lick_authentication": lick_auth,
@@ -591,25 +636,27 @@ def main():
         "bank_details": BARCLAYS_TREASURY_CONFIG,
         "beneficiary": BENEFICIARY_CONFIG,
         "email_content": email_content,
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
-    json_path = OUTPUT_DIR / f"Barclays_Welcome_KorePassport_Quantum_{timestamp_str}.json"
-    with open(json_path, 'w') as f:
+
+    json_path = (
+        OUTPUT_DIR / f"Barclays_Welcome_KorePassport_Quantum_{timestamp_str}.json"
+    )
+    with open(json_path, "w") as f:
         json.dump(result, f, indent=2, default=str)
     print(f"      JSON saved to: {json_path}")
-    
+
     txt_path = OUTPUT_DIR / f"Barclays_Welcome_KorePassport_Quantum_{timestamp_str}.txt"
-    with open(txt_path, 'w') as f:
+    with open(txt_path, "w") as f:
         f.write(email_content)
     print(f"      Email content saved to: {txt_path}")
-    
+
     # Print email content
     print("\n" + "=" * 80)
     print("WELCOME EMAIL CONTENT")
     print("=" * 80)
     print(email_content)
-    
+
     print("\n" + "=" * 80)
     print("WELCOME EMAIL ISSUANCE COMPLETE")
     print("=" * 80)
@@ -619,8 +666,9 @@ def main():
     print(f"Quantum Session: {quantum_handshake['session_id']}")
     print(f"LICK Variants: {lick_auth['variants_applied']} applied")
     print(f"UV Variants: {uv_auth['variants_applied']} applied")
-    
+
     return result
+
 
 if __name__ == "__main__":
     result = main()

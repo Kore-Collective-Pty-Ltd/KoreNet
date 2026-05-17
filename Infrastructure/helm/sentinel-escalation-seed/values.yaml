@@ -1,0 +1,31 @@
+# Namespaces into which the sentinel-escalation-files ConfigMap should be
+# seeded. The cluster-wide fix from PR #4518 patched ~702 deployments in
+# `default` from the broken sentinel-escalation-config ConfigMap to this one.
+# Add any additional namespaces here as new workloads start mounting the
+# sentinel config volume.
+namespaces:
+  - default
+  - korenet
+  - korenetprod
+
+# The ConfigMap name consumed by every SentinelConfigLoader. Do NOT change;
+# the 702 patched deployments hardcode this name in their volume spec.
+configMapName: sentinel-escalation-files
+
+# Labels to apply to every rendered ConfigMap. The authoritative-source
+# label is deliberate — cluster scanners can use it to detect any rogue
+# sentinel-escalation-config re-apply and flag it for cleanup.
+labels:
+  app.kubernetes.io/name: sentinel-escalation-files
+  app.kubernetes.io/component: sentinel-config
+  app.kubernetes.io/managed-by: sentinel-escalation-seed
+  korenet.io/authoritative-source: "true"
+  korenet.io/replaces: sentinel-escalation-config
+
+# KRPT (KoreNet Risk and Policy Triggering) escalation config. The
+# Tier 5 regulatory submission authorization actor is strict-identity
+# by design (mode=SINGLE_STEP, allow_delegation=false per business
+# rules) but exposed as a Helm value so it can be updated without
+# editing files/krpt.triggers.yaml.
+krpt:
+  regulatoryApprover: "bryan@korenet.cloud"

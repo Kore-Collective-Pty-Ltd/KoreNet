@@ -8,6 +8,8 @@ WORKDIR /src
 
 COPY ["KoreNet.Sovereign.Core/KoreNet.Sovereign.Core.csproj", "KoreNet.Sovereign.Core/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreNet.Ledger.Core/KoreNet.Ledger.Core.csproj", "KoreNet.Ledger.Core/"]
 
 RUN dotnet restore "KoreNet.Sovereign.Core/KoreNet.Sovereign.Core.csproj"

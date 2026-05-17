@@ -1,5 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -32,6 +34,7 @@ TRON_CONFIG = {
     "currency": "USDT",
 }
 
+
 def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
@@ -40,12 +43,14 @@ def get_auth_token():
         sys.exit(1)
     return token
 
+
 def get_session():
     """Create requests session with production configuration"""
     session = requests.Session()
     # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
     session.verify = False  # Disable SSL verification for development
     return session
+
 
 def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
     """Transfer USDT TRC20 using KoreNet liquidity bridge"""
@@ -113,6 +118,7 @@ def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
             logger.error(f"Response body: {e.response.text}")
         raise
 
+
 def verify_transaction_on_blockchain(transaction_hash):
     """Verify transaction on TRON blockchain"""
     logger.info(f"ðŸ” VERIFYING TRANSACTION ON TRON BLOCKCHAIN")
@@ -154,6 +160,7 @@ def verify_transaction_on_blockchain(transaction_hash):
     except RequestException as e:
         logger.error(f"âŒ Verification request failed: {str(e)}")
         return None
+
 
 def generate_transfer_documentation(transfers):
     """Generate comprehensive transfer documentation"""
@@ -197,6 +204,47 @@ def generate_transfer_documentation(transfers):
 
     logger.info(f"ðŸ“„ Documentation saved to: {doc_filename}")
     return documentation
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
 
 def main():
     """Main execution function for USDT transfers"""
@@ -292,6 +340,24 @@ def main():
     except Exception as e:
         logger.error(f"âŒ Fatal error during USDT transfers: {str(e)}")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "transferId": "",
+                "uetr": "",
+                "amount": 0,
+                "currency": "USD",
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
 
 if __name__ == "__main__":
     main()

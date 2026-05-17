@@ -1,0 +1,180 @@
+// ============================================================
+// KoreNet Microsoft Sentinel Analytics Rules
+// File: korenet-orchestration/security/sentinel-analytics.kql
+// Classification: CONFIDENTIAL — Internal Security Use Only
+//
+// Deploy each block as a Scheduled Analytics Rule in Sentinel.
+// All rules target the KoreNetWorkspace Log Analytics workspace.
+// High and Critical severity rules create incidents automatically.
+// ============================================================
+
+
+// ------------------------------------------------------------
+// RULE 1: Payment Velocity Anomaly
+// Severity: High | Incident: Yes | Frequency: every 5m | Lookback: 1h
+// Detects a sudden surge in payment command volume from a single
+// initiator, which may indicate automated abuse or account takeover.
+// ------------------------------------------------------------
+let threshold = 50; // commands per hour per initiator
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.LOGIC"
+| where OperationName == "Microsoft.Logic/workflows/runs/actions/listExpressionTraces"
+     or OperationName == "Microsoft.Logic/workflows/runs"
+| where resource_workflowName_s contains "korenet-executor"
+| where status_s == "Succeeded"
+| extend PayloadRaw = tostring(parse_json(tostring(tags_s)))
+| extend Initiator = tostring(parse_json(tags_s).initiatedBy)
+| summarize CommandCount = count() by Initiator, bin(TimeGenerated, 1h)
+| where CommandCount > threshold
+| project TimeGenerated, Initiator, CommandCount
+| extend AlertName    = "KoreNet Payment Velocity Anomaly"
+| extend AlertSeverity = "High"
+| extend Description  = strcat("Initiator '", Initiator, "' issued ", CommandCount, " payment commands in one hour (threshold: ", threshold, ").")
+
+
+// ------------------------------------------------------------
+// RULE 2: Beneficiary Deviation
+// Severity: High | Incident: Yes | Frequency: every 15m | Lookback: 7d
+// Flags payment commands where the beneficiary account has not been
+// used in the prior 7 days — a common first-payment fraud indicator.
+// ------------------------------------------------------------
+let knownBeneficiaries =
+    AzureDiagnostics
+    | where ResourceProvider == "MICROSOFT.LOGIC"
+    | where resource_workflowName_s contains "korenet-executor"
+    | where status_s == "Succeeded"
+    | where TimeGenerated < ago(1d) and TimeGenerated > ago(7d)
+    | extend BeneficiaryId = tostring(parse_json(tags_s).beneficiaryId)
+    | where isnotempty(BeneficiaryId)
+    | distinct BeneficiaryId;
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.LOGIC"
+| where resource_workflowName_s contains "korenet-executor"
+| where status_s == "Succeeded"
+| where TimeGenerated > ago(1d)
+| extend BeneficiaryId = tostring(parse_json(tags_s).beneficiaryId)
+| extend Initiator = tostring(parse_json(tags_s).initiatedBy)
+| where isnotempty(BeneficiaryId)
+| where BeneficiaryId !in (knownBeneficiaries)
+| project TimeGenerated, Initiator, BeneficiaryId
+| extend AlertName     = "KoreNet Beneficiary Deviation"
+| extend AlertSeverity = "High"
+| extend Description   = strcat("First-time beneficiary '", BeneficiaryId, "' used by initiator '", Initiator, "'.")
+
+
+// ------------------------------------------------------------
+// RULE 3: Privilege Escalation
+// Severity: Critical | Incident: Yes | Frequency: every 5m | Lookback: 1h
+// Detects when a principal that does not normally have write access
+// to the korenet-orchestration resource group performs a write or
+// delete operation on the ARM management plane.
+// ------------------------------------------------------------
+AzureActivity
+| where TimeGenerated > ago(1h)
+| where ResourceGroup contains "korenet"
+| where OperationNameValue endswith "/write" or OperationNameValue endswith "/delete"
+| where ActivityStatusValue == "Success"
+| where Caller !startswith "korenet-executor"
+    and Caller !startswith "korenet-compensation"
+    and Caller !startswith "korenet-containment"
+    and Caller !startswith "korenet-compliance-approval"
+    and Caller !startswith "korenet-vault-security"
+| project TimeGenerated, Caller, OperationNameValue, ResourceGroup, Resource, SubscriptionId
+| extend AlertName    = "KoreNet Privilege Escalation"
+| extend AlertSeverity = "Critical"
+| extend Description  = strcat("Unexpected write/delete by '", Caller, "' on resource '", Resource, "' in resource group '", ResourceGroup, "'.")
+
+
+// ------------------------------------------------------------
+// RULE 4: Key Vault Access Anomaly
+// Severity: High | Incident: Yes | Frequency: every 10m | Lookback: 1h
+// Detects unusually high Key Vault secret reads from a single caller,
+// or access outside business hours UTC 06:00-20:00, or from an
+// unrecognised principal.
+// ------------------------------------------------------------
+let vaultReadThreshold = 20;
+let knownPrincipals = dynamic(["korenet-executor-msi","korenet-vault-security-msi","korenet-compensation-msi"]);
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.KEYVAULT"
+| where OperationName in ("SecretGet","SecretList","KeyGet","KeyUnwrapKey","KeySign")
+| where ResultType == "Success"
+| extend CallerIpAddress = tostring(CallerIPAddress)
+| extend Principal = tostring(identity_claim_oid_g)
+| summarize ReadCount = count() by Principal, bin(TimeGenerated, 1h)
+| where ReadCount > vaultReadThreshold or Principal !in (knownPrincipals)
+| project TimeGenerated, Principal, ReadCount
+| extend AlertName     = "KoreNet Key Vault Access Anomaly"
+| extend AlertSeverity = "High"
+| extend Description   = strcat("Principal '", Principal, "' performed ", ReadCount, " Key Vault reads in 1h, or is an unrecognised caller.")
+
+
+// ------------------------------------------------------------
+// RULE 5: Infrastructure Drift
+// Severity: Medium | Incident: No | Frequency: every 1h | Lookback: 1h
+// Detects changes to Logic App workflow definitions, Service Bus
+// namespace configuration, or Key Vault access policies that were
+// NOT made through the approved CI/CD service principal.
+// ------------------------------------------------------------
+let approvedPrincipals = dynamic(["korenet-cicd-sp","korenet-platform-automation"]);
+AzureActivity
+| where TimeGenerated > ago(1h)
+| where ResourceGroup contains "korenet"
+| where OperationNameValue has_any ("Microsoft.Logic/workflows/write",
+                                    "Microsoft.ServiceBus/namespaces/write",
+                                    "Microsoft.KeyVault/vaults/write",
+                                    "Microsoft.KeyVault/vaults/accessPolicies/write")
+| where ActivityStatusValue == "Success"
+| where Caller !in (approvedPrincipals)
+| project TimeGenerated, Caller, OperationNameValue, Resource, ResourceGroup
+| extend AlertName     = "KoreNet Infrastructure Drift"
+| extend AlertSeverity = "Medium"
+| extend Description   = strcat("Unapproved config change to '", Resource, "' by '", Caller, "'.")
+
+
+// ------------------------------------------------------------
+// RULE 6: Mixed-Rail Compliance Violation (SAMOS + SWIFT in same transaction)
+// Severity: Critical | Incident: Yes | Frequency: every 5m | Lookback: 30m
+// The SARB/SWIFT rail-separation rule is a HARD STOP. This rule
+// detects cases where a single correlationId has both a SAMOS_RTGS
+// and a SWIFT indicator logged — which must never occur.
+// ------------------------------------------------------------
+let railEvents =
+    AzureDiagnostics
+    | where ResourceProvider == "MICROSOFT.LOGIC"
+    | where resource_workflowName_s contains "korenet"
+    | where TimeGenerated > ago(30m)
+    | extend CorrelationId = tostring(parse_json(tags_s).correlationId)
+    | extend Rail = tostring(parse_json(tags_s).settlementRail)
+    | where isnotempty(CorrelationId) and isnotempty(Rail)
+    | project TimeGenerated, CorrelationId, Rail;
+let samosIds = railEvents | where Rail == "SAMOS_RTGS" | distinct CorrelationId;
+let swiftIds  = railEvents | where Rail in ("SWIFT_MT103","SWIFT_MX_PACS008") | distinct CorrelationId;
+samosIds
+| join kind=inner swiftIds on CorrelationId
+| project CorrelationId
+| extend AlertName     = "KoreNet Mixed-Rail Compliance Violation"
+| extend AlertSeverity = "Critical"
+| extend Description   = strcat("Transaction '", CorrelationId, "' has both SAMOS_RTGS and SWIFT rail indicators. This violates SARB rail-separation controls.")
+
+
+// ------------------------------------------------------------
+// RULE 7: SWIFT Transaction Missing or Invalid UETR
+// Severity: High | Incident: Yes | Frequency: every 5m | Lookback: 30m
+// Every SWIFT (MT103 or MX pacs.008) transaction must carry a valid
+// UUID v4 UETR. This rule detects SWIFT commands where the UETR is
+// absent or does not match the UUID v4 pattern.
+// ------------------------------------------------------------
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.LOGIC"
+| where resource_workflowName_s contains "korenet-executor"
+| where TimeGenerated > ago(30m)
+| extend Rail = tostring(parse_json(tags_s).settlementRail)
+| extend Uetr = tostring(parse_json(tags_s).uetr)
+| extend CorrelationId = tostring(parse_json(tags_s).correlationId)
+| where Rail in ("SWIFT_MT103","SWIFT_MX_PACS008")
+| where isempty(Uetr)
+      or Uetr !matches regex @"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+| project TimeGenerated, CorrelationId, Rail, Uetr
+| extend AlertName     = "KoreNet SWIFT Transaction Missing or Invalid UETR"
+| extend AlertSeverity = "High"
+| extend Description   = strcat("SWIFT transaction '", CorrelationId, "' on rail '", Rail, "' has missing or invalid UETR: '", Uetr, "'.")

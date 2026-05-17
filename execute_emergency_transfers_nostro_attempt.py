@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
-import requests
 import json
 import os
-from datetime import datetime
 import uuid
+from datetime import datetime, timezone
+
+import requests
 
 
 def attempt_emergency_transfers():
@@ -17,7 +18,7 @@ def attempt_emergency_transfers():
     print("Lara USD Transfer: $150,000 to Bank of America IOLTA")
     print("=" * 70)
 
-    jwt_bearer = os.environ.get("JWT_BEARER", "")
+    jwt_bearer = os.environ.get("JWT_BEARER")
     if not jwt_bearer:
         print("❌ No JWT_BEARER token available")
         return False
@@ -69,7 +70,7 @@ def attempt_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "EUR",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "JWT_BEARER",
                 "real_execution": True,
@@ -78,7 +79,7 @@ def attempt_emergency_transfers():
 
             filename = f'luke_eur_nostro_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print("✅ Luke EUR transfer successful!")
             print(
@@ -135,7 +136,7 @@ def attempt_emergency_transfers():
                 "status": result.get("status", "UNKNOWN"),
                 "amount": result.get("amount", 0),
                 "currency": "USD",
-                "timestamp": datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "endpoint_used": "nostro-transfer",
                 "auth_method": "JWT_BEARER",
                 "real_execution": True,
@@ -144,7 +145,7 @@ def attempt_emergency_transfers():
 
             filename = f'lara_usd_nostro_confirmation_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print("✅ Lara USD transfer successful!")
             print(

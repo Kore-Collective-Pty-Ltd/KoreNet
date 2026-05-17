@@ -1,5 +1,5 @@
 // InstitutionalAPIModels.cs
-// Version 77.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 9: Institutional API Layer
 // Ledger-as-a-Service, Treasury-as-a-Service, Compliance-as-a-Service, Capital-as-a-Service
 // Third parties must be sandboxed, ring-fenced, prevented from causing contagion
@@ -56,7 +56,7 @@ public class SandboxState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalTenants { get; set; }
     public int ActiveTenants { get; set; }
@@ -74,7 +74,7 @@ public class LedgerServiceState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalLedgers { get; set; }
     public int ActiveLedgers { get; set; }
@@ -101,7 +101,7 @@ public class TreasuryServiceState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalTreasuryAccounts { get; set; }
     public decimal TotalAUM { get; set; }
@@ -128,7 +128,7 @@ public class ComplianceServiceState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public int TotalScreenings { get; set; }
     public int PassedScreenings { get; set; }
@@ -156,7 +156,7 @@ public class CapitalServiceState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public decimal TotalCapitalProvided { get; set; }
     public decimal TotalCapitalUtilized { get; set; }
@@ -183,7 +183,7 @@ public class InstitutionalAPILayerState
 {
     public string StateId { get; set; } = Guid.NewGuid().ToString("N")[..16].ToUpperInvariant();
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
-    public string Version { get; set; } = "77.7.7";
+    public string Version { get; set; } = "7.7.7";
     
     public SandboxState SandboxState { get; set; } = new();
     public LedgerServiceState LedgerState { get; set; } = new();
