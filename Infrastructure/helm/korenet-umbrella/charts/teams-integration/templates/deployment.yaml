@@ -143,6 +143,14 @@ spec:
                 name: korenet-topology-hydration
             - configMapRef:
                 name: korenet-uv-hydration
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           {{- if .Values.botAgents.secretProvider.enabled }}
