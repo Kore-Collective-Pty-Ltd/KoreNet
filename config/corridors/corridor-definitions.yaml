@@ -373,6 +373,7 @@ corridors:
 # ============================================================
 corridorToggles:
   globalKillSwitch: false
+  pnrGoLiveArmed: true
   maintenanceMode: false
   features:
     realTimeSettlement: true

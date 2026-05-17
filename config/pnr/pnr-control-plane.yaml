@@ -1,0 +1,53 @@
+# KoreOps Unified PNR Control Plane — authoritative binding
+version: "1.0.0"
+armingClass: SOVEREIGN
+tenantId: korenet-production
+
+ingress:
+  mailboxes:
+    - acbops@korenet.cloud
+    - acbliquidityops@korenet.cloud
+  apim: true
+  normalization: ["LogicApps", "AzureFunctions"]
+
+eventBus:
+  service: AzureServiceBusPremium
+  topics:
+    - pnr.ingested
+    - pnr.classified
+    - pnr.ticket.created
+    - pnr.acknowledged
+    - pnr.assigned
+    - pnr.approval.requested
+    - pnr.approval.approved
+    - pnr.approval.rejected
+    - pnr.executed
+    - pnr.verified
+    - pnr.audit.complete
+    - pnr.sla.warning
+    - pnr.sla.breached
+    - pnr.policy.violation
+    - pnr.go_live.armed
+    - pnr.go_live.revoked
+    - pnr.kill.armed
+    - pnr.kill.revoked
+    - pnr.ready
+    - pnr.not.ready
+
+domains:
+  - Support
+  - Dev
+  - Payment
+  - Release
+
+shadowAttestation:
+  completed: true
+  teamsVisibilityPercent: 100
+  crmAnchoringPercent: 100
+  silentApprovals: 0
+  unapprovedPayments: 0
+  unverifiedReleases: 0
+
+sovereignSigner:
+  name: Bryan Maiden
+  role: Chief Executive Officer
