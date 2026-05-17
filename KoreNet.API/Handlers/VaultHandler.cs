@@ -1,4 +1,6 @@
-﻿using Fabric.Data.Protos;
+﻿extern alias FabricDataRef;
+
+using Fabric.Data.Protos;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
@@ -7,6 +9,8 @@ using global::Common.Fabric.ULL;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using System.Security.Cryptography;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Handlers
 {
@@ -63,7 +67,7 @@ namespace KoreNet.API.Handlers
 
     public partial class VaultHandler : IVaultHandler
     {
-        private readonly Fabric.Data.Protos.FabricData.FabricDataClient _client;
+        private readonly FabricDataClient _client;
         private readonly IEncryptionService _encryption;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
@@ -72,7 +76,7 @@ namespace KoreNet.API.Handlers
         private readonly global::Common.Fabric.Compliance.IRegulatoryComplianceService _complianceService;
         private readonly IULLComplianceBroadcastService _ullComplianceBroadcast;
 
-        public VaultHandler(Fabric.Data.Protos.FabricData.FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
+        public VaultHandler(FabricDataClient client, IEncryptionService encryption, IAuditTrail auditTrail, IKoreIdService koreIdService, IServiceProvider serviceProvider, IPdfConfirmationService pdf, global::Common.Fabric.Compliance.IRegulatoryComplianceService complianceService, IULLComplianceBroadcastService ullComplianceBroadcast)
         {
             _client = client;
             _encryption = encryption;
@@ -90,7 +94,7 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                var response = await _client.GetAllVaultsAsync(new GetAllVaultsRequest());
+                var response = await _client.GetAllVaultsAsync(new FabricDataProtos.GetAllVaultsRequest());
                 if (response.Success)
                 {
                     var vaults = new List<VaultSummary>();
@@ -110,37 +114,14 @@ namespace KoreNet.API.Handlers
                     }
                     return vaults;
                 }
+
+                throw new InvalidOperationException($"Vault enumeration failed: {response.Error}");
             }
             catch (Exception ex)
             {
                 await _auditTrail.LogAsync("GetAllVaultsError", new { error = ex.Message });
+                throw new InvalidOperationException("Vault enumeration failed because the upstream fabric data service did not return a successful result.", ex);
             }
-
-            return new List<VaultSummary>
-            {
-                new VaultSummary
-                {
-                    VaultId = "operational-vault-30m-eur",
-                    VaultName = "Operational Vault - 30M EUR",
-                    Balance = 30000000.0,
-                    Currency = "EUR",
-                    Owner = "ambient-morrison-connect",
-                    IssuedCards = new[] { "Kore Black (Bryan Maiden)", "Ambient Black (Thabiso Mokoena)" },
-                    PairedWallets = new[] { "TRC20: TMtdcfJ1irrRdQLtzPuhBR1raxkWrSTsVQ" },
-                    CreatedAt = DateTime.UtcNow.AddDays(-1)
-                },
-                new VaultSummary
-                {
-                    VaultId = "fnb-institutional-sovereign-vault",
-                    VaultName = "FNB Institutional Sovereign Vault",
-                    Balance = 50000000000.0,
-                    Currency = "ZAR",
-                    Owner = "fnb-institutional-custodian",
-                    IssuedCards = new[] { "Institutional Gold Certificate", "FNB Corporate Card" },
-                    PairedWallets = new[] { "FNB: 63143136273", "Institutional Collateral: BW Maiden", "Institutional Collateral: General Benjii" },
-                    CreatedAt = DateTime.UtcNow
-                }
-            };
         }
 
         private async Task<string> ResolveVaultIdAsync(string identifier)
@@ -150,10 +131,10 @@ namespace KoreNet.API.Handlers
                 throw new ArgumentException("Vault identifier cannot be null or empty", nameof(identifier));
             }
 
-            var rsp = await _client.GetVaultAsync(new GetVaultRequest { VaultId = identifier });
+            var rsp = await _client.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = identifier });
             if (rsp.Found) return identifier;
 
-            var allVaults = await _client.GetAllVaultsAsync(new GetAllVaultsRequest());
+            var allVaults = await _client.GetAllVaultsAsync(new FabricDataProtos.GetAllVaultsRequest());
             if (!allVaults.Success)
             {
                 throw new InvalidOperationException($"Vault lookup failed: {allVaults.Error}");
@@ -191,7 +172,7 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("GetVaultBalance", new { vaultKoreId });
             var resolvedVaultId = await ResolveVaultIdAsync(vaultKoreId);
-            var rsp = await _client.GetVaultAsync(new GetVaultRequest { VaultId = resolvedVaultId });
+            var rsp = await _client.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = resolvedVaultId });
             if (!rsp.Found) throw new KeyNotFoundException($"Vault {resolvedVaultId} not found");
             return rsp.Balance;
         }
@@ -200,14 +181,14 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("UpdateVaultBalance", new { vaultKoreId, delta });
             var resolvedVaultId = await ResolveVaultIdAsync(vaultKoreId);
-            await _client.UpdateVaultAsync(new UpdateVaultRequest { VaultId = resolvedVaultId, Delta = delta });
+            await _client.UpdateVaultAsync(new FabricDataProtos.UpdateVaultRequest { VaultId = resolvedVaultId, Delta = delta });
         }
 
         public async Task<string> CreatePayLockXVaultAsync(string ownerId, double initialBalance)
         {
             await _auditTrail.LogAsync("CreatePayLockXVault", new { ownerId, initialBalance });
 
-            var request = new CreatePayLockXVaultRequest
+            var request = new FabricDataProtos.CreatePayLockXVaultRequest
             {
                 OwnerId = ownerId,
                 InitialBalance = initialBalance,
@@ -282,7 +263,7 @@ namespace KoreNet.API.Handlers
             });
 
             // Enhancement: Update vault's IssuedCards array and persist
-            var vault = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
+            var vault = await _client.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = vaultKoreId });
             if (vault.Found)
             {
                 var issuedCards = vault.IssuedCards.ToList();
@@ -313,7 +294,7 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                var vault = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
+                var vault = await _client.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = vaultKoreId });
                 if (vault.Found)
                 {
                     var issuedCards = vault.IssuedCards.ToList();
@@ -381,7 +362,7 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                var request = new Fabric.Data.Protos.GetPairedWalletBalancesRequest
+                var request = new FabricDataProtos.GetPairedWalletBalancesRequest
                 {
                     VaultId = vaultKoreId
                 };
@@ -429,7 +410,7 @@ namespace KoreNet.API.Handlers
 
             try
             {
-                var request = new GetAggregatedVaultBalanceRequest
+                var request = new FabricDataProtos.GetAggregatedVaultBalanceRequest
                 {
                     VaultId = vaultKoreId,
                     IncludePairedWallets = includePairedWallets,
@@ -728,7 +709,7 @@ namespace KoreNet.API.Handlers
         {
             await _auditTrail.LogAsync("GetAllVaultsByType", new { ownerId });
 
-            var request = new Fabric.Data.Protos.GetAllVaultsByTypeRequest
+            var request = new FabricDataProtos.GetAllVaultsByTypeRequest
             {
                 OwnerId = ownerId
             };
@@ -1341,7 +1322,7 @@ namespace KoreNet.API.Handlers
         {
             try
             {
-                var request = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
+                var request = new FabricDataProtos.CreateInstitutionalVaultRequest
                 {
                     OwnerId = ownerId,
                     InitialBalance = initialBalance,
@@ -1618,7 +1599,7 @@ namespace KoreNet.API.Handlers
                 throw new ArgumentException("Invalid Bitcoin address format");
             }
 
-            var vault = await _client.GetVaultAsync(new GetVaultRequest { VaultId = vaultKoreId });
+            var vault = await _client.GetVaultAsync(new FabricDataProtos.GetVaultRequest { VaultId = vaultKoreId });
             if (!vault.Found)
             {
                 throw new KeyNotFoundException($"Vault {vaultKoreId} not found");
@@ -1907,7 +1888,7 @@ namespace KoreNet.API.Handlers
                     SARBCompliant = true
                 };
 
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = vaultConfig.CustodianId,
                     InitialBalance = vaultConfig.VaultAmount,
@@ -1996,7 +1977,7 @@ namespace KoreNet.API.Handlers
                     SARBCompliant = false
                 };
 
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = vaultConfig.CustodianId,
                     InitialBalance = vaultConfig.VaultAmount,
@@ -2127,7 +2108,7 @@ namespace KoreNet.API.Handlers
                     SARBCompliant = false
                 };
 
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = vaultConfig.CustodianId,
                     InitialBalance = vaultConfig.VaultAmount,
@@ -2282,7 +2263,7 @@ namespace KoreNet.API.Handlers
                     enableImmediateSettlement
                 });
 
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = custodianId,
                     InitialBalance = (double)(vaultAmount + reserveAmount),
@@ -2410,7 +2391,7 @@ namespace KoreNet.API.Handlers
                     SARBCompliant = true
                 };
 
-                var createRequest = new Fabric.Data.Protos.CreateInstitutionalVaultRequest
+                var createRequest = new FabricDataProtos.CreateInstitutionalVaultRequest
                 {
                     OwnerId = vaultConfig.CustodianId,
                     InitialBalance = vaultConfig.VaultAmount,
@@ -2695,7 +2676,7 @@ namespace KoreNet.API.Handlers
                     integrationTags
                 });
 
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = custodianId,
                     InitialBalance = 0,
@@ -3657,7 +3638,7 @@ namespace KoreNet.API.Handlers
                 };
 
                 // Create the sovereign vault with Deutsche Bank configuration
-                var createRequest = new CreateSovereignVaultRequest
+                var createRequest = new FabricDataProtos.CreateSovereignVaultRequest
                 {
                     OwnerId = "deutsche-bank-usdt-sovereign@korenet.vip",
                     InitialBalance = 0, // Will be funded via drawdown

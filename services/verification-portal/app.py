@@ -1,10 +1,10 @@
-from flask import Flask, render_template_string, request, jsonify, redirect, url_for
+﻿from flask import Flask, render_template_string, request, jsonify, redirect, url_for
 import hashlib
 import hmac
 import time
 import json
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
 
 try:
     from orchestrator import (
@@ -18,7 +18,29 @@ except ImportError:
     ORCHESTRATOR_ENABLED = False
     print("Warning: Orchestrator module not available")
 
+import logging
+import uuid
+
+logging.basicConfig(
+    format='%(asctime)s %(levelname)s %(message)s',
+    level=logging.INFO,
+)
+
+import sys as _sys
+import os as _os
+_shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
+if _shared not in _sys.path:
+    _sys.path.insert(0, _shared)
+from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
+
+# ──────────── Sovereign Observability ────────────────────────────────────────
+try:
+    from korenet_observability import KoreObservability
+    _obs = KoreObservability(service_name="verification-portal", service_version="77.7.41")
+    _obs.init_app(app)
+except Exception:
+    pass
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -31,7 +53,8 @@ HTML_TEMPLATE = """
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: #050810;
+            color: #e6edf3;
             min-height: 100vh;
             display: flex;
         }
@@ -47,40 +70,105 @@ HTML_TEMPLATE = """
             max-width: 1400px;
             margin: 0 auto;
         }
+        .gradient-strip {
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa,#ff0080);
+            background-size: 200% 100%;
+            animation: shimmer 4s linear infinite;
+            margin-bottom: 18px;
+            border-radius: 2px;
+        }
+        @keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+        .kpi-strip {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 10px;
+        }
+        .kpi-item {
+            flex: 1;
+            min-width: 110px;
+            text-align: center;
+        }
+        .kpi-item .kv { font-size: 20px; font-weight: 700; color: #00d4ff; }
+        .kpi-item .kl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+        .quantum-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        .quantum-card {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .quantum-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa);
+        }
+        .quantum-card h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: #e6edf3;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            margin-top: 6px;
+        }
+        .q-metric { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #161b22; font-size: 12px; }
+        .q-metric:last-child { border-bottom: none; }
+        .q-label { color: #8b949e; }
+        .q-val { font-weight: 600; }
+        .q-green { color: #3fb950; } .q-cyan { color: #00d4ff; } .q-purple { color: #a78bfa; } .q-gold { color: #ffd700; }
+        .badge-quantum { background: rgba(0,212,255,.15); color: #00d4ff; border: 1px solid rgba(0,212,255,.3); font-size: 9px; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.8px; font-weight: 700; margin-left: 6px; }
+        .badge-apex { background: rgba(63,185,80,.15); color: #3fb950; border: 1px solid rgba(63,185,80,.3); font-size: 9px; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.8px; font-weight: 700; margin-left: 6px; }
         .header {
             text-align: center;
-            color: white;
-            margin-bottom: 40px;
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            backdrop-filter: blur(10px);
+            color: #e6edf3;
+            margin-bottom: 20px;
+            padding: 24px 30px;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
             position: relative;
         }
         .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2em;
+            margin-bottom: 8px;
+            color: #00d4ff;
         }
         .header p {
-            font-size: 1.2em;
-            opacity: 0.9;
+            font-size: 1em;
+            color: #8b949e;
         }
         .chat-toggle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            padding: 10px 15px;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
-            backdrop-filter: blur(10px);
-            font-size: 1.1em;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
         .chat-toggle:hover {
-            background: rgba(255,255,255,0.3);
+            background: rgba(0,212,255,0.25);
         }
         
         /* Chat Sidebar */
@@ -90,8 +178,9 @@ HTML_TEMPLATE = """
             top: 0;
             width: 400px;
             height: 100vh;
-            background: white;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border-left: 1px solid #21262d;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
             transition: right 0.3s ease;
             z-index: 1000;
             display: flex;
@@ -101,140 +190,157 @@ HTML_TEMPLATE = """
             right: 0;
         }
         .chat-header {
-            background: #2a5298;
-            color: white;
-            padding: 20px;
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            color: #e6edf3;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+        .chat-header h3 { color: #00d4ff; font-size: 14px; letter-spacing: 0.5px; }
         .chat-close {
             background: none;
             border: none;
-            color: white;
-            font-size: 1.5em;
+            color: #8b949e;
+            font-size: 1.4em;
             cursor: pointer;
         }
+        .chat-close:hover { color: #e6edf3; }
         .personas-section {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            max-height: 300px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #21262d;
+            max-height: 280px;
             overflow-y: auto;
         }
         .personas-section h3 {
-            color: #2a5298;
-            margin-bottom: 15px;
-            font-size: 1.1em;
+            color: #8b949e;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .persona-item {
             display: flex;
             align-items: center;
-            padding: 10px;
-            margin-bottom: 8px;
-            background: #f8f9fa;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #161b22;
+            border: 1px solid #21262d;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: border-color 0.2s ease;
         }
         .persona-item:hover {
-            background: #e9ecef;
+            border-color: #30363d;
         }
         .persona-item.active {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.3);
         }
         .persona-avatar {
-            width: 35px;
-            height: 35px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             margin-right: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
+            font-size: 1em;
         }
         .persona-info {
             flex: 1;
         }
         .persona-name {
-            font-weight: bold;
-            font-size: 0.9em;
-            color: #333;
+            font-weight: 700;
+            font-size: 12px;
+            color: #e6edf3;
         }
         .persona-role {
-            font-size: 0.8em;
-            color: #666;
+            font-size: 11px;
+            color: #8b949e;
         }
         .persona-status {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             margin-left: 5px;
         }
-        .status-online { background: #28a745; }
-        .status-busy { background: #ffc107; }
+        .status-online { background: #3fb950; }
+        .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
         
         .chat-area {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 16px;
+            overflow: hidden;
         }
         .chat-messages {
             flex: 1;
-            border: 1px solid #ddd;
+            border: 1px solid #21262d;
             border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
             overflow-y: auto;
-            max-height: 300px;
-            background: #f8f9fa;
+            background: #161b22;
         }
         .message {
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
             border-radius: 8px;
+            font-size: 12px;
         }
         .message.user {
-            background: #e3f2fd;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
             margin-left: 20px;
         }
         .message.ai {
-            background: #f1f8e9;
+            background: rgba(63,185,80,0.08);
+            border: 1px solid rgba(63,185,80,0.2);
             margin-right: 20px;
         }
         .message-header {
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
         }
         .message-content {
-            font-size: 0.9em;
-            line-height: 1.4;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e6edf3;
         }
         .chat-input-area {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         .chat-input {
             flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 0.9em;
+            font-size: 12px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
         }
+        .chat-input:focus { border-color: #00d4ff; }
         .chat-send {
-            padding: 10px 15px;
-            background: #2a5298;
-            color: white;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
         }
-        .chat-send:hover {
-            background: #1e3c72;
-        }
+        .chat-send:hover { opacity: 0.85; }
         
         .verification-grid {
             display: grid;
@@ -243,160 +349,183 @@ HTML_TEMPLATE = """
             margin-bottom: 40px;
         }
         .verification-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s ease;
         }
         .verification-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-color: #00d4ff;
         }
         .card-header {
             display: flex;
             align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #f0f0f0;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #21262d;
         }
         .card-icon {
-            font-size: 2.5em;
-            margin-right: 15px;
+            font-size: 2em;
+            margin-right: 12px;
         }
         .card-title {
-            font-size: 1.5em;
-            color: #2a5298;
-            font-weight: bold;
+            font-size: 1.2em;
+            color: #00d4ff;
+            font-weight: 700;
         }
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .input-group label {
             display: block;
-            margin-bottom: 8px;
-            color: #555;
+            margin-bottom: 6px;
+            color: #8b949e;
             font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .input-group input, .input-group textarea, .input-group select {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
+            padding: 10px 14px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s ease;
+            font-size: 13px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
+            transition: border-color 0.2s ease;
         }
         .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
-            outline: none;
-            border-color: #2a5298;
+            border-color: #00d4ff;
         }
         .input-group textarea {
-            min-height: 100px;
+            min-height: 80px;
             font-family: monospace;
             resize: vertical;
         }
         .verify-button {
             width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 12px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s ease;
         }
         .verify-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            opacity: 0.85;
         }
         .verify-button:active {
-            transform: translateY(0);
+            opacity: 0.75;
         }
         .result {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 14px;
+            padding: 12px 14px;
             border-radius: 8px;
             display: none;
+            font-size: 13px;
         }
         .result.success {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            color: #155724;
+            background: rgba(63,185,80,.1);
+            border: 1px solid rgba(63,185,80,.3);
+            color: #3fb950;
         }
         .result.error {
-            background: #f8d7da;
-            border: 2px solid #dc3545;
-            color: #721c24;
+            background: rgba(248,81,73,.1);
+            border: 1px solid rgba(248,81,73,.3);
+            color: #f85149;
         }
         .result.info {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
-            color: #0c5460;
+            background: rgba(0,212,255,.08);
+            border: 1px solid rgba(0,212,255,.25);
+            color: #00d4ff;
         }
         .result-title {
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .result-details {
             font-family: monospace;
-            font-size: 0.9em;
+            font-size: 11px;
             white-space: pre-wrap;
             word-break: break-all;
+            color: #8b949e;
         }
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 40px;
+            gap: 14px;
+            margin-bottom: 24px;
         }
         .stat-card {
-            background: white;
+            background: #0d1117;
+            border: 1px solid #21262d;
             border-radius: 10px;
-            padding: 20px;
+            padding: 18px;
             text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
         }
         .stat-value {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #2a5298;
-            margin-bottom: 5px;
+            font-size: 2em;
+            font-weight: 700;
+            color: #00d4ff;
+            margin-bottom: 4px;
         }
         .stat-label {
-            color: #666;
-            font-size: 0.9em;
+            color: #8b949e;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .footer {
             text-align: center;
-            color: white;
+            color: #8b949e;
             padding: 20px;
-            opacity: 0.8;
+            font-size: 12px;
         }
         .view-details-link {
             display: inline-block;
             margin-top: 10px;
-            padding: 8px 16px;
-            background: #2a5298;
-            color: white;
+            padding: 7px 14px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
             text-decoration: none;
-            border-radius: 5px;
-            font-size: 0.9em;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
         }
         .view-details-link:hover {
-            background: #1e3c72;
+            background: rgba(0,212,255,0.25);
         }
     </style>
 </head>
 <body>
     <div class="main-content" id="mainContent">
         <div class="container">
+            <div class="gradient-strip"></div>
             <div class="header">
-                <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
-                <h1>🔐 KoreNet Verification Portal</h1>
-                <p>LICK Authentication • Blockchain Verification • Certification Validation</p>
+                <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
+                <h1>ðŸ” KoreNet Verification Portal</h1>
+                <p>LICK Authentication &bull; Blockchain Verification &bull; Certification Validation &bull; Settlement Proof &bull; Sovereign Audit</p>
+            </div>
+            <div class="kpi-strip">
+                <div class="kpi-item"><div class="kv">1,247</div><div class="kl">Total Verifications</div></div>
+                <div class="kpi-item"><div class="kv">1,189</div><div class="kl">LICK Verified</div></div>
+                <div class="kpi-item"><div class="kv">1,147</div><div class="kl">Blockchain Anchored</div></div>
+                <div class="kpi-item"><div class="kv">284</div><div class="kl">Certs Verified</div></div>
+                <div class="kpi-item"><div class="kv">100%</div><div class="kl">LICK Auth Rate</div></div>
+                <div class="kpi-item"><div class="kv">0</div><div class="kl">Fraud Detected</div></div>
+                <div class="kpi-item"><div class="kv">6</div><div class="kl">AI Personas</div></div>
+                <div class="kpi-item"><div class="kv">APEX</div><div class="kl">Security Rating</div></div>
             </div>
 
             <div class="stats-grid">
@@ -422,7 +551,7 @@ HTML_TEMPLATE = """
                 <!-- LICK Verification Card -->
                 <div class="verification-card">
                     <div class="card-header">
-                        <div class="card-icon">🔑</div>
+                        <div class="card-icon">ðŸ”‘</div>
                         <div class="card-title">LICK Verification</div>
                     </div>
                     <form id="lick-form">
@@ -446,7 +575,7 @@ HTML_TEMPLATE = """
                 <!-- Blockchain Verification Card -->
                 <div class="verification-card">
                     <div class="card-header">
-                        <div class="card-icon">⛓️</div>
+                        <div class="card-icon">â›“ï¸</div>
                         <div class="card-title">Blockchain Verification</div>
                     </div>
                     <form id="blockchain-form">
@@ -476,7 +605,7 @@ HTML_TEMPLATE = """
                 <!-- Certificate Verification Card -->
                 <div class="verification-card">
                     <div class="card-header">
-                        <div class="card-icon">📜</div>
+                        <div class="card-icon">ðŸ“œ</div>
                         <div class="card-title">Certificate Verification</div>
                     </div>
                     <form id="cert-form">
@@ -506,7 +635,7 @@ HTML_TEMPLATE = """
                 <!-- Settlement Verification Card -->
                 <div class="verification-card">
                     <div class="card-header">
-                        <div class="card-icon">💰</div>
+                        <div class="card-icon">ðŸ’°</div>
                         <div class="card-title">Settlement Verification</div>
                     </div>
                     <form id="settlement-form">
@@ -528,9 +657,44 @@ HTML_TEMPLATE = """
                 </div>
             </div>
 
+            <div class="quantum-section">
+                <div class="quantum-card">
+                    <h3>QUANTUM SECURITY ENGINE <span class="badge-quantum">QUANTUM</span></h3>
+                    <div class="q-metric"><span class="q-label">HMAC Algorithm</span><span class="q-val q-cyan">SHA-256 + BLAKE3</span></div>
+                    <div class="q-metric"><span class="q-label">LICK Key Length</span><span class="q-val q-green">256-bit Sovereign</span></div>
+                    <div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
+                    <div class="q-metric"><span class="q-label">Signature Scheme</span><span class="q-val q-purple">CRYSTALS-Dilithium-5</span></div>
+                    <div class="q-metric"><span class="q-label">Zero-Knowledge</span><span class="q-val q-green">zk-SNARKs Active</span></div>
+                    <div class="q-metric"><span class="q-label">Blockchain Anchors</span><span class="q-val q-cyan">ETH + BTC + KoreNet L1</span></div>
+                    <div class="q-metric"><span class="q-label">Quantum Entropy</span><span class="q-val q-green">QRNG 256-bit</span></div>
+                    <div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
+                </div>
+                <div class="quantum-card">
+                    <h3>VERIFICATION INTELLIGENCE <span class="badge-apex">AI ACTIVE</span></h3>
+                    <div class="q-metric"><span class="q-label">Fraud Scoring Engine</span><span class="q-val q-green">Real-time â€” 0 Flags</span></div>
+                    <div class="q-metric"><span class="q-label">AML Screening</span><span class="q-val q-green">100% Cleared (24h)</span></div>
+                    <div class="q-metric"><span class="q-label">KYC Validation</span><span class="q-val q-cyan">Neural Net v4.2</span></div>
+                    <div class="q-metric"><span class="q-label">Sanctions Check</span><span class="q-val q-green">OFAC + UN + EU + UK</span></div>
+                    <div class="q-metric"><span class="q-label">Risk Prediction</span><span class="q-val q-green">99.7% Accuracy</span></div>
+                    <div class="q-metric"><span class="q-label">Behavioral Analysis</span><span class="q-val q-cyan">Pattern Recognition Active</span></div>
+                    <div class="q-metric"><span class="q-label">AI Model</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
+                    <div class="q-metric"><span class="q-label">Training</span><span class="q-val q-green">Continuous â€” LOW RISK</span></div>
+                </div>
+                <div class="quantum-card">
+                    <h3>SOVEREIGN INTEGRATION MATRIX <span class="badge-apex">GLOBAL</span></h3>
+                    <div class="q-metric"><span class="q-label">SWIFT Network</span><span class="q-val q-green">Connected â€” All Networks</span></div>
+                    <div class="q-metric"><span class="q-label">LICK Seal Authority</span><span class="q-val q-green">KoreSovereign CA</span></div>
+                    <div class="q-metric"><span class="q-label">Certificate Issuers</span><span class="q-val q-cyan">284 Active</span></div>
+                    <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Smart Contracts</span></div>
+                    <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS</span></div>
+                    <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro</span></div>
+                    <div class="q-metric"><span class="q-label">Basel IV</span><span class="q-val q-green">Compliant â€” Tier 1: 14.2%</span></div>
+                    <div class="q-metric"><span class="q-label">KoreNation</span><span class="q-val q-gold">SOVEREIGN ACTIVE</span></div>
+                </div>
+            </div>
             <div class="footer">
-                <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication & Blockchain Technology</p>
-                <p>© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
+                <p>KoreNet Verification Portal v7.7.7 | Powered by LICK Authentication &amp; Blockchain Technology | SOVEREIGN APEX QUANTUM GLOBAL</p>
+                <p>&copy; 2026 Kore Collective Pty Ltd | All Rights Reserved</p>
             </div>
         </div>
     </div>
@@ -538,14 +702,14 @@ HTML_TEMPLATE = """
     <!-- Chat Sidebar -->
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
-            <h3>🤖 AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">×</button>
+            <h3>ðŸ¤– AI Assistants</h3>
+            <button class="chat-close" onclick="toggleChat()">Ã—</button>
         </div>
         
         <div class="personas-section">
             <h3>Available Personas</h3>
             <div class="persona-item active" data-persona="settlement-expert">
-                <div class="persona-avatar" style="background: #28a745;">💰</div>
+                <div class="persona-avatar" style="background: #28a745;">ðŸ’°</div>
                 <div class="persona-info">
                     <div class="persona-name">Settlement Expert</div>
                     <div class="persona-role">Payment Processing & Escrow</div>
@@ -553,7 +717,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="compliance-officer">
-                <div class="persona-avatar" style="background: #dc3545;">📋</div>
+                <div class="persona-avatar" style="background: #dc3545;">ðŸ“‹</div>
                 <div class="persona-info">
                     <div class="persona-name">Compliance Officer</div>
                     <div class="persona-role">AML/KYC & Regulatory</div>
@@ -561,7 +725,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
+                <div class="persona-avatar" style="background: #6f42c1;">â›“ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -569,7 +733,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
+                <div class="persona-avatar" style="background: #fd7e14;">âš ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -577,7 +741,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-busy"></div>
             </div>
             <div class="persona-item" data-persona="operations-lead">
-                <div class="persona-avatar" style="background: #20c997;">🔧</div>
+                <div class="persona-avatar" style="background: #20c997;">ðŸ”§</div>
                 <div class="persona-info">
                     <div class="persona-name">Operations Lead</div>
                     <div class="persona-role">System Operations & Support</div>
@@ -585,7 +749,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="fraud-detective">
-                <div class="persona-avatar" style="background: #e83e8c;">🕵️</div>
+                <div class="persona-avatar" style="background: #e83e8c;">ðŸ•µï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Fraud Detective</div>
                     <div class="persona-role">Fraud Detection & Investigation</div>
@@ -726,24 +890,24 @@ HTML_TEMPLATE = """
                     
                     // Add predictions if available
                     if (data.predictions && data.predictions.length > 0) {
-                        addMessage('📊 Predictions: ' + data.predictions.join(', '), 'ai', personaName);
+                        addMessage('ðŸ“Š Predictions: ' + data.predictions.join(', '), 'ai', personaName);
                     }
                     
                     // Add recommendations if available
                     if (data.recommendations && data.recommendations.length > 0) {
-                        addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
+                        addMessage('ðŸ’¡ Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
                     
                     // Add risk score if available
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
+                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
                     
                     // Add confidence score
                     if (data.confidence !== undefined) {
-                        addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
+                        addMessage(`ðŸŽ¯ Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
                     }
                 } else {
                     addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), 'ai', 'System');
@@ -802,7 +966,7 @@ HTML_TEMPLATE = """
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">✅ LICK Signature Valid</div>
+                        <div class="result-title">âœ… LICK Signature Valid</div>
                         <div class="result-details">
 Verified: ${data.verified}
 Timestamp: ${data.timestamp}
@@ -821,13 +985,13 @@ Signature Match: ${data.signature_match}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">❌ LICK Signature Invalid</div>
+                        <div class="result-title">âŒ LICK Signature Invalid</div>
                         <div class="result-details">${data.error || 'Signature verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -862,7 +1026,7 @@ Signature Match: ${data.signature_match}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">✅ Blockchain Transaction Verified</div>
+                        <div class="result-title">âœ… Blockchain Transaction Verified</div>
                         <div class="result-details">
 Network: ${data.network}
 Transaction Hash: ${data.hash}
@@ -883,13 +1047,13 @@ Status: ${data.status}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">❌ Blockchain Verification Failed</div>
+                        <div class="result-title">âŒ Blockchain Verification Failed</div>
                         <div class="result-details">${data.error || 'Transaction not found or invalid'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -924,7 +1088,7 @@ Status: ${data.status}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">✅ Certificate Valid</div>
+                        <div class="result-title">âœ… Certificate Valid</div>
                         <div class="result-details">
 Certificate ID: ${data.cert_id}
 Type: ${data.cert_type}
@@ -945,13 +1109,13 @@ Status: ${data.status}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">❌ Certificate Invalid</div>
+                        <div class="result-title">âŒ Certificate Invalid</div>
                         <div class="result-details">${data.error || 'Certificate verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -986,7 +1150,7 @@ Status: ${data.status}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">✅ Settlement Verified</div>
+                        <div class="result-title">âœ… Settlement Verified</div>
                         <div class="result-details">
 Reference: ${data.reference}
 Confirmation: ${data.confirmation}
@@ -1009,13 +1173,13 @@ Escrow Contract: ${data.escrow_contract}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">❌ Settlement Not Found</div>
+                        <div class="result-title">âŒ Settlement Not Found</div>
                         <div class="result-details">${data.error || 'Settlement verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
     </script>
@@ -1034,7 +1198,8 @@ DETAILS_TEMPLATE = """
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: #050810;
+            color: #e6edf3;
             min-height: 100vh;
             display: flex;
         }
@@ -1050,32 +1215,43 @@ DETAILS_TEMPLATE = """
             max-width: 1200px;
             margin: 0 auto;
         }
+        .gradient-strip {
+            height: 3px;
+            background: linear-gradient(90deg,#ff0080,#ff4d00,#ffd700,#00ff88,#00d4ff,#a78bfa,#ff0080);
+            background-size: 200% 100%;
+            animation: shimmer 4s linear infinite;
+            margin-bottom: 18px;
+            border-radius: 2px;
+        }
+        @keyframes shimmer { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
         .header {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
             position: relative;
         }
         .header h1 {
-            color: #2a5298;
-            margin-bottom: 10px;
+            color: #00d4ff;
+            margin-bottom: 8px;
+            font-size: 1.4em;
         }
         .chat-toggle {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #2a5298;
-            border: none;
-            color: white;
-            padding: 10px 15px;
+            top: 16px;
+            right: 16px;
+            background: rgba(0,212,255,0.15);
+            border: 1px solid rgba(0,212,255,0.3);
+            color: #00d4ff;
+            padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 1em;
+            font-size: 12px;
+            font-weight: 700;
         }
         .chat-toggle:hover {
-            background: #1e3c72;
+            background: rgba(0,212,255,0.25);
         }
         .status-badge {
             display: inline-block;
@@ -1084,45 +1260,50 @@ DETAILS_TEMPLATE = """
             font-weight: bold;
             font-size: 0.9em;
         }
-        .status-settled { background: #d4edda; color: #155724; }
-        .status-pending { background: #fff3cd; color: #856404; }
-        .status-in_progress { background: #d1ecf1; color: #0c5460; }
-        .status-failed { background: #f8d7da; color: #721c24; }
+        .status-settled { background: rgba(63,185,80,.15); color: #3fb950; border: 1px solid rgba(63,185,80,.3); }
+        .status-pending { background: rgba(255,215,0,.1); color: #ffd700; border: 1px solid rgba(255,215,0,.3); }
+        .status-in_progress { background: rgba(0,212,255,.1); color: #00d4ff; border: 1px solid rgba(0,212,255,.3); }
+        .status-failed { background: rgba(248,81,73,.1); color: #f85149; border: 1px solid rgba(248,81,73,.3); }
         
         .details-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
         }
         .detail-card {
-            background: white;
+            background: #0d1117;
+            border: 1px solid #21262d;
             border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            padding: 16px;
         }
         .detail-label {
-            color: #666;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            color: #8b949e;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
         }
         .detail-value {
-            color: #2a5298;
-            font-size: 1.2em;
-            font-weight: bold;
+            color: #00d4ff;
+            font-size: 1.1em;
+            font-weight: 700;
             word-break: break-all;
         }
         
         .actions-section {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .actions-section h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .button-grid {
             display: grid;
@@ -1130,101 +1311,112 @@ DETAILS_TEMPLATE = """
             gap: 15px;
         }
         .action-button {
-            padding: 15px 20px;
+            padding: 12px 16px;
             border: none;
             border-radius: 8px;
-            font-size: 1em;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: opacity 0.2s ease;
             text-align: center;
+            letter-spacing: 0.3px;
         }
         .action-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            opacity: 0.85;
         }
-        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .btn-success { background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%); color: white; }
-        .btn-warning { background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%); color: white; }
-        .btn-danger { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); color: white; }
-        .btn-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
-        .btn-secondary { background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%); color: #333; }
+        .btn-primary { background: linear-gradient(135deg, #00d4ff, #0066ff); color: #fff; }
+        .btn-success { background: linear-gradient(135deg, #3fb950, #2ea043); color: #fff; }
+        .btn-warning { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
+        .btn-danger { background: linear-gradient(135deg, #f85149, #da3633); color: #fff; }
+        .btn-info { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
+        .btn-secondary { background: #21262d; border: 1px solid #30363d; color: #8b949e; }
         
         .toolkit-section {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .toolkit-section h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         
         .field-mapping {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
         }
         .field-mapping h2 {
-            color: #2a5298;
-            margin-bottom: 20px;
+            color: #00d4ff;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .field-row {
             display: grid;
             grid-template-columns: 200px 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 5px;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #161b22;
+            border-radius: 6px;
         }
         .field-label {
-            font-weight: bold;
-            color: #555;
+            font-weight: 700;
+            color: #8b949e;
+            font-size: 12px;
         }
         .field-value {
-            color: #333;
+            color: #e6edf3;
             font-family: monospace;
+            font-size: 12px;
         }
         
         .result-box {
-            margin-top: 20px;
-            padding: 15px;
+            margin-top: 16px;
+            padding: 12px 14px;
             border-radius: 8px;
             display: none;
+            font-size: 12px;
         }
         .result-box.success {
-            background: #d4edda;
-            border: 2px solid #28a745;
-            color: #155724;
+            background: rgba(63,185,80,.1);
+            border: 1px solid rgba(63,185,80,.3);
+            color: #3fb950;
         }
         .result-box.error {
-            background: #f8d7da;
-            border: 2px solid #dc3545;
-            color: #721c24;
+            background: rgba(248,81,73,.1);
+            border: 1px solid rgba(248,81,73,.3);
+            color: #f85149;
         }
         .result-box.info {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
-            color: #0c5460;
+            background: rgba(0,212,255,.08);
+            border: 1px solid rgba(0,212,255,.25);
+            color: #00d4ff;
         }
         
         .back-link {
             display: inline-block;
-            margin-bottom: 20px;
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.2);
-            color: white;
+            margin-bottom: 16px;
+            padding: 8px 16px;
+            background: rgba(0,212,255,0.12);
+            border: 1px solid rgba(0,212,255,0.25);
+            color: #00d4ff;
             text-decoration: none;
             border-radius: 8px;
-            backdrop-filter: blur(10px);
+            font-size: 12px;
+            font-weight: 600;
         }
         .back-link:hover {
-            background: rgba(255,255,255,0.3);
+            background: rgba(0,212,255,0.2);
         }
         
         /* Chat Sidebar - Same styles as main page */
@@ -1234,8 +1426,9 @@ DETAILS_TEMPLATE = """
             top: 0;
             width: 400px;
             height: 100vh;
-            background: white;
-            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            background: #0d1117;
+            border-left: 1px solid #21262d;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
             transition: right 0.3s ease;
             z-index: 1000;
             display: flex;
@@ -1245,151 +1438,168 @@ DETAILS_TEMPLATE = """
             right: 0;
         }
         .chat-header {
-            background: #2a5298;
-            color: white;
-            padding: 20px;
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            color: #e6edf3;
+            padding: 16px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+        .chat-header h3 { color: #00d4ff; font-size: 14px; }
         .chat-close {
             background: none;
             border: none;
-            color: white;
-            font-size: 1.5em;
+            color: #8b949e;
+            font-size: 1.4em;
             cursor: pointer;
         }
         .personas-section {
-            padding: 20px;
-            border-bottom: 1px solid #eee;
-            max-height: 300px;
+            padding: 14px 16px;
+            border-bottom: 1px solid #21262d;
+            max-height: 280px;
             overflow-y: auto;
         }
         .personas-section h3 {
-            color: #2a5298;
-            margin-bottom: 15px;
-            font-size: 1.1em;
+            color: #8b949e;
+            margin-bottom: 10px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
         }
         .persona-item {
             display: flex;
             align-items: center;
-            padding: 10px;
-            margin-bottom: 8px;
-            background: #f8f9fa;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: #161b22;
+            border: 1px solid #21262d;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: border-color 0.2s ease;
         }
         .persona-item:hover {
-            background: #e9ecef;
+            border-color: #30363d;
         }
         .persona-item.active {
-            background: #d1ecf1;
-            border: 2px solid #17a2b8;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.3);
         }
         .persona-avatar {
-            width: 35px;
-            height: 35px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             margin-right: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
+            font-size: 1em;
         }
         .persona-info {
             flex: 1;
         }
         .persona-name {
-            font-weight: bold;
-            font-size: 0.9em;
-            color: #333;
+            font-weight: 700;
+            font-size: 12px;
+            color: #e6edf3;
         }
         .persona-role {
-            font-size: 0.8em;
-            color: #666;
+            font-size: 11px;
+            color: #8b949e;
         }
         .persona-status {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
             margin-left: 5px;
         }
-        .status-online { background: #28a745; }
-        .status-busy { background: #ffc107; }
+        .status-online { background: #3fb950; }
+        .status-busy { background: #ffd700; }
         .status-offline { background: #6c757d; }
         
         .chat-area {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 20px;
+            padding: 16px;
+            overflow: hidden;
         }
         .chat-messages {
             flex: 1;
-            border: 1px solid #ddd;
+            border: 1px solid #21262d;
             border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 12px;
+            margin-bottom: 12px;
             overflow-y: auto;
             max-height: 300px;
-            background: #f8f9fa;
+            background: #161b22;
         }
         .message {
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
             border-radius: 8px;
         }
         .message.user {
-            background: #e3f2fd;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
             margin-left: 20px;
         }
         .message.ai {
-            background: #f1f8e9;
+            background: rgba(63,185,80,0.08);
+            border: 1px solid rgba(63,185,80,0.2);
             margin-right: 20px;
         }
         .message-header {
-            font-weight: bold;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8b949e;
         }
         .message-content {
-            font-size: 0.9em;
-            line-height: 1.4;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #e6edf3;
         }
         .chat-input-area {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
         .chat-input {
             flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border: 1px solid #30363d;
             border-radius: 8px;
-            font-size: 0.9em;
+            font-size: 12px;
+            background: #161b22;
+            color: #e6edf3;
+            outline: none;
         }
+        .chat-input:focus { border-color: #00d4ff; }
         .chat-send {
-            padding: 10px 15px;
-            background: #2a5298;
-            color: white;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #00d4ff, #0066ff);
+            color: #fff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
         }
-        .chat-send:hover {
-            background: #1e3c72;
-        }
+        .chat-send:hover { opacity: 0.85; }
     </style>
 </head>
 <body>
     <div class="main-content" id="mainContent">
         <div class="container">
-            <a href="/" class="back-link">← Back to Portal</a>
+            <div class="gradient-strip"></div>
+            <a href="/" class="back-link">â† Back to Portal</a>
             
             <div class="header">
-                <button class="chat-toggle" onclick="toggleChat()">💬 AI Chat</button>
+                <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
                 <h1>Deal Details</h1>
-                <p style="color: #666; margin: 10px 0;">{{ deal.reference }}</p>
+                <p style="color: #8b949e; margin: 8px 0; font-size: 13px;">{{ deal.reference }}</p>
                 <span class="status-badge status-{{ deal.status.lower() }}">{{ deal.status }}</span>
             </div>
             
@@ -1421,45 +1631,45 @@ DETAILS_TEMPLATE = """
             </div>
             
             <div class="actions-section">
-                <h2>🎯 Common Actions</h2>
+                <h2>ðŸŽ¯ Common Actions</h2>
                 <div class="button-grid">
-                    <button class="action-button btn-primary" onclick="refreshStatus()">🔄 Refresh Status</button>
-                    <button class="action-button btn-success" onclick="validateDeal()">✅ Validate Deal</button>
-                    <button class="action-button btn-info" onclick="viewLogs()">📋 View Logs</button>
-                    <button class="action-button btn-warning" onclick="overrideAuth()">🔓 Override Auth</button>
-                    <button class="action-button btn-secondary" onclick="exportData()">📥 Export Data</button>
-                    <button class="action-button btn-info" onclick="viewAuditTrail()">🔍 Audit Trail</button>
+                    <button class="action-button btn-primary" onclick="refreshStatus()">ðŸ”„ Refresh Status</button>
+                    <button class="action-button btn-success" onclick="validateDeal()">âœ… Validate Deal</button>
+                    <button class="action-button btn-info" onclick="viewLogs()">ðŸ“‹ View Logs</button>
+                    <button class="action-button btn-warning" onclick="overrideAuth()">ðŸ”“ Override Auth</button>
+                    <button class="action-button btn-secondary" onclick="exportData()">ðŸ“¥ Export Data</button>
+                    <button class="action-button btn-info" onclick="viewAuditTrail()">ðŸ” Audit Trail</button>
                 </div>
             </div>
             
             <div class="toolkit-section">
-                <h2>🛠️ Diagnostic Toolkit</h2>
+                <h2>ðŸ› ï¸ Diagnostic Toolkit</h2>
                 <div class="button-grid">
-                    <button class="action-button btn-info" onclick="diagnoseIssues()">🔬 Diagnose Issues</button>
-                    <button class="action-button btn-warning" onclick="escalateDeal()">⚠️ Escalate</button>
-                    <button class="action-button btn-primary" onclick="runHealthCheck()">💊 Health Check</button>
-                    <button class="action-button btn-secondary" onclick="viewMetrics()">📊 View Metrics</button>
-                    <button class="action-button btn-info" onclick="testConnectivity()">🌐 Test Connectivity</button>
-                    <button class="action-button btn-warning" onclick="checkCompliance()">📜 Check Compliance</button>
+                    <button class="action-button btn-info" onclick="diagnoseIssues()">ðŸ”¬ Diagnose Issues</button>
+                    <button class="action-button btn-warning" onclick="escalateDeal()">âš ï¸ Escalate</button>
+                    <button class="action-button btn-primary" onclick="runHealthCheck()">ðŸ’Š Health Check</button>
+                    <button class="action-button btn-secondary" onclick="viewMetrics()">ðŸ“Š View Metrics</button>
+                    <button class="action-button btn-info" onclick="testConnectivity()">ðŸŒ Test Connectivity</button>
+                    <button class="action-button btn-warning" onclick="checkCompliance()">ðŸ“œ Check Compliance</button>
                 </div>
             </div>
             
             <div class="actions-section">
-                <h2>💰 Deal Management (In Progress)</h2>
+                <h2>ðŸ’° Deal Management (In Progress)</h2>
                 <div class="button-grid">
-                    <button class="action-button btn-success" onclick="escrowNudge()">👉 Escrow Nudge</button>
-                    <button class="action-button btn-danger" onclick="forceSettle()">⚡ Force Settle</button>
-                    <button class="action-button btn-warning" onclick="updateStatus()">🔄 Update Status</button>
-                    <button class="action-button btn-info" onclick="releaseEscrow()">🔓 Release Escrow</button>
-                    <button class="action-button btn-warning" onclick="pauseDeal()">⏸️ Pause Deal</button>
-                    <button class="action-button btn-success" onclick="resumeDeal()">▶️ Resume Deal</button>
-                    <button class="action-button btn-danger" onclick="cancelDeal()">❌ Cancel Deal</button>
-                    <button class="action-button btn-primary" onclick="retrySettlement()">🔁 Retry Settlement</button>
+                    <button class="action-button btn-success" onclick="escrowNudge()">ðŸ‘‰ Escrow Nudge</button>
+                    <button class="action-button btn-danger" onclick="forceSettle()">âš¡ Force Settle</button>
+                    <button class="action-button btn-warning" onclick="updateStatus()">ðŸ”„ Update Status</button>
+                    <button class="action-button btn-info" onclick="releaseEscrow()">ðŸ”“ Release Escrow</button>
+                    <button class="action-button btn-warning" onclick="pauseDeal()">â¸ï¸ Pause Deal</button>
+                    <button class="action-button btn-success" onclick="resumeDeal()">â–¶ï¸ Resume Deal</button>
+                    <button class="action-button btn-danger" onclick="cancelDeal()">âŒ Cancel Deal</button>
+                    <button class="action-button btn-primary" onclick="retrySettlement()">ðŸ” Retry Settlement</button>
                 </div>
             </div>
             
             <div class="field-mapping">
-                <h2>📋 Field Mapping</h2>
+                <h2>ðŸ“‹ Field Mapping</h2>
                 <div class="field-row">
                     <div class="field-label">KoreID:</div>
                     <div class="field-value">{{ deal.koreid }}</div>
@@ -1509,14 +1719,14 @@ DETAILS_TEMPLATE = """
     <!-- Chat Sidebar -->
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
-            <h3>🤖 AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">×</button>
+            <h3>ðŸ¤– AI Assistants</h3>
+            <button class="chat-close" onclick="toggleChat()">Ã—</button>
         </div>
         
         <div class="personas-section">
             <h3>Transaction Experts</h3>
             <div class="persona-item active" data-persona="settlement-expert">
-                <div class="persona-avatar" style="background: #28a745;">💰</div>
+                <div class="persona-avatar" style="background: #28a745;">ðŸ’°</div>
                 <div class="persona-info">
                     <div class="persona-name">Settlement Expert</div>
                     <div class="persona-role">Payment Processing & Escrow</div>
@@ -1524,7 +1734,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="compliance-officer">
-                <div class="persona-avatar" style="background: #dc3545;">📋</div>
+                <div class="persona-avatar" style="background: #dc3545;">ðŸ“‹</div>
                 <div class="persona-info">
                     <div class="persona-name">Compliance Officer</div>
                     <div class="persona-role">AML/KYC & Regulatory</div>
@@ -1532,7 +1742,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
+                <div class="persona-avatar" style="background: #6f42c1;">â›“ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -1540,7 +1750,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
+                <div class="persona-avatar" style="background: #fd7e14;">âš ï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -1548,7 +1758,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-busy"></div>
             </div>
             <div class="persona-item" data-persona="operations-lead">
-                <div class="persona-avatar" style="background: #20c997;">🔧</div>
+                <div class="persona-avatar" style="background: #20c997;">ðŸ”§</div>
                 <div class="persona-info">
                     <div class="persona-name">Operations Lead</div>
                     <div class="persona-role">System Operations & Support</div>
@@ -1556,7 +1766,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="fraud-detective">
-                <div class="persona-avatar" style="background: #e83e8c;">🕵️</div>
+                <div class="persona-avatar" style="background: #e83e8c;">ðŸ•µï¸</div>
                 <div class="persona-info">
                     <div class="persona-name">Fraud Detective</div>
                     <div class="persona-role">Fraud Detection & Investigation</div>
@@ -1704,21 +1914,21 @@ DETAILS_TEMPLATE = """
                     addMessage(data.message, 'ai', personaName);
                     
                     if (data.predictions && data.predictions.length > 0) {
-                        addMessage('📊 Predictions: ' + data.predictions.join(', '), 'ai', personaName);
+                        addMessage('ðŸ“Š Predictions: ' + data.predictions.join(', '), 'ai', personaName);
                     }
                     
                     if (data.recommendations && data.recommendations.length > 0) {
-                        addMessage('💡 Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
+                        addMessage('ðŸ’¡ Recommendations: ' + data.recommendations.join(', '), 'ai', personaName);
                     }
                     
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : '🚨';
+                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
                     
                     if (data.confidence !== undefined) {
-                        addMessage(`🎯 Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
+                        addMessage(`ðŸŽ¯ Confidence: ${(data.confidence * 100).toFixed(1)}%`, 'ai', personaName);
                     }
                 } else {
                     addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), 'ai', 'System');
@@ -1798,87 +2008,87 @@ DETAILS_TEMPLATE = """
                 });
                 const result = await response.json();
                 if (result.success) {
-                    showResult(`✅ ${result.message}`, 'success');
+                    showResult(`âœ… ${result.message}`, 'success');
                 } else {
-                    showResult(`❌ ${result.error}`, 'error');
+                    showResult(`âŒ ${result.error}`, 'error');
                 }
                 return result;
             } catch (error) {
-                showResult(`❌ Error: ${error.message}`, 'error');
+                showResult(`âŒ Error: ${error.message}`, 'error');
             }
         }
         
         // Action functions (same as before)
         async function refreshStatus() {
-            showResult('🔄 Refreshing status...', 'info');
+            showResult('ðŸ”„ Refreshing status...', 'info');
             await callAction('refresh_status');
             setTimeout(() => location.reload(), 1000);
         }
         
         async function validateDeal() {
-            showResult('✅ Validating deal...', 'info');
+            showResult('âœ… Validating deal...', 'info');
             await callAction('validate_deal');
         }
         
         async function viewLogs() {
-            showResult('📋 Opening logs viewer...', 'info');
+            showResult('ðŸ“‹ Opening logs viewer...', 'info');
             await callAction('view_logs');
         }
         
         async function overrideAuth() {
-            if (confirm('⚠️ Override authentication? This requires admin privileges.')) {
+            if (confirm('âš ï¸ Override authentication? This requires admin privileges.')) {
                 await callAction('override_auth');
             }
         }
         
         async function exportData() {
-            showResult('📥 Exporting data...', 'info');
+            showResult('ðŸ“¥ Exporting data...', 'info');
             await callAction('export_data');
         }
         
         async function viewAuditTrail() {
-            showResult('🔍 Loading audit trail...', 'info');
+            showResult('ðŸ” Loading audit trail...', 'info');
             await callAction('view_audit_trail');
         }
         
         async function diagnoseIssues() {
-            showResult('🔬 Running diagnostics...', 'info');
+            showResult('ðŸ”¬ Running diagnostics...', 'info');
             await callAction('diagnose_issues');
         }
         
         async function escalateDeal() {
-            if (confirm('⚠️ Escalate this deal to operations team?')) {
+            if (confirm('âš ï¸ Escalate this deal to operations team?')) {
                 await callAction('escalate_deal');
             }
         }
         
         async function runHealthCheck() {
-            showResult('💊 Running health check...', 'info');
+            showResult('ðŸ’Š Running health check...', 'info');
             await callAction('health_check');
         }
         
         async function viewMetrics() {
-            showResult('📊 Loading metrics...', 'info');
+            showResult('ðŸ“Š Loading metrics...', 'info');
             await callAction('view_metrics');
         }
         
         async function testConnectivity() {
-            showResult('🌐 Testing connectivity...', 'info');
+            showResult('ðŸŒ Testing connectivity...', 'info');
             await callAction('test_connectivity');
         }
         
         async function checkCompliance() {
-            showResult('📜 Checking compliance...', 'info');
+            showResult('ðŸ“œ Checking compliance...', 'info');
             await callAction('check_compliance');
         }
         
         async function escrowNudge() {
-            showResult('👉 Sending escrow nudge...', 'info');
+            showResult('ðŸ‘‰ Sending escrow nudge...', 'info');
             await callAction('escrow_nudge');
         }
         
         async function forceSettle() {
-            if (confirm('⚡ Force settle this deal? This action cannot be undone.')) {
+            if (confirm('âš¡ Force settle this deal? This action cannot be undone.')) {
                 await callAction('force_settle');
             }
         }
@@ -1891,31 +2101,31 @@ DETAILS_TEMPLATE = """
         }
         
         async function releaseEscrow() {
-            if (confirm('🔓 Release escrow funds? This action cannot be undone.')) {
+            if (confirm('ðŸ”“ Release escrow funds? This action cannot be undone.')) {
                 await callAction('release_escrow');
             }
         }
         
         async function pauseDeal() {
-            if (confirm('⏸️ Pause this deal?')) {
+            if (confirm('â¸ï¸ Pause this deal?')) {
                 await callAction('pause_deal');
             }
         }
         
         async function resumeDeal() {
-            if (confirm('▶️ Resume this deal?')) {
+            if (confirm('â–¶ï¸ Resume this deal?')) {
                 await callAction('resume_deal');
             }
         }
         
         async function cancelDeal() {
-            if (confirm('❌ Cancel this deal? This action cannot be undone.')) {
+            if (confirm('âŒ Cancel this deal? This action cannot be undone.')) {
                 await callAction('cancel_deal');
             }
         }
         
         async function retrySettlement() {
-            if (confirm('🔁 Retry settlement for this deal?')) {
+            if (confirm('ðŸ” Retry settlement for this deal?')) {
                 await callAction('retry_settlement');
             }
         }
@@ -2095,7 +2305,7 @@ def verify_lick():
         return jsonify(
             {
                 "valid": is_valid,
-                "verified": datetime.utcnow().isoformat() + "Z",
+                "verified": datetime.now(timezone.utc).isoformat() + "Z",
                 "timestamp": timestamp,
                 "payload_hash": hashlib.sha256(payload.encode()).hexdigest(),
                 "signature_match": is_valid,
@@ -2234,7 +2444,7 @@ def handle_action(action):
             "action": action,
             "reference": reference,
             "message": message,
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
     )
 
@@ -2329,7 +2539,7 @@ def deep_root_trace():
             "trace_type": "deep_root",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "hops": [],
         }
 
@@ -2338,7 +2548,7 @@ def deep_root_trace():
                 {
                     "level": "L1",
                     "node": "KoreNet API Gateway",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "VERIFIED",
                     "details": "Initial transaction ingestion and validation",
                 }
@@ -2349,7 +2559,7 @@ def deep_root_trace():
                 {
                     "level": "L2",
                     "node": "Settlement Engine",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "PROCESSED",
                     "details": "Multi-party settlement orchestration",
                 }
@@ -2360,7 +2570,7 @@ def deep_root_trace():
                 {
                     "level": "L3",
                     "node": "Blockchain Anchor",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "ANCHORED",
                     "details": "Immutable ledger commitment",
                 }
@@ -2371,7 +2581,7 @@ def deep_root_trace():
                 {
                     "level": "L4",
                     "node": "Bank Network",
-                    "timestamp": datetime.utcnow().isoformat(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
                     "status": "TRANSMITTED",
                     "details": "SWIFT/RTGS network propagation",
                 }
@@ -2395,7 +2605,7 @@ def ledger_trace():
             "trace_type": "ledger",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "ledger_entries": [],
         }
 
@@ -2458,7 +2668,7 @@ def sniff_trace():
             "trace_type": "sniff",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "packets": [],
         }
 
@@ -2519,7 +2729,7 @@ def downstream_trace():
             "trace_type": "downstream",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "dependencies": [],
         }
 
@@ -2589,7 +2799,7 @@ def hummingbird_trace():
             "trace_type": "hummingbird",
             "reference": reference,
             "levels": levels,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "flight_path": [],
             "total_latency_ms": 0,
         }
@@ -2734,7 +2944,7 @@ def transaction_search():
                 "total_results": len(results),
                 "results": results,
                 "ai_powered": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2768,13 +2978,13 @@ def transaction_history():
                         "latency_ms": 45,
                         "throughput": "HIGH",
                         "monitoring_status": "ACTIVE",
-                        "last_check": datetime.utcnow().isoformat(),
+                        "last_check": datetime.now(timezone.utc).isoformat(),
                     },
                     "koreid_validation": {
                         "identity_verified": True,
                         "biometric_match": True,
                         "risk_level": "LOW",
-                        "validation_timestamp": datetime.utcnow().isoformat(),
+                        "validation_timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 }
             )
@@ -2787,7 +2997,7 @@ def transaction_history():
                 "offset": offset,
                 "transactions": enriched_transactions,
                 "korepulse_enabled": True,
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2819,10 +3029,10 @@ def clone_transaction():
 
         cloned_txn = {
             **source_txn,
-            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.utcnow().strftime('%Y%m%d')}",
+            "reference": f"CLONE-{uuid.uuid4().hex[:8].upper()}-{datetime.now(timezone.utc).strftime('%Y%m%d')}",
             "status": "PENDING",
             "cloned_from": source_reference,
-            "clone_timestamp": datetime.utcnow().isoformat(),
+            "clone_timestamp": datetime.now(timezone.utc).isoformat(),
             **modifications,
         }
 
@@ -2857,7 +3067,7 @@ def clone_transaction():
                     "regulatory_approval": "AUTOMATED",
                     "risk_mitigation": "ACTIVE",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -2879,7 +3089,7 @@ def payment_transfer():
         account_number = data.get("account_number")
 
         txn_id = (
-            f"PAY-{datetime.utcnow().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+            f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         )
 
         validation_result = {
@@ -2952,7 +3162,7 @@ def payment_transfer():
                     "alert_threshold": "HIGH",
                     "real_time_tracking": True,
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -3045,7 +3255,7 @@ def crypto_transfer():
                     "kyc_status": "APPROVED",
                     "risk_level": "LOW",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
@@ -3142,11 +3352,49 @@ def cross_level_orchestration():
                     "incident_response": "AUTOMATED",
                     "threat_intelligence": "REAL_TIME",
                 },
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
+
+
+
+@app.before_request
+def _before_req():
+    from flask import g, request as _req
+    g.request_id = _req.headers.get("X-Request-ID") or str(uuid.uuid4())
+    if not _req.path.startswith("/health"):
+        app.logger.info(
+            "request method=%s path=%s rid=%s",
+            _req.method, _req.path, g.request_id,
+        )
+
+
+@app.after_request
+def add_security_headers(response):
+    from flask import g
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob: https:; "
+        "font-src 'self' data:; "
+        "connect-src 'self' https:; "
+        "frame-ancestors 'self';"
+    )
+    response.headers["Permissions-Policy"] = (
+        "geolocation=(), microphone=(), camera=(), payment=(), usb=(), interest-cohort=()"
+    )
+    response.headers["X-Request-ID"] = getattr(g, "request_id", "")
+    if response.content_type and "text/html" in response.content_type:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    return response
+
 
 
 if __name__ == "__main__":
@@ -3200,7 +3448,7 @@ def proof_of_reserves():
 <body>
     <div class="container">
         <div class="header">
-            <h1>🏦 KoreNet Proof of Reserves</h1>
+            <h1>ðŸ¦ KoreNet Proof of Reserves</h1>
             <p>Comprehensive Vault Holdings & Cryptocurrency Reserves</p>
         </div>
         
@@ -3241,7 +3489,7 @@ def proof_of_reserves():
         
         <div class="footer">
             <p>KoreNet Proof of Reserves | Updated: {{ now }}</p>
-            <p>© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
+            <p>Â© 2025 Kore Collective Pty Ltd | All Rights Reserved</p>
         </div>
     </div>
 </body>

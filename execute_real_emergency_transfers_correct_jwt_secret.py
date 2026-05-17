@@ -7,16 +7,17 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses correct JWT secret for superadmin authentication.
 Tests multiple JWT secrets to find the correct signing key.
 """
-import requests
-import json
 import datetime
-import os
-import uuid
-import time
-import jwt
 import hashlib
-from azure.keyvault.secrets import SecretClient
+import json
+import os
+import time
+import uuid
+
+import jwt
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud"
 WISE_EUR_ENDPOINT = f"{API_BASE_URL}/api/transfer/wise-euro-account"
@@ -268,7 +269,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
         if response.status_code in [200, 201, 202]:
             response_data = response.json()
             print("✅ Luke EUR Transfer executed successfully!")
-            print(f"Response: {json.dumps(response_data, indent=2)}")
+            print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
             transaction_id = (
                 response_data.get("transferId")
@@ -302,7 +303,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
 
             filename = f"real_luke_eur_correct_jwt_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print(f"📄 Confirmation saved: {filename}")
             return True, confirmation
@@ -370,7 +371,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
         if response.status_code in [200, 201, 202]:
             response_data = response.json()
             print("✅ Lara USD Transfer executed successfully!")
-            print(f"Response: {json.dumps(response_data, indent=2)}")
+            print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
             transaction_id = (
                 response_data.get("transferId")
@@ -403,7 +404,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
 
             filename = f"real_lara_usd_correct_jwt_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(filename, "w") as f:
-                json.dump(confirmation, f, indent=2)
+                json.dump(confirmation, f, indent=2, default=str)
 
             print(f"📄 Confirmation saved: {filename}")
             return True, confirmation
@@ -514,7 +515,7 @@ def main():
 
         for method, data in results.items():
             if data.get("success") and data.get("result"):
-                result_data = data["result"]
+                result_data = data.get("result", None)
                 amount = result_data.get("amount", 0)
                 status = result_data.get("status", "null")
                 real_exec = result_data.get("real_execution", False)
@@ -526,7 +527,7 @@ def main():
                 if amount > 0 and status != "null" and real_exec:
                     print(f"   ✅ VERIFIED: Real transfer with non-zero amount")
                 else:
-                    print(f"   ⚠️ WARNING: May be mock transfer")
+                    print(f"   ⚠️ WARNING: May be degraded transfer")
 
         return True
     else:

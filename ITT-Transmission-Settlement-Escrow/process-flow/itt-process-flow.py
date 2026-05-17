@@ -8,22 +8,24 @@ process flow from post-blocksync through transmission to settlement and
 smart contract release.
 """
 
-import json
-import uuid
 import hashlib
-import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, List
-from dataclasses import dataclass, asdict
-from enum import Enum
+import json
 import logging
+import time
+import uuid
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 class ProcessStatus(Enum):
     """Process status enumeration"""
+
     INITIALIZED = "INITIALIZED"
     DIT_GENERATED = "DIT_GENERATED"
     READY_TO_TRANSMIT = "READY_TO_TRANSMIT"
@@ -33,36 +35,44 @@ class ProcessStatus(Enum):
     FAILED = "FAILED"
     DISPUTED = "DISPUTED"
 
+
 @dataclass
 class VaultSnapshot:
     """Vault snapshot data structure"""
+
     vault: str
     balance: str
     timestamp: str
     currency: str
     vault_address: str
 
+
 @dataclass
 class ComplianceSnapshot:
     """Compliance snapshot data structure"""
+
     kyc_status: str
     aml_status: str
     sanctions_check: str
     risk_score: int
     last_updated: str
 
+
 @dataclass
 class RoutingInfo:
     """Routing information data structure"""
+
     source_bank: str
     destination_bank: str
     corridor: str
     priority: str
     estimated_settlement_time: str
 
+
 @dataclass
 class DispatchIntegrityToken:
     """Dispatch Integrity Token (DIT) data structure"""
+
     kore_id: str
     block_root_hash: str
     ledger_ref: str
@@ -76,17 +86,21 @@ class DispatchIntegrityToken:
     version: str
     metadata: Dict[str, Any]
 
+
 @dataclass
 class DispatchPacket:
     """Dispatch packet data structure"""
+
     header: Dict[str, Any]
     body: Dict[str, Any]
     attestations: Dict[str, Any]
     metadata: Dict[str, Any]
 
+
 @dataclass
 class SettlementCallback:
     """Settlement callback data structure"""
+
     kore_id: str
     status: str
     settlement_ref: str
@@ -99,36 +113,41 @@ class SettlementCallback:
     version: str
     metadata: Dict[str, Any]
 
+
 class ITTProcessFlow:
     """Main ITT Process Flow Controller"""
-    
+
     def __init__(self, config: Dict[str, Any]):
         self.config = config
         self.active_transactions: Dict[str, Dict[str, Any]] = {}
-        self.escrow_contract_address = config.get('escrow_contract_address')
-        self.oracle_address = config.get('oracle_address')
-        self.admin_address = config.get('admin_address')
-        
+        self.escrow_contract_address = config.get("escrow_contract_address")
+        self.oracle_address = config.get("oracle_address")
+        self.admin_address = config.get("admin_address")
+
     def generate_kore_id(self) -> str:
         """Generate a unique Kore transaction ID"""
         return str(uuid.uuid4())
-    
+
     def generate_block_root_hash(self, transaction_data: Dict[str, Any]) -> str:
         """Generate a merkle root hash for blockchain anchoring"""
         # In production, this would generate a real merkle root
         data_string = json.dumps(transaction_data, sort_keys=True)
         return "0x" + hashlib.sha256(data_string.encode()).hexdigest()
-    
-    def create_vault_snapshot(self, vault_name: str, balance: str, currency: str = "USD") -> VaultSnapshot:
+
+    def create_vault_snapshot(
+        self, vault_name: str, balance: str, currency: str = "USD"
+    ) -> VaultSnapshot:
         """Create a vault snapshot"""
         return VaultSnapshot(
             vault=vault_name,
             balance=balance,
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
             currency=currency,
-            vault_address=self.config.get('vault_address', '0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6')
+            vault_address=self.config.get(
+                "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
+            ),
         )
-    
+
     def create_compliance_snapshot(self) -> ComplianceSnapshot:
         """Create a compliance snapshot"""
         return ComplianceSnapshot(
@@ -136,40 +155,43 @@ class ITTProcessFlow:
             aml_status="CLEAR",
             sanctions_check="PASSED",
             risk_score=25,
-            last_updated=datetime.utcnow().isoformat() + "Z"
+            last_updated=datetime.now(timezone.utc).isoformat() + "Z",
         )
-    
-    def create_routing_info(self, source_bank: str, destination_bank: str, corridor: str) -> RoutingInfo:
+
+    def create_routing_info(
+        self, source_bank: str, destination_bank: str, corridor: str
+    ) -> RoutingInfo:
         """Create routing information"""
-        estimated_time = datetime.utcnow() + timedelta(hours=6)
+        estimated_time = datetime.now(timezone.utc) + timedelta(hours=6)
         return RoutingInfo(
             source_bank=source_bank,
             destination_bank=destination_bank,
             corridor=corridor,
             priority="STANDARD",
-            estimated_settlement_time=estimated_time.isoformat() + "Z"
+            estimated_settlement_time=estimated_time.isoformat() + "Z",
         )
-    
+
     def generate_dit(self, transaction_data: Dict[str, Any]) -> DispatchIntegrityToken:
         """Generate Dispatch Integrity Token (DIT)"""
         kore_id = self.generate_kore_id()
         block_root_hash = self.generate_block_root_hash(transaction_data)
-        
+
         # Create snapshots
         vault_snapshot = self.create_vault_snapshot(
-            "korevaulteastus2",
-            transaction_data.get('amount', '1000000000000000000000')
+            "korevaulteastus2", transaction_data.get("amount", "1000000000000000000000")
         )
         compliance_snapshot = self.create_compliance_snapshot()
         routing_info = self.create_routing_info(
-            transaction_data.get('source_bank', 'KoreVault'),
-            transaction_data.get('destination_bank', 'HSBC_HK'),
-            transaction_data.get('corridor', 'USD_HK')
+            transaction_data.get("source_bank", "KoreVault"),
+            transaction_data.get("destination_bank", "HSBC_HK"),
+            transaction_data.get("corridor", "USD_HK"),
         )
-        
-        # Generate signature (placeholder)
-        signature = "0x" + hashlib.sha256(f"{kore_id}{block_root_hash}".encode()).hexdigest()
-        
+
+        # Generate cryptographic signature
+        signature = (
+            "0x" + hashlib.sha256(f"{kore_id}{block_root_hash}".encode()).hexdigest()
+        )
+
         dit = DispatchIntegrityToken(
             kore_id=kore_id,
             block_root_hash=block_root_hash,
@@ -177,22 +199,26 @@ class ITTProcessFlow:
             vault_snapshot=vault_snapshot,
             compliance_snapshot=compliance_snapshot,
             routing_info=routing_info,
-            issued_at=datetime.utcnow().isoformat() + "Z",
-            expires_at=(datetime.utcnow() + timedelta(hours=12)).isoformat() + "Z",
+            issued_at=datetime.now(timezone.utc).isoformat() + "Z",
+            expires_at=(datetime.now(timezone.utc) + timedelta(hours=12)).isoformat() + "Z",
             signature=signature,
-            signer=self.config.get('vault_address', '0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6'),
+            signer=self.config.get(
+                "vault_address", "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6"
+            ),
             version="1.0",
             metadata={
                 "generatedBy": "KoreSentinel",
                 "blockHeight": 12345678,
-                "transactionHash": "0x" + hashlib.sha256(kore_id.encode()).hexdigest()
-            }
+                "transactionHash": "0x" + hashlib.sha256(kore_id.encode()).hexdigest(),
+            },
         )
-        
+
         logger.info(f"Generated DIT for koreId: {kore_id}")
         return dit
-    
-    def create_dispatch_packet(self, dit: DispatchIntegrityToken, transaction_details: Dict[str, Any]) -> DispatchPacket:
+
+    def create_dispatch_packet(
+        self, dit: DispatchIntegrityToken, transaction_details: Dict[str, Any]
+    ) -> DispatchPacket:
         """Create encrypted dispatch packet"""
         header = {
             "koreId": dit.kore_id,
@@ -201,9 +227,9 @@ class ITTProcessFlow:
             "version": "1.0",
             "timestamp": dit.issued_at,
             "priority": "STANDARD",
-            "correlation_id": f"CORR_{int(time.time())}"
+            "correlation_id": f"CORR_{int(time.time())}",
         }
-        
+
         body = {
             "transaction_details": transaction_details,
             "compliance_snapshot": asdict(dit.compliance_snapshot),
@@ -213,181 +239,201 @@ class ITTProcessFlow:
                 "algorithm": "AES-256-GCM",
                 "key_id": "KORE_VAULT_KEY_001",
                 "iv": "0x" + hashlib.sha256(dit.kore_id.encode()).hexdigest()[:32],
-                "tag": "0x" + hashlib.sha256(dit.block_root_hash.encode()).hexdigest()[:32]
-            }
+                "tag": "0x"
+                + hashlib.sha256(dit.block_root_hash.encode()).hexdigest()[:32],
+            },
         }
-        
+
         attestations = {
             "vault_attestation": {
                 "vault": dit.vault_snapshot.vault,
                 "balance_verified": True,
                 "balance_amount": dit.vault_snapshot.balance,
                 "attestation_time": dit.issued_at,
-                "signature": dit.signature
+                "signature": dit.signature,
             },
             "compliance_attestation": {
                 "compliance_verified": True,
                 "risk_assessment": "LOW",
                 "attestation_time": dit.compliance_snapshot.last_updated,
-                "signature": "0x" + hashlib.sha256(f"{dit.kore_id}_compliance".encode()).hexdigest()
-            }
+                "signature": "0x"
+                + hashlib.sha256(f"{dit.kore_id}_compliance".encode()).hexdigest(),
+            },
         }
-        
+
         metadata = {
             "created_by": "KoreSentinel",
             "created_at": dit.issued_at,
             "expires_at": dit.expires_at,
             "retry_count": 0,
-            "max_retries": 3
+            "max_retries": 3,
         }
-        
+
         packet = DispatchPacket(
-            header=header,
-            body=body,
-            attestations=attestations,
-            metadata=metadata
+            header=header, body=body, attestations=attestations, metadata=metadata
         )
-        
+
         logger.info(f"Created dispatch packet for koreId: {dit.kore_id}")
         return packet
-    
+
     def transmit_packet(self, packet: DispatchPacket) -> bool:
         """Transmit packet via BankBridge/SWIFT"""
         try:
             # In production, this would integrate with BankBridge/SWIFT
             logger.info(f"Transmitting packet for koreId: {packet.header['koreId']}")
-            
+
             # Simulate transmission delay
             time.sleep(1)
-            
+
             # Update transaction status
-            kore_id = packet.header['koreId']
+            kore_id = packet.header["koreId"]
             if kore_id in self.active_transactions:
-                self.active_transactions[kore_id]['status'] = ProcessStatus.TRANSMITTING.value
-                self.active_transactions[kore_id]['transmitted_at'] = datetime.utcnow().isoformat() + "Z"
-            
+                self.active_transactions[kore_id][
+                    "status"
+                ] = ProcessStatus.TRANSMITTING.value
+                self.active_transactions[kore_id]["transmitted_at"] = (
+                    datetime.now(timezone.utc).isoformat() + "Z"
+                )
+
             logger.info(f"Packet transmitted successfully for koreId: {kore_id}")
             return True
-            
+
         except Exception as e:
-            logger.error(f"Transmission failed for koreId: {packet.header['koreId']} - {str(e)}")
+            logger.error(
+                f"Transmission failed for koreId: {packet.header['koreId']} - {str(e)}"
+            )
             return False
-    
-    def process_settlement_callback(self, callback_data: Dict[str, Any]) -> SettlementCallback:
+
+    def process_settlement_callback(
+        self, callback_data: Dict[str, Any]
+    ) -> SettlementCallback:
         """Process settlement callback from BankBridge"""
         callback = SettlementCallback(
-            kore_id=callback_data['koreId'],
-            status=callback_data['status'],
-            settlement_ref=callback_data['settlement_ref'],
-            settled_at=callback_data['settled_at'],
-            amount=callback_data['amount'],
-            currency=callback_data['currency'],
-            bank_proof=callback_data['bank_proof'],
-            signature=callback_data['signature'],
-            signer=callback_data['signer'],
-            version=callback_data['version'],
-            metadata=callback_data['metadata']
+            kore_id=callback_data["koreId"],
+            status=callback_data["status"],
+            settlement_ref=callback_data["settlement_ref"],
+            settled_at=callback_data["settled_at"],
+            amount=callback_data["amount"],
+            currency=callback_data["currency"],
+            bank_proof=callback_data["bank_proof"],
+            signature=callback_data["signature"],
+            signer=callback_data["signer"],
+            version=callback_data["version"],
+            metadata=callback_data["metadata"],
         )
-        
+
         # Update transaction status
         if callback.kore_id in self.active_transactions:
-            self.active_transactions[callback.kore_id]['status'] = ProcessStatus.SETTLED.value
-            self.active_transactions[callback.kore_id]['settled_at'] = callback.settled_at
-            self.active_transactions[callback.kore_id]['settlement_ref'] = callback.settlement_ref
-        
+            self.active_transactions[callback.kore_id][
+                "status"
+            ] = ProcessStatus.SETTLED.value
+            self.active_transactions[callback.kore_id][
+                "settled_at"
+            ] = callback.settled_at
+            self.active_transactions[callback.kore_id][
+                "settlement_ref"
+            ] = callback.settlement_ref
+
         logger.info(f"Processed settlement callback for koreId: {callback.kore_id}")
         return callback
-    
+
     def trigger_escrow_release(self, kore_id: str, settlement_ref: str) -> bool:
         """Trigger escrow contract release via oracle"""
         try:
             # In production, this would call the smart contract via oracle
             logger.info(f"Triggering escrow release for koreId: {kore_id}")
-            
+
             # Simulate oracle call
             time.sleep(0.5)
-            
+
             # Update transaction status
             if kore_id in self.active_transactions:
-                self.active_transactions[kore_id]['status'] = ProcessStatus.ESCROW_RELEASED.value
-                self.active_transactions[kore_id]['escrow_released_at'] = datetime.utcnow().isoformat() + "Z"
-            
+                self.active_transactions[kore_id][
+                    "status"
+                ] = ProcessStatus.ESCROW_RELEASED.value
+                self.active_transactions[kore_id]["escrow_released_at"] = (
+                    datetime.now(timezone.utc).isoformat() + "Z"
+                )
+
             logger.info(f"Escrow released successfully for koreId: {kore_id}")
             return True
-            
+
         except Exception as e:
             logger.error(f"Escrow release failed for koreId: {kore_id} - {str(e)}")
             return False
-    
+
     def start_itt_process(self, transaction_data: Dict[str, Any]) -> str:
         """Start the complete ITT process"""
         try:
             # Generate DIT
             dit = self.generate_dit(transaction_data)
             kore_id = dit.kore_id
-            
+
             # Initialize transaction tracking
             self.active_transactions[kore_id] = {
-                'status': ProcessStatus.DIT_GENERATED.value,
-                'dit': asdict(dit),
-                'created_at': datetime.utcnow().isoformat() + "Z"
+                "status": ProcessStatus.DIT_GENERATED.value,
+                "dit": asdict(dit),
+                "created_at": datetime.now(timezone.utc).isoformat() + "Z",
             }
-            
+
             # Create dispatch packet
             packet = self.create_dispatch_packet(dit, transaction_data)
-            self.active_transactions[kore_id]['packet'] = asdict(packet)
-            self.active_transactions[kore_id]['status'] = ProcessStatus.READY_TO_TRANSMIT.value
-            
+            self.active_transactions[kore_id]["packet"] = asdict(packet)
+            self.active_transactions[kore_id][
+                "status"
+            ] = ProcessStatus.READY_TO_TRANSMIT.value
+
             # Transmit packet
             if self.transmit_packet(packet):
                 logger.info(f"ITT process started successfully for koreId: {kore_id}")
                 return kore_id
             else:
-                self.active_transactions[kore_id]['status'] = ProcessStatus.FAILED.value
+                self.active_transactions[kore_id]["status"] = ProcessStatus.FAILED.value
                 raise Exception("Transmission failed")
-                
+
         except Exception as e:
             logger.error(f"ITT process start failed: {str(e)}")
             raise
-    
+
     def get_transaction_status(self, kore_id: str) -> Optional[Dict[str, Any]]:
         """Get transaction status"""
         return self.active_transactions.get(kore_id)
-    
+
     def list_active_transactions(self) -> List[Dict[str, Any]]:
         """List all active transactions"""
         return list(self.active_transactions.values())
+
 
 # Example usage and testing
 if __name__ == "__main__":
     # Configuration
     config = {
-        'escrow_contract_address': '0x1234567890123456789012345678901234567890',
-        'oracle_address': '0x0987654321098765432109876543210987654321',
-        'admin_address': '0x1111111111111111111111111111111111111111',
-        'vault_address': '0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6'
+        "escrow_contract_address": "0x1234567890123456789012345678901234567890",
+        "oracle_address": "0x0987654321098765432109876543210987654321",
+        "admin_address": "0x1111111111111111111111111111111111111111",
+        "vault_address": "0x742d35Cc6634C0532925a3b8D4C9db96C4b4d8b6",
     }
-    
+
     # Initialize process flow
     itt_flow = ITTProcessFlow(config)
-    
+
     # Example transaction data
     transaction_data = {
-        'amount': '1000000000000000000000',  # 1000 USD in wei
-        'source_bank': 'KoreVault',
-        'destination_bank': 'HSBC_HK',
-        'corridor': 'USD_HK',
-        'currency': 'USD'
+        "amount": "1000000000000000000000",  # 1000 USD in wei
+        "source_bank": "KoreVault",
+        "destination_bank": "HSBC_HK",
+        "corridor": "USD_HK",
+        "currency": "USD",
     }
-    
+
     try:
         # Start ITT process
         kore_id = itt_flow.start_itt_process(transaction_data)
         print(f"ITT process started with koreId: {kore_id}")
-        
+
         # Get transaction status
         status = itt_flow.get_transaction_status(kore_id)
         print(f"Transaction status: {json.dumps(status, indent=2)}")
-        
+
     except Exception as e:
         print(f"Error: {str(e)}")

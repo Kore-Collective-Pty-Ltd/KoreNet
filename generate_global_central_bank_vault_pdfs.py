@@ -26,7 +26,9 @@ import hashlib
 import logging
 import os
 import json
+import threading
 import zipfile
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 # ---------------------------------------------------------------------------
@@ -190,6 +192,52 @@ REGIONS = {
         {"key": "CBY", "bank_name": "Central Bank of Yemen", "short_name": "CBY", "swift_code": "CBAYEASA", "branch_code": "0001", "branch_name": "CBY Head Office", "bank_address": "Zubairy Street, Aden, Yemen", "brand_color": "#003366", "currency": "YER", "country": "Yemen", "country_code": "YE", "local_per_usd": 250.0, "regulatory_authority": "Central Bank of Yemen (CBY)", "compliance_authority": "Financial Intelligence Unit (FIU)", "city": "Aden"},
         {"key": "DAB", "bank_name": "Da Afghanistan Bank", "short_name": "DAB", "swift_code": "ABORAFKA", "branch_code": "0001", "branch_name": "DAB Head Office", "bank_address": "Ibne Sina Watt, Kabul, Afghanistan", "brand_color": "#003366", "currency": "AFN", "country": "Afghanistan", "country_code": "AF", "local_per_usd": 70.0, "regulatory_authority": "Da Afghanistan Bank (DAB)", "compliance_authority": "FinTRACA", "city": "Kabul"},
     ],
+    # -----------------------------------------------------------------------
+    # INTERNATIONAL INSTITUTIONS — Multilateral / Supranational Bodies
+    # Grant basis: usd_override applied per institution (50B–500B USD range)
+    # -----------------------------------------------------------------------
+    "INTERNATIONAL_INSTITUTIONS": [
+        {"key": "IMF",      "bank_name": "International Monetary Fund",                                          "short_name": "IMF",        "swift_code": "IMFDUS33", "branch_code": "0001", "branch_name": "IMF HQ",               "bank_address": "700 19th Street NW, Washington DC 20431, USA",              "brand_color": "#003366", "currency": "SDR", "country": "International (IMF)",         "country_code": "INT", "local_per_usd": 0.75,  "regulatory_authority": "IMF Board of Governors",                                    "compliance_authority": "IMF Compliance Program Office",                         "city": "Washington DC",  "usd_override": 500_000_000_000.00},
+        {"key": "IBRD",     "bank_name": "World Bank / International Bank for Reconstruction & Development",     "short_name": "World Bank", "swift_code": "IBRDUS33", "branch_code": "0001", "branch_name": "World Bank HQ",        "bank_address": "1818 H Street NW, Washington DC 20433, USA",                "brand_color": "#009FDA", "currency": "USD", "country": "International (World Bank)",   "country_code": "INT", "local_per_usd": 1.0,   "regulatory_authority": "World Bank Board of Governors",                            "compliance_authority": "Integrity Vice Presidency (INT)",                        "city": "Washington DC",  "usd_override": 500_000_000_000.00},
+        {"key": "IFC",      "bank_name": "International Finance Corporation",                                    "short_name": "IFC",        "swift_code": "IFCOUS33", "branch_code": "0001", "branch_name": "IFC HQ",               "bank_address": "2121 Pennsylvania Avenue NW, Washington DC 20433, USA",     "brand_color": "#F26522", "currency": "USD", "country": "International (IFC)",         "country_code": "INT", "local_per_usd": 1.0,   "regulatory_authority": "IFC Board of Directors",                                   "compliance_authority": "IFC Compliance Advisor Ombudsman (CAO)",                 "city": "Washington DC",  "usd_override": 200_000_000_000.00},
+        {"key": "IDA",      "bank_name": "International Development Association (World Bank Group)",             "short_name": "IDA",        "swift_code": "IDAAUS33", "branch_code": "0001", "branch_name": "IDA HQ",               "bank_address": "1818 H Street NW, Washington DC 20433, USA",                "brand_color": "#009FDA", "currency": "USD", "country": "International (IDA)",         "country_code": "INT", "local_per_usd": 1.0,   "regulatory_authority": "IDA Board of Governors",                                   "compliance_authority": "World Bank Integrity Vice Presidency",                    "city": "Washington DC",  "usd_override": 200_000_000_000.00},
+        {"key": "BIS",      "bank_name": "Bank for International Settlements",                                   "short_name": "BIS",        "swift_code": "BISNCHBB", "branch_code": "0001", "branch_name": "BIS Basel HQ",         "bank_address": "Centralbahnplatz 2, CH-4002 Basel, Switzerland",            "brand_color": "#003366", "currency": "CHF", "country": "International (BIS)",         "country_code": "INT", "local_per_usd": 0.88,  "regulatory_authority": "BIS Board of Directors",                                   "compliance_authority": "BIS Compliance & Operational Risk",                      "city": "Basel",          "usd_override": 500_000_000_000.00},
+        {"key": "SWIFT_ORG","bank_name": "SWIFT — Society for Worldwide Interbank Financial Telecommunication", "short_name": "SWIFT",      "swift_code": "SWFTBEBB", "branch_code": "0001", "branch_name": "SWIFT HQ",             "bank_address": "Avenue Adèle 1, B-1310 La Hulpe, Belgium",                 "brand_color": "#1A4B8C", "currency": "EUR", "country": "Belgium (SWIFT)",             "country_code": "BE", "local_per_usd": 0.92,  "regulatory_authority": "National Bank of Belgium / G10 Oversight",               "compliance_authority": "SWIFT Compliance Services",                              "city": "La Hulpe",       "usd_override": 50_000_000_000.00},
+    ],
+    # -----------------------------------------------------------------------
+    # DEVELOPMENT BANKS — Regional & Multilateral Development Finance
+    # -----------------------------------------------------------------------
+    "DEVELOPMENT_BANKS": [
+        {"key": "AFDB",     "bank_name": "African Development Bank",                                             "short_name": "AfDB",       "swift_code": "AFDBCIAB", "branch_code": "0001", "branch_name": "AfDB HQ",              "bank_address": "Avenue Joseph Anoma, Plateau, Abidjan, Côte d'Ivoire",      "brand_color": "#006B3F", "currency": "USD", "country": "Côte d'Ivoire (AfDB)",        "country_code": "CI", "local_per_usd": 1.0,   "regulatory_authority": "AfDB Board of Governors",                                  "compliance_authority": "AfDB Office of Integrity and Anti-Corruption (PIAC)",     "city": "Abidjan",        "usd_override": 100_000_000_000.00},
+        {"key": "AFREX",    "bank_name": "African Export-Import Bank (Afreximbank)",                             "short_name": "Afreximbank","swift_code": "AFRXEGCA", "branch_code": "0001", "branch_name": "Afreximbank HQ",       "bank_address": "72 Amman Square, Al Ameen District, Cairo, Egypt",          "brand_color": "#005B8E", "currency": "USD", "country": "Egypt (Afreximbank)",         "country_code": "EG", "local_per_usd": 1.0,   "regulatory_authority": "Afreximbank Board of Directors",                           "compliance_authority": "Afreximbank Compliance Office",                          "city": "Cairo",          "usd_override": 50_000_000_000.00},
+        {"key": "ADB",      "bank_name": "Asian Development Bank",                                               "short_name": "ADB",        "swift_code": "ADBPPHM1", "branch_code": "0001", "branch_name": "ADB HQ",               "bank_address": "6 ADB Avenue, Mandaluyong City, 1550 Metro Manila, Philippines","brand_color": "#E60026","currency": "USD", "country": "Philippines (ADB)",          "country_code": "PH", "local_per_usd": 1.0,   "regulatory_authority": "ADB Board of Governors",                                   "compliance_authority": "ADB Office of Anticorruption and Integrity (OAI)",        "city": "Manila",         "usd_override": 100_000_000_000.00},
+        {"key": "AIIB",     "bank_name": "Asian Infrastructure Investment Bank",                                  "short_name": "AIIB",       "swift_code": "AIIBCNBJ", "branch_code": "0001", "branch_name": "AIIB HQ",              "bank_address": "No. 9 Finance Street, Xicheng District, Beijing 100032, China","brand_color": "#004B87","currency": "USD","country": "China (AIIB)",               "country_code": "CN", "local_per_usd": 1.0,   "regulatory_authority": "AIIB Board of Governors",                                  "compliance_authority": "AIIB Project Compliance Mechanism",                       "city": "Beijing",        "usd_override": 100_000_000_000.00},
+        {"key": "IADB",     "bank_name": "Inter-American Development Bank",                                      "short_name": "IDB",        "swift_code": "IADBUSA3", "branch_code": "0001", "branch_name": "IDB HQ",               "bank_address": "1300 New York Avenue NW, Washington DC 20577, USA",         "brand_color": "#003767", "currency": "USD", "country": "United States (IDB)",         "country_code": "US", "local_per_usd": 1.0,   "regulatory_authority": "IDB Board of Governors",                                   "compliance_authority": "IDB Office of Institutional Integrity (OII)",             "city": "Washington DC",  "usd_override": 100_000_000_000.00},
+        {"key": "EBRD",     "bank_name": "European Bank for Reconstruction and Development",                     "short_name": "EBRD",       "swift_code": "EBRDGB2L", "branch_code": "0001", "branch_name": "EBRD HQ",              "bank_address": "5 Bank Street, Canary Wharf, London E14 4BG, UK",           "brand_color": "#FFCC00", "currency": "EUR", "country": "United Kingdom (EBRD)",       "country_code": "GB", "local_per_usd": 0.92,  "regulatory_authority": "EBRD Board of Governors",                                  "compliance_authority": "EBRD Project Complaint Mechanism (PCM)",                  "city": "London",         "usd_override": 100_000_000_000.00},
+        {"key": "EIB",      "bank_name": "European Investment Bank",                                             "short_name": "EIB",        "swift_code": "EIBLLU2X", "branch_code": "0001", "branch_name": "EIB HQ",               "bank_address": "98-100 Boulevard Konrad Adenauer, L-2950 Luxembourg",       "brand_color": "#FFD600", "currency": "EUR", "country": "Luxembourg (EIB)",            "country_code": "LU", "local_per_usd": 0.92,  "regulatory_authority": "EIB Board of Governors",                                   "compliance_authority": "EIB Complaints Mechanism",                               "city": "Luxembourg",     "usd_override": 200_000_000_000.00},
+        {"key": "ISDB",     "bank_name": "Islamic Development Bank",                                             "short_name": "IsDB",       "swift_code": "ISDBJESA", "branch_code": "0001", "branch_name": "IsDB HQ",              "bank_address": "8111 King Khalid St., Al Nuzlah Al Yamania, Jeddah 22332, Saudi Arabia","brand_color": "#006633","currency": "USD","country": "Saudi Arabia (IsDB)",      "country_code": "SA", "local_per_usd": 1.0,   "regulatory_authority": "IsDB Board of Governors",                                  "compliance_authority": "IsDB Accountability Mechanism",                           "city": "Jeddah",         "usd_override": 100_000_000_000.00},
+        {"key": "NDB",      "bank_name": "New Development Bank (BRICS Bank)",                                    "short_name": "NDB",        "swift_code": "NDBKCNSH", "branch_code": "0001", "branch_name": "NDB HQ",               "bank_address": "333 Lujiazui Ring Road, Pudong, Shanghai 200120, China",    "brand_color": "#003366", "currency": "USD", "country": "China (NDB)",                 "country_code": "CN", "local_per_usd": 1.0,   "regulatory_authority": "NDB Board of Governors",                                   "compliance_authority": "NDB Independent Accountability Mechanism (IAM)",          "city": "Shanghai",       "usd_override": 100_000_000_000.00},
+        {"key": "CAF",      "bank_name": "CAF — Development Bank of Latin America and the Caribbean",           "short_name": "CAF",        "swift_code": "CAFBVECA", "branch_code": "0001", "branch_name": "CAF HQ",               "bank_address": "Av. Luis Roche con 3ra Transversal, Altamira, Caracas, Venezuela","brand_color": "#003DA5","currency": "USD","country": "Venezuela (CAF)",           "country_code": "VE", "local_per_usd": 1.0,   "regulatory_authority": "CAF Board of Directors",                                   "compliance_authority": "CAF Office of Compliance",                               "city": "Caracas",        "usd_override": 50_000_000_000.00},
+        {"key": "BLADEX",   "bank_name": "BLADEX — Foreign Trade Bank of Latin America",                        "short_name": "BLADEX",     "swift_code": "BLAXPAPA", "branch_code": "0001", "branch_name": "BLADEX HQ",            "bank_address": "Calle 50, Torre BLADEX, Panama City, Panama",               "brand_color": "#003366", "currency": "USD", "country": "Panama (BLADEX)",             "country_code": "PA", "local_per_usd": 1.0,   "regulatory_authority": "Superintendencia de Bancos de Panamá",                     "compliance_authority": "BLADEX Compliance Division",                             "city": "Panama City",    "usd_override": 10_000_000_000.00},
+        {"key": "NIB",      "bank_name": "Nordic Investment Bank",                                               "short_name": "NIB",        "swift_code": "NIBFFIHE", "branch_code": "0001", "branch_name": "NIB HQ",               "bank_address": "Fabianinkatu 34, 00171 Helsinki, Finland",                  "brand_color": "#003DA5", "currency": "EUR", "country": "Finland (NIB)",               "country_code": "FI", "local_per_usd": 0.92,  "regulatory_authority": "NIB Board of Governors",                                   "compliance_authority": "NIB Project Bonds Compliance",                           "city": "Helsinki",       "usd_override": 50_000_000_000.00},
+        {"key": "OFID",     "bank_name": "OPEC Fund for International Development",                              "short_name": "OFID",       "swift_code": "OPECAUVX", "branch_code": "0001", "branch_name": "OFID HQ",              "bank_address": "Parkring 8, A-1010 Vienna, Austria",                        "brand_color": "#006633", "currency": "USD", "country": "Austria (OFID)",              "country_code": "AT", "local_per_usd": 1.0,   "regulatory_authority": "OFID Board of Governors",                                  "compliance_authority": "OFID Compliance Officer",                                "city": "Vienna",         "usd_override": 50_000_000_000.00},
+        {"key": "EDB",      "bank_name": "Eurasian Development Bank",                                            "short_name": "EDB",        "swift_code": "EDBKKZAL", "branch_code": "0001", "branch_name": "EDB HQ",               "bank_address": "220 Dostyk Avenue, Almaty 050051, Kazakhstan",               "brand_color": "#003366", "currency": "USD", "country": "Kazakhstan (EDB)",            "country_code": "KZ", "local_per_usd": 1.0,   "regulatory_authority": "EDB Council",                                              "compliance_authority": "EDB Risk & Compliance Division",                         "city": "Almaty",         "usd_override": 20_000_000_000.00},
+    ],
+    # -----------------------------------------------------------------------
+    # LOCAL INSTITUTIONS — South African Commercial & Development Finance
+    # -----------------------------------------------------------------------
+    "LOCAL_INSTITUTIONS": [
+        {"key": "SBSA",     "bank_name": "Standard Bank of South Africa",                                       "short_name": "Standard Bank","swift_code": "SBZAZAJJ", "branch_code": "0001", "branch_name": "Standard Bank HQ",     "bank_address": "9 Simmonds Street, Johannesburg, 2001, South Africa",      "brand_color": "#0033A0", "currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Johannesburg"},
+        {"key": "FNB",      "bank_name": "First National Bank (FirstRand Group)",                                "short_name": "FNB",        "swift_code": "FIRNZAJJ", "branch_code": "0001", "branch_name": "FNB Head Office",       "bank_address": "4 First Place, Bank City, Johannesburg, 2001, South Africa","brand_color": "#008000", "currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Johannesburg"},
+        {"key": "NEDBANK",  "bank_name": "Nedbank Group Limited",                                                "short_name": "Nedbank",    "swift_code": "NEDZAJJJ", "branch_code": "0001", "branch_name": "Nedbank HQ",            "bank_address": "135 Rivonia Road, Sandton, Johannesburg, 2196, South Africa","brand_color": "#007A33","currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Sandton"},
+        {"key": "ABSA",     "bank_name": "Absa Bank Limited",                                                    "short_name": "ABSA",       "swift_code": "ABSAZAJJ", "branch_code": "0001", "branch_name": "Absa Towers HQ",        "bank_address": "15 Troye Street, Johannesburg, 2001, South Africa",         "brand_color": "#CC0000", "currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Johannesburg"},
+        {"key": "INVESTEC", "bank_name": "Investec Bank Limited",                                                "short_name": "Investec",   "swift_code": "IVESZAJJ", "branch_code": "0001", "branch_name": "Investec SA HQ",        "bank_address": "100 Grayston Drive, Sandton, Johannesburg, 2196, South Africa","brand_color": "#4D1979","currency": "ZAR","country": "South Africa",               "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Sandton"},
+        {"key": "CAPITEC",  "bank_name": "Capitec Bank Holdings Limited",                                        "short_name": "Capitec",    "swift_code": "CAPTZA22", "branch_code": "0001", "branch_name": "Capitec HQ",            "bank_address": "1 Quantum Street, Techno Park, Stellenbosch, 7600, South Africa","brand_color": "#0072CE","currency": "ZAR","country": "South Africa",            "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "South African Reserve Bank (SARB) / FSCA",              "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Stellenbosch"},
+        {"key": "BIDVEST",  "bank_name": "Bidvest Bank Limited",                                                 "short_name": "Bidvest Bank","swift_code": "BVBTZAJJ", "branch_code": "0001", "branch_name": "Bidvest Bank HQ",       "bank_address": "Bidvest House, 18 Crescent Drive, Melrose Arch, Johannesburg, 2196, South Africa","brand_color": "#003366","currency": "ZAR","country": "South Africa","country_code": "ZA","local_per_usd": 18.18,"regulatory_authority": "South African Reserve Bank (SARB) / FSCA","compliance_authority": "Financial Intelligence Centre (FIC)","city": "Johannesburg"},
+        {"key": "DBSA",     "bank_name": "Development Bank of Southern Africa",                                  "short_name": "DBSA",       "swift_code": "DBSAZAJJ", "branch_code": "0001", "branch_name": "DBSA HQ",               "bank_address": "1258 Lever Road, Headway Hill, Midrand, 1685, South Africa","brand_color": "#005A87", "currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "DBSA Board / National Treasury",                          "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Midrand"},
+        {"key": "IDC",      "bank_name": "Industrial Development Corporation of South Africa",                   "short_name": "IDC",        "swift_code": "IDCOZAJJ", "branch_code": "0001", "branch_name": "IDC HQ",                "bank_address": "19 Fredman Drive, Sandton, 2196, South Africa",             "brand_color": "#E87722", "currency": "ZAR", "country": "South Africa",                "country_code": "ZA", "local_per_usd": 18.18, "regulatory_authority": "IDC Board / Department of Trade & Industry",             "compliance_authority": "Financial Intelligence Centre (FIC)",                    "city": "Sandton"},
+        {"key": "LANDBANK", "bank_name": "Land and Agricultural Development Bank of South Africa",               "short_name": "Land Bank",  "swift_code": "LBSAZAJJ", "branch_code": "0001", "branch_name": "Land Bank HQ",          "bank_address": "Block F, Eco Glades 2, 420 Witch-Hazel Ave, Centurion, 0157, South Africa","brand_color": "#006633","currency": "ZAR","country": "South Africa","country_code": "ZA","local_per_usd": 18.18,"regulatory_authority": "Land Bank Board / National Treasury","compliance_authority": "Financial Intelligence Centre (FIC)","city": "Centurion"},
+    ],
 }
 
 USD_EQUIVALENT = 50_000_000_000.00  # 50B USD per central bank (sovereign grant)
@@ -288,6 +336,40 @@ def build_bank_config(bank_info):
     return config
 
 
+WORKERS = 50
+_print_lock = threading.Lock()
+
+
+def _safe_print(*args, **kwargs):
+    with _print_lock:
+        print(*args, **kwargs)
+
+
+def _generate_one(task):
+    """
+    Worker function: generate one bank's PDF.
+    task = (pdf_gen, bank_info, region_dir, base_output_dir, idx, total)
+    Returns (bank_key, pdf_path_or_None, error_or_None)
+    """
+    pdf_gen, bank_info, region_dir, base_output_dir, idx, total = task
+    bank_key = bank_info["key"]
+    bank_config = build_bank_config(bank_info)
+    country_slug = bank_config["country"].replace(" ", "_").replace("'", "").replace(",", "").replace("/", "_")
+    bank_dir = os.path.join(region_dir, f"{country_slug}_{bank_key}")
+    os.makedirs(bank_dir, exist_ok=True)
+    _safe_print(f"  [{idx}/{total}] {bank_config['bank_name']} ({bank_config['currency']}) ...")
+    try:
+        pdf_path = pdf_gen.generate_consolidated_vault_pdf(
+            bank_key, bank_config, bank_dir, include_country_binder=True
+        )
+        _safe_print(f"    ✓ {os.path.basename(pdf_path)}")
+        return bank_key, pdf_path, None
+    except Exception as exc:
+        _safe_print(f"    ✗ ERROR {bank_key}: {exc}")
+        logging.exception(f"Failed to generate PDF for {bank_key}")
+        return bank_key, None, str(exc)
+
+
 def main():
     """Generate vault PDFs for every central bank in the world, grouped by region, and ZIP them."""
     # Import the PDF generation functions from the main script
@@ -304,6 +386,7 @@ def main():
     print("=" * 80)
     print("KORE NATION  |  GLOBAL CENTRAL BANK VAULT DOCUMENTATION GENERATOR")
     print(f"Timestamp: {TS_DISPLAY}")
+    print(f"Parallel workers: {WORKERS}")
     print("=" * 80)
 
     base_output_dir = os.path.join(os.getcwd(), f"global_central_bank_vault_documents_{TS_STR}")
@@ -311,33 +394,31 @@ def main():
 
     total_banks = sum(len(banks) for banks in REGIONS.values())
     generated_count = 0
-    all_region_dirs = []
+    failed_count = 0
 
+    # Pre-create all region dirs and build the flat task list, preserving
+    # region grouping in the output directory structure.
+    tasks = []
+    idx = 1
     for region_name, banks in REGIONS.items():
         region_dir = os.path.join(base_output_dir, region_name)
         os.makedirs(region_dir, exist_ok=True)
-        all_region_dirs.append(region_dir)
-
-        print(f"\n{'=' * 80}")
-        print(f"REGION: {region_name} ({len(banks)} central banks)")
-        print(f"{'=' * 80}")
-
         for bank_info in banks:
-            bank_key = bank_info["key"]
-            bank_config = build_bank_config(bank_info)
+            tasks.append((pdf_gen, bank_info, region_dir, base_output_dir, idx, total_banks))
+            idx += 1
 
-            bank_dir = os.path.join(region_dir, bank_key)
-            os.makedirs(bank_dir, exist_ok=True)
+    print(f"\nDispatching {total_banks} banks to {WORKERS} workers ...\n")
 
-            print(f"\n  [{generated_count + 1}/{total_banks}] {bank_config['bank_name']} ({bank_config['currency']})")
-
-            try:
-                pdf_path = pdf_gen.generate_consolidated_vault_pdf(bank_key, bank_config, bank_dir, include_country_binder=True)
+    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+        futures = {executor.submit(_generate_one, t): t for t in tasks}
+        for future in as_completed(futures):
+            bank_key, pdf_path, err = future.result()
+            if err is None:
                 generated_count += 1
-                print(f"    -> {os.path.basename(pdf_path)}")
-            except Exception as e:
-                print(f"    ERROR: {e}")
-                logging.exception(f"Failed to generate PDF for {bank_key}")
+            else:
+                failed_count += 1
+
+    print(f"\n  Done: {generated_count} generated, {failed_count} failed")
 
     # Create ZIP file
     zip_filename = f"KoreNation_Global_Central_Bank_Vault_Documents_{TS_STR}.zip"

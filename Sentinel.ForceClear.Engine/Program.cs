@@ -59,60 +59,48 @@ public class Program
                     var cosmosConnectionString = configuration["Cosmos:ConnectionString"];
                     var cosmosDatabaseName = configuration["Cosmos:DatabaseName"] ?? "korenetcosmos";
 
-                    if (!string.IsNullOrEmpty(cosmosConnectionString))
-                    {
-                        services.AddSingleton(new CosmosClient(cosmosConnectionString));
-                        services.AddSingleton<IDecisionRepository>(sp =>
-                            new CosmosDecisionRepository(
-                                sp.GetRequiredService<CosmosClient>(),
-                                cosmosDatabaseName,
-                                sp.GetRequiredService<ILogger<CosmosDecisionRepository>>()));
-                        services.AddSingleton<IEvidenceRepository>(sp =>
-                            new CosmosEvidenceRepository(
-                                sp.GetRequiredService<CosmosClient>(),
-                                cosmosDatabaseName,
-                                sp.GetRequiredService<ILogger<CosmosEvidenceRepository>>()));
-                        services.AddSingleton<IMerkleRootRepository>(sp =>
-                            new CosmosMerkleRootRepository(
-                                sp.GetRequiredService<CosmosClient>(),
-                                cosmosDatabaseName,
-                                sp.GetRequiredService<ILogger<CosmosMerkleRootRepository>>()));
-                    }
-                    else
-                    {
-                        // Use in-memory repositories for development
-                        services.AddSingleton<IDecisionRepository, InMemoryDecisionRepository>();
-                        services.AddSingleton<IEvidenceRepository, InMemoryEvidenceRepository>();
-                        services.AddSingleton<IMerkleRootRepository, InMemoryMerkleRootRepository>();
-                    }
+                    if (string.IsNullOrEmpty(cosmosConnectionString))
+                        throw new InvalidOperationException(
+                            "[PRODUCTION ENFORCEMENT] Cosmos:ConnectionString is required. No InMemory fallback allowed.");
 
-                    // Register Blob Storage
+                    services.AddSingleton(new CosmosClient(cosmosConnectionString));
+                    services.AddSingleton<IDecisionRepository>(sp =>
+                        new CosmosDecisionRepository(
+                            sp.GetRequiredService<CosmosClient>(),
+                            cosmosDatabaseName,
+                            sp.GetRequiredService<ILogger<CosmosDecisionRepository>>()));
+                    services.AddSingleton<IEvidenceRepository>(sp =>
+                        new CosmosEvidenceRepository(
+                            sp.GetRequiredService<CosmosClient>(),
+                            cosmosDatabaseName,
+                            sp.GetRequiredService<ILogger<CosmosEvidenceRepository>>()));
+                    services.AddSingleton<IMerkleRootRepository>(sp =>
+                        new CosmosMerkleRootRepository(
+                            sp.GetRequiredService<CosmosClient>(),
+                            cosmosDatabaseName,
+                            sp.GetRequiredService<ILogger<CosmosMerkleRootRepository>>()));
+
+                    // Register Blob Storage — PRODUCTION ENFORCEMENT: Azure Blob required
                     var blobConnectionString = configuration["BlobStorage:ConnectionString"];
-                    if (!string.IsNullOrEmpty(blobConnectionString))
-                    {
-                        services.AddSingleton<IBlobStorageService>(sp =>
-                            new AzureBlobStorageService(
-                                blobConnectionString,
-                                sp.GetRequiredService<ILogger<AzureBlobStorageService>>()));
-                    }
-                    else
-                    {
-                        services.AddSingleton<IBlobStorageService, InMemoryBlobStorageService>();
-                    }
+                    if (string.IsNullOrEmpty(blobConnectionString))
+                        throw new InvalidOperationException(
+                            "[PRODUCTION ENFORCEMENT] BlobStorage:ConnectionString is required. No InMemory fallback allowed.");
 
-                    // Register Service Bus
+                    services.AddSingleton<IBlobStorageService>(sp =>
+                        new AzureBlobStorageService(
+                            blobConnectionString,
+                            sp.GetRequiredService<ILogger<AzureBlobStorageService>>()));
+
+                    // Register Service Bus — PRODUCTION ENFORCEMENT: Azure Service Bus required
                     var serviceBusConnectionString = configuration["ServiceBus:ConnectionString"];
-                    if (!string.IsNullOrEmpty(serviceBusConnectionString))
-                    {
-                        services.AddSingleton<IServiceBusPublisher>(sp =>
-                            new AzureServiceBusPublisher(
-                                serviceBusConnectionString,
-                                sp.GetRequiredService<ILogger<AzureServiceBusPublisher>>()));
-                    }
-                    else
-                    {
-                        services.AddSingleton<IServiceBusPublisher, InMemoryServiceBusPublisher>();
-                    }
+                    if (string.IsNullOrEmpty(serviceBusConnectionString))
+                        throw new InvalidOperationException(
+                            "[PRODUCTION ENFORCEMENT] ServiceBus:ConnectionString is required. No InMemory fallback allowed.");
+
+                    services.AddSingleton<IServiceBusPublisher>(sp =>
+                        new AzureServiceBusPublisher(
+                            serviceBusConnectionString,
+                            sp.GetRequiredService<ILogger<AzureServiceBusPublisher>>()));
 
                     // Register bank adapters
                     services.AddSingleton<IBankAdapterFactory, BankAdapterFactory>();

@@ -7,15 +7,16 @@ Legal Emergency: Lara - 150,000 USD to Bank of America IOLTA
 Uses correct API endpoints and superadmin authentication only.
 Final implementation based on corrected endpoint structure.
 """
-import requests
-import json
 import datetime
+import json
 import os
-import uuid
 import time
+import uuid
+
 import jwt
-from azure.keyvault.secrets import SecretClient
+import requests
 from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
 
 API_BASE_URL = "https://api.korenet.cloud"
 WISE_EUR_ENDPOINT = f"{API_BASE_URL}/transfer/wise-euro-account"
@@ -243,7 +244,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
             try:
                 response_data = response.json()
                 print("✅ Luke EUR Transfer executed successfully!")
-                print(f"Response: {json.dumps(response_data, indent=2)}")
+                print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
                 transaction_id = (
                     response_data.get("transferId")
@@ -279,7 +280,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
 
                 filename = f"real_luke_eur_final_superadmin_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -316,7 +317,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
 
                 filename = f"real_luke_eur_final_superadmin_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -386,7 +387,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
             try:
                 response_data = response.json()
                 print("✅ Lara USD Transfer executed successfully!")
-                print(f"Response: {json.dumps(response_data, indent=2)}")
+                print(f"Response: {json.dumps(response_data, indent=2, default=str)}")
 
                 transaction_id = (
                     response_data.get("transferId")
@@ -421,7 +422,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
 
                 filename = f"real_lara_usd_final_superadmin_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -457,7 +458,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
 
                 filename = f"real_lara_usd_final_superadmin_confirmation_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                 with open(filename, "w") as f:
-                    json.dump(confirmation, f, indent=2)
+                    json.dump(confirmation, f, indent=2, default=str)
 
                 print(f"📄 Confirmation saved: {filename}")
                 return True, confirmation
@@ -563,7 +564,7 @@ def main():
 
         for method, data in results.items():
             if data.get("success") and data.get("result"):
-                result_data = data["result"]
+                result_data = data.get("result", None)
                 amount = result_data.get("amount", 0)
                 status = result_data.get("status", "null")
                 real_exec = result_data.get("real_execution", False)

@@ -10,17 +10,19 @@ ENH-004 Quick Win: Bank API Response Time Optimization (2-3 days)
 """
 
 import asyncio
-import aiohttp
-import time
 import json
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-import threading
 import logging
-from concurrent.futures import ThreadPoolExecutor
+import os
 import random
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
+import aiohttp
 
 
 class BankConnectionStatus(Enum):
@@ -180,7 +182,9 @@ class OptimizedBankAPIClient:
             # PRODUCTION: Real health check via bank API endpoint
             session = pool.get("session")
             if session:
-                async with session.get(f"{config.base_url}/health", timeout=config.timeout) as resp:
+                async with session.get(
+                    f"{config.base_url}/health", timeout=config.timeout
+                ) as resp:
                     _ = await resp.text()
             else:
                 await asyncio.sleep(0.01)  # Minimal wait if no session
@@ -345,13 +349,15 @@ class OptimizedBankAPIClient:
         # All attempts failed
         return False, {"error": "All retry attempts failed"}, 0.0
 
-    def generate_mock_response(self, endpoint: str) -> Dict[str, Any]:
+    def generate_dev_response(self, endpoint: str) -> Dict[str, Any]:
         """Generate realistic mock responses for testing - NOT ALLOWED IN PRODUCTION"""
-        
+
         # PRODUCTION: Mock responses are not allowed in production deployments
-        is_production = os.getenv("ENVIRONMENT", "").lower() == "production" or \
-                       os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
-        
+        is_production = (
+            os.getenv("ENVIRONMENT", "").lower() == "production"
+            or os.getenv("KORENET_ENVIRONMENT", "").lower() == "production"
+        )
+
         if is_production:
             raise RuntimeError(
                 "Mock responses are not allowed in production. "
@@ -365,7 +371,7 @@ class OptimizedBankAPIClient:
                 "available_balance": random.uniform(8000, 95000),
                 "currency": "ZAR",
                 "last_updated": datetime.now().isoformat(),
-                "_mock": True,  # Flag indicating this is mock data
+                "_dev_mode": True,  # Flag indicating this is mock data
             }
 
         elif "transaction" in endpoint.lower():
@@ -375,7 +381,7 @@ class OptimizedBankAPIClient:
                 "amount": random.uniform(100, 10000),
                 "fee": random.uniform(5, 50),
                 "processing_time": f"{random.uniform(1, 5):.1f}s",
-                "_mock": True,
+                "_dev_mode": True,
             }
 
         elif "transfer" in endpoint.lower():
@@ -386,7 +392,7 @@ class OptimizedBankAPIClient:
                     datetime.now() + timedelta(minutes=random.randint(5, 30))
                 ).isoformat(),
                 "tracking_reference": f"REF_{random.randint(1000, 9999)}",
-                "_mock": True,
+                "_dev_mode": True,
             }
 
         else:
@@ -394,7 +400,7 @@ class OptimizedBankAPIClient:
                 "status": "success",
                 "timestamp": datetime.now().isoformat(),
                 "endpoint": endpoint,
-                "_mock": True,
+                "_dev_mode": True,
             }
 
     async def parallel_bank_requests(

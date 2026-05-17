@@ -29,7 +29,7 @@ import json
 import time
 import os
 import subprocess
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Any, Tuple
 from dataclasses import dataclass, field
 from enum import Enum
@@ -239,7 +239,7 @@ class InfrastructureAutomationService:
         """
         try:
             deployment_id = str(uuid.uuid4())
-            start_time = datetime.utcnow()
+            start_time = datetime.now(timezone.utc)
 
             automation_operations_total.labels(
                 operation="deploy", status="started"
@@ -284,7 +284,7 @@ class InfrastructureAutomationService:
                     )
 
                 # Calculate duration
-                end_time = datetime.utcnow()
+                end_time = datetime.now(timezone.utc)
                 duration = (end_time - start_time).total_seconds()
 
                 # Update result
@@ -321,8 +321,8 @@ class InfrastructureAutomationService:
                 name=deployment_config.name,
                 status=DeploymentStatus.FAILED,
                 start_time=start_time,
-                end_time=datetime.utcnow(),
-                duration_seconds=(datetime.utcnow() - start_time).total_seconds(),
+                end_time=datetime.now(timezone.utc),
+                duration_seconds=(datetime.now(timezone.utc) - start_time).total_seconds(),
                 error_message=str(e),
             )
 
@@ -375,7 +375,7 @@ class InfrastructureAutomationService:
                 deployment_id=deployment_id,
                 name=config.name,
                 status=DeploymentStatus.SUCCEEDED,
-                start_time=datetime.utcnow(),
+                start_time=datetime.now(timezone.utc),
                 end_time=None,  # Will be set by caller
                 duration_seconds=None,  # Will be set by caller
                 error_message=None,
@@ -498,7 +498,7 @@ class InfrastructureAutomationService:
                 deployment_id=deployment_id,
                 name=config.name,
                 status=DeploymentStatus.SUCCEEDED,
-                start_time=datetime.utcnow(),
+                start_time=datetime.now(timezone.utc),
                 end_time=None,
                 duration_seconds=None,
                 error_message=None,
@@ -556,7 +556,7 @@ class InfrastructureAutomationService:
                 deployment_id=deployment_id,
                 name=config.name,
                 status=DeploymentStatus.SUCCEEDED,
-                start_time=datetime.utcnow(),
+                start_time=datetime.now(timezone.utc),
                 end_time=None,
                 duration_seconds=None,
                 error_message=None,
@@ -764,7 +764,7 @@ class InfrastructureAutomationService:
                             expected_value=expected_size,
                             actual_value=actual_size,
                             drift_severity="Medium",
-                            detected_at=datetime.utcnow(),
+                            detected_at=datetime.now(timezone.utc),
                         )
                     )
 
@@ -792,7 +792,7 @@ class InfrastructureAutomationService:
                             expected_value=expected_encryption,
                             actual_value=actual_encryption,
                             drift_severity="High",
-                            detected_at=datetime.utcnow(),
+                            detected_at=datetime.now(timezone.utc),
                         )
                     )
 
@@ -868,7 +868,7 @@ class InfrastructureAutomationService:
             automation_success_rate.set(success_rate)
 
             metrics = {
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "deployments": {
                     "total": total_deployments,
                     "successful": successful_deployments,

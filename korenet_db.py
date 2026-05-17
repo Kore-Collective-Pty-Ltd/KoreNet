@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import datetime, timezone
 
 import datetime as dt
 from typing import Any, Dict, Optional, List
@@ -109,7 +110,7 @@ def upsert_transaction(tx: Dict[str, Any]) -> None:
         "final_state_hash": tx.get("final_state_hash"),
         "layer_progression": tx.get("layer_progression"),
         "master_escrow_address": tx.get("master_escrow_address"),
-        "created_at": dt.datetime.utcnow(),
+        "created_at": dt.datetime.now(timezone.utc),
     }
     with engine.begin() as conn:
         # Try update, else insert
@@ -140,7 +141,7 @@ def upsert_ledger_entry(entry: Dict[str, Any]) -> None:
         "final_state_hash": entry.get("final_state_hash"),
         "settlement_confirmation": entry.get("settlement_confirmation"),
         "reconciliation_proof": entry.get("reconciliation_proof"),
-        "recorded_at": dt.datetime.utcnow(),
+        "recorded_at": dt.datetime.now(timezone.utc),
     }
     with engine.begin() as conn:
         res = conn.execute(
@@ -168,8 +169,8 @@ def upsert_escrow_contract(escrow: Dict[str, Any]) -> None:
         ),
         "functions_available": json.dumps(escrow.get("functions", [])),
         "state_hash": escrow.get("state_hash"),
-        "created_at": dt.datetime.utcnow(),
-        "updated_at": dt.datetime.utcnow(),
+        "created_at": dt.datetime.now(timezone.utc),
+        "updated_at": dt.datetime.now(timezone.utc),
     }
     with engine.begin() as conn:
         res = conn.execute(
@@ -202,7 +203,7 @@ def update_escrow_status(
     engine = get_engine()
     values = {
         "status": new_status,
-        "updated_at": dt.datetime.utcnow(),
+        "updated_at": dt.datetime.now(timezone.utc),
     }
     if state_hash:
         values["state_hash"] = state_hash

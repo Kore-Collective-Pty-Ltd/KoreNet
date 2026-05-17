@@ -92,8 +92,28 @@ namespace KoreNet.API.Services.NationOnboarding
         public async Task<bool> ExecuteIntakeWorkflowAsync(string applicationId, string entityType)
         {
             _logger.LogInformation("Executing intake workflow for {EntityType} application {ApplicationId}", entityType, applicationId);
+
+            if (entityType == "country")
+            {
+                var app = await _db.CountryApplications.FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+                if (app != null)
+                {
+                    app.State = NationApplicationStates.Submitted;
+                    app.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+            else
+            {
+                var app = await _db.KingdomApplications.FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
+                if (app != null)
+                {
+                    app.State = NationApplicationStates.Submitted;
+                    app.UpdatedAt = DateTime.UtcNow;
+                }
+            }
+
+            await _db.SaveChangesAsync();
             _telemetry.RecordStateTransition(applicationId, "none", NationApplicationStates.Submitted);
-            await Task.CompletedTask;
             return true;
         }
 

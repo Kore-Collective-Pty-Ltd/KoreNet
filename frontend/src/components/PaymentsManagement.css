@@ -38,6 +38,134 @@
   border: 1px solid #cfc;
 }
 
+/* ── Execution Log Block ───────────────────────────────────────────────── */
+.execution-log-block {
+  background: #1a1a2e;
+  border: 1px solid #2d2d4e;
+  border-left: 4px solid #e74c3c;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.82rem;
+}
+
+.execution-log-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: #141428;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid #2d2d4e;
+}
+
+.execution-log-title {
+  color: #ccc;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.execution-log-badge {
+  display: inline-block;
+  padding: 0.15em 0.55em;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.execution-log-badge.has-errors {
+  background: #4a1010;
+  color: #ff6b6b;
+  border: 1px solid #7a1a1a;
+}
+.execution-log-badge.all-ok {
+  background: #0d3320;
+  color: #4caf50;
+  border: 1px solid #1a5e2a;
+}
+
+.execution-log-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.execution-log-toggle,
+.execution-log-clear {
+  background: transparent;
+  border: 1px solid #444;
+  color: #999;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: background 0.15s, color 0.15s;
+}
+.execution-log-toggle:hover {
+  background: #2d2d4e;
+  color: #ddd;
+}
+.execution-log-clear:hover {
+  background: #4a1010;
+  color: #ff6b6b;
+  border-color: #7a1a1a;
+}
+
+.execution-log-entries {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0.3rem 0;
+}
+
+.execution-log-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.3rem 0.9rem;
+  border-bottom: 1px solid #1e1e36;
+  line-height: 1.4;
+}
+.execution-log-entry:last-child {
+  border-bottom: none;
+}
+.execution-log-entry.log-error {
+  background: rgba(200, 30, 30, 0.07);
+}
+.execution-log-entry.log-success {
+  background: rgba(30, 160, 60, 0.06);
+}
+
+.log-ts {
+  color: #666;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.log-rail {
+  background: #2a2a4a;
+  color: #8899cc;
+  border-radius: 3px;
+  padding: 0.05em 0.4em;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.log-msg {
+  color: #ccc;
+  word-break: break-word;
+}
+.log-error .log-msg {
+  color: #ff7070;
+}
+.log-success .log-msg {
+  color: #6dcc7a;
+}
+
 .payments-tabs {
   display: flex;
   gap: 0.5rem;
@@ -180,6 +308,24 @@
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
+}
+
+.payment-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ecosystem-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #e0ecff;
+  color: #1546a0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .payment-uetr {
@@ -440,6 +586,13 @@
 .form-group textarea {
   resize: vertical;
   font-family: inherit;
+}
+
+.integration-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
 .btn-send-payment {

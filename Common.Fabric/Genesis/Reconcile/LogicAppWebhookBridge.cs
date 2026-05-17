@@ -3,6 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -36,7 +37,8 @@ namespace Common.Fabric.Genesis.Reconcile
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            PropertyNameCaseInsensitive = true
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: true) }
         };
 
         public LogicAppWebhookBridgeController(
@@ -324,7 +326,7 @@ namespace Common.Fabric.Genesis.Reconcile
                     NotifyOps = true,
                     OpsDestinations = new OpsDestinations
                     {
-                        Emails = new System.Collections.Generic.List<string> { "ops@korenet.cloud" },
+                        Emails = new System.Collections.Generic.List<string> { "acbops@korenet.cloud" },
                         TeamsChannel = "https://outlook.office.com/webhook/..."
                     },
                     MaxBatchSize = 250

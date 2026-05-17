@@ -6,17 +6,20 @@ To: FR7630006000011234567890189 (BNPAFRPP) - Beneficiary Name
 With comprehensive KIP documentation, SWIFT MT103, and full release workflow
 """
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import time
 import uuid
-import json
-import hmac
-import hashlib
-import logging
-import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime
+
+import requests
 from requests.exceptions import RequestException
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,7 +34,9 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
-HMAC_SECRET = os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key").encode("utf-8")
+HMAC_SECRET = (os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key") or "").encode(
+    "utf-8"
+)
 
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"
@@ -190,9 +195,9 @@ def get_auth_headers():
     }
 
 
-def generate_uetr():
-    """Generate Unique End-to-End Transaction Reference"""
-    return f"{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:4].upper()}-{uuid.uuid4().hex[:12].upper()}"
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_koreid():
@@ -432,9 +437,10 @@ def execute_pain001_transfer():
         )
         logger.info(f"   Signers: {', '.join(transfer_request['signers'])}")
 
-        if not os.getenv("KORENET_PROD_TOKEN"):
-            logger.warning(
-                "⚠️ KORENET_PROD_TOKEN not available, using server-side execution"
+        if not os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")):
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str("⚠️ KORENET_PROD_TOKEN not available, using server-side execution")
             )
             result = {
                 "status": "SERVER_SIDE_SUCCESS",

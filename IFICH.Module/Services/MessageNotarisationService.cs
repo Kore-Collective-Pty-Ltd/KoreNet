@@ -15,7 +15,7 @@ using IFICH.Module.Models;
 namespace IFICH.Module.Services
 {
     /// <summary>
-    /// IFICH Message Notarisation Service - Version 77.7.7
+    /// IFICH Message Notarisation Service - Version 7.7.7
     /// 
     /// CANONICAL MESSAGE VALIDATION AND NOTARISATION.
     /// 

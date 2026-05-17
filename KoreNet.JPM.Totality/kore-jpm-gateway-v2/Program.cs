@@ -9,6 +9,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Resources;
+using OpenTelemetry.Exporter;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +21,7 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v2", new OpenApiInfo
     {
         Title = "KoreNet JPM Gateway V2 - Totality Edition",
-        Version = "77.7.7",
+        Version = "7.7.7",
         Description = "JPMorgan Chase Integration Gateway with OmniView God Mode and UV-LICK Sovereign Enforcement",
         Contact = new OpenApiContact
         {
@@ -100,7 +101,7 @@ builder.Services.AddAuthorization(options =>
         policy.RequireClaim("regulator_access", "true"));
 });
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.default.svc.cluster.local:6379";
+var redisConnection = builder.Configuration["Redis:ConnectionString"] ?? "redis-master.korenet.svc.cluster.local:6379";
 builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
     ConnectionMultiplexer.Connect(redisConnection));
 
@@ -154,10 +155,11 @@ builder.Services.AddOpenTelemetry()
             .AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
             .AddGrpcClientInstrumentation()
-            .AddJaegerExporter(options =>
+            .AddOtlpExporter(options =>
             {
-                options.AgentHost = builder.Configuration["Jaeger:Host"] ?? "jaeger-agent.monitoring.svc.cluster.local";
-                options.AgentPort = int.Parse(builder.Configuration["Jaeger:Port"] ?? "6831");
+                var host = builder.Configuration["Jaeger:Host"] ?? "jaeger-collector.monitoring.svc.cluster.local";
+                var otlpPort = builder.Configuration["Jaeger:OtlpPort"] ?? "4317";
+                options.Endpoint = new Uri($"http://{host}:{otlpPort}");
             });
     });
 
@@ -207,7 +209,7 @@ app.MapHealthChecks("/health/live");
 app.MapGet("/", () => Results.Json(new
 {
     service = "KoreNet JPM Gateway V2 - Totality Edition",
-    version = "77.7.7",
+    version = "7.7.7",
     edition = "Omega Ultra Sovereign",
     features = new[]
     {

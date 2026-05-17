@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
 import base64
 import hashlib
@@ -23,6 +23,7 @@ logging.basicConfig(
         logging.StreamHandler(),
     ],
 )
+
 
 def fetch_azure_lick_hmac_key():
     """Fetch LICK HMAC key from Azure Key Vault using proven pattern"""
@@ -60,10 +61,12 @@ def fetch_azure_lick_hmac_key():
         logging.error(f"âŒ Failed to access Azure Key Vault: {str(e)}")
         return None
 
+
 def to_camel_case(snake_str):
     """Convert snake_case to camelCase"""
     components = snake_str.split("_")
     return components[0] + "".join(word.capitalize() for word in components[1:])
+
 
 def convert_keys_to_camel_case(obj):
     """Recursively convert dictionary keys to camelCase to match server JsonNamingPolicy"""
@@ -73,6 +76,7 @@ def convert_keys_to_camel_case(obj):
         return [convert_keys_to_camel_case(item) for item in obj]
     else:
         return obj
+
 
 def canonicalize_body(body_json):
     """Canonicalize JSON body using exact server-side logic from LickHmac.cs"""
@@ -103,6 +107,7 @@ def canonicalize_body(body_json):
     except:
         return str(body_json).strip()
 
+
 def generate_lick_signature(canonical_body, timestamp, hmac_key_bytes):
     """Generate LICK HMAC-SHA256 signature using working script pattern"""
     message = f"{canonical_body}{timestamp}"
@@ -112,6 +117,7 @@ def generate_lick_signature(canonical_body, timestamp, hmac_key_bytes):
     ).digest()
 
     return base64.b64encode(signature_bytes).decode("utf-8")
+
 
 def execute_rest_api_transfer_with_lick(
     transfer_payload, endpoint, description, hmac_key_bytes
@@ -231,6 +237,7 @@ def execute_rest_api_transfer_with_lick(
         logging.error(f"ðŸ’¥ Unexpected error during transfer execution: {e}")
         return False, None
 
+
 def execute_7_7m_usd_flash_settlement_lick():
     """Execute 7.7M USD flash settlement using LICK authentication"""
 
@@ -308,6 +315,7 @@ def execute_7_7m_usd_flash_settlement_lick():
         logging.error("âŒ 7.7M USD FORCE CREDIT FAILED")
         return False
 
+
 def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
     """Send MT199 nudge for settlement confirmation"""
     logging.info("\nðŸ“¨ STEP 3: Sending MT199 Nudge for Settlement Confirmation...")
@@ -330,6 +338,7 @@ def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
         logging.info("âœ… MT199 nudge sent successfully")
     else:
         logging.warning("âš ï¸ MT199 nudge failed")
+
 
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     """Execute vault release workflow after settlement"""
@@ -356,6 +365,7 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
         logging.info("âœ… Vault release workflow completed successfully")
     else:
         logging.warning("âš ï¸ Vault release workflow failed")
+
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
     """Generate comprehensive documentation with release notes"""
@@ -422,6 +432,47 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
     except Exception as e:
         logging.error(f"âŒ Documentation generation failed: {str(e)}")
 
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER")
+    if not jwt_token:
+        raise RuntimeError(
+            "JWT_BEARER environment variable is required for production rail submission"
+        )
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    if not lick_key:
+        raise RuntimeError(
+            "JWT_SECRET environment variable is required for LICK signature generation"
+        )
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 if __name__ == "__main__":
     # Production mode only
     logging.info("PRODUCTION MODE - Executing real 7.7M USD flash settlement with LICK")
@@ -431,3 +482,16 @@ if __name__ == "__main__":
         logging.info("7.7M USD FLASH SETTLEMENT WITH LICK COMPLETED SUCCESSFULLY!")
     else:
         logging.error("7.7M USD FLASH SETTLEMENT WITH LICK FAILED")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

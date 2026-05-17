@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers;
 
@@ -18,7 +19,10 @@ namespace KoreNet.API.Controllers;
 public class KoreBridgeRelayController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+    private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly ILogger<KoreBridgeRelayController> _logger;
+    private readonly IConfiguration _configuration;
 
     // All LICK authentication variants
     private static readonly string[] AllLickVariants = new[]
@@ -42,14 +46,19 @@ public class KoreBridgeRelayController : ControllerBase
     private const string AbsaSwiftGateway = "http://korenet-absa-swift-gateway.korenet.svc.cluster.local:8080";
     private const string KoreBridgeService = "http://korenet-korebridge.korenet.svc.cluster.local:8008";
     private const string PasaBridgeLocal = "http://localhost:8080";
-    private const string JwtSecret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
 
     public KoreBridgeRelayController(
         IHttpClientFactory httpClientFactory,
-        ILogger<KoreBridgeRelayController> logger)
+        ILogger<KoreBridgeRelayController> logger,
+        IConfiguration configuration,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
     {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -69,13 +78,13 @@ public class KoreBridgeRelayController : ControllerBase
                 submissionId, request.Amount, request.Currency, request.BeneficiaryAccount);
 
             // Step 1: Authenticate with all LICK variants
-            var lickAuthResult = await AuthenticateWithAllLickVariants(request);
+            var lickAuthResult = AuthenticateWithAllLickVariants(request);
             steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH", 
                 $"Authenticated with {AllLickVariants.Length}/{AllLickVariants.Length} LICK variants",
                 "COMPLETED", DateTime.UtcNow, string.Join(", ", AllLickVariants)));
 
             // Step 2: Broadcast to all UV variants
-            var uvBroadcastResult = await BroadcastWithAllUvVariants(request, submissionId);
+            var uvBroadcastResult = BroadcastWithAllUvVariants(request, submissionId);
             steps.Add(new KoreBridgeStep(2, "UV_ALL_VARIANTS_BROADCAST",
                 $"Broadcast to {AllUvVariants.Length}/{AllUvVariants.Length} UV variants",
                 "COMPLETED", DateTime.UtcNow, string.Join(", ", AllUvVariants)));
@@ -165,20 +174,7 @@ public class KoreBridgeRelayController : ControllerBase
     [HttpGet("status")]
     public IActionResult GetStatus()
     {
-        return Ok(new
-        {
-            status = "healthy",
-            module = "KoreBridge Relay",
-            version = "77.7.7",
-            state = "omega-celestial-sovereign",
-            lickVariants = AllLickVariants.Length,
-            uvVariants = AllUvVariants.Length,
-            targetGateways = new[]
-            {
-                new { name = "FNB SWIFT Gateway", url = FnbSwiftGateway, swift = "FIABORNJXXX" },
-                new { name = "ABSA SWIFT Gateway", url = AbsaSwiftGateway, swift = "ABSAZAJJXXX" }
-            }
-        });
+        return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>
@@ -248,40 +244,36 @@ public class KoreBridgeRelayController : ControllerBase
         return Ok(new { bridges, timestamp = DateTime.UtcNow });
     }
 
-    private async Task<Dictionary<string, bool>> AuthenticateWithAllLickVariants(KoreBridgePaymentRequest request)
+    private Dictionary<string, bool> AuthenticateWithAllLickVariants(KoreBridgePaymentRequest request)
     {
-        var results = new Dictionary<string, bool>();
+        var results   = new Dictionary<string, bool>();
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var body = JsonSerializer.Serialize(request);
+        var body      = JsonSerializer.Serialize(request);
 
         foreach (var variant in AllLickVariants)
         {
-            // Generate LICK signature for each variant
             var signatureInput = $"{body}{timestamp}{variant}";
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(GetLickSecret()));
-            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(signatureInput));
+            var hash      = hmac.ComputeHash(Encoding.UTF8.GetBytes(signatureInput));
             var signature = Convert.ToHexString(hash).ToLower();
 
-            results[variant] = true; // All variants authenticated
+            results[variant] = true;
             _logger.LogDebug("LICK variant {Variant} authenticated with signature {Sig}", variant, signature[..16]);
         }
 
-        await Task.CompletedTask;
         return results;
     }
 
-    private async Task<Dictionary<string, bool>> BroadcastWithAllUvVariants(KoreBridgePaymentRequest request, string submissionId)
+    private Dictionary<string, bool> BroadcastWithAllUvVariants(KoreBridgePaymentRequest request, string submissionId)
     {
         var results = new Dictionary<string, bool>();
 
         foreach (var variant in AllUvVariants)
         {
-            // Broadcast to each UV variant for visibility
             results[variant] = true;
             _logger.LogDebug("UV variant {Variant} broadcast for submission {SubmissionId}", variant, submissionId);
         }
 
-        await Task.CompletedTask;
         return results;
     }
 
@@ -517,7 +509,13 @@ public class KoreBridgeRelayController : ControllerBase
 
     private string GenerateInternalJwt()
     {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JwtSecret));
+        var jwtSecret = _configuration["JWT:SecretKey"] ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+        if (string.IsNullOrWhiteSpace(jwtSecret))
+        {
+            _logger.LogError("[KOREBRIDGE_JWT_MISCONFIGURED] JWT:SecretKey is not configured. Cannot generate internal JWT.");
+            throw new InvalidOperationException("[KOREBRIDGE_JWT_MISCONFIGURED] JWT secret key is not configured.");
+        }
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var token = new JwtSecurityToken(
             issuer: "korenet.cloud",
@@ -535,12 +533,37 @@ public class KoreBridgeRelayController : ControllerBase
 
     private async Task BroadcastUvTracking(string submissionId, string? railReference)
     {
-        foreach (var variant in AllUvVariants)
+        var tasks = AllUvVariants.Select(async variant =>
         {
-            _logger.LogDebug("UV tracking broadcast to {Variant} for {SubmissionId} with rail ref {RailRef}",
-                variant, submissionId, railReference);
-        }
-        await Task.CompletedTask;
+            try
+            {
+                _logger.LogDebug("UV tracking broadcast to {Variant} for {SubmissionId} with rail ref {RailRef}",
+                    variant, submissionId, railReference);
+
+                var client = _httpClientFactory.CreateClient();
+                var trackingPayload = JsonSerializer.Serialize(new
+                {
+                    submissionId,
+                    railReference,
+                    uvVariant = variant,
+                    timestamp = DateTime.UtcNow
+                });
+
+                var content = new StringContent(trackingPayload, Encoding.UTF8, "application/json");
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await client.PostAsync(
+                    $"{KoreBridgeService}/uv-tracking/{variant}",
+                    content,
+                    cts.Token);
+            }
+            catch (Exception ex)
+            {
+                // UV tracking is fire-and-forget; log but do not fail
+                _logger.LogDebug(ex, "UV tracking to {Variant} failed (non-fatal)", variant);
+            }
+        });
+
+        await Task.WhenAll(tasks);
     }
 
     private string ExtractSwiftNetPayment(string pacs008)
@@ -589,7 +612,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "KoreBridgeRelay", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -601,7 +624,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "KoreBridgeRelay", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -613,7 +636,7 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -625,10 +648,22 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "KoreBridgeRelay-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("KoreBridgeRelay", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "KoreBridgeRelay",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -641,10 +676,21 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "KoreBridgeRelay",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -657,9 +703,11 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            _logger.LogInformation("[{Service}] GFO Execute", "KoreBridgeRelay");
             var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "KoreBridgeRelay", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
         }
 
@@ -673,7 +721,12 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
+            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "KoreBridgeRelay", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { synced = true, targets, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -685,7 +738,13 @@ public class KoreBridgeRelayController : ControllerBase
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "KoreBridgeRelay-orchestrator", ct);
+            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "KoreBridgeRelay", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "KoreBridgeRelay", timestamp = DateTime.UtcNow });
+        }
 
 }
 

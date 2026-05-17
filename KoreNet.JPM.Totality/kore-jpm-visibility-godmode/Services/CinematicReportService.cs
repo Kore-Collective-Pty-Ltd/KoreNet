@@ -38,7 +38,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateCinematicReportAsync(string transactionId, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating cinematic report {ReportId} for {TransactionId}", reportId, transactionId);
 
             try
@@ -63,7 +63,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                             Content = new Dictionary<string, object>
                             {
                                 { "transactionId", transactionId },
-                                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                                { "uetr", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" },
                                 { "amount", 1000000m },
                                 { "currency", "USD" },
                                 { "status", "COMPLETED" },
@@ -154,7 +154,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     Metadata = new ReportMetadata
                     {
                         GeneratedBy = "KoreNet JPM Visibility God Mode",
-                        Version = "77.7.7",
+                        Version = "7.7.7",
                         Classification = "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
                         DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
@@ -185,7 +185,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
 
         public async Task<CinematicReportResult> GenerateComprehensiveReportAsync(ComprehensiveReportRequest request, CancellationToken ct = default)
         {
-            var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var reportId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
             _logger.LogInformation("Generating comprehensive report {ReportId}", reportId);
 
             try
@@ -331,7 +331,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     Metadata = new ReportMetadata
                     {
                         GeneratedBy = "KoreNet JPM Visibility God Mode",
-                        Version = "77.7.7",
+                        Version = "7.7.7",
                         Classification = request.Classification ?? "CONFIDENTIAL",
                         RetentionPeriod = TimeSpan.FromDays(2555),
                         DigitalSignature = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -378,7 +378,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     };
                 }
 
-                var report = JsonSerializer.Deserialize<CinematicReport>(reportJson!);
+                var report = JsonSerializer.Deserialize<CinematicReport>((string)reportJson!);
                 return new CinematicReportResult
                 {
                     Success = true,
@@ -408,7 +408,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
                     var reportJson = await db.StringGetAsync($"cinematic:report:{reportId}");
                     if (reportJson.HasValue)
                     {
-                        var report = JsonSerializer.Deserialize<CinematicReport>(reportJson!);
+                        var report = JsonSerializer.Deserialize<CinematicReport>((string)reportJson!);
                         if (report != null)
                         {
                             summaries.Add(new CinematicReportSummary
@@ -438,7 +438,7 @@ namespace KoreNet.JPM.VisibilityGodMode.Services
             {
                 { "messageType", "MT103" },
                 { "senderReference", $"REF-{transactionId}" },
-                { "uetr$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
+                { "uetr", $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" },
                 { "valueDate", DateTime.UtcNow.ToString("yyyyMMdd") },
                 { "currency", "USD" },
                 { "amount", "1,000,000.00" },

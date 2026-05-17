@@ -33,7 +33,7 @@ print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
 print("=" * 80)
 
 # Get JWT token from environment
-jwt_token = os.getenv("KORENET_PROD_TOKEN")
+jwt_token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 if not jwt_token:
     # Generate fresh token
     print("\n🔑 Generating production JWT token...")
@@ -41,7 +41,7 @@ if not jwt_token:
 
     import jwt as pyjwt
 
-    JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    JWT_SECRET = os.environ["JWT_SECRET"]
 
     payload = {
         "sub": "bryan-maiden",
@@ -99,7 +99,7 @@ transfer_payload = {
 }
 
 print(f"\n📤 Transfer payload:")
-print(json.dumps(transfer_payload, indent=2))
+print(json.dumps(transfer_payload, indent=2, default=str))
 
 success = False
 for endpoint in endpoints:
@@ -121,11 +121,11 @@ for endpoint in endpoints:
             print("\n" + "=" * 80)
             print("✅ SUCCESS: 10 BTC TRANSFER EXECUTED!")
             print("=" * 80)
-            print(json.dumps(result, indent=2))
+            print(json.dumps(result, indent=2, default=str))
 
             # Save result
             with open("master_wallet_10btc_transfer_success.json", "w") as f:
-                json.dump(result, f, indent=2)
+                json.dump(result, f, indent=2, default=str)
 
             print("\n💾 Result saved to: master_wallet_10btc_transfer_success.json")
 

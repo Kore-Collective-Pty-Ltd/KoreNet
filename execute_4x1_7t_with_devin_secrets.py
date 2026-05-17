@@ -4,15 +4,16 @@ Execute 4 x 1.7 Trillion EUR S2S IBAN Transfers from Mahkota Vault to UBS Switze
 PRODUCTION MODE - Using Devin Secrets for Authentication
 """
 
-import requests
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import logging
+import os
 import time
 import uuid
-import os
 from datetime import datetime, timezone
-import logging
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -33,11 +34,9 @@ if not JWT_TOKEN:
 logger.info(f"Using JWT_BEARER from Devin secrets (length: {len(JWT_TOKEN)})")
 logger.info(f"JWT_SECRET available: {bool(JWT_SECRET)} (length: {len(JWT_SECRET)})")
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_SECRET:
 
-if not LICK_HMAC_SECRET:
-
-    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 INVESTEC_NOSTRO = "INVESTEC-NOSTRO-MARJORIE-20B"

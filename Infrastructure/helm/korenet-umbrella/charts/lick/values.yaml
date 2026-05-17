@@ -40,7 +40,7 @@ ingress:
 resources:
   limits:
     cpu: 2000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 200m
     memory: 256Mi
@@ -323,7 +323,7 @@ autoRecovery:
   resources:
     limits:
       cpu: 500m
-      memory: 512Mi
+      memory: 4Gi
     requests:
       cpu: 100m
       memory: 128Mi

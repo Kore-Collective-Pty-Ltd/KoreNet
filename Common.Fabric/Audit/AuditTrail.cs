@@ -2,19 +2,27 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Common.Fabric.Security;
 
 namespace Common.Fabric.Audit
 {
     public class AuditTrail : IAuditTrail
     {
         private readonly ILogger<AuditTrail> _logger;
-        private readonly IEncryptionService _encryption;
 
-        public AuditTrail(ILogger<AuditTrail> logger, IEncryptionService encryption)
+        public AuditTrail(ILogger<AuditTrail> logger)
         {
             _logger = logger;
-            _encryption = encryption;
+        }
+
+        public Task LogAsync(AuditEntry entry)
+        {
+            return LogAsync(entry.Action, new
+            {
+                entry.Entity,
+                entry.EntityId,
+                entry.Details,
+                entry.Timestamp
+            });
         }
 
         public async Task LogAsync(string action, object data)
@@ -28,9 +36,9 @@ namespace Common.Fabric.Audit
             };
 
             var serialized = JsonSerializer.Serialize(auditEntry);
-            var encrypted = await _encryption.EncryptAsync(serialized);
 
-            _logger.LogInformation("AUDIT: {EncryptedData}", encrypted);
+            _logger.LogInformation("AUDIT: {AuditData}", serialized);
+            await Task.CompletedTask;
         }
 
         public async Task LogSecurityEventAsync(string eventType, string userId, object details)

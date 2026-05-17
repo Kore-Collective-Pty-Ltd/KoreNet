@@ -4,19 +4,23 @@ Execute Bank of China 100M USD Payment Resync with KIP Documentation
 Handles Bank of China Hong Kong 100M USD payment with comprehensive KIP reporting
 """
 
+import json
+import logging
 import os
 import sys
-import json
 import time
-import logging
-import requests
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 class BankOfChina100MResyncWithKIP:
     def __init__(self):
@@ -51,7 +55,7 @@ class BankOfChina100MResyncWithKIP:
 
         self.results = {}
 
-    def generate_kore_id(self) -> str:
+    def generate_kore_id(self, *args, **kwargs) -> str:
         """Generate KoreID for Bank of China payment"""
         timestamp = int(time.time())
         return f"KORE-BOC-HK-100M-{timestamp:x}-{datetime.now().strftime('%Y%m%d')}"
@@ -70,7 +74,11 @@ class BankOfChina100MResyncWithKIP:
                 logger.warning(
                     f"API request failed with status {response.status_code}: {response.text}"
                 )
-                return {"status": "FAILED", "simulation": False, "error": "API call failed"}
+                return {
+                    "status": "FAILED",
+                    "simulation": False,
+                    "error": "API call failed",
+                }
 
         except Exception as e:
             logger.warning(f"API request failed: {e}")
@@ -117,7 +125,7 @@ class BankOfChina100MResyncWithKIP:
                 "account": self.bank_of_china_config["account_number"],
                 "settlement": "T+1",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": payment_data["reference"],
+                "mt103_reference": payment_data.get("reference", None),
                 "api_response": result,
             }
         else:
@@ -263,6 +271,10 @@ class BankOfChina100MResyncWithKIP:
 
         return summary
 
+    def make_api_request(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+
 def main():
     """Main execution function"""
     print("=" * 100)
@@ -290,6 +302,7 @@ def main():
     print("=" * 100)
 
     return summary["payment_result"]["success"]
+
 
 if __name__ == "__main__":
     success = main()

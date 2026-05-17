@@ -1,0 +1,169 @@
+{
+  "payments_search_uetr": {
+    "request_url": "https://api.korenet.cloud/api/payments/search/uetr/e45a9e97-44f3-40da-a518-24286dc325a7",
+    "status_code": 200,
+    "response_body": {
+      "success": true,
+      "found": true,
+      "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+      "uetrNormalized": "e45a9e9744f340daa51824286dc325a7",
+      "paymentStatus": {
+        "currentState": "SETTLED",
+        "visibilityState": "VISIBLE",
+        "customerVisible": true,
+        "fundsAvailable": true,
+        "rail": "SWIFT",
+        "settlementStatus": "CONFIRMED",
+        "latestAckStatus": "ACK_RECEIVED"
+      },
+      "receiverVisibility": {
+        "permanentlyAvailable": true,
+        "searchableByUetr": true,
+        "visibleToReceiverBank": true,
+        "receiverCanVerify": true
+      },
+      "searchedAt": "2026-04-17T23:22:29.1586350Z"
+    },
+    "elapsed_ms": 75,
+    "timestamp_utc": "2026-04-17T23:22:28Z"
+  },
+  "dashboard_search": {
+    "request_url": "https://api.korenet.cloud/api/dashboard/search-by-uetr/e45a9e97-44f3-40da-a518-24286dc325a7",
+    "status_code": 200,
+    "response_body": {
+      "found": true,
+      "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+      "trace": {
+        "reportId": "ID-20260417232229",
+        "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+        "trn": null,
+        "generatedAt": "2026-04-17T23:22:29.2353494Z",
+        "traceLevels": [
+          {
+            "level": 1,
+            "status": "Completed",
+            "hops": 2,
+            "details": "Trace level 1 completed with 2 hops"
+          },
+          {
+            "level": 2,
+            "status": "Completed",
+            "hops": 4,
+            "details": "Trace level 2 completed with 4 hops"
+          },
+          {
+            "level": 3,
+            "status": "Completed",
+            "hops": 6,
+            "details": "Trace level 3 completed with 6 hops"
+          }
+        ],
+        "traceTypes": [
+          {
+            "type": "DeepLedgerTrace",
+            "levels": [
+              3,
+              4,
+              5
+            ],
+            "status": "Completed"
+          },
+          {
+            "type": "HummingbirdTrace",
+            "levels": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "status": "Completed"
+          },
+          {
+            "type": "SniffSniffTrace",
+            "levels": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "status": "Completed"
+          },
+          {
+            "type": "DeepDownstreamTrace",
+            "status": "Completed"
+          }
+        ],
+        "paymentPath": [
+          {
+            "hop": 1,
+            "institution": "Originating Bank",
+            "bic": "SOHAROMB",
+            "timestamp": "2026-04-17T22:52:29.2353778Z"
+          },
+          {
+            "hop": 2,
+            "institution": "Correspondent Bank 1",
+            "bic": "CITIUS33",
+            "timestamp": "2026-04-17T22:57:29.2353801Z"
+          },
+          {
+            "hop": 3,
+            "institution": "Correspondent Bank 2",
+            "bic": "HSBCHKHH",
+            "timestamp": "2026-04-17T23:02:29.2353827Z"
+          },
+          {
+            "hop": 4,
+            "institution": "Beneficiary Bank",
+            "bic": "METROPHIL",
+            "timestamp": "2026-04-17T23:07:29.2353829Z"
+          }
+        ],
+        "fundLocation": {
+          "currentLocation": "Beneficiary Bank",
+          "bic": "METROPHIL",
+          "accountNumber": null,
+          "accountName": null,
+          "status": "Settled",
+          "settlementTime": "2026-04-17T23:07:29.2353834Z"
+        }
+      },
+      "searched_at": "2026-04-17T23:22:29.2353869Z"
+    },
+    "elapsed_ms": 76,
+    "timestamp_utc": "2026-04-17T23:22:28Z"
+  },
+  "railsync_tracker": {
+    "request_url": "https://api.korenet.cloud/api/v1/railsync/uetr/e45a9e97-44f3-40da-a518-24286dc325a7/tracker",
+    "status_code": 200,
+    "response_body": {
+      "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+      "rail": "SWIFT",
+      "status": "ACSC",
+      "description": "Accepted Settlement Completed",
+      "lastUpdated": "2026-04-17T23:17:29.3127475Z",
+      "trackerSource": "SWIFT_GPI_TRACKER",
+      "queriedAt": "2026-04-17T23:22:29.312746Z"
+    },
+    "elapsed_ms": 77,
+    "timestamp_utc": "2026-04-17T23:22:29Z"
+  },
+  "railsync_uv_status": {
+    "request_url": "https://api.korenet.cloud/api/v1/railsync/uv/uetr/e45a9e97-44f3-40da-a518-24286dc325a7/status",
+    "status_code": 200,
+    "response_body": {
+      "transactionId": null,
+      "version": 1,
+      "queriedAt": "2026-04-17T23:22:29.3920955Z",
+      "success": false,
+      "statusRecord": null,
+      "currentState": 0,
+      "isSpendable": false,
+      "activeHolds": null,
+      "errorCode": "UETR_NOT_FOUND",
+      "errorMessage": "UETR e45a9e97-44f3-40da-a518-24286dc325a7 not found in visibility system"
+    },
+    "elapsed_ms": 78,
+    "timestamp_utc": "2026-04-17T23:22:29Z"
+  }
+}

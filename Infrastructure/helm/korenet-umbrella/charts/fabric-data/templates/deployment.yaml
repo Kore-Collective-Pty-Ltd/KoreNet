@@ -2,23 +2,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "fabric-data.fullname" . }}
-  labels:
-    {{- include "fabric-data.labels" . | nindent 4 }}
+  labels: {{ include "fabric-data.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "fabric-data.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "fabric-data.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      labels:
-        {{- include "fabric-data.selectorLabels" . | nindent 8 }}
+      labels: {{ include "fabric-data.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -99,32 +96,53 @@ spec:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
           {{- end }}
+          {{- $hasFabricDb := false }}
+          {{- if kindIs "slice" .Values.env }}
+            {{- range .Values.env }}
+              {{- if eq .name "ConnectionStrings__FabricDb" }}
+                {{- $hasFabricDb = true }}
+            - name: MicrosoftGraph__TenantId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: MicrosoftGraph__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: MicrosoftGraph__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+              {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- if not $hasFabricDb }}
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
                   optional: true
+          {{- end }}
             - name: Encryption__Key
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
                   optional: true
-          livenessProbe:
-            tcpSocket:
-              port: grpc
-            initialDelaySeconds: 30
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 6
-          readinessProbe:
-            tcpSocket:
-              port: grpc
-            initialDelaySeconds: 10
-            periodSeconds: 5
-            timeoutSeconds: 3
-            failureThreshold: 3
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration

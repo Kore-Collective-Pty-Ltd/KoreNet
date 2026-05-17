@@ -7,7 +7,7 @@ Pairs TymeBank card with KoreNet vault using provider-agnostic KoreCard API
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict
 
 import requests
@@ -101,7 +101,7 @@ def pair_external_card() -> Dict[str, Any]:
         "bankAccount": BANK_ACCOUNT,
         "branchCode": BRANCH_CODE,
         "metadata": {
-            "pairingTimestamp": datetime.utcnow().isoformat(),
+            "pairingTimestamp": datetime.now(timezone.utc).isoformat(),
             "pairingSource": "tyme-card-pairing-script",
         },
     }
@@ -154,7 +154,7 @@ def configure_3d_secure(card_id: str) -> Dict[str, Any]:
         "enabled": True,
         "otpDeliveryMethod": "email",
         "otpEmail": CARDHOLDER_EMAIL,
-        "metadata": {"configuredTimestamp": datetime.utcnow().isoformat()},
+        "metadata": {"configuredTimestamp": datetime.now(timezone.utc).isoformat()},
     }
 
     print(f"\nConfiguring 3D Secure for card: {card_id}")
@@ -198,7 +198,7 @@ def register_funding_source(card_id: str) -> Dict[str, Any]:
         "enableAutoTopUp": True,
         "autoTopUpThreshold": 1000000,  # R1M threshold
         "autoTopUpAmount": 5000000,  # R5M auto top-up
-        "metadata": {"registeredTimestamp": datetime.utcnow().isoformat()},
+        "metadata": {"registeredTimestamp": datetime.now(timezone.utc).isoformat()},
     }
 
     print(f"\nRegistering funding source for card: {card_id}")
@@ -245,7 +245,7 @@ def set_unlimited_limits(card_id: str) -> Dict[str, Any]:
         "monthlyLimit": None,  # Unlimited
         "perTransactionLimit": None,  # Unlimited
         "metadata": {
-            "limitsSetTimestamp": datetime.utcnow().isoformat(),
+            "limitsSetTimestamp": datetime.now(timezone.utc).isoformat(),
             "limitsType": "unlimited",
         },
     }
@@ -292,7 +292,7 @@ def load_card_account(card_id: str) -> Dict[str, Any]:
         "fundingSource": "vault",
         "metadata": {
             "vaultId": VAULT_ID,
-            "loadTimestamp": datetime.utcnow().isoformat(),
+            "loadTimestamp": datetime.now(timezone.utc).isoformat(),
             "loadSource": "tyme-card-pairing-script",
         },
     }
@@ -367,11 +367,11 @@ def generate_completion_report(
     card_data: Dict[str, Any], results: Dict[str, Any]
 ) -> str:
     """Generate comprehensive completion report"""
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     report_filename = f"tyme_card_pairing_report_{timestamp}.json"
 
     report = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "operation": "TymeBank Card Pairing with KoreCard API",
         "status": "completed",
         "card": {
@@ -416,7 +416,7 @@ def main():
     print("=" * 80)
     print(f"API Base URL: {API_BASE_URL}")
     print(f"KoreCard API: {KORECARD_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
 
     if not validate_environment():
         sys.exit(1)

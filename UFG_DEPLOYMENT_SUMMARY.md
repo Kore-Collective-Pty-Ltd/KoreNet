@@ -3,7 +3,7 @@
 ## Deployment Status: ✅ COMPLETE
 
 Date: 2025-10-02  
-Version: 77.7.7  
+Version: 7.7.7  
 Cluster: akskoreneet  
 Namespace: korenet  
 PR: #798
@@ -64,7 +64,7 @@ All modules deployed with 3 replicas each (33 pods total):
 - **Framework**: .NET 9.0
 - **Environment**: Production (ASPNETCORE_ENVIRONMENT=Production)
 - **Registry**: korenetsacr.azurecr.io
-- **Image Tag**: 77.7.7
+- **Image Tag**: 7.7.7
 - **TLS Secret**: wildcardcloudcert (from korenet-kv Azure Key Vault)
 - **HTTP/2**: Enabled on all ingresses
 - **gRPC**: v2.65.0 with health checks

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
+import uuid
+from datetime import datetime, timezone
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import logging
-import json
-from datetime import datetime, timezone
-import uuid
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -29,7 +32,7 @@ OPENBANKING_URL = os.getenv(
 
 def get_auth_token():
     """Retrieve production token with better error handling"""
-    token = os.getenv("KORENET_PROD_TOKEN")
+    token = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
     if not token:
         logger.error("Missing KORENET_PROD_TOKEN environment variable")
         logger.info("To obtain token, run:")
@@ -70,7 +73,7 @@ def release_escrow():
     logger.info(f"   Bank: NCBA Bank Uganda ({payload['destination']['bank_code']})")
     logger.info(f"   Account: {payload['destination']['account']}")
     logger.info(f"   Amount: ${payload['amount']:,.2f} {payload['currency']}")
-    logger.info(f"   Reference: {payload['reference']}")
+    logger.info(f"   Reference: {payload.get('reference', '')}")
 
     session = requests.Session()
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
@@ -254,10 +257,61 @@ def generate_confirmation(escrow_result, pairing_id, transfer_result):
 
     filename = f"4one7_uganda_rtgs_confirmation_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
-        json.dump(confirmation, f, indent=2)
+        json.dump(confirmation, f, indent=2, default=str)
 
     logger.info(f"📄 Confirmation saved: {filename}")
     return filename
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
 
 
 if __name__ == "__main__":
@@ -290,3 +344,16 @@ if __name__ == "__main__":
         logger.error("❌ Transfer failed - Contact Command Center")
         logger.error(f"Error details: {str(e)}")
         sys.exit(1)
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        logger.info(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        logger.error(f"Production rail submission failed: {e}")
+        raise

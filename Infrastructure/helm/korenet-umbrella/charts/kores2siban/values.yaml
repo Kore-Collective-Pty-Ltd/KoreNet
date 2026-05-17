@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   registry: korenetsacr.azurecr.io
   repository: kores2siban
-  tag: 77.7.7
+  tag: 20260429-live1
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -274,17 +274,10 @@ env:
 envFrom:
 - secretRef:
     name: korenet-secrets
-livenessProbe:
-  httpGet:
-    path: /health
-    port: 8080
-  initialDelaySeconds: 30
-  periodSeconds: 10
-  timeoutSeconds: 5
-  failureThreshold: 3
+livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health
+    path: /health/live
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5

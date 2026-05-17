@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_TXN-ACH-30K-REG-20260417004755_20260417_004758",
+    "timestamp": "2026-04-17T00:47:58.332420+00:00Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "TXN-ACH-30K-REG-20260417004755",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "trn": "TRN20260417004758",
+    "amount": "USD 30,000.00",
+    "beneficiary": "Leslie Peck Vierheilig",
+    "beneficiary_account": "0213393650",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20260417004758\n:23B:CRED\n:32A:260417USD30000.00\n:50K:Bryan Maiden\n:52A:WFBIUS6S\n:57A:UPNBUS44\n:59:/0213393650\nLeslie Peck Vierheilig\n:70:/KORE/KORE-ACH-04172655/FFFB-65BB\n/UETR/902a8028-da65-4c57-b514-524a2c4ff3d5\n/PID/TXN-ACH-30K-REG-20260417004755\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260417-85425B",
+    "settlement_tx_id": "KESF-20260417-D0B33322"
+  },
+  "compliance": {
+    "certificate": "CC-20260417-85425B",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "902a8028-da65-4c57-b514-524a2c4ff3d5",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2026-04-17T00:47:58.332336+00:00Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-ACH-04172655/FFFB-65BB"
+  },
+  "assurance": {
+    "release_id": "REL-20260417004758",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

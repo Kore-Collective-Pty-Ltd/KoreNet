@@ -6,12 +6,12 @@ metadata:
   labels:
     app: iot-rfid-dashboard
     component: frontend
-    version: "77.7.7"
+    version: "7.7.7"
 data:
   config.json: |
     {
       "appName": "IoT/RFID Commodity Tracking Dashboard",
-      "version": "77.7.7",
+      "version": "7.7.7",
       "apiBaseUrl": "https://iot-rfid.korenet.cloud/api/v1",
       "websocketUrl": "wss://iot-rfid.korenet.cloud/ws",
       "grpcUrl": "grpc://iot-rfid.korenet.cloud:50051",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 DEEP ROOT DOWNSTREAM TRACE & DEEP LEDGER TRACE L4/L5
-$29,000,000.00 USD TO LANTIC (ATLANTICO) - V77.7.7 LOCKED
+$29,000,000.00 USD TO LANTIC (ATLANTICO) - V7.7.7 LOCKED
 
 Comprehensive 11-page deep root trace with:
 - Hummingbird Trace (L1-L6) Maximum Detail
@@ -268,7 +268,7 @@ def build_story(styles, table_style):
     # PAGE 1: TITLE PAGE - TRANSACTION SUMMARY
     # ============================================================================
     story.append(Paragraph('DEEP ROOT TRACE DOWNSTREAM & DEEP LEDGER TRACE L4/L5', styles['SectionTitle']))
-    story.append(Paragraph(f"${TX['amount']} USD TO {TX['beneficiary_name']} - V77.7.7 LOCKED", styles['SubHeader']))
+    story.append(Paragraph(f"${TX['amount']} USD TO {TX['beneficiary_name']} - V7.7.7 LOCKED", styles['SubHeader']))
     story.append(Spacer(1, 0.05 * inch))
     story.append(_uetr_banner())
     story.append(Spacer(1, 0.1 * inch))
@@ -801,7 +801,7 @@ def generate_pdf(output_path: str) -> str:
 if __name__ == "__main__":
     print("=" * 80)
     print("DEEP ROOT TRACE DOWNSTREAM & DEEP LEDGER TRACE L4/L5")
-    print(f"$29,000,000.00 USD TO LANTIC (ATLANTICO) - V77.7.7 LOCKED")
+    print(f"$29,000,000.00 USD TO LANTIC (ATLANTICO) - V7.7.7 LOCKED")
     print(f"CAPITEC BANK LIMITED - SENDER BRANDED")
     print("=" * 80)
 
@@ -814,7 +814,7 @@ if __name__ == "__main__":
     result = generate_pdf(output_path)
 
     print(f"\nDeep Root Trace Generated: {result}")
-    print(f"Pages: 11 (V77.7.7 Locked)")
+    print(f"Pages: 11 (V7.7.7 Locked)")
     print(f"Sender Branding: CAPITEC BANK LIMITED ({CAPITEC_COLOR})")
     print(f"Beneficiary: {TX['beneficiary_name']} at {TX['beneficiary_bank']} ({TX['beneficiary_swift']})")
     print(f"Amount: {TX['formatted_amount']}")

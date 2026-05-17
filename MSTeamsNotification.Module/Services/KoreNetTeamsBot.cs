@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Teams;
 using Microsoft.Bot.Connector.Authentication;
@@ -16,19 +17,48 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly ITeamsNotificationService _notificationService;
     private readonly PersonaRouter _personaRouter;
     private readonly IConversationalAIService _aiService;
+    private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
         IConfiguration configuration,
         ITeamsNotificationService notificationService,
         PersonaRouter personaRouter,
-        IConversationalAIService aiService)
+        IConversationalAIService aiService,
+        NcdCardInvokeHandler? ncdCardInvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
         _notificationService = notificationService;
         _personaRouter = personaRouter;
         _aiService = aiService;
+        _ncdCardInvokeHandler = ncdCardInvokeHandler;
+    }
+
+    /// <summary>
+    /// Routes adaptive-card <c>Action.Execute</c> invokes
+    /// (delivered by Teams as <c>adaptiveCard/action</c> invoke activities)
+    /// through <see cref="NcdCardInvokeHandler"/> so the NCD issuance
+    /// <c>Log call with GBCC/Ops/Treasury Ops</c> buttons reach the Linear
+    /// ticket service and reply into the same Teams thread.
+    /// </summary>
+    protected override async Task<InvokeResponse> OnInvokeActivityAsync(
+        ITurnContext<IInvokeActivity> turnContext,
+        CancellationToken cancellationToken)
+    {
+        if (_ncdCardInvokeHandler is not null)
+        {
+            var handled = await _ncdCardInvokeHandler
+                .TryHandleAsync(turnContext, cancellationToken)
+                .ConfigureAwait(false);
+            if (handled is not null)
+            {
+                return handled;
+            }
+        }
+
+        return await base.OnInvokeActivityAsync(turnContext, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     protected override async Task OnMessageActivityAsync(ITurnContext<IMessageActivity> turnContext, CancellationToken cancellationToken)

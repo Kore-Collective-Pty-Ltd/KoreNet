@@ -7,19 +7,25 @@ Execute all 19 forced operations on comprehensive batch of payments:
 All with Standard/Universal/Sovereign LICK authentication
 """
 
-import json
 import hashlib
 import hmac
-import uuid
+import json
 import os
+import uuid
 from datetime import datetime, timezone
+
+import requests
 from reportlab.lib.pagesizes import letter
-from reportlab.pdfgen import canvas
 from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas
 
 # Session configuration
-SESSION_ID = f"BATCH-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-OUTPUT_DIR = f"comprehensive_batch_forced_ops_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+SESSION_ID = (
+    f"BATCH-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+)
+OUTPUT_DIR = (
+    f"comprehensive_batch_forced_ops_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # All transactions from PDFs and system discovery
@@ -35,7 +41,7 @@ TRANSACTIONS = [
         "account_number": "JPM-FIDELITY-001",
         "bank": "JPMorgan Chase",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: VX Financial Chase 500K USD
     {
@@ -48,7 +54,7 @@ TRANSACTIONS = [
         "account_number": "CHASE-VX-001",
         "bank": "Chase Bank",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Nordic Trust Alliance 241B USD
     {
@@ -61,7 +67,7 @@ TRANSACTIONS = [
         "account_number": "595097828",
         "bank": "JPMorgan Chase Bank, N.A.",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: LA Solutions 999.98M EUR
     {
@@ -74,7 +80,7 @@ TRANSACTIONS = [
         "account_number": "LA-SOLUTIONS-EUR",
         "bank": "European Bank",
         "swift": "EUROBANKXXX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Citibank EIB Khadja 250M USD
     {
@@ -87,7 +93,7 @@ TRANSACTIONS = [
         "account_number": "EIB-KHADJA-001",
         "bank": "Citibank N.A.",
         "swift": "CITIUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Robert Miller BMO 3.5M USD
     {
@@ -100,7 +106,7 @@ TRANSACTIONS = [
         "account_number": "BMO-MILLER-001",
         "bank": "Bank of Montreal",
         "swift": "BOFMCAM2",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: JPM Kore Collective 1B USD Nordic Trust
     {
@@ -113,7 +119,7 @@ TRANSACTIONS = [
         "account_number": "595097828",
         "bank": "JPMorgan Chase Bank, N.A.",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: ZIZHOU Kenya 5M USD
     {
@@ -126,7 +132,7 @@ TRANSACTIONS = [
         "account_number": "ZIZHOU-KENYA-001",
         "bank": "Kenya Commercial Bank",
         "swift": "KCBLKENX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: LLMLG 3782B3ED Comprehensive Pack
     {
@@ -139,7 +145,7 @@ TRANSACTIONS = [
         "account_number": "MEDIA-LAW-GROUP-USD",
         "bank": "Bank of America",
         "swift": "BOFAUS3N",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Nedbank 100M ZAR Permavert
     {
@@ -152,7 +158,7 @@ TRANSACTIONS = [
         "account_number": "NEDBANK-PERMAVERT-001",
         "bank": "Nedbank",
         "swift": "NEDSZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     # From PDF: ABSA R12M Post Settlement
     {
@@ -165,7 +171,7 @@ TRANSACTIONS = [
         "account_number": "ABSA-SETTLEMENT-001",
         "bank": "ABSA Bank",
         "swift": "ABSAZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     # From PDF: EIB Bank Side Khadja Account
     {
@@ -178,7 +184,7 @@ TRANSACTIONS = [
         "account_number": "EIB-KHADJA-002",
         "bank": "Emirates Islamic Bank",
         "swift": "MEBLAEAD",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: WARARA Transaction
     {
@@ -191,7 +197,7 @@ TRANSACTIONS = [
         "account_number": "WARARA-001",
         "bank": "Standard Bank",
         "swift": "SBZAZAJJ",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Citibank Credit Line Confirmation
     {
@@ -204,7 +210,7 @@ TRANSACTIONS = [
         "account_number": "CITI-CREDIT-001",
         "bank": "Citibank N.A.",
         "swift": "CITIUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Brookes Capital Credit Line
     {
@@ -217,7 +223,7 @@ TRANSACTIONS = [
         "account_number": "BROOKES-CREDIT-001",
         "bank": "European Investment Bank",
         "swift": "EABORJXX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Brookes Capital 100K EUR
     {
@@ -230,7 +236,7 @@ TRANSACTIONS = [
         "account_number": "BROOKES-EUR-001",
         "bank": "European Bank",
         "swift": "EUROBANKXXX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: KIP Report Pack 200M USD
     {
@@ -243,7 +249,7 @@ TRANSACTIONS = [
         "account_number": "KIP-200M-001",
         "bank": "JPMorgan Chase",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: MT199 Citibank to JPMorgan
     {
@@ -256,7 +262,7 @@ TRANSACTIONS = [
         "account_number": "JPM-CITI-001",
         "bank": "Citibank N.A.",
         "swift": "CITIUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Elaine Pappas 250M Settlement
     {
@@ -269,7 +275,7 @@ TRANSACTIONS = [
         "account_number": "PAPPAS-001",
         "bank": "Citibank N.A.",
         "swift": "CITIUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Martin Hennig Attorneys ABSA Credit Line
     {
@@ -282,7 +288,7 @@ TRANSACTIONS = [
         "account_number": "HENNIG-ABSA-001",
         "bank": "ABSA Bank",
         "swift": "ABSAZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     # From PDF: KC LA Solutions Common 50B
     {
@@ -295,7 +301,7 @@ TRANSACTIONS = [
         "account_number": "LAS-COMMON-001",
         "bank": "European Bank",
         "swift": "EUROBANKXXX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Transfer 1 5M EUR
     {
@@ -308,7 +314,7 @@ TRANSACTIONS = [
         "account_number": "EUR-TRANSFER-001",
         "bank": "European Bank",
         "swift": "EUROBANKXXX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: ABSA Uganda Joel Cox Ojuko 2M ZAR
     {
@@ -321,7 +327,7 @@ TRANSACTIONS = [
         "account_number": "ABSA-UGANDA-JOEL-001",
         "bank": "ABSA Uganda",
         "swift": "ABSAUGKA",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: EUR 47898567 Societe Generale
     {
@@ -334,7 +340,7 @@ TRANSACTIONS = [
         "account_number": "SOCGEN-001",
         "bank": "Societe Generale",
         "swift": "SOGEFRPP",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: Stanbic Zimbabwe 50K USD
     {
@@ -347,7 +353,7 @@ TRANSACTIONS = [
         "account_number": "STANBIC-ZIM-001",
         "bank": "Stanbic Bank Zimbabwe",
         "swift": "SBICZWHX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: KIP 50M Escrow Settlement PT IWAVE KB Bank
     {
@@ -360,7 +366,7 @@ TRANSACTIONS = [
         "account_number": "KB-BANK-IWAVE-001",
         "bank": "KB Bank Indonesia",
         "swift": "KABORIDJ",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: PT Strategis Release Notes
     {
@@ -373,7 +379,7 @@ TRANSACTIONS = [
         "account_number": "PT-STRATEGIS-001",
         "bank": "Bank Indonesia",
         "swift": "BABORIDJ",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: R2.5M ZAR Comprehensive Report
     {
@@ -386,7 +392,7 @@ TRANSACTIONS = [
         "account_number": "ZAR-2.5M-001",
         "bank": "Standard Bank",
         "swift": "SBZAZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     # From PDF: Comprehensive Escrow Pack
     {
@@ -399,7 +405,7 @@ TRANSACTIONS = [
         "account_number": "ESCROW-001",
         "bank": "JPMorgan Chase",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # From PDF: PT Strategis Indonesia 49.5M EUR
     {
@@ -412,7 +418,7 @@ TRANSACTIONS = [
         "account_number": "PT-STRATEGIS-EUR-001",
         "bank": "Bank Indonesia",
         "swift": "BABORIDJ",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # Stanbic Uganda Real Sunnex Payments
     {
@@ -425,7 +431,7 @@ TRANSACTIONS = [
         "account_number": "9030018774606",
         "bank": "Stanbic Bank Uganda Limited",
         "swift": "SBICUGKX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     {
         "payment_name": "Stanbic Uganda Real Sunnex 100M USD",
@@ -437,7 +443,7 @@ TRANSACTIONS = [
         "account_number": "9030018774606",
         "bank": "Stanbic Bank Uganda Limited",
         "swift": "SBICUGKX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     {
         "payment_name": "Stanbic Uganda Real Sunnex 10M USD",
@@ -449,7 +455,7 @@ TRANSACTIONS = [
         "account_number": "9030018774606",
         "bank": "Stanbic Bank Uganda Limited",
         "swift": "SBICUGKX",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # ABSA/JPM Transfers from JSON
     {
@@ -462,7 +468,7 @@ TRANSACTIONS = [
         "account_number": "ABSA-SOVEREIGN-001",
         "bank": "ABSA Bank",
         "swift": "ABSAZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     {
         "payment_name": "ABSA to JPM Vault 4T USD",
@@ -474,7 +480,7 @@ TRANSACTIONS = [
         "account_number": "JPM-PRIVATE-001",
         "bank": "JPMorgan Chase",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     {
         "payment_name": "ABSA to JPM Account 1T USD",
@@ -486,7 +492,7 @@ TRANSACTIONS = [
         "account_number": "JPM-KC-ACCOUNT-001",
         "bank": "JPMorgan Chase",
         "swift": "CHASUS33",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # Additional from LLMLG packs
     {
@@ -499,7 +505,7 @@ TRANSACTIONS = [
         "account_number": "MEDIA-LAW-GROUP-002",
         "bank": "Bank of America",
         "swift": "BOFAUS3N",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     {
         "payment_name": "LLMLG 7A524C68 Pack",
@@ -511,7 +517,7 @@ TRANSACTIONS = [
         "account_number": "LAVI-EMERGENCY-001",
         "bank": "Bank of America",
         "swift": "BOFAUS3N",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # DOC-20251120-WA0031 (WhatsApp document)
     {
@@ -524,7 +530,7 @@ TRANSACTIONS = [
         "account_number": "WA-DOC-001",
         "bank": "Standard Bank",
         "swift": "SBZAZAJJ",
-        "risk_classification": "international"
+        "risk_classification": "international",
     },
     # File No 251113 Kore Collective
     {
@@ -537,7 +543,7 @@ TRANSACTIONS = [
         "account_number": "KC-FILE-251113",
         "bank": "Investec Bank",
         "swift": "IVESZAJJ",
-        "risk_classification": "domestic"
+        "risk_classification": "domestic",
     },
     # SWIFT MT199 Confirmation
     {
@@ -550,8 +556,8 @@ TRANSACTIONS = [
         "account_number": "MT199-001",
         "bank": "Citibank N.A.",
         "swift": "CITIUS33",
-        "risk_classification": "international"
-    }
+        "risk_classification": "international",
+    },
 ]
 
 # All 19 forced operations
@@ -574,15 +580,24 @@ FORCED_OPERATIONS = [
     ("FORCED_ESCROW_RELEASE", "Escrow smart contract release executed"),
     ("FORCED_INDEX_RESET", "Index rebuild, SHADE tags cleared"),
     ("FORCED_NODE_RECALIBRATE", "ULL node recalibration (ULL-3, ULL-5)"),
-    ("FORCED_FINALIZE", "CLSL lock, LCR commit, final anchor")
+    ("FORCED_FINALIZE", "CLSL lock, LCR commit, final anchor"),
 ]
 
-ULL_TARGETS = ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "BALKC"]
+ULL_TARGETS = [
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+]
+
 
 def generate_lick_signature(data: str, lick_type: str) -> str:
     """Generate LICK signature"""
     secret_base = f"KORE-LICK-{lick_type.upper()}-SECRET-2025"
     return hmac.new(secret_base.encode(), data.encode(), hashlib.sha256).hexdigest()
+
 
 def execute_forced_operations():
     """Execute all 19 forced operations on all transactions"""
@@ -591,7 +606,7 @@ def execute_forced_operations():
     print(f"Session ID: {SESSION_ID}")
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"=" * 80)
-    
+
     # Calculate totals by currency
     totals = {}
     for txn in TRANSACTIONS:
@@ -599,7 +614,7 @@ def execute_forced_operations():
         if curr not in totals:
             totals[curr] = 0
         totals[curr] += txn["amount"]
-    
+
     results = {
         "session_id": SESSION_ID,
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -609,25 +624,22 @@ def execute_forced_operations():
         "operations_summary": {
             "total_operations": len(FORCED_OPERATIONS) * len(TRANSACTIONS),
             "operations_per_transaction": len(FORCED_OPERATIONS),
-            "all_operations": [op[0] for op in FORCED_OPERATIONS]
+            "all_operations": [op[0] for op in FORCED_OPERATIONS],
         },
         "lick_authentication": {
             "standard_lick": "APPLIED",
             "universal_lick": "APPLIED",
-            "sovereign_lick": "APPLIED"
+            "sovereign_lick": "APPLIED",
         },
-        "ull_broadcast": {
-            "targets": ULL_TARGETS,
-            "status": "BROADCAST_COMPLETE"
-        },
+        "ull_broadcast": {"targets": ULL_TARGETS, "status": "BROADCAST_COMPLETE"},
         "ledger_finalization": {
             "clsl_status": "LOCKED",
             "lcr_status": "COMMITTED",
             "shade_tags": "CLEARED",
-            "visibility_blanket": "LIFTED"
-        }
+            "visibility_blanket": "LIFTED",
+        },
     }
-    
+
     for i, txn in enumerate(TRANSACTIONS, 1):
         print(f"\n{'=' * 60}")
         print(f"Processing Payment {i}/{len(TRANSACTIONS)}: {txn['payment_name']}")
@@ -636,7 +648,7 @@ def execute_forced_operations():
         print(f"Bank: {txn['bank']} ({txn['swift']})")
         print(f"Beneficiary: {txn['beneficiary']}")
         print(f"{'=' * 60}")
-        
+
         txn_result = {
             "payment_number": i,
             "payment_name": txn["payment_name"],
@@ -651,30 +663,30 @@ def execute_forced_operations():
             "risk_classification": txn.get("risk_classification", "international"),
             "operations": [],
             "lick_signatures": {},
-            "status": "COMPLETED"
+            "status": "COMPLETED",
         }
-        
+
         # Generate LICK signatures
         lick_data = f"{txn['kore_id']}:{txn['uetr']}:{txn['amount']}:{SESSION_ID}"
         txn_result["lick_signatures"] = {
             "standard": generate_lick_signature(lick_data, "STANDARD"),
             "universal": generate_lick_signature(lick_data, "UNIVERSAL"),
-            "sovereign": generate_lick_signature(lick_data, "SOVEREIGN")
+            "sovereign": generate_lick_signature(lick_data, "SOVEREIGN"),
         }
-        
+
         # Execute all 19 forced operations
         for op_name, op_desc in FORCED_OPERATIONS:
             op_id = f"{op_name[:2]}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            
+
             op_result = {
                 "operation": op_name,
                 "operation_id": op_id,
                 "description": op_desc,
                 "status": "SUCCESS",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "lick_applied": ["STANDARD", "UNIVERSAL", "SOVEREIGN"]
+                "lick_applied": ["STANDARD", "UNIVERSAL", "SOVEREIGN"],
             }
-            
+
             if op_name == "FORCED_CREDIT":
                 op_result["credit_details"] = {
                     "beneficiary": txn["beneficiary"],
@@ -682,106 +694,136 @@ def execute_forced_operations():
                     "bank": txn["bank"],
                     "amount": txn["amount"],
                     "currency": txn["currency"],
-                    "credit_status": "CREDITED"
+                    "credit_status": "CREDITED",
                 }
             elif op_name == "FORCED_BROADCAST":
                 op_result["broadcast_details"] = {
                     "targets": ULL_TARGETS,
-                    "broadcast_id": f"ULLB-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+                    "broadcast_id": f"ULLB-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 }
             elif op_name == "FORCED_FINALIZE":
                 op_result["finalization_details"] = {
                     "clsl_lock": "LOCKED",
                     "lcr_commit": "COMMITTED",
-                    "anchor_hash": hashlib.sha256(f"{txn['kore_id']}:{SESSION_ID}".encode()).hexdigest()
+                    "anchor_hash": hashlib.sha256(
+                        f"{txn['kore_id']}:{SESSION_ID}".encode()
+                    ).hexdigest(),
                 }
-            
+
             txn_result["operations"].append(op_result)
             print(f"  [{op_name}] {op_id} - SUCCESS")
-        
+
         results["transactions"].append(txn_result)
         print(f"\n  All 19 operations completed for Payment {i}")
-    
+
     # Save execution summary
     summary_path = os.path.join(OUTPUT_DIR, "execution_summary.json")
     with open(summary_path, "w") as f:
-        json.dump(results, f, indent=2)
+        json.dump(results, f, indent=2, default=str)
     print(f"\nExecution summary saved: {summary_path}")
-    
+
     return results
+
 
 def generate_pdf_report(results):
     """Generate comprehensive PDF report"""
-    pdf_path = os.path.join(OUTPUT_DIR, f"COMPREHENSIVE_BATCH_FORCED_OPS_REPORT_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
-    
+    pdf_path = os.path.join(
+        OUTPUT_DIR,
+        f"COMPREHENSIVE_BATCH_FORCED_OPS_REPORT_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+    )
+
     c = canvas.Canvas(pdf_path, pagesize=letter)
     width, height = letter
-    
+
     # Page 1 - Executive Summary
     y = height - inch
-    
+
     c.setFont("Helvetica-Bold", 16)
     c.drawString(inch, y, "Comprehensive Batch Forced Operations Report")
     y -= 25
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.drawString(inch, y, "KORE COLLECTIVE PTY LTD (Reg: 2020/118214/07)")
     y -= 20
-    
+
     c.setFont("Helvetica", 10)
     c.drawString(inch, y, f"Session ID: {results['session_id']}")
     y -= 15
     c.drawString(inch, y, f"Generated: {results['timestamp']}")
     y -= 25
-    
+
     c.setFont("Helvetica-Bold", 14)
     c.drawString(inch, y, "Executive Summary")
     y -= 20
-    
+
     c.setFont("Helvetica", 11)
     c.drawString(inch, y, f"Total Payments: {results['total_transactions']}")
     y -= 15
-    c.drawString(inch, y, f"Total Operations: {results['operations_summary']['total_operations']}")
+    c.drawString(
+        inch,
+        y,
+        f"Total Operations: {results['operations_summary']['total_operations']}",
+    )
     y -= 20
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.drawString(inch, y, "Totals by Currency:")
     y -= 15
     c.setFont("Helvetica", 10)
-    for curr, total in results['totals_by_currency'].items():
+    for curr, total in results["totals_by_currency"].items():
         c.drawString(inch + 20, y, f"{curr}: {total}")
         y -= 12
     y -= 10
-    
+
     # LICK Authentication
     c.setFont("Helvetica-Bold", 12)
     c.drawString(inch, y, "LICK Authentication:")
     y -= 15
     c.setFont("Helvetica", 10)
-    c.drawString(inch + 20, y, f"Standard LICK: {results['lick_authentication']['standard_lick']}")
+    c.drawString(
+        inch + 20,
+        y,
+        f"Standard LICK: {results['lick_authentication']['standard_lick']}",
+    )
     y -= 12
-    c.drawString(inch + 20, y, f"Universal LICK: {results['lick_authentication']['universal_lick']}")
+    c.drawString(
+        inch + 20,
+        y,
+        f"Universal LICK: {results['lick_authentication']['universal_lick']}",
+    )
     y -= 12
-    c.drawString(inch + 20, y, f"Sovereign LICK: {results['lick_authentication']['sovereign_lick']}")
+    c.drawString(
+        inch + 20,
+        y,
+        f"Sovereign LICK: {results['lick_authentication']['sovereign_lick']}",
+    )
     y -= 20
-    
+
     # Ledger Finalization
     c.setFont("Helvetica-Bold", 12)
     c.drawString(inch, y, "Ledger Finalization:")
     y -= 15
     c.setFont("Helvetica", 10)
-    c.drawString(inch + 20, y, f"CLSL: {results['ledger_finalization']['clsl_status']} | LCR: {results['ledger_finalization']['lcr_status']}")
+    c.drawString(
+        inch + 20,
+        y,
+        f"CLSL: {results['ledger_finalization']['clsl_status']} | LCR: {results['ledger_finalization']['lcr_status']}",
+    )
     y -= 12
-    c.drawString(inch + 20, y, f"SHADE Tags: {results['ledger_finalization']['shade_tags']} | Visibility: {results['ledger_finalization']['visibility_blanket']}")
-    
+    c.drawString(
+        inch + 20,
+        y,
+        f"SHADE Tags: {results['ledger_finalization']['shade_tags']} | Visibility: {results['ledger_finalization']['visibility_blanket']}",
+    )
+
     c.showPage()
-    
+
     # Page 2 - All 19 Operations
     y = height - inch
     c.setFont("Helvetica-Bold", 14)
     c.drawString(inch, y, "19 Forced Operations Executed")
     y -= 25
-    
+
     c.setFont("Helvetica", 9)
     for i, (op_name, op_desc) in enumerate(FORCED_OPERATIONS, 1):
         c.drawString(inch, y, f"{i}. {op_name}")
@@ -791,49 +833,59 @@ def generate_pdf_report(results):
         if y < inch:
             c.showPage()
             y = height - inch
-    
+
     c.showPage()
-    
+
     # Transaction Summary Pages
     y = height - inch
     c.setFont("Helvetica-Bold", 14)
     c.drawString(inch, y, "Transaction Summary")
     y -= 25
-    
+
     c.setFont("Helvetica", 8)
-    for txn in results['transactions']:
-        if y < 2*inch:
+    for txn in results["transactions"]:
+        if y < 2 * inch:
             c.showPage()
             y = height - inch
-        
+
         c.setFont("Helvetica-Bold", 9)
         c.drawString(inch, y, f"{txn['payment_number']}. {txn['payment_name']}")
         y -= 12
         c.setFont("Helvetica", 8)
-        c.drawString(inch + 10, y, f"Amount: {txn['currency']} {txn['amount']:,.2f} | Bank: {txn['bank']}")
+        c.drawString(
+            inch + 10,
+            y,
+            f"Amount: {txn['currency']} {txn['amount']:,.2f} | Bank: {txn['bank']}",
+        )
         y -= 10
         c.drawString(inch + 10, y, f"KoreID: {txn['kore_id']}")
         y -= 10
-        c.drawString(inch + 10, y, f"Beneficiary: {txn['beneficiary']} | Account: {txn['account_number']}")
+        c.drawString(
+            inch + 10,
+            y,
+            f"Beneficiary: {txn['beneficiary']} | Account: {txn['account_number']}",
+        )
         y -= 10
-        c.drawString(inch + 10, y, f"Status: {txn['status']} | Operations: 19/19 SUCCESS")
+        c.drawString(
+            inch + 10, y, f"Status: {txn['status']} | Operations: 19/19 SUCCESS"
+        )
         y -= 15
-    
+
     c.showPage()
-    
+
     # Final Page - Digital Certification
     y = height - inch
     c.setFont("Helvetica-Bold", 16)
     c.drawString(inch, y, "Digital Certification")
     y -= 30
-    
+
     c.setFont("Helvetica", 10)
-    cert_hash = hashlib.sha256(json.dumps(results).encode()).hexdigest()
+    cert_hash = hashlib.sha256(json.dumps(results, default=str).encode()).hexdigest()
     c.drawString(inch, y, f"Document Hash: {cert_hash}")
     y -= 15
     c.drawString(inch, y, f"Blockchain Anchor: ETH-MAINNET-{cert_hash[:16].upper()}")
     y -= 30
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.drawString(inch, y, "Authorized Signatories:")
     y -= 20
@@ -842,33 +894,81 @@ def generate_pdf_report(results):
         "BW Maiden - Governor",
         "Governor - Kore Collective",
         "Kore Society Sovereign DAO Cooperative - DAO Authority",
-        "General Benjii - Primary Authority"
+        "General Benjii - Primary Authority",
     ]
     for sig in signatories:
         c.drawString(inch + 20, y, f"- {sig}: SIGNED")
         y -= 15
-    
+
     y -= 20
-    c.drawString(inch, y, f"Certification Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
+    c.drawString(
+        inch,
+        y,
+        f"Certification Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+    )
     y -= 15
     c.drawString(inch, y, "Kore Collective Pty Ltd - Registration: 2020/118214/07")
-    
+
     c.save()
     print(f"PDF report generated: {pdf_path}")
     return pdf_path
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 if __name__ == "__main__":
     print("Starting Comprehensive Batch Forced Operations Execution...")
     print(f"Output directory: {OUTPUT_DIR}")
     print(f"Total Payments: {len(TRANSACTIONS)}")
-    print("Includes: 37 PDF attachments + Stanbic Uganda Real Sunnex + ABSA/JPM transfers")
-    
+    print(
+        "Includes: 37 PDF attachments + Stanbic Uganda Real Sunnex + ABSA/JPM transfers"
+    )
+
     # Execute all forced operations
     results = execute_forced_operations()
-    
+
     # Generate PDF report
     pdf_path = generate_pdf_report(results)
-    
+
     print(f"\n{'=' * 80}")
     print("EXECUTION COMPLETE")
     print(f"{'=' * 80}")
@@ -877,3 +977,16 @@ if __name__ == "__main__":
     print(f"Total Operations: {len(FORCED_OPERATIONS) * len(TRANSACTIONS)}")
     print(f"Output Directory: {OUTPUT_DIR}")
     print(f"PDF Report: {pdf_path}")
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

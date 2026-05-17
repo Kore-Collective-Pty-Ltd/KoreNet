@@ -18,6 +18,8 @@ namespace Common.Fabric.Security
         private readonly string[] _trustedCidrs;
         private readonly bool _universalMtlsEnabled;
         private readonly HashSet<string> _superadminFingerprints;
+        private readonly bool _enabled;
+        private readonly DateTime? _disabledUntil;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
@@ -31,6 +33,14 @@ namespace Common.Fabric.Security
             _trustedCidrs = configuration.GetSection("ZeroTrust:TrustedCIDRs").Get<string[]>()
                 ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
             _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
+            _enabled = configuration.GetValue<bool>("ZeroTrust:Enabled", true);
+
+            var disabledUntilRaw = configuration.GetValue<string>("ZeroTrust:DisabledUntil");
+            if (!string.IsNullOrEmpty(disabledUntilRaw)
+                && DateTime.TryParse(disabledUntilRaw, null, System.Globalization.DateTimeStyles.RoundtripKind, out var parsedUntil))
+            {
+                _disabledUntil = parsedUntil.ToUniversalTime();
+            }
 
             _superadminFingerprints = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var trustedCerts = configuration.GetSection("ZeroTrust:mTLS:TrustedCertificates").GetChildren();
@@ -49,6 +59,17 @@ namespace Common.Fabric.Security
         public async Task InvokeAsync(HttpContext context)
         {
             var requestId = Guid.NewGuid().ToString("N");
+
+            // Honour kill-switch: Enabled=false OR DisabledUntil future timestamp
+            if (!_enabled || (_disabledUntil.HasValue && DateTime.UtcNow < _disabledUntil.Value))
+            {
+                _logger.LogWarning(
+                    "ZeroTrust BYPASSED (disabled). DisabledUntil: {Until}, RequestId: {RequestId}, Path: {Path}",
+                    _disabledUntil?.ToString("u") ?? "permanent",
+                    requestId, context.Request.Path);
+                await _next(context);
+                return;
+            }
 
             var isValid = await ValidateRequestAsync(context, requestId);
             if (!isValid)
@@ -134,7 +155,14 @@ namespace Common.Fabric.Security
             }
 
             // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            // Also check X-Real-IP / X-Forwarded-For set by nginx ingress for external clients
             var clientIp = context.Connection.RemoteIpAddress;
+            var realIpHeader = context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                            ?? context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
+            if (!string.IsNullOrEmpty(realIpHeader) && IPAddress.TryParse(realIpHeader, out var forwardedIp))
+            {
+                clientIp = forwardedIp;
+            }
             if (clientIp != null && IsInTrustedCidr(clientIp))
             {
                 await _security.LogSecurityEventAsync(
@@ -275,7 +303,14 @@ namespace Common.Fabric.Security
             }
 
             // Allow requests from trusted cluster CIDRs (AKS internal pod/node traffic)
+            // Also check X-Real-IP / X-Forwarded-For set by nginx ingress for external clients
             var clientIp = context.Connection.RemoteIpAddress;
+            var realIpHeader = context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                            ?? context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
+            if (!string.IsNullOrEmpty(realIpHeader) && IPAddress.TryParse(realIpHeader, out var forwardedIp))
+            {
+                clientIp = forwardedIp;
+            }
             if (clientIp != null && IsInTrustedCidr(clientIp))
             {
                 return true;

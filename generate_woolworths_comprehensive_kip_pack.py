@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
-JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
 
 # Payment Details
 TRANSFER_ID = "b64d8a08-6662-4d24-801e-7ccefd7227d7"

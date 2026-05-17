@@ -1,3 +1,5 @@
+import requests
+
 #!/usr/bin/env python3
 """
 Execute 50,000 ZAR payment to BW Maiden using gRPC Fabric with LICK authentication
@@ -66,7 +68,7 @@ def execute_grpc_fabric_transfer():
     print(f"   Amount: {payment_request['amount']} {payment_request['currency']}")
     print(f"   Beneficiary: {payment_request['account_holder']}")
     print(f"   SWIFT: {payment_request['swift_bic']}")
-    print(f"   Reference: {payment_request['reference']}")
+    print(f"   Reference: {payment_request.get('reference', '')}")
     print(f"   Source Bridge: {payment_request['source_bridge']}")
     print(f"   Payout Route: {payment_request['payout_route']}")
 
@@ -94,10 +96,10 @@ def execute_grpc_fabric_transfer():
     print(f"   Idempotency Key: {payment_request['idempotency_key']}")
 
     try:
-        print(f"\n💰 Connecting to gRPC Fabric: fabric.korenet.com:443")
+        print(f"\n💰 Connecting to gRPC Fabric: fabric.korenet.cloud:443")
 
         channel = grpc.secure_channel(
-            "fabric.korenet.com:443", grpc.ssl_channel_credentials()
+            "fabric.korenet.cloud:443", grpc.ssl_channel_credentials()
         )
 
         if payments_pb2_grpc:
@@ -108,7 +110,7 @@ def execute_grpc_fabric_transfer():
                 swift_bic=payment_request["swift_bic"],
                 amount=payment_request["amount"],
                 currency=payment_request["currency"],
-                reference=payment_request["reference"],
+                reference=payment_request.get("reference", ""),
                 flash_settle=payment_request["flash_settle"],
                 anchoring=payment_request["anchoring"],
                 source_bridge=payment_request["source_bridge"],
@@ -161,7 +163,7 @@ def execute_http_fabric_fallback(payment_request, metadata):
         headers[key.replace("_", "-")] = value
 
     fabric_endpoints = [
-        "https://fabric.korenet.com/api/payments/execute-wise-gbp-transfer",
+        "https://fabric.korenet.cloud/api/payments/execute-wise-gbp-transfer",
         "https://api.korenet.cloud/api/fabric/payments/execute-transfer",
         "http://api.korenet.cloud/api/fabric/payments/execute-transfer",
     ]
@@ -231,7 +233,7 @@ def generate_comprehensive_kip_documentation():
             "grpc_fabric_execution": {
                 "service": "fabric.payments.v1.Payments",
                 "method": "ExecuteWiseGbpTransfer",
-                "endpoint": "fabric.korenet.com:443",
+                "endpoint": "fabric.korenet.cloud:443",
                 "authentication": "LICK HMAC-SHA256",
                 "tls_enabled": True,
                 "idempotency_key": str(uuid.uuid4()),

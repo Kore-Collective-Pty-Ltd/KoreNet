@@ -7,6 +7,7 @@ using Common.Fabric.RetroOps.Idempotency;
 using Common.Fabric.RetroOps.Models;
 using Common.Fabric.RetroOps.Observability;
 using Common.Fabric.RetroOps.Orchestrator;
+using Common.Fabric.RetroOps.Persistence;
 using Common.Fabric.RetroOps.Resilience;
 using Common.Fabric.RetroOps.Throttling;
 using Common.Fabric.RetroOps.Watchdog;
@@ -14,7 +15,6 @@ using Microsoft.ApplicationInsights;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using StackExchange.Redis;
 
 namespace Common.Fabric.RetroOps
 {
@@ -40,38 +40,22 @@ namespace Common.Fabric.RetroOps
             retroOpsConfig.GetSection("Alerts").Bind(alertConfig);
             services.AddSingleton(alertConfig);
 
-            var redisConnectionString = retroOpsConfig["Redis:ConnectionString"];
             var sqlConnectionString = retroOpsConfig["Sql:ConnectionString"];
-            var useRedis = !string.IsNullOrEmpty(redisConnectionString);
-
-            if (useRedis)
-            {
-                services.AddSingleton<IConnectionMultiplexer>(sp =>
-                {
-                    return ConnectionMultiplexer.Connect(redisConnectionString!);
-                });
-
-                services.AddSingleton<IIdempotencyStore>(sp =>
-                {
-                    var redis = sp.GetRequiredService<IConnectionMultiplexer>();
-                    var logger = sp.GetRequiredService<ILogger<RedisIdempotencyStore>>();
-                    var keyPrefix = retroOpsConfig["Redis:KeyPrefix"] ?? "retro-ops:idemp";
-                    return new RedisIdempotencyStore(redis, logger, keyPrefix);
-                });
-            }
-            else if (!string.IsNullOrEmpty(sqlConnectionString))
+            if (!string.IsNullOrEmpty(sqlConnectionString))
             {
                 services.AddSingleton<IIdempotencyStore>(sp =>
                 {
                     var logger = sp.GetRequiredService<ILogger<SqlIdempotencyStore>>();
-                    return new SqlIdempotencyStore(sqlConnectionString, logger);
+                    var store = new SqlIdempotencyStore(sqlConnectionString, logger);
+                    store.EnsureTablesExistAsync().GetAwaiter().GetResult();
+                    return store;
                 });
             }
             else
             {
                 throw new InvalidOperationException(
-                    "RetroOps requires either Redis or SQL connection string for idempotency store. " +
-                    "In-memory only is not allowed in production.");
+                    "RetroOps requires a PostgreSQL connection string for idempotency store. " +
+                    "Configure RetroOps:Sql:ConnectionString.");
             }
 
             var serviceBusConnectionString = retroOpsConfig["ServiceBus:ConnectionString"];
@@ -138,7 +122,12 @@ namespace Common.Fabric.RetroOps
             services.AddSingleton<IReplayGuard, ReplayGuard>();
 
             var twoPersonRuleEnabled = retroOpsConfig.GetValue<bool>("TwoPersonRule:Enabled", false);
-            services.AddSingleton<IOpsRunRepository, InMemoryOpsRunRepository>();
+            services.AddSingleton<IOpsRunRepository>(sp =>
+            {
+                var repository = new PostgresOpsRunRepository(sqlConnectionString!);
+                repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
+                return repository;
+            });
             services.AddSingleton<IAccessControl>(sp =>
             {
                 var logger = sp.GetRequiredService<ILogger<AccessControl>>();
@@ -191,7 +180,12 @@ namespace Common.Fabric.RetroOps
                 return new TokenBucketThrottle(logger, config);
             });
 
-            services.AddSingleton<ITransactionRepository, InMemoryTransactionRepository>();
+            services.AddSingleton<ITransactionRepository>(sp =>
+            {
+                var repository = new PostgresTransactionRepository(sqlConnectionString!);
+                repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
+                return repository;
+            });
 
             services.AddSingleton<IOpsVisibilityWatchdog>(sp =>
             {
@@ -215,32 +209,6 @@ namespace Common.Fabric.RetroOps
             services.AddSingleton<IRetroOpsOrchestrator, RetroOpsOrchestrator>();
 
             return services;
-        }
-    }
-
-    public class InMemoryTransactionRepository : ITransactionRepository
-    {
-        public Task<List<RetroOpsTransaction>> GetStuckTransactionsAsync(
-            DateTime olderThan,
-            System.Threading.CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult(new List<RetroOpsTransaction>());
-        }
-
-        public Task<RetroOpsTransaction?> GetTransactionAsync(
-            string txId,
-            System.Threading.CancellationToken cancellationToken = default)
-        {
-            return Task.FromResult<RetroOpsTransaction?>(null);
-        }
-
-        public Task UpdateTransactionStatusAsync(
-            string txId,
-            string status,
-            string visibilityStatus,
-            System.Threading.CancellationToken cancellationToken = default)
-        {
-            return Task.CompletedTask;
         }
     }
 }

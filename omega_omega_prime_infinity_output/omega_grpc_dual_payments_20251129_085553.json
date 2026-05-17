@@ -2,7 +2,7 @@
   "execution_id": "OMEGA-GRPC-20251129_085553",
   "timestamp": "2025-11-29T08:55:53.191534+00:00",
   "endpoints_tried": [
-    "fabric.korenet.com:443",
+    "fabric.korenet.cloud:443",
     "fabric.korenet.cloud:443"
   ],
   "results": [
@@ -80,7 +80,7 @@
   "release_gate": true,
   "resync_pass": 2,
   "resync_timestamp": "2026-03-12T10:02:33.663378+00:00",
-  "resync_version": "77.7.7",
+  "resync_version": "7.7.7",
   "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
   "visibility_visible": true,
   "visibility_visible_timestamp": "2026-03-12T10:02:33.663378+00:00",

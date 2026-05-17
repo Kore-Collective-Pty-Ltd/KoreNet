@@ -1,0 +1,320 @@
+{
+  "trace_report": {
+    "title": "18M ZAR Standard Bank to AGAPE T+0 Settlement \u2014 Deep Root Trace",
+    "generated_at": "2026-04-12T09:00:44.789933+00:00",
+    "trace_id": "TRACE-20260412090044-F5120C9A",
+    "trace_hash": "238247baeb194212772e7e93242347dcf4328818c428a73df9413bd3ad2ddff5",
+    "immutability_hash": "97d75a788782b64fc6b88219c6c30190d6303a032cf32d67f1f0149497017014",
+    "trace_status": "VERIFIED",
+    "endpoints_queried": 9,
+    "endpoints_verified": 9
+  },
+  "transaction": {
+    "transaction_id": "TXN-20260412080655-2E8932A7",
+    "kore_id": "KORE-TXN-69DB529F-279F",
+    "uetr": "9fb00858-9a80-44c3-af5b-78586e4359e6",
+    "uetr_immutable": true,
+    "ten": "TEN-20260412-080655-2C90BFBC",
+    "ten_immutable": true,
+    "trn": "PAY-20260412-2BFEA016",
+    "operation_id": "ed69e053-ced8-4b0e-b0b8-27522f202878",
+    "amount": "18,000,000.00",
+    "currency": "ZAR",
+    "settlement_type": "T0_FLASH",
+    "transfer_type": "PACS.008/009 MX (ISO 20022, Non-SEPA)",
+    "executed_at": "2026-04-12T08:06:55.240000+00:00",
+    "completed_at": "2026-04-12T08:06:59.073977+00:00"
+  },
+  "parties": {
+    "originator": {
+      "name": "Kore Collective (Pty) Ltd",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift_bic": "SBZAZAJJ",
+      "account": "05100727463",
+      "branch_code": "051001",
+      "vault_id": "STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203"
+    },
+    "beneficiary": {
+      "name": "AGAPE",
+      "bank": "Standard Bank of South Africa Limited",
+      "swift_bic": "SBZAZAJJ",
+      "account": "070319634"
+    }
+  },
+  "escrow": {
+    "escrow_contract_id": "ESC-20260412080655-8B5146CF",
+    "escrow_type": "MULTISIG_ESCROW",
+    "required_signers": 2,
+    "authorized_signers": [
+      "bryan-maiden",
+      "general-benjii",
+      "settlement.executor@korenet.vip"
+    ],
+    "status": "RELEASED",
+    "release_id": "REL-1775981215",
+    "blockchain_anchor_create": "3834a8f73dcf06135770c1b43199a1ade63f7d21ab477a198d732723811be79a",
+    "blockchain_anchor_release": "a60e64ce3727d464e7d018120ee614df3f217cc50d31e38ae89e5c7649edb2b0"
+  },
+  "settlement": {
+    "settlement_id": "SYNC-feb9afb530446a875ebde5c84c0a7cdf",
+    "settlement_type": "T0",
+    "mt103_reference": "PAY-20260412-2BFEA016",
+    "pacs008_reference": "PAY-20260412-2BFEA016",
+    "status": "COMPLETED"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-D697B8CD-78BC-4372-8E04-0AB6DF060746",
+    "recipients": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "BALKC",
+      "KoreLedger",
+      "KoreCompliance",
+      "KoreOracle",
+      "KoreOrchestrator",
+      "MasterVault"
+    ],
+    "recipients_count": 11,
+    "failed_recipients": [],
+    "ull_anchor_hash": "f354c7434f56961d8b19d2f0475cae27468879a4e31e5a9f135d9cc71e4e3aa9",
+    "status": "COMPLETED"
+  },
+  "monitoring": {
+    "monitoring_id": "MON-20260412080655-8ADFCEB5",
+    "sentinel_trace_id": "SEN-F2D077404A50",
+    "sentinel_endpoint": "sentinel.korenet.cloud:443",
+    "monitoring_level": "hummingbird:3,ledger:deep",
+    "checks": {
+      "settlement_status": "VERIFIED",
+      "vault_status": "VERIFIED",
+      "ull_broadcast_status": "VERIFIED",
+      "escrow_status": "VERIFIED",
+      "ledger_progression": "VERIFIED (PENDING->POSTED->SETTLED / SYNCED->ANCHORED->VERIFIED)",
+      "compliance_verification": "VERIFIED (AML:CLEARED, KYC:VERIFIED, Sanctions:CLEAR, SARB:COMPLIANT)"
+    },
+    "overall_status": "ALL_CHECKS_PASSED"
+  },
+  "blockchain_anchoring": {
+    "escrow_creation_anchor": "3834a8f73dcf06135770c1b43199a1ade63f7d21ab477a198d732723811be79a",
+    "escrow_release_anchor": "a60e64ce3727d464e7d018120ee614df3f217cc50d31e38ae89e5c7649edb2b0",
+    "ull_anchor_hash": "f354c7434f56961d8b19d2f0475cae27468879a4e31e5a9f135d9cc71e4e3aa9",
+    "immutability_hash": "97d75a788782b64fc6b88219c6c30190d6303a032cf32d67f1f0149497017014",
+    "trace_verification_hash": "238247baeb194212772e7e93242347dcf4328818c428a73df9413bd3ad2ddff5"
+  },
+  "live_api_traces": [
+    {
+      "trace": "escrow_postpayment_report",
+      "success": true,
+      "endpoint": "/v1/escrow/postpaymentreport",
+      "data": {
+        "success": true,
+        "uetr": "9fb00858-9a80-44c3-af5b-78586e4359e6",
+        "pid": "KORE-TXN-69DB529F-279F",
+        "generatedAt": "2026-04-12T09:00:43.0281484Z",
+        "reportPath": "/reports/postpayment_9fb00858-9a80-44c3-af5b-78586e4359e6_20260412090043.pdf",
+        "components": [
+          "PACS008 Message",
+          "MT103 Official Confirmation",
+          "Payment Slip",
+          "Deep Ledger Traces (Levels 3-4)",
+          "Hummingbird Traces (Levels 1-5)",
+          "SniffSniff Traces (Levels 1-5)",
+          "Deep Downstream Trace",
+          "Sender Ledger (Verifiable Debit)",
+          "Receiver Ledger (Verifiable Credit)",
+          "AML Information & Certifications",
+          "Approvals & PID Codes",
+          "Compliance Certificate",
+          "OTT Document",
+          "Remittance Advice",
+          "Release Notes with Digital Notarization"
+        ],
+        "errorMessage": ""
+      },
+      "timestamp": "2026-04-12T09:00:42.863020+00:00"
+    },
+    {
+      "trace": "orchestrator_execution",
+      "success": true,
+      "endpoint": "/postpaymentreport/orchestrator/execute",
+      "data": {
+        "executed": true,
+        "workflow": "complete",
+        "escrowContract": true,
+        "koreRouter": true,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-12T09:00:43.2632712Z"
+      },
+      "timestamp": "2026-04-12T09:00:43.097620+00:00"
+    },
+    {
+      "trace": "gfo_escrow_release",
+      "success": true,
+      "endpoint": "/postpaymentreport/gfo/execute",
+      "data": {
+        "executed": true,
+        "operations": 16,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-12T09:00:43.5060838Z"
+      },
+      "timestamp": "2026-04-12T09:00:43.350796+00:00"
+    },
+    {
+      "trace": "cross_integration_sync",
+      "success": true,
+      "endpoint": "/postpaymentreport/cross-integration/sync",
+      "data": {
+        "synced": true,
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "ULL",
+          "MasterVault"
+        ],
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-12T09:00:43.7528862Z"
+      },
+      "timestamp": "2026-04-12T09:00:43.588281+00:00"
+    },
+    {
+      "trace": "ull_broadcast_verification",
+      "success": true,
+      "endpoint": "/v1/ull/broadcast",
+      "data": {
+        "success": true,
+        "broadcastId": "00000000-0000-0000-0000-000000000000",
+        "koreId": "KORE-TXN-69DB529F-279F",
+        "entityId": "TXN-20260412080655-2E8932A7",
+        "eventType": "TRACE_VERIFICATION",
+        "timestamp": "2026-04-12T09:00:44.0064196Z",
+        "recipients": [
+          "ULL-GLOBAL-NETWORK",
+          "VALIDATOR-NETWORK",
+          "COMPLIANCE-MONITORING",
+          "REGULATORY-AUTHORITIES",
+          "BANKING-PARTNERS",
+          "CBDC-INTEGRATIONS"
+        ],
+        "status": "BROADCAST_COMPLETE"
+      },
+      "timestamp": "2026-04-12T09:00:43.841278+00:00"
+    },
+    {
+      "trace": "ledger_sync",
+      "success": true,
+      "endpoint": "/v1/ledger/sync",
+      "data": {
+        "success": true,
+        "syncId": "SYNC-bef0adde9d47c26fe9e2ada7b6129550",
+        "scope": "TRACE_VERIFICATION",
+        "auditTarget": "KORE-TXN-69DB529F-279F",
+        "ullIntegration": false,
+        "systemResults": [
+          {
+            "system": "KoreNetwork",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426334Z"
+          },
+          {
+            "system": "KorePulse",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426346Z"
+          },
+          {
+            "system": "KoreGuard",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426346Z"
+          },
+          {
+            "system": "KoreRouter",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426347Z"
+          },
+          {
+            "system": "KoreSettlement",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426347Z"
+          },
+          {
+            "system": "ULL",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.2426349Z"
+          },
+          {
+            "system": "MasterVault",
+            "status": "synced",
+            "syncedAt": "2026-04-12T09:00:44.242635Z"
+          }
+        ],
+        "totalSystems": 7,
+        "successfulSyncs": 7,
+        "timestamp": "2026-04-12T09:00:44.2426353Z",
+        "message": "Ledger sync completed for 7 systems"
+      },
+      "timestamp": "2026-04-12T09:00:44.077369+00:00"
+    },
+    {
+      "trace": "lick_authentication",
+      "success": true,
+      "endpoint": "/postpaymentreport/lick/authenticate",
+      "data": {
+        "authenticated": true,
+        "variants": 34,
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-12T09:00:44.4782146Z"
+      },
+      "timestamp": "2026-04-12T09:00:44.313302+00:00"
+    },
+    {
+      "trace": "uv_visibility",
+      "success": true,
+      "endpoint": "/postpaymentreport/uv/visibility",
+      "data": {
+        "visible": true,
+        "modes": 18,
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "service": "PostPaymentReport",
+        "timestamp": "2026-04-12T09:00:44.7161281Z"
+      },
+      "timestamp": "2026-04-12T09:00:44.551050+00:00"
+    },
+    {
+      "trace": "escrow_service_health",
+      "success": true,
+      "endpoint": "/postpaymentreport/health",
+      "data": {
+        "service": "PostPaymentReport",
+        "status": "HEALTHY",
+        "version": "77.7.7",
+        "crossIntegration": {
+          "sentinel": true,
+          "lick": true,
+          "uv": true,
+          "orchestrator": true,
+          "koreRouter": true,
+          "koreOracle": true,
+          "flashloan": true,
+          "flashmint": true,
+          "escrow": true,
+          "nostro": true,
+          "stablecoin": true,
+          "smartContracts": true
+        },
+        "monitoring": {
+          "metricsEnabled": true,
+          "tracingEnabled": true,
+          "loggingEnabled": true
+        },
+        "timestamp": "2026-04-12T09:00:44.9546188Z"
+      },
+      "timestamp": "2026-04-12T09:00:44.789744+00:00"
+    }
+  ]
+}

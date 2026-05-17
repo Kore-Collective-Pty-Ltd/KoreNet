@@ -2,8 +2,8 @@ apiVersion: v2
 name: sentinel-omniview
 description: Sentinel Omni-View Operator Console - Blazor Server dashboard for OmniView visibility layer
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - sentinel

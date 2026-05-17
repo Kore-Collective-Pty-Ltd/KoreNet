@@ -8,15 +8,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Sentinel.Persona.Module.Services;
 
-public class SentinelPersonaService : ISentinelPersonaService
+public sealed class SentinelPersonaService : ISentinelPersonaService
 {
-    private static readonly JsonSerializerOptions CamelCaseOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static readonly JsonSerializerOptions _camelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
     private readonly ILogger<SentinelPersonaService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IStructuredLogger _structuredLogger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly string _fabricApiEndpoint;
-    private readonly string? _lickHmacKey;
+    private readonly string _lickHmacKey;
 
     public SentinelPersonaService(
         ILogger<SentinelPersonaService> logger,
@@ -29,74 +29,116 @@ public class SentinelPersonaService : ISentinelPersonaService
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
         _httpClientFactory = httpClientFactory;
-        _fabricApiEndpoint = configuration["Fabric:DataApiEndpoint"]
-            ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
-            ?? "https://api.korenet.cloud/api/v1/fabric";
-        _lickHmacKey = configuration["Fabric:LickHmacKey"]
-            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
+        _fabricApiEndpoint = (configuration["Fabric:DataApiEndpoint"]
+            ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT"))
+            ?? throw new InvalidOperationException("FABRIC_DATA_API_ENDPOINT or Fabric:DataApiEndpoint must be configured");
+        _lickHmacKey = (configuration["Fabric:LickHmacKey"]
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY"))
+            ?? throw new InvalidOperationException("KORE_LICK_HMAC_KEY or Fabric:LickHmacKey must be configured");
     }
 
     private string GenerateLickSignature(string body, string timestamp)
     {
-        if (string.IsNullOrEmpty(_lickHmacKey))
-            throw new InvalidOperationException("KORE_LICK_HMAC_KEY not configured for Sentinel.Persona Fabric.Data access");
         var canonical = body + "\n" + timestamp;
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(canonical));
         return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
     }
 
-    private async Task<JsonElement> FabricPostAsync(string endpoint, object payload)
+    private async Task<JsonElement> FabricPostAsync(string endpoint, object payload, CancellationToken ct = default)
     {
-        var client = _httpClientFactory.CreateClient();
-        client.Timeout = TimeSpan.FromSeconds(30);
-        var body = JsonSerializer.Serialize(payload, CamelCaseOptions);
+        var client = _httpClientFactory.CreateClient("sentinel-persona");
+        var body = JsonSerializer.Serialize(payload, _camelCase);
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-        var signature = GenerateLickSignature(body, timestamp);
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
+        var sig = GenerateLickSignature(body, timestamp);
+        using var req = new HttpRequestMessage(HttpMethod.Post, $"{_fabricApiEndpoint}/{endpoint}")
         { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-        request.Headers.Add("x-lick-ts", timestamp);
-        request.Headers.Add("x-lick-sig", signature);
-        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
-        using var response = await client.SendAsync(request);
-        var content = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
+        req.Headers.Add("x-lick-ts", timestamp);
+        req.Headers.Add("x-lick-sig", sig);
+        req.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var resp = await client.SendAsync(req, ct);
+        var content = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode)
         {
-            _logger.LogError("Sentinel.Persona API call failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
-            throw new InvalidOperationException($"Sentinel.Persona API call to {endpoint} failed: {response.StatusCode} - {content}");
+            _logger.LogError("Sentinel.Persona Fabric POST failed: {Endpoint} {Status} {Error}", endpoint, resp.StatusCode, content);
+            throw new InvalidOperationException($"Fabric POST {endpoint} failed: {resp.StatusCode} — {content}");
         }
         return JsonSerializer.Deserialize<JsonElement>(content);
     }
 
-    private async Task<JsonElement> FabricGetAsync(string endpoint)
+    private async Task<JsonElement> FabricGetAsync(string endpoint, CancellationToken ct = default)
     {
-        var client = _httpClientFactory.CreateClient();
-        client.Timeout = TimeSpan.FromSeconds(30);
+        var client = _httpClientFactory.CreateClient("sentinel-persona");
         var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
-        var signature = GenerateLickSignature("", timestamp);
-        using var request = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
-        request.Headers.Add("x-lick-ts", timestamp);
-        request.Headers.Add("x-lick-sig", signature);
-        request.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
-        using var response = await client.SendAsync(request);
-        var content = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
+        var sig = GenerateLickSignature("", timestamp);
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"{_fabricApiEndpoint}/{endpoint}");
+        req.Headers.Add("x-lick-ts", timestamp);
+        req.Headers.Add("x-lick-sig", sig);
+        req.Headers.Add("x-sentinel-trace", Guid.NewGuid().ToString());
+        using var resp = await client.SendAsync(req, ct);
+        var content = await resp.Content.ReadAsStringAsync(ct);
+        if (!resp.IsSuccessStatusCode)
         {
-            _logger.LogError("Sentinel.Persona API GET failed: {Endpoint} - {StatusCode} - {Error}", endpoint, response.StatusCode, content);
-            throw new InvalidOperationException($"Sentinel.Persona API GET {endpoint} failed: {response.StatusCode} - {content}");
+            _logger.LogError("Sentinel.Persona Fabric GET failed: {Endpoint} {Status} {Error}", endpoint, resp.StatusCode, content);
+            throw new InvalidOperationException($"Fabric GET {endpoint} failed: {resp.StatusCode} — {content}");
         }
         return JsonSerializer.Deserialize<JsonElement>(content);
     }
 
-    public Task<HealthCheckResult> GetHealthAsync()
-        => Task.FromResult(new HealthCheckResult(true, "77.7.7", DateTime.UtcNow, 0, 0));
+    public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
+    {
+        await _structuredLogger.LogAsync("Sentinel.Persona.ProcessAsync", new { request.Operation }, LogLevel.Information);
+        var result = await FabricPostAsync("personas/process",
+            new { operation = request.Operation, parameters = request.Parameters }, cancellationToken);
+        await _auditTrail.LogAsync("Sentinel.Persona.Operation", new { request.Operation, Success = true });
+        return new ServiceResult(true, "Operation dispatched to Fabric",
+            new Dictionary<string, object> { ["fabricResponse"] = result.ToString()!, ["timestamp"] = DateTime.UtcNow });
+    }
+
+    public async Task<ServiceResult> TrainPersonaAsync(string personaName, TrainingRequest request, CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("Training persona via Fabric: {PersonaName}, Module: {Module}, All: {All}",
+            personaName, request.ModuleName ?? "N/A", request.RunAllModules);
+        var result = await FabricPostAsync("personas/train",
+            new { personaName, moduleName = request.ModuleName, runAllModules = request.RunAllModules }, cancellationToken);
+        await _auditTrail.LogAsync("Sentinel.Persona.TrainingDispatched", new { PersonaName = personaName });
+        var success = result.TryGetProperty("success", out var s) && s.GetBoolean();
+        var message = result.TryGetProperty("message", out var m) ? m.GetString() ?? "Training dispatched" : "Training dispatched";
+        return new ServiceResult(success, message,
+            new Dictionary<string, object> { ["personaName"] = personaName, ["fabricResponse"] = result.ToString()!, ["timestamp"] = DateTime.UtcNow });
+    }
+
+    public async Task<ServiceResult> TrainAllPersonasAsync(CancellationToken cancellationToken = default)
+    {
+        _logger.LogInformation("Training all personas via Fabric");
+        var result = await FabricPostAsync("personas/train-all", new { }, cancellationToken);
+        await _auditTrail.LogAsync("Sentinel.Persona.AllPersonasTrainingDispatched", new { });
+        var success = result.TryGetProperty("success", out var s) && s.GetBoolean();
+        var message = result.TryGetProperty("message", out var m) ? m.GetString() ?? "All personas training dispatched" : "All personas training dispatched";
+        return new ServiceResult(success, message,
+            new Dictionary<string, object> { ["fabricResponse"] = result.ToString()!, ["timestamp"] = DateTime.UtcNow });
+    }
+
+    public async Task<PersonaStatus> GetPersonaStatusAsync(string personaName, CancellationToken cancellationToken = default)
+    {
+        var result = await FabricGetAsync($"personas/status/{Uri.EscapeDataString(personaName)}", cancellationToken);
+        var status = result.TryGetProperty("status", out var sv) ? sv.GetString() ?? "unknown" : "unknown";
+        var completion = result.TryGetProperty("trainingCompletion", out var cv) ? cv.GetInt32() : 0;
+        var lastStr = result.TryGetProperty("lastTrainingDate", out var dv) ? dv.GetString() : null;
+        var lastTraining = DateTime.TryParse(lastStr, out var dt) ? dt : DateTime.MinValue;
+        return new PersonaStatus(personaName, status, completion, lastTraining);
+    }
+
+    public Task<HealthCheckResult> GetHealthAsync() =>
+        Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+
+    // ── Persona CRUD ──────────────────────────────────────────────────────────
 
     public async Task<Persona> CreatePersonaAsync(CreatePersonaRequest request)
     {
         _logger.LogInformation("Creating persona: {FullName}, Type: {Type}", request.FullName, request.PersonaType);
         var result = await FabricPostAsync("personas/create", new { request.FullName, request.PersonaType, request.Email, request.DateOfBirth, request.Nationality, request.Metadata });
-        var personaId = result.GetProperty("personaId").GetString()!;
-        await _auditTrail.LogAsync("PersonaCreated", $"Persona {personaId} created: {request.FullName}");
+        await _auditTrail.LogAsync("PersonaCreated", $"Persona created: {request.FullName}");
         return DeserializePersona(result);
     }
 
@@ -149,6 +191,8 @@ public class SentinelPersonaService : ISentinelPersonaService
         return true;
     }
 
+    // ── Identity verification ─────────────────────────────────────────────────
+
     public async Task<VerificationResult> VerifyIdentityAsync(VerifyIdentityRequest request)
     {
         _logger.LogInformation("Verifying identity for persona: {PersonaId}", request.PersonaId);
@@ -180,19 +224,24 @@ public class SentinelPersonaService : ISentinelPersonaService
         var records = new List<VerificationRecord>();
         if (result.TryGetProperty("verifications", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var v in arr.EnumerateArray())
-                records.Add(new VerificationRecord(v.GetProperty("verificationId").GetString()!, v.GetProperty("type").GetString()!,
-                    v.GetProperty("status").GetString()!, v.GetProperty("timestamp").GetDateTime(),
+                records.Add(new VerificationRecord(
+                    v.GetProperty("verificationId").GetString()!,
+                    v.GetProperty("type").GetString()!,
+                    v.GetProperty("status").GetString()!,
+                    v.GetProperty("timestamp").GetDateTime(),
                     v.TryGetProperty("provider", out var pr) ? pr.GetString()! : "Fabric"));
         return records;
     }
 
     public async Task<bool> RequestReVerificationAsync(string personaId, string reason)
     {
-        _logger.LogInformation("Requesting re-verification: {PersonaId}, Reason: {Reason}", personaId, reason);
+        _logger.LogInformation("Requesting re-verification: {PersonaId}", personaId);
         await FabricPostAsync($"personas/{personaId}/reverify", new { personaId, reason });
         await _auditTrail.LogAsync("ReVerificationRequested", $"Re-verification requested for {personaId}: {reason}");
         return true;
     }
+
+    // ── KYC ───────────────────────────────────────────────────────────────────
 
     public async Task<KYCResult> PerformKYCAsync(KYCRequest request)
     {
@@ -219,6 +268,8 @@ public class SentinelPersonaService : ISentinelPersonaService
             result.TryGetProperty("expiresAt", out var ea) ? ea.GetDateTime() : (DateTime?)null);
     }
 
+    // ── AML ───────────────────────────────────────────────────────────────────
+
     public async Task<AMLScreeningResult> PerformAMLScreeningAsync(string personaId)
     {
         _logger.LogInformation("Performing AML screening: {PersonaId}", personaId);
@@ -240,9 +291,13 @@ public class SentinelPersonaService : ISentinelPersonaService
         var alerts = new List<AMLAlert>();
         if (result.TryGetProperty("alerts", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var a in arr.EnumerateArray())
-                alerts.Add(new AMLAlert(a.GetProperty("alertId").GetString()!, a.GetProperty("type").GetString()!,
-                    a.GetProperty("severity").GetString()!, a.GetProperty("description").GetString()!,
-                    a.GetProperty("status").GetString()!, a.GetProperty("timestamp").GetDateTime()));
+                alerts.Add(new AMLAlert(
+                    a.GetProperty("alertId").GetString()!,
+                    a.GetProperty("type").GetString()!,
+                    a.GetProperty("severity").GetString()!,
+                    a.GetProperty("description").GetString()!,
+                    a.GetProperty("status").GetString()!,
+                    a.GetProperty("timestamp").GetDateTime()));
         return alerts;
     }
 
@@ -253,6 +308,8 @@ public class SentinelPersonaService : ISentinelPersonaService
         await _auditTrail.LogAsync("AMLAlertResolved", $"AML alert {alertId} resolved: {resolution.Decision}");
         return true;
     }
+
+    // ── Risk ──────────────────────────────────────────────────────────────────
 
     public async Task<RiskProfile> GetRiskProfileAsync(string personaId)
     {
@@ -280,8 +337,11 @@ public class SentinelPersonaService : ISentinelPersonaService
         var factors = new List<RiskFactor>();
         if (result.TryGetProperty("factors", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var f in arr.EnumerateArray())
-                factors.Add(new RiskFactor(f.GetProperty("factorId").GetString()!, f.GetProperty("type").GetString()!,
-                    f.GetProperty("description").GetString()!, f.GetProperty("impact").GetDecimal(),
+                factors.Add(new RiskFactor(
+                    f.GetProperty("factorId").GetString()!,
+                    f.GetProperty("type").GetString()!,
+                    f.GetProperty("description").GetString()!,
+                    f.GetProperty("impact").GetDecimal(),
                     f.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow));
         return factors;
     }
@@ -301,6 +361,8 @@ public class SentinelPersonaService : ISentinelPersonaService
         await _auditTrail.LogAsync("RiskFactorRemoved", $"Risk factor {factorId} removed from {personaId}");
         return true;
     }
+
+    // ── Documents ─────────────────────────────────────────────────────────────
 
     public async Task<Document> UploadDocumentAsync(string personaId, UploadDocumentRequest request)
     {
@@ -337,7 +399,7 @@ public class SentinelPersonaService : ISentinelPersonaService
 
     public async Task<bool> RejectDocumentAsync(string documentId, string reason)
     {
-        _logger.LogInformation("Rejecting document: {DocumentId}, Reason: {Reason}", documentId, reason);
+        _logger.LogInformation("Rejecting document: {DocumentId}", documentId);
         await FabricPostAsync($"personas/documents/{documentId}/reject", new { documentId, reason });
         await _auditTrail.LogAsync("DocumentRejected", $"Document {documentId} rejected: {reason}");
         return true;
@@ -350,6 +412,8 @@ public class SentinelPersonaService : ISentinelPersonaService
         await _auditTrail.LogAsync("DocumentDeleted", $"Document {documentId} deleted");
         return true;
     }
+
+    // ── Watchlist ─────────────────────────────────────────────────────────────
 
     public async Task<bool> AddToWatchlistAsync(string personaId, WatchlistEntry entry)
     {
@@ -374,8 +438,11 @@ public class SentinelPersonaService : ISentinelPersonaService
         var entries = new List<WatchlistEntry>();
         if (result.TryGetProperty("entries", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var e in arr.EnumerateArray())
-                entries.Add(new WatchlistEntry(e.GetProperty("watchlistId").GetString()!, e.GetProperty("listName").GetString()!,
-                    e.GetProperty("reason").GetString()!, e.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow,
+                entries.Add(new WatchlistEntry(
+                    e.GetProperty("watchlistId").GetString()!,
+                    e.GetProperty("listName").GetString()!,
+                    e.GetProperty("reason").GetString()!,
+                    e.TryGetProperty("addedAt", out var aa) ? aa.GetDateTime() : DateTime.UtcNow,
                     e.TryGetProperty("expiresAt", out var ea) ? ea.GetDateTime() : (DateTime?)null));
         return entries;
     }
@@ -393,6 +460,8 @@ public class SentinelPersonaService : ISentinelPersonaService
             DateTime.UtcNow);
     }
 
+    // ── Audit & Compliance ────────────────────────────────────────────────────
+
     public async Task<IEnumerable<AuditEvent>> GetAuditEventsAsync(string personaId, AuditQuery query)
     {
         _logger.LogInformation("Getting audit events: {PersonaId}", personaId);
@@ -400,8 +469,11 @@ public class SentinelPersonaService : ISentinelPersonaService
         var events = new List<AuditEvent>();
         if (result.TryGetProperty("events", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var e in arr.EnumerateArray())
-                events.Add(new AuditEvent(e.GetProperty("eventId").GetString()!, e.GetProperty("eventType").GetString()!,
-                    e.GetProperty("description").GetString()!, e.GetProperty("timestamp").GetDateTime(),
+                events.Add(new AuditEvent(
+                    e.GetProperty("eventId").GetString()!,
+                    e.GetProperty("eventType").GetString()!,
+                    e.GetProperty("description").GetString()!,
+                    e.GetProperty("timestamp").GetDateTime(),
                     e.TryGetProperty("performedBy", out var pb) ? pb.GetString()! : "System"));
         return events;
     }
@@ -414,7 +486,7 @@ public class SentinelPersonaService : ISentinelPersonaService
             result.GetProperty("reportId").GetString()!,
             personaId,
             result.TryGetProperty("kycStatus", out var ks) ? ks.GetString()! : "Unknown",
-            result.TryGetProperty("amlStatus", out var as2) ? as2.GetString()! : "Unknown",
+            result.TryGetProperty("amlStatus", out var ast) ? ast.GetString()! : "Unknown",
             result.TryGetProperty("riskLevel", out var rl) ? rl.GetString()! : "Unknown",
             result.TryGetProperty("issueCount", out var ic) ? ic.GetInt32() : 0,
             DateTime.UtcNow);
@@ -427,11 +499,17 @@ public class SentinelPersonaService : ISentinelPersonaService
         var issues = new List<ComplianceIssue>();
         if (result.TryGetProperty("issues", out var arr) && arr.ValueKind == JsonValueKind.Array)
             foreach (var i in arr.EnumerateArray())
-                issues.Add(new ComplianceIssue(i.GetProperty("issueId").GetString()!, i.GetProperty("type").GetString()!,
-                    i.GetProperty("severity").GetString()!, i.GetProperty("description").GetString()!,
-                    i.GetProperty("status").GetString()!, i.TryGetProperty("detectedAt", out var da) ? da.GetDateTime() : DateTime.UtcNow));
+                issues.Add(new ComplianceIssue(
+                    i.GetProperty("issueId").GetString()!,
+                    i.GetProperty("type").GetString()!,
+                    i.GetProperty("severity").GetString()!,
+                    i.GetProperty("description").GetString()!,
+                    i.GetProperty("status").GetString()!,
+                    i.TryGetProperty("detectedAt", out var da) ? da.GetDateTime() : DateTime.UtcNow));
         return issues;
     }
+
+    // ── Private helpers ───────────────────────────────────────────────────────
 
     private static Persona DeserializePersona(JsonElement el) => new(
         el.GetProperty("personaId").GetString()!,
@@ -451,3 +529,4 @@ public class SentinelPersonaService : ISentinelPersonaService
         el.TryGetProperty("uploadedAt", out var ua) ? ua.GetDateTime() : DateTime.UtcNow,
         el.TryGetProperty("verifiedAt", out var va) ? va.GetDateTime() : (DateTime?)null);
 }
+

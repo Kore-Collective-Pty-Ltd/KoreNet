@@ -297,7 +297,7 @@ def generate_official_stamp(story, styles):
         [Paragraph("Registration: 2020/118214/07", styles['KoreFooter'])],
         [Paragraph("=" * 40, styles['KoreFooter'])],
         [Paragraph("KORENET SETTLEMENT AUTHORITY", styles['StampText'])],
-        [Paragraph("OMEGA ULTRA v77.7.7", styles['KoreFooter'])],
+        [Paragraph("OMEGA ULTRA v7.7.7", styles['KoreFooter'])],
         [Paragraph("=" * 40, styles['KoreFooter'])],
         [Paragraph("DIGITALLY NOTARIZED", styles['StampText'])],
         [Paragraph(f"Stamp Hash: {stamp_hash}", styles['KoreFooter'])],
@@ -381,7 +381,7 @@ def generate_final_pack_pdf():
     story.append(Paragraph("Registration Number: 2020/118214/07", styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph("KoreNet Settlement Authority", styles['KoreHeader']))
-    story.append(Paragraph("Omega Ultra v77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("Omega Ultra v7.7.7", styles['KoreFooter']))
     story.append(Spacer(1, 0.4*inch))
     story.append(Paragraph("=" * 60, styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))

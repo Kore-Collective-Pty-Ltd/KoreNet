@@ -58,7 +58,7 @@ namespace KoreNet.API.Services
             var lickHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{bondId}|{beneficiaryName}|{amount}|{currency}|{accountNumber}|{routing}|{swift}|{issuer}|{certificateHash}")));
 
             var qrDataUri = QrCodeUtil.GenerateSvgDataUri(verificationUrl);
-            _verificationCache.SaveMeta(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
+            await _verificationCache.SaveMetaAsync(new VerificationMeta(koreId, bondId, certificateNumber, verificationUrl, secureCode, lickHash, qrDataUri, DateTime.UtcNow));
 
             await _auditTrail.LogAsync("promissory_bond_certificate_generated", new
             {

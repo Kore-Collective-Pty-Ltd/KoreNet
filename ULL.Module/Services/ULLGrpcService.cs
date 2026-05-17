@@ -12,7 +12,7 @@ namespace ULL.Module.Services;
 /// </summary>
 
     // gRPC service enhanced with omega-celestial-sovereign integration
-    // Version: 77.7.7
+    // Version: 7.7.7
     // Features: Cross-module visibility, DLT sync, LICK authentication
 
     public class ULLGrpcService : ULL.Module.ULLService.ULLServiceBase
@@ -54,7 +54,7 @@ namespace ULL.Module.Services;
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -118,10 +118,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error broadcasting ledger update for transaction {TransactionId}", request.TransactionId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -157,10 +158,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting ledger state for entity {EntityId}", request.EntityId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -201,10 +203,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error broadcasting compliance status for entity {EntityId}", request.EntityId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -289,10 +292,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting visibility dashboard");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -349,10 +353,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking settlement {SettlementId}", request.SettlementId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -397,10 +402,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracing transaction flow for {TransactionId}", request.TransactionId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -441,10 +447,11 @@ namespace ULL.Module.Services;
                 Currency = "USD"
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error syncing with master vault {VaultId}", request.VaultId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -487,10 +494,11 @@ namespace ULL.Module.Services;
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error getting system health");
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 }

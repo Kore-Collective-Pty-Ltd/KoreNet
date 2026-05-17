@@ -1,20 +1,23 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Caching.Distributed;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services.Sentinel;
 using global::Common.Fabric.GAPA;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Threading;
 using System.Security.Cryptography;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// FORCE_LOCAL_POSTING_EXECUTION Sentinel Action Controller
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// Build: 20251220-101900
     ///
     /// Provides API endpoints for the FORCE_LOCAL_POSTING_EXECUTION Sentinel action
@@ -24,19 +27,29 @@ namespace KoreNet.API.Controllers
     [Route("api/sentinel/force-local-posting")]
     [Authorize]
     public partial class SentinelForceLocalPostingController : ControllerBase
-    {
+        {
+            private readonly ILogger<SentinelForceLocalPostingController> _logger;
+    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IForceLocalPostingService _forceLocalPostingService;
         private readonly IAuditTrail _auditTrail;
         private readonly ISystemClearanceCertificateService _sccService;
+        private readonly IDistributedCache _cache;
 
         public SentinelForceLocalPostingController(
             IForceLocalPostingService forceLocalPostingService,
             IAuditTrail auditTrail,
-            ISystemClearanceCertificateService sccService)
+            ISystemClearanceCertificateService sccService,
+            IDistributedCache cache,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
             _forceLocalPostingService = forceLocalPostingService;
             _auditTrail = auditTrail;
             _sccService = sccService;
+            _cache = cache;
         }
 
         /// <summary>
@@ -475,8 +488,10 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        // Static dictionary to store async execution results
-        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, GlobalReleaseAndPostAllResult> _asyncResults = new();
+        // Async execution results stored in distributed cache (key: async-result:{executionId})
+        private static readonly DistributedCacheEntryOptions AsyncResultTtl =
+            new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) };
+        private static readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
 
         /// <summary>
         /// Issue GlobalFinalReleaseCertificates for all positions and execute force local posting.
@@ -506,14 +521,20 @@ namespace KoreNet.API.Controllers
             // If async mode requested, start background task and return immediately
             if (request.Async == true)
             {
-                _asyncResults[executionId] = result;
+                await _cache.SetStringAsync(
+                    $"async-result:{executionId}",
+                    JsonSerializer.Serialize(result),
+                    AsyncResultTtl);
                 
                 _ = Task.Run(async () =>
                 {
                     try
                     {
                         var asyncResult = await ExecuteGlobalReleaseAndPostAllAsync(request, executionId, CancellationToken.None);
-                        _asyncResults[executionId] = asyncResult;
+                        await _cache.SetStringAsync(
+                            $"async-result:{executionId}",
+                            JsonSerializer.Serialize(asyncResult),
+                            AsyncResultTtl);
                         
                         // Call webhook if provided
                         if (!string.IsNullOrEmpty(request.WebhookUrl))
@@ -521,7 +542,7 @@ namespace KoreNet.API.Controllers
                             try
                             {
                                 using var httpClient = new System.Net.Http.HttpClient();
-                                var json = System.Text.Json.JsonSerializer.Serialize(asyncResult);
+                                var json = JsonSerializer.Serialize(asyncResult);
                                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                                 await httpClient.PostAsync(request.WebhookUrl, content);
                             }
@@ -530,12 +551,15 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-                        var errorResult = _asyncResults[executionId];
+                        var cachedJson = await _cache.GetStringAsync($"async-result:{executionId}");
+                        var errorResult = string.IsNullOrEmpty(cachedJson)
+                            ? new GlobalReleaseAndPostAllResult { ExecutionId = executionId }
+                            : JsonSerializer.Deserialize<GlobalReleaseAndPostAllResult>(cachedJson, _jsonOpts) ?? new GlobalReleaseAndPostAllResult { ExecutionId = executionId };
                         errorResult.Success = false;
                         errorResult.ErrorCode = "ASYNC_ERROR";
                         errorResult.ErrorMessage = ex.Message;
                         errorResult.CompletedAt = DateTime.UtcNow;
-                        _asyncResults[executionId] = errorResult;
+                        await _cache.SetStringAsync($"async-result:{executionId}", JsonSerializer.Serialize(errorResult), AsyncResultTtl);
                     }
                 });
 
@@ -710,14 +734,16 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         [ProducesResponseType(typeof(GlobalReleaseAndPostAllResult), 200)]
         [ProducesResponseType(typeof(ErrorResponse), 404)]
-        public IActionResult GetAsyncResult(string executionId)
+        public async Task<IActionResult> GetAsyncResult(string executionId)
         {
-            if (_asyncResults.TryGetValue(executionId, out var result))
+            var json = await _cache.GetStringAsync($"async-result:{executionId}");
+            if (json != null)
             {
+                var result = JsonSerializer.Deserialize<GlobalReleaseAndPostAllResult>(json, _jsonOpts);
                 return Ok(new
                 {
                     ExecutionId = executionId,
-                    Status = result.CompletedAt == default ? "PROCESSING" : "COMPLETED",
+                    Status = result?.CompletedAt == default ? "PROCESSING" : "COMPLETED",
                     Result = result
                 });
             }
@@ -886,7 +912,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "SentinelForceLocalPosting", status = "HEALTHY", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness.
@@ -898,7 +924,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "SentinelForceLocalPosting", version = "77.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -910,7 +936,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "77.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => Ok(new { service = "SentinelForceLocalPosting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
         /// <summary>
         /// Lick Authenticate.
@@ -922,10 +948,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "SentinelForceLocalPosting-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("SentinelForceLocalPosting", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "SentinelForceLocalPosting",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -938,10 +976,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "SentinelForceLocalPosting",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -954,9 +1003,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            _logger.LogInformation("[{Service}] GFO Execute", "SentinelForceLocalPosting");
             var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "SentinelForceLocalPosting", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
         }
 
@@ -970,7 +1021,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
+            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "SentinelForceLocalPosting", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { synced = true, targets, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -982,7 +1038,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "SentinelForceLocalPosting-orchestrator", ct);
+            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "SentinelForceLocalPosting", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "SentinelForceLocalPosting", timestamp = DateTime.UtcNow });
+        }
 
     }
 

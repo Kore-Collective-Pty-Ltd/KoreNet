@@ -10,15 +10,16 @@ Fixed Issues:
 4. Signing exact serialized JSON that will be sent on wire
 """
 
-import os
-import requests
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import logging
+import os
 import time
 import uuid
 from datetime import datetime, timezone
-import logging
+
+import requests
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -30,12 +31,13 @@ API_BASE_URL = "https://api.korenet.cloud"
 TRANSFER_ENDPOINT = f"{API_BASE_URL}/api/transfer/execute"
 HEALTH_ENDPOINT = f"{API_BASE_URL}/health"
 
-JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+JWT_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
-LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
-if not LICK_HMAC_SECRET:
-    raise RuntimeError("LICK_HMAC_SECRET or KORE_LICK_HMAC_KEY environment variable must be set.")
-
+LICK_HMAC_SECRET = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()if not LICK_HMAC_SECRET:
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_SECRET = _lick_shim()
+    if not LICK_HMAC_SECRET:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 MAHKOTA_VAULT_ID = "MAHKOTA-VAULT-20251018225553"
 TRANSFER_AMOUNT = 1700000000000.00  # 1.7 Trillion EUR
 CURRENCY = "EUR"

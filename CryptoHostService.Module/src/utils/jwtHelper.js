@@ -19,9 +19,7 @@ const JWT_SECRET_NAME = process.env.JWT_SECRET_NAME || 'jwt-secret';
 const JWT_ISSUER = process.env.JWT_ISSUER || 'korenet.cloud';
 const JWT_AUDIENCE = process.env.JWT_AUDIENCE || 'api.korenet.cloud';
 const TOKEN_EXPIRY_HOURS = parseInt(process.env.JWT_EXPIRY_HOURS || '24', 10);
-
-// Production JWT secret (fallback if Azure Key Vault is unavailable)
-const FALLBACK_JWT_SECRET = process.env.JWT_SECRET_KEY || 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade';
+const STATIC_JWT_SECRET = process.env.JWT_SECRET_KEY || null;
 
 // Cache for JWT secret
 let cachedJwtSecret = null;
@@ -41,6 +39,14 @@ function getKeyVaultClient() {
   }
 }
 
+function getStaticJwtSecret() {
+  if (!STATIC_JWT_SECRET) {
+    throw new Error('JWT secret is not configured');
+  }
+
+  return STATIC_JWT_SECRET;
+}
+
 /**
  * Fetch JWT secret from Azure Key Vault with caching
  */
@@ -53,8 +59,8 @@ async function getJwtSecretFromKeyVault() {
   try {
     const client = getKeyVaultClient();
     if (!client) {
-      logger.warn('Key Vault client not available, using fallback secret');
-      return FALLBACK_JWT_SECRET;
+      logger.warn('Key Vault client not available, using configured static secret');
+      return getStaticJwtSecret();
     }
 
     logger.info(`Fetching JWT secret from Azure Key Vault: ${KEY_VAULT_NAME}`);
@@ -70,8 +76,8 @@ async function getJwtSecretFromKeyVault() {
     throw new Error('Secret value is empty');
 
   } catch (error) {
-    logger.warn(`Failed to fetch JWT secret from Key Vault: ${error.message}. Using fallback.`);
-    return FALLBACK_JWT_SECRET;
+    logger.warn(`Failed to fetch JWT secret from Key Vault: ${error.message}.`);
+    return getStaticJwtSecret();
   }
 }
 
@@ -82,7 +88,7 @@ function getJwtSecretSync() {
   if (cachedJwtSecret && secretCacheExpiry && Date.now() < secretCacheExpiry) {
     return cachedJwtSecret;
   }
-  return FALLBACK_JWT_SECRET;
+  return getStaticJwtSecret();
 }
 
 /**
@@ -188,7 +194,7 @@ async function initialize() {
     logger.info('JWT Helper initialized successfully');
     return true;
   } catch (error) {
-    logger.warn('JWT Helper initialization with Key Vault failed, using fallback:', error.message);
+    logger.warn('JWT Helper initialization failed:', error.message);
     return false;
   }
 }

@@ -1,19 +1,15 @@
 FROM python:3.11-slim
-LABEL version="77.7.7"
+LABEL version="7.7.12"
 
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy requirements first for better caching
-COPY requirements.txt .
+# Copy requirements first for better caching (all deps use binary wheels, no gcc needed)
+COPY api/fastapi/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY . .
+# Copy application code and shared infrastructure package
+COPY api/fastapi/ .
+COPY korenet_infrastructure/ korenet_infrastructure/
 
 # Expose port
 EXPOSE 8080

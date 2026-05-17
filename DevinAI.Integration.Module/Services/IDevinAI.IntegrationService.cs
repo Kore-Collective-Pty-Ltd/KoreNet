@@ -7,20 +7,20 @@ public interface IDevinAIIntegrationService
     
     // Session Management
     Task<SessionResult> CreateSessionAsync(CreateSessionRequest request);
-    Task<SessionInfo> GetSessionAsync(string sessionId);
-    Task<IEnumerable<SessionInfo>> ListSessionsAsync(SessionQueryRequest query);
+    Task<IntgSessionInfo> GetSessionAsync(string sessionId);
+    Task<IEnumerable<IntgSessionInfo>> ListSessionsAsync(SessionQueryRequest query);
     Task<bool> EndSessionAsync(string sessionId);
     
     // Task Execution
-    Task<TaskResult> SubmitTaskAsync(SubmitTaskRequest request);
-    Task<TaskStatus> GetTaskStatusAsync(string taskId);
+    Task<IntgTaskResult> SubmitTaskAsync(SubmitTaskRequest request);
+    Task<IntgTaskStatus> GetTaskStatusAsync(string taskId);
     Task<IEnumerable<TaskInfo>> GetTasksForSessionAsync(string sessionId);
     Task<bool> CancelTaskAsync(string taskId);
     
     // Code Operations
     Task<CodeAnalysisResult> AnalyzeCodeAsync(CodeAnalysisRequest request);
-    Task<CodeGenerationResult> GenerateCodeAsync(CodeGenerationRequest request);
-    Task<CodeReviewResult> ReviewCodeAsync(CodeReviewRequest request);
+    Task<IntgCodeGenerationResult> GenerateCodeAsync(IntgCodeGenerationRequest request);
+    Task<IntgCodeReviewResult> ReviewCodeAsync(IntgCodeReviewRequest request);
     Task<RefactoringResult> RefactorCodeAsync(RefactoringRequest request);
     
     // Repository Operations
@@ -31,13 +31,13 @@ public interface IDevinAIIntegrationService
     
     // Conversation
     Task<ConversationResult> SendMessageAsync(SendMessageRequest request);
-    Task<IEnumerable<Message>> GetConversationHistoryAsync(string sessionId, int limit = 50);
+    Task<IEnumerable<IntgMessage>> GetConversationHistoryAsync(string sessionId, int limit = 50);
     Task<bool> ClearConversationAsync(string sessionId);
     
     // File Operations
     Task<FileOperationResult> ReadFileAsync(string sessionId, string filePath);
     Task<FileOperationResult> WriteFileAsync(string sessionId, string filePath, string content);
-    Task<IEnumerable<FileInfo>> ListFilesAsync(string sessionId, string path);
+    Task<IEnumerable<IntgFileInfo>> ListFilesAsync(string sessionId, string path);
     Task<SearchResult> SearchCodeAsync(string sessionId, SearchRequest request);
     
     // Shell Operations
@@ -53,13 +53,14 @@ public interface IDevinAIIntegrationService
 // Session Types
 public record CreateSessionRequest(string ProjectName, string? RepoUrl = null, Dictionary<string, object>? Config = null);
 public record SessionResult(bool Success, string? SessionId, string? SessionUrl, string? ErrorMessage);
-public record SessionInfo(string SessionId, string ProjectName, string Status, DateTime CreatedAt, DateTime? LastActivityAt, string? RepoUrl);
+public record IntgSessionInfo(string SessionId, string ProjectName, string Status, DateTime CreatedAt, DateTime? LastActivityAt, string? RepoUrl);
+
 public record SessionQueryRequest(string? Status = null, DateTime? From = null, DateTime? To = null, int Limit = 50);
 
 // Task Types
 public record SubmitTaskRequest(string SessionId, string Description, string? Context = null, Dictionary<string, object>? Parameters = null);
-public record TaskResult(bool Success, string? TaskId, string? ErrorMessage);
-public record TaskStatus(string TaskId, string Status, string? CurrentStep, int? Progress, DateTime StartedAt, DateTime? CompletedAt, string? Result, string? Error);
+public record IntgTaskResult(bool Success, string? TaskId, string? ErrorMessage);
+public record IntgTaskStatus(string TaskId, string Status, string? CurrentStep, int? Progress, DateTime StartedAt, DateTime? CompletedAt, string? Result, string? Error);
 public record TaskInfo(string TaskId, string Description, string Status, DateTime CreatedAt, DateTime? CompletedAt);
 
 // Code Types
@@ -68,11 +69,11 @@ public record CodeAnalysisResult(bool Success, IEnumerable<AnalysisFinding> Find
 public record AnalysisFinding(string Type, string Severity, string Message, int? Line, int? Column, string? Suggestion);
 public record CodeMetrics(int Lines, int Functions, int Classes, double Complexity, double Maintainability);
 
-public record CodeGenerationRequest(string SessionId, string Description, string Language, string? Context = null, Dictionary<string, object>? Constraints = null);
-public record CodeGenerationResult(bool Success, string? GeneratedCode, string? Explanation, string? ErrorMessage);
+public record IntgCodeGenerationRequest(string SessionId, string Description, string Language, string? Context = null, Dictionary<string, object>? Constraints = null);
+public record IntgCodeGenerationResult(bool Success, string? GeneratedCode, string? Explanation, string? ErrorMessage);
 
-public record CodeReviewRequest(string SessionId, string Code, string Language, IEnumerable<string>? FocusAreas = null);
-public record CodeReviewResult(bool Success, IEnumerable<ReviewComment> Comments, string? Summary, string? ErrorMessage);
+public record IntgCodeReviewRequest(string SessionId, string Code, string Language, IEnumerable<string>? FocusAreas = null);
+public record IntgCodeReviewResult(bool Success, IEnumerable<ReviewComment> Comments, string? Summary, string? ErrorMessage);
 public record ReviewComment(string Type, string Message, int? StartLine, int? EndLine, string? Suggestion);
 
 public record RefactoringRequest(string SessionId, string Code, string Language, string RefactoringType, Dictionary<string, object>? Options = null);
@@ -88,11 +89,11 @@ public record PRResult(bool Success, string? PRUrl, int? PRNumber, string? Error
 // Conversation Types
 public record SendMessageRequest(string SessionId, string Message, IEnumerable<string>? Attachments = null);
 public record ConversationResult(bool Success, string? Response, string? ErrorMessage);
-public record Message(string Role, string Content, DateTime Timestamp, IEnumerable<string>? Attachments);
+public record IntgMessage(string Role, string Content, DateTime Timestamp, IEnumerable<string>? Attachments);
 
 // File Types
 public record FileOperationResult(bool Success, string? Content, string? ErrorMessage);
-public record FileInfo(string Name, string Path, string Type, long Size, DateTime ModifiedAt);
+public record IntgFileInfo(string Name, string Path, string Type, long Size, DateTime ModifiedAt);
 public record SearchRequest(string Query, string? Path = null, bool? Regex = null, int? MaxResults = null);
 public record SearchResult(bool Success, IEnumerable<SearchMatch> Matches, string? ErrorMessage);
 public record SearchMatch(string FilePath, int Line, string Content, string? Context);

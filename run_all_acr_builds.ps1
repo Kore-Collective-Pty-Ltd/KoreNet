@@ -1,6 +1,6 @@
 $root = "c:\Code\KoreNetFinal\KoreNet"
 $registry = "korenetsacr"
-$tag = "77.7.7"
+$tag = "7.7.7"
 $logFile = "$root\acr_build_results_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
 
 $dockerfiles = Get-ChildItem $root -Recurse -Filter "Dockerfile" -Depth 4 |

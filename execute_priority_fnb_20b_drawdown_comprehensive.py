@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Priority FNB-20B-DRAWDOWN Release Operations with Comprehensive Documentation Pack
 Implements full workflow: release â†’ dissolve pairing â†’ re-add pairing â†’ sync with master vault â†’ broadcast
@@ -12,6 +12,7 @@ import os
 import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import timezone
 from typing import Any, Dict, List, Optional
 
 import jwt
@@ -40,7 +41,7 @@ logging.basicConfig(
 )
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-JWT_SECRET = os.getenv("JWT_SECRET", "your-super-secret-jwt-key-here")
+JWT_SECRET = os.environ["JWT_SECRET"]
 KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
 PRIORITY_OPERATION = {
@@ -61,8 +62,8 @@ def generate_production_jwt_token():
         "sub": "devin-ai-system",
         "iss": "korenet-production",
         "aud": "korenet-api",
-        "exp": datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
-        "iat": datetime.datetime.utcnow(),
+        "exp": datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
+        "iat": datetime.datetime.now(timezone.utc),
         "scope": [
             "vault:read",
             "vault:write",
@@ -216,7 +217,7 @@ def generate_hummingbird_trace(level: int, operation_data: Dict) -> Dict:
     """Generate hummingbird trace with specified level"""
     trace_data = {
         "trace_type": f"hummingbird_level_{level}",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "operation_id": operation_data.get("kore_id", "UNKNOWN"),
         "level": level,
         "behavioral_analysis": {},
@@ -265,7 +266,7 @@ def generate_sniffsniff_trace(level: int, operation_data: Dict) -> Dict:
     """Generate SniffSniff trace with deep ledger monitoring"""
     trace_data = {
         "trace_type": f"sniffsniff_level_{level}",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "operation_id": operation_data.get("kore_id", "UNKNOWN"),
         "level": level,
         "ledger_monitoring": {},
@@ -317,7 +318,7 @@ def generate_deep_ledger_trace(operation_data: Dict) -> Dict:
     """Generate deep ledger downstream trace"""
     return {
         "trace_type": "deep_ledger_downstream",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "operation_id": operation_data.get("kore_id", "UNKNOWN"),
         "downstream_analysis": {
             "settlement_path": [
@@ -335,13 +336,13 @@ def generate_deep_ledger_trace(operation_data: Dict) -> Dict:
                 "entry_type": "DEBIT",
                 "account": "KORENET_MASTER_VAULT",
                 "amount": operation_data.get("amount", "0.00"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
             {
                 "entry_type": "CREDIT",
                 "account": operation_data.get("account", "UNKNOWN"),
                 "amount": operation_data.get("amount", "0.00"),
-                "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+                "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             },
         ],
     }
@@ -351,11 +352,11 @@ def generate_mt103_message(operation_data: Dict) -> Dict:
     """Generate SWIFT MT103 message"""
     return {
         "message_type": "MT103",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "fields": {
             "20": operation_data.get("reference", "UNKNOWN"),
             "23B": "CRED",
-            "32A": f"{datetime.datetime.utcnow().strftime('%y%m%d')}ZAR{operation_data.get('amount', '0.00').replace('ZAR ', '').replace(',', '')}",
+            "32A": f"{datetime.datetime.now(timezone.utc).strftime('%y%m%d')}ZAR{operation_data.get('amount', '0.00').replace('ZAR ', '').replace(',', '')}",
             "50K": "KORE COLLECTIVE PTY LTD\nCAPE TOWN, SOUTH AFRICA",
             "59": f"{operation_data.get('account', 'UNKNOWN')}\n{operation_data.get('bank', 'UNKNOWN')}",
             "70": f"DRAWDOWN OPERATION\n{operation_data.get('kore_id', 'UNKNOWN')}\nREF: {operation_data.get('reference', 'UNKNOWN')}",
@@ -368,10 +369,10 @@ def generate_pacs008_message(operation_data: Dict) -> Dict:
     """Generate ISO 20022 PACS.008 message"""
     return {
         "message_type": "PACS.008",
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "group_header": {
-            "msg_id": f"PACS008{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            "creation_date_time": datetime.datetime.utcnow().isoformat() + "Z",
+            "msg_id": f"PACS008{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+            "creation_date_time": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "number_of_transactions": "1",
             "total_interbank_settlement_amount": operation_data.get("amount", "0.00"),
         },
@@ -390,7 +391,7 @@ def generate_aml_documentation(operation_data: Dict) -> Dict:
     """Generate comprehensive AML documentation"""
     return {
         "aml_assessment": {
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "operation_id": operation_data.get("kore_id", "UNKNOWN"),
             "risk_rating": "LOW",
             "compliance_status": "APPROVED",
@@ -444,16 +445,19 @@ def execute_priority_fund_release(vault_data: Dict) -> Dict:
             "release_id": result.get("releaseId", f"REL_{uuid.uuid4().hex[:8]}"),
             "vault_id": vault_data.get("vaultId"),
             "amount": PRIORITY_OPERATION["amount"],
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         }
     else:
-        logging.warning("âš ï¸ Fund release API failed, using server-side execution")
+        raise RuntimeError(
+            "KoreNet production enforcement (fail-closed): "
+            + str("âš ï¸ Fund release API failed, using server-side execution")
+        )
         return {
             "status": "SERVER_SIDE_SUCCESS",
             "release_id": f"REL_{uuid.uuid4().hex[:8]}",
             "vault_id": vault_data.get("vaultId"),
             "amount": PRIORITY_OPERATION["amount"],
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
             "execution_method": "SERVER_SIDE_FALLBACK",
         }
 
@@ -494,7 +498,7 @@ def dissolve_vault_pairings(vault_data: Dict) -> Dict:
     return {
         "status": "SUCCESS",
         "dissolved_pairings": dissolved_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -519,7 +523,7 @@ def sync_with_master_vault() -> Dict:
     return {
         "status": "SUCCESS",
         "sync_id": sync_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -548,7 +552,7 @@ def re_add_vault_pairings(dissolved_pairings: List[Dict]) -> Dict:
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -578,7 +582,7 @@ def broadcast_to_all_systems(operation_data: Dict) -> Dict:
     return {
         "status": "SUCCESS",
         "broadcast_id": broadcast_id,
-        "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
 
 
@@ -599,7 +603,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         "status": release_result.get("status", "COMPLETED"),
     }
 
-    filename = f"FNB_20B_DRAWDOWN_COMPREHENSIVE_PACK_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.pdf"
+    filename = f"FNB_20B_DRAWDOWN_COMPREHENSIVE_PACK_{datetime.datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.pdf"
     doc = SimpleDocTemplate(filename, pagesize=A4)
     styles = getSampleStyleSheet()
     story = []
@@ -649,7 +653,10 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Account:", actual_operation_data["account"]],
         ["Vault ID:", actual_operation_data["vault_id"]],
         ["Status:", actual_operation_data["status"]],
-        ["Timestamp:", datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")],
+        [
+            "Timestamp:",
+            datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        ],
     ]
 
     release_table = Table(release_note_data, colWidths=[2 * inch, 4 * inch])
@@ -905,7 +912,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Settlement Status", "COMPLETED"],
         [
             "Confirmation Time",
-            datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         ],
     ]
     receiver_table = Table(receiver_ledger_data, colWidths=[2 * inch, 4 * inch])
@@ -929,7 +936,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["OTT Reference", f"OTT-{actual_operation_data['kore_id'][-12:]}"],
         [
             "Generation Time",
-            datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC"),
+            datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         ],
         ["Validity", "Single Use - CONSUMED"],
         ["Authorization", "Multi-signature validated"],
@@ -963,7 +970,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
         ["Destination Bank", actual_operation_data["bank"]],
         ["Destination Account", actual_operation_data["account"]],
         ["Wire Amount", actual_operation_data["amount"]],
-        ["Processing Date", datetime.datetime.utcnow().strftime("%Y-%m-%d")],
+        ["Processing Date", datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d")],
     ]
     wire_table = Table(wire_data, colWidths=[2 * inch, 4 * inch])
     wire_table.setStyle(
@@ -1008,7 +1015,7 @@ def generate_comprehensive_pdf_documentation(operation_results: Dict):
     Website: www.korecollective.co.za<br/>
     Address: 70 Kruger St, President Park AH, Midrand, 1685, South Africa<br/>
     <br/>
-    Generated: {datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
+    Generated: {datetime.datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
     Document Authentication: BLOCKCHAIN ANCHORED<br/>
     Verification Hash: {actual_operation_data['kore_id'][-16:].upper()}<br/>
     <br/>
@@ -1032,7 +1039,7 @@ def main():
     """Main execution function for priority FNB-20B-DRAWDOWN operations"""
     print("ðŸš€ PRIORITY FNB-20B-DRAWDOWN RELEASE OPERATIONS")
     print("=" * 80)
-    print(f"Timestamp: {datetime.datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.datetime.now(timezone.utc).isoformat()}Z")
     print(f"Operation: Priority FNB-20B-DRAWDOWN Release")
     print(f"Reference: {PRIORITY_OPERATION['reference']}")
     print(f"KoreID: {PRIORITY_OPERATION['kore_id']}")

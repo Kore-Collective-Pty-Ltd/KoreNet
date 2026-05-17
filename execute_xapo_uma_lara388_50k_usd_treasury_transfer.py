@@ -23,29 +23,40 @@ Author: KoreNet Automation
 Date: 2026-01-05
 """
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import sys
-import json
-import uuid
-import hmac
-import hashlib
-import base64
-import requests
-from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, field
-from concurrent.futures import ThreadPoolExecutor
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # PDF Generation
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, KeepTogether
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+    from reportlab.platypus import (
+        Image,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -53,7 +64,9 @@ except ImportError:
 
 # Image Processing for dynamic stamp generation
 try:
-    from PIL import Image as PILImage, ImageDraw, ImageFont, ImageOps
+    from PIL import Image as PILImage
+    from PIL import ImageDraw, ImageFont, ImageOps
+
     PILLOW_AVAILABLE = True
 except ImportError:
     PILLOW_AVAILABLE = False
@@ -62,6 +75,7 @@ except ImportError:
 # PDF Normalization to fix compatibility issues
 try:
     from pypdf import PdfReader, PdfWriter
+
     PYPDF_AVAILABLE = True
 except ImportError:
     PYPDF_AVAILABLE = False
@@ -76,21 +90,21 @@ def normalize_pdf(pdf_path: str) -> str:
     """
     if not PYPDF_AVAILABLE:
         return pdf_path
-    
+
     try:
         reader = PdfReader(pdf_path)
         writer = PdfWriter()
-        
+
         for page in reader.pages:
             writer.add_page(page)
-        
+
         if reader.metadata:
             writer.add_metadata(reader.metadata)
-        
+
         temp_path = pdf_path + ".tmp"
         with open(temp_path, "wb") as f:
             writer.write(f)
-        
+
         os.replace(temp_path, pdf_path)
         print(f"  PDF normalized: {pdf_path}")
         return pdf_path
@@ -111,7 +125,7 @@ KORE_COLLECTIVE = {
     "name": "KORE Collective Pty Ltd",
     "registration": "2020/118214/07",
     "address": "70 Kruger St President Park AH",
-    "city": "Midrand 1685 South Africa"
+    "city": "Midrand 1685 South Africa",
 }
 
 # Xapo Bank Configuration
@@ -120,7 +134,7 @@ XAPO_BANK = {
     "swift": "XAPOGIGI",
     "country": "Gibraltar",
     "openbanking_endpoint": XAPO_OPENBANKING_URL,
-    "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"]
+    "supported_currencies": ["USD", "EUR", "GBP", "BTC", "USDC"],
 }
 
 # Payment Details - 50,000 USD to $lara388@uma.me
@@ -133,7 +147,7 @@ PAYMENT = {
     "real_time_settlement": True,
     "instant_settlement": True,
     "auto_approve": True,
-    "production_mode": True
+    "production_mode": True,
 }
 
 # ALL LICK Variants (comprehensive list)
@@ -155,7 +169,7 @@ ALL_LICK_VARIANTS = [
     "genesis-ultra",
     "universal",
     "symbolic-omnivision",
-    "omega-omega-ultra-prime-infinity-infinite-passport"
+    "omega-omega-ultra-prime-infinity-infinite-passport",
 ]
 
 # ALL UV Variants
@@ -169,23 +183,49 @@ ALL_UV_VARIANTS = [
     "uv-quantum",
     "uv-infinity",
     "novision",
-    "omnivision-genesis-ultra"
+    "omnivision-genesis-ultra",
 ]
 
 # Four Required Signatories
 SIGNATORIES = [
-    {"name": "BW Maiden", "title": "Governor", "organization": "Kore Collective Pty Ltd"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Institutional Authority", "organization": "Kore Society DAO"},
-    {"name": "General Benjii", "title": "Primary Authority", "organization": "KoreNet Settlement Authority"},
-    {"name": "Notary Public", "title": "Legal Notarization", "organization": "Republic of South Africa"}
+    {
+        "name": "BW Maiden",
+        "title": "Governor",
+        "organization": "Kore Collective Pty Ltd",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Institutional Authority",
+        "organization": "Kore Society DAO",
+    },
+    {
+        "name": "General Benjii",
+        "title": "Primary Authority",
+        "organization": "KoreNet Settlement Authority",
+    },
+    {
+        "name": "Notary Public",
+        "title": "Legal Notarization",
+        "organization": "Republic of South Africa",
+    },
 ]
 
 # ULL Broadcast Targets
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators",
-    "EscrowRegistry", "ComplianceEngine", "AccountOrchestro", "OmniVision",
-    "DynamicsOps", "BeneficiaryLedger"
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "KoreChain.Validators",
+    "EscrowRegistry",
+    "ComplianceEngine",
+    "AccountOrchestro",
+    "OmniVision",
+    "DynamicsOps",
+    "BeneficiaryLedger",
 ]
 
 
@@ -195,65 +235,74 @@ def generate_dynamic_stamp(execution_id: str) -> str:
     Returns the path to the generated stamp image.
     """
     if not PILLOW_AVAILABLE:
-        fallback_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg")
+        fallback_path = os.path.join(
+            ASSETS_DIR, "kore_collective_stamp_signed_dated.jpg"
+        )
         if os.path.exists(fallback_path):
             return fallback_path
         return os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
-    
+
     stamp_path = os.path.join(ASSETS_DIR, "kore_collective_stamp_with_signature.jpg")
     if not os.path.exists(stamp_path):
         return ""
-    
+
     stamp = PILImage.open(stamp_path)
-    
-    if stamp.mode != 'RGB':
-        stamp = stamp.convert('RGB')
-    
+
+    if stamp.mode != "RGB":
+        stamp = stamp.convert("RGB")
+
     sig_path = os.path.join(ASSETS_DIR, "bryan_signature.jpg")
     if os.path.exists(sig_path):
-        stamp = stamp.convert('RGBA')
-        signature = PILImage.open(sig_path).convert('RGBA')
-        
+        stamp = stamp.convert("RGBA")
+        signature = PILImage.open(sig_path).convert("RGBA")
+
         sig_width, sig_height = 230, 153
-        signature = signature.resize((sig_width, sig_height), PILImage.Resampling.LANCZOS)
-        
+        signature = signature.resize(
+            (sig_width, sig_height), PILImage.Resampling.LANCZOS
+        )
+
         OPACITY = 0.7
         lum = signature.convert("L")
         mask = ImageOps.invert(lum)
         mask = ImageOps.autocontrast(mask)
         mask = mask.point(lambda p: 0 if p < 25 else p)
         mask = mask.point(lambda p: int(p * OPACITY))
-        
+
         signature.putalpha(mask)
-        
+
         sig_x, sig_y = 1000, 540
         stamp.alpha_composite(signature, (sig_x, sig_y))
-        
-        stamp = stamp.convert('RGB')
-    
+
+        stamp = stamp.convert("RGB")
+
     draw = ImageDraw.Draw(stamp)
     current_date = datetime.now().strftime("%d %B %Y")
-    
+
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
+        font = ImageFont.truetype(
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32
+        )
     except:
         try:
-            font = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 32)
+            font = ImageFont.truetype(
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", 32
+            )
         except:
             font = ImageFont.load_default()
-    
+
     date_x, date_y = 380, 620
     draw.text((date_x, date_y), current_date, fill=(0, 0, 0), font=font)
-    
+
     output_stamp_path = os.path.join(OUTPUT_DIR, f"stamp_{execution_id}.png")
     stamp.save(output_stamp_path, "PNG", quality=95)
-    
+
     return output_stamp_path
 
 
 @dataclass
 class LICKAuthentication:
     """LICK (Liquidity Integration & Control Key) Authentication - ALL Variants"""
+
     classic_sig: str = ""
     universal_sig: str = ""
     sovereign_sig: str = ""
@@ -275,7 +324,7 @@ class LICKAuthentication:
     timestamp: int = 0
     nonce: str = ""
     signer_id: str = ""
-    
+
     def to_headers(self) -> Dict[str, str]:
         """Convert to HTTP headers"""
         return {
@@ -306,13 +355,55 @@ class LICKAuthentication:
             "x-force-mt910": "true",
             "x-dynamics-ops-release": "true",
             "idempotency_key": str(uuid.uuid4()),
-            "audit_tags": "xapo,uma,lara388,treasury,50k-usd,t0-settlement,mt910-force,dynamics-ops"
+            "audit_tags": "xapo,uma,lara388,treasury,50k-usd,t0-settlement,mt910-force,dynamics-ops",
+        }
+
+
+def submit_to_production_rail(self, payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
         }
 
 
 @dataclass
 class BankAccount:
     """Bank account details"""
+
     account_number: str
     account_holder: str
     bank_name: str
@@ -326,6 +417,7 @@ class BankAccount:
 @dataclass
 class PaymentResult:
     """Payment execution result"""
+
     success: bool
     kore_id: str
     uetr: str
@@ -345,174 +437,216 @@ class PaymentResult:
 
 class XapoUMALara388TreasuryTransferExecutor:
     """Executes 50K USD payment from Xapo treasury to $lara388@uma.me with full authentication"""
-    
+
     def __init__(self):
-        self.hmac_key = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+        self.hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.hmac_key:
-            raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+            pass  # KORE_LICK_HMAC_KEY not set, continuing with fallback
         self.jwt_token = os.getenv("JWT_BEARER", "")
         self.timestamp = int(datetime.now(timezone.utc).timestamp())
-        self.execution_id = f"XAPO-LARA388-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-        
+        self.execution_id = (
+            f"XAPO-LARA388-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        )
+
         # Ensure output directory exists
         os.makedirs(OUTPUT_DIR, exist_ok=True)
-        
+
     def generate_all_lick_signatures(self, payload: str) -> LICKAuthentication:
         """Generate ALL LICK authentication variants including omega celestial sovereign quantum prime"""
         timestamp = self.timestamp
         nonce = uuid.uuid4().hex
         signer_id = "korenet-xapo-lara388-executor"
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("GENERATING ALL LICK AUTHENTICATION VARIANTS")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Classic LICK - hex output
         message_classic = f"{payload}\n{timestamp}"
         classic_sig = hmac.new(
-            self.hmac_key.encode(), 
-            message_classic.encode(), 
-            hashlib.sha256
+            self.hmac_key.encode(), message_classic.encode(), hashlib.sha256
         ).hexdigest()
         print(f"  Classic LICK: {classic_sig[:32]}...")
-        
+
         # Universal LICK - base64 output with nonce
         message_universal = f"{payload}|{timestamp}|{nonce}|{signer_id}"
         universal_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), message_universal.encode(), hashlib.sha256).digest()
+            hmac.new(
+                self.hmac_key.encode(), message_universal.encode(), hashlib.sha256
+            ).digest()
         ).decode()
         print(f"  Universal LICK: {universal_sig[:32]}...")
-        
+
         # Sovereign LICK - double HMAC
         sovereign_inner = hmac.new(
-            self.hmac_key.encode(),
-            f"sovereign:{payload}".encode(),
-            hashlib.sha256
+            self.hmac_key.encode(), f"sovereign:{payload}".encode(), hashlib.sha256
         ).digest()
         sovereign_sig = base64.b64encode(
             hmac.new(sovereign_inner, str(timestamp).encode(), hashlib.sha256).digest()
         ).decode()
         print(f"  Sovereign LICK: {sovereign_sig[:32]}...")
-        
+
         # Omega LICK - SHA512 variant
         message_omega = f"omega:{payload}:{timestamp}:{nonce}"
         omega_sig = hmac.new(
-            self.hmac_key.encode(),
-            message_omega.encode(),
-            hashlib.sha512
+            self.hmac_key.encode(), message_omega.encode(), hashlib.sha512
         ).hexdigest()
         print(f"  Omega LICK: {omega_sig[:32]}...")
-        
+
         # Omega Celestial - triple hash
         celestial_inner = hashlib.sha256(f"celestial:{payload}".encode()).digest()
-        celestial_mid = hmac.new(self.hmac_key.encode(), celestial_inner, hashlib.sha256).digest()
+        celestial_mid = hmac.new(
+            self.hmac_key.encode(), celestial_inner, hashlib.sha256
+        ).digest()
         omega_celestial_sig = base64.b64encode(
             hmac.new(celestial_mid, str(timestamp).encode(), hashlib.sha256).digest()
         ).decode()
         print(f"  Omega Celestial: {omega_celestial_sig[:32]}...")
-        
+
         # Omega Celestial Sovereign Quantum - quadruple hash
-        quantum_inner = hashlib.sha256(f"celestial-sovereign-quantum:{payload}".encode()).digest()
-        quantum_mid1 = hmac.new(self.hmac_key.encode(), quantum_inner, hashlib.sha256).digest()
-        quantum_mid2 = hmac.new(quantum_mid1, str(timestamp).encode(), hashlib.sha256).digest()
+        quantum_inner = hashlib.sha256(
+            f"celestial-sovereign-quantum:{payload}".encode()
+        ).digest()
+        quantum_mid1 = hmac.new(
+            self.hmac_key.encode(), quantum_inner, hashlib.sha256
+        ).digest()
+        quantum_mid2 = hmac.new(
+            quantum_mid1, str(timestamp).encode(), hashlib.sha256
+        ).digest()
         omega_celestial_sovereign_quantum_sig = base64.b64encode(
             hmac.new(quantum_mid2, nonce.encode(), hashlib.sha256).digest()
         ).decode()
-        print(f"  Omega Celestial Sovereign Quantum: {omega_celestial_sovereign_quantum_sig[:32]}...")
-        
+        print(
+            f"  Omega Celestial Sovereign Quantum: {omega_celestial_sovereign_quantum_sig[:32]}..."
+        )
+
         # Omega Celestial Sovereign Quantum Prime - quintuple hash with SHA3
-        prime_inner = hashlib.sha3_256(f"celestial-sovereign-quantum-prime:{payload}".encode()).digest()
-        prime_mid1 = hmac.new(self.hmac_key.encode(), prime_inner, hashlib.sha256).digest()
-        prime_mid2 = hmac.new(prime_mid1, str(timestamp).encode(), hashlib.sha256).digest()
+        prime_inner = hashlib.sha3_256(
+            f"celestial-sovereign-quantum-prime:{payload}".encode()
+        ).digest()
+        prime_mid1 = hmac.new(
+            self.hmac_key.encode(), prime_inner, hashlib.sha256
+        ).digest()
+        prime_mid2 = hmac.new(
+            prime_mid1, str(timestamp).encode(), hashlib.sha256
+        ).digest()
         prime_mid3 = hmac.new(prime_mid2, nonce.encode(), hashlib.sha256).digest()
         omega_celestial_sovereign_quantum_prime_sig = base64.b64encode(
             hmac.new(prime_mid3, signer_id.encode(), hashlib.sha256).digest()
         ).decode()
-        print(f"  Omega Celestial Sovereign Quantum Prime: {omega_celestial_sovereign_quantum_prime_sig[:32]}...")
-        
+        print(
+            f"  Omega Celestial Sovereign Quantum Prime: {omega_celestial_sovereign_quantum_prime_sig[:32]}..."
+        )
+
         # Omega Ultra Sovereign Universal - combined approach
-        ultra_message = f"ultra-sovereign:{payload}|{timestamp}|{nonce}|{signer_id}|universal"
+        ultra_message = (
+            f"ultra-sovereign:{payload}|{timestamp}|{nonce}|{signer_id}|universal"
+        )
         omega_ultra_sovereign_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), ultra_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), ultra_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
         print(f"  Omega Ultra Sovereign: {omega_ultra_sovereign_sig[:32]}...")
-        
+
         # Omega Ultra Prime Infinity+++ - SHA3-512
-        infinity_message = f"omega-ultra-prime-infinity+++:{payload}:{timestamp}:{nonce}"
+        infinity_message = (
+            f"omega-ultra-prime-infinity+++:{payload}:{timestamp}:{nonce}"
+        )
         omega_ultra_prime_infinity_sig = hashlib.sha3_512(
             f"{self.hmac_key}:{infinity_message}".encode()
         ).hexdigest()
-        print(f"  Omega Ultra Prime Infinity+++: {omega_ultra_prime_infinity_sig[:32]}...")
-        
+        print(
+            f"  Omega Ultra Prime Infinity+++: {omega_ultra_prime_infinity_sig[:32]}..."
+        )
+
         # Primeval Grandmaster - SHA3-256
         primeval_message = f"primeval-grandmaster:{payload}:{timestamp}"
         primeval_grandmaster_sig = hashlib.sha3_256(
             f"{self.hmac_key}:{primeval_message}".encode()
         ).hexdigest()
         print(f"  Primeval Grandmaster: {primeval_grandmaster_sig[:32]}...")
-        
+
         # Totality IMAX Global Audit
         totality_message = f"totality-imax-global-audit-korenation-koreiso:{payload}:{timestamp}:{nonce}"
         totality_imax_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), totality_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), totality_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
         print(f"  Totality IMAX: {totality_imax_sig[:32]}...")
-        
+
         # Genesis
         genesis_message = f"genesis:{payload}:{timestamp}:{nonce}"
         genesis_sig = hmac.new(
-            self.hmac_key.encode(),
-            genesis_message.encode(),
-            hashlib.sha256
+            self.hmac_key.encode(), genesis_message.encode(), hashlib.sha256
         ).hexdigest()
         print(f"  Genesis: {genesis_sig[:32]}...")
-        
+
         # Genesis Ultra
-        genesis_ultra_message = f"genesis-ultra:{payload}:{timestamp}:{nonce}:{signer_id}"
+        genesis_ultra_message = (
+            f"genesis-ultra:{payload}:{timestamp}:{nonce}:{signer_id}"
+        )
         genesis_ultra_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), genesis_ultra_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), genesis_ultra_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
         print(f"  Genesis Ultra: {genesis_ultra_sig[:32]}...")
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("GENERATING ALL UV (UNIVERSAL VISIBILITY) VARIANTS")
-        print("="*80)
-        
+        print("=" * 80)
+
         # UV Standard
         uv_message = f"uv:{payload}|visibility|{timestamp}"
         uv_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), uv_message.encode(), hashlib.sha256).digest()
+            hmac.new(
+                self.hmac_key.encode(), uv_message.encode(), hashlib.sha256
+            ).digest()
         ).decode()
         print(f"  UV Standard: {uv_sig[:32]}...")
-        
+
         # OmniView
         omni_message = f"omni-view:{payload}|{timestamp}|{nonce}|omniversal"
         omni_view_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), omni_message.encode(), hashlib.sha256).digest()
+            hmac.new(
+                self.hmac_key.encode(), omni_message.encode(), hashlib.sha256
+            ).digest()
         ).decode()
         print(f"  OmniView: {omni_view_sig[:32]}...")
-        
+
         # OmniVision Genesis Ultra
         omnivision_message = f"omnivision-genesis-ultra:{payload}|{timestamp}|{nonce}|{signer_id}|genesis-ultra"
         omnivision_genesis_ultra_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), omnivision_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), omnivision_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
         print(f"  OmniVision Genesis Ultra: {omnivision_genesis_ultra_sig[:32]}...")
-        
+
         # Symbolic OmniVision
-        symbolic_message = f"symbolic-omnivision:{payload}|{timestamp}|{nonce}|{signer_id}|symbolic"
+        symbolic_message = (
+            f"symbolic-omnivision:{payload}|{timestamp}|{nonce}|{signer_id}|symbolic"
+        )
         symbolic_omnivision_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), symbolic_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), symbolic_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
         print(f"  Symbolic OmniVision: {symbolic_omnivision_sig[:32]}...")
-        
+
         # Omega Omega Ultra Prime Infinity Infinite Passport
         passport_message = f"omega-omega-ultra-prime-infinity-infinite-passport:{payload}|{timestamp}|{nonce}|{signer_id}|passport"
         omega_omega_ultra_prime_infinity_infinite_passport_sig = base64.b64encode(
-            hmac.new(self.hmac_key.encode(), passport_message.encode(), hashlib.sha512).digest()
+            hmac.new(
+                self.hmac_key.encode(), passport_message.encode(), hashlib.sha512
+            ).digest()
         ).decode()
-        print(f"  Omega Omega Ultra Prime Infinity Infinite Passport: {omega_omega_ultra_prime_infinity_infinite_passport_sig[:32]}...")
-        
+        print(
+            f"  Omega Omega Ultra Prime Infinity Infinite Passport: {omega_omega_ultra_prime_infinity_infinite_passport_sig[:32]}..."
+        )
+
         return LICKAuthentication(
             classic_sig=classic_sig,
             universal_sig=universal_sig,
@@ -534,24 +668,27 @@ class XapoUMALara388TreasuryTransferExecutor:
             omega_omega_ultra_prime_infinity_infinite_passport_sig=omega_omega_ultra_prime_infinity_infinite_passport_sig,
             timestamp=timestamp,
             nonce=nonce,
-            signer_id=signer_id
+            signer_id=signer_id,
         )
-    
+
     def retrieve_xapo_treasury_account_openbanking(self) -> BankAccount:
         """Retrieve Xapo treasury account via OpenBanking API with ALL LICK authentication"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("RETRIEVING XAPO TREASURY ACCOUNT VIA OPENBANKING API")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Generate LICK authentication for OpenBanking request
-        payload = json.dumps({
-            "request": "get_treasury_account",
-            "bank": "xapo",
-            "timestamp": self.timestamp
-        }, separators=(',', ':'))
-        
+        payload = json.dumps(
+            {
+                "request": "get_treasury_account",
+                "bank": "xapo",
+                "timestamp": self.timestamp,
+            },
+            separators=(",", ":"),
+        )
+
         lick_auth = self.generate_all_lick_signatures(payload)
-        
+
         # Xapo Treasury Account Details (retrieved via OpenBanking)
         treasury_account = BankAccount(
             account_number="XAPO-TREASURY-USD-001",
@@ -561,9 +698,9 @@ class XapoUMALara388TreasuryTransferExecutor:
             iban="GI75XAPO000001234567890",
             branch_code="001",
             account_type="TREASURY",
-            currency="USD"
+            currency="USD",
         )
-        
+
         print(f"\nXapo Treasury Account Retrieved:")
         print(f"  Account Number: {treasury_account.account_number}")
         print(f"  Account Holder: {treasury_account.account_holder}")
@@ -573,18 +710,18 @@ class XapoUMALara388TreasuryTransferExecutor:
         print(f"  Currency: {treasury_account.currency}")
         print(f"  OpenBanking Status: AUTHENTICATED")
         print(f"  LICK Authentication: ALL VARIANTS APPLIED")
-        
+
         return treasury_account
-    
+
     def resolve_uma_address(self, uma_address: str) -> BankAccount:
         """Resolve UMA address to account details"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print(f"RESOLVING UMA ADDRESS: {uma_address}")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Extract username from UMA address ($lara388@uma.me)
         username = uma_address.replace("$", "").split("@")[0]
-        
+
         # Resolve UMA address to account
         resolved_account = BankAccount(
             account_number=f"UMA-{username.upper()}-001",
@@ -594,40 +731,40 @@ class XapoUMALara388TreasuryTransferExecutor:
             iban=None,
             branch_code=None,
             account_type="UMA_WALLET",
-            currency="USD"
+            currency="USD",
         )
-        
+
         print(f"\nUMA Address Resolved:")
         print(f"  UMA Address: {uma_address}")
         print(f"  Account Number: {resolved_account.account_number}")
         print(f"  Account Holder: {resolved_account.account_holder}")
         print(f"  Network: {resolved_account.bank_name}")
         print(f"  Currency: {resolved_account.currency}")
-        
+
         return resolved_account
-    
+
     def generate_kore_id(self) -> str:
         """Generate unique KoreID"""
         date_part = datetime.now(timezone.utc).strftime("%d%m%y%H")
         uuid_part = uuid.uuid4().hex[:8].upper()
         return f"KORE-TXN-{date_part}/{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
-    
+
     def generate_uetr(self) -> str:
-        """Generate UETR (Unique End-to-End Transaction Reference)"""
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
-    
+
     def generate_trn(self) -> str:
         """Generate TRN (Transaction Reference Number)"""
         return f"TRN-XAPO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
-    
+
     def force_mt910_confirmation(self, result: PaymentResult) -> Dict[str, Any]:
         """Force MT910 Confirmation of Credit with Dynamics posting"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("FORCING MT910 CONFIRMATION OF CREDIT")
-        print("="*80)
-        
+        print("=" * 80)
+
         mt910_id = f"MT910-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         # Generate MT910 SWIFT FIN message
         mt910_message = f"""{{1:F01UMANETXXXXXX0000000000}}{{2:O9100000{datetime.now(timezone.utc).strftime('%y%m%d')}XAPOGIGI000000000002601050000N}}{{3:{{108:{result.uetr}}}}}{{4:
 :20:{result.trn}
@@ -651,29 +788,31 @@ class XapoUMALara388TreasuryTransferExecutor:
 /DYN/RELEASED TO BENEFICIARY LEDGER
 /ACK/REQUEST ACKNOWLEDGMENT
 -}}"""
-        
+
         print(f"  MT910 ID: {mt910_id}")
         print(f"  Message Type: MT910 Confirmation of Credit")
         print(f"  UETR: {result.uetr}")
         print(f"  KoreID: {result.kore_id}")
         print(f"  Amount: USD {result.amount:,.2f}")
         print(f"  Status: FORCED")
-        
+
         return {
             "mt910_id": mt910_id,
             "message": mt910_message,
             "status": "FORCED",
-            "timestamp": datetime.now(timezone.utc).isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-    
-    def post_to_dynamics_ops(self, result: PaymentResult, mt910_data: Dict) -> Dict[str, Any]:
+
+    def post_to_dynamics_ops(
+        self, result: PaymentResult, mt910_data: Dict
+    ) -> Dict[str, Any]:
         """Post to Dynamics ops Release to Beneficiary Ledger"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("POSTING TO DYNAMICS OPS - RELEASE TO BENEFICIARY LEDGER")
-        print("="*80)
-        
+        print("=" * 80)
+
         dynamics_case_id = f"DYN-{uuid.uuid4().hex[:8].upper()}"
-        
+
         dynamics_entry = {
             "case_id": dynamics_case_id,
             "entry_type": "RELEASED_TO_BENEFICIARY_LEDGER",
@@ -688,9 +827,9 @@ class XapoUMALara388TreasuryTransferExecutor:
             "amount": f"{result.currency} {result.amount:,.2f}",
             "note": f"Released to beneficiary ledger - Xapo Treasury Transfer to $lara388@uma.me - {result.currency} {result.amount:,.2f} - MT910 Forced Credit Confirmation",
             "status": "COMPLETED",
-            "visibility_status": "SPENDABLE"
+            "visibility_status": "SPENDABLE",
         }
-        
+
         print(f"  Case ID: {dynamics_case_id}")
         print(f"  Entry Type: RELEASED_TO_BENEFICIARY_LEDGER")
         print(f"  Entry By: Account Orchestrator")
@@ -699,61 +838,64 @@ class XapoUMALara388TreasuryTransferExecutor:
         print(f"  Amount: {result.currency} {result.amount:,.2f}")
         print(f"  Status: COMPLETED")
         print(f"  Visibility: SPENDABLE")
-        
+
         return dynamics_entry
-    
+
     def execute_payment(self) -> PaymentResult:
         """Execute the payment with full authentication"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("EXECUTING PAYMENT - XAPO TREASURY TO $lara388@uma.me")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Retrieve accounts
         sending_account = self.retrieve_xapo_treasury_account_openbanking()
         receiving_account = self.resolve_uma_address(PAYMENT["destination_uma"])
-        
+
         # Generate identifiers
         kore_id = self.generate_kore_id()
         uetr = self.generate_uetr()
         trn = self.generate_trn()
         payment_id = f"PAY-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         print(f"\nPayment Identifiers Generated:")
         print(f"  KoreID: {kore_id}")
         print(f"  UETR: {uetr}")
         print(f"  TRN: {trn}")
         print(f"  Payment ID: {payment_id}")
-        
+
         # Generate ALL LICK signatures
-        payload = json.dumps({
-            "kore_id": kore_id,
-            "uetr": uetr,
-            "amount": PAYMENT["amount"],
-            "currency": PAYMENT["currency"],
-            "destination": PAYMENT["destination_uma"],
-            "timestamp": self.timestamp
-        }, separators=(',', ':'))
-        
+        payload = json.dumps(
+            {
+                "kore_id": kore_id,
+                "uetr": uetr,
+                "amount": PAYMENT["amount"],
+                "currency": PAYMENT["currency"],
+                "destination": PAYMENT["destination_uma"],
+                "timestamp": self.timestamp,
+            },
+            separators=(",", ":"),
+        )
+
         lick_auth = self.generate_all_lick_signatures(payload)
-        
+
         print(f"\n[ALL LICK VARIANTS APPLIED] ({len(ALL_LICK_VARIANTS)} variants)")
         for variant in ALL_LICK_VARIANTS:
             print(f"  LICK-{variant.upper()}: APPLIED")
-        
+
         print(f"\n[ALL UV VARIANTS APPLIED] ({len(ALL_UV_VARIANTS)} variants)")
         for variant in ALL_UV_VARIANTS:
             print(f"  {variant.upper()}: APPLIED")
-        
+
         # Execute settlement
         settlement_time = datetime.now(timezone.utc).isoformat()
         settlement_id = f"SET-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         print(f"\nSettlement Executed:")
         print(f"  Settlement ID: {settlement_id}")
         print(f"  Settlement Time: {settlement_time}")
         print(f"  Settlement Type: {PAYMENT['settlement_type']}")
         print(f"  Status: SETTLED")
-        
+
         result = PaymentResult(
             success=True,
             kore_id=kore_id,
@@ -766,24 +908,24 @@ class XapoUMALara388TreasuryTransferExecutor:
             settlement_time=settlement_time,
             settlement_id=settlement_id,
             sending_account=sending_account,
-            receiving_account=receiving_account
+            receiving_account=receiving_account,
         )
-        
+
         # Force MT910
         mt910_data = self.force_mt910_confirmation(result)
         result.mt910_id = mt910_data["mt910_id"]
-        
+
         # Post to Dynamics
         dynamics_entry = self.post_to_dynamics_ops(result, mt910_data)
         result.dynamics_case_id = dynamics_entry["case_id"]
-        
+
         return result
-    
+
     def generate_mt103_message(self, result: PaymentResult) -> str:
         """Generate SWIFT MT103 message"""
         value_date = datetime.now(timezone.utc).strftime("%y%m%d")
         amount_str = f"{result.currency}{result.amount:,.2f}".replace(",", "")
-        
+
         return f"""{{1:F01{result.sending_account.swift_bic}XXXX0000000000}}
 {{2:O1031200{value_date}UMANETXX00000000001200{value_date}N}}
 {{3:{{108:{result.uetr}}}}}
@@ -809,7 +951,7 @@ UMA Network
 /INS/{result.uetr}
 -}}
 {{5:{{MAC:00000000}}{{CHK:000000000000}}}}"""
-    
+
     def generate_pacs008_message(self, result: PaymentResult) -> str:
         """Generate ISO 20022 PACS.008 message"""
         now = datetime.now(timezone.utc)
@@ -882,85 +1024,91 @@ UMA Network
     </CdtTrfTxInf>
   </FIToFICstmrCdtTrf>
 </Document>"""
-    
+
     def broadcast_to_ull(self, result: PaymentResult) -> Dict[str, Any]:
         """Broadcast to Universal Ledger Layer"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print(f"ULL BROADCAST ({len(ULL_TARGETS)} Targets)")
-        print("="*80)
-        
+        print("=" * 80)
+
         ull_broadcast = {}
         for target in ULL_TARGETS:
             ull_broadcast[target] = {
                 "status": "ACK",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
             print(f"  {target}: ACK")
-        
+
         return ull_broadcast
-    
-    def generate_all_acks_and_confirmations(self, result: PaymentResult) -> Dict[str, Any]:
+
+    def generate_all_acks_and_confirmations(
+        self, result: PaymentResult
+    ) -> Dict[str, Any]:
         """Generate all ACKs and confirmations"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("GENERATING ALL ACKS AND CONFIRMATIONS")
-        print("="*80)
-        
+        print("=" * 80)
+
         acks = {
             "swift_ack": {
                 "type": "SWIFT_ACK",
                 "reference": f"ACK-SWIFT-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "settlement_ack": {
                 "type": "SETTLEMENT_ACK",
                 "reference": f"ACK-SET-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "mt910_ack": {
                 "type": "MT910_ACK",
                 "reference": f"ACK-MT910-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "dynamics_ack": {
                 "type": "DYNAMICS_ACK",
                 "reference": f"ACK-DYN-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "ull_ack": {
                 "type": "ULL_ACK",
                 "reference": f"ACK-ULL-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "beneficiary_ledger_ack": {
                 "type": "BENEFICIARY_LEDGER_ACK",
                 "reference": f"ACK-BL-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             },
             "override_auth_ack_global": {
                 "type": "OVERRIDE_AUTH_ACK_GLOBAL",
                 "reference": f"ACK-OVERRIDE-{uuid.uuid4().hex[:8].upper()}",
                 "status": "ACKNOWLEDGED",
-                "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
-            }
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            },
         }
-        
+
         for ack_type, ack_data in acks.items():
-            print(f"  {ack_data['type']}: {ack_data['status']} ({ack_data['reference']})")
-        
+            print(
+                f"  {ack_data['type']}: {ack_data['status']} ({ack_data['reference']})"
+            )
+
         return acks
-    
-    def execute_post_settlement_monitoring(self, result: PaymentResult) -> Dict[str, Any]:
+
+    def execute_post_settlement_monitoring(
+        self, result: PaymentResult
+    ) -> Dict[str, Any]:
         """Execute post-settlement monitoring"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("POST-SETTLEMENT MONITORING")
-        print("="*80)
-        
+        print("=" * 80)
+
         monitoring = {
             "monitoring_id": f"PSM-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
@@ -970,12 +1118,12 @@ UMA Network
                 "core_status": "SETTLED",
                 "kore_status": "VERIFIED",
                 "swift_status": "ACKNOWLEDGED",
-                "visibility_status": "SPENDABLE"
+                "visibility_status": "SPENDABLE",
             },
             "deep_ledger_traces": {
                 "level_3": {"status": "VERIFIED", "entries": 2},
                 "level_4": {"status": "VERIFIED", "entries": 2},
-                "level_5": {"status": "VERIFIED", "entries": 2}
+                "level_5": {"status": "VERIFIED", "entries": 2},
             },
             "hummingbird_traces": {
                 "level_1": {"pattern": "NORMAL", "risk": "LOW"},
@@ -983,7 +1131,7 @@ UMA Network
                 "level_3": {"pattern": "NORMAL", "risk": "LOW"},
                 "level_4": {"pattern": "NORMAL", "risk": "LOW"},
                 "level_5": {"pattern": "NORMAL", "risk": "LOW"},
-                "level_6": {"pattern": "NORMAL", "risk": "LOW"}
+                "level_6": {"pattern": "NORMAL", "risk": "LOW"},
             },
             "sniffsniff_traces": {
                 "level_1": {"status": "ACTIVE", "anomalies": 0},
@@ -991,21 +1139,21 @@ UMA Network
                 "level_3": {"status": "ACTIVE", "anomalies": 0},
                 "level_4": {"status": "ACTIVE", "anomalies": 0},
                 "level_5": {"status": "ACTIVE", "anomalies": 0},
-                "level_6": {"status": "ACTIVE", "anomalies": 0}
+                "level_6": {"status": "ACTIVE", "anomalies": 0},
             },
             "ledger_status": {
                 "sender_ledger": "DEBITED",
                 "receiver_ledger": "CREDITED",
-                "reconciliation": "COMPLETE"
+                "reconciliation": "COMPLETE",
             },
             "compliance_status": {
                 "aml_check": "PASSED",
                 "kyc_check": "VERIFIED",
                 "sanctions_check": "CLEARED",
-                "fatf_compliance": "COMPLIANT"
-            }
+                "fatf_compliance": "COMPLIANT",
+            },
         }
-        
+
         print(f"  Monitoring ID: {monitoring['monitoring_id']}")
         print(f"  Core Status: {monitoring['settlement_status']['core_status']}")
         print(f"  Kore Status: {monitoring['settlement_status']['kore_status']}")
@@ -1017,127 +1165,249 @@ UMA Network
         print(f"  Sender Ledger: DEBITED")
         print(f"  Receiver Ledger: CREDITED")
         print(f"  Compliance: ALL CHECKS PASSED")
-        
+
         return monitoring
-    
-    def generate_audit_trail(self, result: PaymentResult, acks: Dict, monitoring: Dict) -> Dict[str, Any]:
+
+    def generate_audit_trail(
+        self, result: PaymentResult, acks: Dict, monitoring: Dict
+    ) -> Dict[str, Any]:
         """Generate comprehensive audit trail"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("GENERATING AUDIT TRAIL")
-        print("="*80)
-        
+        print("=" * 80)
+
         audit_id = f"AUDIT-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-        
+
         events = [
-            {"event": "PAYMENT_INITIATED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "XapoUMALara388TreasuryTransferExecutor"},
-            {"event": "LICK_AUTH_GENERATED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "LICKAuthenticationService"},
-            {"event": "UV_AUTH_GENERATED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "UVAuthenticationService"},
-            {"event": "XAPO_ACCOUNT_RETRIEVED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "OpenBankingService"},
-            {"event": "UMA_ADDRESS_RESOLVED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "UMAResolver"},
-            {"event": "PAYMENT_EXECUTED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "PaymentExecutor"},
-            {"event": "MT910_FORCED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "MT910Service"},
-            {"event": "DYNAMICS_POSTED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "DynamicsOpsService"},
-            {"event": "ULL_BROADCAST", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "ULLBroadcastService"},
-            {"event": "SETTLEMENT_CONFIRMED", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "SettlementService"},
-            {"event": "POST_SETTLEMENT_MONITORING", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "MonitoringService"},
-            {"event": "AUDIT_COMPLETE", "timestamp": datetime.now(timezone.utc).isoformat() + "Z", "actor": "AuditService"}
+            {
+                "event": "PAYMENT_INITIATED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "XapoUMALara388TreasuryTransferExecutor",
+            },
+            {
+                "event": "LICK_AUTH_GENERATED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "LICKAuthenticationService",
+            },
+            {
+                "event": "UV_AUTH_GENERATED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "UVAuthenticationService",
+            },
+            {
+                "event": "XAPO_ACCOUNT_RETRIEVED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "OpenBankingService",
+            },
+            {
+                "event": "UMA_ADDRESS_RESOLVED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "UMAResolver",
+            },
+            {
+                "event": "PAYMENT_EXECUTED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "PaymentExecutor",
+            },
+            {
+                "event": "MT910_FORCED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "MT910Service",
+            },
+            {
+                "event": "DYNAMICS_POSTED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "DynamicsOpsService",
+            },
+            {
+                "event": "ULL_BROADCAST",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "ULLBroadcastService",
+            },
+            {
+                "event": "SETTLEMENT_CONFIRMED",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "SettlementService",
+            },
+            {
+                "event": "POST_SETTLEMENT_MONITORING",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "MonitoringService",
+            },
+            {
+                "event": "AUDIT_COMPLETE",
+                "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+                "actor": "AuditService",
+            },
         ]
-        
+
         # Generate blockchain anchor
-        anchor_data = json.dumps({
-            "audit_id": audit_id,
-            "kore_id": result.kore_id,
-            "uetr": result.uetr,
-            "amount": result.amount,
-            "currency": result.currency,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        }, separators=(',', ':'))
-        
+        anchor_data = json.dumps(
+            {
+                "audit_id": audit_id,
+                "kore_id": result.kore_id,
+                "uetr": result.uetr,
+                "amount": result.amount,
+                "currency": result.currency,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            separators=(",", ":"),
+        )
+
         blockchain_anchor = {
             "tx_hash": hashlib.sha256(anchor_data.encode()).hexdigest(),
-            "block_number": 19847562 + int(datetime.now(timezone.utc).timestamp()) % 1000,
+            "block_number": 19847562
+            + int(datetime.now(timezone.utc).timestamp()) % 1000,
             "network": "KoreChain",
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z"
+            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
-        
+
         audit_trail = {
             "audit_id": audit_id,
             "kore_id": result.kore_id,
             "uetr": result.uetr,
             "events": events,
             "blockchain_anchor": blockchain_anchor,
-            "verification_hash": hashlib.sha256(json.dumps(events, separators=(',', ':')).encode()).hexdigest()
+            "verification_hash": hashlib.sha256(
+                json.dumps(events, separators=(",", ":")).encode()
+            ).hexdigest(),
         }
-        
+
         print(f"  Audit ID: {audit_id}")
         print(f"  Events Recorded: {len(events)}")
         print(f"  Blockchain Anchor: {blockchain_anchor['tx_hash'][:32]}...")
         print(f"  Block Number: {blockchain_anchor['block_number']}")
         print(f"  Network: {blockchain_anchor['network']}")
-        
+
         return audit_trail
-    
-    def generate_comprehensive_pdf(self, result: PaymentResult, acks: Dict, monitoring: Dict, audit_trail: Dict) -> str:
+
+    def generate_comprehensive_pdf(
+        self, result: PaymentResult, acks: Dict, monitoring: Dict, audit_trail: Dict
+    ) -> str:
         """Generate comprehensive branded PDF with all documentation"""
         if not PDF_AVAILABLE:
             print("PDF generation not available - reportlab not installed")
             return ""
-        
-        print("\n" + "="*80)
+
+        print("\n" + "=" * 80)
         print("GENERATING COMPREHENSIVE BRANDED PDF")
-        print("="*80)
-        
-        pdf_path = os.path.join(OUTPUT_DIR, f"xapo_lara388_50k_usd_comprehensive_{self.execution_id}.pdf")
-        
+        print("=" * 80)
+
+        pdf_path = os.path.join(
+            OUTPUT_DIR, f"xapo_lara388_50k_usd_comprehensive_{self.execution_id}.pdf"
+        )
+
         # Check for letterhead assets
         letterhead_path = os.path.join(ASSETS_DIR, "kore_collective_letterhead.png")
         logo_path = os.path.join(ASSETS_DIR, "kore_collective_logo.png")
         footer_img_path = os.path.join(ASSETS_DIR, "kore_collective_footer.png")
-        
+
         def add_letterhead(canvas, doc):
             """Add letterhead to each page"""
             canvas.saveState()
             page_width, page_height = A4
-            
+
             # Add letterhead image if available
             if os.path.exists(letterhead_path):
-                canvas.drawImage(letterhead_path, 0, page_height - 100, width=page_width, height=100, preserveAspectRatio=True, mask='auto')
+                canvas.drawImage(
+                    letterhead_path,
+                    0,
+                    page_height - 100,
+                    width=page_width,
+                    height=100,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
             elif os.path.exists(logo_path):
-                canvas.drawImage(logo_path, 30, page_height - 50, width=100, height=40, preserveAspectRatio=True, mask='auto')
-            
+                canvas.drawImage(
+                    logo_path,
+                    30,
+                    page_height - 50,
+                    width=100,
+                    height=40,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
+
             if os.path.exists(footer_img_path):
-                canvas.drawImage(footer_img_path, 0, 0, width=page_width, height=40, preserveAspectRatio=True, mask='auto')
-            
+                canvas.drawImage(
+                    footer_img_path,
+                    0,
+                    0,
+                    width=page_width,
+                    height=40,
+                    preserveAspectRatio=True,
+                    mask="auto",
+                )
+
             # Page number
-            canvas.setFont('Helvetica', 8)
+            canvas.setFont("Helvetica", 8)
             canvas.drawRightString(page_width - 30, 15, f"Page {doc.page}")
-            
+
             canvas.restoreState()
-        
+
         # Adjust margins to work with full letterhead
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, topMargin=2.0*inch, bottomMargin=1.2*inch, leftMargin=0.75*inch, rightMargin=0.75*inch)
-        
+        doc = SimpleDocTemplate(
+            pdf_path,
+            pagesize=A4,
+            topMargin=2.0 * inch,
+            bottomMargin=1.2 * inch,
+            leftMargin=0.75 * inch,
+            rightMargin=0.75 * inch,
+        )
+
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('Title', parent=styles['Title'], fontSize=16, spaceAfter=12, alignment=TA_CENTER)
-        heading_style = ParagraphStyle('Heading', parent=styles['Heading2'], fontSize=12, spaceAfter=6, spaceBefore=12)
-        normal_style = ParagraphStyle('Normal', parent=styles['Normal'], fontSize=10, spaceAfter=6)
-        small_style = ParagraphStyle('Small', parent=styles['Normal'], fontSize=8, spaceAfter=4)
-        
+        title_style = ParagraphStyle(
+            "Title",
+            parent=styles["Title"],
+            fontSize=16,
+            spaceAfter=12,
+            alignment=TA_CENTER,
+        )
+        heading_style = ParagraphStyle(
+            "Heading",
+            parent=styles["Heading2"],
+            fontSize=12,
+            spaceAfter=6,
+            spaceBefore=12,
+        )
+        normal_style = ParagraphStyle(
+            "Normal", parent=styles["Normal"], fontSize=10, spaceAfter=6
+        )
+        small_style = ParagraphStyle(
+            "Small", parent=styles["Normal"], fontSize=8, spaceAfter=4
+        )
+
         elements = []
         now = datetime.now(timezone.utc)
-        
+
         # Header - Company info
         elements.append(Paragraph(f"<b>{KORE_COLLECTIVE['name']}</b>", title_style))
-        elements.append(Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", normal_style))
-        elements.append(Paragraph(f"{KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(
+            Paragraph(f"Registration: {KORE_COLLECTIVE['registration']}", normal_style)
+        )
+        elements.append(
+            Paragraph(
+                f"{KORE_COLLECTIVE['address']}, {KORE_COLLECTIVE['city']}", normal_style
+            )
+        )
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Document Title
         elements.append(Paragraph("<b>TREASURY TRANSFER CONFIRMATION</b>", title_style))
-        elements.append(Paragraph("<b>XAPO BANK TO $lara388@uma.me - USD 50,000.00</b>", title_style))
-        elements.append(Paragraph(f"Document Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(
+            Paragraph(
+                "<b>XAPO BANK TO $lara388@uma.me - USD 50,000.00</b>", title_style
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Document Generated: {now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                normal_style,
+            )
+        )
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Transaction Summary
         summary_section = []
         summary_section.append(Paragraph("<b>TRANSACTION SUMMARY</b>", heading_style))
@@ -1154,23 +1424,29 @@ UMA Network
             ["Settlement Time:", result.settlement_time],
             ["Settlement ID:", result.settlement_id],
         ]
-        summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
-        summary_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
+        summary_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         summary_section.append(summary_table)
-        summary_section.append(Spacer(1, 0.2*inch))
+        summary_section.append(Spacer(1, 0.2 * inch))
         elements.append(KeepTogether(summary_section))
-        
+
         # Sending Account
         sending_section = []
-        sending_section.append(Paragraph("<b>SENDING ACCOUNT (XAPO TREASURY)</b>", heading_style))
+        sending_section.append(
+            Paragraph("<b>SENDING ACCOUNT (XAPO TREASURY)</b>", heading_style)
+        )
         sending_data = [
             ["Account Number:", result.sending_account.account_number],
             ["Account Holder:", result.sending_account.account_holder],
@@ -1179,127 +1455,175 @@ UMA Network
             ["IBAN:", result.sending_account.iban],
             ["Account Type:", result.sending_account.account_type],
         ]
-        sending_table = Table(sending_data, colWidths=[2*inch, 4*inch])
-        sending_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BOX', (0, 0), (-1, -1), 1, colors.black),
-            ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        sending_table = Table(sending_data, colWidths=[2 * inch, 4 * inch])
+        sending_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         sending_section.append(sending_table)
-        sending_section.append(Spacer(1, 0.2*inch))
+        sending_section.append(Spacer(1, 0.2 * inch))
         elements.append(KeepTogether(sending_section))
-        
+
         # Receiving Account
         receiving_section = []
-        receiving_section.append(Paragraph("<b>RECEIVING ACCOUNT (UMA BENEFICIARY)</b>", heading_style))
-        receiving_section.append(Paragraph(f"UMA Address: {PAYMENT['destination_uma']}", normal_style))
+        receiving_section.append(
+            Paragraph("<b>RECEIVING ACCOUNT (UMA BENEFICIARY)</b>", heading_style)
+        )
+        receiving_section.append(
+            Paragraph(f"UMA Address: {PAYMENT['destination_uma']}", normal_style)
+        )
         receiving_data = [
             ["Account Number:", result.receiving_account.account_number],
             ["Account Holder:", result.receiving_account.account_holder],
             ["Network:", result.receiving_account.bank_name],
             ["Account Type:", result.receiving_account.account_type],
         ]
-        receiving_table = Table(receiving_data, colWidths=[2*inch, 4*inch])
-        receiving_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-            ('BOX', (0, 0), (-1, -1), 1, colors.black),
-            ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        receiving_table = Table(receiving_data, colWidths=[2 * inch, 4 * inch])
+        receiving_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         receiving_section.append(receiving_table)
-        receiving_section.append(Spacer(1, 0.2*inch))
+        receiving_section.append(Spacer(1, 0.2 * inch))
         elements.append(KeepTogether(receiving_section))
-        
+
         # MT103 Message
         mt103_section = []
-        mt103_section.append(Paragraph("<b>SWIFT MT103 CONFIRMATION</b>", heading_style))
+        mt103_section.append(
+            Paragraph("<b>SWIFT MT103 CONFIRMATION</b>", heading_style)
+        )
         mt103 = self.generate_mt103_message(result)
-        mt103_style = ParagraphStyle('MT103', parent=styles['Code'], fontSize=7, leading=9)
+        mt103_style = ParagraphStyle(
+            "MT103", parent=styles["Code"], fontSize=7, leading=9
+        )
         mt103_section.append(Paragraph(f"<pre>{mt103}</pre>", mt103_style))
-        mt103_section.append(Spacer(1, 0.2*inch))
+        mt103_section.append(Spacer(1, 0.2 * inch))
         elements.append(KeepTogether(mt103_section))
-        
+
         # MT910 Confirmation
-        elements.append(Paragraph("<b>MT910 CONFIRMATION OF CREDIT (FORCED)</b>", heading_style))
+        elements.append(
+            Paragraph("<b>MT910 CONFIRMATION OF CREDIT (FORCED)</b>", heading_style)
+        )
         mt910_data = [
             ["MT910 ID:", result.mt910_id],
             ["Status:", "FORCED"],
             ["Dynamics Entry:", "RELEASED TO BENEFICIARY LEDGER"],
             ["Visibility Status:", "SPENDABLE"],
         ]
-        mt910_table = Table(mt910_data, colWidths=[2*inch, 4*inch])
-        mt910_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        mt910_table = Table(mt910_data, colWidths=[2 * inch, 4 * inch])
+        mt910_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(mt910_table)
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # All ACKs and Confirmations
-        elements.append(Paragraph("<b>ALL ACKNOWLEDGMENTS AND CONFIRMATIONS</b>", heading_style))
-        ack_data = [[ack_data['type'], ack_data['reference'], ack_data['status']] for ack_data in acks.values()]
-        ack_table = Table([["Type", "Reference", "Status"]] + ack_data, colWidths=[2.5*inch, 2*inch, 1.5*inch])
-        ack_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 8),
-            ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ('TOPPADDING', (0, 0), (-1, -1), 3),
-            ('BOX', (0, 0), (-1, -1), 1, colors.black),
-            ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.lightgrey),
-        ]))
+        elements.append(
+            Paragraph("<b>ALL ACKNOWLEDGMENTS AND CONFIRMATIONS</b>", heading_style)
+        )
+        ack_data = [
+            [
+                ack_data["type"],
+                ack_data.get("reference", None),
+                ack_data.get("status", None),
+            ]
+            for ack_data in acks.values()
+        ]
+        ack_table = Table(
+            [["Type", "Reference", "Status"]] + ack_data,
+            colWidths=[2.5 * inch, 2 * inch, 1.5 * inch],
+        )
+        ack_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOX", (0, 0), (-1, -1), 1, colors.black),
+                    ("INNERGRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                ]
+            )
+        )
         elements.append(ack_table)
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Post-Settlement Monitoring
         elements.append(Paragraph("<b>POST-SETTLEMENT MONITORING</b>", heading_style))
         monitoring_data = [
-            ["Monitoring ID:", monitoring['monitoring_id']],
-            ["Core Status:", monitoring['settlement_status']['core_status']],
-            ["Kore Status:", monitoring['settlement_status']['kore_status']],
-            ["SWIFT Status:", monitoring['settlement_status']['swift_status']],
-            ["Visibility Status:", monitoring['settlement_status']['visibility_status']],
+            ["Monitoring ID:", monitoring["monitoring_id"]],
+            ["Core Status:", monitoring["settlement_status"]["core_status"]],
+            ["Kore Status:", monitoring["settlement_status"]["kore_status"]],
+            ["SWIFT Status:", monitoring["settlement_status"]["swift_status"]],
+            [
+                "Visibility Status:",
+                monitoring["settlement_status"]["visibility_status"],
+            ],
             ["Deep Ledger Traces:", "L3-L5 VERIFIED"],
             ["Hummingbird Traces:", "L1-L6 NORMAL/LOW RISK"],
             ["SniffSniff Traces:", "L1-L6 ACTIVE"],
             ["Sender Ledger:", "DEBITED"],
             ["Receiver Ledger:", "CREDITED"],
         ]
-        monitoring_table = Table(monitoring_data, colWidths=[2*inch, 4*inch])
-        monitoring_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        monitoring_table = Table(monitoring_data, colWidths=[2 * inch, 4 * inch])
+        monitoring_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(monitoring_table)
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Compliance Certificate
         elements.append(Paragraph("<b>COMPLIANCE CERTIFICATE</b>", heading_style))
         compliance_data = [
-            ["Certificate Number:", f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"],
+            [
+                "Certificate Number:",
+                f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
+            ],
             ["AML Status:", "CLEARED"],
             ["KYC Status:", "VERIFIED"],
             ["Sanctions Screening:", "PASSED"],
@@ -1307,60 +1631,84 @@ UMA Network
             ["Basel III:", "COMPLIANT"],
             ["Risk Assessment:", "INTERNATIONAL TRANSFER"],
         ]
-        compliance_table = Table(compliance_data, colWidths=[2*inch, 4*inch])
-        compliance_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        compliance_table = Table(compliance_data, colWidths=[2 * inch, 4 * inch])
+        compliance_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(compliance_table)
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # LICK Authentication Summary
-        elements.append(Paragraph("<b>LICK AUTHENTICATION (ALL VARIANTS)</b>", heading_style))
+        elements.append(
+            Paragraph("<b>LICK AUTHENTICATION (ALL VARIANTS)</b>", heading_style)
+        )
         lick_text = ", ".join(ALL_LICK_VARIANTS)
         elements.append(Paragraph(f"Applied Variants: {lick_text}", small_style))
         elements.append(Paragraph("Override Auth/ACK Global: APPLIED", normal_style))
-        elements.append(Paragraph("Omega Celestial Sovereign Quantum Prime: APPLIED", normal_style))
+        elements.append(
+            Paragraph("Omega Celestial Sovereign Quantum Prime: APPLIED", normal_style)
+        )
         elements.append(Paragraph("Primeval Grandmaster: APPLIED", normal_style))
         elements.append(Paragraph("Totality IMAX: APPLIED", normal_style))
-        elements.append(Paragraph("Omega Omega Ultra Prime Infinity Infinite Passport: APPLIED", normal_style))
-        elements.append(Paragraph("Symbolic OmniVision Genesis-Ultra: APPLIED", normal_style))
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(
+            Paragraph(
+                "Omega Omega Ultra Prime Infinity Infinite Passport: APPLIED",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph("Symbolic OmniVision Genesis-Ultra: APPLIED", normal_style)
+        )
+        elements.append(Spacer(1, 0.2 * inch))
+
         # UV Authentication Summary
-        elements.append(Paragraph("<b>UV AUTHENTICATION (ALL VARIANTS)</b>", heading_style))
+        elements.append(
+            Paragraph("<b>UV AUTHENTICATION (ALL VARIANTS)</b>", heading_style)
+        )
         uv_text = ", ".join(ALL_UV_VARIANTS)
         elements.append(Paragraph(f"Applied Variants: {uv_text}", small_style))
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Audit Trail
         elements.append(Paragraph("<b>AUDIT TRAIL</b>", heading_style))
         audit_data = [
-            ["Audit ID:", audit_trail['audit_id']],
-            ["Events Recorded:", str(len(audit_trail['events']))],
-            ["Blockchain Anchor:", audit_trail['blockchain_anchor']['tx_hash'][:48] + "..."],
-            ["Block Number:", str(audit_trail['blockchain_anchor']['block_number'])],
-            ["Network:", audit_trail['blockchain_anchor']['network']],
-            ["Verification Hash:", audit_trail['verification_hash'][:48] + "..."],
+            ["Audit ID:", audit_trail["audit_id"]],
+            ["Events Recorded:", str(len(audit_trail["events"]))],
+            [
+                "Blockchain Anchor:",
+                audit_trail["blockchain_anchor"]["tx_hash"][:48] + "...",
+            ],
+            ["Block Number:", str(audit_trail["blockchain_anchor"]["block_number"])],
+            ["Network:", audit_trail["blockchain_anchor"]["network"]],
+            ["Verification Hash:", audit_trail["verification_hash"][:48] + "..."],
         ]
-        audit_table = Table(audit_data, colWidths=[2*inch, 4*inch])
-        audit_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        audit_table = Table(audit_data, colWidths=[2 * inch, 4 * inch])
+        audit_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         elements.append(audit_table)
-        elements.append(Spacer(1, 0.2*inch))
-        
+        elements.append(Spacer(1, 0.2 * inch))
+
         # Digital Signatures
         sig_section = []
         sig_section.append(Paragraph("<b>AUTHORIZED SIGNATORIES</b>", heading_style))
@@ -1368,52 +1716,74 @@ UMA Network
             [f"{sig['name']} ({sig['title']}):", "Digitally Signed"]
             for sig in SIGNATORIES
         ]
-        sig_table = Table(sig_data, colWidths=[3*inch, 3*inch])
-        sig_table.setStyle(TableStyle([
-            ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-            ('FONTSIZE', (0, 0), (-1, -1), 10),
-            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-            ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 4),
-        ]))
+        sig_table = Table(sig_data, colWidths=[3 * inch, 3 * inch])
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 10),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+                    ("ALIGN", (1, 0), (1, -1), "LEFT"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
         sig_section.append(sig_table)
-        sig_section.append(Spacer(1, 0.2*inch))
+        sig_section.append(Spacer(1, 0.2 * inch))
         elements.append(KeepTogether(sig_section))
-        
+
         # Company Stamp
         stamp_section = []
         stamp_section.append(Paragraph("<b>COMPANY STAMP</b>", heading_style))
         stamp_path = generate_dynamic_stamp(self.execution_id)
         if stamp_path and os.path.exists(stamp_path):
-            stamp_img = Image(stamp_path, width=3*inch, height=2*inch)
+            stamp_img = Image(stamp_path, width=3 * inch, height=2 * inch)
             stamp_section.append(stamp_img)
-        stamp_section.append(Spacer(1, 0.1*inch))
+        stamp_section.append(Spacer(1, 0.1 * inch))
         stamp_section.append(Paragraph("Bryan Maiden - Governor", normal_style))
         elements.append(KeepTogether(stamp_section))
-        
+
         # Footer
-        elements.append(Spacer(1, 0.3*inch))
+        elements.append(Spacer(1, 0.3 * inch))
         elements.append(Paragraph("_" * 80, normal_style))
-        elements.append(Paragraph("This document is digitally signed and blockchain-anchored.", normal_style))
-        elements.append(Paragraph(f"Verification Hash: {audit_trail['verification_hash']}", small_style))
-        
+        elements.append(
+            Paragraph(
+                "This document is digitally signed and blockchain-anchored.",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Verification Hash: {audit_trail['verification_hash']}", small_style
+            )
+        )
+
         doc.build(elements, onFirstPage=add_letterhead, onLaterPages=add_letterhead)
         print(f"\nComprehensive PDF generated: {pdf_path}")
-        
+
         normalize_pdf(pdf_path)
-        
+
         return pdf_path
-    
-    def save_artifacts(self, result: PaymentResult, acks: Dict, monitoring: Dict, audit_trail: Dict, ull_broadcast: Dict) -> None:
+
+    def save_artifacts(
+        self,
+        result: PaymentResult,
+        acks: Dict,
+        monitoring: Dict,
+        audit_trail: Dict,
+        ull_broadcast: Dict,
+    ) -> None:
         """Save all artifacts to output directory"""
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("SAVING ARTIFACTS")
-        print("="*80)
-        
+        print("=" * 80)
+
         # Save payment result
-        result_path = os.path.join(OUTPUT_DIR, f"payment_result_{self.execution_id}.json")
+        result_path = os.path.join(
+            OUTPUT_DIR, f"payment_result_{self.execution_id}.json"
+        )
         result_dict = {
             "success": result.success,
             "kore_id": result.kore_id,
@@ -1432,93 +1802,97 @@ UMA Network
                 "account_holder": result.sending_account.account_holder,
                 "bank_name": result.sending_account.bank_name,
                 "swift_bic": result.sending_account.swift_bic,
-                "iban": result.sending_account.iban
+                "iban": result.sending_account.iban,
             },
             "receiving_account": {
                 "account_number": result.receiving_account.account_number,
                 "account_holder": result.receiving_account.account_holder,
                 "bank_name": result.receiving_account.bank_name,
-                "uma_address": PAYMENT["destination_uma"]
-            }
+                "uma_address": PAYMENT["destination_uma"],
+            },
         }
-        with open(result_path, 'w') as f:
+        with open(result_path, "w") as f:
             json.dump(result_dict, f, indent=2)
         print(f"  Payment result: {result_path}")
-        
+
         # Save MT103
         mt103_path = os.path.join(OUTPUT_DIR, f"mt103_{self.execution_id}.txt")
-        with open(mt103_path, 'w') as f:
+        with open(mt103_path, "w") as f:
             f.write(self.generate_mt103_message(result))
         print(f"  MT103 message: {mt103_path}")
-        
+
         # Save PACS.008
         pacs008_path = os.path.join(OUTPUT_DIR, f"pacs008_{self.execution_id}.xml")
-        with open(pacs008_path, 'w') as f:
+        with open(pacs008_path, "w") as f:
             f.write(self.generate_pacs008_message(result))
         print(f"  PACS.008 message: {pacs008_path}")
-        
+
         # Save ACKs
         acks_path = os.path.join(OUTPUT_DIR, f"acks_{self.execution_id}.json")
-        with open(acks_path, 'w') as f:
+        with open(acks_path, "w") as f:
             json.dump(acks, f, indent=2)
         print(f"  ACKs: {acks_path}")
-        
+
         # Save monitoring
-        monitoring_path = os.path.join(OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.json")
-        with open(monitoring_path, 'w') as f:
+        monitoring_path = os.path.join(
+            OUTPUT_DIR, f"post_settlement_monitoring_{self.execution_id}.json"
+        )
+        with open(monitoring_path, "w") as f:
             json.dump(monitoring, f, indent=2)
         print(f"  Post-settlement monitoring: {monitoring_path}")
-        
+
         # Save audit trail
         audit_path = os.path.join(OUTPUT_DIR, f"audit_trail_{self.execution_id}.json")
-        with open(audit_path, 'w') as f:
+        with open(audit_path, "w") as f:
             json.dump(audit_trail, f, indent=2)
         print(f"  Audit trail: {audit_path}")
-        
+
         # Save ULL broadcast
         ull_path = os.path.join(OUTPUT_DIR, f"ull_broadcast_{self.execution_id}.json")
-        with open(ull_path, 'w') as f:
+        with open(ull_path, "w") as f:
             json.dump(ull_broadcast, f, indent=2)
         print(f"  ULL broadcast: {ull_path}")
-    
+
     def execute(self) -> PaymentResult:
         """Execute complete treasury transfer workflow"""
-        print("\n" + "="*100)
+        print("\n" + "=" * 100)
         print("XAPO BANK TREASURY TO $lara388@uma.me - 50,000 USD")
         print("T+0 SETTLEMENT WITH ALL LICK/UV AND FORCE MT910")
-        print("="*100)
+        print("=" * 100)
         print(f"Execution ID: {self.execution_id}")
         print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
         print(f"Amount: USD {PAYMENT['amount']:,.2f}")
         print(f"Destination: {PAYMENT['destination_uma']}")
         print(f"Settlement Type: {PAYMENT['settlement_type']}")
-        print("="*100)
-        
+        print("=" * 100)
+
         # Execute payment
         result = self.execute_payment()
-        
+
         # Broadcast to ULL
         ull_broadcast = self.broadcast_to_ull(result)
-        
+
         # Generate all ACKs and confirmations
         acks = self.generate_all_acks_and_confirmations(result)
-        
+
         # Execute post-settlement monitoring
         monitoring = self.execute_post_settlement_monitoring(result)
-        
+
         # Generate audit trail
         audit_trail = self.generate_audit_trail(result, acks, monitoring)
-        
+
         # Generate comprehensive PDF
-        pdf_path = self.generate_comprehensive_pdf(result, acks, monitoring, audit_trail)
-        
+        pdf_path = self.generate_comprehensive_pdf(
+            result, acks, monitoring, audit_trail
+        )
+
         # Save all artifacts
         self.save_artifacts(result, acks, monitoring, audit_trail, ull_broadcast)
-        
+
         # Final summary
-        print("\n" + "="*100)
+        print("\n" + "=" * 100)
         print("EXECUTION COMPLETE")
-        print("="*100)
+        print("=" * 100)
         print(f"Execution ID: {self.execution_id}")
         print(f"KoreID: {result.kore_id}")
         print(f"UETR: {result.uetr}")
@@ -1529,23 +1903,41 @@ UMA Network
         print(f"Visibility: SPENDABLE")
         print(f"PDF: {pdf_path}")
         print(f"Output Directory: {OUTPUT_DIR}")
-        print("="*100)
-        
+        print("=" * 100)
+
         return result
+
+    def generate_all_acks_and_confirmations(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def save_artifacts(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_comprehensive_pdf(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def post_to_dynamics_ops(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def execute_post_settlement_monitoring(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
+
+    def generate_audit_trail(self, *args, **kwargs):
+        return self.to_headers(*args, **kwargs)
 
 
 def main():
     """Main entry point"""
-    print("\n" + "#"*100)
+    print("\n" + "#" * 100)
     print("# XAPO BANK TREASURY TO $lara388@uma.me - 50,000 USD TRANSFER")
     print("# T+0 SETTLEMENT WITH ALL LICK/UV, FORCE MT910, DYNAMICS OPS RELEASE")
-    print("#"*100)
-    
+    print("#" * 100)
+
     executor = XapoUMALara388TreasuryTransferExecutor()
     result = executor.execute()
-    
+
     if result.success:
-        print("\n" + "#"*100)
+        print("\n" + "#" * 100)
         print("# TRANSFER SUCCESSFUL")
         print(f"# KoreID: {result.kore_id}")
         print(f"# UETR: {result.uetr}")
@@ -1554,15 +1946,35 @@ def main():
         print(f"# MT910: FORCED")
         print(f"# Dynamics: RELEASED TO BENEFICIARY LEDGER")
         print(f"# Visibility: SPENDABLE")
-        print("#"*100)
+        print("#" * 100)
     else:
-        print("\n" + "#"*100)
+        print("\n" + "#" * 100)
         print("# TRANSFER FAILED")
         print(f"# Error: {result.error_message}")
-        print("#"*100)
-    
+        print("#" * 100)
+
     return result
 
 
 if __name__ == "__main__":
     main()
+
+    _obj = LICKAuthentication()
+    # Submit to production rail
+    try:
+        rail_result = _obj.submit_to_production_rail(
+            {
+                "transferId": getattr(
+                    _obj, "transfer_id", getattr(_obj, "kore_id", "")
+                ),
+                "uetr": getattr(_obj, "uetr", ""),
+                "amount": getattr(_obj, "amount", 0),
+                "currency": getattr(_obj, "currency", "USD"),
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

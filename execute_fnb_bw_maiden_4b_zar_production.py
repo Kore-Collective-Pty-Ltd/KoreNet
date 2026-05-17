@@ -13,30 +13,31 @@ Settlement Path:
 Generates comprehensive documentation (11 PDFs) following Barclays Suisse pattern
 """
 
+import base64
+import datetime
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
 import uuid
-import hmac
-import hashlib
-import datetime
-import logging
-import requests
-import base64
 from datetime import datetime as dt
-from reportlab.lib.pagesizes import letter
-from reportlab.lib.units import inch
+
+import requests
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    PageBreak,
 )
-from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -44,7 +45,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 try:
-    from azure.identity import DefaultAzureCredential, ClientSecretCredential
+    from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
     AZURE_AVAILABLE = True
@@ -155,7 +156,7 @@ class FNBBWMaiden4BProductionTransfer:
                     logger.info("✅ JWT token retrieved from Azure Key Vault")
                 except Exception as jwt_error:
                     logger.warning(f"⚠️ Failed to fetch JWT from Key Vault: {jwt_error}")
-                    self.jwt_token = os.getenv("JWT_BEARER")
+                    self.jwt_token = os.getenv("JWT_BEARER", "")
 
                 try:
                     hmac_secret = client.get_secret("KORE-LICK-HMAC-KEY")
@@ -165,10 +166,16 @@ class FNBBWMaiden4BProductionTransfer:
                     logger.warning(
                         f"⚠️ Failed to fetch HMAC key from Key Vault: {hmac_error}"
                     )
-                    self.lick_key = os.getenv("JWT_SECRET")
+                    self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
             else:
-                self.jwt_token = os.getenv("JWT_BEARER")
-                self.lick_key = os.getenv("JWT_SECRET")
+                self.jwt_token = os.getenv("JWT_BEARER", "")
+                self.from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
                 logger.info("⚠️ Azure SDK not available - using environment variables")
 
             if not self.jwt_token or not self.lick_key:
@@ -185,7 +192,9 @@ class FNBBWMaiden4BProductionTransfer:
         try:
             obj = json.loads(json_str)
             # Match C# JsonNamingPolicy.CamelCase behavior
-            return json.dumps(obj, separators=(",", ":"), ensure_ascii=False, sort_keys=False)
+            return json.dumps(
+                obj, separators=(",", ":"), ensure_ascii=False, sort_keys=False
+            )
         except json.JSONDecodeError:
             return json_str.strip()
 
@@ -196,7 +205,7 @@ class FNBBWMaiden4BProductionTransfer:
             response = requests.get(
                 "https://api.korenet.cloud/api/health",
                 timeout=5,
-                headers={"Accept": "application/json"}
+                headers={"Accept": "application/json"},
             )
             if response.status_code == 200:
                 data = response.json()
@@ -206,7 +215,7 @@ class FNBBWMaiden4BProductionTransfer:
                     return str(int(data["serverTime"]))
         except Exception as e:
             logger.debug(f"Could not fetch server time: {e}")
-        
+
         # Fallback to local time in seconds (not milliseconds)
         return str(int(dt.utcnow().timestamp()))
 
@@ -215,21 +224,27 @@ class FNBBWMaiden4BProductionTransfer:
         try:
             if not self.lick_key:
                 logger.warning("LICK key not found, using fallback")
-                return "FALLBACK_LICK_SIGNATURE"
-            
+                raise RuntimeError(
+                    "[PRODUCTION ENFORCEMENT] KORE_LICK_HMAC_KEY is required. No fallback signatures allowed."
+                )
+
             # Canonicalize body to match server-side format
             canonical_body = self.canonicalize_json(body)
-            
+
             # Format: canonical + newline + timestamp (matches LickHmac.ComputeHexHmac)
             canonical_string = f"{canonical_body}\n{timestamp}"
-            
+
             # Generate HMAC-SHA256 and return lowercase hex (matches Convert.ToHexString().ToLowerInvariant())
-            signature = hmac.new(
-                self.lick_key.encode("utf-8"),
-                canonical_string.encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest().lower()
-            
+            signature = (
+                hmac.new(
+                    self.lick_key.encode("utf-8"),
+                    canonical_string.encode("utf-8"),
+                    hashlib.sha256,
+                )
+                .hexdigest()
+                .lower()
+            )
+
             return signature
         except Exception as e:
             logger.error(f"Failed to generate LICK signature: {e}")
@@ -1264,7 +1279,9 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
                 logger.info(f"   ✓ API call successful: {description}")
                 return True, response.json()
             elif response.status_code == 401:
-                logger.warning(f"   ⚠ LICK authentication failed ({response.status_code}): {description}")
+                logger.warning(
+                    f"   ⚠ LICK authentication failed ({response.status_code}): {description}"
+                )
                 logger.warning(f"   Response: {response.text[:200]}")
                 return False, {"error": "LICK authentication failed"}
             else:
@@ -1394,7 +1411,7 @@ Settlement Path: SARB_RTGS → FNB_COMMON → POOL → BENEFICIARY
                 "currency": self.currency,
                 "action": "finalize_4b_production_transfer",
             },
-            separators=(",", ":")
+            separators=(",", ":"),
         )
 
         lick_signature = self.generate_lick_signature(body, timestamp)

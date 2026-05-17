@@ -34,7 +34,7 @@ spec:
     spec:
       containers:
       - name: bitcoin-node
-        image: korenetsacr.azurecr.io/bitcoin:77.7.7
+        image: korenetsacr.azurecr.io/bitcoin:7.7.7
         args:
           - "-server=1"
           - "-rpcallowip=0.0.0.0/0"

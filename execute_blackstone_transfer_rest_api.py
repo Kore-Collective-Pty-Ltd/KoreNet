@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Execute 250k GBP transfer to Blackstone UK Investments via Wise Payments
 Using KoreNet REST API as alternative to gRPC when certificate issues occur

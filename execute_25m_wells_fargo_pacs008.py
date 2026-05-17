@@ -4,12 +4,15 @@
 Generates PACS.008 message and payment documentation
 """
 
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+
+import requests
 
 # Payment details
 AMOUNT = 25000000.00
@@ -25,10 +28,14 @@ MESSAGE_FORMAT = "PACS.008.001.08"
 
 # Generate unique identifiers
 KORE_ID = f"KORE-WF-25M-{int(time.time())}-{uuid.uuid4().hex[:8].upper()}"
-TRANSACTION_REF = f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+TRANSACTION_REF = (
+    f"PAY-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+)
 UETR = str(uuid.uuid4())
 ESCROW_ID = f"ESCROW-WF-25M-{int(time.time())}"
-INSTRUCTION_ID = f"INSTR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+INSTRUCTION_ID = (
+    f"INSTR-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+)
 END_TO_END_ID = UETR
 
 print("=" * 80)
@@ -49,8 +56,8 @@ print(f"Source Vault: {SOURCE_VAULT}")
 print("=" * 80)
 
 # Generate PACS.008 XML message
-settlement_date = datetime.utcnow().strftime('%Y-%m-%d')
-creation_datetime = datetime.utcnow().isoformat() + 'Z'
+settlement_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+creation_datetime = datetime.now(timezone.utc).isoformat() + "Z"
 
 pacs008_message = f"""<?xml version="1.0" encoding="UTF-8"?>
 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -196,7 +203,7 @@ pacs008_message = f"""<?xml version="1.0" encoding="UTF-8"?>
 
 # Save PACS.008 message
 pacs008_filename = f"wells_fargo_25m_pacs008_{int(time.time())}.xml"
-with open(pacs008_filename, 'w') as f:
+with open(pacs008_filename, "w") as f:
     f.write(pacs008_message)
 
 print(f"\n✅ PACS.008 message generated: {pacs008_filename}")
@@ -213,17 +220,17 @@ payment_record = {
         "messageFormat": MESSAGE_FORMAT,
         "settlementType": "T+0",
         "creationDateTime": creation_datetime,
-        "settlementDate": settlement_date
+        "settlementDate": settlement_date,
     },
     "amount_details": {
         "amount": AMOUNT,
         "currency": CURRENCY,
-        "amountFormatted": f"${AMOUNT:,.2f} {CURRENCY}"
+        "amountFormatted": f"${AMOUNT:,.2f} {CURRENCY}",
     },
     "source_details": {
         "vault": SOURCE_VAULT,
         "institution": "KoreNet Settlement Node",
-        "bic": "KORENETVXXX"
+        "bic": "KORENETVXXX",
     },
     "beneficiary_details": {
         "name": BENEFICIARY_NAME,
@@ -231,7 +238,7 @@ payment_record = {
         "routing": BENEFICIARY_ROUTING,
         "swift": BENEFICIARY_SWIFT,
         "address": BENEFICIARY_ADDRESS,
-        "bank": BENEFICIARY_BANK
+        "bank": BENEFICIARY_BANK,
     },
     "workflow_components": {
         "orchestrator": "KoreOrchestrator",
@@ -240,17 +247,17 @@ payment_record = {
         "signers": ["treasury-signer", "legal-signer"],
         "approvedExecution": True,
         "flashSettle": True,
-        "anchoring": True
+        "anchoring": True,
     },
     "pacs008_file": pacs008_filename,
     "status": "PREPARED",
-    "timestamp": datetime.utcnow().isoformat() + 'Z'
+    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
 }
 
 # Save payment record
 payment_json_filename = f"wells_fargo_25m_payment_record_{int(time.time())}.json"
-with open(payment_json_filename, 'w') as f:
-    json.dump(payment_record, f, indent=2)
+with open(payment_json_filename, "w") as f:
+    json.dump(payment_record, f, indent=2, default=str)
 
 print(f"✅ Payment record saved: {payment_json_filename}")
 
@@ -326,7 +333,7 @@ NOTES
 """
 
 summary_filename = f"wells_fargo_25m_payment_summary_{int(time.time())}.txt"
-with open(summary_filename, 'w') as f:
+with open(summary_filename, "w") as f:
     f.write(summary_doc)
 
 print(f"✅ Payment summary saved: {summary_filename}")
@@ -346,3 +353,58 @@ print(f"=" * 80)
 
 print(f"\n✅ 25M USD Wells Fargo payment prepared with PACS.008 format")
 print(f"✅ Ready for execution via KoreNet infrastructure")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

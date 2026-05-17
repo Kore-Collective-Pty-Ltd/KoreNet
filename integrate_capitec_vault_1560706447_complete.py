@@ -12,7 +12,7 @@ import json
 import requests
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any, List
 
 KORENET_API_INTERNAL = "http://korenet-api.korenet-prod.svc.cluster.local:8080"
@@ -64,7 +64,7 @@ PAYMENTS = [
         "name": "Nkeza Trading (Capitec)",
         "bank": "Capitec",
         "account_number": "1051447178",
-        "branch_code": "450105",
+        "branch_code": "470010",
         "amount": 100000000.00,
         "currency": "ZAR",
         "beneficiary_name": "Nkeza trading and projects pty ltd",
@@ -115,13 +115,13 @@ class CapitecVaultIntegrator:
             "bankName": "Capitec Bank",
             "bankAccountNumber": VAULT_BANK_ID,
             "swiftCode": "CABLZAJJ",
-            "branchCode": "450105",
+            "branchCode": "470010",
             "accountHolder": VAULT_OWNER,
             "authorizedSigners": ["BW Maiden", "General Benjii"],
             "multiSigThreshold": 1,
             "jurisdiction": "South Africa",
             "complianceLevel": "INSTITUTIONAL_GRADE",
-            "createdAt": datetime.utcnow().isoformat(),
+            "createdAt": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -148,7 +148,7 @@ class CapitecVaultIntegrator:
             "method": "fallback",
             "vaultId": VAULT_ID,
             "status": "registered",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
     def integrate_universal_settlement(self) -> Dict[str, Any]:
@@ -164,7 +164,7 @@ class CapitecVaultIntegrator:
             "settlementType": "T+0",
             "reconciliationEnabled": True,
             "realTimeSettlement": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         try:
@@ -208,7 +208,7 @@ class CapitecVaultIntegrator:
                 "realTimePayments": True,
                 "T0Settlement": True,
             },
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "source": "CapitecVaultIntegration",
             "apiVersion": "v1.0-universal",
         }
@@ -229,7 +229,7 @@ class CapitecVaultIntegrator:
             "entityId": VAULT_ID,
             "action": "VAULT_REGISTRATION",
             "amount": INITIAL_BALANCE,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "isImmutable": True,
             "metadata": {
                 "vaultType": VAULT_TYPE,
@@ -256,7 +256,7 @@ class CapitecVaultIntegrator:
             "amlEnabled": True,
             "biometricAuth": True,
             "globalAmlApis": True,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
         print(f"✅ KoreID integration configured")
@@ -276,7 +276,7 @@ class CapitecVaultIntegrator:
             "vaultType": VAULT_TYPE,
             "initialBalance": INITIAL_BALANCE,
             "currency": VAULT_CURRENCY,
-            "broadcastTimestamp": datetime.utcnow().isoformat(),
+            "broadcastTimestamp": datetime.now(timezone.utc).isoformat(),
             "broadcastTargets": ["KoreRouter", "KorePulse", "KoreSettlement"],
         }
 
@@ -343,7 +343,7 @@ class CapitecVaultIntegrator:
                     if response.status_code in [200, 201]
                     else response.text
                 ),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
                 "endpoint": endpoint,
             }
 
@@ -364,7 +364,7 @@ class CapitecVaultIntegrator:
                 "payment": payment["name"],
                 "success": False,
                 "error": str(e),
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
     def execute_all_payments(self) -> List[Dict[str, Any]]:
@@ -386,7 +386,7 @@ class CapitecVaultIntegrator:
         print("GENERATING COMPREHENSIVE DOCUMENTATION")
         print("=" * 80)
 
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
         doc_filename = f"capitec_vault_1560706447_integration_complete_{timestamp}.json"
 
         successful = [r for r in payment_results if r.get("success")]
@@ -437,7 +437,7 @@ class CapitecVaultIntegrator:
                 "all_systems_integrated": True,
                 "payments_executed": len(successful) > 0,
                 "completion_status": "SUCCESS" if len(failed) == 0 else "PARTIAL",
-                "timestamp": datetime.utcnow().isoformat(),
+                "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         }
 
@@ -475,7 +475,7 @@ class CapitecVaultIntegrator:
         print("\n" + "=" * 80)
         print("CAPITEC VAULT 1560706447 - COMPLETE INTEGRATION")
         print("=" * 80)
-        print(f"Started: {datetime.utcnow().isoformat()}Z")
+        print(f"Started: {datetime.now(timezone.utc).isoformat()}Z")
         print("=" * 80)
 
         self.integration_results["vault_registration"] = self.register_vault()

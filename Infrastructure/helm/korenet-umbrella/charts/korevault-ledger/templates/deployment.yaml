@@ -2,19 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "korevault-ledger.fullname" . }}
-  labels:
-    {{- include "korevault-ledger.labels" . | nindent 4 }}
+  labels: {{ include "korevault-ledger.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
-    matchLabels:
-      {{- include "korevault-ledger.selectorLabels" . | nindent 6 }}
+    matchLabels: {{ include "korevault-ledger.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      labels:
-        {{- include "korevault-ledger.selectorLabels" . | nindent 8 }}
+      labels: {{ include "korevault-ledger.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -22,7 +19,7 @@ spec:
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
-        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        image: "{{ .Values.image.repository }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
@@ -72,12 +69,22 @@ spec:
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: database-connection-string
+              key: postgres-connection-string
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: database-connection-string
+              key: postgres-connection-string
+        - name: POSTGRES_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
+        - name: ConnectionStrings__PostgresConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-connection-string
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -93,10 +100,21 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: azure-servicebus-connection-string
-        {{- with .Values.volumeMounts }}
-        volumeMounts:
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        - name: MicrosoftGraph__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-tenant-id
+        - name: MicrosoftGraph__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-id
+        - name: MicrosoftGraph__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: azure-client-secret
         volumeMounts:
           - name: krpt-config
             mountPath: /config/krpt
@@ -104,10 +122,9 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        livenessProbe:
-          {{- toYaml .Values.livenessProbe | nindent 10 }}
-        readinessProbe:
-          {{- toYaml .Values.readinessProbe | nindent 10 }}
+          {{- with .Values.volumeMounts }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
         envFrom:
           - configMapRef:
               name: korenet-topology-hydration
@@ -115,10 +132,6 @@ spec:
               name: korenet-uv-hydration
         resources:
           {{- toYaml .Values.resources | nindent 10 }}
-      {{- with .Values.volumes }}
-      volumes:
-      {{- toYaml . | nindent 6 }}
-      {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -126,3 +139,6 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}

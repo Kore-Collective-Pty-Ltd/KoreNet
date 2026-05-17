@@ -22,7 +22,7 @@ public class KoreNetMetrics : IKoreNetMetrics, IDisposable
     private readonly ConcurrentDictionary<string, ObservableGauge<double>> _gauges = new();
     private readonly ConcurrentDictionary<string, double> _gaugeValues = new();
 
-    public KoreNetMetrics(string serviceName = "KoreNet", string serviceVersion = "77.7.7")
+    public KoreNetMetrics(string serviceName = "KoreNet", string serviceVersion = "7.7.7")
     {
         _meter = new Meter(serviceName, serviceVersion);
         

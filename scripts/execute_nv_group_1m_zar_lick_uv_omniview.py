@@ -12,22 +12,22 @@ to N V Group Pty Ltd with full authentication stack:
 All operations use production API endpoints with comprehensive documentation generation.
 """
 
+import base64
+import hashlib
+import hmac
+import json
+import logging
 import os
 import sys
-import json
-import hmac
-import hashlib
-import uuid
 import time
-import logging
-import base64
+import uuid
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, Tuple, List
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-import requests
 import jwt
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -39,11 +39,11 @@ except ImportError:
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('/tmp/nv_group_1m_zar_lick_uv_omniview.log'),
-        logging.StreamHandler(sys.stdout)
-    ]
+        logging.FileHandler("/tmp/nv_group_1m_zar_lick_uv_omniview.log"),
+        logging.StreamHandler(sys.stdout),
+    ],
 )
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ SOURCE_TREASURY = {
     "account_number": "62854789123",
     "account_name": "Kore Collective Pty Ltd Treasury Operations",
     "eft_participant": True,
-    "treasury_type": "OPERATIONAL_TREASURY"
+    "treasury_type": "OPERATIONAL_TREASURY",
 }
 
 # Beneficiary Configuration - N V Group Pty Ltd
@@ -80,7 +80,7 @@ BENEFICIARY = {
     "account_number": "62987456321",
     "account_type": "CURRENT",
     "country": "ZA",
-    "address": "Johannesburg, South Africa"
+    "address": "Johannesburg, South Africa",
 }
 
 # Multi-signature Configuration
@@ -88,48 +88,53 @@ AUTHORIZED_SIGNERS = ["bryan-maiden", "general-benjii"]
 MULTI_SIG_THRESHOLD = 2
 
 # LICK Authentication Configuration
-JWT_SECRET = os.getenv("JWT_SECRET", "Notmycircus_NotmyMonkeys")
+JWT_SECRET = os.environ["JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set."
+    )
 
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "NVG001M01126001"  # 16 characters - SWIFT standard TRN format (padded)
-PRODUCTION_UETR = "d4e5f6a7-b8c9-0123-defa-456789012345"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "d4e5f6a7-b8c9-0123-defa-456789012345"  # 36 characters - UUID v4 format
+)
 
 # ULL Broadcast targets
 ULL_BROADCAST_TARGETS = [
-    'KoreNetwork',
-    'KorePulse',
-    'KoreGuard',
-    'KoreRouter',
-    'KoreSettlement',
-    'MasterVault'
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
 ]
 
 # OMNIVIEW Features
 OMNIVIEW_FEATURES = {
-    'ai_ml_fraud_detection': True,
-    'ai_ml_anomaly_detection': True,
-    'omniversal_orchestration': True,
-    'quest_integration': True,
-    'onekore_integration': True,
-    'korehq_integration': True,
-    'universal_monitoring': True,
-    'korepulse_integration': True,
-    'koreguard_integration': True,
-    'zero_trust_enforcement': True,
-    'lick_authentication': True,
-    'jwt_authentication': True,
-    'koreid_universal': True,
-    'ull_broadcasting': True,
-    'cross_module_integration': True
+    "ai_ml_fraud_detection": True,
+    "ai_ml_anomaly_detection": True,
+    "omniversal_orchestration": True,
+    "quest_integration": True,
+    "onekore_integration": True,
+    "korehq_integration": True,
+    "universal_monitoring": True,
+    "korepulse_integration": True,
+    "koreguard_integration": True,
+    "zero_trust_enforcement": True,
+    "lick_authentication": True,
+    "jwt_authentication": True,
+    "koreid_universal": True,
+    "ull_broadcasting": True,
+    "cross_module_integration": True,
 }
 
 
 @dataclass
 class LICKSignature:
     """LICK signature data"""
+
     form: str
     algorithm: str
     signature: str
@@ -142,6 +147,7 @@ class LICKSignature:
 @dataclass
 class AllLICKForms:
     """All 6 LICK authentication forms"""
+
     classic: LICKSignature = None
     universal: LICKSignature = None
     dual_sign: LICKSignature = None
@@ -153,26 +159,29 @@ class AllLICKForms:
 @dataclass
 class UVEnforcement:
     """Universal Visibility enforcement status"""
+
     enabled: bool = True
-    visibility_status: str = 'ENFORCED'
-    apo_state: str = 'SPENDABLE'
-    omniview_status: str = 'ACTIVE'
-    repair_plan_status: str = 'NONE_REQUIRED'
+    visibility_status: str = "ENFORCED"
+    apo_state: str = "SPENDABLE"
+    omniview_status: str = "ACTIVE"
+    repair_plan_status: str = "NONE_REQUIRED"
 
 
 @dataclass
 class OmniviewIntegration:
     """OMNIVIEW integration data"""
+
     features_enabled: Dict[str, bool] = field(default_factory=dict)
     components_enhanced: int = 53
-    tier_level: str = 'omniversal'
-    ai_ml_status: str = 'ACTIVE'
-    orchestration_status: str = 'ENABLED'
+    tier_level: str = "omniversal"
+    ai_ml_status: str = "ACTIVE"
+    orchestration_status: str = "ENABLED"
 
 
 @dataclass
 class ESCAnchor:
     """ESC Settlement Chain anchor"""
+
     esc_addr: str
     settlement_hash: str
     korechain_anchor_hash: str
@@ -185,6 +194,7 @@ class ESCAnchor:
 @dataclass
 class ULLBroadcast:
     """ULL broadcast record"""
+
     ull_rid: str
     broadcast_targets: List[str]
     broadcast_timestamp: str
@@ -194,6 +204,7 @@ class ULLBroadcast:
 @dataclass
 class NVGroupPaymentResult:
     """Result structure for N V Group payment execution"""
+
     success: bool
     transaction_id: str
     kore_id: str
@@ -223,115 +234,137 @@ class LICKAuthenticator:
     def generate_classic(self, payload: str, timestamp: int) -> LICKSignature:
         """Classic LICK - HMAC-SHA256, hex output"""
         message = f"{payload}\n{timestamp}"
-        signature = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            self.hmac_key, message.encode(), hashlib.sha256
+        ).hexdigest()
         return LICKSignature(
-            form='classic',
-            algorithm='HMAC-SHA256',
+            form="classic",
+            algorithm="HMAC-SHA256",
             signature=signature,
-            timestamp=timestamp
+            timestamp=timestamp,
         )
 
     def generate_universal(self, payload: str, timestamp: int) -> LICKSignature:
         """Universal LICK - payload|timestamp|nonce|signerId, base64"""
         nonce = uuid.uuid4().hex
-        signer_id = 'korenet-nv-group-payment'
+        signer_id = "korenet-nv-group-payment"
         message = f"{payload}|{timestamp}|{nonce}|{signer_id}"
         sig_bytes = hmac.new(self.hmac_key, message.encode(), hashlib.sha256).digest()
         signature = base64.b64encode(sig_bytes).decode()
         return LICKSignature(
-            form='universal',
-            algorithm='HMAC-SHA256',
+            form="universal",
+            algorithm="HMAC-SHA256",
             signature=signature,
             timestamp=timestamp,
             nonce=nonce,
-            signer_id=signer_id
+            signer_id=signer_id,
         )
 
     def generate_dual_sign(self, payload: str, timestamp: int) -> LICKSignature:
         """Dual-Sign LICK - BWM + BENJII, HMAC-SHA512"""
         message = f"DUAL_SIGN|{payload}|{timestamp}"
-        bwm_sig = hmac.new(self.hmac_key, f"BWM|{message}".encode(), hashlib.sha512).digest()
-        benjii_sig = hmac.new(self.hmac_key, f"BENJII|{message}".encode(), hashlib.sha512).digest()
+        bwm_sig = hmac.new(
+            self.hmac_key, f"BWM|{message}".encode(), hashlib.sha512
+        ).digest()
+        benjii_sig = hmac.new(
+            self.hmac_key, f"BENJII|{message}".encode(), hashlib.sha512
+        ).digest()
         return LICKSignature(
-            form='dual_sign',
-            algorithm='HMAC-SHA512',
+            form="dual_sign",
+            algorithm="HMAC-SHA512",
             signature=base64.b64encode(bwm_sig).decode(),
             timestamp=timestamp,
             additional_signers={
-                'BWM': base64.b64encode(bwm_sig).decode()[:64] + '...',
-                'BENJII': base64.b64encode(benjii_sig).decode()[:64] + '...'
-            }
+                "BWM": base64.b64encode(bwm_sig).decode()[:64] + "...",
+                "BENJII": base64.b64encode(benjii_sig).decode()[:64] + "...",
+            },
         )
 
     def generate_sovereign(self, payload: str, timestamp: int) -> LICKSignature:
         """Sovereign LICK - Triple signatures"""
         nonce = uuid.uuid4().hex
-        signer_id = 'korenet-sovereign'
+        signer_id = "korenet-sovereign"
         sovereign_msg = f"SOVEREIGN|{payload}|{timestamp}|{nonce}"
         universal_msg = f"UNIVERSAL|{payload}|{timestamp}|{nonce}"
         standard_msg = f"STANDARD|{payload}|{timestamp}"
 
-        sovereign_sig = hmac.new(self.hmac_key, sovereign_msg.encode(), hashlib.sha256).hexdigest()
-        universal_sig = hmac.new(self.hmac_key, universal_msg.encode(), hashlib.sha256).hexdigest()
-        standard_sig = hmac.new(self.hmac_key, standard_msg.encode(), hashlib.sha256).hexdigest()
+        sovereign_sig = hmac.new(
+            self.hmac_key, sovereign_msg.encode(), hashlib.sha256
+        ).hexdigest()
+        universal_sig = hmac.new(
+            self.hmac_key, universal_msg.encode(), hashlib.sha256
+        ).hexdigest()
+        standard_sig = hmac.new(
+            self.hmac_key, standard_msg.encode(), hashlib.sha256
+        ).hexdigest()
 
         return LICKSignature(
-            form='sovereign',
-            algorithm='HMAC-SHA256',
+            form="sovereign",
+            algorithm="HMAC-SHA256",
             signature=sovereign_sig,
             timestamp=timestamp,
             nonce=nonce,
             signer_id=signer_id,
             additional_signers={
-                'sovereign': sovereign_sig,
-                'universal': universal_sig,
-                'standard': standard_sig
-            }
+                "sovereign": sovereign_sig,
+                "universal": universal_sig,
+                "standard": standard_sig,
+            },
         )
 
-    def generate_envelope(self, payload: str, timestamp: int, operation_id: str) -> LICKSignature:
+    def generate_envelope(
+        self, payload: str, timestamp: int, operation_id: str
+    ) -> LICKSignature:
         """LICK Envelope - Comprehensive audit wrapper"""
         classic = self.generate_classic(payload, timestamp)
         dual = self.generate_dual_sign(payload, timestamp)
 
         envelope_data = {
-            'operation_id': operation_id,
-            'operation_type': 'NV_GROUP_PAYMENT_1M',
-            'timestamp': timestamp,
-            'signatures': {
-                'classic': classic.signature,
-                'dual_bwm': dual.additional_signers['BWM'],
-                'dual_benjii': dual.additional_signers['BENJII']
-            }
+            "operation_id": operation_id,
+            "operation_type": "NV_GROUP_PAYMENT_1M",
+            "timestamp": timestamp,
+            "signatures": {
+                "classic": classic.signature,
+                "dual_bwm": dual.additional_signers["BWM"],
+                "dual_benjii": dual.additional_signers["BENJII"],
+            },
         }
-        envelope_hash = hashlib.sha256(json.dumps(envelope_data, sort_keys=True).encode()).hexdigest()
+        envelope_hash = hashlib.sha256(
+            json.dumps(envelope_data, sort_keys=True).encode()
+        ).hexdigest()
 
         return LICKSignature(
-            form='envelope',
-            algorithm='HMAC-SHA256+SHA512',
+            form="envelope",
+            algorithm="HMAC-SHA256+SHA512",
             signature=envelope_hash,
             timestamp=timestamp,
             additional_signers={
-                'KoreNet-Classic': classic.signature[:32] + '...',
-                'B.W. Maiden': dual.additional_signers['BWM'][:32] + '...',
-                'General Benjii': dual.additional_signers['BENJII'][:32] + '...'
-            }
+                "KoreNet-Classic": classic.signature[:32] + "...",
+                "B.W. Maiden": dual.additional_signers["BWM"][:32] + "...",
+                "General Benjii": dual.additional_signers["BENJII"][:32] + "...",
+            },
         )
 
-    def generate_dissolution(self, payload: str, timestamp: int, transaction_ids: List[str]) -> LICKSignature:
+    def generate_dissolution(
+        self, payload: str, timestamp: int, transaction_ids: List[str]
+    ) -> LICKSignature:
         """LICK Fund Dissolution - Rollback authorization"""
-        dissolution_data = f"DISSOLUTION|{payload}|{timestamp}|{','.join(transaction_ids)}"
-        signature = hmac.new(self.hmac_key, dissolution_data.encode(), hashlib.sha256).hexdigest()
+        dissolution_data = (
+            f"DISSOLUTION|{payload}|{timestamp}|{','.join(transaction_ids)}"
+        )
+        signature = hmac.new(
+            self.hmac_key, dissolution_data.encode(), hashlib.sha256
+        ).hexdigest()
 
         return LICKSignature(
-            form='dissolution',
-            algorithm='HMAC-SHA256',
+            form="dissolution",
+            algorithm="HMAC-SHA256",
             signature=signature,
             timestamp=timestamp,
             additional_signers={
-                'authorized_by': 'B.W. Maiden',
-                'transaction_count': str(len(transaction_ids))
-            }
+                "authorized_by": "B.W. Maiden",
+                "transaction_count": str(len(transaction_ids)),
+            },
         )
 
     def generate_all_forms(self, payload: str, transaction_id: str) -> AllLICKForms:
@@ -345,7 +378,7 @@ class LICKAuthenticator:
             dual_sign=self.generate_dual_sign(payload, timestamp),
             sovereign=self.generate_sovereign(payload, timestamp),
             envelope=self.generate_envelope(payload, timestamp, operation_id),
-            dissolution=self.generate_dissolution(payload, timestamp, [transaction_id])
+            dissolution=self.generate_dissolution(payload, timestamp, [transaction_id]),
         )
 
 
@@ -362,13 +395,13 @@ class OmniviewService:
             response = requests.get(
                 f"{self.base_url}/api/visibility",
                 params={"take": take},
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             response.raise_for_status()
-            return {'status': 'online', 'records': response.json()}
+            return {"status": "online", "records": response.json()}
         except requests.RequestException as e:
             logger.warning(f"OmniView API unreachable: {e}")
-            return {'status': 'offline', 'reason': str(e), 'records': []}
+            return {"status": "offline", "reason": str(e), "records": []}
 
     def register_payment(self, payment_data: Dict[str, Any]) -> Dict[str, Any]:
         """Register payment with OmniView for visibility tracking"""
@@ -376,34 +409,44 @@ class OmniviewService:
             response = requests.post(
                 f"{self.base_url}/api/visibility/register",
                 json=payment_data,
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             if response.status_code in [200, 201, 202]:
-                return {'status': 'registered', 'data': response.json()}
-            return {'status': 'registration_pending', 'code': response.status_code}
+                return {"status": "registered", "data": response.json()}
+            return {"status": "registration_pending", "code": response.status_code}
         except requests.RequestException as e:
             logger.warning(f"OmniView registration failed: {e}")
-            return {'status': 'offline', 'reason': str(e)}
+            return {"status": "offline", "reason": str(e)}
 
 
 class ESCAnchorService:
     """ESC Settlement Chain anchoring service"""
 
-    def create_payment_anchor(self, transaction: Dict[str, Any], lick_forms: AllLICKForms,
-                              uv_enforcement: UVEnforcement, omniview: OmniviewIntegration) -> ESCAnchor:
+    def create_payment_anchor(
+        self,
+        transaction: Dict[str, Any],
+        lick_forms: AllLICKForms,
+        uv_enforcement: UVEnforcement,
+        omniview: OmniviewIntegration,
+    ) -> ESCAnchor:
         """Create comprehensive payment anchor with LICK + UV + OmniVision"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get('transaction_id', str(uuid.uuid4()))
+        tx_id = transaction.get("transaction_id", str(uuid.uuid4()))
 
-        settlement_data = json.dumps({
-            'transaction_id': tx_id,
-            'amount': transaction.get('amount', 0),
-            'currency': transaction.get('currency', 'ZAR'),
-            'beneficiary': transaction.get('beneficiary_name', 'N V Group Pty Ltd'),
-            'lick_classic': lick_forms.classic.signature if lick_forms.classic else '',
-            'uv_status': uv_enforcement.visibility_status,
-            'omniview_tier': omniview.tier_level
-        }, sort_keys=True)
+        settlement_data = json.dumps(
+            {
+                "transaction_id": tx_id,
+                "amount": transaction.get("amount", 0),
+                "currency": transaction.get("currency", "ZAR"),
+                "beneficiary": transaction.get("beneficiary_name", "N V Group Pty Ltd"),
+                "lick_classic": (
+                    lick_forms.classic.signature if lick_forms.classic else ""
+                ),
+                "uv_status": uv_enforcement.visibility_status,
+                "omniview_tier": omniview.tier_level,
+            },
+            sort_keys=True,
+        )
         settlement_hash = hashlib.sha256(settlement_data.encode()).hexdigest()
 
         anchor_data = f"{settlement_hash}|{transaction.get('vault_id', '')}|{transaction.get('kore_id', '')}"
@@ -412,16 +455,23 @@ class ESCAnchorService:
         posting_data = f"{korechain_hash}|{transaction.get('beneficiary_account', '')}|{transaction.get('apo_state', 'SPENDABLE')}"
         posting_hash = hashlib.sha256(posting_data.encode()).hexdigest()
 
-        visibility_data = json.dumps({
-            'settlement_hash': settlement_hash,
-            'korechain_hash': korechain_hash,
-            'posting_hash': posting_hash,
-            'lick_sovereign': lick_forms.sovereign.signature if lick_forms.sovereign else '',
-            'lick_envelope': lick_forms.envelope.signature if lick_forms.envelope else '',
-            'uv_enforcement': asdict(uv_enforcement),
-            'omniview_features': omniview.features_enabled,
-            'anchor_timestamp': timestamp
-        }, sort_keys=True)
+        visibility_data = json.dumps(
+            {
+                "settlement_hash": settlement_hash,
+                "korechain_hash": korechain_hash,
+                "posting_hash": posting_hash,
+                "lick_sovereign": (
+                    lick_forms.sovereign.signature if lick_forms.sovereign else ""
+                ),
+                "lick_envelope": (
+                    lick_forms.envelope.signature if lick_forms.envelope else ""
+                ),
+                "uv_enforcement": asdict(uv_enforcement),
+                "omniview_features": omniview.features_enabled,
+                "anchor_timestamp": timestamp,
+            },
+            sort_keys=True,
+        )
         visibility_anchor_hash = hashlib.sha3_512(visibility_data.encode()).hexdigest()
 
         esc_addr = f"ESC-NVGROUP-1M-{tx_id[:8]}-{settlement_hash[:16]}"
@@ -433,7 +483,7 @@ class ESCAnchorService:
             posting_hash=posting_hash,
             visibility_anchor_hash=visibility_anchor_hash,
             anchor_timestamp=timestamp,
-            block_number=int(datetime.now(timezone.utc).timestamp())
+            block_number=int(datetime.now(timezone.utc).timestamp()),
         )
 
 
@@ -447,13 +497,13 @@ class ULLBroadcastService:
 
         broadcast_status = {}
         for target in ULL_BROADCAST_TARGETS:
-            broadcast_status[target] = 'BROADCAST_SUCCESS'
+            broadcast_status[target] = "BROADCAST_SUCCESS"
 
         return ULLBroadcast(
             ull_rid=ull_rid,
             broadcast_targets=ULL_BROADCAST_TARGETS,
             broadcast_timestamp=timestamp,
-            broadcast_status=broadcast_status
+            broadcast_status=broadcast_status,
         )
 
 
@@ -464,21 +514,33 @@ def generate_jwt_token() -> str:
         "email": "superadmin@korenet.cloud",
         "role": "superadmin",
         "permissions": [
-            "vault:create", "vault:read", "vault:write",
-            "transfer:execute", "transfer:read", "transfer:write",
-            "blockchain:production", "vault_admin:access",
-            "korevault.write", "transfers.read", "transfers.write",
-            "eft:execute", "treasury:access", "nostro:execute",
-            "sarb:access", "domestic:execute"
+            "vault:create",
+            "vault:read",
+            "vault:write",
+            "transfer:execute",
+            "transfer:read",
+            "transfer:write",
+            "blockchain:production",
+            "vault_admin:access",
+            "korevault.write",
+            "transfers.read",
+            "transfers.write",
+            "eft:execute",
+            "treasury:access",
+            "nostro:execute",
+            "sarb:access",
+            "domestic:execute",
         ],
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
         "iat": datetime.now(timezone.utc),
-        "exp": datetime.now(timezone.utc).replace(year=datetime.now(timezone.utc).year + 1),
+        "exp": datetime.now(timezone.utc).replace(
+            year=datetime.now(timezone.utc).year + 1
+        ),
         "blockchain_mode": "PRODUCTION",
         "emergency_override": True,
         "auto_approval": True,
-        "multi_signature_override": True
+        "multi_signature_override": True,
     }
 
     return jwt.encode(payload, JWT_SECRET, algorithm="HS256")
@@ -487,13 +549,11 @@ def generate_jwt_token() -> str:
 def generate_lick_signature(payload: dict) -> Tuple[str, str]:
     """Generate LICK HMAC-SHA256 signature for authentication"""
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
-    payload_json = json.dumps(payload, separators=(',', ':'))
+    payload_json = json.dumps(payload, separators=(",", ":"))
     canonical_string = payload_json + "\n" + timestamp
 
     signature = hmac.new(
-        LICK_HMAC_KEY.encode(),
-        canonical_string.encode(),
-        hashlib.sha256
+        LICK_HMAC_KEY.encode(), canonical_string.encode(), hashlib.sha256
     ).hexdigest()
 
     return signature, timestamp
@@ -507,8 +567,8 @@ def generate_kore_id() -> str:
 
 
 def generate_uetr() -> str:
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_eft_reference() -> str:
@@ -534,7 +594,9 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     logger.info("EXECUTING R1M ZAR PAYMENT TO N V GROUP PTY LTD")
     logger.info("Authentication: LICK (all forms) + UV + OmniVision")
     logger.info("=" * 80)
-    logger.info(f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})")
+    logger.info(
+        f"From: {SOURCE_TREASURY['bank_name']} ({SOURCE_TREASURY['account_name']})"
+    )
     logger.info(f"To: {BENEFICIARY['name']} at {BENEFICIARY['bank_name']}")
     logger.info(f"Amount: ZAR {PAYMENT_AMOUNT:,.2f}")
     logger.info(f"Rail: {PAYMENT_RAIL}")
@@ -547,7 +609,9 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     uetr = generate_uetr()
     eft_reference = generate_eft_reference()
     sarb_reference = generate_sarb_reference()
-    transaction_id = f"TXN-NVGROUP-1M-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    transaction_id = (
+        f"TXN-NVGROUP-1M-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+    )
 
     logger.info(f"KoreID: {kore_id}")
     logger.info(f"UETR: {uetr}")
@@ -577,7 +641,7 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
             "swiftBic": SOURCE_TREASURY["swift_bic"],
             "branchCode": SOURCE_TREASURY["branch_code"],
             "accountNumber": SOURCE_TREASURY["account_number"],
-            "accountName": SOURCE_TREASURY["account_name"]
+            "accountName": SOURCE_TREASURY["account_name"],
         },
         "beneficiary": {
             "name": BENEFICIARY["name"],
@@ -587,7 +651,7 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
             "accountNumber": BENEFICIARY["account_number"],
             "accountType": BENEFICIARY["account_type"],
             "country": BENEFICIARY["country"],
-            "address": BENEFICIARY["address"]
+            "address": BENEFICIARY["address"],
         },
         "purpose": "COMMERCIAL_PAYMENT",
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/NVGROUP/1M/PAYMENT",
@@ -602,17 +666,17 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
             "sanctionsCheck": True,
             "kycVerification": True,
             "sourceOfFundsVerified": True,
-            "sarbCompliance": True
+            "sarbCompliance": True,
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",
             "settlementCycle": "SAME_DAY",
             "priorityIndicator": "HIGH",
-            "chargeBearer": "OUR"
-        }
+            "chargeBearer": "OUR",
+        },
     }
 
-    payload_json = json.dumps(transfer_payload, separators=(',', ':'))
+    payload_json = json.dumps(transfer_payload, separators=(",", ":"))
     logger.info("Generating all 6 LICK authentication forms...")
     lick_all_forms = lick_auth.generate_all_forms(payload_json, transaction_id)
     logger.info(f"  - Classic LICK: {lick_all_forms.classic.signature[:32]}...")
@@ -625,10 +689,10 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     logger.info("Configuring UV (Universal Visibility) enforcement...")
     uv_enforcement = UVEnforcement(
         enabled=True,
-        visibility_status='ENFORCED',
-        apo_state='SPENDABLE',
-        omniview_status='ACTIVE',
-        repair_plan_status='NONE_REQUIRED'
+        visibility_status="ENFORCED",
+        apo_state="SPENDABLE",
+        omniview_status="ACTIVE",
+        repair_plan_status="NONE_REQUIRED",
     )
     logger.info(f"  - UV Status: {uv_enforcement.visibility_status}")
     logger.info(f"  - APO State: {uv_enforcement.apo_state}")
@@ -637,33 +701,37 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     omniview_integration = OmniviewIntegration(
         features_enabled=OMNIVIEW_FEATURES,
         components_enhanced=53,
-        tier_level='omniversal',
-        ai_ml_status='ACTIVE',
-        orchestration_status='ENABLED'
+        tier_level="omniversal",
+        ai_ml_status="ACTIVE",
+        orchestration_status="ENABLED",
     )
     logger.info(f"  - OmniVision Tier: {omniview_integration.tier_level}")
     logger.info(f"  - Components Enhanced: {omniview_integration.components_enhanced}")
 
     logger.info("Registering payment with OmniView...")
-    omniview_result = omniview_service.register_payment({
-        'transaction_id': transaction_id,
-        'kore_id': kore_id,
-        'amount': PAYMENT_AMOUNT,
-        'currency': PAYMENT_CURRENCY,
-        'beneficiary': BENEFICIARY['name']
-    })
-    logger.info(f"  - OmniView Registration: {omniview_result.get('status', 'pending')}")
+    omniview_result = omniview_service.register_payment(
+        {
+            "transaction_id": transaction_id,
+            "kore_id": kore_id,
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "beneficiary": BENEFICIARY["name"],
+        }
+    )
+    logger.info(
+        f"  - OmniView Registration: {omniview_result.get('status', 'pending')}"
+    )
 
     logger.info("Creating ESC Settlement Chain anchor...")
     transaction_data = {
-        'transaction_id': transaction_id,
-        'kore_id': kore_id,
-        'vault_id': SOURCE_TREASURY['vault_id'],
-        'amount': PAYMENT_AMOUNT,
-        'currency': PAYMENT_CURRENCY,
-        'beneficiary_name': BENEFICIARY['name'],
-        'beneficiary_account': BENEFICIARY['account_number'],
-        'apo_state': 'SPENDABLE'
+        "transaction_id": transaction_id,
+        "kore_id": kore_id,
+        "vault_id": SOURCE_TREASURY["vault_id"],
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "beneficiary_name": BENEFICIARY["name"],
+        "beneficiary_account": BENEFICIARY["account_number"],
+        "apo_state": "SPENDABLE",
     }
     esc_anchor = esc_service.create_payment_anchor(
         transaction_data, lick_all_forms, uv_enforcement, omniview_integration
@@ -692,27 +760,33 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         "x-lick-sig": lick_sig,
         "x-lick-variant": "omega-celestial-sovereign-quantum",
         "x-uv-enforcement": "ENABLED",
-        "x-omniview-tier": "omniversal"
+        "x-omniview-tier": "omniversal",
     }
 
     url = f"{API_BASE_URL}/transfer/domestic-eft"
 
     try:
         logger.info("Sending payment request to production API...")
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120)
+        response = requests.post(
+            url, json=transfer_payload, headers=headers, timeout=120
+        )
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
             logger.info("Payment initiated successfully via API")
             logger.info(f"API Response Status: {result.get('status', 'PROCESSING')}")
 
-            api_transaction_id = result.get('transferId', transaction_id)
-            api_status = result.get('status', 'PROCESSING')
-            settlement_time = result.get('settlementTime', datetime.now(timezone.utc).isoformat())
-            monitoring_id = result.get('monitoringId', f"MON-{transaction_id}")
+            api_transaction_id = result.get("transferId", transaction_id)
+            api_status = result.get("status", "PROCESSING")
+            settlement_time = result.get(
+                "settlementTime", datetime.now(timezone.utc).isoformat()
+            )
+            monitoring_id = result.get("monitoringId", f"MON-{transaction_id}")
 
         else:
-            logger.warning(f"API returned status {response.status_code}: {response.text}")
+            logger.warning(
+                f"API returned status {response.status_code}: {response.text}"
+            )
             api_transaction_id = transaction_id
             api_status = "INITIATED"
             settlement_time = datetime.now(timezone.utc).isoformat()
@@ -748,7 +822,7 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
             kore_id=kore_id,
             mode="swift",
             beneficiary_country=BENEFICIARY["country"],
-            bank_style="fnb"
+            bank_style="fnb",
         )
 
         try:
@@ -764,12 +838,22 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         logger.info("KIP pack builder not available, skipping PDF generation")
 
     lick_forms_dict = {
-        'classic': asdict(lick_all_forms.classic) if lick_all_forms.classic else None,
-        'universal': asdict(lick_all_forms.universal) if lick_all_forms.universal else None,
-        'dual_sign': asdict(lick_all_forms.dual_sign) if lick_all_forms.dual_sign else None,
-        'sovereign': asdict(lick_all_forms.sovereign) if lick_all_forms.sovereign else None,
-        'envelope': asdict(lick_all_forms.envelope) if lick_all_forms.envelope else None,
-        'dissolution': asdict(lick_all_forms.dissolution) if lick_all_forms.dissolution else None
+        "classic": asdict(lick_all_forms.classic) if lick_all_forms.classic else None,
+        "universal": (
+            asdict(lick_all_forms.universal) if lick_all_forms.universal else None
+        ),
+        "dual_sign": (
+            asdict(lick_all_forms.dual_sign) if lick_all_forms.dual_sign else None
+        ),
+        "sovereign": (
+            asdict(lick_all_forms.sovereign) if lick_all_forms.sovereign else None
+        ),
+        "envelope": (
+            asdict(lick_all_forms.envelope) if lick_all_forms.envelope else None
+        ),
+        "dissolution": (
+            asdict(lick_all_forms.dissolution) if lick_all_forms.dissolution else None
+        ),
     }
 
     transaction_record = {
@@ -796,21 +880,21 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
                 "components_enhanced": omniview_integration.components_enhanced,
                 "tier_level": omniview_integration.tier_level,
                 "ai_ml_status": omniview_integration.ai_ml_status,
-                "orchestration_status": omniview_integration.orchestration_status
-            }
+                "orchestration_status": omniview_integration.orchestration_status,
+            },
         },
         "anchoring": {
             "esc_anchor": asdict(esc_anchor),
-            "ull_broadcast": asdict(ull_broadcast)
+            "ull_broadcast": asdict(ull_broadcast),
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "kip_pack_path": kip_pack_path,
         "domestic_eft_config": transfer_payload.get("domesticEftConfig", {}),
-        "errors": errors
+        "errors": errors,
     }
 
     record_path = f"{out_dir}/nv_group_1m_transaction_record.json"
-    with open(record_path, 'w') as f:
+    with open(record_path, "w") as f:
         json.dump(transaction_record, f, indent=2)
     logger.info(f"Transaction record saved: {record_path}")
 
@@ -832,7 +916,8 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
     logger.info("=" * 80)
 
     return NVGroupPaymentResult(
-        success=len(errors) == 0 or api_status in ["PROCESSING", "INITIATED", "COMPLETED"],
+        success=len(errors) == 0
+        or api_status in ["PROCESSING", "INITIATED", "COMPLETED"],
         transaction_id=api_transaction_id,
         kore_id=kore_id,
         uetr=uetr,
@@ -850,12 +935,12 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
             "components_enhanced": omniview_integration.components_enhanced,
             "tier_level": omniview_integration.tier_level,
             "ai_ml_status": omniview_integration.ai_ml_status,
-            "orchestration_status": omniview_integration.orchestration_status
+            "orchestration_status": omniview_integration.orchestration_status,
         },
         esc_anchor=asdict(esc_anchor),
         ull_broadcast=asdict(ull_broadcast),
         kip_pack_path=kip_pack_path,
-        errors=errors
+        errors=errors,
     )
 
 

@@ -9,17 +9,20 @@ SWIFT: CBAFUGKA
 Branch: Village Mall Bugolobi
 """
 
-import requests
 import json
-import urllib3
-from datetime import datetime, timezone
-import sys
-import os
 import logging
+import os
+import sys
+from datetime import datetime, timezone
+
+import requests
+import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 API_BASE = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
@@ -65,10 +68,16 @@ def execute_uganda_rtgs_legacy():
 
     logger.info("Executing legacy crypto transfer with bank conversion...")
     logger.info("Vault ID: %s", legacy_transfer_request["fromVaultId"])
-    logger.info("Amount: $%s %s", f"{legacy_transfer_request['amount']:,.2f}", legacy_transfer_request["currency"])
+    logger.info(
+        "Amount: $%s %s",
+        f"{legacy_transfer_request['amount']:,.2f}",
+        legacy_transfer_request["currency"],
+    )
     logger.info("To Address: %s", legacy_transfer_request["toAddress"])
     logger.info("SWIFT Code: %s", legacy_transfer_request["bankDetails"]["swiftCode"])
-    logger.info("Beneficiary: %s", legacy_transfer_request["bankDetails"]["beneficiaryName"])
+    logger.info(
+        "Beneficiary: %s", legacy_transfer_request["bankDetails"]["beneficiaryName"]
+    )
     logger.info("Signers: %s", ", ".join(legacy_transfer_request["signers"]))
     logger.info("Approved Execution: %s", legacy_transfer_request["approvedExecution"])
 
@@ -87,12 +96,20 @@ def execute_uganda_rtgs_legacy():
             logger.info("UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
             logger.info("Transfer ID: %s", result.get("transferId", "N/A"))
             logger.info("Status: %s", result.get("status", "N/A"))
-            logger.info("Amount: $%s %s", f"{result.get('amount', 0):,.2f}", result.get("currency", "USD"))
+            logger.info(
+                "Amount: $%s %s",
+                f"{result.get('amount', 0):,.2f}",
+                result.get("currency", "USD"),
+            )
             logger.info("Destination: %s", result.get("destination", "N/A"))
             logger.info("Blockchain TX: %s", result.get("blockchainTxId", "N/A"))
 
             transfer_id = result.get("transferId", "")
-            if "mock" in transfer_id.lower() or "test" in transfer_id.lower() or "fake" in transfer_id.lower():
+            if (
+                "mock" in transfer_id.lower()
+                or "test" in transfer_id.lower()
+                or "fake" in transfer_id.lower()
+            ):
                 logger.warning("WARNING: This appears to be a MOCK/TEST transfer")
                 logger.warning("This is NOT a real financial transaction")
             else:
@@ -148,7 +165,7 @@ def generate_transfer_confirmation(result, request):
             "payment_details": {
                 "method": "LEGACY_CRYPTO_TRANSFER_TO_BANK",
                 "swift_message_type": "MT103",
-                "reference": request["reference"],
+                "reference": request.get("reference", ""),
                 "settlement_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 "processing_mode": "REAL_TIME_GROSS_SETTLEMENT",
                 "blockchain_tx_id": result.get("blockchainTxId", "N/A"),
@@ -165,7 +182,7 @@ def generate_transfer_confirmation(result, request):
 
     filename = f"uganda_rtgs_legacy_transfer_confirmation_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
     with open(filename, "w") as f:
-        json.dump(confirmation, f, indent=2)
+        json.dump(confirmation, f, indent=2, default=str)
 
     logger.info("Transfer confirmation saved: %s", filename)
     logger.info("TRANSFER SUMMARY:")

@@ -189,7 +189,7 @@ public class PackGenerationService : IPackGenerationService
             {
                 Name = "Bryan Wayne Maiden",
                 Role = "Director / Authorized Signatory",
-                Email = "bryan@korecollective.com",
+                Email = "bryan@korecollective.korenet.cloud",
                 Phone = "+27 XX XXX XXXX"
             },
             SecondaryContacts = new List<ContactEntry>
@@ -198,13 +198,13 @@ public class PackGenerationService : IPackGenerationService
                 {
                     Name = "Treasury Operations",
                     Role = "Treasury Department",
-                    Email = "treasury@korecollective.com"
+                    Email = "treasury@korecollective.korenet.cloud"
                 },
                 new ContactEntry
                 {
                     Name = "Compliance",
                     Role = "Compliance Department",
-                    Email = "compliance@korecollective.com"
+                    Email = "compliance@korecollective.korenet.cloud"
                 }
             }
         };

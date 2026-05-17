@@ -1,29 +1,21 @@
 #!/usr/bin/env python3
-import os
-import json
 import argparse
+import json
+import os
 import uuid
 from datetime import datetime, timezone
-import requests
-from requests.exceptions import RequestException
 
-API_BASE = (
-    os.getenv("KORE_VAULT_ENDPOINT")
-    or os.getenv("KORENET_API_BASE")
-    or "https://api.korenet.cloud"
-)
-# Prefer KORE_API_KEY when present
-TOKEN = (
-    os.getenv("KORE_API_KEY")
-    or os.getenv("KORENET_PROD_TOKEN")
-    or os.getenv("JWT_BEARER")
-)
+import requests
+
+API_BASE = os.environ["KORENET_API_URL"]
+TOKEN = os.environ.get("KORE_API_KEY") or os.environ["KORENET_PROD_TOKEN"]
 
 
 def headers():
-    if TOKEN:
-        return {"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"}
-    return {"Content-Type": "application/json"}
+    return {
+        "Authorization": f"Bearer {TOKEN}",
+        "Content-Type": "application/json",
+    }
 
 
 def ts():
@@ -41,7 +33,7 @@ def build_mt199(
     kore_id,
 ):
     transaction_ref = f"EQUITY-UGANDA-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    uetr = str(uuid.uuid4()).upper()
+    uetr = str(uuid.uuid4())
     amount_str = f"{int(amount):,}".replace(",", "") + ",00"
     date_ymd = datetime.now().strftime("%y%m%d")
     field70 = reference or "Force credit notification"
@@ -109,19 +101,14 @@ def build_mt199(
     return msg
 
 
-def try_post(path, payload):
-    try:
-        r = requests.post(
-            f"{API_BASE}{path}", headers=headers(), json=payload, timeout=60
-        )
-        if r.status_code == 404:
-            return None, 404, "not_found"
-        r.raise_for_status()
-        if "application/json" in r.headers.get("content-type", "").lower():
-            return r.json(), r.status_code, "ok"
-        return {"text": r.text}, r.status_code, "ok"
-    except RequestException as e:
-        return {"error": str(e)}, 0, "error"
+def post_with_validation(path, payload):
+    url = f"{API_BASE}{path}"
+    h = headers()
+    h["X-Idempotency-Key"] = str(uuid.uuid4())
+    r = requests.post(url, headers=h, json=payload, timeout=15)
+    if r.status_code not in (200, 201, 202):
+        raise RuntimeError(f"POST {path} failed: {r.status_code} {r.text[:500]}")
+    return r.json(), r.status_code
 
 
 def main():
@@ -148,36 +135,20 @@ def main():
         args.kore_id,
     )
 
-    responses = []
-    payload = {"mt199Message": msg, "meta": msg.get("meta", {})}
+    payload = {"mt199Message": msg, "meta": msg["meta"]}
 
-    data, code, status = try_post("/api/swift/mt199-nudge", payload)
-    responses.append(
-        {
-            "endpoint": "/api/swift/mt199-nudge",
-            "code": code,
-            "status": status,
-            "data": data,
-        }
-    )
-
-    if status != "ok":
-        data2, code2, status2 = try_post("/api/KoreVaultMaster/swift/mt199", payload)
-        responses.append(
+    data, code = post_with_validation("/api/swift/mt199-nudge", payload)
+    final = {
+        "mode": "online",
+        "request": payload,
+        "responses": [
             {
-                "endpoint": "/api/KoreVaultMaster/swift/mt199",
-                "code": code2,
-                "status": status2,
-                "data": data2,
+                "endpoint": "/api/swift/mt199-nudge",
+                "code": code,
+                "data": data,
             }
-        )
-        final = {
-            "mode": "offline" if status2 != "ok" else "online",
-            "request": payload,
-            "responses": responses,
-        }
-    else:
-        final = {"mode": "online", "request": payload, "responses": responses}
+        ],
+    }
 
     with open(args.out_json, "w") as f:
         json.dump(final, f, indent=2)

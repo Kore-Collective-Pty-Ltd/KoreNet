@@ -68,7 +68,7 @@ CITIBANK_CONFIG = {
     "branch_address": "550 Hunts Point Ave., Bronx, NY 10474, United States",
     "swift_code": "CITIUS33",
     "routing_number": "021000089",
-    "account_number": os.getenv("CITIBANK_KORE_COLLECTIVE_ACCOUNT_NUMBER", ""),  # Set via environment variable
+    "account_number": os.getenv("CITIBANK_KORE_COLLECTIVE_ACCOUNT_NUMBER"),  # Set via environment variable
     "account_type": "Corporate Treasury Account",
     "account_limit": 2000000000000.0,  # 2T USD
     "credit_line": 1000000000000.0,  # 1T USD

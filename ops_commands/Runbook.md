@@ -1,6 +1,6 @@
 # Retro-Ops-Runall Operator Runbook
 
-**Version:** 77.7.7  
+**Version:** 7.7.7  
 **Module:** KoreNet.Ops.Commands  
 **Author:** Kore Collective Pty Ltd (Reg: 2020/118214/07)  
 **Last Updated:** 2024-12-21
@@ -419,4 +419,4 @@ For issues or questions:
 
 **Kore Collective Pty Ltd**  
 Registration: 2020/118214/07  
-Module Version: 77.7.7
+Module Version: 7.7.7

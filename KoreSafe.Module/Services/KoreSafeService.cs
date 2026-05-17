@@ -32,7 +32,7 @@ public class KoreSafeService : IKoreSafeService
     {
         return Task.FromResult(new HealthStatus(
             IsHealthy: true,
-            Version: "77.7.7",
+            Version: "7.7.7",
             Timestamp: DateTime.UtcNow
         ));
     }

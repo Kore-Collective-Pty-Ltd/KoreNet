@@ -10,7 +10,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Any
 import requests
 import hashlib
@@ -41,7 +41,7 @@ def generate_kore_id():
 def get_production_auth_token():
     """Generate production JWT token with enhanced permissions"""
     try:
-        current_time = datetime.utcnow()
+        current_time = datetime.now(timezone.utc)
 
         payload = {
             "sub": "devin-ai-integration",
@@ -88,7 +88,7 @@ def get_production_auth_token():
             "environment": "production",
         }
 
-        secret_key = os.getenv("JWT_SECRET", "korenet-production-secret-key-2024")
+        secret_key = os.environ["JWT_SECRET"]
 
         header = (
             base64.urlsafe_b64encode(

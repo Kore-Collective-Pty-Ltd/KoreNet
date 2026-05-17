@@ -5,7 +5,7 @@ echo "🚀 KoreNet Comprehensive Build, Push, and Deploy - Parallel Execution"
 echo "======================================================================"
 
 REGISTRY="korenetsacr.azurecr.io"
-VERSION="77.7.7"
+VERSION="7.7.7"
 NAMESPACE="korenet"
 MAX_PARALLEL=15
 

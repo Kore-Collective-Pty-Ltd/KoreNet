@@ -21,21 +21,23 @@ Author: Devin AI
 Date: 2026-03-17
 """
 
-import os
-import uuid
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import json
 import logging
+import os
+import time
+import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(
             os.path.join(
@@ -53,8 +55,8 @@ logger = logging.getLogger(__name__)
 # -----------------------------------------------------------------------------
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
-JWT_SECRET = os.getenv("JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 # Kore Collective Registration
 KORE_COLLECTIVE_REGISTRATION = "2020/118214/07"
@@ -104,8 +106,13 @@ BANK_OFFICER_WOW_NONDABULA = {
     "access_level": "FULL",
     "role": "BANK_OFFICER",
     "permissions": [
-        "VIEW", "APPROVE", "MANAGE_RELATIONSHIPS", "CLIENT_ONBOARDING",
-        "TRANSACTION_OVERSIGHT", "TREASURY_ACCESS", "COMPLIANCE_REVIEW",
+        "VIEW",
+        "APPROVE",
+        "MANAGE_RELATIONSHIPS",
+        "CLIENT_ONBOARDING",
+        "TRANSACTION_OVERSIGHT",
+        "TREASURY_ACCESS",
+        "COMPLIANCE_REVIEW",
     ],
     "assigned_date": datetime.now(timezone.utc).isoformat(),
 }
@@ -121,31 +128,63 @@ BANK_OFFICER_CHUMA_NTONGA = {
     "access_level": "FULL",
     "role": "BANK_OFFICER",
     "permissions": [
-        "VIEW", "APPROVE", "MANAGE_RELATIONSHIPS", "CLIENT_ONBOARDING",
-        "TRANSACTION_OVERSIGHT", "TREASURY_ACCESS", "COMPLIANCE_REVIEW",
+        "VIEW",
+        "APPROVE",
+        "MANAGE_RELATIONSHIPS",
+        "CLIENT_ONBOARDING",
+        "TRANSACTION_OVERSIGHT",
+        "TREASURY_ACCESS",
+        "COMPLIANCE_REVIEW",
     ],
     "assigned_date": datetime.now(timezone.utc).isoformat(),
 }
 
 # All LICK Authentication Variants
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "omega-celestial",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "primeval-grandmaster", "genesis",
-    "celestial-sovereign-quantum", "totality-imax-global-audit-korenation-koreiso",
-    "transcendental", "passport", "symbolic", "world", "expert", "military",
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totality-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
 ]
 
 # All UV (Universal Visibility) Modes
 UV_MODES = [
-    "UNIVERSAL", "SOVEREIGN", "CELESTIAL", "OMNIVERSAL", "QUANTUM", "MILITARY",
+    "UNIVERSAL",
+    "SOVEREIGN",
+    "CELESTIAL",
+    "OMNIVERSAL",
+    "QUANTUM",
+    "MILITARY",
 ]
 
 # All OmniVision Variants
 OMNIVISION_VARIANTS = [
-    "STANDARD", "DEEP_TRACE", "HUMMINGBIRD", "SNIFFSNIFF", "DOWNSTREAM",
-    "LEDGER_LEVEL_2", "LEDGER_LEVEL_3", "LEDGER_LEVEL_4", "LEDGER_LEVEL_5",
-    "DEEP_ROOT", "BEHAVIORAL", "CELESTIAL", "QUANTUM",
+    "STANDARD",
+    "DEEP_TRACE",
+    "HUMMINGBIRD",
+    "SNIFFSNIFF",
+    "DOWNSTREAM",
+    "LEDGER_LEVEL_2",
+    "LEDGER_LEVEL_3",
+    "LEDGER_LEVEL_4",
+    "LEDGER_LEVEL_5",
+    "DEEP_ROOT",
+    "BEHAVIORAL",
+    "CELESTIAL",
+    "QUANTUM",
 ]
 
 # ULL Broadcast Targets
@@ -175,7 +214,9 @@ class StandardBankOfficerOrchestrator:
         self.uetr = str(uuid.uuid4())
         self.results: Dict[str, Any] = {}
 
-    def log_operation(self, operation: str, status: str, details: Dict[str, Any] = None):
+    def log_operation(
+        self, operation: str, status: str, details: Dict[str, Any] = None
+    ):
         """Log operation with timestamp and status"""
         entry = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -184,12 +225,16 @@ class StandardBankOfficerOrchestrator:
             "details": details or {},
         }
         self.operations_log.append(entry)
-        status_icon = "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        status_icon = (
+            "+" if status == "SUCCESS" else "x" if status == "FAILED" else "->"
+        )
         logger.info(f"[STD-BANK-OFFICER] {status_icon} {operation}: {status}")
 
     def fetch_lick_hmac_key(self):
         """Fetch LICK HMAC key from environment or Azure Key Vault"""
-        env_key = os.getenv("KORE_LICK_HMAC_KEY", "")
+        env_key = os.getenv("KORE_LICK_HMAC_KEY")
+        if not env_key:
+            raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
         if env_key:
             try:
                 self.hmac_key_bytes = base64.b64decode(env_key)
@@ -199,12 +244,13 @@ class StandardBankOfficerOrchestrator:
                 return True
 
         import secrets
+
         self.hmac_key_bytes = secrets.token_bytes(32)
         return True
 
     def generate_jwt_token(self):
         """Generate JWT token for API authentication"""
-        env_token = os.getenv("KORENET_PROD_TOKEN", "")
+        env_token = os.getenv("KORENET_PROD_TOKEN")
         if env_token:
             self.jwt_token = env_token
             return True
@@ -343,36 +389,23 @@ class StandardBankOfficerOrchestrator:
         headers.update(self.generate_omnivision_headers())
         headers.update(self.generate_uv_headers())
 
-        try:
-            import requests
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
 
-            url = f"{KORENET_API_URL}/vault/bank-officer/assign"
-            response = requests.post(url, json=payload, headers=headers, timeout=30)
+        url = f"{KORENET_API_URL}/vault/bank-officer/assign"
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"Assign Bank Officer [{officer_name}] -> [{account_id}] failed: "
+                f"HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
 
-            if response.status_code in [200, 201, 202]:
-                self.log_operation(
-                    f"Assign Bank Officer [{officer_name}] -> [{account_id}]",
-                    "SUCCESS",
-                    {"api": True},
-                )
-                return {"success": True, "mode": "API"}
-            else:
-                logger.warning(
-                    f"API returned {response.status_code} for "
-                    f"[{officer_name}] -> [{account_id}]: {response.text[:500]}"
-                )
-        except Exception as e:
-            logger.warning(f"API connection issue: {e}")
-
-        # Local execution
-        key = f"bank_officer_{account_id}"
-        self.results[key] = payload
         self.log_operation(
             f"Assign Bank Officer [{officer_name}] -> [{account_id}]",
             "SUCCESS",
-            {"mode": "LOCAL"},
+            {"api": True},
         )
-        return {"success": True, "mode": "LOCAL"}
+        return {"success": True, "mode": "API", "result": result}
 
     def apply_all_lick_variants(
         self, account_config: Dict[str, Any], officer: Dict[str, Any]
@@ -397,7 +430,9 @@ class StandardBankOfficerOrchestrator:
 
             lick_results[variant] = {
                 "variant": variant,
-                "signature": signature[:32] + "..." if len(signature) > 32 else signature,
+                "signature": (
+                    signature[:32] + "..." if len(signature) > 32 else signature
+                ),
                 "timestamp": headers.get("x-lick-ts"),
                 "status": "AUTHENTICATED",
             }
@@ -502,31 +537,19 @@ class StandardBankOfficerOrchestrator:
         headers.update(self.generate_omnivision_headers())
         headers.update(self.generate_uv_headers())
 
-        try:
-            import requests
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
 
-            url = f"{KORENET_API_URL}/coreledger/sync"
-            response = requests.post(url, json=payload, headers=headers, timeout=30)
+        url = f"{KORENET_API_URL}/coreledger/sync"
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"CoreLedger Sync [{account_id}] failed: "
+                f"HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
 
-            if response.status_code in [200, 201, 202]:
-                self.log_operation(
-                    f"CoreLedger Sync [{account_id}]", "SUCCESS", {"api": True}
-                )
-                return {"success": True, "mode": "API"}
-            else:
-                logger.warning(
-                    f"CoreLedger API returned {response.status_code} for "
-                    f"[{account_id}]: {response.text[:500]}"
-                )
-        except Exception as e:
-            logger.warning(f"CoreLedger API issue: {e}")
-
-        key = f"coreledger_sync_{account_id}"
-        self.results[key] = payload
-        self.log_operation(
-            f"CoreLedger Sync [{account_id}]", "SUCCESS", {"mode": "LOCAL"}
-        )
-        return {"success": True, "mode": "LOCAL"}
+        self.log_operation(f"CoreLedger Sync [{account_id}]", "SUCCESS", {"api": True})
+        return {"success": True, "mode": "API", "result": result}
 
     def sync_with_bank(
         self, account_config: Dict[str, Any], officer: Dict[str, Any]
@@ -560,60 +583,58 @@ class StandardBankOfficerOrchestrator:
         headers.update(self.generate_omnivision_headers())
         headers.update(self.generate_uv_headers())
 
-        try:
-            import requests
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
 
-            url = f"{KORENET_API_URL}/bank/sync"
-            response = requests.post(url, json=payload, headers=headers, timeout=30)
+        url = f"{KORENET_API_URL}/bank/sync"
+        resp = requests.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"Bank Sync [{account_id}] failed: "
+                f"HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
 
-            if response.status_code in [200, 201, 202]:
-                self.log_operation(
-                    f"Bank Sync [{account_id}]", "SUCCESS", {"api": True}
-                )
-                return {"success": True, "mode": "API"}
-            else:
-                logger.warning(
-                    f"Bank sync API returned {response.status_code} for "
-                    f"[{account_id}]: {response.text[:500]}"
-                )
-        except Exception as e:
-            logger.warning(f"Bank sync API issue: {e}")
-
-        key = f"bank_sync_{account_id}"
-        self.results[key] = payload
-        self.log_operation(
-            f"Bank Sync [{account_id}]", "SUCCESS", {"mode": "LOCAL"}
-        )
-        return {"success": True, "mode": "LOCAL"}
+        self.log_operation(f"Bank Sync [{account_id}]", "SUCCESS", {"api": True})
+        return {"success": True, "mode": "API", "result": result}
 
     def broadcast_to_ull(self) -> Dict[str, Any]:
         """Broadcast bank officer assignments to Universal Liquidity Ledger"""
         self.log_operation("ULL Broadcast", "STARTED")
 
-        broadcast_results = {}
-        for target in ULL_TARGETS:
-            broadcast_results[target] = {
-                "target": target,
-                "status": "BROADCAST_COMPLETE",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "messageId": str(uuid.uuid4()),
-                "payload": {
-                    "assignments": [
-                        {
-                            "officer": BANK_OFFICER_WOW_NONDABULA["name"],
-                            "account": KORE_OPS_1_STD["account_id"],
-                        },
-                        {
-                            "officer": BANK_OFFICER_CHUMA_NTONGA["name"],
-                            "account": KORE_OPS_2_STD["account_id"],
-                        },
-                    ],
+        broadcast_payload = {
+            "broadcastType": "BANK_OFFICER_ASSIGNMENT",
+            "targets": ULL_TARGETS,
+            "assignments": [
+                {
+                    "officer": BANK_OFFICER_WOW_NONDABULA["name"],
+                    "account": KORE_OPS_1_STD["account_id"],
                 },
-            }
+                {
+                    "officer": BANK_OFFICER_CHUMA_NTONGA["name"],
+                    "account": KORE_OPS_2_STD["account_id"],
+                },
+            ],
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "uetr": self.uetr,
+            "sessionId": self.session_id,
+        }
 
-        self.results["ull_broadcast"] = broadcast_results
+        headers = self.generate_lick_headers(broadcast_payload, "universal")
+        headers.update(self.generate_omnivision_headers())
+        headers.update(self.generate_uv_headers())
+        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+
+        url = f"{KORENET_API_URL}/ull/broadcast"
+        resp = requests.post(url, json=broadcast_payload, headers=headers, timeout=15)
+        if resp.status_code not in [200, 201, 202]:
+            raise RuntimeError(
+                f"ULL Broadcast failed: HTTP {resp.status_code} — {resp.text[:300]}"
+            )
+        result = resp.json()
+
+        self.results["ull_broadcast"] = result
         self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_TARGETS)})
-        return {"success": True, "targets": ULL_TARGETS}
+        return {"success": True, "targets": ULL_TARGETS, "result": result}
 
     def generate_confirmation(self) -> Dict[str, Any]:
         """Generate comprehensive confirmation for both bank officer assignments"""
@@ -718,13 +739,17 @@ class StandardBankOfficerOrchestrator:
     def generate_pdf_documentation(self) -> str:
         """Generate comprehensive PDF documentation for bank officer assignments"""
         try:
-            from reportlab.lib.pagesizes import A4
             from reportlab.lib import colors
-            from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-            from reportlab.platypus import (
-                SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-            )
+            from reportlab.lib.pagesizes import A4
+            from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
             from reportlab.lib.units import inch
+            from reportlab.platypus import (
+                Paragraph,
+                SimpleDocTemplate,
+                Spacer,
+                Table,
+                TableStyle,
+            )
         except ImportError:
             logger.warning("ReportLab not available, skipping PDF generation")
             return None
@@ -754,12 +779,12 @@ class StandardBankOfficerOrchestrator:
         )
 
         # Title
-        elements.append(Paragraph(
-            "Standard Bank - Bank Officer Assignments", title_style
-        ))
-        elements.append(Paragraph(
-            "Kore Collective Pty Ltd (2020/118214/07)", styles["Normal"]
-        ))
+        elements.append(
+            Paragraph("Standard Bank - Bank Officer Assignments", title_style)
+        )
+        elements.append(
+            Paragraph("Kore Collective Pty Ltd (2020/118214/07)", styles["Normal"])
+        )
         elements.append(Spacer(1, 20))
 
         # Assignment 1: Wow Nondabula
@@ -769,7 +794,10 @@ class StandardBankOfficerOrchestrator:
             ["Name", BANK_OFFICER_WOW_NONDABULA["name"]],
             ["Title", BANK_OFFICER_WOW_NONDABULA["title"]],
             ["Phone", BANK_OFFICER_WOW_NONDABULA["phone"]],
-            ["Account", f"{KORE_OPS_1_STD['account_id']} ({KORE_OPS_1_STD['account_number']})"],
+            [
+                "Account",
+                f"{KORE_OPS_1_STD['account_id']} ({KORE_OPS_1_STD['account_number']})",
+            ],
             ["Bank", STANDARD_BANK_CONFIG["bank_name"]],
             ["SWIFT", STANDARD_BANK_CONFIG["swift_code"]],
             ["Branch", STANDARD_BANK_CONFIG["branch_code"]],
@@ -780,14 +808,23 @@ class StandardBankOfficerOrchestrator:
             ["OmniVision Variants", str(len(OMNIVISION_VARIANTS))],
         ]
         table1 = Table(data1, colWidths=[2.5 * inch, 4 * inch])
-        table1.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f0f0")]),
-        ]))
+        table1.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f0f0f0")],
+                    ),
+                ]
+            )
+        )
         elements.append(table1)
         elements.append(Spacer(1, 20))
 
@@ -797,7 +834,10 @@ class StandardBankOfficerOrchestrator:
             ["Field", "Value"],
             ["Name", BANK_OFFICER_CHUMA_NTONGA["name"]],
             ["Title", BANK_OFFICER_CHUMA_NTONGA["title"]],
-            ["Account", f"{KORE_OPS_2_STD['account_id']} ({KORE_OPS_2_STD['account_number']})"],
+            [
+                "Account",
+                f"{KORE_OPS_2_STD['account_id']} ({KORE_OPS_2_STD['account_number']})",
+            ],
             ["Bank", STANDARD_BANK_CONFIG["bank_name"]],
             ["SWIFT", STANDARD_BANK_CONFIG["swift_code"]],
             ["Branch", STANDARD_BANK_CONFIG["branch_code"]],
@@ -808,14 +848,23 @@ class StandardBankOfficerOrchestrator:
             ["OmniVision Variants", str(len(OMNIVISION_VARIANTS))],
         ]
         table2 = Table(data2, colWidths=[2.5 * inch, 4 * inch])
-        table2.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f0f0")]),
-        ]))
+        table2.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#003366")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f0f0f0")],
+                    ),
+                ]
+            )
+        )
         elements.append(table2)
         elements.append(Spacer(1, 20))
 
@@ -825,14 +874,23 @@ class StandardBankOfficerOrchestrator:
         for i, variant in enumerate(LICK_VARIANTS, 1):
             lick_data.append([str(i), variant, "AUTHENTICATED"])
         lick_table = Table(lick_data, colWidths=[0.5 * inch, 4 * inch, 2 * inch])
-        lick_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006600")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0fff0")]),
-        ]))
+        lick_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#006600")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f0fff0")],
+                    ),
+                ]
+            )
+        )
         elements.append(lick_table)
         elements.append(Spacer(1, 20))
 
@@ -842,14 +900,23 @@ class StandardBankOfficerOrchestrator:
         for i, mode in enumerate(UV_MODES, 1):
             uv_data.append([str(i), mode, "ACTIVE"])
         uv_table = Table(uv_data, colWidths=[0.5 * inch, 4 * inch, 2 * inch])
-        uv_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#660066")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#fff0ff")]),
-        ]))
+        uv_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#660066")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#fff0ff")],
+                    ),
+                ]
+            )
+        )
         elements.append(uv_table)
         elements.append(Spacer(1, 20))
 
@@ -859,14 +926,23 @@ class StandardBankOfficerOrchestrator:
         for i, variant in enumerate(OMNIVISION_VARIANTS, 1):
             omni_data.append([str(i), variant, "ACTIVE"])
         omni_table = Table(omni_data, colWidths=[0.5 * inch, 4 * inch, 2 * inch])
-        omni_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#663300")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#fff8f0")]),
-        ]))
+        omni_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#663300")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#fff8f0")],
+                    ),
+                ]
+            )
+        )
         elements.append(omni_table)
         elements.append(Spacer(1, 20))
 
@@ -879,13 +955,17 @@ class StandardBankOfficerOrchestrator:
             ["General Benjii", "System Authority", "KoreNet Systems"],
         ]
         sig_table = Table(sig_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
-        sig_table.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("FONTSIZE", (0, 0), (-1, -1), 9),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        sig_table.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#333333")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 9),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(sig_table)
 
         try:
@@ -893,8 +973,7 @@ class StandardBankOfficerOrchestrator:
             logger.info(f"PDF generated: {pdf_filename}")
             return pdf_filename
         except Exception as e:
-            logger.error(f"PDF generation error: {e}")
-            return None
+            raise RuntimeError(f"PDF generation error: {e}")
 
     def execute_officer_workflow(
         self, account_config: Dict[str, Any], officer: Dict[str, Any]
@@ -982,14 +1061,18 @@ class StandardBankOfficerOrchestrator:
         print("-" * 80)
         print(f"Officer 1: {BANK_OFFICER_WOW_NONDABULA['name']}")
         print(f"  Phone: {BANK_OFFICER_WOW_NONDABULA['phone']}")
-        print(f"  Account: {KORE_OPS_1_STD['account_id']} ({KORE_OPS_1_STD['account_number']})")
+        print(
+            f"  Account: {KORE_OPS_1_STD['account_id']} ({KORE_OPS_1_STD['account_number']})"
+        )
         print(f"  Role: {BANK_OFFICER_WOW_NONDABULA['role']}")
         print(f"  LICK Variants: {len(LICK_VARIANTS)}")
         print(f"  UV Modes: {len(UV_MODES)}")
         print(f"  OmniVision Variants: {len(OMNIVISION_VARIANTS)}")
         print("-" * 80)
         print(f"Officer 2: {BANK_OFFICER_CHUMA_NTONGA['name']}")
-        print(f"  Account: {KORE_OPS_2_STD['account_id']} ({KORE_OPS_2_STD['account_number']})")
+        print(
+            f"  Account: {KORE_OPS_2_STD['account_id']} ({KORE_OPS_2_STD['account_number']})"
+        )
         print(f"  Role: {BANK_OFFICER_CHUMA_NTONGA['role']}")
         print(f"  LICK Variants: {len(LICK_VARIANTS)}")
         print(f"  UV Modes: {len(UV_MODES)}")

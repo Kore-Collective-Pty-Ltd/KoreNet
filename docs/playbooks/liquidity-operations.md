@@ -1,6 +1,6 @@
 # Liquidity Operations Playbook
 
-## Kore Asset Lifecycle Platform — Version 77.7.7
+## Kore Asset Lifecycle Platform — Version 7.7.7
 
 ### Overview
 

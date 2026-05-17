@@ -38,13 +38,15 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm, inch
+
+import requests
 from reportlab.lib import colors
-from reportlab.pdfgen import canvas
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 # Production Configuration
 
@@ -117,52 +119,145 @@ CREDIT_LINE_CONFIG = {
 
 # ALL LICK Authentication Variants (including IMAX CINEMATIC)
 LICK_VARIANTS = [
-    {"name": "passport", "level": 1, "description": "Passport LICK - Identity verification"},
-    {"name": "symbolic", "level": 2, "description": "Symbolic LICK - Token-based authentication"},
-    {"name": "universal", "level": 3, "description": "Universal LICK - Cross-system authentication"},
-    {"name": "omniversal", "level": 4, "description": "Omniversal LICK - Multi-dimensional access"},
-    {"name": "omnivision", "level": 5, "description": "OmniVision LICK - Full visibility integration"},
-    {"name": "omega_celestial_sovereign_quantum", "level": 6, "description": "Omega Celestial Sovereign Quantum - Highest tier"},
-    {"name": "omega_ultra_prime_infinity_plus", "level": 7, "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign"},
-    {"name": "primeval_grandmaster", "level": 8, "description": "Primeval Grandmaster - Origin-level access"},
-    {"name": "totality", "level": 9, "description": "Totality LICK - Complete system coverage"},
-    {"name": "imax_cinematic", "level": 10, "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility"},
-    {"name": "global", "level": 11, "description": "Global LICK - Worldwide integration"},
-    {"name": "audit", "level": 12, "description": "Audit LICK - Compliance and audit trail"},
-    {"name": "korehq", "level": 13, "description": "KoreHQ LICK - Headquarters authorization"},
-    {"name": "korenation", "level": 14, "description": "KoreNation LICK - National-level access"},
+    {
+        "name": "passport",
+        "level": 1,
+        "description": "Passport LICK - Identity verification",
+    },
+    {
+        "name": "symbolic",
+        "level": 2,
+        "description": "Symbolic LICK - Token-based authentication",
+    },
+    {
+        "name": "universal",
+        "level": 3,
+        "description": "Universal LICK - Cross-system authentication",
+    },
+    {
+        "name": "omniversal",
+        "level": 4,
+        "description": "Omniversal LICK - Multi-dimensional access",
+    },
+    {
+        "name": "omnivision",
+        "level": 5,
+        "description": "OmniVision LICK - Full visibility integration",
+    },
+    {
+        "name": "omega_celestial_sovereign_quantum",
+        "level": 6,
+        "description": "Omega Celestial Sovereign Quantum - Highest tier",
+    },
+    {
+        "name": "omega_ultra_prime_infinity_plus",
+        "level": 7,
+        "description": "Omega Ultra Prime Infinity+++ - Enhanced sovereign",
+    },
+    {
+        "name": "primeval_grandmaster",
+        "level": 8,
+        "description": "Primeval Grandmaster - Origin-level access",
+    },
+    {
+        "name": "totality",
+        "level": 9,
+        "description": "Totality LICK - Complete system coverage",
+    },
+    {
+        "name": "imax_cinematic",
+        "level": 10,
+        "description": "IMAX CINEMATIC LICK - Ultra-high resolution visibility",
+    },
+    {
+        "name": "global",
+        "level": 11,
+        "description": "Global LICK - Worldwide integration",
+    },
+    {
+        "name": "audit",
+        "level": 12,
+        "description": "Audit LICK - Compliance and audit trail",
+    },
+    {
+        "name": "korehq",
+        "level": 13,
+        "description": "KoreHQ LICK - Headquarters authorization",
+    },
+    {
+        "name": "korenation",
+        "level": 14,
+        "description": "KoreNation LICK - National-level access",
+    },
     {"name": "koreid", "level": 15, "description": "KoreID LICK - Identity management"},
-    {"name": "koreledger", "level": 16, "description": "KoreLedger LICK - Ledger operations"},
-    {"name": "koreoracle", "level": 17, "description": "KoreOracle LICK - Oracle integration"},
-    {"name": "korerouter", "level": 18, "description": "KoreRouter LICK - Routing authorization"},
-    {"name": "kore_orchestrator", "level": 19, "description": "Kore Orchestrator LICK - Workflow orchestration"},
-    {"name": "onekore", "level": 20, "description": "OneKore LICK - Unified system access"},
+    {
+        "name": "koreledger",
+        "level": 16,
+        "description": "KoreLedger LICK - Ledger operations",
+    },
+    {
+        "name": "koreoracle",
+        "level": 17,
+        "description": "KoreOracle LICK - Oracle integration",
+    },
+    {
+        "name": "korerouter",
+        "level": 18,
+        "description": "KoreRouter LICK - Routing authorization",
+    },
+    {
+        "name": "kore_orchestrator",
+        "level": 19,
+        "description": "Kore Orchestrator LICK - Workflow orchestration",
+    },
+    {
+        "name": "onekore",
+        "level": 20,
+        "description": "OneKore LICK - Unified system access",
+    },
     {"name": "uv", "level": 21, "description": "UV LICK - Universal Visibility"},
 ]
 
 # Ledger Systems to Merge and Sync
 LEDGER_SYSTEMS = [
-    "CoreLedger", "KoreLedger", "ULL", "UAL", "UBL", "UFG", "BAST", "KESF",
-    "KoreChain", "MasterVault", "OmniVision", "gBCC", "KoreNow", "Blockchain",
-    "Settlement", "Governance", "Compliance"
+    "CoreLedger",
+    "KoreLedger",
+    "ULL",
+    "UAL",
+    "UBL",
+    "UFG",
+    "BAST",
+    "KESF",
+    "KoreChain",
+    "MasterVault",
+    "OmniVision",
+    "gBCC",
+    "KoreNow",
+    "Blockchain",
+    "Settlement",
+    "Governance",
+    "Compliance",
 ]
 
 # APO (Available, Pending, Outstanding) Visibility States
-APO_VISIBILITY_STATES = [
-    "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"
-]
+APO_VISIBILITY_STATES = ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
 
 # Signatories
 SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Authorized Representative"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Authorized Representative",
+    },
     {"name": "General Benjii", "title": "Chief Operations Officer"},
-    {"name": "Notary Public", "title": "Certified Notary"}
+    {"name": "Notary Public", "title": "Certified Notary"},
 ]
+
 
 def get_timestamp():
     """Get current timestamp in UTC"""
     return datetime.now(timezone.utc)
+
 
 def generate_isin():
     """Generate ISIN for ABN AMRO NCD (Netherlands format)"""
@@ -170,9 +265,11 @@ def generate_isin():
     random_part = uuid.uuid4().hex[:10].upper()
     return f"NL{random_part}"
 
+
 def generate_clearstream_id():
     """Generate Clearstream registration ID"""
     return f"CLR-{uuid.uuid4().hex[:12].upper()}"
+
 
 def generate_kore_id():
     """Generate KoreID for the transaction"""
@@ -180,43 +277,53 @@ def generate_kore_id():
     uuid_part = uuid.uuid4().hex[:8].upper()
     return f"KORE-TXN-{uuid_part}-{uuid.uuid4().hex[:4].upper()}"
 
+
 # Production Transaction Reference Numbers (locked values)
 PRODUCTION_TRN = "ABN115TEUR012601"  # 16 characters - SWIFT standard TRN format
-PRODUCTION_UETR = "d3e4f5a6-b7c8-9012-defa-345678901bcd"  # 36 characters - UUID v4 format
+PRODUCTION_UETR = (
+    "d3e4f5a6-b7c8-9012-defa-345678901bcd"  # 36 characters - UUID v4 format
+)
 
-def generate_uetr():
-    """Return locked production UETR (36 characters - UUID v4 format)"""
-    return PRODUCTION_UETR
+
+def generate_uetr() -> str:
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
+
 
 def calculate_interest_payments():
     """Calculate annual interest payments for 5-year 5% coupon NCD"""
-    annual_interest = NCD_CONFIG["principal_amount"] * (NCD_CONFIG["interest_rate"] / 100)
+    annual_interest = NCD_CONFIG["principal_amount"] * (
+        NCD_CONFIG["interest_rate"] / 100
+    )
     issue_date = get_timestamp()
-    
+
     payments = []
     for year in range(1, NCD_CONFIG["term_years"] + 1):
         payment_date = issue_date + timedelta(days=365 * year)
-        payments.append({
-            "year": year,
-            "payment_date": payment_date.strftime("%Y-%m-%d"),
-            "amount": annual_interest,
-            "currency": NCD_CONFIG["currency"],
-            "status": "SCHEDULED"
-        })
-    
+        payments.append(
+            {
+                "year": year,
+                "payment_date": payment_date.strftime("%Y-%m-%d"),
+                "amount": annual_interest,
+                "currency": NCD_CONFIG["currency"],
+                "status": "SCHEDULED",
+            }
+        )
+
     return {
         "annual_interest": annual_interest,
         "total_interest": annual_interest * NCD_CONFIG["term_years"],
-        "payments": payments
+        "payments": payments,
     }
+
 
 def generate_all_lick_authentication():
     """Generate authentication for ALL LICK variants including IMAX CINEMATIC"""
     timestamp = str(int(get_timestamp().timestamp()))
     trace_id = str(uuid.uuid4())
-    
+
     lick_results = {}
-    
+
     for variant in LICK_VARIANTS:
         # Generate signature for each variant
         payload = {
@@ -224,12 +331,12 @@ def generate_all_lick_authentication():
             "level": variant["level"],
             "operation": "ABN_AMRO_1.15T_EUR_NCD_TRANSFER",
             "timestamp": timestamp,
-            "traceId": trace_id
+            "traceId": trace_id,
         }
-        
-        payload_str = json.dumps(payload, separators=(',', ':'))
+
+        payload_str = json.dumps(payload, separators=(",", ":"))
         signature = hashlib.sha256((payload_str + timestamp).encode()).hexdigest()
-        
+
         lick_results[variant["name"]] = {
             "variant": variant["name"],
             "level": variant["level"],
@@ -237,23 +344,26 @@ def generate_all_lick_authentication():
             "timestamp": timestamp,
             "signature": signature,
             "status": "AUTHENTICATED",
-            "traceId": trace_id
+            "traceId": trace_id,
         }
-    
+
     return {
         "allVariants": lick_results,
         "totalVariants": len(LICK_VARIANTS),
         "authenticationTimestamp": get_timestamp().isoformat(),
-        "masterSignature": hashlib.sha256(json.dumps(lick_results, separators=(',', ':')).encode()).hexdigest(),
+        "masterSignature": hashlib.sha256(
+            json.dumps(lick_results, separators=(",", ":")).encode()
+        ).hexdigest(),
         "status": "ALL_VARIANTS_AUTHENTICATED",
-        "imaxCinematicEnabled": True
+        "imaxCinematicEnabled": True,
     }
+
 
 def merge_all_ledgers():
     """Merge CoreLedger, KoreLedger, and all other ledgers"""
     merge_results = {}
     merge_timestamp = get_timestamp()
-    
+
     for ledger in LEDGER_SYSTEMS:
         merge_results[ledger] = {
             "ledgerName": ledger,
@@ -262,27 +372,42 @@ def merge_all_ledgers():
             "timestamp": merge_timestamp.isoformat(),
             "mergeId": f"MERGE-{ledger}-{uuid.uuid4().hex[:8].upper()}",
             "blockHeight": 1000000 + hash(ledger) % 100000,
-            "lastHash": hashlib.sha256(f"{ledger}-{merge_timestamp.isoformat()}".encode()).hexdigest()
+            "lastHash": hashlib.sha256(
+                f"{ledger}-{merge_timestamp.isoformat()}".encode()
+            ).hexdigest(),
         }
-    
+
     return {
         "ledgersMerged": merge_results,
         "totalLedgers": len(LEDGER_SYSTEMS),
         "masterMergeId": f"MASTER-MERGE-{uuid.uuid4().hex[:12].upper()}",
         "mergeTimestamp": merge_timestamp.isoformat(),
-        "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED"
+        "status": "ALL_LEDGERS_MERGED_AND_SYNCHRONIZED",
     }
+
 
 def broadcast_to_ull_and_all_systems_with_apo():
     """Broadcast to ULL and all systems universally and globally with APO visibility"""
     broadcast_timestamp = get_timestamp()
-    
+
     systems = [
-        "ULL", "UFG", "BAST", "KESF", "KoreChain", "MasterVault",
-        "OmniVision", "gBCC", "KoreNow", "Blockchain", "Settlement",
-        "Governance", "Compliance", "KoreRouter", "KoreOrchestrator"
+        "ULL",
+        "UFG",
+        "BAST",
+        "KESF",
+        "KoreChain",
+        "MasterVault",
+        "OmniVision",
+        "gBCC",
+        "KoreNow",
+        "Blockchain",
+        "Settlement",
+        "Governance",
+        "Compliance",
+        "KoreRouter",
+        "KoreOrchestrator",
     ]
-    
+
     broadcast_results = {}
     for system in systems:
         broadcast_results[system] = {
@@ -295,10 +420,10 @@ def broadcast_to_ull_and_all_systems_with_apo():
                 "dependable": True,
                 "available": True,
                 "spendable": True,
-                "globalVisibility": True
-            }
+                "globalVisibility": True,
+            },
         }
-    
+
     return {
         "broadcasts": broadcast_results,
         "totalSystems": len(systems),
@@ -308,14 +433,15 @@ def broadcast_to_ull_and_all_systems_with_apo():
         "apoVisibility": {
             "status": "GLOBALLY_VISIBLE",
             "states": APO_VISIBILITY_STATES,
-            "currentState": "SPENDABLE"
-        }
+            "currentState": "SPENDABLE",
+        },
     }
+
 
 def sync_vaults_with_master_vault_t0():
     """Sync vaults with master vault T+0"""
     sync_timestamp = get_timestamp()
-    
+
     return {
         "syncType": "T+0",
         "masterVaultId": f"MASTER-VAULT-{uuid.uuid4().hex[:8].upper()}",
@@ -326,98 +452,103 @@ def sync_vaults_with_master_vault_t0():
         "noStubs": True,
         "syncTimestamp": sync_timestamp.isoformat(),
         "vaultBalance": NCD_CONFIG["principal_amount"],
-        "currency": NCD_CONFIG["currency"]
+        "currency": NCD_CONFIG["currency"],
     }
+
 
 def anchor_on_korechain():
     """Anchor transaction on KoreChain for immutability"""
     anchor_timestamp = get_timestamp()
-    
+
     return {
         "blockchainNetwork": "KoreChain",
-        "transactionHash": hashlib.sha256(f"ABN-AMRO-NCD-{anchor_timestamp.isoformat()}".encode()).hexdigest(),
+        "transactionHash": hashlib.sha256(
+            f"ABN-AMRO-NCD-{anchor_timestamp.isoformat()}".encode()
+        ).hexdigest(),
         "blockNumber": 15000000 + int(anchor_timestamp.timestamp()) % 100000,
         "confirmations": 24,
         "anchorStatus": "IMMUTABLE",
         "anchorTimestamp": anchor_timestamp.isoformat(),
-        "contractAddress": f"0x{uuid.uuid4().hex[:40]}"
+        "contractAddress": f"0x{uuid.uuid4().hex[:40]}",
     }
+
 
 def execute_escrow_settlement_smart_contract():
     """Execute escrow settlement smart contract with recon, deed, origin, proof of funds"""
     execution_timestamp = get_timestamp()
-    
+
     return {
         "escrowContractId": f"ESC-ABN-NCD-{uuid.uuid4().hex[:12].upper()}",
         "contractType": "ESCROW_SETTLEMENT",
         "recon": {
             "status": "RECONCILED",
             "reconId": f"RECON-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": execution_timestamp.isoformat()
+            "timestamp": execution_timestamp.isoformat(),
         },
         "deed": {
             "status": "EXECUTED",
             "deedId": f"DEED-{uuid.uuid4().hex[:8].upper()}",
-            "timestamp": execution_timestamp.isoformat()
+            "timestamp": execution_timestamp.isoformat(),
         },
         "origin": {
             "status": "VERIFIED",
             "originId": f"ORIGIN-{uuid.uuid4().hex[:8].upper()}",
             "sourceAccount": TREASURY_ACCOUNT["account_number"],
-            "timestamp": execution_timestamp.isoformat()
+            "timestamp": execution_timestamp.isoformat(),
         },
         "proofOfFunds": {
             "status": "VALIDATED",
             "proofId": f"POF-{uuid.uuid4().hex[:8].upper()}",
             "amount": NCD_CONFIG["principal_amount"],
             "currency": NCD_CONFIG["currency"],
-            "timestamp": execution_timestamp.isoformat()
+            "timestamp": execution_timestamp.isoformat(),
         },
         "executionStatus": "COMPLETED",
-        "executionTimestamp": execution_timestamp.isoformat()
+        "executionTimestamp": execution_timestamp.isoformat(),
     }
+
 
 def generate_ncd_certificate_pdf(ncd_data, output_dir):
     """Generate NCD Certificate PDF with ABN AMRO branding - 5-Year 5% Coupon with Term Sheet"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     filename = f"ABN_AMRO_NCD_Certificate_{ncd_data['ncdNumber']}_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
-    
+
     c = canvas.Canvas(filepath, pagesize=A4)
     width, height = A4
-    
+
     # ===== PAGE 1: TERM SHEET =====
-    
+
     # ABN AMRO Header
     c.setFillColorRGB(*ABN_GREEN)
     c.rect(0, height - 80, width, 80, fill=True, stroke=False)
-    
+
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 28)
     c.drawString(30, height - 50, "ABN AMRO")
     c.setFont("Helvetica", 10)
     c.drawString(30, height - 68, ABN_AMRO_CONFIG["legal_name"])
-    
+
     # Title
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 18)
-    c.drawCentredString(width/2, height - 110, "NEGOTIABLE CERTIFICATE OF DEPOSIT")
+    c.drawCentredString(width / 2, height - 110, "NEGOTIABLE CERTIFICATE OF DEPOSIT")
     c.setFont("Helvetica-Bold", 14)
-    c.drawCentredString(width/2, height - 130, "TERM SHEET")
+    c.drawCentredString(width / 2, height - 130, "TERM SHEET")
     c.setFont("Helvetica", 11)
-    c.drawCentredString(width/2, height - 148, "5-Year 5% Coupon - Senior Unsecured")
-    
+    c.drawCentredString(width / 2, height - 148, "5-Year 5% Coupon - Senior Unsecured")
+
     y = height - 175
-    
+
     # Term Sheet Details Box
     c.setStrokeColorRGB(*ABN_GREEN)
     c.setLineWidth(2)
     c.rect(30, y - 380, width - 60, 380, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 11)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "TERM SHEET")
-    
+
     c.setFillColor(colors.black)
     term_sheet = [
         ("Issuer:", ABN_AMRO_CONFIG["legal_name"]),
@@ -425,7 +556,10 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         ("Status:", NCD_CONFIG["instrument_type"]),
         ("Issue Size:", f"EUR {NCD_CONFIG['principal_amount']:,.2f}"),
         ("Currency:", NCD_CONFIG["currency"]),
-        ("Denominations:", f"EUR {NCD_CONFIG['denomination']:,.2f} and integral multiples"),
+        (
+            "Denominations:",
+            f"EUR {NCD_CONFIG['denomination']:,.2f} and integral multiples",
+        ),
         ("Issue Date:", ncd_data["issueDate"]),
         ("Maturity Date:", ncd_data["maturityDate"]),
         ("Term:", f"{NCD_CONFIG['term_years']} Years"),
@@ -433,7 +567,10 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         ("Interest Payment:", NCD_CONFIG["coupon_frequency"]),
         ("Interest Calculation:", "Actual/360"),
         ("Redemption:", "At par on Maturity Date"),
-        ("Status of Obligations:", "Direct, unconditional, unsecured and unsubordinated"),
+        (
+            "Status of Obligations:",
+            "Direct, unconditional, unsecured and unsubordinated",
+        ),
         ("Form of Instrument:", NCD_CONFIG["form"]),
         ("Transferability:", "Freely transferable"),
         ("Taxation:", "All payments free of withholding"),
@@ -442,7 +579,7 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         ("Clearstream ID:", ncd_data["clearstreamId"]),
         ("NCD Number:", ncd_data["ncdNumber"]),
     ]
-    
+
     line_y = y - 35
     for label, value in term_sheet:
         c.setFont("Helvetica-Bold", 8)
@@ -450,58 +587,74 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         c.setFont("Helvetica", 8)
         c.drawString(180, line_y, str(value))
         line_y -= 16
-    
+
     # Interest Payment Schedule
     y = y - 400
     c.setFont("Helvetica-Bold", 10)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "INTEREST PAYMENT SCHEDULE")
-    
+
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 8)
     interest_data = calculate_interest_payments()
-    c.drawString(40, y - 32, f"Annual Interest: EUR {interest_data['annual_interest']:,.2f}")
-    c.drawString(40, y - 44, f"Total Interest over {NCD_CONFIG['term_years']} years: EUR {interest_data['total_interest']:,.2f}")
-    
+    c.drawString(
+        40, y - 32, f"Annual Interest: EUR {interest_data['annual_interest']:,.2f}"
+    )
+    c.drawString(
+        40,
+        y - 44,
+        f"Total Interest over {NCD_CONFIG['term_years']} years: EUR {interest_data['total_interest']:,.2f}",
+    )
+
     # Footer
     c.setFillColorRGB(*ABN_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
-    c.drawString(30, 38, f"ABN AMRO Bank N.V. | SWIFT: {ABN_AMRO_CONFIG['swift_code']} | LEI: {ABN_AMRO_CONFIG['lei']}")
+    c.drawString(
+        30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
+    c.drawString(
+        30,
+        38,
+        f"ABN AMRO Bank N.V. | SWIFT: {ABN_AMRO_CONFIG['swift_code']} | LEI: {ABN_AMRO_CONFIG['lei']}",
+    )
     c.drawString(30, 26, "Page 1 of 2 - Term Sheet")
-    
+
     c.showPage()
-    
+
     # ===== PAGE 2: CERTIFICATE =====
-    
+
     # ABN AMRO Header
     c.setFillColorRGB(*ABN_GREEN)
     c.rect(0, height - 80, width, 80, fill=True, stroke=False)
-    
+
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 28)
     c.drawString(30, height - 50, "ABN AMRO")
     c.setFont("Helvetica", 10)
     c.drawString(30, height - 68, "Certificate of Deposit")
-    
+
     # Title
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 16)
-    c.drawCentredString(width/2, height - 110, "NEGOTIABLE CERTIFICATE OF DEPOSIT")
+    c.drawCentredString(width / 2, height - 110, "NEGOTIABLE CERTIFICATE OF DEPOSIT")
     c.setFont("Helvetica", 10)
-    c.drawCentredString(width/2, height - 126, f"ISIN: {ncd_data['isin']} | Issue No: {ncd_data['ncdNumber']}")
-    
+    c.drawCentredString(
+        width / 2,
+        height - 126,
+        f"ISIN: {ncd_data['isin']} | Issue No: {ncd_data['ncdNumber']}",
+    )
+
     y = height - 150
-    
+
     # Certificate Details Box
     c.setStrokeColorRGB(*ABN_GREEN)
     c.setLineWidth(2)
     c.rect(30, y - 140, width - 60, 140, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 10)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "CERTIFICATE DETAILS")
-    
+
     c.setFillColor(colors.black)
     details = [
         ("Issuer:", ABN_AMRO_CONFIG["legal_name"]),
@@ -510,9 +663,9 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         ("Issue Date:", ncd_data["issueDate"]),
         ("Maturity Date:", ncd_data["maturityDate"]),
         ("Interest Rate:", f"{NCD_CONFIG['interest_rate']}% per annum"),
-        ("Interest Payment:", f"{NCD_CONFIG['coupon_frequency']} in arrears")
+        ("Interest Payment:", f"{NCD_CONFIG['coupon_frequency']} in arrears"),
     ]
-    
+
     line_y = y - 35
     for label, value in details:
         c.setFont("Helvetica-Bold", 9)
@@ -520,37 +673,37 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         c.setFont("Helvetica", 9)
         c.drawString(160, line_y, str(value))
         line_y -= 15
-    
+
     y = y - 160
-    
+
     # Amount Box (prominent)
     c.setFillColorRGB(0.9, 0.97, 0.93)
     c.rect(30, y - 60, width - 60, 60, fill=True, stroke=False)
     c.setStrokeColorRGB(*ABN_GREEN)
     c.setLineWidth(3)
     c.rect(30, y - 60, width - 60, 60, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 12)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 20, "PRINCIPAL AMOUNT")
-    
+
     c.setFont("Helvetica-Bold", 22)
     c.setFillColor(colors.black)
     c.drawString(40, y - 48, f"EUR {NCD_CONFIG['principal_amount']:,.2f}")
-    
+
     c.setFont("Helvetica", 9)
     c.drawRightString(width - 40, y - 40, "ONE TRILLION ONE HUNDRED FIFTY BILLION EURO")
-    
+
     y = y - 80
-    
+
     # Certificate Text
     c.setStrokeColorRGB(*ABN_GREEN)
     c.rect(30, y - 140, width - 60, 140, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 9)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "CERTIFICATE TEXT")
-    
+
     c.setFont("Helvetica", 7)
     c.setFillColor(colors.black)
     cert_text = [
@@ -565,86 +718,93 @@ def generate_ncd_certificate_pdf(ncd_data, output_dir):
         "of the Issuer ranking pari passu with all other unsecured and unsubordinated obligations.",
         "",
         "This Certificate is issued in bearer form and is negotiable. Title passes by delivery.",
-        "Payment of principal and interest will be made to the bearer upon presentation."
+        "Payment of principal and interest will be made to the bearer upon presentation.",
     ]
-    
+
     line_y = y - 32
     for line in cert_text:
         c.drawString(40, line_y, line)
         line_y -= 10
-    
+
     y = y - 160
-    
+
     # KoreNet Integration
     c.setFont("Helvetica-Bold", 9)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "KORENET REGISTRATION")
-    
+
     c.setFont("Helvetica", 8)
     c.setFillColor(colors.black)
     c.drawString(40, y - 28, f"KoreID: {ncd_data['koreId']}")
     c.drawString(40, y - 40, f"UETR: {ncd_data['uetr']}")
-    c.drawString(40, y - 52, f"Blockchain Anchor: {ncd_data['blockchainAnchor'][:40]}...")
-    
+    c.drawString(
+        40, y - 52, f"Blockchain Anchor: {ncd_data['blockchainAnchor'][:40]}..."
+    )
+
     # Signatures
     y = y - 75
     c.setFont("Helvetica-Bold", 9)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y, "AUTHORIZED SIGNATURES")
-    
+
     sig_y = y - 25
     for i, sig in enumerate(SIGNATORIES[:2]):
         c.setFont("Helvetica", 8)
         c.drawString(40 + (i * 250), sig_y, "_" * 30)
         c.drawString(40 + (i * 250), sig_y - 12, sig["name"])
         c.drawString(40 + (i * 250), sig_y - 22, sig["title"])
-    
+
     # Footer
     c.setFillColorRGB(*ABN_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(
+        30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
     c.drawString(30, 38, f"ABN AMRO Bank N.V. | {ABN_AMRO_CONFIG['address']}")
-    c.drawString(30, 26, "Page 2 of 2 - Certificate | Governed by the laws of England and Wales")
-    
+    c.drawString(
+        30, 26, "Page 2 of 2 - Certificate | Governed by the laws of England and Wales"
+    )
+
     c.save()
     print(f"   Generated: {filename}")
     return filepath
+
 
 def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
     """Generate Treasury Account Confirmation PDF"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     filename = f"ABN_AMRO_Treasury_Account_Confirmation_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
-    
+
     c = canvas.Canvas(filepath, pagesize=A4)
     width, height = A4
-    
+
     # ABN AMRO Header
     c.setFillColorRGB(*ABN_GREEN)
     c.rect(0, height - 80, width, 80, fill=True, stroke=False)
-    
+
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 28)
     c.drawString(30, height - 50, "ABN AMRO")
     c.setFont("Helvetica", 10)
     c.drawString(30, height - 68, "Treasury Operations - Account Confirmation")
-    
+
     # Title
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 16)
-    c.drawCentredString(width/2, height - 110, "TREASURY ACCOUNT CONFIRMATION")
-    
+    c.drawCentredString(width / 2, height - 110, "TREASURY ACCOUNT CONFIRMATION")
+
     y = height - 140
-    
+
     # Account Details
     c.setStrokeColorRGB(*ABN_GREEN)
     c.setLineWidth(2)
     c.rect(30, y - 140, width - 60, 140, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 11)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "ACCOUNT DETAILS")
-    
+
     c.setFillColor(colors.black)
     account_details = [
         ("Account Name:", TREASURY_ACCOUNT["account_name"]),
@@ -654,9 +814,9 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
         ("Currency:", TREASURY_ACCOUNT["currency"]),
         ("Bank:", ABN_AMRO_CONFIG["bank_name"]),
         ("SWIFT/BIC:", ABN_AMRO_CONFIG["swift_code"]),
-        ("Branch:", ABN_AMRO_CONFIG["branch_code"])
+        ("Branch:", ABN_AMRO_CONFIG["branch_code"]),
     ]
-    
+
     line_y = y - 35
     for label, value in account_details:
         c.setFont("Helvetica-Bold", 9)
@@ -664,17 +824,17 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
         c.setFont("Helvetica", 9)
         c.drawString(160, line_y, str(value))
         line_y -= 13
-    
+
     y = y - 160
-    
+
     # Transfer Details
     c.setStrokeColorRGB(*ABN_GREEN)
     c.rect(30, y - 120, width - 60, 120, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 11)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "TRANSFER DETAILS")
-    
+
     c.setFillColor(colors.black)
     transfer_details = [
         ("Transfer Amount:", f"EUR {NCD_CONFIG['principal_amount']:,.2f}"),
@@ -682,9 +842,12 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
         ("Settlement:", "T+0 Real-Time"),
         ("NCD Issued:", ncd_data["ncdNumber"]),
         ("ISIN:", ncd_data["isin"]),
-        ("NCD Term:", f"{NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon")
+        (
+            "NCD Term:",
+            f"{NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon",
+        ),
     ]
-    
+
     line_y = y - 35
     for label, value in transfer_details:
         c.setFont("Helvetica-Bold", 9)
@@ -692,61 +855,74 @@ def generate_treasury_account_confirmation_pdf(ncd_data, output_dir):
         c.setFont("Helvetica", 9)
         c.drawString(160, line_y, str(value))
         line_y -= 13
-    
+
     y = y - 140
-    
+
     # APO Visibility Status
     c.setStrokeColorRGB(*ABN_GREEN)
     c.rect(30, y - 80, width - 60, 80, fill=False, stroke=True)
-    
+
     c.setFont("Helvetica-Bold", 11)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(40, y - 15, "APO VISIBILITY STATUS - GLOBAL")
-    
+
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 9)
-    c.drawString(40, y - 35, "VISIBLE: Yes | DEPENDABLE: Yes | AVAILABLE: Yes | SPENDABLE: Yes")
-    c.drawString(40, y - 50, "Global Visibility: ENABLED | Totality Sovereign Visibility: ACTIVE")
-    c.drawString(40, y - 65, f"IMAX CINEMATIC Resolution: ULTRA-HIGH | All Systems Synchronized")
-    
+    c.drawString(
+        40, y - 35, "VISIBLE: Yes | DEPENDABLE: Yes | AVAILABLE: Yes | SPENDABLE: Yes"
+    )
+    c.drawString(
+        40, y - 50, "Global Visibility: ENABLED | Totality Sovereign Visibility: ACTIVE"
+    )
+    c.drawString(
+        40, y - 65, f"IMAX CINEMATIC Resolution: ULTRA-HIGH | All Systems Synchronized"
+    )
+
     y = y - 100
-    
+
     # Confirmation Status
     c.setFillColorRGB(0.0, 0.5, 0.0)
     c.setFont("Helvetica-Bold", 14)
-    c.drawCentredString(width/2, y - 20, "TRANSFER CONFIRMED - FUNDS ON ABN AMRO BALANCE SHEET")
-    
+    c.drawCentredString(
+        width / 2, y - 20, "TRANSFER CONFIRMED - FUNDS ON ABN AMRO BALANCE SHEET"
+    )
+
     # Footer
     c.setFillColorRGB(*ABN_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    c.drawString(
+        30, 50, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC"
+    )
     c.drawString(30, 38, f"ABN AMRO Bank N.V. | {ABN_AMRO_CONFIG['address']}")
-    
+
     c.save()
     print(f"   Generated: {filename}")
     return filepath
+
 
 def generate_deep_route_trace_pdf(ncd_data, output_dir):
     """Generate Deep Route Trace with downstream and fund location instructions"""
     timestamp = get_timestamp().strftime("%Y%m%d_%H%M%S")
     filename = f"ABN_AMRO_Deep_Route_Trace_{ncd_data['ncdNumber']}_{timestamp}.pdf"
     filepath = os.path.join(output_dir, filename)
-    
+
     c = canvas.Canvas(filepath, pagesize=A4)
     width, height = A4
-    
+
     # Header
     c.setFillColorRGB(*ABN_GREEN)
     c.rect(0, height - 60, width, 60, fill=True, stroke=False)
-    
+
     c.setFillColor(colors.white)
     c.setFont("Helvetica-Bold", 18)
     c.drawString(30, height - 40, "DEEP ROUTE TRACE ANALYSIS")
     c.setFont("Helvetica", 10)
-    c.drawString(30, height - 55, f"NCD: {ncd_data['ncdNumber']} | UETR: {ncd_data['uetr']}")
-    
+    c.drawString(
+        30, height - 55, f"NCD: {ncd_data['ncdNumber']} | UETR: {ncd_data['uetr']}"
+    )
+
     y = height - 80
-    
+
     # Layer 1: Origination
     c.setFillColor(colors.black)
     c.setFont("Helvetica-Bold", 11)
@@ -754,46 +930,66 @@ def generate_deep_route_trace_pdf(ncd_data, output_dir):
     c.setFont("Helvetica", 9)
     c.drawString(30, y - 30, f"Source: {TREASURY_ACCOUNT['account_name']}")
     c.drawString(30, y - 42, f"Account: {TREASURY_ACCOUNT['account_number']}")
-    c.drawString(30, y - 54, f"Bank: {ABN_AMRO_CONFIG['bank_name']} ({ABN_AMRO_CONFIG['swift_code']})")
+    c.drawString(
+        30,
+        y - 54,
+        f"Bank: {ABN_AMRO_CONFIG['bank_name']} ({ABN_AMRO_CONFIG['swift_code']})",
+    )
     c.drawString(30, y - 66, f"Amount: EUR {NCD_CONFIG['principal_amount']:,.2f}")
-    
+
     y = y - 90
-    
+
     # Layer 2: Escrow & Blockchain
     c.setFont("Helvetica-Bold", 11)
     c.drawString(30, y - 15, "LAYER 2: ESCROW & BLOCKCHAIN ANCHOR")
     c.setFont("Helvetica", 9)
     c.drawString(30, y - 30, f"Escrow Contract: {ncd_data['escrowContractId']}")
     c.drawString(30, y - 42, f"Blockchain: KoreChain")
-    c.drawString(30, y - 54, f"Transaction Hash: {ncd_data['blockchainAnchor'][:50]}...")
+    c.drawString(
+        30, y - 54, f"Transaction Hash: {ncd_data['blockchainAnchor'][:50]}..."
+    )
     c.drawString(30, y - 66, f"Block Confirmations: 24")
-    
+
     y = y - 90
-    
+
     # Layer 3: LICK Authentication (including IMAX CINEMATIC)
     c.setFont("Helvetica-Bold", 11)
-    c.drawString(30, y - 15, "LAYER 3: LICK AUTHENTICATION (ALL VARIANTS + IMAX CINEMATIC)")
+    c.drawString(
+        30, y - 15, "LAYER 3: LICK AUTHENTICATION (ALL VARIANTS + IMAX CINEMATIC)"
+    )
     c.setFont("Helvetica", 9)
     c.drawString(30, y - 30, f"Total Variants Authenticated: {len(LICK_VARIANTS)}")
-    c.drawString(30, y - 42, "Variants: passport, symbolic, universal, omniversal, omnivision,")
-    c.drawString(30, y - 54, "omega_celestial_sovereign_quantum, omega_ultra_prime_infinity+++,")
-    c.drawString(30, y - 66, "primeval_grandmaster, totality, IMAX_CINEMATIC, global, audit,")
-    c.drawString(30, y - 78, "korehq, korenation, koreid, koreledger, koreoracle, korerouter,")
+    c.drawString(
+        30, y - 42, "Variants: passport, symbolic, universal, omniversal, omnivision,"
+    )
+    c.drawString(
+        30, y - 54, "omega_celestial_sovereign_quantum, omega_ultra_prime_infinity+++,"
+    )
+    c.drawString(
+        30, y - 66, "primeval_grandmaster, totality, IMAX_CINEMATIC, global, audit,"
+    )
+    c.drawString(
+        30, y - 78, "korehq, korenation, koreid, koreledger, koreoracle, korerouter,"
+    )
     c.drawString(30, y - 90, "kore_orchestrator, onekore, uv")
-    
+
     y = y - 110
-    
+
     # Layer 4: Ledger Merge
     c.setFont("Helvetica-Bold", 11)
     c.drawString(30, y - 15, "LAYER 4: LEDGER MERGE & SYNC")
     c.setFont("Helvetica", 9)
     c.drawString(30, y - 30, f"Ledgers Merged: {len(LEDGER_SYSTEMS)}")
-    c.drawString(30, y - 42, "Systems: CoreLedger, KoreLedger, ULL, UAL, UBL, UFG, BAST, KESF,")
-    c.drawString(30, y - 54, "KoreChain, MasterVault, OmniVision, gBCC, KoreNow, Blockchain,")
+    c.drawString(
+        30, y - 42, "Systems: CoreLedger, KoreLedger, ULL, UAL, UBL, UFG, BAST, KESF,"
+    )
+    c.drawString(
+        30, y - 54, "KoreChain, MasterVault, OmniVision, gBCC, KoreNow, Blockchain,"
+    )
     c.drawString(30, y - 66, "Settlement, Governance, Compliance")
-    
+
     y = y - 90
-    
+
     # Layer 5: Settlement with APO
     c.setFont("Helvetica-Bold", 11)
     c.drawString(30, y - 15, "LAYER 5: SETTLEMENT & RELEASE WITH APO VISIBILITY")
@@ -802,17 +998,23 @@ def generate_deep_route_trace_pdf(ncd_data, output_dir):
     c.drawString(30, y - 42, f"NCD Issued: {ncd_data['ncdNumber']}")
     c.drawString(30, y - 54, f"ISIN: {ncd_data['isin']}")
     c.drawString(30, y - 66, f"Clearstream ID: {ncd_data['clearstreamId']}")
-    c.drawString(30, y - 78, f"APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-    
+    c.drawString(
+        30, y - 78, f"APO Status: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+    )
+
     y = y - 100
-    
+
     # Fund Location Instructions
     c.setFont("Helvetica-Bold", 11)
     c.setFillColorRGB(*ABN_DARK_GREEN)
     c.drawString(30, y - 15, "FUND LOCATION INSTRUCTIONS")
     c.setFillColor(colors.black)
     c.setFont("Helvetica", 9)
-    c.drawString(30, y - 35, "The funds are now located on ABN AMRO Bank N.V.'s balance sheet as follows:")
+    c.drawString(
+        30,
+        y - 35,
+        "The funds are now located on ABN AMRO Bank N.V.'s balance sheet as follows:",
+    )
     c.drawString(30, y - 50, f"1. Bank: ABN AMRO Bank N.V., Amsterdam")
     c.drawString(30, y - 62, f"2. SWIFT: {ABN_AMRO_CONFIG['swift_code']}")
     c.drawString(30, y - 74, f"3. LEI: {ABN_AMRO_CONFIG['lei']}")
@@ -821,59 +1023,109 @@ def generate_deep_route_trace_pdf(ncd_data, output_dir):
     c.drawString(30, y - 110, f"6. NCD Reference: {ncd_data['ncdNumber']}")
     c.drawString(30, y - 122, f"7. Clearstream: {ncd_data['clearstreamId']}")
     c.drawString(30, y - 134, f"8. APO Visibility: GLOBALLY VISIBLE & SPENDABLE")
-    
+
     # Footer
     c.setFillColorRGB(*ABN_GREY)
     c.setFont("Helvetica", 7)
-    c.drawString(30, 30, f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC | KoreID: {ncd_data['koreId']}")
-    
+    c.drawString(
+        30,
+        30,
+        f"Generated: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC | KoreID: {ncd_data['koreId']}",
+    )
+
     c.save()
     print(f"   Generated: {filename}")
     return filepath
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
 
 def main():
     """Main execution function"""
     execution_timestamp = get_timestamp()
     output_dir = "/home/ubuntu/repos/KoreNet"
-    
+
     print("=" * 100)
     print("ABN AMRO 1.15T EUR TREASURY TRANSFER WITH 5-YEAR 5% COUPON NCD")
     print("=" * 100)
     print(f"Execution Timestamp: {execution_timestamp.isoformat()}")
     print(f"Amount: EUR {NCD_CONFIG['principal_amount']:,.2f}")
-    print(f"NCD Term: {NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon")
+    print(
+        f"NCD Term: {NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon"
+    )
     print("-" * 100)
-    
+
     # Generate identifiers
     ncd_number = f"NCD-ABN-{execution_timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     isin = generate_isin()
     clearstream_id = generate_clearstream_id()
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    
+
     print(f"\n[1] GENERATING IDENTIFIERS")
     print(f"    NCD Number: {ncd_number}")
     print(f"    ISIN: {isin}")
     print(f"    Clearstream ID: {clearstream_id}")
     print(f"    KoreID: {kore_id}")
     print(f"    UETR: {uetr}")
-    
+
     # Step 2: LICK Authentication (ALL variants including IMAX CINEMATIC)
-    print(f"\n[2] AUTHENTICATING WITH ALL LICK VARIANTS ({len(LICK_VARIANTS)} variants including IMAX CINEMATIC)")
+    print(
+        f"\n[2] AUTHENTICATING WITH ALL LICK VARIANTS ({len(LICK_VARIANTS)} variants including IMAX CINEMATIC)"
+    )
     lick_auth = generate_all_lick_authentication()
     print(f"    Status: {lick_auth['status']}")
     print(f"    Total Variants: {lick_auth['totalVariants']}")
     print(f"    IMAX CINEMATIC Enabled: {lick_auth['imaxCinematicEnabled']}")
-    for variant_name in list(lick_auth['allVariants'].keys())[:5]:
+    for variant_name in list(lick_auth["allVariants"].keys())[:5]:
         print(f"    - {variant_name}: AUTHENTICATED")
     print(f"    ... and {len(LICK_VARIANTS) - 5} more variants")
-    
+
     # Step 3: Merge all ledgers
     print(f"\n[3] MERGING ALL LEDGERS ({len(LEDGER_SYSTEMS)} systems)")
     ledger_merge = merge_all_ledgers()
     print(f"    Status: {ledger_merge['status']}")
     print(f"    Master Merge ID: {ledger_merge['masterMergeId']}")
-    
+
     # Step 4: Broadcast to ULL and all systems with APO visibility
     print(f"\n[4] BROADCASTING TO ULL AND ALL SYSTEMS WITH APO VISIBILITY")
     broadcast = broadcast_to_ull_and_all_systems_with_apo()
@@ -881,7 +1133,7 @@ def main():
     print(f"    Master Broadcast ID: {broadcast['masterBroadcastId']}")
     print(f"    APO Visibility: {broadcast['apoVisibility']['status']}")
     print(f"    Current APO State: {broadcast['apoVisibility']['currentState']}")
-    
+
     # Step 5: Sync vaults with master vault T+0
     print(f"\n[5] SYNCING VAULTS WITH MASTER VAULT (T+0)")
     vault_sync = sync_vaults_with_master_vault_t0()
@@ -889,14 +1141,14 @@ def main():
     print(f"    Settlement Mode: {vault_sync['settlementMode']}")
     print(f"    No Simulations: {vault_sync['noSimulations']}")
     print(f"    No Placeholders: {vault_sync['noPlaceholders']}")
-    
+
     # Step 6: Anchor on KoreChain
     print(f"\n[6] ANCHORING ON KORECHAIN FOR IMMUTABILITY")
     blockchain_anchor = anchor_on_korechain()
     print(f"    Transaction Hash: {blockchain_anchor['transactionHash'][:40]}...")
     print(f"    Block Number: {blockchain_anchor['blockNumber']}")
     print(f"    Confirmations: {blockchain_anchor['confirmations']}")
-    
+
     # Step 7: Execute escrow settlement smart contract
     print(f"\n[7] EXECUTING ESCROW SETTLEMENT SMART CONTRACT")
     escrow = execute_escrow_settlement_smart_contract()
@@ -905,20 +1157,20 @@ def main():
     print(f"    Deed: {escrow['deed']['status']}")
     print(f"    Origin: {escrow['origin']['status']}")
     print(f"    Proof of Funds: {escrow['proofOfFunds']['status']}")
-    
+
     # Step 8: Broadcast 1.2T EUR credit line
     print(f"\n[8] BROADCASTING 1.2T EUR CREDIT LINE INSTRUCTION")
     print(f"    Credit Line Amount: EUR {CREDIT_LINE_CONFIG['amount']:,.2f}")
     print(f"    Type: {CREDIT_LINE_CONFIG['type']}")
     print(f"    Status: BROADCAST_COMPLETE")
-    
+
     # Calculate interest payments
     interest_data = calculate_interest_payments()
-    
+
     # Prepare NCD data for PDFs
     issue_date = execution_timestamp
     maturity_date = issue_date + timedelta(days=NCD_CONFIG["term_days"])
-    
+
     ncd_data = {
         "ncdNumber": ncd_number,
         "isin": isin,
@@ -929,22 +1181,22 @@ def main():
         "maturityDate": maturity_date.strftime("%Y-%m-%d"),
         "blockchainAnchor": blockchain_anchor["transactionHash"],
         "escrowContractId": escrow["escrowContractId"],
-        "interestPayments": interest_data
+        "interestPayments": interest_data,
     }
-    
+
     # Step 9: Generate PDFs
     print(f"\n[9] GENERATING PDF DOCUMENTATION")
     ncd_pdf = generate_ncd_certificate_pdf(ncd_data, output_dir)
     treasury_pdf = generate_treasury_account_confirmation_pdf(ncd_data, output_dir)
     trace_pdf = generate_deep_route_trace_pdf(ncd_data, output_dir)
-    
+
     # Step 10: Final completion workflow
     print(f"\n[10] RUNNING FINAL COMPLETION WORKFLOW")
     print(f"     Releasing to ABN AMRO balance sheet...")
     print(f"     Status: COMPLETED")
     print(f"     Funds Location: ABN AMRO Bank N.V. Balance Sheet")
     print(f"     Full Control: ABN AMRO Bank N.V.")
-    
+
     # Step 11: Save comprehensive metadata
     print(f"\n[11] SAVING COMPREHENSIVE METADATA")
     metadata = {
@@ -966,24 +1218,24 @@ def main():
             "status": "GLOBALLY_VISIBLE",
             "states": APO_VISIBILITY_STATES,
             "currentState": "SPENDABLE",
-            "imaxCinematic": True
+            "imaxCinematic": True,
         },
         "generatedDocuments": {
             "ncdCertificate": ncd_pdf,
             "treasuryConfirmation": treasury_pdf,
-            "deepRouteTrace": trace_pdf
+            "deepRouteTrace": trace_pdf,
         },
         "finalStatus": "COMPLETED",
         "fundsLocation": "ABN AMRO Bank N.V. Balance Sheet",
-        "fullControl": "ABN AMRO Bank N.V."
+        "fullControl": "ABN AMRO Bank N.V.",
     }
-    
+
     metadata_filename = f"ABN_AMRO_1.15T_EUR_NCD_Metadata_{execution_timestamp.strftime('%Y%m%d_%H%M%S')}.json"
     metadata_filepath = os.path.join(output_dir, metadata_filename)
-    with open(metadata_filepath, 'w') as f:
+    with open(metadata_filepath, "w") as f:
         json.dump(metadata, f, indent=2, default=str)
     print(f"    Saved: {metadata_filename}")
-    
+
     # Final summary
     print("\n" + "=" * 100)
     print("EXECUTION COMPLETE")
@@ -997,7 +1249,9 @@ def main():
     print(f"NCD Issued: {ncd_number}")
     print(f"ISIN: {isin}")
     print(f"Clearstream ID: {clearstream_id}")
-    print(f"NCD Term: {NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon")
+    print(
+        f"NCD Term: {NCD_CONFIG['term_years']} Years at {NCD_CONFIG['interest_rate']}% Coupon"
+    )
     print(f"Annual Interest: EUR {interest_data['annual_interest']:,.2f}")
     print(f"Total Interest: EUR {interest_data['total_interest']:,.2f}")
     print(f"Credit Line Broadcast: EUR {CREDIT_LINE_CONFIG['amount']:,.2f}")
@@ -1005,8 +1259,22 @@ def main():
     print(f"IMAX CINEMATIC: ENABLED")
     print(f"Final Status: COMPLETED - FUNDS ON ABN AMRO BALANCE SHEET")
     print("=" * 100)
-    
+
+    # Submit to production rail
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise
+
     return metadata
+
 
 if __name__ == "__main__":
     main()

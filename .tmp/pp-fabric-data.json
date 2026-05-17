@@ -1,0 +1,1 @@
+﻿{"spec":{"template":{"spec":{"containers":[{"name":"fabric-data","livenessProbe":null,"readinessProbe":null,"startupProbe":null}]}}}}

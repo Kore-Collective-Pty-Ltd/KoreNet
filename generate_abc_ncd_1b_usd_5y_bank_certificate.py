@@ -21,7 +21,7 @@ Features:
 - Blockchain anchoring
 - Comprehensive bank-issued PDF certificate
 
-Version: 77.7.7 - Omega Ultra Sovereign Edition
+Version: 7.7.7 - Omega Ultra Sovereign Edition
 """
 
 import os
@@ -578,7 +578,7 @@ class ABCNCDBankCertificateGenerator:
             "manifest_type": "ABC_NCD_BANK_ISSUED_CERTIFICATE",
             "run_id": self.run_id,
             "ncd_id": ncd_id,
-            "version": "77.7.7",
+            "version": "7.7.7",
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),

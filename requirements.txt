@@ -8,19 +8,28 @@ flask==2.3.3
 flask-cors==6.0.0
 fastapi>=0.109.0
 uvicorn[standard]>=0.27.0
+jinja2>=3.1.4
+itsdangerous>=2.2.0
+python-multipart>=0.0.12
 pydantic>=2.5.0
 asyncio; python_version < "3.4"
 dataclasses; python_version < "3.7"
 pytest
 PyPDF2
 pypdf>=3.0
+markdown>=3.5
+# playwright's pip package is the Python client only; browser binaries
+# must be fetched once per env with `python3 -m playwright install chromium`.
+# docs/whitepapers/build/build_pdfs.py imports it directly.
+playwright>=1.40.0
 black==24.3.0
 isort==5.12.0
 pre-commit==3.4.0
 python-dotenv==1.0.0
 SQLAlchemy==2.0.36
 # Optional DB drivers (install as needed):
-# psycopg[binary]==3.2.2    # PostgreSQL
+psycopg[binary]==3.2.2    # PostgreSQL (psycopg3)
+psycopg2-binary==2.9.9    # PostgreSQL (psycopg2 legacy driver)
 # mysqlclient==2.2.4        # MySQL/MariaDB (requires build tools)
 # pymssql==2.3.2            # SQL Server (or use ODBC driver)
 # pyodbc==5.2.0             # SQL Server via ODBC
@@ -35,6 +44,7 @@ setuptools>=78.1.1
 urllib3>=2.5.0
 websockets>=11.0.0
 blake3>=0.4.0
+base58>=2.1.1
 msgpack>=1.0.0
 pyasn1>=0.5.0
 pyasn1-modules>=0.3.0
@@ -63,5 +73,7 @@ redis>=5.0.0
 
 # HTTP utilities
 aiohttp>=3.9.0
+httpx>=0.25.0
+asyncpg>=0.29.0
 pyyaml>=6.0.0
 typing-extensions>=4.8.0

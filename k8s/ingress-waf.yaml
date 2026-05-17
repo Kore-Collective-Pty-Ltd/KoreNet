@@ -22,6 +22,12 @@ metadata:
       SecRuleEngine On
       SecRequestBodyAccess On
       SecResponseBodyAccess On
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: nginx
   tls:
@@ -32,7 +38,7 @@ spec:
   - host: api.korenet.local
     http:
       paths:
-      - path: /api/v77.7.7
+      - path: /api/v7.7.7
         pathType: Prefix
         backend:
           service:

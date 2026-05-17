@@ -1,6 +1,6 @@
 # KoreNation Kingdom Onboarding Application Form
 
-**Form Version**: 77.7.7 | **Entity Type**: Kingdom | **Classification**: CONFIDENTIAL - ROYAL
+**Form Version**: 7.7.7 | **Entity Type**: Kingdom | **Classification**: CONFIDENTIAL - ROYAL
 
 ---
 

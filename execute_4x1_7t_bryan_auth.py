@@ -4,16 +4,17 @@ Execute 4 x 1.7T EUR S2S IBAN transfers from Mahkota vault to UBS Switzerland
 Using bryan@korenet.cloud authentication with proper JWT claims
 """
 
-import json
-import jwt
-import hmac
-import hashlib
 import base64
-import requests
-from datetime import datetime, timezone, timedelta
+import hashlib
+import hmac
+import json
 import uuid
+from datetime import datetime, timedelta, timezone
 
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+import jwt
+import requests
+
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 LICK_SECRET = "306acec422fb5697854f89bce9cf2829f243bd6a7df7aca781ad7654a47e6885"
 
@@ -254,7 +255,7 @@ def main():
         print("✅ Successful Payments:")
         for r in successful:
             print(
-                f"  Payment {r['payment_num']}: UETR={r['uetr']}, KoreID={r['kore_id']}"
+                f"  Payment {r['payment_num']}: UETR={r.get('uetr', '')}, KoreID={r['kore_id']}"
             )
         print()
 

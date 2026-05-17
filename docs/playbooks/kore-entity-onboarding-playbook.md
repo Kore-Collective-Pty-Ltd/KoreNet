@@ -1,6 +1,6 @@
 # KoreNet Entity Onboarding Playbook
 
-**Version**: 77.7.7
+**Version**: 7.7.7
 **Last Updated**: Auto-generated from system configuration
 **Classification**: Internal - Entity Integration Platform
 

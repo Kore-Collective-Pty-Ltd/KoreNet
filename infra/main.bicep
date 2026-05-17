@@ -34,6 +34,7 @@ var webhookHandlerAppName = 'webhook-handler'
 var symbolicCoreAppName = 'symbolic-core'
 var koreidServiceAppName = 'koreid-service'
 var productionDashboardAppName = 'production-dashboard'
+var frontendAppName = 'frontend'
 
 // User-Assigned Managed Identity - MANDATORY
 resource managedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
@@ -212,7 +213,7 @@ resource serviceBusConnectionSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-0
   parent: keyVault
   name: 'servicebus-connection-string'
   properties: {
-    value: serviceBusNamespace.listKeys().primaryConnectionString
+    value: listKeys('${serviceBusNamespace.id}/AuthorizationRules/RootManageSharedAccessKey', serviceBusNamespace.apiVersion).primaryConnectionString
   }
 }
 
@@ -645,7 +646,7 @@ resource symbolicCoreApp 'Microsoft.App/containerApps@2023-05-01' = {
     configuration: {
       ingress: {
         external: false
-        targetPort: 8000
+        targetPort: 8080
         corsPolicy: {
           allowCredentials: true
           allowedOrigins: ['*']
@@ -710,7 +711,7 @@ resource productionDashboardApp 'Microsoft.App/containerApps@2023-05-01' = {
     configuration: {
       ingress: {
         external: true
-        targetPort: 3000
+        targetPort: 9000
         corsPolicy: {
           allowCredentials: true
           allowedOrigins: ['*']
@@ -758,6 +759,71 @@ resource productionDashboardApp 'Microsoft.App/containerApps@2023-05-01' = {
   }
 }
 
+// Main Frontend Container App
+resource frontendApp 'Microsoft.App/containerApps@2023-05-01' = {
+  name: frontendAppName
+  location: location
+  dependsOn: [
+    acrPullRoleAssignment
+  ]
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${managedIdentity.id}': {}
+    }
+  }
+  tags: {
+    'azd-service-name': 'frontend'
+  }
+  properties: {
+    environmentId: containerEnv.id
+    configuration: {
+      ingress: {
+        external: true
+        targetPort: 80
+        corsPolicy: {
+          allowCredentials: true
+          allowedOrigins: ['*']
+          allowedMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
+          allowedHeaders: ['*']
+        }
+      }
+      registries: [
+        {
+          server: containerRegistry.properties.loginServer
+          identity: managedIdentity.id
+        }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: 'frontend'
+          image: 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+          env: [
+            {
+              name: 'NODE_ENV'
+              value: 'production'
+            }
+            {
+              name: 'REACT_APP_ENABLE_MOCKS'
+              value: 'false'
+            }
+          ]
+          resources: {
+            cpu: json('0.5')
+            memory: '1Gi'
+          }
+        }
+      ]
+      scale: {
+        minReplicas: 1
+        maxReplicas: 3
+      }
+    }
+  }
+}
+
 // Outputs
 output RESOURCE_GROUP_ID string = resourceGroup().id
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.properties.loginServer
@@ -766,6 +832,7 @@ output AZURE_COSMOS_CONNECTION_STRING_KEY string = cosmosConnectionString.name
 output AZURE_KEY_VAULT_ENDPOINT string = keyVault.properties.vaultUri
 output PRODUCTION_DASHBOARD_ENDPOINT string = 'https://${productionDashboardApp.properties.configuration.ingress.fqdn}'
 output SYMBOLIC_CORE_ENDPOINT string = 'https://${symbolicCoreApp.properties.configuration.ingress.fqdn}'
+output FRONTEND_ENDPOINT string = 'https://${frontendApp.properties.configuration.ingress.fqdn}'
 output KOREID_SERVICE_ENDPOINT string = 'https://${symbolicCoreApp.properties.configuration.ingress.fqdn}/koreid'
 
 // External Integration Service Outputs

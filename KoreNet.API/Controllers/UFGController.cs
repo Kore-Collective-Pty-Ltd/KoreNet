@@ -1,7 +1,8 @@
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Logging;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace KoreNet.API.Controllers
@@ -12,177 +13,187 @@ namespace KoreNet.API.Controllers
     public partial class UFGController : ControllerBase
     {
         private readonly ILogger<UFGController> _logger;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
 
-        public UFGController(ILogger<UFGController> logger)
+        public UFGController(
+            ILogger<UFGController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
-            _logger = logger;
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
+            _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+        }
+
+        private IActionResult ProductionEndpointUnavailable(string operation)
+        {
+            _logger.LogWarning(
+                "Operation {Operation} is not backed by a live production implementation; refusing synthetic success",
+                operation);
+
+            return StatusCode(503, new
+            {
+                success = false,
+                operation,
+                error = $"Live operation '{operation}' is unavailable in this deployment. Synthetic responses are disabled.",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
         /// Create Guarantee.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("guarantee")]
-        public async Task<IActionResult> CreateGuarantee([FromBody] UFGGuaranteeRequest request) => Ok(new { success = true, guaranteeId = $"UFG-{Guid.NewGuid().ToString()[..8].ToUpper()}", beneficiary = request.Beneficiary, amount = request.Amount, currency = request.Currency ?? "ZAR", guaranteeType = request.GuaranteeType ?? "PAYMENT", expiryDate = DateTime.UtcNow.AddMonths(12).ToString("yyyy-MM-dd"), status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> CreateGuarantee([FromBody] UFGGuaranteeRequest request)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/create"));
+        }
 
         /// <summary>
         /// Get Guarantee.
         /// </summary>
-        /// <param name="guaranteeId">The unique identifier.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("guarantee/{guaranteeId}")]
-        public async Task<IActionResult> GetGuarantee(string guaranteeId) => Ok(new { success = true, guaranteeId, status = "ACTIVE", timestamp = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> GetGuarantee(string guaranteeId)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/get"));
+        }
 
         /// <summary>
         /// Claim Guarantee.
         /// </summary>
-        /// <param name="guaranteeId">The unique identifier.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("guarantee/{guaranteeId}/claim")]
-        public async Task<IActionResult> ClaimGuarantee(string guaranteeId) => Ok(new { success = true, guaranteeId, status = "CLAIMED", claimedAt = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> ClaimGuarantee(string guaranteeId)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/claim"));
+        }
 
         /// <summary>
         /// Release Guarantee.
         /// </summary>
-        /// <param name="guaranteeId">The unique identifier.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("guarantee/{guaranteeId}/release")]
-        public async Task<IActionResult> ReleaseGuarantee(string guaranteeId) => Ok(new { success = true, guaranteeId, status = "RELEASED", releasedAt = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> ReleaseGuarantee(string guaranteeId)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/release"));
+        }
 
         /// <summary>
         /// List Guarantees.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("guarantees")]
-        public async Task<IActionResult> ListGuarantees([FromQuery] int limit = 50) => Ok(new { success = true, guarantees = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public Task<IActionResult> ListGuarantees([FromQuery] int limit = 50)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("guarantee/list"));
+        }
 
         /// <summary>
         /// Health.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { service = "UFG", status = "HEALTHY", version = "77.7.7", crossIntegration = new { sentinel = true, lick = true, uv = true, escrow = true }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Health()
+        {
+            return ProductionEndpointUnavailable("health");
+        }
+
         /// <summary>
         /// Readiness.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "UFG", version = "77.7.7", dependencies = new { database = "CONNECTED", serviceBus = "CONNECTED", redis = "CONNECTED", keyVault = "CONNECTED" }, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness()
+        {
+            return ProductionEndpointUnavailable("readiness");
+        }
+
         /// <summary>
         /// Metrics.
         /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "UFG", version = "77.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics()
+        {
+            return ProductionEndpointUnavailable("metrics");
+        }
 
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "UFG", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "UFG-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("UFG", ct);
+
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "UFG",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
         /// Uv Visibility.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "UFG", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "UFG",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
         /// Gfo Execute.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-            return Ok(new { executed = true, operations = ops.Length, service = "UFG", timestamp = DateTime.UtcNow });
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("gfo/execute"));
         }
 
         /// <summary>
         /// Cross Integration Sync.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "UFG", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("cross-integration/sync"));
+        }
 
         /// <summary>
         /// Orchestrator Execute.
         /// </summary>
-        /// <param name="request">The request payload.</param>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "UFG", timestamp = DateTime.UtcNow });
+        public Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            return Task.FromResult<IActionResult>(ProductionEndpointUnavailable("orchestrator/execute"));
+        }
     }
 
-    public class UFGGuaranteeRequest { public string Beneficiary { get; set; } = string.Empty; public decimal Amount { get; set; } public string? Currency { get; set; } public string? GuaranteeType { get; set; } }
+    public class UFGGuaranteeRequest
+    {
+        public string Beneficiary { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string? Currency { get; set; }
+        public string? GuaranteeType { get; set; }
+    }
 }

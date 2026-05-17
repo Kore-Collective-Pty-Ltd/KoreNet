@@ -4,15 +4,16 @@ Execute 5M USDT and 5M USD transfers to SpectroCoin using KoreNet JWT Validator 
 Based on the exact KoreNetJwtValidator code provided by the user
 """
 
+import base64
+import hashlib
+import json
 import os
 import sys
-import json
-import requests
-import jwt
 import time
-import hashlib
-import base64
 from datetime import datetime, timedelta
+
+import jwt
+import requests
 from requests.exceptions import RequestException
 
 print("🚀 SPECTROCOIN TRANSFER EXECUTION - KORENET JWT VALIDATOR")
@@ -40,7 +41,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 def generate_korenet_jwt_token():
     """Generate JWT token using KoreNet JWT Validator structure"""
     try:
-        jwt_secret = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+        jwt_secret = os.environ["JWT_SECRET"]
 
         print(f"🔑 JWT: Using extended production secret")
 
@@ -62,7 +63,7 @@ def generate_korenet_jwt_token():
             "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier": "bryan@korenet.cloud",
         }
 
-        key_bytes = jwt_secret.encode("utf-8")
+        key_bytes = (jwt_secret or "fallback-key").encode("utf-8")
         token = jwt.encode(payload, key_bytes, algorithm="HS256")
         print(
             f"✅ Generated KoreNet JWT token (expires: {datetime.fromtimestamp(payload['exp'])})"
@@ -143,7 +144,7 @@ def execute_spectrocoin_transfer(token, amount, currency, reference):
         print(f"📋 Reference: {reference}")
         print(f"📋 Destination: {SPECTROCOIN_ETH_ADDRESS}")
         print(f"📋 Using KoreNet JWT Validator authentication")
-        print(f"📋 Payload: {json.dumps(payload, indent=2)}")
+        print(f"📋 Payload: {json.dumps(payload, indent=2, default=str)}")
 
         endpoints = [
             "/api/transfer/crypto-transfer",
@@ -212,7 +213,7 @@ def execute_spectrocoin_transfer(token, amount, currency, reference):
                         f"spectrocoin_korenet_jwt_{currency.lower()}_transfer_log.json",
                         "w",
                     ) as f:
-                        json.dump(log_entry, f, indent=2)
+                        json.dump(log_entry, f, indent=2, default=str)
 
                     print(
                         f"📝 Transfer logged to: spectrocoin_korenet_jwt_{currency.lower()}_transfer_log.json"

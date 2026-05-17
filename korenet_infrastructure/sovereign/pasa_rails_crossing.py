@@ -5,14 +5,14 @@ for South African domestic payments ONLY — not international/cross-border.
 Covers EFT, RTC, RTGS (SAMOS), PayShap settlement, clearing house integration,
 mandate management, and SARB reporting. International payments use SWIFT/PAPSS rails.
 """
+
 from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
-
 
 PASA_VERSION = "1.0.0-SOVEREIGN"
 
@@ -57,7 +57,10 @@ PASA_REQUIREMENTS = [
 @dataclass
 class PASACrossing:
     """A PASA rail crossing transaction."""
-    crossing_id: str = field(default_factory=lambda: f"PASA-X-{uuid.uuid4().hex[:12].upper()}")
+
+    crossing_id: str = field(
+        default_factory=lambda: f"PASA-X-{uuid.uuid4().hex[:12].upper()}"
+    )
     rail: str = ""
     rail_name: str = ""
     sender_bank: str = ""
@@ -78,7 +81,9 @@ class PASACrossing:
     fraud_screen_passed: bool = True
     aml_screen_passed: bool = True
     sarb_reported: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     seal_hash: str = ""
 
     def __post_init__(self) -> None:
@@ -88,27 +93,39 @@ class PASACrossing:
 
     def to_dict(self) -> Dict:
         return {
-            "crossing_id": self.crossing_id, "rail": self.rail,
-            "rail_name": self.rail_name, "sender_bank": self.sender_bank,
-            "sender_bic": self.sender_bic, "sender_account": self.sender_account,
-            "receiver_bank": self.receiver_bank, "receiver_bic": self.receiver_bic,
-            "receiver_account": self.receiver_account, "amount": self.amount,
-            "currency": self.currency, "settlement_cycle": self.settlement_cycle,
-            "clearing_house": self.clearing_house, "status": self.status,
+            "crossing_id": self.crossing_id,
+            "rail": self.rail,
+            "rail_name": self.rail_name,
+            "sender_bank": self.sender_bank,
+            "sender_bic": self.sender_bic,
+            "sender_account": self.sender_account,
+            "receiver_bank": self.receiver_bank,
+            "receiver_bic": self.receiver_bic,
+            "receiver_account": self.receiver_account,
+            "amount": self.amount,
+            "currency": self.currency,
+            "settlement_cycle": self.settlement_cycle,
+            "clearing_house": self.clearing_house,
+            "status": self.status,
             "requirements_met": self.requirements_met,
-            "uetr_compact": self.uetr_compact, "uetr_dashed": self.uetr_dashed,
+            "uetr_compact": self.uetr_compact,
+            "uetr_dashed": self.uetr_dashed,
             "mandate_id": self.mandate_id,
             "fraud_screen_passed": self.fraud_screen_passed,
             "aml_screen_passed": self.aml_screen_passed,
             "sarb_reported": self.sarb_reported,
-            "timestamp": self.timestamp, "seal_hash": self.seal_hash,
+            "timestamp": self.timestamp,
+            "seal_hash": self.seal_hash,
         }
 
 
 @dataclass
 class PASAMandate:
     """PASA debit mandate."""
-    mandate_id: str = field(default_factory=lambda: f"MND-{uuid.uuid4().hex[:12].upper()}")
+
+    mandate_id: str = field(
+        default_factory=lambda: f"MND-{uuid.uuid4().hex[:12].upper()}"
+    )
     mandate_type: str = "AUTHENTICATED"
     debtor_bank: str = ""
     debtor_bic: str = ""
@@ -120,16 +137,24 @@ class PASAMandate:
     frequency: str = "MONTHLY"
     active: bool = True
     authenticated: bool = True
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "mandate_id": self.mandate_id, "mandate_type": self.mandate_type,
-            "debtor_bank": self.debtor_bank, "debtor_bic": self.debtor_bic,
-            "debtor_account": self.debtor_account, "creditor_bank": self.creditor_bank,
-            "creditor_bic": self.creditor_bic, "creditor_account": self.creditor_account,
-            "max_amount": self.max_amount, "frequency": self.frequency,
-            "active": self.active, "authenticated": self.authenticated,
+            "mandate_id": self.mandate_id,
+            "mandate_type": self.mandate_type,
+            "debtor_bank": self.debtor_bank,
+            "debtor_bic": self.debtor_bic,
+            "debtor_account": self.debtor_account,
+            "creditor_bank": self.creditor_bank,
+            "creditor_bic": self.creditor_bic,
+            "creditor_account": self.creditor_account,
+            "max_amount": self.max_amount,
+            "frequency": self.frequency,
+            "active": self.active,
+            "authenticated": self.authenticated,
             "timestamp": self.timestamp,
         }
 
@@ -137,7 +162,10 @@ class PASAMandate:
 @dataclass
 class SARBReport:
     """SARB settlement report."""
-    report_id: str = field(default_factory=lambda: f"SARB-RPT-{uuid.uuid4().hex[:10].upper()}")
+
+    report_id: str = field(
+        default_factory=lambda: f"SARB-RPT-{uuid.uuid4().hex[:10].upper()}"
+    )
     report_type: str = ""
     settlement_date: str = ""
     total_transactions: int = 0
@@ -146,16 +174,22 @@ class SARBReport:
     rail: str = ""
     clearing_house: str = ""
     status: str = "SUBMITTED"
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> Dict:
         return {
-            "report_id": self.report_id, "report_type": self.report_type,
+            "report_id": self.report_id,
+            "report_type": self.report_type,
             "settlement_date": self.settlement_date,
             "total_transactions": self.total_transactions,
-            "total_amount": self.total_amount, "currency": self.currency,
-            "rail": self.rail, "clearing_house": self.clearing_house,
-            "status": self.status, "timestamp": self.timestamp,
+            "total_amount": self.total_amount,
+            "currency": self.currency,
+            "rail": self.rail,
+            "clearing_house": self.clearing_house,
+            "status": self.status,
+            "timestamp": self.timestamp,
         }
 
 
@@ -190,10 +224,18 @@ class PASARailsCrossing:
             "requirements_enforced": len(self.requirements),
         }
 
-    def execute_crossing(self, rail: str, sender_bank: str, sender_bic: str,
-                         sender_account: str, receiver_bank: str, receiver_bic: str,
-                         receiver_account: str, amount: float,
-                         mandate_id: str = "") -> Dict:
+    def execute_crossing(
+        self,
+        rail: str,
+        sender_bank: str,
+        sender_bic: str,
+        sender_account: str,
+        receiver_bank: str,
+        receiver_bic: str,
+        receiver_account: str,
+        amount: float,
+        mandate_id: str = "",
+    ) -> Dict:
         """Execute a PASA rail crossing with full requirement validation."""
         rail_info = None
         for r_code, r_name, r_cycle, r_limit in self.rails:
@@ -205,7 +247,10 @@ class PASARailsCrossing:
 
         r_code, r_name, r_cycle, r_limit = rail_info
         if amount > r_limit:
-            return {"status": "REJECTED", "reason": f"Amount R{amount} exceeds rail limit R{r_limit}"}
+            return {
+                "status": "REJECTED",
+                "reason": f"Amount R{amount} exceeds rail limit R{r_limit}",
+            }
 
         # Validate mandate for debit orders
         if rail in ("EFT_DEBIT", "AEDO", "NAEDO") and not mandate_id:
@@ -216,12 +261,18 @@ class PASARailsCrossing:
 
         # Execute crossing
         crossing = PASACrossing(
-            rail=r_code, rail_name=r_name,
-            sender_bank=sender_bank, sender_bic=sender_bic,
-            sender_account=sender_account, receiver_bank=receiver_bank,
-            receiver_bic=receiver_bic, receiver_account=receiver_account,
-            amount=amount, settlement_cycle=r_cycle,
-            clearing_house=clearing_house, mandate_id=mandate_id,
+            rail=r_code,
+            rail_name=r_name,
+            sender_bank=sender_bank,
+            sender_bic=sender_bic,
+            sender_account=sender_account,
+            receiver_bank=receiver_bank,
+            receiver_bic=receiver_bic,
+            receiver_account=receiver_account,
+            amount=amount,
+            settlement_cycle=r_cycle,
+            clearing_house=clearing_house,
+            mandate_id=mandate_id,
             requirements_met=[req.split(":")[0] for req in self.requirements],
         )
         crossing.seal_hash = hashlib.sha256(
@@ -231,27 +282,48 @@ class PASARailsCrossing:
 
         return {"status": "COMPLETED", "crossing": crossing.to_dict()}
 
-    def create_mandate(self, mandate_type: str, debtor_bank: str, debtor_bic: str,
-                       debtor_account: str, creditor_bank: str, creditor_bic: str,
-                       creditor_account: str, max_amount: float,
-                       frequency: str = "MONTHLY") -> Dict:
+    def create_mandate(
+        self,
+        mandate_type: str,
+        debtor_bank: str,
+        debtor_bic: str,
+        debtor_account: str,
+        creditor_bank: str,
+        creditor_bic: str,
+        creditor_account: str,
+        max_amount: float,
+        frequency: str = "MONTHLY",
+    ) -> Dict:
         mandate = PASAMandate(
-            mandate_type=mandate_type, debtor_bank=debtor_bank,
-            debtor_bic=debtor_bic, debtor_account=debtor_account,
-            creditor_bank=creditor_bank, creditor_bic=creditor_bic,
-            creditor_account=creditor_account, max_amount=max_amount,
-            frequency=frequency, authenticated=mandate_type == "AUTHENTICATED",
+            mandate_type=mandate_type,
+            debtor_bank=debtor_bank,
+            debtor_bic=debtor_bic,
+            debtor_account=debtor_account,
+            creditor_bank=creditor_bank,
+            creditor_bic=creditor_bic,
+            creditor_account=creditor_account,
+            max_amount=max_amount,
+            frequency=frequency,
+            authenticated=mandate_type == "AUTHENTICATED",
         )
         self.mandates[mandate.mandate_id] = mandate
         return {"status": "CREATED", "mandate": mandate.to_dict()}
 
-    def submit_sarb_report(self, report_type: str, settlement_date: str,
-                           rail: str, total_transactions: int,
-                           total_amount: float) -> Dict:
+    def submit_sarb_report(
+        self,
+        report_type: str,
+        settlement_date: str,
+        rail: str,
+        total_transactions: int,
+        total_amount: float,
+    ) -> Dict:
         report = SARBReport(
-            report_type=report_type, settlement_date=settlement_date,
-            total_transactions=total_transactions, total_amount=total_amount,
-            rail=rail, clearing_house="SAMOS" if rail == "RTGS_SAMOS" else "BANKSERV",
+            report_type=report_type,
+            settlement_date=settlement_date,
+            total_transactions=total_transactions,
+            total_amount=total_amount,
+            rail=rail,
+            clearing_house="SAMOS" if rail == "RTGS_SAMOS" else "BANKSERV",
         )
         self.sarb_reports[report.report_id] = report
         return {"status": "SUBMITTED", "report": report.to_dict()}

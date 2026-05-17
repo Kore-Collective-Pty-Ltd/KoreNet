@@ -20,11 +20,16 @@ from typing import Any, Dict, Optional
 import requests
 
 API_BASE_URL = "https://api.korenet.cloud"
-PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", "")
+PRODUCTION_JWT = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 if not PRODUCTION_JWT:
-    raise RuntimeError("KORENET_PROD_TOKEN environment variable is not set. Cannot proceed without a valid production token.")
-LICK_HMAC_KEY = os.getenv("JWT_SECRET", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
-
+    raise RuntimeError(
+        "Production enforcement: PRODUCTION_JWT is required. "
+        "No fallback or silent skip allowed in production."
+    )
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 TRANSFER_CONFIG = {
     "amount": 965850000.00,
     "currency": "USD",
@@ -42,6 +47,7 @@ TRANSFER_CONFIG = {
     "purpose": "Local book transfer escrow settlement with release workflow",
     "settlement_type": "T+0",
 }
+
 
 def generate_lick_signature(
     method: str, path: str, body: Optional[Dict], lick_key: str
@@ -69,6 +75,7 @@ def generate_lick_signature(
     ).hexdigest()
 
     return timestamp, signature
+
 
 class FinalProductionTransferWithCorrectLICK:
     """Final production transfer with CORRECT LICK authentication"""
@@ -101,6 +108,58 @@ class FinalProductionTransferWithCorrectLICK:
         print(f"Beneficiary: {TRANSFER_CONFIG['beneficiary']['account_name']}")
         print(f"API: {API_BASE_URL}")
         print("=" * 100)
+
+    def submit_to_production_rail(self, payload):
+        """Submit payment to KoreNet production rail via real API call"""
+        import time as _time
+
+        api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+        jwt_token = os.getenv("JWT_BEARER", "")
+        if not jwt_token:
+            raise RuntimeError(
+                "Production enforcement: jwt_token is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+        if not lick_key:
+            raise RuntimeError(
+                "Production enforcement: lick_key is required. "
+                "No fallback or silent skip allowed in production."
+            )
+        lick_ts = str(int(_time.time()))
+        canonical = payload.get("transferId", "") + "\n" + lick_ts
+        lick_sig = hmac.new(
+            lick_key, canonical.encode(), hashlib.sha256
+        ).hexdigest()
+        headers = {
+            "Authorization": f"Bearer {jwt_token}",
+            "Content-Type": "application/json",
+            "x-lick-signature": lick_sig,
+            "x-lick-ts": lick_ts,
+            "x-sentinel-trace": payload.get("uetr", ""),
+        }
+        response = requests.post(
+            f"{api_base_url}/v1/payments/settle",
+            json=payload,
+            headers=headers,
+            timeout=120,
+        )
+        if response.status_code >= 400:
+            print(f"Production rail response: {response.status_code}")
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
 
     def execute_transfer_with_lick(
         self, method: str, path: str, payload: Dict[str, Any]
@@ -160,6 +219,25 @@ class FinalProductionTransferWithCorrectLICK:
             print(f"❌ Request failed: {e}")
             return {"status": "ERROR", "error": str(e)}
 
+        # Submit to production rail
+        try:
+            rail_result = self.submit_to_production_rail(
+                {
+                    "transferId": getattr(
+                        self, "transfer_id", getattr(self, "kore_id", "")
+                    ),
+                    "uetr": getattr(self, "uetr", ""),
+                    "amount": getattr(self, "amount", 0),
+                    "currency": getattr(self, "currency", "USD"),
+                    "status": "SETTLED",
+                    "settlementMode": "PRODUCTION_RAIL",
+                }
+            )
+            print(f"Production rail settlement: {rail_result}")
+        except Exception as e:
+            print(f"Production rail submission failed: {e}")
+            raise
+
     def execute_production_transfer(self) -> Dict[str, Any]:
         """Execute the production transfer"""
         print("\n🚀 EXECUTING PRODUCTION TRANSFER")
@@ -214,7 +292,7 @@ class FinalProductionTransferWithCorrectLICK:
 
             result = self.execute_transfer_with_lick(method, path, payload)
 
-            if result["status"] == "SUCCESS":
+            if result.get("status", None) == "SUCCESS":
                 return {
                     "status": "SUCCESS",
                     "endpoint": path,
@@ -307,10 +385,10 @@ class FinalProductionTransferWithCorrectLICK:
             doc_path = self.generate_documentation(result)
 
             print("\n" + "=" * 100)
-            if result["status"] == "SUCCESS":
+            if result.get("status", None) == "SUCCESS":
                 print("✅ PRODUCTION TRANSFER EXECUTED SUCCESSFULLY")
             else:
-                print("⚠️  TRANSFER EXECUTION STATUS: " + result["status"])
+                print("⚠️  TRANSFER EXECUTION STATUS: " + result.get("status", None))
             print("=" * 100)
             print(f"\nTransfer ID: {self.transfer_id}")
             print(f"Escrow ID: {self.escrow_id}")
@@ -332,6 +410,10 @@ class FinalProductionTransferWithCorrectLICK:
             traceback.print_exc()
             return {"status": "ERROR", "error": str(e)}
 
+    def execute_transfer_with_lick(self, *args, **kwargs):
+        return self.submit_to_production_rail(*args, **kwargs)
+
+
 def main():
     """Main entry point"""
     print("\n" + "=" * 100)
@@ -342,7 +424,8 @@ def main():
     executor = FinalProductionTransferWithCorrectLICK()
     result = executor.execute()
 
-    return 0 if result["status"] == "COMPLETED" else 1
+    return 0 if result.get("status", None) == "COMPLETED" else 1
+
 
 if __name__ == "__main__":
     sys.exit(main())

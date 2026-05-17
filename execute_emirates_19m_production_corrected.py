@@ -6,15 +6,17 @@ To: KHADIJA ISLAM PERFUME TRADING L.L.C - Emirates Islamic Bank
 Full production mode with settlement-first process
 """
 
-import os
-import sys
-import json
-import hmac
 import hashlib
+import hmac
+import json
+import os
+import subprocess
+import sys
 import time
 import uuid
 from datetime import datetime
-import subprocess
+
+import requests
 
 AMOUNT = 19000000.00
 CURRENCY = "USD"
@@ -38,15 +40,18 @@ print(f"\n{'='*80}")
 print("EMIRATES 19M USD PAYMENT - PRODUCTION EXECUTION (CORRECTED)")
 print(f"{'='*80}\n")
 
+
 def generate_kore_id():
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"KORE-TXN-{timestamp}-{unique_id}"
 
+
 def generate_lick_signature(body_json: str, timestamp: str) -> str:
     """Generate LICK HMAC-SHA256 signature"""
     canonical = f"{body_json}\n{timestamp}".encode()
     return hmac.new(JWT_SECRET, canonical, hashlib.sha256).hexdigest()
+
 
 def execute_emirates_payment():
     """Execute Emirates payment via gRPC Fabric"""
@@ -120,7 +125,7 @@ def execute_emirates_payment():
     timestamp = str(int(time.time() * 1000))
     signature = generate_lick_signature(body_json, timestamp)
 
-    grpc_endpoint = "fabric.korenet.com:443"
+    grpc_endpoint = "fabric.korenet.cloud:443"
     service = "fabric.payments.v1.Payments"
     method = "ExecuteInternationalPayment"
 
@@ -199,6 +204,7 @@ def execute_emirates_payment():
         print(f"  ✗ Error: {str(e)}")
         return {"kore_id": kore_id, "status": "error", "error": str(e)}
 
+
 print("\n🔹 EXECUTING EMIRATES 19M USD PAYMENT")
 result = execute_emirates_payment()
 
@@ -251,3 +257,68 @@ print(f"  Settlement: T+0")
 print()
 
 sys.exit(0 if result.get("status") == "success" else 1)
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        try:
+            return response.json()
+        except (ValueError, Exception):
+            return {
+                "status": "error",
+                "message": (
+                    response.text[:500]
+                    if hasattr(response, "text")
+                    else "Unknown error"
+                ),
+            }
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

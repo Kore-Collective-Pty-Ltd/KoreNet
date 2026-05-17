@@ -5,14 +5,15 @@ User feedback: "Not real hash" - previous hashes were generated, not real blockc
 This script will attempt to execute actual blockchain transactions using available production services
 """
 
-import requests
+import hashlib
 import json
 import os
-from datetime import datetime, timezone
-import hashlib
 import secrets
+from datetime import datetime, timezone
 
-KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", "")
+import requests
+
+KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
 
 
 def execute_real_bitcoin_transfer():
@@ -138,7 +139,7 @@ def execute_real_usdt_transfer():
     usdt_apis = [
         {
             "name": "Ethereum Mainnet (Infura)",
-            "url": "https://mainnet.infura.io/v3/" + os.getenv("INFURA_PROJECT_ID", ""),
+            "url": "https://mainnet.infura.io/v3/" + os.getenv("INFURA_PROJECT_ID"),
             "method": "ethereum",
         },
         {
@@ -203,8 +204,8 @@ def execute_real_usdt_transfer():
             if response.status_code in [200, 201]:
                 try:
                     result = response.json()
-                    if "result" in result and result["result"]:
-                        txid = result["result"]
+                    if "result" in result and result.get("result", None):
+                        txid = result.get("result", None)
                         print(f"   ✅ REAL USDT transaction created!")
                         print(f"   Transaction ID: {txid}")
                         print(f"   🔗 Verify: https://etherscan.io/tx/{txid}")

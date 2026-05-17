@@ -1,4 +1,4 @@
-using Common.Fabric.Services;
+﻿using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
@@ -45,7 +45,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"POP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"POP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "PROOF_OF_PAYMENT",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -55,7 +55,7 @@ namespace KoreNet.API.Controllers
                 beneficiary = request.BeneficiaryName,
                 beneficiaryAccount = request.BeneficiaryAccount,
                 paymentDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                referenceNumber = $"REF-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                referenceNumber = $"REF-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 status = "GENERATED",
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
@@ -76,7 +76,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"DS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"DS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "DEPOSIT_SLIP",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -84,7 +84,7 @@ namespace KoreNet.API.Controllers
                 amount = request.Amount,
                 currency = request.Currency,
                 depositDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                referenceNumber = $"DEP-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                referenceNumber = $"DEP-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 status = "GENERATED",
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
@@ -105,19 +105,15 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"RN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"RN-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "RELEASE_NOTES",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 transactionId = request.TransactionId,
-                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                releaseCode = $"KESF-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 certificateHash = $"0x{Guid.NewGuid():N}",
-                complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                digitalNotarization = new
-                {
-                    notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
-                    timestamp = DateTime.UtcNow.ToString("O")
-                },
+                complianceCertNumber = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
+                digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                 status = "GENERATED",
                 generatedAt = DateTime.UtcNow.ToString("O")
             });
@@ -138,7 +134,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"MT103-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "MT103_CONFIRMATION",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -175,13 +171,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("pay-pack")]
         public async Task<IActionResult> GeneratePayPack([FromBody] PayPackRequest request)
         {
-            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
+            var packId = $"PACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentId = packId,
                 documentType = "COMPREHENSIVE_PAY_PACK",
-                version = "77.7.7",
+                version = "7.7.7",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 sections = new[]
@@ -198,11 +194,7 @@ namespace KoreNet.API.Controllers
                     "DIGITAL_NOTARIZATION", "RELEASE_NOTES"
                 },
                 transactionId = request.TransactionId,
-                digitalNotarization = new
-                {
-                    notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },
-                    timestamp = DateTime.UtcNow.ToString("O")
-                },
+                digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                 apoState = "SPENDABLE",
                 status = "GENERATED",
                 generatedAt = DateTime.UtcNow.ToString("O")
@@ -224,9 +216,9 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"FPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"FPACK-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "FINAL_PACK",
-                version = "77.7.7",
+                version = "7.7.7",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 sections = new[]
@@ -257,7 +249,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"RA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"RA-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "REMITTANCE_ADVICE",
                 branding = "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -286,7 +278,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"OTT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "ONE_TIME_TOKEN",
                 branding = "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -313,7 +305,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                documentId = $"CC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 documentType = "COMPLIANCE_CERTIFICATE",
                 branding = "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
@@ -341,7 +333,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"BS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "BLACKSCREEN",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 transactionId = request.TransactionId,
@@ -366,12 +358,12 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 success = true,
-                documentId = $"WC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
+                documentId = $"WC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}",
                 documentType = "WIRE_CONFIRMATION",
                 branding = request.BankBrand ?? "KORE_COLLECTIVE",
                 registrationNumber = "2020/118214/07",
                 transactionId = request.TransactionId,
-                wireReference = $"WIRE-{Guid.NewGuid().ToString()[..8].ToUpper()}",
+                wireReference = $"WIRE-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}",
                 amount = request.Amount,
                 currency = request.Currency,
                 status = "GENERATED",
@@ -391,20 +383,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Health()
         {
-            return Ok(new
-            {
-                service = "Bank Documentation",
-                status = "HEALTHY",
-                version = "77.7.7",
-                crossIntegration = new
-                {
-                    sentinel = true, lick = true, uv = true, orchestrator = true,
-                    koreRouter = true, koreOracle = true, flashloan = true, flashmint = true,
-                    escrow = true, nostro = true, stablecoin = true, smartContracts = true
-                },
-                monitoring = new { metricsEnabled = true, tracingEnabled = true, loggingEnabled = true },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -419,20 +398,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Readiness()
         {
-            return Ok(new
-            {
-                ready = true,
-                service = "Bank Documentation",
-                version = "77.7.7",
-                dependencies = new
-                {
-                    database = "CONNECTED",
-                    serviceBus = "CONNECTED",
-                    redis = "CONNECTED",
-                    keyVault = "CONNECTED"
-                },
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+            return StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>
@@ -450,7 +416,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 service = "Bank Documentation",
-                version = "77.7.7",
+                version = "7.7.7",
                 uptime = "operational",
                 requestCount = 0,
                 errorCount = 0,
@@ -471,10 +437,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-        var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-        return Ok(new { authenticated = true, variants = variants.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "BankDocumentation-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("BankDocumentation", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "BankDocumentation",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -487,10 +465,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-        var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-        return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankDocumentation", timestamp = DateTime.UtcNow });
+            var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+            return Ok(new
+            {
+                visible = true,
+                modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
+                apoState = "SPENDABLE",
+                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                systemHealth = dashboard.SystemHealth.OverallHealth,
+                activeAlerts = dashboard.ActiveAlerts.Count,
+                escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                service = "BankDocumentation",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -503,10 +492,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
-        var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
-        return Ok(new { executed = true, operations = ops.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
+            _logger.LogInformation("[{Service}] GFO Execute", "BankDocumentation");
+            var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "BankDocumentation", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, operations = ops.Length, service = "BankDocumentation", timestamp = DateTime.UtcNow });
         }
 
         /// <summary>

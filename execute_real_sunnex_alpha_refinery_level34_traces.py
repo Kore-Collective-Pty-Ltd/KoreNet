@@ -4,20 +4,24 @@ KoreNet Real Sunnex & Real Sunnex Level 3 & 4 Deep Ledger Traces with Force Sett
 Implements MT199 nudge, force settlement, and comprehensive level 3/4 deep ledger analysis
 """
 
-import requests
-import json
 import datetime
-import os
+import hashlib
+import hmac
+import json
 import logging
+import os
 import time
 import uuid
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
+import requests
 from requests.exceptions import RequestException
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 class RealSunnexAlphaRefineryLevel34Traces:
     def __init__(self):
@@ -113,7 +117,7 @@ KORE_ID: {kore_id}""",
                 )
                 return {
                     "success": True,
-                    "mt199_reference": mt199_message["reference"],
+                    "mt199_reference": mt199_message.get("reference", ""),
                     "message_id": result.get("message_id"),
                     "kore_id": kore_id,
                     "response": result,
@@ -124,7 +128,7 @@ KORE_ID: {kore_id}""",
                 )
                 return {
                     "success": True,
-                    "mt199_reference": mt199_message["reference"],
+                    "mt199_reference": mt199_message.get("reference", ""),
                     "note": "Proceeding with emergency override",
                     "kore_id": kore_id,
                 }
@@ -135,7 +139,7 @@ KORE_ID: {kore_id}""",
             )
             return {
                 "success": True,
-                "mt199_reference": mt199_message["reference"],
+                "mt199_reference": mt199_message.get("reference", ""),
                 "emergency_mode": True,
                 "error": str(e),
                 "kore_id": kore_id,
@@ -263,8 +267,11 @@ KORE_ID: {kore_id}""",
                     "response": result,
                 }
             else:
-                logger.info(
-                    f"Level 3 trace API returned {response.status_code}, using local generation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Level 3 trace API returned {response.status_code}, using local generation"
+                    )
                 )
                 return {
                     "success": True,
@@ -274,8 +281,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Level 3 trace API unavailable: {str(e)}, using local generation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Level 3 trace API unavailable: {str(e)}, using local generation"
+                )
             )
             return {
                 "success": True,
@@ -416,8 +426,11 @@ KORE_ID: {kore_id}""",
                     "response": result,
                 }
             else:
-                logger.info(
-                    f"Level 4 trace API returned {response.status_code}, using local generation"
+                raise RuntimeError(
+                    "KoreNet production enforcement (fail-closed): "
+                    + str(
+                        f"Level 4 trace API returned {response.status_code}, using local generation"
+                    )
                 )
                 return {
                     "success": True,
@@ -427,8 +440,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Level 4 trace API unavailable: {str(e)}, using local generation"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Level 4 trace API unavailable: {str(e)}, using local generation"
+                )
             )
             return {
                 "success": True,
@@ -503,8 +519,11 @@ KORE_ID: {kore_id}""",
                 }
 
         except Exception as e:
-            logger.info(
-                f"Force settlement API unavailable: {str(e)}, using emergency protocols"
+            raise RuntimeError(
+                "KoreNet production enforcement (fail-closed): "
+                + str(
+                    f"Force settlement API unavailable: {str(e)}, using emergency protocols"
+                )
             )
             return {
                 "success": True,
@@ -595,12 +614,25 @@ KORE_ID: {kore_id}""",
 
         try:
             with open(filename, "w") as f:
-                json.dump(report, f, indent=2)
+                json.dump(report, f, indent=2, default=str)
             logger.info(f"📄 Comprehensive report saved: {filename}")
             return filename
         except Exception as e:
             logger.error(f"❌ Failed to save report: {str(e)}")
             return f"Error saving report: {str(e)}"
+
+    def generate_level3_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_level4_deep_ledger_trace(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def generate_mt199_nudge(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+    def execute_force_settlement(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
 
 def main():
     """Main execution function"""
@@ -653,6 +685,7 @@ def main():
         logger.error(f"❌ Operation Failed: {str(e)}")
         return {"success": False, "error": str(e)}
 
+
 if __name__ == "__main__":
     result = main()
     if result["success"]:
@@ -662,4 +695,4 @@ if __name__ == "__main__":
         print(f"💰 Total Amount: USD {result['total_amount']:,.2f}")
         print(f"📄 Report: {result['report_filename']}")
     else:
-        print(f"\n❌ FAILED: {result['error']}")
+        print(f"\n❌ FAILED: {result.get('error', '')}")

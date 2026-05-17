@@ -134,8 +134,8 @@ This creates:
 
 ```bash
 cd Infrastructure/monitoring
-docker build -t korenetsacr.azurecr.io/korenet/bitcoin-monitor:77.7.7 -f Dockerfile.bitcoin-monitor .
-docker push korenetsacr.azurecr.io/korenet/bitcoin-monitor:77.7.7
+docker build -t korenetsacr.azurecr.io/korenet/bitcoin-monitor:7.7.7 -f Dockerfile.bitcoin-monitor .
+docker push korenetsacr.azurecr.io/korenet/bitcoin-monitor:7.7.7
 ```
 
 ## Monitoring Reports
@@ -212,7 +212,7 @@ spec:
         spec:
           containers:
           - name: bitcoin-monitor
-            image: korenetsacr.azurecr.io/korenet/bitcoin-monitor:77.7.7
+            image: korenetsacr.azurecr.io/korenet/bitcoin-monitor:7.7.7
             command: ["python3", "/app/bitcoin-monitor.py"]
           restartPolicy: OnFailure
 ```

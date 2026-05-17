@@ -1,5 +1,5 @@
 // SettlementVerificationService.cs
-// Version 777.7.7 - Survivable Financial Operating System
+// Version 7.7.7 - Survivable Financial Operating System
 // Phase 2: Financial Truth Enforcement - Settlement Verification
 // Funds must NOT be marked as "credited", "posted", or "available" until PASA rails have actually crossed the node desk
 
@@ -26,7 +26,7 @@ public class SettlementVerificationService : ISettlementVerificationService
     private readonly ITripleAuditService _tripleAudit;
     private readonly ILickSigner _lickSigner;
     private readonly INodeDeskVerificationService _nodeDeskVerification;
-    private const string VERSION = "777.7.7";
+    private const string VERSION = "7.7.7";
 
     public SettlementVerificationService(
         ILogger<SettlementVerificationService> logger,

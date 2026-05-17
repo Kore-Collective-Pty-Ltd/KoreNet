@@ -25,18 +25,18 @@ from decimal import Decimal
 
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
     from reportlab.platypus import (
-        SimpleDocTemplate,
+        HRFlowable,
         Paragraph,
+        SimpleDocTemplate,
         Spacer,
         Table,
         TableStyle,
-        HRFlowable,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -54,8 +54,8 @@ OUTPUT_DIR = REPO_ROOT / "kyc_reference_pack_output"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # Key Vault secret name for LICK HMAC key (resolved at runtime in prod).
-# For local generation the env var KORE_LICK_HMAC_KEY or a placeholder is used.
-LICK_HMAC_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "KORE-LICK-HMAC-PLACEHOLDER")
+# KORE_LICK_HMAC_KEY must be set via environment variable.
+LICK_HMAC_SECRET = os.environ.get("KORE_LICK_HMAC_KEY", "")
 
 # =============================================================================
 # ISSUING ENTITY
@@ -171,8 +171,8 @@ def sha256_hash(data_str: str) -> str:
 
 
 def generate_uetr() -> str:
-    """Generate a RFC 4122 UUID formatted UETR."""
-    return str(uuid.uuid4()).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 # =============================================================================
@@ -256,7 +256,9 @@ def build_manifest(doc_id: str, bank: dict) -> dict:
 
 def build_pdf(doc_id: str, bank: dict, manifest: dict, out_path: pathlib.Path):
     if not REPORTLAB_AVAILABLE:
-        print(f"  [SKIP] reportlab not available – PDF not generated for {bank['institution_key']}")
+        print(
+            f"  [SKIP] reportlab not available – PDF not generated for {bank['institution_key']}"
+        )
         return
 
     doc = SimpleDocTemplate(
@@ -326,7 +328,11 @@ def build_pdf(doc_id: str, bank: dict, manifest: dict, out_path: pathlib.Path):
     # ── Header ───────────────────────────────────────────────────────────────
     story.append(Spacer(1, 4 * mm))
     story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", title_style))
-    story.append(Paragraph("Registration No. 2020/118214/07 | Republic of South Africa", sub_style))
+    story.append(
+        Paragraph(
+            "Registration No. 2020/118214/07 | Republic of South Africa", sub_style
+        )
+    )
     story.append(HRFlowable(width="100%", thickness=2, color=KORE_GOLD, spaceAfter=4))
     story.append(
         Paragraph(
@@ -491,9 +497,7 @@ def build_pdf(doc_id: str, bank: dict, manifest: dict, out_path: pathlib.Path):
     story.append(ver_table)
     story.append(Spacer(1, 3 * mm))
 
-    instr_items = "".join(
-        f"<br/>{step}" for step in ver["verification_instructions"]
-    )
+    instr_items = "".join(f"<br/>{step}" for step in ver["verification_instructions"])
     story.append(
         Paragraph(
             f"<b>Independent Verification Steps:</b>{instr_items}",
@@ -602,7 +606,9 @@ def main():
         "issuer": ISSUING_ENTITY["name"],
         "packs": generated,
     }
-    summary_path = OUTPUT_DIR / f"kyc_ref_pack_index_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+    summary_path = (
+        OUTPUT_DIR / f"kyc_ref_pack_index_{TIMESTAMP.strftime('%Y%m%d_%H%M%S')}.json"
+    )
     summary_path.write_text(json.dumps(summary, indent=2))
 
     print(f"\n{'=' * 70}")

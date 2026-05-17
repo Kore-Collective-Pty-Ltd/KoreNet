@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
+using System.Text.Json;
 
 namespace KoreOrchestrator.Module.Controllers;
 
 /// <summary>
+/// Dashboard controller — production metrics via KorePulse and orchestration service
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -14,13 +16,18 @@ public class DashboardController : ControllerBase
 {
     private readonly ILogger<DashboardController> _logger;
     private readonly IOmniversalOrchestrationService _orchestrationService;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly string _korePulseEndpoint;
 
     public DashboardController(
         ILogger<DashboardController> logger,
-        IOmniversalOrchestrationService orchestrationService)
+        IOmniversalOrchestrationService orchestrationService,
+        IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _orchestrationService = orchestrationService;
+        _httpClientFactory = httpClientFactory;
+        _korePulseEndpoint = Environment.GetEnvironmentVariable("KOREPULSE_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/pulse";
     }
 
     /// <summary>
@@ -91,7 +98,7 @@ public class DashboardController : ControllerBase
         var moduleDashboard = new ModuleDashboardData
         {
             ModuleName = moduleName,
-            ModuleVersion = "77.7.7",
+            ModuleVersion = "7.7.7",
             Health = new ModuleHealthStatus
             {
                 Status = "HEALTHY",
@@ -117,21 +124,28 @@ public class DashboardController : ControllerBase
     [ProducesResponseType(typeof(SystemHealthMetrics), 200)]
     public async Task<IActionResult> GetRealtimeHealth()
     {
-        _logger.LogInformation("Fetching real-time health metrics");
+        _logger.LogInformation("Fetching real-time health metrics from KorePulse");
 
-        var health = new SystemHealthMetrics
+        try
         {
-            OverallStatus = "HEALTHY",
-            CpuUsagePercent = 47.3,
-            MemoryUsagePercent = 64.1,
-            ActiveConnections = 1289,
-            TotalModules = 28,
-            HealthyModules = 27,
-            DegradedModules = 1,
-            FailedModules = 0
-        };
+            var httpClient = _httpClientFactory.CreateClient("KorePulse");
+            using var response = await httpClient.GetAsync($"{_korePulseEndpoint}/health/realtime");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var health = JsonSerializer.Deserialize<SystemHealthMetrics>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (health != null) return Ok(health);
+            }
 
-        return Ok(health);
+            _logger.LogWarning("KorePulse realtime health returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KorePulse realtime health service unavailable");
+        }
+
+        return StatusCode(503, new { error = "Health monitoring service unavailable" });
     }
 
     /// <summary>
@@ -144,17 +158,31 @@ public class DashboardController : ControllerBase
     {
         _logger.LogInformation("Fetching performance metrics from {Start} to {End}", startTime, endTime);
 
-        var metrics = new PerformanceMetrics
+        try
         {
-            TotalTransactions24h = 15847,
-            SuccessfulTransactions = 15621,
-            FailedTransactions = 226,
-            SuccessRate = 98.57,
-            AverageProcessingTimeMs = 342.5,
-            ThroughputPerSecond = 183.4
-        };
+            var httpClient = _httpClientFactory.CreateClient("KorePulse");
+            var queryParams = new List<string>();
+            if (startTime.HasValue) queryParams.Add($"startTime={startTime.Value:O}");
+            if (endTime.HasValue) queryParams.Add($"endTime={endTime.Value:O}");
+            var query = queryParams.Count > 0 ? $"?{string.Join("&", queryParams)}" : "";
 
-        return Ok(metrics);
+            using var response = await httpClient.GetAsync($"{_korePulseEndpoint}/metrics/performance{query}");
+            if (response.IsSuccessStatusCode)
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                var metrics = JsonSerializer.Deserialize<PerformanceMetrics>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (metrics != null) return Ok(metrics);
+            }
+
+            _logger.LogWarning("KorePulse performance metrics returned {StatusCode}", response.StatusCode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "KorePulse performance metrics service unavailable");
+        }
+
+        return StatusCode(503, new { error = "Performance metrics service unavailable" });
     }
 
     /// <summary>
@@ -178,30 +206,50 @@ public class DashboardController : ControllerBase
 
     private List<ModuleStatusData> GetModuleStatuses()
     {
-        // PRODUCTION: Return module statuses from orchestration service health checks
-        _logger.LogInformation("PRODUCTION: Getting module statuses from health check endpoints");
-        
-        // Module statuses are retrieved from KorePulse health aggregation
-        return new List<ModuleStatusData>
+        _logger.LogInformation("Getting module statuses from KorePulse health aggregation");
+
+        try
         {
-            new() { ModuleName = "KoreSettlement", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "KorePulse", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "KoreVault", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "KoreBridge", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "Fabric.Data", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "LICK", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "Sentinel", Status = "HEALTHY", LastCheck = DateTime.UtcNow },
-            new() { ModuleName = "Treasury", Status = "HEALTHY", LastCheck = DateTime.UtcNow }
-        };
+            var httpClient = _httpClientFactory.CreateClient("KorePulse");
+            using var response = httpClient.GetAsync($"{_korePulseEndpoint}/modules/statuses").GetAwaiter().GetResult();
+            if (response.IsSuccessStatusCode)
+            {
+                var content = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                var statuses = JsonSerializer.Deserialize<List<ModuleStatusData>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (statuses != null && statuses.Count > 0) return statuses;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve module statuses from KorePulse");
+        }
+
+        return new List<ModuleStatusData>();
     }
 
     private List<TransactionMetrics> GetRecentTransactions()
     {
-        // PRODUCTION: Return recent transactions from database via orchestration service
-        _logger.LogInformation("PRODUCTION: Getting recent transactions from database");
-        
-        // Recent transactions are retrieved from Fabric.Data via orchestration service
-        return new List<TransactionMetrics>(); // Production: empty list return
+        _logger.LogInformation("Getting recent transactions from Fabric.Data via orchestration service");
+
+        try
+        {
+            var httpClient = _httpClientFactory.CreateClient("KorePulse");
+            using var response = httpClient.GetAsync($"{_korePulseEndpoint}/transactions/recent").GetAwaiter().GetResult();
+            if (response.IsSuccessStatusCode)
+            {
+                var content = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                var transactions = JsonSerializer.Deserialize<List<TransactionMetrics>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (transactions != null) return transactions;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve recent transactions from Fabric.Data");
+        }
+
+        return new List<TransactionMetrics>();
     }
 
     private List<AlertDetail> GetRecentAlerts()
@@ -227,17 +275,25 @@ public class DashboardController : ControllerBase
 
     private Dictionary<string, object> GetModuleMetrics(string moduleName)
     {
-        // PRODUCTION: Return module metrics from Prometheus/OpenTelemetry via KorePulse
-        _logger.LogInformation("PRODUCTION: Getting metrics for module {ModuleName} from monitoring infrastructure", moduleName);
-        
-        // Metrics are retrieved from KorePulse which aggregates from Prometheus
-        return new Dictionary<string, object>
+        _logger.LogInformation("Getting metrics for module {ModuleName} from KorePulse", moduleName);
+
+        try
         {
-            ["requestsPerSecond"] = 0.0,
-            ["averageLatencyMs"] = 0.0,
-            ["errorRate"] = 0.0,
-            ["activeConnections"] = 0,
-            ["lastUpdated"] = DateTime.UtcNow.ToString("o")
-        };
+            var httpClient = _httpClientFactory.CreateClient("KorePulse");
+            using var response = httpClient.GetAsync($"{_korePulseEndpoint}/modules/{Uri.EscapeDataString(moduleName)}/metrics").GetAwaiter().GetResult();
+            if (response.IsSuccessStatusCode)
+            {
+                var content = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                var metrics = JsonSerializer.Deserialize<Dictionary<string, object>>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (metrics != null && metrics.Count > 0) return metrics;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve metrics for module {ModuleName} from KorePulse", moduleName);
+        }
+
+        return new Dictionary<string, object>();
     }
 }

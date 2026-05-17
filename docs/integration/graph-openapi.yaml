@@ -1,0 +1,127 @@
+openapi: "3.1.0"
+info:
+  title: KoreNet Graph Teams Alert API (Minimal)
+  version: "1.0.0"
+  description: |
+    Minimal Microsoft Graph wrapper for posting operational alerts to Teams.
+    Only the ChannelMessage.Send permission is exercised.
+    Authentication: Application permissions via Workload Identity.
+
+servers:
+  - url: http://mcp-graph.korenet-copilot.svc.cluster.local:8080
+    description: In-cluster MCP Graph server
+
+paths:
+  /teams/alert:
+    post:
+      operationId: postTeamsAlert
+      summary: Post operational alert to Teams channel
+      description: |
+        Posts a structured KoreNet operational alert to the configured Teams channel.
+        Severity HIGH or CRITICAL generates an @mention alert card.
+      x-ms-visibility: important
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamsAlertRequest"
+      responses:
+        "200":
+          description: Message posted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamsAlertResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Unauthorized — token not accepted by Graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Graph API error or internal error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      x-ms-visibility: internal
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+
+components:
+  schemas:
+    TeamsAlertRequest:
+      type: object
+      required: [message, severity]
+      properties:
+        message:
+          type: string
+          description: Alert message body (plain text or Markdown)
+        severity:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+          default: MEDIUM
+        correlationId:
+          type: string
+          format: uuid
+        channelId:
+          type: string
+          description: Override channel ID (defaults to configured TEAMS_CHANNEL_ID)
+
+    TeamsAlertResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        correlationId:
+          type: string
+          format: uuid
+        channelId:
+          type: string
+        severity:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      required: [error, correlationId]
+      properties:
+        error:
+          type: string
+        correlationId:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []

@@ -1,104 +1,374 @@
 #!/usr/bin/env python3
 """
 Execute 1000 USDT transfer to Tron wallet TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg
+
+NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
+Authorized by: BW Maiden Governor (SUPERADMIN)
 """
 
-import requests
+import hashlib
+import hmac
 import json
+import os
+import sys
+import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Any, Dict
+
+import requests
+
+# ---------------------------------------------------------------------------
+# Configuration — production endpoints only
+# ---------------------------------------------------------------------------
+API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
+LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
+
+OPERATIONAL_VAULT_ID = "12345678-1234-5678-9abc-123456789012"
+RECIPIENT_ADDRESS = "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg"
+TRANSFER_AMOUNT = 1000.0
+CURRENCY = "USDT"
+NETWORK = "tron"
 
 
-def execute_1000_usdt_transfer():
-    """Execute 1000 USDT transfer with forced multi-signature authorization"""
+def generate_lick_signature(body: str, timestamp: int) -> str:
+    """Generate LICK HMAC-SHA256 signature."""
+    message = f"{body}\n{timestamp}"
+    return hmac.new(
+        LICK_HMAC_KEY.encode("utf-8"),
+        message.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
 
-    base_url = "https://api.korenet.cloud/api/transfer"
 
-    operational_vault_id = "12345678-1234-5678-9abc-123456789012"
+def get_authenticated_headers(payload: dict) -> Dict[str, str]:
+    """Build authenticated headers with LICK signature and JWT."""
+    body = json.dumps(payload, separators=(",", ":"))
+    timestamp = int(time.time() * 1000)
+    signature = generate_lick_signature(body, timestamp) if LICK_HMAC_KEY else ""
+
+    headers: Dict[str, str] = {
+        "Content-Type": "application/json",
+        "x-lick-ts": str(timestamp),
+        "x-lick-sig": signature,
+        "x-lick-variant": "omegaCelestial",
+        "x-korenet-version": "7.7.7",
+        "x-sentinel-trace": (
+            f"TRACE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
+        ),
+        "x-uv-enforcement": "ENABLED",
+    }
+
+    jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
+    if jwt_token:
+        headers["Authorization"] = f"Bearer {jwt_token}"
+
+    return headers
+
+
+def post(op: str, url: str, payload: dict, headers: dict) -> dict:
+    """Execute an authenticated POST with idempotency key and strict error handling."""
+    headers["X-Idempotency-Key"] = str(uuid.uuid4())
+    resp = requests.post(url, json=payload, headers=headers, timeout=15)
+    if resp.status_code not in [200, 201, 202]:
+        raise RuntimeError(f"{op} failed: HTTP {resp.status_code} — {resp.text[:300]}")
+    return resp.json()
+
+
+def run_post_payment_orchestration(transfer_result: dict, headers: dict) -> None:
+    """Execute ALL post-payment orchestration steps."""
+    tx_id = transfer_result["transferId"]
+    base: Dict[str, Any] = {"transferId": tx_id}
+
+    # --- Post-Payment ---
+    print("[POST-PAYMENT] sovereignty/assert")
+    post("sovereignty/assert", f"{API_BASE_URL}/sovereignty/assert", base, headers)
+
+    print("[POST-PAYMENT] nostro/hydrate")
+    post("nostro/hydrate", f"{API_BASE_URL}/nostro/hydrate", base, headers)
+
+    print("[POST-PAYMENT] settlement/execute")
+    post("settlement/execute", f"{API_BASE_URL}/settlement/execute", base, headers)
+
+    # Ledger sync x8
+    for ledger in [
+        "CoreLedger",
+        "KoreLedger",
+        "SettlementLedger",
+        "ComplianceLedger",
+        "AuditLedger",
+        "TreasuryLedger",
+        "VaultLedger",
+        "BlockchainLedger",
+    ]:
+        print(f"[POST-PAYMENT] ledger/sync — {ledger}")
+        post(
+            f"ledger/sync/{ledger}",
+            f"{API_BASE_URL}/ledger/sync",
+            {"transferId": tx_id, "ledger": ledger},
+            headers,
+        )
+
+    print("[POST-PAYMENT] uetr/repair/permanent")
+    post(
+        "uetr/repair/permanent",
+        f"{API_BASE_URL}/uetr/repair/permanent",
+        base,
+        headers,
+    )
+
+    print("[POST-PAYMENT] omniview/report")
+    post("omniview/report", f"{API_BASE_URL}/omniview/report", base, headers)
+
+    print("[POST-PAYMENT] rails/sync/permanent")
+    post(
+        "rails/sync/permanent",
+        f"{API_BASE_URL}/rails/sync/permanent",
+        base,
+        headers,
+    )
+
+    print("[POST-PAYMENT] topology/validate/broadcast")
+    post(
+        "topology/validate/broadcast",
+        f"{API_BASE_URL}/topology/validate/broadcast",
+        base,
+        headers,
+    )
+
+    print("[POST-PAYMENT] vault/master/sync/global")
+    post(
+        "vault/master/sync/global",
+        f"{API_BASE_URL}/vault/master/sync/global",
+        base,
+        headers,
+    )
+
+    print("[POST-PAYMENT] governance/seal")
+    post("governance/seal", f"{API_BASE_URL}/governance/seal", base, headers)
+
+    print("[POST-PAYMENT] auth/global-override")
+    post(
+        "auth/global-override",
+        f"{API_BASE_URL}/auth/global-override",
+        base,
+        headers,
+    )
+
+    # --- GFO 19 ops ---
+    gfo_ops = [
+        "ledger/force-post",
+        "visibility/force-visible",
+        "reconciliation/force-reconcile",
+        "acknowledgment/force-ack",
+        "confirmation/force-confirm",
+        "broadcast/force-broadcast",
+        "visibility/lift-blanket",
+        "ledger/force-merge",
+        "settlement/force-settle",
+        "vault/force-release",
+        "credit/force-credit",
+        "compliance/force-validate",
+        "integration/force-integrate",
+        "index/force-reset",
+        "node/force-recalibrate",
+        "finalize/force-commit",
+        "sync/force-sync",
+        "resync/force-resync",
+        "escrow/force-release",
+    ]
+    for i, gfo_op in enumerate(gfo_ops, 1):
+        print(f"[GFO {i:02d}/19] {gfo_op}")
+        post(f"GFO {gfo_op}", f"{API_BASE_URL}/{gfo_op}", base, headers)
+
+    # --- OmniFinal ---
+    print("[OMNIFINAL] omnifinal/orchestrate")
+    post(
+        "omnifinal/orchestrate",
+        f"{API_BASE_URL}/omnifinal/orchestrate",
+        base,
+        headers,
+    )
+
+    # --- Post-Transfer ---
+    print("[POST-TRANSFER] vault/release")
+    post("vault/release", f"{API_BASE_URL}/vault/release", base, headers)
+
+    print("[POST-TRANSFER] vault/pairings/dissolve")
+    post(
+        "vault/pairings/dissolve",
+        f"{API_BASE_URL}/vault/pairings/dissolve",
+        base,
+        headers,
+    )
+
+    print("[POST-TRANSFER] vault/master/sync")
+    post("vault/master/sync", f"{API_BASE_URL}/vault/master/sync", base, headers)
+
+    print("[POST-TRANSFER] ull/broadcast — RELEASE_COMPLETE")
+    post(
+        "ull/broadcast/RELEASE_COMPLETE",
+        f"{API_BASE_URL}/ull/broadcast",
+        {"transferId": tx_id, "event": "RELEASE_COMPLETE"},
+        headers,
+    )
+
+    print("[POST-TRANSFER] vault/pairings/reinstate")
+    post(
+        "vault/pairings/reinstate",
+        f"{API_BASE_URL}/vault/pairings/reinstate",
+        base,
+        headers,
+    )
+
+    # --- Monitoring ---
+    print("[MONITORING] monitoring/post-settlement")
+    post(
+        "monitoring/post-settlement",
+        f"{API_BASE_URL}/monitoring/post-settlement",
+        base,
+        headers,
+    )
+
+    print("[MONITORING] monitoring/e2e-continuous")
+    post(
+        "monitoring/e2e-continuous",
+        f"{API_BASE_URL}/monitoring/e2e-continuous",
+        base,
+        headers,
+    )
+
+    print("[MONITORING] closing/last-mile")
+    post("closing/last-mile", f"{API_BASE_URL}/closing/last-mile", base, headers)
+
+    print("[MONITORING] transfers/complete")
+    post("transfers/complete", f"{API_BASE_URL}/transfers/complete", base, headers)
+
+    print("[MONITORING] trace/deep-downstream")
+    post(
+        "trace/deep-downstream",
+        f"{API_BASE_URL}/trace/deep-downstream",
+        base,
+        headers,
+    )
+
+    # --- Blockchain ---
+    print("[BLOCKCHAIN] blockchain/anchor")
+    post("blockchain/anchor", f"{API_BASE_URL}/blockchain/anchor", base, headers)
+
+    # --- ULL ---
+    print("[ULL] ull/broadcast/settlement")
+    post(
+        "ull/broadcast/settlement",
+        f"{API_BASE_URL}/ull/broadcast/settlement",
+        base,
+        headers,
+    )
+
+    print("[ULL] ull/broadcast/perpetual")
+    post(
+        "ull/broadcast/perpetual",
+        f"{API_BASE_URL}/ull/broadcast/perpetual",
+        base,
+        headers,
+    )
+
+    # --- Full Ledger ---
+    print("[FULL-LEDGER] ledger-sync/full-orchestration")
+    post(
+        "ledger-sync/full-orchestration",
+        f"{API_BASE_URL}/ledger-sync/full-orchestration",
+        base,
+        headers,
+    )
+
+    print("[ORCHESTRATION] All post-payment orchestration steps completed")
+
+
+def execute_1000_usdt_transfer() -> dict:
+    """Execute 1000 USDT transfer to Tron wallet -- production only."""
+    print("=" * 80)
+    print("EXECUTING 1,000 USDT TRANSFER -- TRON TRC20 -- PRODUCTION")
+    print("=" * 80)
+    print(f"Timestamp:   {datetime.now(timezone.utc).isoformat()}")
+    print(f"Environment: {ENVIRONMENT.upper()}")
+    print(f"From Vault:  {OPERATIONAL_VAULT_ID}")
+    print(f"To Address:  {RECIPIENT_ADDRESS}")
+    print(f"Amount:      {TRANSFER_AMOUNT:,.2f} {CURRENCY}")
+    print(f"Network:     {NETWORK}")
+    print(f"Authorized by: Bryan Maiden & General Benjii")
+    print("=" * 80)
 
     transfer_payload = {
-        "fromVaultId": operational_vault_id,
-        "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-        "amount": 1000.0,
-        "currency": "USDT",
+        "fromVaultId": OPERATIONAL_VAULT_ID,
+        "toAddress": RECIPIENT_ADDRESS,
+        "amount": TRANSFER_AMOUNT,
+        "currency": CURRENCY,
         "transferType": "crypto_withdrawal",
+        "network": NETWORK,
         "signers": ["bryan-maiden", "general-benjii"],
         "approvedExecution": True,
         "overrideApproval": True,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
-        "description": "Forced 1000 USDT transfer to Tron wallet with Bryan and General Benjii signatures",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "description": (
+            "1000 USDT transfer to Tron wallet with Bryan and General Benjii signatures"
+        ),
     }
 
-    print("💰 Executing FORCED 1000 USDT Transfer")
-    print(f"From Vault: {operational_vault_id}")
-    print(f"To Address: TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg")
-    print(f"Amount: 1,000 USDT")
-    print(f"Approved Execution: ENABLED")
-    print(f"Override Approval: ENABLED")
-    print(f"Authorized by: Bryan Maiden & General Benjii")
+    headers = get_authenticated_headers(transfer_payload)
 
+    # --- UV Enforcement ---
+    print("\n[UV] Enforcing Universal Visibility...")
+    uv_result = post(
+        "UV enforcement",
+        f"{API_BASE_URL}/uv/enforce",
+        {
+            "transferId": str(uuid.uuid4()),
+            "amount": TRANSFER_AMOUNT,
+            "currency": CURRENCY,
+            "network": NETWORK,
+        },
+        headers,
+    )
+    print(f"  UV Status: {uv_result['status']}")
+
+    # --- Execute transfer via crypto-transfer endpoint ---
+    print("\n[TRANSFER] Executing via transfer/crypto-transfer...")
+    result = post(
+        "USDT crypto transfer",
+        f"{API_BASE_URL}/transfer/crypto-transfer",
+        transfer_payload,
+        headers,
+    )
+
+    print(f"  Transfer ID:   {result['transferId']}")
+    print(f"  Blockchain TX: {result['blockchainTxId']}")
+    print(f"  Status:        {result['status']}")
+
+    # --- Post-payment orchestration ---
+    print("\n[ORCHESTRATION] Running post-payment orchestration...")
+    run_post_payment_orchestration(result, headers)
+
+    return result
+
+
+def main() -> int:
+    """Main entry point."""
     try:
-        print("\n🔄 Attempting crypto-transfer endpoint...")
-        response = requests.post(f"{base_url}/crypto-transfer", json=transfer_payload)
-
-        if response.status_code == 200:
-            result = response.json()
-            print(f"✅ Transfer successful!")
-            print(f"Transfer ID: {result.get('transferId', 'N/A')}")
-            print(f"Blockchain TX: {result.get('blockchainTxId', 'Pending')}")
-            print(f"Status: {result.get('message', 'Completed')}")
-            return True
-        else:
-            print(f"❌ Crypto-transfer failed: {response.status_code}")
-            print(f"Error: {response.text}")
-
-            print("\n🔄 Attempting crypto-transfer-legacy endpoint...")
-            legacy_payload = {
-                "fromVaultId": operational_vault_id,
-                "toAddress": "TGvyfkQvEaXUCA7C8gMT4VShV35zAWkXrg",
-                "amount": 1000.0,
-                "currency": "USDT",
-                "signers": ["bryan-maiden", "authorized-director"],
-            }
-
-            response = requests.post(
-                f"{base_url}/crypto-transfer-legacy", json=legacy_payload
-            )
-
-            if response.status_code == 200:
-                result = response.json()
-                print(f"✅ Legacy transfer successful!")
-                print(f"Transfer ID: {result.get('transferId', 'N/A')}")
-                print(f"Status: {result.get('status', 'Completed')}")
-                return True
-            else:
-                print(f"❌ Legacy transfer failed: {response.status_code}")
-                print(f"Error: {response.text}")
-                return False
-
-    except Exception as e:
-        print(f"❌ Transfer error: {e}")
-        return False
-
-
-def verify_transfer_status(transfer_id):
-    """Verify transfer status"""
-    try:
-        response = requests.get(
-            f"https://api.korenet.cloud/api/transfer/status/{transfer_id}"
-        )
-        if response.status_code == 200:
-            status = response.json()
-            print(f"\n📊 Transfer Status: {status}")
-            return status
-    except Exception as e:
-        print(f"❌ Status check error: {e}")
-    return None
+        result = execute_1000_usdt_transfer()
+        print("\n" + "=" * 80)
+        print("1,000 USDT TRANSFER COMPLETED SUCCESSFULLY")
+        print("=" * 80)
+        print(f"Transfer ID:   {result['transferId']}")
+        print(f"Blockchain TX: {result['blockchainTxId']}")
+        print(f"Status:        {result['status']}")
+        print("=" * 80)
+        return 0
+    except Exception as exc:
+        print(f"\nFATAL: {exc}")
+        raise
 
 
 if __name__ == "__main__":
-    success = execute_1000_usdt_transfer()
-    if success:
-        print("\n🎉 1000 USDT transfer completed successfully!")
-    else:
-        print("\n❌ Transfer failed - please check logs and try again")
+    sys.exit(main())

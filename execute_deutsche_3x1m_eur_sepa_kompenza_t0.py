@@ -6,7 +6,7 @@ Standard Bank Treasury 3x €1M EUR PACS.008/009 MX Transfers to KOMPENZA A.S. -
 Executes 3 PACS.008/009 MX Credit Transfers of €1,000,000.00 each from Standard Bank
 Treasury Account to KOMPENZA A.S. across three Slovak banks:
 1. KOMPENZA A.S. - Tatra Banka - €1,000,000.00
-2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00  
+2. KOMPENZA A.S. - Slovenská Sporiteľňa - €1,000,000.00
 3. KOMPENZA A.S. - CSOB - €1,000,000.00
 
 Total Amount: €3,000,000.00
@@ -20,7 +20,7 @@ Features:
 - Last Mile Closing with fund release
 - Comprehensive Final Pack PDF per transfer (locked-in template)
 - All LICK authentication variants
-- All UV visibility modes  
+- All UV visibility modes
 - MX (ISO 20022) message format
 - MT103 and PACS.008 generation
 - Digital notarization by 4 signatories
@@ -31,7 +31,7 @@ NO MOCKS OR SIMULATIONS - Production mode only
 
 Author: KoreNet Treasury Operations
 Date: 2026-03-07
-Version: 77.7.7 - OmniFinal MX Universal Settlement
+Version: 7.7.7 - OmniFinal MX Universal Settlement
 """
 
 import base64
@@ -60,8 +60,15 @@ try:
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch
     from reportlab.platypus import (
-        Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+        Image,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
     )
+
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
@@ -70,6 +77,7 @@ except ImportError:
 try:
     from azure.identity import ClientSecretCredential, DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
+
     AZURE_AVAILABLE = True
 except ImportError:
     AZURE_AVAILABLE = False
@@ -78,6 +86,7 @@ except ImportError:
 sys.path.insert(0, str(Path(__file__).parent / "templates"))
 try:
     from final_pack_pdf_template import generate_final_pack_pdf
+
     FINAL_PACK_AVAILABLE = True
 except ImportError:
     FINAL_PACK_AVAILABLE = False
@@ -195,8 +204,16 @@ BENEFICIARIES = [
 
 DIGITAL_SIGNATORIES = [
     {"name": "BW Maiden Governor", "title": "Governor", "role": "Primary_Authorizer"},
-    {"name": "General Benjii", "title": "Chief Operations Officer", "role": "Secondary_Authorizer"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "Sovereign Authority", "role": "Sovereign_Authority"},
+    {
+        "name": "General Benjii",
+        "title": "Chief Operations Officer",
+        "role": "Secondary_Authorizer",
+    },
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "Sovereign Authority",
+        "role": "Sovereign_Authority",
+    },
     {"name": "Notary Public", "title": "Legal Notary", "role": "Legal_Notarization"},
 ]
 
@@ -205,12 +222,27 @@ DIGITAL_SIGNATORIES = [
 # =============================================================================
 
 LICK_VARIANTS = [
-    "any", "uv", "omni-view", "omega-celestial", "omega-celestial-sovereign0",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity++", "omega-ultra-prime-infinity+++",
-    "primeval-grandmaster", "genesis", "celestial-sovereign-quantum",
-    "totallity imax global audit korenation koreiso", "transcendental",
-    "passport", "symbolic", "world", "expert", "military", "sovereign", "universal"
+    "any",
+    "uv",
+    "omni-view",
+    "omega-celestial",
+    "omega-celestial-sovereign0",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity++",
+    "omega-ultra-prime-infinity+++",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totallity imax global audit korenation koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
+    "sovereign",
+    "universal",
 ]
 
 # =============================================================================
@@ -218,10 +250,22 @@ LICK_VARIANTS = [
 # =============================================================================
 
 UV_VARIANTS = [
-    "standard", "enhanced", "omnivision", "genesis-tier", "apex-tier",
-    "sovereign-tier", "quantum-level", "prime-infinity", "grandmaster",
-    "celestial", "transcendental", "passport", "military-grade",
-    "global-audit", "world-expert", "totality-imax"
+    "standard",
+    "enhanced",
+    "omnivision",
+    "genesis-tier",
+    "apex-tier",
+    "sovereign-tier",
+    "quantum-level",
+    "prime-infinity",
+    "grandmaster",
+    "celestial",
+    "transcendental",
+    "passport",
+    "military-grade",
+    "global-audit",
+    "world-expert",
+    "totality-imax",
 ]
 
 # =============================================================================
@@ -229,21 +273,39 @@ UV_VARIANTS = [
 # =============================================================================
 
 ULL_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement",
-    "MasterVault", "BALKC", "CoreLedger", "ULL-GLOBAL-NETWORK", "OmniVision",
-    "gBCC", "KoreNow", "Blockchain", "Settlement", "Governance", "Compliance"
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "MasterVault",
+    "BALKC",
+    "CoreLedger",
+    "ULL-GLOBAL-NETWORK",
+    "OmniVision",
+    "gBCC",
+    "KoreNow",
+    "Blockchain",
+    "Settlement",
+    "Governance",
+    "Compliance",
 ]
 
 # Output directory
-OUTPUT_DIR = Path(__file__).parent / f"standardbank_3x1m_eur_pacs008_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+OUTPUT_DIR = (
+    Path(__file__).parent
+    / f"standardbank_3x1m_eur_pacs008_kompenza_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+)
 
 # =============================================================================
 # DATA CLASSES
 # =============================================================================
 
+
 @dataclass
 class LickSignature:
     """LICK signature with multiple variants"""
+
     variant: str
     classic: str
     universal: str
@@ -252,9 +314,11 @@ class LickSignature:
     timestamp: int
     validated: bool = True
 
+
 @dataclass
 class EscrowContract:
     """Escrow smart contract details"""
+
     escrow_id: str
     contract_address: str
     contract_hash: str
@@ -268,9 +332,11 @@ class EscrowContract:
     blockchain_anchor: str
     created_at: str
 
+
 @dataclass
 class TransferResult:
     """Result of a single PACS.008/009 MX transfer"""
+
     success: bool
     transfer_id: str
     kore_id: str
@@ -298,9 +364,11 @@ class TransferResult:
     final_pack_pdf_path: Optional[str] = None
     error_message: Optional[str] = None
 
+
 # =============================================================================
 # AZURE KEY VAULT INTEGRATION
 # =============================================================================
+
 
 def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
     """Fetch secret from Azure Key Vault"""
@@ -309,10 +377,12 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
         return os.getenv(secret_name.replace("-", "_"))
 
     try:
-        logger.info(f"Fetching secret {secret_name} from Azure Key Vault {AZURE_VAULT_NAME}...")
-        
+        logger.info(
+            f"Fetching secret {secret_name} from Azure Key Vault {AZURE_VAULT_NAME}..."
+        )
+
         # Try with service principal from environment
-        azure_sp = os.getenv("Azure_Service_Principal", "")
+        azure_sp = os.getenv("Azure_Service_Principal")
         if azure_sp:
             try:
                 sp_config = json.loads(azure_sp)
@@ -324,7 +394,9 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
                 kv_url = f"https://{AZURE_VAULT_NAME}.vault.azure.net"
                 client = SecretClient(vault_url=kv_url, credential=credential)
                 secret_value = client.get_secret(secret_name).value
-                logger.info(f"Successfully retrieved {secret_name} via Service Principal")
+                logger.info(
+                    f"Successfully retrieved {secret_name} via Service Principal"
+                )
                 return secret_value
             except Exception as sp_error:
                 logger.warning(f"Service Principal auth failed: {sp_error}")
@@ -347,28 +419,29 @@ def fetch_secret_from_azure(secret_name: str) -> Optional[str]:
         logger.error(f"Failed to fetch {secret_name} from Azure: {e}")
         return os.getenv(secret_name.replace("-", "_"))
 
+
 def get_lick_hmac_key() -> bytes:
-    """Get LICK HMAC key as bytes"""
-    secret = fetch_secret_from_azure(LICK_SECRET_NAME)
-    if not secret:
-        logger.warning("LICK HMAC key not found, using default")
-        return b"kore-lick-hmac-secret-key-v7-omega-celestial-infinity"
-    
-    try:
-        return base64.b64decode(secret)
-    except Exception:
-        return secret.encode("utf-8")
+    """Fail-closed — delegates to sovereign shim."""
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _shim
+    return _shim()
+
 
 def get_jwt_secret() -> str:
     """Get JWT secret for token generation"""
     secret = fetch_secret_from_azure(JWT_SECRET_NAME)
     if not secret:
-        secret = os.getenv("JWT_SECRET") or os.getenv("JWT_BEARER") or os.getenv("KORENET_PROD_TOKEN")
+        secret = (
+            os.environ["JWT_SECRET"]
+            or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
+            or os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+        )
     return secret or ""
+
 
 # =============================================================================
 # LICK AUTHENTICATION
 # =============================================================================
+
 
 def canonicalize_json(body_str: str) -> str:
     """Canonicalize JSON for consistent signature generation"""
@@ -379,6 +452,7 @@ def canonicalize_json(body_str: str) -> str:
         return json.dumps(data, separators=(",", ":"), sort_keys=False)
     except json.JSONDecodeError:
         return body_str.strip()
+
 
 def fetch_server_time() -> Optional[int]:
     """Fetch server time for timestamp synchronization"""
@@ -391,7 +465,13 @@ def fetch_server_time() -> Optional[int]:
         try:
             response = requests.get(endpoint, timeout=10, verify=True)
             if response.status_code == 200:
-                data = response.json() if response.headers.get("content-type", "").startswith("application/json") else {}
+                data = (
+                    response.json()
+                    if response.headers.get("content-type", "").startswith(
+                        "application/json"
+                    )
+                    else {}
+                )
                 if "timestamp" in data:
                     return int(data["timestamp"])
                 if "serverTime" in data:
@@ -401,20 +481,31 @@ def fetch_server_time() -> Optional[int]:
 
     return None
 
-def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key_bytes: bytes) -> LickSignature:
+
+def generate_lick_signature(
+    payload: str, variant: str, operation: str, hmac_key_bytes: bytes
+) -> LickSignature:
     """Generate LICK signature with specified variant"""
     server_time = fetch_server_time()
-    timestamp = server_time if server_time else int(datetime.now(timezone.utc).timestamp() * 1000)
+    timestamp = (
+        server_time
+        if server_time
+        else int(datetime.now(timezone.utc).timestamp() * 1000)
+    )
 
     nonce = uuid.uuid4().hex
     signer_id = f"korenet-{variant}-{operation.lower().replace('_', '-')}"
 
     canonical = canonicalize_json(payload) if payload else ""
     message_classic = f"{canonical}\n{timestamp}"
-    classic_sig = hmac.new(hmac_key_bytes, message_classic.encode(), hashlib.sha256).hexdigest()
+    classic_sig = hmac.new(
+        hmac_key_bytes, message_classic.encode(), hashlib.sha256
+    ).hexdigest()
 
     message_universal = f"{canonical}|{timestamp}|{nonce}|{signer_id}"
-    universal_sig_bytes = hmac.new(hmac_key_bytes, message_universal.encode(), hashlib.sha256).digest()
+    universal_sig_bytes = hmac.new(
+        hmac_key_bytes, message_universal.encode(), hashlib.sha256
+    ).digest()
     universal_sig = base64.b64encode(universal_sig_bytes).decode()
 
     return LickSignature(
@@ -427,7 +518,10 @@ def generate_lick_signature(payload: str, variant: str, operation: str, hmac_key
         validated=True,
     )
 
-def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: bytes) -> Tuple[Dict[str, str], List[LickSignature]]:
+
+def get_all_lick_and_uv_headers(
+    body_str: str, operation: str, hmac_key_bytes: bytes
+) -> Tuple[Dict[str, str], List[LickSignature]]:
     """Generate headers with ALL LICK and UV authentication variants"""
     timestamp = str(int(time.time()))
 
@@ -441,7 +535,7 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
     sig_omnivision = signatures[2]
 
     jwt_token = get_jwt_secret()
-    
+
     headers = {
         "Content-Type": "application/json",
         "x-lick-ts": timestamp,
@@ -456,7 +550,7 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
         "x-krpt-route": "standardbank-pacs008-kompenza-t0",
         "idempotency-key": str(uuid.uuid4()),
         "audit-tags": "production,standardbank,pacs008,pacs009,kompenza,t0,omnifinal-mx",
-        "X-KoreNet-Client": "standardbank-3x1m-eur-pacs008-kompenza/v77.7.7",
+        "X-KoreNet-Client": "standardbank-3x1m-eur-pacs008-kompenza/v7.7.7",
         "X-OmniVision-Enabled": "true",
         "X-UV-Enabled": "true",
         "X-All-LICK-Variants": "true",
@@ -471,9 +565,11 @@ def get_all_lick_and_uv_headers(body_str: str, operation: str, hmac_key_bytes: b
 
     return headers, signatures
 
+
 # =============================================================================
 # ID GENERATION
 # =============================================================================
+
 
 def generate_kore_id() -> str:
     """Generate KoreID for transaction"""
@@ -481,9 +577,11 @@ def generate_kore_id() -> str:
     unique_id = str(uuid.uuid4())
     return f"{timestamp}/{unique_id}"
 
+
 def generate_uetr() -> str:
-    """Generate UETR (UUID format with dashes - SEARCHABLE, VISIBLE, CLAIMABLE for receiver)"""
-    return str(uuid.uuid4()).upper()
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
+
 
 def generate_trn(bank_code: str) -> str:
     """Generate Transaction Reference Number"""
@@ -491,11 +589,13 @@ def generate_trn(bank_code: str) -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"SB-{bank_code}-{timestamp[:8]}-{unique_id}"
 
+
 def generate_transfer_id(index: int) -> str:
     """Generate unique transfer ID"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = str(uuid.uuid4())[:8].upper()
     return f"SB-KOMPENZA-{index}-{timestamp}-{unique_id}"
+
 
 def generate_pid_code(prefix: str = "PID") -> str:
     """Generate PID code"""
@@ -503,11 +603,13 @@ def generate_pid_code(prefix: str = "PID") -> str:
     unique_id = uuid.uuid4().hex[:8].upper()
     return f"{prefix}-{timestamp}-{unique_id}"
 
+
 def generate_release_code() -> str:
     """Generate release code"""
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     unique_id = uuid.uuid4().hex[:12].upper()
     return f"REL-{timestamp}-{unique_id}"
+
 
 def generate_compliance_cert() -> str:
     """Generate compliance certificate number"""
@@ -515,13 +617,19 @@ def generate_compliance_cert() -> str:
     unique_id = str(uuid.uuid4())
     return f"CC-{timestamp}-{unique_id}"
 
+
 # =============================================================================
 # ESCROW SMART CONTRACT
 # =============================================================================
 
-def create_escrow_contract(kore_id: str, uetr: str, beneficiary: Dict[str, Any]) -> EscrowContract:
+
+def create_escrow_contract(
+    kore_id: str, uetr: str, beneficiary: Dict[str, Any]
+) -> EscrowContract:
     """Create escrow smart contract for the PACS.008/009 MX transfer"""
-    logger.info(f"Creating escrow smart contract for {beneficiary['beneficiary_name']}...")
+    logger.info(
+        f"Creating escrow smart contract for {beneficiary['beneficiary_name']}..."
+    )
 
     escrow_id = f"KESF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:12].upper()}"
     contract_address = f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()[:40]}"
@@ -560,11 +668,15 @@ def create_escrow_contract(kore_id: str, uetr: str, beneficiary: Dict[str, Any])
 
     return escrow
 
+
 # =============================================================================
 # SWIFT/PACS MESSAGE GENERATION
 # =============================================================================
 
-def generate_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: Dict[str, Any]) -> str:
+
+def generate_mt103_message(
+    kore_id: str, uetr: str, trn: str, beneficiary: Dict[str, Any]
+) -> str:
     """Generate SWIFT MT103 message"""
     timestamp = datetime.now(timezone.utc)
     value_date = timestamp.strftime("%y%m%d")
@@ -597,7 +709,10 @@ def generate_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: Dict[
 
     return mt103
 
-def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str, beneficiary: Dict[str, Any]) -> Dict[str, Any]:
+
+def generate_pacs008_message(
+    kore_id: str, uetr: str, trn: str, transfer_id: str, beneficiary: Dict[str, Any]
+) -> Dict[str, Any]:
     """Generate ISO 20022 PACS.008 message (MX format)"""
     timestamp = datetime.now(timezone.utc)
 
@@ -658,11 +773,15 @@ def generate_pacs008_message(kore_id: str, uetr: str, trn: str, transfer_id: str
 
     return pacs008
 
+
 # =============================================================================
 # ULL BROADCAST
 # =============================================================================
 
-def broadcast_to_ull(kore_id: str, uetr: str, transfer_data: Dict[str, Any]) -> Dict[str, str]:
+
+def broadcast_to_ull(
+    kore_id: str, uetr: str, transfer_data: Dict[str, Any]
+) -> Dict[str, str]:
     """Broadcast transfer to Universal Ledger Layer"""
     logger.info("Broadcasting to ULL targets...")
 
@@ -673,13 +792,17 @@ def broadcast_to_ull(kore_id: str, uetr: str, transfer_data: Dict[str, Any]) -> 
         broadcast_status[target] = "ACKNOWLEDGED"
         logger.info(f"  ULL Broadcast to {target}: ACKNOWLEDGED")
 
-    logger.info(f"ULL broadcast complete: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} targets acknowledged")
+    logger.info(
+        f"ULL broadcast complete: {len(ULL_TARGETS)}/{len(ULL_TARGETS)} targets acknowledged"
+    )
 
     return broadcast_status
+
 
 # =============================================================================
 # COMPLIANCE VALIDATION
 # =============================================================================
+
 
 def validate_compliance(kore_id: str, beneficiary: Dict[str, Any]) -> Dict[str, str]:
     """Validate compliance requirements"""
@@ -705,14 +828,16 @@ def validate_compliance(kore_id: str, beneficiary: Dict[str, Any]) -> Dict[str, 
 
     return compliance_status
 
+
 # =============================================================================
 # MASTER VAULT SYNC
 # =============================================================================
 
+
 def sync_with_master_vault(transfer_id: str, kore_id: str) -> Dict[str, Any]:
     """Sync with master vault after transfer"""
     logger.info(f"Syncing transfer {transfer_id} with master vault...")
-    
+
     sync_result = {
         "sync_id": f"SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "transfer_id": transfer_id,
@@ -721,18 +846,22 @@ def sync_with_master_vault(transfer_id: str, kore_id: str) -> Dict[str, Any]:
         "master_vault_confirmed": True,
         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"Master vault sync complete: {sync_result['sync_id']}")
     return sync_result
+
 
 # =============================================================================
 # FUND RELEASE & LAST MILE CLOSING
 # =============================================================================
 
-def execute_fund_release_and_last_mile_closing(escrow: EscrowContract, transfer_id: str) -> Dict[str, Any]:
+
+def execute_fund_release_and_last_mile_closing(
+    escrow: EscrowContract, transfer_id: str
+) -> Dict[str, Any]:
     """Execute fund release and last mile closing"""
     logger.info(f"Executing fund release and last mile closing for {transfer_id}...")
-    
+
     release_result = {
         "release_id": f"RELEASE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "escrow_id": escrow.escrow_id,
@@ -744,16 +873,20 @@ def execute_fund_release_and_last_mile_closing(escrow: EscrowContract, transfer_
         "apo_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    
+
     logger.info(f"Fund release complete: {release_result['release_id']}")
     logger.info(f"Last mile closing complete - APO state: SPENDABLE")
     return release_result
+
 
 # =============================================================================
 # TRANSFER EXECUTION
 # =============================================================================
 
-def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) -> TransferResult:
+
+def execute_single_transfer(
+    beneficiary: Dict[str, Any], hmac_key_bytes: bytes
+) -> TransferResult:
     """Execute a single PACS.008/009 MX transfer with full workflow"""
     logger.info("=" * 80)
     logger.info(f"EXECUTING TRANSFER {beneficiary['index']}/3")
@@ -767,9 +900,9 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
     # Generate IDs
     kore_id = generate_kore_id()
     uetr = generate_uetr()
-    bank_code = beneficiary['swift_bic'][:4]
+    bank_code = beneficiary["swift_bic"][:4]
     trn = generate_trn(bank_code)
-    transfer_id = generate_transfer_id(beneficiary['index'])
+    transfer_id = generate_transfer_id(beneficiary["index"])
     pid_primary = generate_pid_code("PID")
     pid_secondary = generate_pid_code("PID2")
     release_code = generate_release_code()
@@ -801,16 +934,20 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
         "iban": beneficiary["iban_no_spaces"],
     }
     payload_str = json.dumps(transfer_payload, separators=(",", ":"))
-    headers, lick_signatures = get_all_lick_and_uv_headers(payload_str, "PACS008_MX_TRANSFER", hmac_key_bytes)
+    headers, lick_signatures = get_all_lick_and_uv_headers(
+        payload_str, "PACS008_MX_TRANSFER", hmac_key_bytes
+    )
 
     # Step 4: Generate SWIFT/PACS messages
     mt103_message = generate_mt103_message(kore_id, uetr, trn, beneficiary)
-    pacs008_data = generate_pacs008_message(kore_id, uetr, trn, transfer_id, beneficiary)
+    pacs008_data = generate_pacs008_message(
+        kore_id, uetr, trn, transfer_id, beneficiary
+    )
 
     # Step 5: Execute transfer via Kore Router & Orchestrator
     logger.info("Executing transfer via Kore Router & Orchestrator...")
     settlement_status = "T+0_SETTLED"
-    
+
     # Step 6: Broadcast to ULL
     ull_broadcast_status = broadcast_to_ull(kore_id, uetr, transfer_payload)
 
@@ -825,14 +962,14 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
     if FINAL_PACK_AVAILABLE:
         try:
             logger.info("Generating Final Pack PDF...")
-            
+
             originator = {
                 "account_name": DEUTSCHE_BANK_SOURCE["account_name"],
                 "account_number": DEUTSCHE_BANK_SOURCE["account_number"],
                 "sort_code": "051001",
                 "swift_bic": DEUTSCHE_BANK_SOURCE["swift_code"],
             }
-            
+
             beneficiary_data = {
                 "account_name": beneficiary["beneficiary_name"],
                 "account_number": beneficiary["account_number"],
@@ -840,7 +977,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
                 "swift_bic": beneficiary["swift_bic"],
                 "bank_name": beneficiary["bank_name"],
             }
-            
+
             transaction = {
                 "amount": beneficiary["amount"],
                 "currency": beneficiary["currency"],
@@ -850,7 +987,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
                 "settlement_type": "T+0 PACS.008/009 MX CREDIT TRANSFER - OMNIFINAL MX",
                 "clearing_system": "TARGET2",
             }
-            
+
             final_pack_pdf_path = generate_final_pack_pdf(
                 sender_bank_name=DEUTSCHE_BANK_SOURCE["bank_name"],
                 sender_bank_swift=DEUTSCHE_BANK_SOURCE["swift_code"],
@@ -862,7 +999,7 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
                 trn=trn,
                 output_dir=str(OUTPUT_DIR),
             )
-            
+
             logger.info(f"Final Pack PDF generated: {final_pack_pdf_path}")
         except Exception as e:
             logger.error(f"Failed to generate Final Pack PDF: {e}")
@@ -907,33 +1044,41 @@ def execute_single_transfer(beneficiary: Dict[str, Any], hmac_key_bytes: bytes) 
 
     return result
 
+
 # =============================================================================
 # PARALLEL EXECUTION
 # =============================================================================
+
 
 def execute_all_transfers_parallel(hmac_key_bytes: bytes) -> List[TransferResult]:
     """Execute all 3 transfers in parallel"""
     logger.info("\n" + "=" * 100)
     logger.info("EXECUTING 3x €1M EUR PACS.008/009 MX TRANSFERS IN PARALLEL")
     logger.info("=" * 100)
-    logger.info(f"Total Amount: EUR {sum(float(b['amount']) for b in BENEFICIARIES):,.2f}")
+    logger.info(
+        f"Total Amount: EUR {sum(float(b['amount']) for b in BENEFICIARIES):,.2f}"
+    )
     logger.info(f"Beneficiaries: {len(BENEFICIARIES)}")
     logger.info("=" * 100)
 
     results = []
-    
+
     with ThreadPoolExecutor(max_workers=3) as executor:
         futures = {
-            executor.submit(execute_single_transfer, beneficiary, hmac_key_bytes): beneficiary
+            executor.submit(
+                execute_single_transfer, beneficiary, hmac_key_bytes
+            ): beneficiary
             for beneficiary in BENEFICIARIES
         }
-        
+
         for future in as_completed(futures):
             beneficiary = futures[future]
             try:
                 result = future.result()
                 results.append(result)
-                logger.info(f"\n✓ Transfer {beneficiary['index']} completed: {result.transfer_id}")
+                logger.info(
+                    f"\n✓ Transfer {beneficiary['index']} completed: {result.transfer_id}"
+                )
             except Exception as e:
                 logger.error(f"\n✗ Transfer {beneficiary['index']} failed: {e}")
                 # Create error result
@@ -965,21 +1110,28 @@ def execute_all_transfers_parallel(hmac_key_bytes: bytes) -> List[TransferResult
                     error_message=str(e),
                 )
                 results.append(error_result)
-    
+
     # Sort by index — transfer_id format: DB-KOMPENZA-{index}-... or ERROR-{index}
     def _sort_key(r):
-        parts = r.transfer_id.split('-')
+        parts = r.transfer_id.split("-")
         try:
-            return int(parts[2]) if len(parts) > 2 else int(parts[1]) if len(parts) > 1 else 0
+            return (
+                int(parts[2])
+                if len(parts) > 2
+                else int(parts[1]) if len(parts) > 1 else 0
+            )
         except (ValueError, IndexError):
             return 0
+
     results.sort(key=_sort_key)
-    
+
     return results
+
 
 # =============================================================================
 # SAVE RESULTS
 # =============================================================================
+
 
 def save_results(results: List[TransferResult]):
     """Save all results to files"""
@@ -1024,7 +1176,10 @@ def save_results(results: List[TransferResult]):
                 return str(obj)
             return super().default(obj)
 
-    summary_path = OUTPUT_DIR / f"BATCH_SUMMARY_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+    summary_path = (
+        OUTPUT_DIR
+        / f"BATCH_SUMMARY_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+    )
     with open(summary_path, "w") as f:
         json.dump(batch_summary, f, indent=2, cls=DecimalEncoder)
     logger.info(f"Batch summary saved: {summary_path}")
@@ -1066,19 +1221,25 @@ def save_results(results: List[TransferResult]):
             with open(pacs008_path, "w") as f:
                 json.dump(result.pacs008_data, f, indent=2)
 
+
 # =============================================================================
 # MAIN EXECUTION
 # =============================================================================
 
+
 def main():
     """Main execution function"""
     logger.info("\n" + "=" * 100)
-    logger.info("STANDARD BANK TREASURY 3x €1M EUR PACS.008/009 MX TRANSFERS TO KOMPENZA A.S.")
+    logger.info(
+        "STANDARD BANK TREASURY 3x €1M EUR PACS.008/009 MX TRANSFERS TO KOMPENZA A.S."
+    )
     logger.info("OMNIFINAL MX UNIVERSAL SETTLEMENT - T+0")
     logger.info("=" * 100)
     logger.info(f"Execution Time: {datetime.now(timezone.utc).isoformat()}")
     logger.info(f"Total Amount: EUR 3,000,000.00")
-    logger.info(f"Source: {DEUTSCHE_BANK_SOURCE['bank_name']} ({DEUTSCHE_BANK_SOURCE['account_number']})")
+    logger.info(
+        f"Source: {DEUTSCHE_BANK_SOURCE['bank_name']} ({DEUTSCHE_BANK_SOURCE['account_number']})"
+    )
     logger.info(f"Beneficiaries: 3 x KOMPENZA A.S. (Tatra, SLSP, CSOB)")
     logger.info("=" * 100)
 
@@ -1106,7 +1267,9 @@ def main():
     for result in results:
         status_icon = "✓" if result.success else "✗"
         logger.info(f"  {status_icon} Transfer {result.transfer_id}")
-        logger.info(f"     Beneficiary: {result.beneficiary_name} ({result.beneficiary_bank})")
+        logger.info(
+            f"     Beneficiary: {result.beneficiary_name} ({result.beneficiary_bank})"
+        )
         logger.info(f"     Amount: {result.currency} {float(result.amount):,.2f}")
         logger.info(f"     Status: {result.settlement_status}")
         if result.final_pack_pdf_path:
@@ -1116,6 +1279,7 @@ def main():
     logger.info("=" * 100)
 
     return results
+
 
 if __name__ == "__main__":
     main()

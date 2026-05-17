@@ -370,7 +370,7 @@ elements.append(Paragraph(f"Audit Trail Hash: {audit_trail['trail_hash']}", norm
 elements.append(Spacer(1, 20))
 
 elements.append(Paragraph("This document is electronically generated and verified by KoreNet Financial Infrastructure", footer_style))
-elements.append(Paragraph("Kore Collective (Pty) Ltd | Registration: 2020/118214/07 | KoreNet v77.7.7", footer_style))
+elements.append(Paragraph("Kore Collective (Pty) Ltd | Registration: 2020/118214/07 | KoreNet v7.7.7", footer_style))
 
 doc.build(elements)
 print(f"  PDF generated: {pdf_path}")

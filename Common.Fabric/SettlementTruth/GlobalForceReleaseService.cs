@@ -17,9 +17,9 @@ namespace Common.Fabric.SettlementTruth
 {
     /// <summary>
     /// Global Force Release Service
-    /// 
+    ///
     /// Executes global force release and global force final release operations across all vaults.
-    /// 
+    ///
     /// RELEASE WORKFLOW:
     /// 1. Release funds from vault
     /// 2. Dissolve vault pairings (excluding preserved accounts)
@@ -27,11 +27,11 @@ namespace Common.Fabric.SettlementTruth
     /// 4. Broadcast to ULL and all systems
     /// 5. Reinstate pairing
     /// 6. Generate comprehensive PDF documentation with release notes
-    /// 
+    ///
     /// PRESERVED ACCOUNTS (excluded from release):
     /// - Investec Nostro Account 50023258486 (SWIFT: IVESZAJJXXX)
     /// - BOC_VALE_LIQUIDITY_BRIDGE (700M capacity)
-    /// 
+    ///
     /// ALL LICK VARIANTS ENABLED (21 total)
     /// ALL UV VARIANTS ENABLED (16 total)
     /// OMNIVISION INTEGRATION
@@ -541,7 +541,7 @@ namespace Common.Fabric.SettlementTruth
             {
                 vaults.Add(new VaultInfo
                 {
-                    VaultId = $"VAULT-{request.KoreId}",
+                    VaultId = $"VAULT-DEFAULT-{request.KoreId}-KORE",
                     VaultType = "STANDARD",
                     AccountNumber = request.AccountNumber ?? ""
                 });
@@ -1024,7 +1024,7 @@ namespace Common.Fabric.SettlementTruth
                         var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                         var payload = $"OVERRIDE|{variant}|{request.KoreId}|{request.Uetr}";
                         var signature = _lickSigner.Sign(payload, ts);
-                        
+
                         if (!string.IsNullOrEmpty(signature))
                         {
                             result.LickVariantsOverridden.Add(variant);
@@ -1154,7 +1154,7 @@ namespace Common.Fabric.SettlementTruth
                 // Step 1: Lift invisibility on all ledgers
                 _logger.LogInformation("Lifting invisibility blank on all ledgers");
                 var ledgerTypes = new[] { "KoreLedger", "CoreLedger", "ULL", "BALKC", "NostroLedger", "EscrowLedger", "SettlementLedger", "BeneficiaryLedger" };
-                
+
                 foreach (var ledger in ledgerTypes)
                 {
                     try

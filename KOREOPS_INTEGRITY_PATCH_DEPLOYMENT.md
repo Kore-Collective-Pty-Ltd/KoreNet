@@ -6,7 +6,7 @@ The KoreOps Full Integrity Patch v1 is a unified patch system that adds SWIFT tr
 
 **Patch Name:** `koreops_full_integrity_patch_v1`
 
-**Version:** 77.7.7
+**Version:** 7.7.7
 
 **Applied To:**
 - korevault.api
@@ -295,16 +295,16 @@ dotnet build Common.Fabric/Common.Fabric.csproj --configuration Release
 
 ```bash
 # Build KoreNet.API image
-docker build -t korenetsacr.azurecr.io/korenet/korenet-api:77.7.7 \
+docker build -t korenetsacr.azurecr.io/korenet/korenet-api:7.7.7 \
   -f KoreNet.API/Dockerfile .
 
 # Build KoreVault.CreditReconciliation image
-docker build -t korenetsacr.azurecr.io/korenet/korevault-credit-reconciliation:77.7.7 \
+docker build -t korenetsacr.azurecr.io/korenet/korevault-credit-reconciliation:7.7.7 \
   -f KoreVault.CreditReconciliation/Dockerfile .
 
 # Push images
-docker push korenetsacr.azurecr.io/korenet/korenet-api:77.7.7
-docker push korenetsacr.azurecr.io/korenet/korevault-credit-reconciliation:77.7.7
+docker push korenetsacr.azurecr.io/korenet/korenet-api:7.7.7
+docker push korenetsacr.azurecr.io/korenet/korevault-credit-reconciliation:7.7.7
 ```
 
 ### Step 4: Deploy to AKS
@@ -318,9 +318,9 @@ cd Infrastructure/helm/korenet-umbrella
 
 helm upgrade --install korenet . \
   --namespace korenet \
-  --set global.version=77.7.7 \
-  --set korenet-api.image.tag=77.7.7 \
-  --set korevault-credit-reconciliation.image.tag=77.7.7 \
+  --set global.version=7.7.7 \
+  --set korenet-api.image.tag=7.7.7 \
+  --set korevault-credit-reconciliation.image.tag=7.7.7 \
   --set korevault-credit-reconciliation.enabled=true \
   --wait --timeout 10m
 
@@ -505,7 +505,7 @@ python3 -c "import hashlib; print(hashlib.sha256(open('/tmp/swift_display_patch_
 ## Support
 
 For issues or questions:
-- **Email:** ops@korenet.cloud
+- **Email:** acbops@korenet.cloud
 - **Documentation:** https://docs.korenet.cloud
 - **Teams:** #koreops-support
 

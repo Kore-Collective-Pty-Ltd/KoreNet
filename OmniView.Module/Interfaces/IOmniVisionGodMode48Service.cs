@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using OmniView.Module.Controllers;
 using OmniView.Module.Models;
 
 namespace OmniView.Module.Interfaces
@@ -11,7 +12,7 @@ namespace OmniView.Module.Interfaces
     /// Provides comprehensive 48-hour visibility windows with mega ultra prime infinity+++ capabilities.
     /// Includes deep trace analysis (hummingbird levels 1-6, sniff sniff levels 1-6),
     /// automated PDF generation, quantum signatures, and celestial layer integration.
-    /// Version 77.7.7 - GLOBALLY ACTIVATED
+    /// Version 7.7.7 - GLOBALLY ACTIVATED
     /// </summary>
     public interface IOmniVisionGodMode48Service
     {
@@ -118,5 +119,17 @@ namespace OmniView.Module.Interfaces
         Task<SovereignVisibilityEnforcementResult> ExecuteSovereignVisibilityEnforcementAsync(
             SovereignVisibilityEnforcementRequest request, 
             CancellationToken ct = default);
+
+        Task<GlobalVaultSyncResult> GlobalSyncAllVaultsAsync(GlobalVaultSyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalMergeSyncResult> GlobalMergeAndSyncAsync(GlobalMergeSyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalCryptoBroadcastResult> GlobalCryptoBroadcastAsync(GlobalCryptoBroadcastRequest request, CancellationToken ct = default);
+
+        Task<GlobalCardRepairResult> GlobalCardRepairAsync(GlobalCardRepairRequest request, CancellationToken ct = default);
+
+        Task<GlobalKipResyncResult> GlobalKipResyncAsync(GlobalKipResyncRequest request, CancellationToken ct = default);
+
+        Task<GlobalLiftBlanketResult> GlobalLiftBlanketAsync(GlobalLiftBlanketRequest request, CancellationToken ct = default);
     }
 }

@@ -2,8 +2,8 @@ apiVersion: v2
 name: grandmaster
 description: JPM Primeval Grandmaster Orchestrator - Comprehensive deployment package coordinator for Primeval Source Codex
 type: application
-version: 77.7.7
-appVersion: "77.7.7"
+version: 7.7.7
+appVersion: "7.7.7"
 keywords:
   - korenet
   - primeval

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20260416-0053</MsgId>
+      <CreDtTm>2026-04-16T14:00:54.321Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Prtry>FDW</Prtry>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260416-0053</InstrId>
+        <EndToEndId>94ca5b69-c0ed-4f1f-8e60-8f7678aba7cc</EndToEndId>
+        <TxId>TXN-FW-25M-BOA-20260416140053</TxId>
+        <UETR>94ca5b69-c0ed-4f1f-8e60-8f7678aba7cc</UETR>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Prtry>FEDWIRE</Prtry>
+        </SvcLvl>
+        <LclInstrm>
+          <Prtry>FEDWIRE_FUNDS</Prtry>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">25000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-04-16</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6S</BICFI>
+          <ClrSysMmbId>
+            <MmbId>121000248</MmbId>
+          </ClrSysMmbId>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <ClrSysMmbId>
+            <MmbId>026009593</MmbId>
+          </ClrSysMmbId>
+          <Nm>Bank of America</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Bryan Maiden</Nm>
+        <PstlAdr>
+          <StrtNm>420 Montgomery Street</StrtNm>
+          <TwnNm>San Francisco</TwnNm>
+          <CtrySubDvsn>CA</CtrySubDvsn>
+          <PstCd>94104</PstCd>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>WFBIUS6S</BICFI>
+          <Nm>Wells Fargo Bank, N.A.</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America</Nm>
+          <PstlAdr>
+            <StrtNm>222 Broadway, New York, NY 10038</StrtNm>
+            <Ctry>US</Ctry>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Archangel Group, LLC</Nm>
+        <PstlAdr>
+          <StrtNm>Illinois</StrtNm>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>291042311362</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>/KORE/KORE-FW-04162653/4B69-D0F7/UETR/94ca5b69-c0ed-4f1f-8e60-8f7678aba7cc/REF/Archangel Group, LLC</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

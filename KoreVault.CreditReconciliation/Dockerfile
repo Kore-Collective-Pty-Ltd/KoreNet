@@ -1,5 +1,5 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-LABEL version="77.7.7"
+LABEL version="7.7.7"
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
@@ -7,9 +7,10 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["KoreVault.CreditReconciliation.csproj", "./"]
-RUN dotnet restore "KoreVault.CreditReconciliation.csproj"
+COPY ["KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj", "KoreVault.CreditReconciliation/"]
+RUN dotnet restore "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj"
 COPY . .
+WORKDIR /src/KoreVault.CreditReconciliation
 RUN dotnet build "KoreVault.CreditReconciliation.csproj" -c Release -o /app/build
 
 FROM build AS publish

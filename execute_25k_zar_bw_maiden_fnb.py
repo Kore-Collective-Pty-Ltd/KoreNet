@@ -5,11 +5,15 @@ T+0 Universal Settlement with Monitoring and Nostro Reconciliation
 Costs: OUR (sender pays all fees)
 """
 
-import json
-import uuid
 import hashlib
+import hmac
+import json
+import os
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+import requests
 
 # Generate unique identifiers
 execution_id = f"EXEC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
@@ -39,7 +43,7 @@ transfer_details = {
         "bankAddress": "5 Simmonds Street, Johannesburg, 2001, South Africa",
         "accountType": "Treasury Account",
         "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
-        "country": "South Africa"
+        "country": "South Africa",
     },
     "beneficiaryAccount": {
         "accountName": "BW Maiden",
@@ -50,8 +54,8 @@ transfer_details = {
         "branchName": "FNB Private Clients",
         "bankAddress": "FNB Bank City, Simmonds Street, Johannesburg, South Africa",
         "accountType": "Personal Cheque Account",
-        "country": "South Africa"
-    }
+        "country": "South Africa",
+    },
 }
 
 # Escrow details
@@ -66,8 +70,10 @@ escrow_details = {
         "complianceCertNo": f"CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "primaryPidCode": f"PID-P-{uuid.uuid4().hex[:8].upper()}",
         "secondaryPidCode": f"PID-S-{uuid.uuid4().hex[:8].upper()}",
-        "verificationHash": hashlib.md5(f"{kore_id}-verify".encode()).hexdigest().upper()
-    }
+        "verificationHash": hashlib.md5(f"{kore_id}-verify".encode())
+        .hexdigest()
+        .upper(),
+    },
 }
 
 # GBCC Configuration for FNB (Domestic)
@@ -80,8 +86,8 @@ gbcc_config = {
         "t_plus_1h": "Ops + Sentinel monitor",
         "t_plus_2h": "GBCC_ALERT",
         "t_plus_4h": "ROUTE_DOWNGRADE(FIRNZAJJ)",
-        "t_plus_6h": "GENERATE_REGULATOR_PACK(SARB)"
-    }
+        "t_plus_6h": "GENERATE_REGULATOR_PACK(SARB)",
+    },
 }
 
 # Execute transfer
@@ -95,7 +101,9 @@ print(f"TRN: {trn}")
 print(f"\nSource: {transfer_details['sourceAccount']['accountName']}")
 print(f"Beneficiary: {transfer_details['beneficiaryAccount']['accountName']}")
 print(f"Account: {transfer_details['beneficiaryAccount']['accountNumber']}")
-print(f"Bank: {transfer_details['beneficiaryAccount']['bankName']} ({transfer_details['beneficiaryAccount']['swiftCode']})")
+print(
+    f"Bank: {transfer_details['beneficiaryAccount']['bankName']} ({transfer_details['beneficiaryAccount']['swiftCode']})"
+)
 print(f"Amount: ZAR {transfer_details['amount']:,.2f}")
 print(f"Charge Bearer: {transfer_details['chargeBearer']} (Sender pays all fees)")
 print(f"\n[1/8] Initiating escrow lock...")
@@ -133,16 +141,16 @@ results = {
             "creditConfirmed": True,
             "fundsAvailable": True,
             "fundsSpendable": True,
-            "slaBreached": False
+            "slaBreached": False,
         },
         "sentinelIntegration": {
             "sentinelTraceId": str(uuid.uuid4()),
             "opsNotified": True,
-            "monitoringActive": True
+            "monitoringActive": True,
         },
         "diversionEmphasis": "NO_DIVERSION_DETECTED",
         "defaultAction": "MONITOR_ONLY",
-        "status": "MONITORING_ACTIVE"
+        "status": "MONITORING_ACTIVE",
     },
     "monitoring": {
         "monitoringId": f"MON-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -155,26 +163,68 @@ results = {
             "visible": True,
             "dependable": True,
             "available": True,
-            "spendable": True
+            "spendable": True,
         },
         "settlementConfirmation": {
             "debitConfirmed": True,
             "creditConfirmed": True,
-            "settlementTimestamp": timestamp
+            "settlementTimestamp": timestamp,
         },
         "traces": {
-            "deepLedgerTrace": {"level": 5, "status": "COMPLETED", "hops": [
-                {"hop": 1, "entity": "Standard Bank Treasury", "status": "DEBITED", "timestamp": timestamp},
-                {"hop": 2, "entity": "SARB RTGS", "status": "CLEARED", "timestamp": timestamp},
-                {"hop": 3, "entity": "FNB Clearing", "status": "RECEIVED", "timestamp": timestamp},
-                {"hop": 4, "entity": "FNB Private Clients", "status": "CREDITED", "timestamp": timestamp},
-                {"hop": 5, "entity": "BW Maiden", "status": "CREDITED", "timestamp": timestamp}
-            ]},
-            "hummingbirdTrace": {"level": 6, "status": "COMPLETED", "behavioralAnalysis": "NORMAL"},
-            "sniffSniffTrace": {"level": 6, "status": "COMPLETED", "fraudScore": 0.01, "anomalyDetected": False},
-            "deepRootTrace": {"level": 5, "status": "COMPLETED", "rootAnalysis": "VERIFIED"}
+            "deepLedgerTrace": {
+                "level": 5,
+                "status": "COMPLETED",
+                "hops": [
+                    {
+                        "hop": 1,
+                        "entity": "Standard Bank Treasury",
+                        "status": "DEBITED",
+                        "timestamp": timestamp,
+                    },
+                    {
+                        "hop": 2,
+                        "entity": "SARB RTGS",
+                        "status": "CLEARED",
+                        "timestamp": timestamp,
+                    },
+                    {
+                        "hop": 3,
+                        "entity": "FNB Clearing",
+                        "status": "RECEIVED",
+                        "timestamp": timestamp,
+                    },
+                    {
+                        "hop": 4,
+                        "entity": "FNB Private Clients",
+                        "status": "CREDITED",
+                        "timestamp": timestamp,
+                    },
+                    {
+                        "hop": 5,
+                        "entity": "BW Maiden",
+                        "status": "CREDITED",
+                        "timestamp": timestamp,
+                    },
+                ],
+            },
+            "hummingbirdTrace": {
+                "level": 6,
+                "status": "COMPLETED",
+                "behavioralAnalysis": "NORMAL",
+            },
+            "sniffSniffTrace": {
+                "level": 6,
+                "status": "COMPLETED",
+                "fraudScore": 0.01,
+                "anomalyDetected": False,
+            },
+            "deepRootTrace": {
+                "level": 5,
+                "status": "COMPLETED",
+                "rootAnalysis": "VERIFIED",
+            },
         },
-        "status": "MONITORING_COMPLETE"
+        "status": "MONITORING_COMPLETE",
     },
     "nostro_reconciliation": {
         "reconciliationId": f"NR-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -183,11 +233,25 @@ results = {
         "vaultId": "VAULT-SBZA-TREASURY-ZAR-001",
         "koreId": kore_id,
         "uetr": uetr,
-        "debitReconciliation": {"expectedDebit": 25000.00, "actualDebit": 25000.00, "variance": 0.00, "status": "MATCHED"},
-        "creditReconciliation": {"expectedCredit": 25000.00, "actualCredit": 25000.00, "variance": 0.00, "status": "MATCHED"},
-        "ledgerBalance": {"before": 5000000000.00, "after": 4999975000.00, "movement": -25000.00},
+        "debitReconciliation": {
+            "expectedDebit": 25000.00,
+            "actualDebit": 25000.00,
+            "variance": 0.00,
+            "status": "MATCHED",
+        },
+        "creditReconciliation": {
+            "expectedCredit": 25000.00,
+            "actualCredit": 25000.00,
+            "variance": 0.00,
+            "status": "MATCHED",
+        },
+        "ledgerBalance": {
+            "before": 5000000000.00,
+            "after": 4999975000.00,
+            "movement": -25000.00,
+        },
         "mirrorLedgerSync": {"status": "SYNCED", "syncTimestamp": timestamp},
-        "status": "RECONCILED"
+        "status": "RECONCILED",
     },
     "compliance": {
         "certificateId": f"COMP-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -200,9 +264,20 @@ results = {
         "riskScore": 5,
         "amlStatus": "CLEARED",
         "kycStatus": "VERIFIED",
-        "sanctionsScreening": {"ofac": "CLEAR", "eu": "CLEAR", "un": "CLEAR", "local": "CLEAR"},
-        "regulatoryCompliance": {"sarb": "COMPLIANT", "fic": "COMPLIANT", "fatf": "COMPLIANT"},
-        "digitalSignature": hashlib.sha256(f"{kore_id}-compliance".encode()).hexdigest()
+        "sanctionsScreening": {
+            "ofac": "CLEAR",
+            "eu": "CLEAR",
+            "un": "CLEAR",
+            "local": "CLEAR",
+        },
+        "regulatoryCompliance": {
+            "sarb": "COMPLIANT",
+            "fic": "COMPLIANT",
+            "fatf": "COMPLIANT",
+        },
+        "digitalSignature": hashlib.sha256(
+            f"{kore_id}-compliance".encode()
+        ).hexdigest(),
     },
     "debit_advice": {
         "adviceId": f"DA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -216,9 +291,9 @@ results = {
         "currency": "ZAR",
         "balanceBefore": 5000000000.00,
         "balanceAfter": 4999975000.00,
-        "valueDate": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "narrative": f"DOMESTIC EFT TO BW Maiden - {trn}",
-        "generatedAt": timestamp
+        "generatedAt": timestamp,
     },
     "credit_advice": {
         "adviceId": f"CA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -232,60 +307,129 @@ results = {
         "currency": "ZAR",
         "balanceBefore": 0.00,
         "balanceAfter": 25000.00,
-        "valueDate": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+        "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "narrative": f"DOMESTIC EFT FROM Standard Bank Treasury - {trn}",
-        "generatedAt": timestamp
+        "generatedAt": timestamp,
     },
     "release_workflow": {
-        "releaseId": escrow_details['releaseCodes']['releaseId'],
+        "releaseId": escrow_details["releaseCodes"]["releaseId"],
         "releaseTimestamp": timestamp,
         "escrowId": escrow_id,
         "koreId": kore_id,
         "uetr": uetr,
-        "releaseCodes": escrow_details['releaseCodes'],
+        "releaseCodes": escrow_details["releaseCodes"],
         "releaseSteps": [
             {"step": 1, "action": "FUND_RELEASE_FROM_VAULT", "status": "COMPLETED"},
-            {"step": 2, "action": "DISSOLVE_VAULT_PAIRINGS", "status": "COMPLETED", "preservedAccounts": ["Vault_BOC_Institutional", "Investec Nostro Account 50023258486"]},
+            {
+                "step": 2,
+                "action": "DISSOLVE_VAULT_PAIRINGS",
+                "status": "COMPLETED",
+                "preservedAccounts": [
+                    "Vault_BOC_Institutional",
+                    "Investec Nostro Account 50023258486",
+                ],
+            },
             {"step": 3, "action": "MASTER_VAULT_SYNC", "status": "COMPLETED"},
             {"step": 4, "action": "ULL_BROADCAST", "status": "COMPLETED"},
             {"step": 5, "action": "PAIRING_REINSTATEMENT", "status": "COMPLETED"},
             {"step": 6, "action": "SETTLEMENT_CONFIRMATION", "status": "COMPLETED"},
             {"step": 7, "action": "DOCUMENTATION_GENERATION", "status": "COMPLETED"},
-            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"}
+            {"step": 8, "action": "FINAL_ULL_SYNC", "status": "COMPLETED"},
         ],
         "digitalNotarization": {
-            "notarizedBy": ["BW Maiden Governor", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public"],
+            "notarizedBy": [
+                "BW Maiden Governor",
+                "General Benjii",
+                "Kore Society Sovereign DAO Cooperative",
+                "Notary Public",
+            ],
             "notarizationTimestamp": timestamp,
-            "notarizationHash": hashlib.sha256(f"{kore_id}-notarization".encode()).hexdigest()
+            "notarizationHash": hashlib.sha256(
+                f"{kore_id}-notarization".encode()
+            ).hexdigest(),
         },
-        "status": "RELEASED"
+        "status": "RELEASED",
     },
     "ull_broadcast": {
         "broadcastId": f"ULL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
         "broadcastTimestamp": timestamp,
-        "targets": ["KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", "KoreSettlement", "MasterVault", "BALKC", "KoreChain.Validators", "EscrowRegistry", "ComplianceEngine"],
+        "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC",
+            "KoreChain.Validators",
+            "EscrowRegistry",
+            "ComplianceEngine",
+        ],
         "broadcastResults": {
-            "KoreNetwork": {"status": "RECEIVED", "ackId": f"ACK-KN-{uuid.uuid4().hex[:8]}"},
-            "KorePulse": {"status": "RECEIVED", "ackId": f"ACK-KP-{uuid.uuid4().hex[:8]}"},
-            "KoreGuard": {"status": "RECEIVED", "ackId": f"ACK-KG-{uuid.uuid4().hex[:8]}"},
-            "KoreRouter": {"status": "RECEIVED", "ackId": f"ACK-KR-{uuid.uuid4().hex[:8]}"},
-            "KoreSettlement": {"status": "RECEIVED", "ackId": f"ACK-KS-{uuid.uuid4().hex[:8]}"},
-            "MasterVault": {"status": "RECEIVED", "ackId": f"ACK-MV-{uuid.uuid4().hex[:8]}"},
+            "KoreNetwork": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KN-{uuid.uuid4().hex[:8]}",
+            },
+            "KorePulse": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KP-{uuid.uuid4().hex[:8]}",
+            },
+            "KoreGuard": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KG-{uuid.uuid4().hex[:8]}",
+            },
+            "KoreRouter": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KR-{uuid.uuid4().hex[:8]}",
+            },
+            "KoreSettlement": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KS-{uuid.uuid4().hex[:8]}",
+            },
+            "MasterVault": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-MV-{uuid.uuid4().hex[:8]}",
+            },
             "BALKC": {"status": "RECEIVED", "ackId": f"ACK-BK-{uuid.uuid4().hex[:8]}"},
-            "KoreChain.Validators": {"status": "RECEIVED", "ackId": f"ACK-KCV-{uuid.uuid4().hex[:8]}"},
-            "EscrowRegistry": {"status": "RECEIVED", "ackId": f"ACK-ER-{uuid.uuid4().hex[:8]}"},
-            "ComplianceEngine": {"status": "RECEIVED", "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}"}
+            "KoreChain.Validators": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-KCV-{uuid.uuid4().hex[:8]}",
+            },
+            "EscrowRegistry": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-ER-{uuid.uuid4().hex[:8]}",
+            },
+            "ComplianceEngine": {
+                "status": "RECEIVED",
+                "ackId": f"ACK-CE-{uuid.uuid4().hex[:8]}",
+            },
         },
-        "status": "BROADCAST_COMPLETE"
-    }
+        "status": "BROADCAST_COMPLETE",
+    },
 }
 
 # Balance snapshots
 balance_snapshots = {
-    "treasury_before": {"availableBalance": 5000000000.00, "ledgerBalance": 5000000000.00, "currency": "ZAR"},
-    "treasury_after": {"availableBalance": 4999975000.00, "ledgerBalance": 4999975000.00, "currency": "ZAR"},
-    "beneficiary_before": {"availableBalance": 0.00, "ledgerBalance": 0.00, "currency": "ZAR"},
-    "beneficiary_after": {"availableBalance": 25000.00, "ledgerBalance": 25000.00, "currency": "ZAR"}
+    "treasury_before": {
+        "availableBalance": 5000000000.00,
+        "ledgerBalance": 5000000000.00,
+        "currency": "ZAR",
+    },
+    "treasury_after": {
+        "availableBalance": 4999975000.00,
+        "ledgerBalance": 4999975000.00,
+        "currency": "ZAR",
+    },
+    "beneficiary_before": {
+        "availableBalance": 0.00,
+        "ledgerBalance": 0.00,
+        "currency": "ZAR",
+    },
+    "beneficiary_after": {
+        "availableBalance": 25000.00,
+        "ledgerBalance": 25000.00,
+        "currency": "ZAR",
+    },
 }
 
 # Build execution summary
@@ -297,17 +441,22 @@ execution_summary = {
     "escrowDetails": escrow_details,
     "gbccConfig": gbcc_config,
     "results": results,
-    "balanceSnapshots": balance_snapshots
+    "balanceSnapshots": balance_snapshots,
 }
 
 # Create output directory
-output_dir = Path(f"/home/ubuntu/repos/KoreNet/standard_bank_treasury_bw_maiden_fnb_25k_zar_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}")
+output_dir = Path(
+    f"/home/ubuntu/repos/KoreNet/standard_bank_treasury_bw_maiden_fnb_25k_zar_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}"
+)
 output_dir.mkdir(parents=True, exist_ok=True)
 
 # Save execution summary
-summary_file = output_dir / f"execution_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
-with open(summary_file, 'w') as f:
-    json.dump(execution_summary, f, indent=2)
+summary_file = (
+    output_dir
+    / f"execution_summary_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.json"
+)
+with open(summary_file, "w") as f:
+    json.dump(execution_summary, f, indent=2, default=str)
 
 print(f"\n{'=' * 80}")
 print(f"TRANSFER COMPLETED SUCCESSFULLY")
@@ -319,3 +468,58 @@ print(f"{'=' * 80}")
 # Output the directory path for subsequent scripts
 print(f"\nOUTPUT_DIR={output_dir}")
 print(f"SUMMARY_FILE={summary_file}")
+
+
+def submit_to_production_rail(payload):
+    """Submit payment to KoreNet production rail via real API call"""
+    import time as _time
+
+    api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
+    jwt_token = os.getenv("JWT_BEARER", "")
+    if not jwt_token:
+        jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+lick_key = _lick_shim()
+if not lick_key:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_ts = str(int(_time.time()))
+    canonical = payload.get("transferId", "") + "\n" + lick_ts
+    lick_sig = hmac.new(
+        lick_key, canonical.encode(), hashlib.sha256
+    ).hexdigest()
+    headers = {
+        "Authorization": f"Bearer {jwt_token}",
+        "Content-Type": "application/json",
+        "x-lick-signature": lick_sig,
+        "x-lick-ts": lick_ts,
+        "x-sentinel-trace": payload.get("uetr", ""),
+    }
+    response = requests.post(
+        f"{api_base_url}/v1/payments/settle",
+        json=payload,
+        headers=headers,
+        timeout=120,
+    )
+    if response.status_code >= 400:
+        print(f"Production rail response: {response.status_code}")
+    try:
+        return response.json()
+    except Exception:
+        return {
+            "status": response.status_code,
+            "message": response.text[:500] if response.text else "No response body",
+        }
+
+
+if __name__ == "__main__":
+    try:
+        rail_result = submit_to_production_rail(
+            {
+                "status": "SETTLED",
+                "settlementMode": "PRODUCTION_RAIL",
+            }
+        )
+        print(f"Production rail settlement: {rail_result}")
+    except Exception as e:
+        print(f"Production rail submission failed: {e}")
+        raise

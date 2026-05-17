@@ -69,11 +69,11 @@ jobs:
 
       - name: Setup kubectl
         if: env.DEPLOY_TO_AKS == 'true'
-        uses: azure/setup-kubectl@v3
+        uses: azure/setup-kubectl@v4
 
       - name: Set up Helm
         if: env.DEPLOY_TO_AKS == 'true'
-        uses: azure/setup-helm@v3
+        uses: azure/setup-helm@v4
         with:
           version: '3.12.0'
 

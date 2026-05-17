@@ -4,12 +4,12 @@ Generate comprehensive KIP report with deep ledger trace level 4 for R10B FNB to
 Includes detailed fund location tracking and comprehensive trace analysis
 """
 
-import json
-import uuid
 import hashlib
+import json
 import os
-from datetime import datetime, timezone, timedelta
 import random
+import uuid
+from datetime import datetime, timedelta, timezone
 
 
 class R10BKipReportGenerator:
@@ -30,8 +30,8 @@ class R10BKipReportGenerator:
             "execution_timestamp": "2025-09-26T13:28:13.143940+00:00Z",
         }
 
-    def generate_uetr(self):
-        """Generate UETR for the R10B transfer"""
+    def generate_uetr(self) -> str:
+        """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
         return str(uuid.uuid4())
 
     def generate_level_4_deep_ledger_trace(self):
@@ -110,7 +110,7 @@ class R10BKipReportGenerator:
                     "current_location": f"CAPITEC Business Account {self.transfer_data['destination_account']}",
                     "beneficiary_name": self.transfer_data["beneficiary_name"],
                     "swift_routing": self.transfer_data["swift_code"],
-                    "branch_code": "450105",
+                    "branch_code": "470010",
                     "settlement_status": "COMPLETED",
                     "fund_accessibility": "IMMEDIATELY_AVAILABLE",
                 },
@@ -159,7 +159,7 @@ class R10BKipReportGenerator:
                     "account_number": self.transfer_data["destination_account"],
                     "account_holder": self.transfer_data["beneficiary_name"],
                     "swift_code": self.transfer_data["swift_code"],
-                    "branch_code": "450105",
+                    "branch_code": "470010",
                     "status": "FUNDS_AVAILABLE",
                     "accessibility": "IMMEDIATE_ACCESS",
                 },

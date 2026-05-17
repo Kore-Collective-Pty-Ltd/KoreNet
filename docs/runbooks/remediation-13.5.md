@@ -126,7 +126,7 @@ TLS/HTTP2/gRPC hardening (GitOps)
 
   - enabled: true
 
-  - image: korenetsacr.azurecr.io/korenet/globalmesh-dashboard:77.7.7
+  - image: korenetsacr.azurecr.io/korenet/globalmesh-dashboard:7.7.7
 
 - CI validation: non-blocking helm lint + kubeconform render of umbrella and subcharts
 

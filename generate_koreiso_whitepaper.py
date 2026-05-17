@@ -101,7 +101,7 @@ def generate_koreiso_whitepaper():
     story.append(Spacer(1, 0.5*inch))
     story.append(Paragraph("Technical Whitepaper", styles['KoreSubtitle']))
     story.append(Spacer(1, 0.8*inch))
-    story.append(Paragraph("Version 77.7.7", styles['KoreBody']))
+    story.append(Paragraph("Version 7.7.7", styles['KoreBody']))
     story.append(Paragraph(f"Publication Date: {TIMESTAMP.strftime('%B %d, %Y')}", styles['KoreBody']))
     story.append(Spacer(1, 1*inch))
     story.append(Paragraph("Kore Collective (Pty) Ltd", styles['KoreFooter']))
@@ -438,7 +438,7 @@ def generate_koreiso_whitepaper():
 
     roadmap_data = [
         ["Phase", "Timeline", "Deliverables"],
-        ["Phase 1: Core Layers", "Completed", "6 layers active, 70+ core services, v77.7.7"],
+        ["Phase 1: Core Layers", "Completed", "6 layers active, 70+ core services, v7.7.7"],
         ["Phase 2: Full SuperPak", "Q2 2026", "180+ services fully deployed and integrated"],
         ["Phase 3: AI Enhancement", "Q3 2026", "AI-driven layer optimization and auto-scaling"],
         ["Phase 4: Layer 7", "Q4 2026", "New AI/ML dedicated layer for advanced intelligence"],

@@ -107,7 +107,7 @@ def get_styles():
 def add_letterhead(story, styles, title):
     story.append(Paragraph("KORE COLLECTIVE (PTY) LTD", styles['KoreHeader']))
     story.append(Paragraph("Registration Number: 2020/118214/07", styles['KoreFooter']))
-    story.append(Paragraph("KoreNet Settlement Authority - Omega Ultra v77.7.7", styles['KoreFooter']))
+    story.append(Paragraph("KoreNet Settlement Authority - Omega Ultra v7.7.7", styles['KoreFooter']))
     story.append(Spacer(1, 0.2*inch))
     story.append(Paragraph(title, styles['KoreSubHeader']))
     story.append(Spacer(1, 0.1*inch))

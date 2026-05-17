@@ -2,6 +2,7 @@
 Global Corridor Mesh Engine — Production-grade corridor management for all bank-to-bank connections.
 Supports intra-region full mesh + cross-region SWIFT corridors + ULL broadcast + quantum handshake.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -52,8 +53,15 @@ class GlobalCorridorMeshEngine:
         self._nodes: List[CorridorNode] = []
         self._links: List[CorridorLink] = []
 
-    def register_node(self, bank_slug: str, bank_name: str, bic: str,
-                      city: str, region: str, currency: str) -> CorridorNode:
+    def register_node(
+        self,
+        bank_slug: str,
+        bank_name: str,
+        bic: str,
+        city: str,
+        region: str,
+        currency: str,
+    ) -> CorridorNode:
         node = CorridorNode(
             node_id=f"NODE-{bank_slug.upper()}-{uuid.uuid4().hex[:6].upper()}",
             bank_slug=bank_slug,
@@ -86,8 +94,9 @@ class GlobalCorridorMeshEngine:
                 self._links.append(link)
         return links
 
-    def create_cross_region_links(self, region_a: str, region_b: str,
-                                   max_per_region: int = 5) -> List[CorridorLink]:
+    def create_cross_region_links(
+        self, region_a: str, region_b: str, max_per_region: int = 5
+    ) -> List[CorridorLink]:
         nodes_a = [n for n in self._nodes if n.region == region_a][:max_per_region]
         nodes_b = [n for n in self._nodes if n.region == region_b][:max_per_region]
         links = []
@@ -137,12 +146,17 @@ class GlobalCorridorMeshEngine:
             "total_nodes": len(self._nodes),
             "total_links": len(self._links),
             "regions": len(regions),
-            "intra_region_links": len([link for link in self._links if link.corridor_type == "INTRA_REGION"]),
-            "cross_region_links": len([link for link in self._links if link.corridor_type == "CROSS_REGION"]),
-            "ull_links": len([link for link in self._links if link.corridor_type == "ULL"]),
+            "intra_region_links": len(
+                [link for link in self._links if link.corridor_type == "INTRA_REGION"]
+            ),
+            "cross_region_links": len(
+                [link for link in self._links if link.corridor_type == "CROSS_REGION"]
+            ),
+            "ull_links": len(
+                [link for link in self._links if link.corridor_type == "ULL"]
+            ),
             "nodes_by_region": {
-                r: len([n for n in self._nodes if n.region == r])
-                for r in regions
+                r: len([n for n in self._nodes if n.region == r]) for r in regions
             },
             "quantum_handshake": True,
             "status": "MESH_ACTIVE",

@@ -17,6 +17,7 @@ import json
 import jwt
 
 import datetime
+from datetime import timezone
 
 import os
 
@@ -28,7 +29,7 @@ from requests.exceptions import RequestException, Timeout, ConnectionError
 
 
 
-JWT_SECRET = "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+JWT_SECRET = os.environ["JWT_SECRET"]
 
 JWT_ISSUER = "korenet.cloud"
 
@@ -68,9 +69,9 @@ API_ENDPOINTS = [
 
 #         'aud': JWT_AUDIENCE,
 
-#         'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-#         'iat': datetime.datetime.utcnow(),
+#         'iat': datetime.datetime.now(timezone.utc),
 
 #         'sub': 'liquidity-bridge-bitcoin-transfer',
 
@@ -255,7 +256,7 @@ API_ENDPOINTS = [
 
 #         "signers": ["Bryan Wayne Maiden", "General Benjii"],
 
-#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
 
         # "blockchain_mode": "PRODUCTION",
 
@@ -580,7 +581,7 @@ API_ENDPOINTS = [
 
 
 
-# JWT_SECRET = os.getenv("KORENET_JWT_SECRET", "")
+# JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 # JWT_ISSUER = "korenet.cloud"
 
@@ -613,9 +614,9 @@ API_ENDPOINTS = [
 
 #         'aud': JWT_AUDIENCE,
 
-#         'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=1440),
+#         'exp': datetime.datetime.now(timezone.utc) + datetime.timedelta(minutes=1440),
 
-#         'iat': datetime.datetime.utcnow(),
+#         'iat': datetime.datetime.now(timezone.utc),
 
 #         'sub': 'liquidity-bridge-bitcoin-transfer',
 
@@ -800,7 +801,7 @@ API_ENDPOINTS = [
 
 #         "signers": ["bryan-maiden", "general-benjii"],
 
-#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+#         "reference": f"LICK-BTC-TRANSFER-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
 
         # "blockchain_mode": "PRODUCTION",
 

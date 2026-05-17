@@ -21,7 +21,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 try:
@@ -33,7 +33,7 @@ except ImportError:
 
 # Configuration
 API_BASE_URL = os.getenv("OMNIVIEW_API_URL", "https://api.korenet.cloud")
-API_TOKEN = os.getenv("OMNIVIEW_API_TOKEN", "")
+API_TOKEN = os.getenv("OMNIVIEW_API_TOKEN")
 
 
 def get_headers() -> dict:
@@ -165,7 +165,7 @@ def cmd_batch_report(args):
     transaction_ids = args.ids.split(',') if args.ids else None
     from_date = args.from_date
     to_date = args.to_date
-    output_file = args.out or f"TransactionReports-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}.zip"
+    output_file = args.out or f"TransactionReports-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}.zip"
     
     print("Generating batch PDF reports...")
     
@@ -336,7 +336,7 @@ Environment Variables:
     
     print(f"OmniView Universal Visibility CLI")
     print(f"API URL: {API_BASE_URL}")
-    print(f"Timestamp: {datetime.utcnow().isoformat()}Z")
+    print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("-" * 60)
     print()
     

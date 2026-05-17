@@ -2,8 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "accounts-orchestrator.fullname" . }}-config
-  labels:
-    {{- include "accounts-orchestrator.labels" . | nindent 4 }}
+  labels: {{ include "accounts-orchestrator.labels" . | nindent 4 }}
 data:
   BASELINE_VERSION: "1.4.1"
   MAX_PARALLEL_BANK_CONNECTIONS: "20"

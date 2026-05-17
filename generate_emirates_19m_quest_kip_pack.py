@@ -5,7 +5,7 @@ Generate Comprehensive KIP Report Pack PDF for Emirates 19M USD QUEST Transfer
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -30,7 +30,7 @@ def generate_kip_report_pack(confirmation_file: str) -> str:
     transfer_details = data.get("transfer_details", {})
     quest_response = data.get("quest_response", {})
 
-    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     pdf_filename = f"Emirates_19M_USD_QUEST_KIP_Report_Pack_{timestamp}.pdf"
 
     doc = SimpleDocTemplate(pdf_filename, pagesize=letter)
@@ -236,7 +236,7 @@ def generate_kip_report_pack(confirmation_file: str) -> str:
     story.append(Paragraph("END OF KIP REPORT PACK", title_style))
     story.append(
         Paragraph(
-            f"Generated: {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+            f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
             styles["Normal"],
         )
     )

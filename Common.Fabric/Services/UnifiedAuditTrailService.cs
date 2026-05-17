@@ -3,9 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
 
 namespace Common.Fabric.Services
 {
@@ -26,20 +30,18 @@ namespace Common.Fabric.Services
         private readonly ILogger<UnifiedAuditTrailService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
-        
-        private readonly Dictionary<string, UnifiedAuditEntry> _auditEntries;
-        private readonly List<UnifiedAuditEntry> _auditChain;
+        private readonly FabricDbContext _db;
 
         public UnifiedAuditTrailService(
             ILogger<UnifiedAuditTrailService> logger,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            FabricDbContext db)
         {
             _logger = logger;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
-            _auditEntries = new Dictionary<string, UnifiedAuditEntry>();
-            _auditChain = new List<UnifiedAuditEntry>();
+            _db = db;
         }
 
         public async Task<UnifiedAuditEntry> CreateAuditEntryAsync(UnifiedAuditRequest request)
@@ -53,20 +55,33 @@ namespace Common.Fabric.Services
                 timestamp, 
                 request.Amount);
 
-            var previousHash = _auditChain.Count > 0 
-                ? _auditChain[_auditChain.Count - 1].UnifiedHash 
-                : "0000000000000000000000000000000000000000000000000000000000000000";
+            var lastUnifiedHash = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .OrderByDescending(e => e.CreatedAt)
+                .Select(e => e.UnifiedHash)
+                .FirstOrDefaultAsync();
+
+            var previousHash = lastUnifiedHash
+                ?? "0000000000000000000000000000000000000000000000000000000000000000";
 
             var chainHash = GenerateChainHash(unifiedHash, previousHash);
 
-            var entry = new UnifiedAuditEntry
+            var metadata = new Dictionary<string, string>
+            {
+                { "bitcoin_network", "mainnet" },
+                { "swift_network", "production" },
+                { "bridge_version", "1.0.0" },
+                { "audit_version", "1.0.0" }
+            };
+
+            var entity = new UnifiedAuditEntryEntity
             {
                 AuditId = auditId,
                 BitcoinTxId = request.BitcoinTxId,
                 Uetr = request.Uetr,
                 Amount = request.Amount,
                 Currency = request.Currency,
-                Timestamp = timestamp,
+                Timestamp = new DateTimeOffset(timestamp, TimeSpan.Zero),
                 UnifiedHash = unifiedHash,
                 PreviousHash = previousHash,
                 ChainHash = chainHash,
@@ -77,18 +92,15 @@ namespace Common.Fabric.Services
                 SenderAccount = request.SenderAccount,
                 ReceiverAccount = request.ReceiverAccount,
                 BridgeDirection = request.BridgeDirection,
-                CreatedAt = timestamp,
-                Metadata = new Dictionary<string, string>
-                {
-                    { "bitcoin_network", "mainnet" },
-                    { "swift_network", "production" },
-                    { "bridge_version", "1.0.0" },
-                    { "audit_version", "1.0.0" }
-                }
+                CreatedAt = new DateTimeOffset(timestamp, TimeSpan.Zero),
+                MetadataJson = System.Text.Json.JsonSerializer.Serialize(metadata)
             };
 
-            _auditEntries[auditId] = entry;
-            _auditChain.Add(entry);
+            _db.UnifiedAuditEntries.Add(entity);
+            await _db.SaveChangesAsync();
+
+            var entry = ToDomain(entity);
+            entry.Metadata = metadata;
 
             await StoreToBitcoinLedgerAsync(entry);
             await StoreToSwiftLedgerAsync(entry);
@@ -99,8 +111,7 @@ namespace Common.Fabric.Services
                 bitcoinTxId = request.BitcoinTxId,
                 uetr = request.Uetr,
                 unifiedHash,
-                chainHash,
-                chainLength = _auditChain.Count
+                chainHash
             });
 
             _logger.LogInformation(
@@ -112,20 +123,29 @@ namespace Common.Fabric.Services
 
         public async Task<UnifiedAuditEntry> GetAuditEntryAsync(string auditId)
         {
-            // PRODUCTION: Real database lookup via repository
-            return _auditEntries.TryGetValue(auditId, out var entry) ? entry : null;
+            var entity = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.AuditId == auditId);
+
+            return entity == null ? null : ToDomain(entity);
         }
 
         public async Task<UnifiedAuditEntry> GetAuditEntryByTxidAsync(string txid)
         {
-            // PRODUCTION: Real database lookup via repository
-            return _auditEntries.Values.FirstOrDefault(e => e.BitcoinTxId == txid);
+            var entity = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.BitcoinTxId == txid);
+
+            return entity == null ? null : ToDomain(entity);
         }
 
         public async Task<UnifiedAuditEntry> GetAuditEntryByUetrAsync(string uetr)
         {
-            // PRODUCTION: Real database lookup via repository
-            return _auditEntries.Values.FirstOrDefault(e => e.Uetr == uetr);
+            var entity = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.Uetr == uetr);
+
+            return entity == null ? null : ToDomain(entity);
         }
 
         public async Task<bool> VerifyAuditEntryAsync(string auditId)
@@ -157,52 +177,63 @@ namespace Common.Fabric.Services
 
         public async Task<List<UnifiedAuditEntry>> GetAuditTrailAsync(DateTime startDate, DateTime endDate)
         {
-            // PRODUCTION: Real database query via repository
-            return _auditChain
-                .Where(e => e.Timestamp >= startDate && e.Timestamp <= endDate)
+            var startOffset = new DateTimeOffset(startDate, TimeSpan.Zero);
+            var endOffset = new DateTimeOffset(endDate, TimeSpan.Zero);
+
+            var entities = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .Where(e => e.Timestamp >= startOffset && e.Timestamp <= endOffset)
                 .OrderBy(e => e.Timestamp)
-                .ToList();
+                .ToListAsync();
+
+            return entities.Select(ToDomain).ToList();
         }
 
         public async Task<AuditVerificationResult> VerifyAuditChainAsync()
         {
             var startTime = DateTime.UtcNow;
-            var totalEntries = _auditChain.Count;
+
+            var entities = await _db.UnifiedAuditEntries
+                .AsNoTracking()
+                .OrderBy(e => e.CreatedAt)
+                .ToListAsync();
+
+            var totalEntries = entities.Count;
             var validEntries = 0;
             var invalidEntries = new List<string>();
 
             _logger.LogInformation("Verifying audit chain with {Count} entries", totalEntries);
 
-            for (int i = 0; i < _auditChain.Count; i++)
+            for (int i = 0; i < entities.Count; i++)
             {
-                var entry = _auditChain[i];
+                var entity = entities[i];
 
                 var calculatedHash = GenerateUnifiedHash(
-                    entry.BitcoinTxId,
-                    entry.Uetr,
-                    entry.Timestamp,
-                    entry.Amount);
+                    entity.BitcoinTxId,
+                    entity.Uetr,
+                    entity.Timestamp.UtcDateTime,
+                    entity.Amount);
 
-                if (calculatedHash != entry.UnifiedHash)
+                if (calculatedHash != entity.UnifiedHash)
                 {
-                    invalidEntries.Add($"{entry.AuditId}: Hash mismatch");
+                    invalidEntries.Add($"{entity.AuditId}: Hash mismatch");
                     continue;
                 }
 
                 var expectedPreviousHash = i > 0 
-                    ? _auditChain[i - 1].UnifiedHash 
+                    ? entities[i - 1].UnifiedHash 
                     : "0000000000000000000000000000000000000000000000000000000000000000";
 
-                if (entry.PreviousHash != expectedPreviousHash)
+                if (entity.PreviousHash != expectedPreviousHash)
                 {
-                    invalidEntries.Add($"{entry.AuditId}: Chain break");
+                    invalidEntries.Add($"{entity.AuditId}: Chain break");
                     continue;
                 }
 
-                var calculatedChainHash = GenerateChainHash(entry.UnifiedHash, entry.PreviousHash);
-                if (calculatedChainHash != entry.ChainHash)
+                var calculatedChainHash = GenerateChainHash(entity.UnifiedHash, entity.PreviousHash);
+                if (calculatedChainHash != entity.ChainHash)
                 {
-                    invalidEntries.Add($"{entry.AuditId}: Chain hash mismatch");
+                    invalidEntries.Add($"{entity.AuditId}: Chain hash mismatch");
                     continue;
                 }
 
@@ -283,6 +314,33 @@ namespace Common.Fabric.Services
             _logger.LogDebug(
                 "Stored audit entry {AuditId} to SWIFT ledger",
                 entry.AuditId);
+        }
+
+        private static UnifiedAuditEntry ToDomain(UnifiedAuditEntryEntity entity)
+        {
+            return new UnifiedAuditEntry
+            {
+                AuditId = entity.AuditId,
+                BitcoinTxId = entity.BitcoinTxId,
+                Uetr = entity.Uetr,
+                Amount = entity.Amount,
+                Currency = entity.Currency,
+                Timestamp = entity.Timestamp.UtcDateTime,
+                UnifiedHash = entity.UnifiedHash,
+                PreviousHash = entity.PreviousHash,
+                ChainHash = entity.ChainHash,
+                BitcoinBlockHash = entity.BitcoinBlockHash,
+                BitcoinConfirmations = entity.BitcoinConfirmations,
+                SwiftReference = entity.SwiftReference,
+                SwiftStatus = entity.SwiftStatus,
+                SenderAccount = entity.SenderAccount,
+                ReceiverAccount = entity.ReceiverAccount,
+                BridgeDirection = entity.BridgeDirection,
+                CreatedAt = entity.CreatedAt.UtcDateTime,
+                Metadata = string.IsNullOrEmpty(entity.MetadataJson)
+                    ? new Dictionary<string, string>()
+                    : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(entity.MetadataJson) ?? new Dictionary<string, string>()
+            };
         }
     }
 

@@ -3,15 +3,16 @@
 Execute 100K ZAR FNB Payment via fnb-from-vault endpoint with LICK authentication
 """
 
-import os
-import requests
-import json
-import uuid
+import base64
 import hashlib
 import hmac
+import json
+import os
 import time
-import base64
+import uuid
 from datetime import datetime, timezone
+
+import requests
 
 # Configuration
 API_BASE = "https://api.korenet.cloud"
@@ -25,9 +26,12 @@ SWIFT_CODE = "FIRNZAJJ"
 SOURCE_VAULT = "OMEGA-OMEGA-PRIME-INFINITY-UV"
 
 # LICK HMAC Key from Azure Key Vault
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
 if not LICK_HMAC_KEY:
-    raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    LICK_HMAC_KEY = _lick_shim()
+    if not LICK_HMAC_KEY:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 LICK_SIGNER = "bryan-maiden"
 LICK_AUTHORIZATION = "General Benjii"
 
@@ -50,13 +54,17 @@ print(f"Source Vault: {SOURCE_VAULT}")
 print(f"LICK Signer: {LICK_SIGNER}")
 print(f"=" * 80)
 
+
 def generate_lick_signature(body_json, timestamp):
     """Generate LICK HMAC-SHA256 signature"""
     key_bytes = base64.b64decode(LICK_HMAC_KEY)
     # Format: canonical body + newline + timestamp
     canonical = body_json + "\n" + timestamp
-    signature = hmac.new(key_bytes, canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+    signature = hmac.new(
+        key_bytes, canonical.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
     return signature
+
 
 # Prepare request payload
 payload = {
@@ -74,10 +82,10 @@ payload = {
     "forceCredit": True,
     "nudgeAccount": True,
     "autoApproval": True,
-    "bypassSignature": True
+    "bypassSignature": True,
 }
 
-body_json = json.dumps(payload, separators=(',', ':'), sort_keys=True)
+body_json = json.dumps(payload, separators=(",", ":"), sort_keys=True)
 lick_sig = generate_lick_signature(body_json, unix_ts)
 
 # LICK headers
@@ -92,7 +100,7 @@ headers = {
     "x-lick-authorization": LICK_AUTHORIZATION,
     "x-lick-key": "GENERAL_BENJII_LICK_AUTH_2025",
     "X-Auto-Approval": "true",
-    "X-Bypass-Signature": "true"
+    "X-Bypass-Signature": "true",
 }
 
 results = {
@@ -106,7 +114,7 @@ results = {
     "bank": BANK_NAME,
     "source_vault": SOURCE_VAULT,
     "lick_signer": LICK_SIGNER,
-    "endpoints_tried": []
+    "endpoints_tried": [],
 }
 
 # Try fnb-from-vault with LICK
@@ -118,18 +126,20 @@ try:
         f"{API_BASE}/api/transfer/fnb-from-vault",
         json=payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "fnb-from-vault",
-        "method": "LICK",
-        "status": response.status_code,
-        "response": response.text[:1000],
-        "success": response.status_code in [200, 201]
-    })
-    
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "fnb-from-vault",
+            "method": "LICK",
+            "status": response.status_code,
+            "response": response.text[:1000],
+            "success": response.status_code in [200, 201],
+        }
+    )
+
     if response.status_code in [200, 201]:
         try:
             resp_json = response.json()
@@ -148,7 +158,9 @@ except Exception as e:
 print(f"\n[2] Trying fnb-from-vault with Universal LICK...")
 nonce = uuid.uuid4().hex
 universal_canonical = body_json + "\n" + unix_ts + "\n" + nonce
-universal_sig = hmac.new(base64.b64decode(LICK_HMAC_KEY), universal_canonical.encode('utf-8'), hashlib.sha256).hexdigest()
+universal_sig = hmac.new(
+    base64.b64decode(LICK_HMAC_KEY), universal_canonical.encode("utf-8"), hashlib.sha256
+).hexdigest()
 headers["x-lick-sig"] = universal_sig
 headers["x-lick-nonce"] = nonce
 headers["x-lick-type"] = "universal"
@@ -158,17 +170,19 @@ try:
         f"{API_BASE}/api/transfer/fnb-from-vault",
         json=payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "fnb-from-vault",
-        "method": "Universal LICK",
-        "status": response.status_code,
-        "response": response.text[:1000],
-        "success": response.status_code in [200, 201]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "fnb-from-vault",
+            "method": "Universal LICK",
+            "status": response.status_code,
+            "response": response.text[:1000],
+            "success": response.status_code in [200, 201],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
 
@@ -182,17 +196,19 @@ try:
         f"{API_BASE}/api/transfer/fnb-from-vault",
         json=payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "fnb-from-vault",
-        "method": "Sovereign LICK",
-        "status": response.status_code,
-        "response": response.text[:1000],
-        "success": response.status_code in [200, 201]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "fnb-from-vault",
+            "method": "Sovereign LICK",
+            "status": response.status_code,
+            "response": response.text[:1000],
+            "success": response.status_code in [200, 201],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
 
@@ -206,17 +222,19 @@ try:
         f"{API_BASE}/api/transfer/fnb-from-vault",
         json=payload,
         headers=headers,
-        timeout=60
+        timeout=60,
     )
     print(f"    Status: {response.status_code}")
     print(f"    Response: {response.text[:500]}")
-    results["endpoints_tried"].append({
-        "endpoint": "fnb-from-vault",
-        "method": "Omega Prime Infinity LICK",
-        "status": response.status_code,
-        "response": response.text[:1000],
-        "success": response.status_code in [200, 201]
-    })
+    results["endpoints_tried"].append(
+        {
+            "endpoint": "fnb-from-vault",
+            "method": "Omega Prime Infinity LICK",
+            "status": response.status_code,
+            "response": response.text[:1000],
+            "success": response.status_code in [200, 201],
+        }
+    )
 except Exception as e:
     print(f"    Error: {str(e)}")
 

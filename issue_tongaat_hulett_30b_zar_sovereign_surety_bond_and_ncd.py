@@ -24,16 +24,17 @@ Source of Funds: ABSA Bank Balance Sheet
 Reference: Kore Collective Pty Ltd (2020/118214/07)
 """
 
-import json
 import datetime
-import time
-import uuid
 import hashlib
+import json
 import os
 import sys
+import time
+import uuid
+from datetime import timezone
 from decimal import Decimal
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,14 +43,21 @@ from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 # PDF Generation
 try:
     from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
     from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import inch, mm
     from reportlab.platypus import (
-        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-        PageBreak, HRFlowable, KeepTogether
+        HRFlowable,
+        KeepTogether,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
     )
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
     PDF_AVAILABLE = True
 except ImportError:
     PDF_AVAILABLE = False
@@ -57,7 +65,10 @@ except ImportError:
     sys.exit(1)
 
 import logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 
@@ -100,12 +111,18 @@ ABSA_SOURCE = {
 
 AUTHORIZED_SIGNATORIES = [
     {"name": "BW Maiden", "title": "Governor", "role": "Primary Authority"},
-    {"name": "Kore Society Sovereign DAO Cooperative", "title": "DAO Authority", "role": "Secondary Authority"},
+    {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "title": "DAO Authority",
+        "role": "Secondary Authority",
+    },
     {"name": "General Benjii", "title": "General", "role": "System Authority"},
     {"name": "Notary Public", "title": "Notary", "role": "Legal Authority"},
 ]
 
-OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "tongaat_hulett_30b_zar")
+OUTPUT_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "docs", "tongaat_hulett_30b_zar"
+)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
@@ -113,21 +130,34 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
 def generate_kore_id(salt: str = "") -> str:
     timestamp = int(time.time())
     salt_hash = hashlib.md5(f"{salt}{uuid.uuid4()}".encode()).hexdigest()[:8]
-    random_part1 = ''.join([chr(ord('A') + (int(salt_hash[i], 16) + (timestamp >> (i * 5))) % 26) for i in range(8)])
-    random_part2 = ''.join([chr(ord('A') + (int(salt_hash[i], 16) + (timestamp >> (i * 3))) % 26) for i in range(4)])
+    random_part1 = "".join(
+        [
+            chr(ord("A") + (int(salt_hash[i], 16) + (timestamp >> (i * 5))) % 26)
+            for i in range(8)
+        ]
+    )
+    random_part2 = "".join(
+        [
+            chr(ord("A") + (int(salt_hash[i], 16) + (timestamp >> (i * 3))) % 26)
+            for i in range(4)
+        ]
+    )
     return f"KORE-TXN-{random_part1}-{random_part2}"
 
 
 def generate_uetr() -> str:
-    """Generate UETR - 36 chars, no hyphens, immutable"""
-    return uuid.uuid4().hex + uuid.uuid4().hex[:4]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
 
 
 def generate_certificate_hash(data: Dict) -> str:
-    canonical_json = json.dumps(data, sort_keys=True, separators=(',', ':'), default=str)
+    canonical_json = json.dumps(
+        data, sort_keys=True, separators=(",", ":"), default=str
+    )
     return hashlib.sha256(canonical_json.encode()).hexdigest()
 
 
@@ -143,12 +173,13 @@ def amount_in_words_zar(amount) -> str:
 # SOVEREIGN SURETY BOND ISSUER
 # =============================================================================
 
+
 class TongaatHulettSovereignSuretyBondIssuer:
     """Issue R30B ZAR Immediately Callable & Puttable Sovereign Surety Bond"""
 
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
 
         self.bond_amount = Decimal("30000000000.00")
         self.currency = "ZAR"
@@ -164,7 +195,9 @@ class TongaatHulettSovereignSuretyBondIssuer:
         self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_30B_ZAR_SSB_TONGAAT"
         self.binance_registration_id = f"BINANCE_{self.timestamp}_SSB_30B_ZAR_TONGAAT"
         self.okx_registration_id = f"OKX_{self.timestamp}_SSB_30B_ZAR_TONGAAT"
-        self.escrow_id = f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        self.escrow_id = (
+            f"KESF-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}"
+        )
         self.settlement_id = f"ZAR_T0_{self.timestamp}_SSB_TONGAAT"
 
         self.isin_registry = ISINRegistry()
@@ -178,7 +211,9 @@ class TongaatHulettSovereignSuretyBondIssuer:
             principal=float(self.bond_amount),
             currency="ZAR",
             issue_date=self.datetime_utc.isoformat(),
-            maturity_date=(self.datetime_utc + datetime.timedelta(days=3650)).isoformat(),
+            maturity_date=(
+                self.datetime_utc + datetime.timedelta(days=3650)
+            ).isoformat(),
             holder=BENEFICIARY["company_name"],
             ncd_id=self.bond_id,
             coreledger_ref=f"CLBK{self.datetime_utc.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
@@ -193,7 +228,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
                 "exchange_registrations": ["BINANCE", "OKX"],
                 "source_of_funds": "ABSA Bank Balance Sheet",
                 "transferable": True,
-            }
+            },
         )
         self.isin = self.isin_record["isin"]
         logger.info(f"ISIN: {self.isin}")
@@ -210,7 +245,10 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": self.currency,
             "issue_date": self.datetime_utc.isoformat() + "Z",
-            "maturity_date": (self.datetime_utc + datetime.timedelta(days=3650)).isoformat() + "Z",
+            "maturity_date": (
+                self.datetime_utc + datetime.timedelta(days=3650)
+            ).isoformat()
+            + "Z",
             "callable_status": "IMMEDIATELY_CALLABLE",
             "puttable_status": "IMMEDIATELY_PUTTABLE",
             "transferable": True,
@@ -263,7 +301,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "policy_id": self.lloyd_policy_id,
             "coverage_amount": float(self.insurance_coverage),
             "coverage_percentage": 200.0,
-            "premium": float(self.bond_amount * Decimal('0.001')),
+            "premium": float(self.bond_amount * Decimal("0.001")),
             "lead_syndicate": "2987 (Hiscox Syndicate 33)",
             "reinsurance_layer_1": "Swiss Re (50% quota share)",
             "reinsurance_layer_2": "Munich Re (25% surplus)",
@@ -273,7 +311,10 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "claims_handling": "24_7_GLOBAL_COVERAGE",
             "underwriter": "Lloyd's of London (Syndicate #4472)",
             "policy_effective_date": self.datetime_utc.isoformat() + "Z",
-            "policy_expiry_date": (self.datetime_utc + datetime.timedelta(days=3650)).isoformat() + "Z",
+            "policy_expiry_date": (
+                self.datetime_utc + datetime.timedelta(days=3650)
+            ).isoformat()
+            + "Z",
             "insured_party": BENEFICIARY["company_name"],
             "bond_reference": self.bond_id,
             "isin_reference": self.isin,
@@ -283,7 +324,9 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "lloyds_seal": {
                 "seal_number": f"LLOYDS-SEAL-{self.timestamp}",
                 "verification_url": "https://www.lloyds.com/verify",
-                "digital_signature": hashlib.sha256(f"LLOYDS_{self.lloyd_policy_id}_{self.timestamp}".encode()).hexdigest()
+                "digital_signature": hashlib.sha256(
+                    f"LLOYDS_{self.lloyd_policy_id}_{self.timestamp}".encode()
+                ).hexdigest(),
             },
             "covered_events": [
                 "Default by counterparty",
@@ -316,7 +359,10 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": self.currency,
             "smart_contract_address": "0x" + certificate_hash[:40],
-            "transaction_hash": "0x" + hashlib.sha256(f"{certificate_hash}{self.timestamp}".encode()).hexdigest(),
+            "transaction_hash": "0x"
+            + hashlib.sha256(
+                f"{certificate_hash}{self.timestamp}".encode()
+            ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
             "confirmation_status": "CONFIRMED",
             "confirmations": 12,
@@ -339,8 +385,12 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "face_value": float(self.bond_amount),
             "currency": self.currency,
             "okx_asset_id": f"OKX-KORE-SSB-{self.bond_id[:12]}",
-            "smart_contract_address": "0x" + hashlib.sha256(f"OKX_{certificate_hash}".encode()).hexdigest()[:40],
-            "transaction_hash": "0x" + hashlib.sha256(f"OKX_{certificate_hash}{self.timestamp}".encode()).hexdigest(),
+            "smart_contract_address": "0x"
+            + hashlib.sha256(f"OKX_{certificate_hash}".encode()).hexdigest()[:40],
+            "transaction_hash": "0x"
+            + hashlib.sha256(
+                f"OKX_{certificate_hash}{self.timestamp}".encode()
+            ).hexdigest(),
             "block_number": 30000000 + self.timestamp % 1000000,
             "confirmation_status": "CONFIRMED",
             "confirmations": 15,
@@ -356,7 +406,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "platform": "KoreNet Escrow Framework",
             "contract_type": "Multisig Escrow with on-chain anchor + off-chain bank settlement",
             "settlement_policy": "T+0 subject to bank confirmation",
-            "required_signers": [s['name'] for s in AUTHORIZED_SIGNATORIES],
+            "required_signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "signers_count": len(AUTHORIZED_SIGNATORIES),
             "treasury_hold_id": f"TH_{self.timestamp}_SSB_TONGAAT",
             "audit_trail": "always-on, immutable, LICK signature",
@@ -375,16 +425,23 @@ class TongaatHulettSovereignSuretyBondIssuer:
         logger.info("Processing Multi-Signature Authorization...")
         signers = []
         for i, signer in enumerate(AUTHORIZED_SIGNATORIES):
-            sig_hash = hashlib.md5(f"sig_{signer['name'].lower().replace(' ', '')}_{self.timestamp}".encode()).hexdigest()
-            signers.append({
-                "name": signer['name'],
-                "role": signer['role'],
-                "title": signer['title'],
-                "signature": f"sig_{signer['name'].lower().replace(' ', '_')}_{self.timestamp}",
-                "signature_hash": sig_hash,
-                "signature_status": "APPROVED",
-                "timestamp": (self.datetime_utc + datetime.timedelta(seconds=i)).isoformat() + "Z",
-            })
+            sig_hash = hashlib.md5(
+                f"sig_{signer['name'].lower().replace(' ', '')}_{self.timestamp}".encode()
+            ).hexdigest()
+            signers.append(
+                {
+                    "name": signer["name"],
+                    "role": signer["role"],
+                    "title": signer["title"],
+                    "signature": f"sig_{signer['name'].lower().replace(' ', '_')}_{self.timestamp}",
+                    "signature_hash": sig_hash,
+                    "signature_status": "APPROVED",
+                    "timestamp": (
+                        self.datetime_utc + datetime.timedelta(seconds=i)
+                    ).isoformat()
+                    + "Z",
+                }
+            )
         return {
             "required_signatures": len(AUTHORIZED_SIGNATORIES),
             "authorization_status": "FULLY_APPROVED",
@@ -400,8 +457,12 @@ class TongaatHulettSovereignSuretyBondIssuer:
             "compliance_certificate_number": f"CC-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
             "pid_primary": f"PID-P-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}",
             "pid_secondary": f"PID-S-{self.timestamp}-{uuid.uuid4().hex[:8].upper()}",
-            "verification_hash": hashlib.sha256(f"VERIFY_{self.bond_id}_{self.timestamp}".encode()).hexdigest(),
-            "blockchain_anchor": hashlib.sha256(f"ANCHOR_{self.bond_id}_{self.timestamp}".encode()).hexdigest(),
+            "verification_hash": hashlib.sha256(
+                f"VERIFY_{self.bond_id}_{self.timestamp}".encode()
+            ).hexdigest(),
+            "blockchain_anchor": hashlib.sha256(
+                f"ANCHOR_{self.bond_id}_{self.timestamp}".encode()
+            ).hexdigest(),
             "ull_broadcast_id": f"ULL-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
         }
 
@@ -410,12 +471,13 @@ class TongaatHulettSovereignSuretyBondIssuer:
 # CORPORATE NCD ISSUER
 # =============================================================================
 
+
 class TongaatHulettCorporateNCDIssuer:
     """Issue R30B ZAR Corporate NCD - Bearer, Puttable, 5yr, 5% coupon"""
 
     def __init__(self):
         self.timestamp = int(time.time())
-        self.datetime_utc = datetime.datetime.utcnow()
+        self.datetime_utc = datetime.datetime.now(timezone.utc)
 
         self.principal_amount = Decimal("30000000000.00")
         self.currency = "ZAR"
@@ -432,7 +494,9 @@ class TongaatHulettCorporateNCDIssuer:
 
         self.lloyd_policy_id = f"LLOYDS_{self.timestamp}_30B_ZAR_NCD_TONGAAT"
         self.binance_registration_id = f"BINANCE_{self.timestamp}_NCD_30B_ZAR_TONGAAT"
-        self.clearstream_registration_id = f"CLEARSTREAM_{self.timestamp}_NCD_30B_ZAR_TONGAAT"
+        self.clearstream_registration_id = (
+            f"CLEARSTREAM_{self.timestamp}_NCD_30B_ZAR_TONGAAT"
+        )
 
         self.isin_registry = ISINRegistry()
 
@@ -445,7 +509,9 @@ class TongaatHulettCorporateNCDIssuer:
             principal=float(self.principal_amount),
             currency="ZAR",
             issue_date=self.datetime_utc.isoformat(),
-            maturity_date=(self.datetime_utc + datetime.timedelta(days=365 * self.term_years)).isoformat(),
+            maturity_date=(
+                self.datetime_utc + datetime.timedelta(days=365 * self.term_years)
+            ).isoformat(),
             holder=BENEFICIARY["company_name"],
             ncd_id=self.ncd_id,
             coreledger_ref=f"CLBK{self.datetime_utc.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}",
@@ -460,7 +526,7 @@ class TongaatHulettCorporateNCDIssuer:
                 "coupon_frequency": "SEMI_ANNUAL",
                 "term_years": 5,
                 "put_source": "ABSA Bank Balance Sheet",
-            }
+            },
         )
         self.isin = self.isin_record["isin"]
         logger.info(f"NCD ISIN: {self.isin}")
@@ -489,8 +555,12 @@ class TongaatHulettCorporateNCDIssuer:
             "coupon_frequency": "SEMI_ANNUAL",
             "interest_calculation_basis": "Actual/365 (Fixed)",
             "interest_payment_dates": "Semi-annual on each 6-month anniversary of Issue Date",
-            "annual_interest": float(self.principal_amount * self.coupon_rate / Decimal("100")),
-            "semi_annual_interest": float(self.principal_amount * self.coupon_rate / Decimal("200")),
+            "annual_interest": float(
+                self.principal_amount * self.coupon_rate / Decimal("100")
+            ),
+            "semi_annual_interest": float(
+                self.principal_amount * self.coupon_rate / Decimal("200")
+            ),
             "puttable_status": "IMMEDIATELY_PUTTABLE",
             "put_mechanism": {
                 "put_source": "ABSA Bank Balance Sheet",
@@ -522,7 +592,7 @@ class TongaatHulettCorporateNCDIssuer:
             "policy_id": self.lloyd_policy_id,
             "coverage_amount": float(self.insurance_coverage),
             "coverage_percentage": 200.0,
-            "premium": float(self.principal_amount * Decimal('0.001')),
+            "premium": float(self.principal_amount * Decimal("0.001")),
             "lead_syndicate": "2987 (Hiscox Syndicate 33)",
             "reinsurance_layer_1": "Swiss Re (50% quota share)",
             "reinsurance_layer_2": "Munich Re (25% surplus)",
@@ -531,7 +601,10 @@ class TongaatHulettCorporateNCDIssuer:
             "deductible": 0,
             "underwriter": "Lloyd's of London (Syndicate #4472)",
             "policy_effective_date": self.datetime_utc.isoformat() + "Z",
-            "policy_expiry_date": (self.datetime_utc + datetime.timedelta(days=365 * self.term_years)).isoformat() + "Z",
+            "policy_expiry_date": (
+                self.datetime_utc + datetime.timedelta(days=365 * self.term_years)
+            ).isoformat()
+            + "Z",
             "insured_party": BENEFICIARY["company_name"],
             "ncd_reference": self.ncd_id,
             "isin_reference": self.isin,
@@ -540,7 +613,9 @@ class TongaatHulettCorporateNCDIssuer:
             "contact_phone": "+44 20 7327 1000",
             "lloyds_seal": {
                 "seal_number": f"LLOYDS-SEAL-NCD-{self.timestamp}",
-                "digital_signature": hashlib.sha256(f"LLOYDS_{self.lloyd_policy_id}_{self.timestamp}".encode()).hexdigest()
+                "digital_signature": hashlib.sha256(
+                    f"LLOYDS_{self.lloyd_policy_id}_{self.timestamp}".encode()
+                ).hexdigest(),
             },
             "cancellation": "Non-cancellable during NCD term",
         }
@@ -555,7 +630,10 @@ class TongaatHulettCorporateNCDIssuer:
             "isin": self.isin,
             "certificate_hash": certificate_hash,
             "smart_contract_address": "0x" + certificate_hash[:40],
-            "transaction_hash": "0x" + hashlib.sha256(f"NCD_{certificate_hash}{self.timestamp}".encode()).hexdigest(),
+            "transaction_hash": "0x"
+            + hashlib.sha256(
+                f"NCD_{certificate_hash}{self.timestamp}".encode()
+            ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
             "confirmation_status": "CONFIRMED",
         }
@@ -580,20 +658,56 @@ class TongaatHulettCorporateNCDIssuer:
 # PDF GENERATORS
 # =============================================================================
 
+
 def get_kore_styles():
     """Standard KoreNet PDF styles"""
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle('KoreTitle', parent=styles['Heading1'], fontSize=22,
-                                  textColor=colors.HexColor('#1a365d'), alignment=TA_CENTER, spaceAfter=15)
-    subtitle_style = ParagraphStyle('KoreSubtitle', parent=styles['Heading2'], fontSize=14,
-                                     textColor=colors.HexColor('#2c5282'), alignment=TA_CENTER, spaceAfter=10)
-    header_style = ParagraphStyle('KoreHeader', parent=styles['Heading3'], fontSize=12,
-                                   textColor=colors.HexColor('#1a365d'), spaceBefore=12, spaceAfter=8)
-    body_style = ParagraphStyle('KoreBody', parent=styles['Normal'], fontSize=10,
-                                 leading=13, alignment=TA_JUSTIFY)
-    center_style = ParagraphStyle('KoreCenter', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER)
-    small_style = ParagraphStyle('KoreSmall', parent=styles['Normal'], fontSize=8, leading=10)
-    return styles, title_style, subtitle_style, header_style, body_style, center_style, small_style
+    title_style = ParagraphStyle(
+        "KoreTitle",
+        parent=styles["Heading1"],
+        fontSize=22,
+        textColor=colors.HexColor("#1a365d"),
+        alignment=TA_CENTER,
+        spaceAfter=15,
+    )
+    subtitle_style = ParagraphStyle(
+        "KoreSubtitle",
+        parent=styles["Heading2"],
+        fontSize=14,
+        textColor=colors.HexColor("#2c5282"),
+        alignment=TA_CENTER,
+        spaceAfter=10,
+    )
+    header_style = ParagraphStyle(
+        "KoreHeader",
+        parent=styles["Heading3"],
+        fontSize=12,
+        textColor=colors.HexColor("#1a365d"),
+        spaceBefore=12,
+        spaceAfter=8,
+    )
+    body_style = ParagraphStyle(
+        "KoreBody",
+        parent=styles["Normal"],
+        fontSize=10,
+        leading=13,
+        alignment=TA_JUSTIFY,
+    )
+    center_style = ParagraphStyle(
+        "KoreCenter", parent=styles["Normal"], fontSize=10, alignment=TA_CENTER
+    )
+    small_style = ParagraphStyle(
+        "KoreSmall", parent=styles["Normal"], fontSize=8, leading=10
+    )
+    return (
+        styles,
+        title_style,
+        subtitle_style,
+        header_style,
+        body_style,
+        center_style,
+        small_style,
+    )
 
 
 def add_kore_header(story, title_style, center_style, subtitle_style):
@@ -601,15 +715,19 @@ def add_kore_header(story, title_style, center_style, subtitle_style):
     story.append(Paragraph("Registration: 2020/118214/07", center_style))
     story.append(Paragraph("Kore Society Sovereign DAO Cooperative", subtitle_style))
     story.append(Spacer(1, 8))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 12))
 
 
 def add_signatures(story, header_style, center_style, datetime_utc):
     story.append(Paragraph("AUTHORIZED SIGNATORIES", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     story.append(Spacer(1, 10))
-    sig_text = """This document has been duly authorized and digitally signed by the following signatories. 
+    sig_text = """This document has been duly authorized and digitally signed by the following signatories.
     It is issued in negotiable form and may be transferred by endorsement and delivery, subject to applicable law."""
     styles, _, _, _, body_style, _, _ = get_kore_styles()
     story.append(Paragraph(sig_text, body_style))
@@ -618,21 +736,31 @@ def add_signatures(story, header_style, center_style, datetime_utc):
         ["_" * 35, "_" * 35],
         ["BW Maiden", "Kore Society Sovereign DAO"],
         ["Governor", "Cooperative"],
-        [f"Date: {datetime_utc.strftime('%Y-%m-%d')}", f"Date: {datetime_utc.strftime('%Y-%m-%d')}"],
+        [
+            f"Date: {datetime_utc.strftime('%Y-%m-%d')}",
+            f"Date: {datetime_utc.strftime('%Y-%m-%d')}",
+        ],
         ["", ""],
         ["_" * 35, "_" * 35],
         ["General Benjii", "Notary Public"],
         ["Primary Authorizer", "Legal Notarization"],
-        [f"Date: {datetime_utc.strftime('%Y-%m-%d')}", f"Date: {datetime_utc.strftime('%Y-%m-%d')}"],
+        [
+            f"Date: {datetime_utc.strftime('%Y-%m-%d')}",
+            f"Date: {datetime_utc.strftime('%Y-%m-%d')}",
+        ],
     ]
     sig_table = Table(sig_data, colWidths=[250, 250])
-    sig_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 10),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-        ('TOPPADDING', (0, 0), (-1, -1), 4),
-    ]))
+    sig_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 10),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
     story.append(sig_table)
 
 
@@ -640,28 +768,32 @@ def make_table(data, col_widths, header_row=False, dark_blue=False):
     """Helper to create styled tables"""
     t = Table(data, colWidths=col_widths)
     style_commands = [
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
-        ('TOPPADDING', (0, 0), (-1, -1), 6),
-        ('ALIGN', (0, 0), (0, -1), 'RIGHT'),
-        ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("ALIGN", (0, 0), (0, -1), "RIGHT"),
+        ("ALIGN", (1, 0), (1, -1), "LEFT"),
     ]
     if header_row:
-        style_commands.extend([
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#cbd5e0')),
-        ])
+        style_commands.extend(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cbd5e0")),
+            ]
+        )
     if dark_blue:
-        style_commands.extend([
-            ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#1a365d')),
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f7fafc')),
-            ('BOX', (0, 0), (-1, -1), 1, colors.HexColor('#2c5282')),
-        ])
+        style_commands.extend(
+            [
+                ("TEXTCOLOR", (1, 0), (1, -1), colors.HexColor("#1a365d")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f7fafc")),
+                ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#2c5282")),
+            ]
+        )
     t.setStyle(TableStyle(style_commands))
     return t
 
@@ -670,13 +802,37 @@ def make_table(data, col_widths, header_row=False, dark_blue=False):
 # 1. BOND CERTIFICATE PDF
 # ---------------------------------------------------------------------------
 
-def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binance_config,
-                                   okx_config, escrow_config, auth_config, release_codes, output_path):
-    logger.info(f"Generating Bond Certificate PDF: {output_path}")
-    styles, title_style, subtitle_style, header_style, body_style, center_style, small_style = get_kore_styles()
 
-    doc = SimpleDocTemplate(str(output_path), pagesize=A4,
-                            rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+def generate_bond_certificate_pdf(
+    bond_issuer,
+    bond_config,
+    lloyd_config,
+    binance_config,
+    okx_config,
+    escrow_config,
+    auth_config,
+    release_codes,
+    output_path,
+):
+    logger.info(f"Generating Bond Certificate PDF: {output_path}")
+    (
+        styles,
+        title_style,
+        subtitle_style,
+        header_style,
+        body_style,
+        center_style,
+        small_style,
+    ) = get_kore_styles()
+
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        rightMargin=30,
+        leftMargin=30,
+        topMargin=30,
+        bottomMargin=30,
+    )
     story = []
 
     # Header
@@ -684,8 +840,14 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Certificate Title
     story.append(Paragraph("SOVEREIGN SURETY BOND CERTIFICATE", title_style))
-    story.append(Paragraph("IMMEDIATELY CALLABLE &amp; PUTTABLE | 200% LLOYD'S WRAPPED", subtitle_style))
-    story.append(Paragraph("CALLABLE OFF ABSA BALANCE SHEET | TRANSFERRABLE", subtitle_style))
+    story.append(
+        Paragraph(
+            "IMMEDIATELY CALLABLE &amp; PUTTABLE | 200% LLOYD'S WRAPPED", subtitle_style
+        )
+    )
+    story.append(
+        Paragraph("CALLABLE OFF ABSA BALANCE SHEET | TRANSFERRABLE", subtitle_style)
+    )
     story.append(Spacer(1, 15))
 
     # Certificate Details
@@ -694,8 +856,8 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
         ["ISIN:", bond_issuer.isin],
         ["KoreID:", bond_issuer.kore_id],
         ["UETR:", bond_issuer.uetr],
-        ["Issue Date:", bond_config['issue_date']],
-        ["Maturity Date:", bond_config['maturity_date']],
+        ["Issue Date:", bond_config["issue_date"]],
+        ["Maturity Date:", bond_config["maturity_date"]],
         ["Callable Status:", "IMMEDIATELY CALLABLE"],
         ["Puttable Status:", "IMMEDIATELY PUTTABLE"],
         ["Transferable:", "YES - By endorsement and delivery"],
@@ -706,19 +868,26 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Principal Amount
     story.append(Paragraph("PRINCIPAL AMOUNT", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     amount_data = [
         ["Principal Bond Amount:", f"R{bond_issuer.bond_amount:,.2f} ZAR"],
         ["Amount in Words:", amount_in_words_zar(bond_issuer.bond_amount)],
         ["Lloyd's Coverage (200%):", f"R{bond_issuer.insurance_coverage:,.2f} ZAR"],
-        ["Total Insured Value:", f"R{float(bond_issuer.bond_amount) + float(bond_issuer.insurance_coverage):,.2f} ZAR"],
+        [
+            "Total Insured Value:",
+            f"R{float(bond_issuer.bond_amount) + float(bond_issuer.insurance_coverage):,.2f} ZAR",
+        ],
     ]
     story.append(make_table(amount_data, [160, 350], dark_blue=True))
     story.append(Spacer(1, 15))
 
     # Beneficiary
     story.append(Paragraph("BENEFICIARY INFORMATION", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     ben_data = [
         ["Company Name:", BENEFICIARY["company_name"]],
         ["Registration:", BENEFICIARY["registration_number"]],
@@ -731,7 +900,9 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Source of Funds - ABSA
     story.append(Paragraph("SOURCE OF FUNDS - ABSA BALANCE SHEET", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     absa_data = [
         ["Bank:", ABSA_SOURCE["bank_name"]],
         ["SWIFT:", ABSA_SOURCE["swift_code"]],
@@ -745,7 +916,9 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Call & Put Rights
     story.append(Paragraph("HOLDER'S IMMEDIATE CALL &amp; PUT RIGHTS", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     call_text = f"""This Bond Certificate is issued as an IMMEDIATELY CALLABLE and IMMEDIATELY PUTTABLE instrument.
     The Holder ({BENEFICIARY['company_name']}) has the unconditional right to:
     <br/><br/>
@@ -763,7 +936,9 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Transfer Rights
     story.append(Paragraph("ASSIGNMENT, TRANSFER &amp; DRAWING RIGHTS", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     transfer_text = """<b>3.1 RIGHT TO ASSIGN AND TRANSFER</b><br/>
     The Holder may assign or transfer this Certificate to any third party without the prior consent of the Issuer.
     Such assignment or transfer shall be effective upon delivery of the Certificate to the transferee.
@@ -782,51 +957,70 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Lloyd's Insurance
     story.append(Paragraph("LLOYD'S INSURANCE WRAPPER (200% COVERAGE)", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     lloyd_data = [
         ["Policy ID:", bond_issuer.lloyd_policy_id],
         ["Coverage Amount:", f"R{bond_issuer.insurance_coverage:,.2f} ZAR (200%)"],
-        ["Underwriter:", lloyd_config['underwriter']],
-        ["Lead Syndicate:", lloyd_config['lead_syndicate']],
-        ["Lloyd's Seal:", lloyd_config['lloyds_seal']['seal_number']],
-        ["Policy Term:", lloyd_config['policy_term']],
-        ["Contact:", f"{lloyd_config['contact_name']} - {lloyd_config['contact_email']}"],
+        ["Underwriter:", lloyd_config["underwriter"]],
+        ["Lead Syndicate:", lloyd_config["lead_syndicate"]],
+        ["Lloyd's Seal:", lloyd_config["lloyds_seal"]["seal_number"]],
+        ["Policy Term:", lloyd_config["policy_term"]],
+        [
+            "Contact:",
+            f"{lloyd_config['contact_name']} - {lloyd_config['contact_email']}",
+        ],
     ]
     story.append(make_table(lloyd_data, [140, 370]))
     story.append(Spacer(1, 12))
 
     # Exchange Registrations
     story.append(Paragraph("EXCHANGE REGISTRATIONS", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     exch_data = [
-        ["Binance Registration:", binance_config['registration_id']],
-        ["Binance Network:", f"{binance_config['network']} (Chain ID: {binance_config['chain_id']})"],
-        ["Binance Status:", binance_config['confirmation_status']],
-        ["OKX Registration:", okx_config['registration_id']],
-        ["OKX Network:", f"{okx_config['network']} (Chain ID: {okx_config['chain_id']})"],
-        ["OKX Status:", okx_config['confirmation_status']],
+        ["Binance Registration:", binance_config["registration_id"]],
+        [
+            "Binance Network:",
+            f"{binance_config['network']} (Chain ID: {binance_config['chain_id']})",
+        ],
+        ["Binance Status:", binance_config["confirmation_status"]],
+        ["OKX Registration:", okx_config["registration_id"]],
+        [
+            "OKX Network:",
+            f"{okx_config['network']} (Chain ID: {okx_config['chain_id']})",
+        ],
+        ["OKX Status:", okx_config["confirmation_status"]],
     ]
     story.append(make_table(exch_data, [140, 370]))
     story.append(Spacer(1, 12))
 
     # Release Codes
     story.append(Paragraph("RELEASE CODES", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     rc_data = [
-        ["Certificate Hash:", release_codes['certificate_hash'][:48] + "..."],
-        ["Settlement TX ID:", release_codes['settlement_transaction_id']],
-        ["Release ID:", release_codes['release_id']],
-        ["Compliance Cert:", release_codes['compliance_certificate_number']],
-        ["PID Primary:", release_codes['pid_primary']],
-        ["PID Secondary:", release_codes['pid_secondary']],
-        ["ULL Broadcast:", release_codes['ull_broadcast_id']],
+        ["Certificate Hash:", release_codes["certificate_hash"][:48] + "..."],
+        ["Settlement TX ID:", release_codes["settlement_transaction_id"]],
+        ["Release ID:", release_codes["release_id"]],
+        ["Compliance Cert:", release_codes["compliance_certificate_number"]],
+        ["PID Primary:", release_codes["pid_primary"]],
+        ["PID Secondary:", release_codes["pid_secondary"]],
+        ["ULL Broadcast:", release_codes["ull_broadcast_id"]],
     ]
     story.append(make_table(rc_data, [140, 370]))
     story.append(Spacer(1, 12))
 
     # AML Compliance
-    story.append(Paragraph("AML COMPLIANCE &amp; SUPPORTING DOCUMENTATION", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        Paragraph("AML COMPLIANCE &amp; SUPPORTING DOCUMENTATION", header_style)
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     aml_data = [
         ["KYC/AML Clearance:", "PASSED"],
         ["Sanctions Screening:", "CLEARED - OFAC/EU/UN/SARB"],
@@ -841,7 +1035,9 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Governing Law
     story.append(Paragraph("GOVERNING LAW &amp; NOTICES", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     gov_text = """This Certificate shall be governed by and construed in accordance with the laws of England and Wales.
     Any disputes arising under or in connection with this Certificate shall be subject to the exclusive
     jurisdiction of the courts of England and Wales.<br/><br/>
@@ -855,7 +1051,9 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 
     # Footer
     story.append(Spacer(1, 15))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 8))
     footer = f"""BOND ISSUED AND ACTIVE | IMMEDIATELY CALLABLE &amp; PUTTABLE | TRANSFERRABLE
     <br/>Certificate Generated: {bond_issuer.datetime_utc.isoformat()}Z
@@ -871,28 +1069,59 @@ def generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config, binanc
 # 2. LLOYD'S INSURANCE CERTIFICATE PDF
 # ---------------------------------------------------------------------------
 
+
 def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output_path):
     logger.info(f"Generating Lloyd's Insurance Certificate PDF: {output_path}")
     styles, _, _, _, body_style, _, _ = get_kore_styles()
 
-    lloyds_title = ParagraphStyle('LloydsTitle', parent=styles['Heading1'], fontSize=24,
-                                   textColor=colors.HexColor('#8B0000'), alignment=TA_CENTER, spaceAfter=10)
-    lloyds_subtitle = ParagraphStyle('LloydsSubtitle', parent=styles['Heading2'], fontSize=14,
-                                      textColor=colors.HexColor('#8B0000'), alignment=TA_CENTER, spaceAfter=12)
-    lloyds_header = ParagraphStyle('LloydsHeader', parent=styles['Heading3'], fontSize=12,
-                                    textColor=colors.HexColor('#8B0000'), spaceBefore=12, spaceAfter=8)
-    center_style = ParagraphStyle('LlCenter', parent=styles['Normal'], fontSize=10, alignment=TA_CENTER)
+    lloyds_title = ParagraphStyle(
+        "LloydsTitle",
+        parent=styles["Heading1"],
+        fontSize=24,
+        textColor=colors.HexColor("#8B0000"),
+        alignment=TA_CENTER,
+        spaceAfter=10,
+    )
+    lloyds_subtitle = ParagraphStyle(
+        "LloydsSubtitle",
+        parent=styles["Heading2"],
+        fontSize=14,
+        textColor=colors.HexColor("#8B0000"),
+        alignment=TA_CENTER,
+        spaceAfter=12,
+    )
+    lloyds_header = ParagraphStyle(
+        "LloydsHeader",
+        parent=styles["Heading3"],
+        fontSize=12,
+        textColor=colors.HexColor("#8B0000"),
+        spaceBefore=12,
+        spaceAfter=8,
+    )
+    center_style = ParagraphStyle(
+        "LlCenter", parent=styles["Normal"], fontSize=10, alignment=TA_CENTER
+    )
 
-    doc = SimpleDocTemplate(str(output_path), pagesize=A4,
-                            rightMargin=25, leftMargin=25, topMargin=25, bottomMargin=25)
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        rightMargin=25,
+        leftMargin=25,
+        topMargin=25,
+        bottomMargin=25,
+    )
     story = []
 
     # Lloyd's Header
     story.append(Paragraph("LLOYD'S OF LONDON", lloyds_title))
     story.append(Paragraph("Insurance Market - Est. 1688", center_style))
-    story.append(Paragraph("Syndicate 4472 - Comprehensive Bond Insurance", lloyds_subtitle))
+    story.append(
+        Paragraph("Syndicate 4472 - Comprehensive Bond Insurance", lloyds_subtitle)
+    )
     story.append(Spacer(1, 8))
-    story.append(HRFlowable(width="100%", thickness=3, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=3, color=colors.HexColor("#8B0000"))
+    )
     story.append(Spacer(1, 15))
 
     story.append(Paragraph("COMPREHENSIVE BOND INSURANCE CERTIFICATE", lloyds_title))
@@ -901,7 +1130,9 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
 
     # Policy Info
     story.append(Paragraph("POLICY INFORMATION", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     policy_data = [
         ["Policy Number:", lloyd_config["policy_id"]],
         ["Syndicate:", "4472"],
@@ -916,7 +1147,9 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
 
     # Coverage Details
     story.append(Paragraph("COVERAGE DETAILS", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     cov_data = [
         ["Principal Bond Value:", f"R{bond_issuer.bond_amount:,.2f} ZAR"],
         ["Coverage Percentage:", f"{lloyd_config['coverage_percentage']}%"],
@@ -926,22 +1159,28 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
         ["Cancellation:", "Non-cancellable during bond term"],
     ]
     cov_table = Table(cov_data, colWidths=[200, 300])
-    cov_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 11),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#8B0000')),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fff5f5')),
-        ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#8B0000')),
-    ]))
+    cov_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 11),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (1, 0), (1, -1), colors.HexColor("#8B0000")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#fff5f5")),
+                ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#8B0000")),
+            ]
+        )
+    )
     story.append(cov_table)
     story.append(Spacer(1, 15))
 
     # Insured Parties
     story.append(Paragraph("INSURED PARTIES", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     parties_data = [
         ["Primary Beneficiary:", BENEFICIARY["company_name"]],
         ["Bond Issuer:", "Kore Collective (Pty) Ltd"],
@@ -953,14 +1192,18 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
 
     # Covered Events
     story.append(Paragraph("COVERED EVENTS", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     for event in lloyd_config["covered_events"]:
         story.append(Paragraph(f"&bull; {event}", body_style))
     story.append(Spacer(1, 15))
 
     # Claims Process
     story.append(Paragraph("CLAIMS PROCESS", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     claims_text = f"""Claim Notification: Within {lloyd_config['claim_notification_period']} of covered event<br/>
     Claims Settlement: Within {lloyd_config['claims_settlement_period']} of complete documentation<br/>
     Payment Method: Direct transfer to beneficiary account via ABSA Bank<br/>
@@ -975,7 +1218,9 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
 
     # Lloyd's Seal Validation
     story.append(Paragraph("LLOYD'S VALIDATION SEAL", lloyds_header))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#8B0000"))
+    )
     seal_data = [
         ["Seal Status:", "CERTIFIED AUTHENTIC"],
         ["Syndicate Authorization:", "VERIFIED"],
@@ -984,21 +1229,27 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
         ["Compliance Endorsement:", "APPROVED"],
     ]
     seal_table = Table(seal_data, colWidths=[200, 300])
-    seal_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 11),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('TEXTCOLOR', (1, 0), (1, -1), colors.HexColor('#228B22')),
-        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f0fff0')),
-        ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#228B22')),
-    ]))
+    seal_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 11),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("TEXTCOLOR", (1, 0), (1, -1), colors.HexColor("#228B22")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fff0")),
+                ("BOX", (0, 0), (-1, -1), 2, colors.HexColor("#228B22")),
+            ]
+        )
+    )
     story.append(seal_table)
     story.append(Spacer(1, 15))
 
     # Footer
-    story.append(HRFlowable(width="100%", thickness=3, color=colors.HexColor('#8B0000')))
+    story.append(
+        HRFlowable(width="100%", thickness=3, color=colors.HexColor("#8B0000"))
+    )
     story.append(Spacer(1, 8))
     footer = f"""This policy is underwritten by Lloyd's Syndicate 4472 and is legally binding under English law.
     <br/>Policy provides 200% coverage wrapper for the referenced Sovereign Surety Bond.
@@ -1015,13 +1266,34 @@ def generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, output
 # 3. NCD CERTIFICATE PDF
 # ---------------------------------------------------------------------------
 
-def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
-                                  binance_ncd_config, clearstream_config, output_path):
-    logger.info(f"Generating NCD Certificate PDF: {output_path}")
-    styles, title_style, subtitle_style, header_style, body_style, center_style, small_style = get_kore_styles()
 
-    doc = SimpleDocTemplate(str(output_path), pagesize=A4,
-                            rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+def generate_ncd_certificate_pdf(
+    ncd_issuer,
+    ncd_config,
+    lloyd_ncd_config,
+    binance_ncd_config,
+    clearstream_config,
+    output_path,
+):
+    logger.info(f"Generating NCD Certificate PDF: {output_path}")
+    (
+        styles,
+        title_style,
+        subtitle_style,
+        header_style,
+        body_style,
+        center_style,
+        small_style,
+    ) = get_kore_styles()
+
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        rightMargin=30,
+        leftMargin=30,
+        topMargin=30,
+        bottomMargin=30,
+    )
     story = []
 
     # Header
@@ -1029,13 +1301,17 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Title
     story.append(Paragraph("NEGOTIABLE CERTIFICATE OF DEPOSIT", title_style))
-    story.append(Paragraph("CORPORATE BEARER NCD | IMMEDIATELY PUTTABLE", subtitle_style))
+    story.append(
+        Paragraph("CORPORATE BEARER NCD | IMMEDIATELY PUTTABLE", subtitle_style)
+    )
     story.append(Paragraph("PUTTABLE AGAINST ABSA BALANCE SHEET FUNDS", subtitle_style))
     story.append(Spacer(1, 15))
 
     # Term Sheet
     story.append(Paragraph("TERM SHEET", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     issue_dt = ncd_issuer.datetime_utc
     maturity_dt = issue_dt + datetime.timedelta(days=365 * ncd_issuer.term_years)
     term_data = [
@@ -1054,8 +1330,14 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
         ["Interest Rate:", f"{ncd_issuer.coupon_rate}% per annum"],
         ["Interest Payment:", "Semi-annual on each 6-month anniversary"],
         ["Interest Calc Basis:", "Actual/365 (Fixed)"],
-        ["Annual Interest:", f"R{float(ncd_issuer.principal_amount * ncd_issuer.coupon_rate / Decimal('100')):,.2f}"],
-        ["Semi-Annual Interest:", f"R{float(ncd_issuer.principal_amount * ncd_issuer.coupon_rate / Decimal('200')):,.2f}"],
+        [
+            "Annual Interest:",
+            f"R{float(ncd_issuer.principal_amount * ncd_issuer.coupon_rate / Decimal('100')):,.2f}",
+        ],
+        [
+            "Semi-Annual Interest:",
+            f"R{float(ncd_issuer.principal_amount * ncd_issuer.coupon_rate / Decimal('200')):,.2f}",
+        ],
         ["Redemption:", "At par on Maturity, or upon Put Right exercise"],
         ["Form of Instrument:", "Bearer"],
         ["Transferability:", "Freely transferable by delivery"],
@@ -1068,7 +1350,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Holder Info
     story.append(Paragraph("HOLDER / BENEFICIARY", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     holder_data = [
         ["Company:", BENEFICIARY["company_name"]],
         ["Registration:", BENEFICIARY["registration_number"]],
@@ -1081,7 +1365,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Put Mechanism
     story.append(Paragraph("HOLDER'S IMMEDIATE PUT RIGHT", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     put_text = f"""This NCD is issued as an IMMEDIATELY PUTTABLE instrument in BEARER form.
     The Bearer has the unconditional right to put this NCD back to the Issuer at any time
     for the full Principal Amount plus accrued interest.
@@ -1107,7 +1393,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Certificate Legal Text
     story.append(Paragraph("NCD CERTIFICATE", header_style))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 8))
 
     cert_text = f"""<b>FOR VALUE RECEIVED</b>, {ISSUER['entity_name']} (Registration: {ISSUER['registration_number']})
@@ -1139,7 +1427,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Assignment Rights
     story.append(Paragraph("ASSIGNMENT, TRANSFER &amp; DRAWING RIGHTS", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     assign_text = """<b>3.1 RIGHT TO ASSIGN AND TRANSFER</b><br/>
     The Bearer may assign or transfer this Certificate to any third party without the prior consent
     of the Issuer. Such assignment or transfer shall be effective upon delivery of the Certificate.
@@ -1156,13 +1446,15 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Registrations
     story.append(Paragraph("REGISTRATIONS", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     reg_data = [
         ["ISIN:", ncd_issuer.isin],
-        ["Clearstream:", clearstream_config['registration_id']],
-        ["Clearstream Status:", clearstream_config['status']],
-        ["Binance:", binance_ncd_config['registration_id']],
-        ["Binance Status:", binance_ncd_config['confirmation_status']],
+        ["Clearstream:", clearstream_config["registration_id"]],
+        ["Clearstream Status:", clearstream_config["status"]],
+        ["Binance:", binance_ncd_config["registration_id"]],
+        ["Binance Status:", binance_ncd_config["confirmation_status"]],
         ["Lloyd's Policy:", ncd_issuer.lloyd_policy_id],
         ["Lloyd's Coverage:", f"R{ncd_issuer.insurance_coverage:,.2f} ZAR (200%)"],
     ]
@@ -1171,7 +1463,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Governing Law
     story.append(Paragraph("GOVERNING LAW &amp; NOTICES", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     gov_text = """This Certificate shall be governed by and construed in accordance with the laws of England and Wales.
     Any Put Notice shall be effective upon delivery to the Issuer at: <b>bryan@korenet.cloud</b><br/>
     Settlement Bank: ABSA Bank Limited (ABSAZAJJ)<br/><br/>
@@ -1186,7 +1480,9 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 
     # Footer
     story.append(Spacer(1, 15))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 8))
     footer = f"""NCD ISSUED AND ACTIVE | BEARER INSTRUMENT | IMMEDIATELY PUTTABLE | 5% COUPON
     <br/>Certificate Generated: {ncd_issuer.datetime_utc.isoformat()}Z
@@ -1202,25 +1498,53 @@ def generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
 # 4. COMPREHENSIVE BOND INFORMATION PDF
 # ---------------------------------------------------------------------------
 
-def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_issuer, ncd_config,
-                                   release_codes, output_path):
-    logger.info(f"Generating Bond Information PDF: {output_path}")
-    styles, title_style, subtitle_style, header_style, body_style, center_style, small_style = get_kore_styles()
 
-    doc = SimpleDocTemplate(str(output_path), pagesize=A4,
-                            rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
+def generate_bond_information_pdf(
+    bond_issuer,
+    bond_config,
+    lloyd_config,
+    ncd_issuer,
+    ncd_config,
+    release_codes,
+    output_path,
+):
+    logger.info(f"Generating Bond Information PDF: {output_path}")
+    (
+        styles,
+        title_style,
+        subtitle_style,
+        header_style,
+        body_style,
+        center_style,
+        small_style,
+    ) = get_kore_styles()
+
+    doc = SimpleDocTemplate(
+        str(output_path),
+        pagesize=A4,
+        rightMargin=30,
+        leftMargin=30,
+        topMargin=30,
+        bottomMargin=30,
+    )
     story = []
 
     # Header
     add_kore_header(story, title_style, center_style, subtitle_style)
 
-    story.append(Paragraph("COMPREHENSIVE BOND &amp; NCD INFORMATION PACK", title_style))
-    story.append(Paragraph("TONGAAT HULETT LIMITED - R30B ZAR INSTRUMENTS", subtitle_style))
+    story.append(
+        Paragraph("COMPREHENSIVE BOND &amp; NCD INFORMATION PACK", title_style)
+    )
+    story.append(
+        Paragraph("TONGAAT HULETT LIMITED - R30B ZAR INSTRUMENTS", subtitle_style)
+    )
     story.append(Spacer(1, 15))
 
     # Summary Table
     story.append(Paragraph("INSTRUMENT SUMMARY", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     summary_data = [
         ["Instrument", "Type", "Amount", "Status"],
         ["Sovereign Surety Bond", "Callable/Puttable", "R30,000,000,000.00", "ACTIVE"],
@@ -1233,7 +1557,9 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 
     # How to Call the Bond from ABSA
     story.append(Paragraph("HOW TO CALL THE BOND FROM ABSA", header_style))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     call_instructions = f"""
     <b>STEP 1: PREPARE CALL DOCUMENTATION</b><br/>
     Prepare the following documents for submission:<br/>
@@ -1271,8 +1597,12 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
     story.append(Spacer(1, 15))
 
     # How to Put the NCD
-    story.append(Paragraph("HOW TO PUT THE NCD AGAINST ABSA BALANCE SHEET", header_style))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        Paragraph("HOW TO PUT THE NCD AGAINST ABSA BALANCE SHEET", header_style)
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     put_instructions = f"""
     <b>STEP 1: PREPARE PUT DOCUMENTATION</b><br/>
     &bull; Present the original Bearer NCD Certificate<br/>
@@ -1300,7 +1630,9 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 
     # ABSA Balance Sheet Reference
     story.append(Paragraph("ABSA BANK BALANCE SHEET REFERENCE", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     absa_detail = [
         ["Bank:", ABSA_SOURCE["bank_name"]],
         ["SWIFT BIC:", ABSA_SOURCE["swift_code"]],
@@ -1318,24 +1650,30 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 
     # Release Codes
     story.append(Paragraph("RELEASE CODES &amp; VERIFICATION", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     rc_data = [
-        ["Certificate Hash:", release_codes['certificate_hash'][:48] + "..."],
-        ["Settlement TX ID:", release_codes['settlement_transaction_id']],
-        ["Release ID:", release_codes['release_id']],
-        ["Compliance Cert:", release_codes['compliance_certificate_number']],
-        ["PID Primary:", release_codes['pid_primary']],
-        ["PID Secondary:", release_codes['pid_secondary']],
-        ["Verification Hash:", release_codes['verification_hash'][:48] + "..."],
-        ["Blockchain Anchor:", release_codes['blockchain_anchor'][:48] + "..."],
-        ["ULL Broadcast:", release_codes['ull_broadcast_id']],
+        ["Certificate Hash:", release_codes["certificate_hash"][:48] + "..."],
+        ["Settlement TX ID:", release_codes["settlement_transaction_id"]],
+        ["Release ID:", release_codes["release_id"]],
+        ["Compliance Cert:", release_codes["compliance_certificate_number"]],
+        ["PID Primary:", release_codes["pid_primary"]],
+        ["PID Secondary:", release_codes["pid_secondary"]],
+        ["Verification Hash:", release_codes["verification_hash"][:48] + "..."],
+        ["Blockchain Anchor:", release_codes["blockchain_anchor"][:48] + "..."],
+        ["ULL Broadcast:", release_codes["ull_broadcast_id"]],
     ]
     story.append(make_table(rc_data, [140, 370]))
     story.append(Spacer(1, 15))
 
     # AML & Compliance
-    story.append(Paragraph("AML COMPLIANCE &amp; REGULATORY DOCUMENTATION", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        Paragraph("AML COMPLIANCE &amp; REGULATORY DOCUMENTATION", header_style)
+    )
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     aml_text = """<b>AML Screening Results:</b><br/>
     &bull; KYC/AML Clearance: PASSED<br/>
     &bull; OFAC Sanctions Screening: CLEARED<br/>
@@ -1358,10 +1696,16 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 
     # Instrument Cross-Reference
     story.append(Paragraph("INSTRUMENT CROSS-REFERENCE", header_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#2c5282')))
+    story.append(
+        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#2c5282"))
+    )
     xref_data = [
         ["", "Sovereign Surety Bond", "Corporate NCD"],
-        ["Bond/NCD ID:", bond_issuer.bond_id[:30] + "...", ncd_issuer.ncd_id[:30] + "..."],
+        [
+            "Bond/NCD ID:",
+            bond_issuer.bond_id[:30] + "...",
+            ncd_issuer.ncd_id[:30] + "...",
+        ],
         ["ISIN:", bond_issuer.isin, ncd_issuer.isin],
         ["KoreID:", bond_issuer.kore_id, ncd_issuer.kore_id],
         ["Amount:", "R30B ZAR", "R30B ZAR"],
@@ -1374,17 +1718,21 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
         ["Source:", "ABSA Balance Sheet", "ABSA Balance Sheet"],
     ]
     xref_table = Table(xref_data, colWidths=[100, 210, 210])
-    xref_table.setStyle(TableStyle([
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-        ('FONTNAME', (0, 1), (0, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
-        ('TOPPADDING', (0, 0), (-1, -1), 5),
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-        ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#cbd5e0')),
-        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-    ]))
+    xref_table.setStyle(
+        TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 1, colors.HexColor("#cbd5e0")),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ]
+        )
+    )
     story.append(xref_table)
     story.append(Spacer(1, 15))
 
@@ -1393,7 +1741,9 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 
     # Footer
     story.append(Spacer(1, 10))
-    story.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#1a365d')))
+    story.append(
+        HRFlowable(width="100%", thickness=2, color=colors.HexColor("#1a365d"))
+    )
     story.append(Spacer(1, 8))
     footer = f"""Comprehensive Bond &amp; NCD Information Pack - Tongaat Hulett Limited
     <br/>Generated: {bond_issuer.datetime_utc.isoformat()}Z
@@ -1409,12 +1759,13 @@ def generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config, ncd_is
 # MAIN EXECUTION
 # =============================================================================
 
+
 def main():
     print("=" * 80)
     print("TONGAAT HULETT R30B ZAR SOVEREIGN SURETY BOND & CORPORATE NCD ISSUANCE")
     print("=" * 80)
 
-    timestamp_str = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    timestamp_str = datetime.datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
     # ===== SOVEREIGN SURETY BOND =====
     print("\n" + "=" * 80)
@@ -1426,9 +1777,9 @@ def main():
     bond_config = bond_issuer.create_bond_certificate()
     lloyd_config = bond_issuer.create_lloyd_insurance_wrap()
 
-    bond_issuer.certificate_hash = generate_certificate_hash({
-        "bond": bond_config, "insurance": lloyd_config, "isin": bond_issuer.isin
-    })
+    bond_issuer.certificate_hash = generate_certificate_hash(
+        {"bond": bond_config, "insurance": lloyd_config, "isin": bond_issuer.isin}
+    )
 
     binance_config = bond_issuer.register_on_binance(bond_issuer.certificate_hash)
     okx_config = bond_issuer.register_on_okx(bond_issuer.certificate_hash)
@@ -1446,9 +1797,9 @@ def main():
     ncd_config = ncd_issuer.create_ncd_certificate()
     lloyd_ncd_config = ncd_issuer.create_lloyd_insurance_wrap()
 
-    ncd_issuer.certificate_hash = generate_certificate_hash({
-        "ncd": ncd_config, "insurance": lloyd_ncd_config, "isin": ncd_issuer.isin
-    })
+    ncd_issuer.certificate_hash = generate_certificate_hash(
+        {"ncd": ncd_config, "insurance": lloyd_ncd_config, "isin": ncd_issuer.isin}
+    )
 
     binance_ncd_config = ncd_issuer.register_on_binance(ncd_issuer.certificate_hash)
     clearstream_config = ncd_issuer.register_on_clearstream()
@@ -1458,30 +1809,61 @@ def main():
     print("GENERATING PDF CERTIFICATES")
     print("=" * 80)
 
-    bond_cert_path = os.path.join(OUTPUT_DIR,
-        f"Tongaat_Hulett_30B_ZAR_Sovereign_Surety_Bond_Certificate_{timestamp_str}.pdf")
-    lloyds_cert_path = os.path.join(OUTPUT_DIR,
-        f"Tongaat_Hulett_30B_ZAR_Lloyds_Insurance_Certificate_{timestamp_str}.pdf")
-    ncd_cert_path = os.path.join(OUTPUT_DIR,
-        f"Tongaat_Hulett_30B_ZAR_Corporate_NCD_Certificate_{timestamp_str}.pdf")
-    info_path = os.path.join(OUTPUT_DIR,
-        f"Tongaat_Hulett_30B_ZAR_Bond_NCD_Information_Pack_{timestamp_str}.pdf")
+    bond_cert_path = os.path.join(
+        OUTPUT_DIR,
+        f"Tongaat_Hulett_30B_ZAR_Sovereign_Surety_Bond_Certificate_{timestamp_str}.pdf",
+    )
+    lloyds_cert_path = os.path.join(
+        OUTPUT_DIR,
+        f"Tongaat_Hulett_30B_ZAR_Lloyds_Insurance_Certificate_{timestamp_str}.pdf",
+    )
+    ncd_cert_path = os.path.join(
+        OUTPUT_DIR,
+        f"Tongaat_Hulett_30B_ZAR_Corporate_NCD_Certificate_{timestamp_str}.pdf",
+    )
+    info_path = os.path.join(
+        OUTPUT_DIR,
+        f"Tongaat_Hulett_30B_ZAR_Bond_NCD_Information_Pack_{timestamp_str}.pdf",
+    )
 
-    generate_bond_certificate_pdf(bond_issuer, bond_config, lloyd_config,
-                                   binance_config, okx_config, escrow_config,
-                                   auth_config, release_codes, bond_cert_path)
+    generate_bond_certificate_pdf(
+        bond_issuer,
+        bond_config,
+        lloyd_config,
+        binance_config,
+        okx_config,
+        escrow_config,
+        auth_config,
+        release_codes,
+        bond_cert_path,
+    )
 
-    generate_lloyds_insurance_pdf(bond_issuer, bond_config, lloyd_config, lloyds_cert_path)
+    generate_lloyds_insurance_pdf(
+        bond_issuer, bond_config, lloyd_config, lloyds_cert_path
+    )
 
-    generate_ncd_certificate_pdf(ncd_issuer, ncd_config, lloyd_ncd_config,
-                                  binance_ncd_config, clearstream_config, ncd_cert_path)
+    generate_ncd_certificate_pdf(
+        ncd_issuer,
+        ncd_config,
+        lloyd_ncd_config,
+        binance_ncd_config,
+        clearstream_config,
+        ncd_cert_path,
+    )
 
-    generate_bond_information_pdf(bond_issuer, bond_config, lloyd_config,
-                                   ncd_issuer, ncd_config, release_codes, info_path)
+    generate_bond_information_pdf(
+        bond_issuer,
+        bond_config,
+        lloyd_config,
+        ncd_issuer,
+        ncd_config,
+        release_codes,
+        info_path,
+    )
 
     # ===== SAVE PRODUCTION RECORD =====
     production_record = {
-        "execution_timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+        "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
         "instruments": {
             "sovereign_surety_bond": {
                 "bond_id": bond_issuer.bond_id,
@@ -1522,8 +1904,10 @@ def main():
         },
     }
 
-    record_path = os.path.join(OUTPUT_DIR, f"tongaat_hulett_30b_zar_production_record_{timestamp_str}.json")
-    with open(record_path, 'w') as f:
+    record_path = os.path.join(
+        OUTPUT_DIR, f"tongaat_hulett_30b_zar_production_record_{timestamp_str}.json"
+    )
+    with open(record_path, "w") as f:
         json.dump(production_record, f, indent=2, default=str)
 
     # Summary

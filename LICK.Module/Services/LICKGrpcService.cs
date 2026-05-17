@@ -1,6 +1,7 @@
 ﻿using Grpc.Core;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
@@ -10,29 +11,39 @@ namespace LICK.Module.Services;
 /// <summary>
 /// Comprehensive LICK gRPC Service providing HMAC-SHA256 authentication,
 /// multi-signature validation, escrow signing, and four-signatory notarization.
+/// Signatory names are loaded from configuration (no in-memory hardcoding).
 /// </summary>
 public class LICKGrpcService : LICKService.LICKServiceBase
 {
     private readonly IUniversalLickService _universalLickService;
     private readonly IAuditTrail _auditTrail;
     private readonly ILogger<LICKGrpcService> _logger;
-
-    private static readonly Dictionary<string, string> FourSignatories = new()
-    {
-        ["bw-maiden-governor"] = "BW Maiden Governor",
-        ["kore-society-dao"] = "Kore Society Sovereign DAO Cooperative",
-        ["general-benjii"] = "General Benjii",
-        ["notary-public"] = "Notary Public"
-    };
+    private readonly IReadOnlyDictionary<string, string> _fourSignatories;
 
     public LICKGrpcService(
         IUniversalLickService universalLickService,
         IAuditTrail auditTrail,
+        IConfiguration configuration,
         ILogger<LICKGrpcService> logger)
     {
-        _universalLickService = universalLickService;
-        _auditTrail = auditTrail;
-        _logger = logger;
+        _universalLickService = universalLickService ?? throw new ArgumentNullException(nameof(universalLickService));
+        _auditTrail = auditTrail ?? throw new ArgumentNullException(nameof(auditTrail));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+
+        // Load signatories from configuration — no hardcoded in-memory values.
+        // Expected keys: LICK__Signatories__<key>=<DisplayName>
+        var section = configuration.GetSection("LICK:Signatories");
+        var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var child in section.GetChildren())
+        {
+            if (!string.IsNullOrWhiteSpace(child.Key) && !string.IsNullOrWhiteSpace(child.Value))
+                dict[child.Key] = child.Value;
+        }
+        if (dict.Count == 0)
+            throw new InvalidOperationException(
+                "LICK:Signatories configuration is empty. " +
+                "Set LICK__Signatories__<key>=<DisplayName> environment variables.");
+        _fourSignatories = dict;
     }
 
     public override Task<HealthResponse> GetHealth(HealthRequest request, ServerCallContext context)
@@ -40,7 +51,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
         return Task.FromResult(new HealthResponse
         {
             IsHealthy = true,
-            Version = "77.7.7",
+            Version = "7.7.7",
             Timestamp = DateTime.UtcNow.ToString("O")
         });
     }
@@ -78,10 +89,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating LICK signature for signer {SignerId}", request.SignerId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -219,10 +231,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating escrow signature for {EscrowId}", request.EscrowId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -253,7 +266,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 IsAuthorized = isAuthorized,
                 EscrowId = request.EscrowId,
                 AuthorizedCount = request.SignerIds.Count(id => 
-                    FourSignatories.ContainsKey(id.ToLower()) || 
+                    _fourSignatories.ContainsKey(id.ToLower()) || 
                     new[] { "bryan-maiden", "general-benjii", "lara-escrow-agent", "luke-compliance-officer", "marjorie-trustee" }
                         .Contains(id.ToLower()))
             };
@@ -301,10 +314,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
                 ErrorMessage = result.ErrorMessage ?? string.Empty
             };
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error rotating LICK keys for domain {KeyDomain}", request.KeyDomain);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 
@@ -322,7 +336,7 @@ public class LICKGrpcService : LICKService.LICKServiceBase
 
             foreach (var signatoryId in request.SignatoryIds)
             {
-                var signatoryName = FourSignatories.GetValueOrDefault(signatoryId.ToLower(), signatoryId);
+                var signatoryName = _fourSignatories.GetValueOrDefault(signatoryId.ToLower(), signatoryId);
                 var role = GetSignatoryRole(signatoryId);
 
                 var signatureResult = await _universalLickService.GenerateLickSignatureAsync(
@@ -379,10 +393,11 @@ public class LICKGrpcService : LICKService.LICKServiceBase
 
             return response;
         }
+        catch (RpcException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error generating four-signatory notarization for document {DocumentId}", request.DocumentId);
-            throw;
+            throw new RpcException(new Status(StatusCode.Internal, ex.Message));
         }
     }
 

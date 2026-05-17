@@ -16,7 +16,7 @@ namespace Common.Fabric.Genesis.Activation
 {
     /// <summary>
     /// Phase 2: Activation Service
-    /// Version: 77.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
+    /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
     /// 
     /// Provides:
     /// - Activation state machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE

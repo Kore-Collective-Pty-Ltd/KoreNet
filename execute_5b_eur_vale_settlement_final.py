@@ -16,18 +16,19 @@ Transaction Details:
 - Method: Server-side execution with JWT authentication
 """
 
+import json
 import os
 import sys
-import json
 import time
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, Optional
+
 import requests
-from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, Optional
 
 try:
+    import jwt
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
-    import jwt
 except ImportError as e:
     print(f"Missing required packages. Install with:")
     print("pip install azure-identity azure-keyvault-secrets PyJWT requests")
@@ -95,7 +96,7 @@ def fetch_secret_from_keyvault(secret_name: str) -> Optional[str]:
         log_step(f"Error fetching secret '{secret_name}': {e}", level="ERROR")
 
         if secret_name == "JWT-SECRET":
-            env_secret = os.environ.get("JWT_SECRET")
+            env_secret = os.environ.get("JWT_SECRET", "")
             if env_secret:
                 log_step("Using JWT_SECRET from environment variable", level="SUCCESS")
                 return env_secret
@@ -501,7 +502,7 @@ def main():
     if not jwt_secret:
         log_step("CRITICAL: Cannot proceed without JWT secret", level="ERROR")
         log_step("Attempting to use environment variables as fallback")
-        jwt_secret = os.environ.get("JWT_SECRET")
+        jwt_secret = os.environ.get("JWT_SECRET", "")
         if not jwt_secret:
             log_step(
                 "BLOCKED: No JWT secret available from Key Vault or environment",
@@ -522,9 +523,9 @@ def main():
     transaction_data = execute_vault_transfer(jwt_token, vault_token)
     if not transaction_data:
         log_step("CRITICAL: Vault transfer failed", level="ERROR")
-        log_step("Creating mock transaction data for documentation generation")
+        log_step("Creating failed-auth transaction record for documentation generation")
         transaction_data = {
-            "transaction_id": f"{SETTLEMENT_ID}-MOCK",
+            "transaction_id": f"{SETTLEMENT_ID}-FAILED",
             "status": "FAILED_AUTH",
             "error": "API authentication or connectivity issues",
             "timestamp": datetime.now(timezone.utc).isoformat(),

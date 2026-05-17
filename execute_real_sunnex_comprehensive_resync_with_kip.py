@@ -4,19 +4,23 @@ Execute Real Sunnex Comprehensive Resync with KIP Documentation
 Handles all 3 Real Sunnex payments with proper amounts and beneficiary information
 """
 
+import json
+import logging
 import os
 import sys
-import json
 import time
-import logging
-import requests
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
+
+results = {}
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
+
 
 class RealSunnexComprehensiveResyncWithKIP:
     def __init__(self):
@@ -87,7 +91,11 @@ class RealSunnexComprehensiveResyncWithKIP:
                 logger.warning(
                     f"API request failed with status {response.status_code}: {response.text}"
                 )
-                return {"status": "FAILED", "simulation": False, "error": "API call failed"}
+                return {
+                    "status": "FAILED",
+                    "simulation": False,
+                    "error": "API call failed",
+                }
 
         except Exception as e:
             logger.warning(f"API request failed: {e}")
@@ -134,7 +142,7 @@ class RealSunnexComprehensiveResyncWithKIP:
                 "account": self.real_sunnex_config["account_number"],
                 "settlement": "T+0",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "mt103_reference": payment_data["reference"],
+                "mt103_reference": payment_data.get("reference", None),
                 "api_response": result,
             }
         else:
@@ -271,6 +279,10 @@ class RealSunnexComprehensiveResyncWithKIP:
 
         return summary
 
+    def make_api_request(self, *args, **kwargs):
+        return self.generate_kore_id(*args, **kwargs)
+
+
 def main():
     """Main execution function"""
     print("=" * 100)
@@ -302,6 +314,7 @@ def main():
     print("=" * 100)
 
     return summary["successful_payments"] >= 2  # At least 2 payments should succeed
+
 
 if __name__ == "__main__":
     success = main()

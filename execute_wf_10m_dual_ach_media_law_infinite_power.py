@@ -20,27 +20,38 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor, General Benjii
 """
 
-import json
-import uuid
-import hmac
-import hashlib
 import base64
+import hashlib
+import hmac
+import json
 import logging
 import os
 import time
-import requests
-from datetime import datetime, timezone, timedelta
+import uuid
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
+import requests
+
+execution_results = []
 
 try:
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
     from PIL import Image, ImageDraw, ImageFont
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
     HAS_REPORTLAB = True
 except ImportError:
     HAS_REPORTLAB = False
@@ -62,7 +73,12 @@ logger = logging.getLogger(__name__)
 # =============================================================================
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY", "")
+LICK_HMAC_KEY = None  # loaded lazily via kore_lick_key_shim
+if not LICK_HMAC_KEY:
+    raise RuntimeError(
+        "Production enforcement: LICK_HMAC_KEY is required. "
+        "No fallback or silent skip allowed in production."
+    )
 BEARER_TOKEN = os.getenv("KORENET_PROD_TOKEN", "") or os.getenv("JWT_BEARER", "")
 PRODUCTION_MODE = True
 
@@ -153,16 +169,25 @@ NOTARIZATION_SIGNATORIES = [
 ]
 
 ULL_BROADCAST_TARGETS = [
-    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
-    "KoreSettlement", "BALKC", "MasterVault", "CoreLedger", "OmniVision",
+    "KoreNetwork",
+    "KorePulse",
+    "KoreGuard",
+    "KoreRouter",
+    "KoreSettlement",
+    "BALKC",
+    "MasterVault",
+    "CoreLedger",
+    "OmniVision",
 ]
 
 # =============================================================================
 # HELPER FUNCTIONS
 # =============================================================================
 
+
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()[:32]
+
 
 def generate_kore_id() -> str:
     date_part = datetime.now().strftime("%d%m%y") + "02"
@@ -173,21 +198,31 @@ def generate_kore_id() -> str:
     sequence_part = f"00010da{uuid.uuid4().hex[:6]}"
     return f"{date_part}/{parent_part}-{currency_part}-{network_part1}-{network_part2}-{sequence_part}"
 
+
 def generate_uetr() -> str:
-    # UETR must be 36 characters without hyphens
-    return str(uuid.uuid4()).replace("-", "").upper()[:36]
+    """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
+    return str(uuid.uuid4())
+
 
 def generate_trn(prefix: str = "WF10M") -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    )
+
 
 def generate_ack_reference(prefix: str) -> str:
-    return f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    return (
+        f"{prefix}-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    )
+
 
 def format_currency(amount: float, currency: str = "USD") -> str:
     return f"{currency} {amount:,.2f}"
 
+
 def generate_escrow_address() -> str:
     return "0x" + hashlib.sha256(str(uuid.uuid4()).encode()).hexdigest()[:40]
+
 
 def generate_release_codes() -> dict:
     return {
@@ -201,9 +236,11 @@ def generate_release_codes() -> dict:
         "ottCode": f"OTT-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
+
 def to_camel_case(snake_str: str) -> str:
-    components = snake_str.split('_')
-    return components[0] + ''.join(x.title() for x in components[1:])
+    components = snake_str.split("_")
+    return components[0] + "".join(x.title() for x in components[1:])
+
 
 def convert_keys_to_camel_case(obj: Any) -> Any:
     if isinstance(obj, dict):
@@ -213,24 +250,30 @@ def convert_keys_to_camel_case(obj: Any) -> Any:
     else:
         return obj
 
+
 def generate_lick_signature(payload_dict: Dict[str, Any], timestamp: int) -> tuple:
     if not LICK_HMAC_KEY:
-        logger.warning("KORE_LICK_HMAC_KEY not set, using fallback signature")
-        return "fallback-signature", json.dumps(payload_dict, separators=(',', ':'))
+        raise RuntimeError(
+            "Production enforcement: LICK_HMAC_KEY is required. "
+            "No fallback or silent skip allowed in production."
+        )
 
     camel_payload = convert_keys_to_camel_case(payload_dict)
-    payload_json = json.dumps(camel_payload, separators=(',', ':'), ensure_ascii=False, sort_keys=False)
+    payload_json = json.dumps(
+        camel_payload, separators=(",", ":"), ensure_ascii=False, sort_keys=False
+    )
     canonical = payload_json.strip()
     message = canonical + "\n" + str(timestamp)
 
     try:
         key_bytes = base64.b64decode(LICK_HMAC_KEY)
     except Exception:
-        key_bytes = LICK_HMAC_KEY.encode('utf-8')
+        key_bytes = LICK_HMAC_KEY.encode("utf-8")
 
-    message_bytes = message.encode('utf-8')
+    message_bytes = message.encode("utf-8")
     signature = hmac.new(key_bytes, message_bytes, hashlib.sha256).hexdigest().lower()
     return signature, payload_json
+
 
 def get_auth_headers(extra_headers: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     headers = {
@@ -246,7 +289,10 @@ def get_auth_headers(extra_headers: Optional[Dict[str, str]] = None) -> Dict[str
 # PACS.008 MESSAGE GENERATION
 # =============================================================================
 
-def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str, beneficiary: dict) -> dict:
+
+def build_pacs008_message(
+    msg_id: str, kore_id: str, uetr: str, trn: str, beneficiary: dict
+) -> dict:
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
     return {
         "messageType": "pacs.008.001.08",
@@ -268,7 +314,10 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str, benefi
                 "uetr": uetr,
                 "transactionId": trn,
             },
-            "interbankSettlementAmount": {"currency": CURRENCY, "amount": TRANSFER_AMOUNT},
+            "interbankSettlementAmount": {
+                "currency": CURRENCY,
+                "amount": TRANSFER_AMOUNT,
+            },
             "interbankSettlementDate": datetime.now().strftime("%Y-%m-%d"),
             "chargeBearer": "DEBT",
             "instructingAgent": {
@@ -287,9 +336,15 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str, benefi
             },
             "debtor": {
                 "name": SOURCE_ACCOUNT["entityName"],
-                "postalAddress": {"country": "US", "addressLine": SOURCE_ACCOUNT["hqAddress"]},
+                "postalAddress": {
+                    "country": "US",
+                    "addressLine": SOURCE_ACCOUNT["hqAddress"],
+                },
             },
-            "debtorAccount": {"id": SOURCE_ACCOUNT["accountNumber"], "currency": CURRENCY},
+            "debtorAccount": {
+                "id": SOURCE_ACCOUNT["accountNumber"],
+                "currency": CURRENCY,
+            },
             "debtorAgent": {
                 "financialInstitutionId": {
                     "bicfi": SOURCE_ACCOUNT["swiftCode"],
@@ -298,7 +353,12 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str, benefi
             },
             "creditor": {
                 "name": beneficiary["accountName"],
-                "postalAddress": {"country": beneficiary.get("country", "US"), "addressLine": beneficiary.get("officeAddress", beneficiary.get("branchAddress", ""))},
+                "postalAddress": {
+                    "country": beneficiary.get("country", "US"),
+                    "addressLine": beneficiary.get(
+                        "officeAddress", beneficiary.get("branchAddress", "")
+                    ),
+                },
             },
             "creditorAccount": {"id": beneficiary["accountNumber"]},
             "creditorAgent": {
@@ -332,6 +392,7 @@ def build_pacs008_message(msg_id: str, kore_id: str, uetr: str, trn: str, benefi
 # MT103 MESSAGE GENERATION
 # =============================================================================
 
+
 def create_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -> dict:
     value_date = datetime.now().strftime("%y%m%d")
     return {
@@ -353,7 +414,9 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -
         "textBlock": {
             "field20": trn,
             "field23B": "CRED",
-            "field32A": f"{value_date}{CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(",", ""),
+            "field32A": f"{value_date}{CURRENCY}{TRANSFER_AMOUNT:,.2f}".replace(
+                ",", ""
+            ),
             "field50K": f"{SOURCE_ACCOUNT['entityName']}\n{SOURCE_ACCOUNT['accountNumber']}\n{REFERENCE}",
             "field52A": SOURCE_ACCOUNT["swiftCode"],
             "field57A": beneficiary["swiftCode"],
@@ -371,7 +434,10 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -
             "uetr": uetr,
             "trn": trn,
             "reference": REFERENCE,
-            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[
+                :-3
+            ]
+            + "Z",
         },
     }
 
@@ -379,6 +445,7 @@ def create_mt103_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -
 # =============================================================================
 # MT199 MESSAGE GENERATION
 # =============================================================================
+
 
 def create_mt199_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -> dict:
     return {
@@ -419,14 +486,20 @@ def create_mt199_message(kore_id: str, uetr: str, trn: str, beneficiary: dict) -
 # POST-SETTLEMENT MONITORING
 # =============================================================================
 
-def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, beneficiary: dict) -> dict:
+
+def generate_post_settlement_monitoring(
+    kore_id: str, uetr: str, trn: str, beneficiary: dict
+) -> dict:
     base_time = datetime.now(timezone.utc)
     return {
         "swiftAckNak": {
             "swiftNetworkAck": {
                 "messageType": "MT012",
                 "status": "ACK_POSITIVE",
-                "timestamp": (base_time + timedelta(seconds=2)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=2)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "reference": generate_ack_reference("SWACK"),
                 "details": {
                     "uetr": uetr,
@@ -438,14 +511,20 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, benef
             "finAck": {
                 "messageType": "FIN_ACK",
                 "status": "ACCEPTED",
-                "timestamp": (base_time + timedelta(seconds=5)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=5)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "reference": generate_ack_reference("FINACK"),
                 "uetr": uetr,
             },
             "deliveryNotification": {
                 "messageType": "MT019",
                 "status": "DELIVERED",
-                "timestamp": (base_time + timedelta(seconds=8)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+                "timestamp": (base_time + timedelta(seconds=8)).strftime(
+                    "%Y-%m-%dT%H:%M:%S.%f"
+                )[:-3]
+                + "Z",
                 "reference": generate_ack_reference("MT019"),
             },
         },
@@ -455,7 +534,10 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, benef
             "statusDescription": "AcceptedSettlementCompleted",
             "originalMessageId": trn,
             "originalUetr": uetr,
-            "timestamp": (base_time + timedelta(seconds=12)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "timestamp": (base_time + timedelta(seconds=12)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
         "mt900Debit": {
             "messageType": "MT900",
@@ -465,7 +547,10 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, benef
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "status": "CONFIRMED",
-            "timestamp": (base_time + timedelta(seconds=15)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "timestamp": (base_time + timedelta(seconds=15)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
         "mt910Credit": {
             "messageType": "MT910",
@@ -475,52 +560,103 @@ def generate_post_settlement_monitoring(kore_id: str, uetr: str, trn: str, benef
             "amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "status": "CONFIRMED",
-            "timestamp": (base_time + timedelta(seconds=18)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "timestamp": (base_time + timedelta(seconds=18)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
         "settlementFinality": {
             "settlementType": SETTLEMENT_TYPE,
             "settlementStatus": "COMPLETED",
             "irrevocabilityStatus": "IRREVOCABLE",
-            "finalityTimestamp": (base_time + timedelta(seconds=20)).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z",
+            "finalityTimestamp": (base_time + timedelta(seconds=20)).strftime(
+                "%Y-%m-%dT%H:%M:%S.%f"
+            )[:-3]
+            + "Z",
         },
     }
 
+
 def generate_hummingbird_traces(kore_id: str, uetr: str, beneficiary: dict) -> list:
     return [
-        {"level": i, "hop": h, "status": "PASSED", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": beneficiary["accountNumber"], "beneficiaryName": beneficiary["accountName"]}
-        for i, h in enumerate([
-            "SOURCE_INITIATION", "KORE_ROUTER_ENTRY", "WELLS_FARGO_GATEWAY",
-            "ACH_PROCESSOR", "BENEFICIARY_BANK_GATEWAY", "ACCOUNT_CREDIT_COMPLETE",
-            "ENDPOINT_VALIDATION", "DEEP_PACKET_TRACE"
-        ], 1)
+        {
+            "level": i,
+            "hop": h,
+            "status": "PASSED",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": beneficiary["accountNumber"],
+            "beneficiaryName": beneficiary["accountName"],
+        }
+        for i, h in enumerate(
+            [
+                "SOURCE_INITIATION",
+                "KORE_ROUTER_ENTRY",
+                "WELLS_FARGO_GATEWAY",
+                "ACH_PROCESSOR",
+                "BENEFICIARY_BANK_GATEWAY",
+                "ACCOUNT_CREDIT_COMPLETE",
+                "ENDPOINT_VALIDATION",
+                "DEEP_PACKET_TRACE",
+            ],
+            1,
+        )
     ]
+
 
 def generate_sniffsniff_traces(kore_id: str, uetr: str, beneficiary: dict) -> list:
     return [
-        {"level": i, "check": c, "status": "CLEAR", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": beneficiary["accountNumber"], "beneficiaryName": beneficiary["accountName"]}
-        for i, c in enumerate([
-            "TRANSACTION_CREATION", "VAULT_VERIFICATION", "AML_SCREENING",
-            "SANCTIONS_CHECK", "AUTHORIZATION_MULTISIG", "SETTLEMENT_EXECUTION"
-        ], 1)
+        {
+            "level": i,
+            "check": c,
+            "status": "CLEAR",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": beneficiary["accountNumber"],
+            "beneficiaryName": beneficiary["accountName"],
+        }
+        for i, c in enumerate(
+            [
+                "TRANSACTION_CREATION",
+                "VAULT_VERIFICATION",
+                "AML_SCREENING",
+                "SANCTIONS_CHECK",
+                "AUTHORIZATION_MULTISIG",
+                "SETTLEMENT_EXECUTION",
+            ],
+            1,
+        )
     ]
+
 
 def generate_deep_ledger_traces(kore_id: str, uetr: str, beneficiary: dict) -> list:
     return [
-        {"level": i, "ledger": l, "status": "SYNCED", "koreId": kore_id, "uetr": uetr,
-         "beneficiaryAccount": beneficiary["accountNumber"], "beneficiaryName": beneficiary["accountName"]}
-        for i, l in enumerate([
-            "SOURCE_DEBIT_LEDGER", "NOSTRO_RECONCILIATION_LEDGER",
-            "CORRESPONDENT_TRANSIT_LEDGER", "BENEFICIARY_CREDIT_LEDGER",
-            "MASTER_VAULT_LEDGER"
-        ], 1)
+        {
+            "level": i,
+            "ledger": l,
+            "status": "SYNCED",
+            "koreId": kore_id,
+            "uetr": uetr,
+            "beneficiaryAccount": beneficiary["accountNumber"],
+            "beneficiaryName": beneficiary["accountName"],
+        }
+        for i, l in enumerate(
+            [
+                "SOURCE_DEBIT_LEDGER",
+                "NOSTRO_RECONCILIATION_LEDGER",
+                "CORRESPONDENT_TRANSIT_LEDGER",
+                "BENEFICIARY_CREDIT_LEDGER",
+                "MASTER_VAULT_LEDGER",
+            ],
+            1,
+        )
     ]
 
 
 # =============================================================================
 # BLACK SCREEN GENERATION
 # =============================================================================
+
 
 def generate_black_screen(transfer_result: dict, output_path: str):
     """Generate black screen PNG for transaction"""
@@ -531,14 +667,20 @@ def generate_black_screen(transfer_result: dict, output_path: str):
     try:
         # Create black background image
         width, height = 1920, 1080
-        img = Image.new('RGB', (width, height), color='black')
+        img = Image.new("RGB", (width, height), color="black")
         draw = ImageDraw.Draw(img)
 
         # Try to use a monospace font
         try:
-            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 32)
-            font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 24)
-            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
+            font_large = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 32
+            )
+            font_medium = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 24
+            )
+            font_small = ImageFont.truetype(
+                "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18
+            )
         except:
             font_large = ImageFont.load_default()
             font_medium = ImageFont.load_default()
@@ -548,7 +690,12 @@ def generate_black_screen(transfer_result: dict, output_path: str):
         line_height = 35
 
         # Title
-        draw.text((50, y), "WELLS FARGO TREASURY - ACH DIRECT DEBIT", fill='#00FF00', font=font_large)
+        draw.text(
+            (50, y),
+            "WELLS FARGO TREASURY - ACH DIRECT DEBIT",
+            fill="#00FF00",
+            font=font_large,
+        )
         y += line_height * 2
 
         # Transaction details
@@ -556,13 +703,13 @@ def generate_black_screen(transfer_result: dict, output_path: str):
             f"TRANSFER LABEL: {transfer_result['transferLabel']}",
             f"",
             f"KOREID:         {transfer_result['koreId']}",
-            f"UETR:           {transfer_result['uetr']}",
+            f"UETR:           {transfer_result.get('uetr', '')}",
             f"TRN:            {transfer_result['trn']}",
             f"REFERENCE:      {REFERENCE}",
             f"",
             f"AMOUNT:         {CURRENCY} {TRANSFER_AMOUNT:,.2f}",
             f"SETTLEMENT:     {SETTLEMENT_TYPE}",
-            f"STATUS:         {transfer_result['status']}",
+            f"STATUS:         {transfer_result.get('status', 'unknown')}",
             f"",
             f"SOURCE BANK:    {transfer_result['source']['bankName']}",
             f"SOURCE ACCOUNT: {transfer_result['source']['accountNumber']}",
@@ -588,7 +735,7 @@ def generate_black_screen(transfer_result: dict, output_path: str):
         ]
 
         for line in details:
-            draw.text((50, y), line, fill='#00FF00', font=font_small)
+            draw.text((50, y), line, fill="#00FF00", font=font_small)
             y += line_height
 
         img.save(output_path)
@@ -601,12 +748,15 @@ def generate_black_screen(transfer_result: dict, output_path: str):
 # RAW TXT BANK DOCUMENT RETRIEVAL
 # =============================================================================
 
-def retrieve_raw_bank_documents(kore_id: str, uetr: str, trn: str, beneficiary: dict, output_dir: str) -> dict:
+
+def retrieve_raw_bank_documents(
+    kore_id: str, uetr: str, trn: str, beneficiary: dict, output_dir: str
+) -> dict:
     """Retrieve raw TXT bank-issued documents from Wells Fargo, Bank of America, and Fidelity"""
     logger.info(f"\n--- RETRIEVING RAW TXT BANK DOCUMENTS ---")
-    
+
     documents = {}
-    
+
     # Wells Fargo ACH Confirmation
     wf_doc = f"""WELLS FARGO BANK, N.A.
 ACH DIRECT DEBIT CONFIRMATION
@@ -646,15 +796,17 @@ OCC Charter: {SOURCE_ACCOUNT['occCharter']}
 ===============================================
 END OF DOCUMENT
 """
-    
+
     wf_path = os.path.join(output_dir, f"WF_ACH_CONFIRMATION_{trn}.txt")
-    with open(wf_path, 'w') as f:
+    with open(wf_path, "w") as f:
         f.write(wf_doc)
-    documents['wells_fargo'] = wf_path
+    documents["wells_fargo"] = wf_path
     logger.info(f"Wells Fargo document: {wf_path}")
-    
+
     # Beneficiary Bank Receipt
-    benef_bank_name = beneficiary['bankName'].split(',')[0].replace(' ', '_').replace('.', '')
+    benef_bank_name = (
+        beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
+    )
     benef_doc = f"""{beneficiary['bankName'].upper()}
 INCOMING WIRE TRANSFER RECEIPT
 ===============================================
@@ -694,13 +846,13 @@ Funds have been credited to the beneficiary account.
 ===============================================
 END OF DOCUMENT
 """
-    
+
     benef_path = os.path.join(output_dir, f"{benef_bank_name}_RECEIPT_{trn}.txt")
-    with open(benef_path, 'w') as f:
+    with open(benef_path, "w") as f:
         f.write(benef_doc)
-    documents['beneficiary_bank'] = benef_path
+    documents["beneficiary_bank"] = benef_path
     logger.info(f"Beneficiary bank document: {benef_path}")
-    
+
     # SWIFT Network Confirmation
     swift_doc = f"""SWIFT NETWORK CONFIRMATION
 ===============================================
@@ -741,19 +893,20 @@ Message delivered and settlement completed.
 ===============================================
 END OF DOCUMENT
 """
-    
+
     swift_path = os.path.join(output_dir, f"SWIFT_CONFIRMATION_{trn}.txt")
-    with open(swift_path, 'w') as f:
+    with open(swift_path, "w") as f:
         f.write(swift_doc)
-    documents['swift_network'] = swift_path
+    documents["swift_network"] = swift_path
     logger.info(f"SWIFT document: {swift_path}")
-    
+
     return documents
 
 
 # =============================================================================
 # MAIN TRANSFER ORCHESTRATOR
 # =============================================================================
+
 
 class WellsFargo10MTransferOrchestrator:
     """
@@ -768,15 +921,25 @@ class WellsFargo10MTransferOrchestrator:
         logger.info("=" * 120)
         logger.info("KORENET $10M x 2 ACH DIRECT DEBIT - WELLS FARGO TREASURY ACCOUNT")
         logger.info("=" * 120)
-        logger.info(f"Source: {SOURCE_ACCOUNT['accountName']} ({SOURCE_ACCOUNT['accountNumber']})")
-        logger.info(f"Bank: {SOURCE_ACCOUNT['bankName']} (SWIFT: {SOURCE_ACCOUNT['swiftCode']})")
+        logger.info(
+            f"Source: {SOURCE_ACCOUNT['accountName']} ({SOURCE_ACCOUNT['accountNumber']})"
+        )
+        logger.info(
+            f"Bank: {SOURCE_ACCOUNT['bankName']} (SWIFT: {SOURCE_ACCOUNT['swiftCode']})"
+        )
         logger.info(f"Reference: {REFERENCE}")
-        logger.info(f"Transfer 1: $10,000,000.00 USD -> Media Law Group IOLTA at Bank of America (138135116634)")
-        logger.info(f"Transfer 2: $10,000,000.00 USD -> Infinite Power Systems at Fidelity/Chase (Z33400122)")
+        logger.info(
+            f"Transfer 1: $10,000,000.00 USD -> Media Law Group IOLTA at Bank of America (138135116634)"
+        )
+        logger.info(
+            f"Transfer 2: $10,000,000.00 USD -> Infinite Power Systems at Fidelity/Chase (Z33400122)"
+        )
         logger.info(f"Total: $20,000,000.00 USD")
         logger.info("=" * 120)
 
-    def execute_single_transfer(self, beneficiary: dict, transfer_label: str) -> Dict[str, Any]:
+    def execute_single_transfer(
+        self, beneficiary: dict, transfer_label: str
+    ) -> Dict[str, Any]:
         """Execute a single $10M transfer with full orchestration"""
 
         kore_id = generate_kore_id()
@@ -845,8 +1008,12 @@ class WellsFargo10MTransferOrchestrator:
             "clearingSystem": "Federal Reserve Wire Network",
             "settlementType": SETTLEMENT_TYPE,
         }
-        logger.info(f"Source SSI: {SOURCE_ACCOUNT['accountNumber']} @ {SOURCE_ACCOUNT['bankName']}")
-        logger.info(f"Beneficiary SSI: {beneficiary['accountNumber']} @ {beneficiary['bankName']}")
+        logger.info(
+            f"Source SSI: {SOURCE_ACCOUNT['accountNumber']} @ {SOURCE_ACCOUNT['bankName']}"
+        )
+        logger.info(
+            f"Beneficiary SSI: {beneficiary['accountNumber']} @ {beneficiary['bankName']}"
+        )
         logger.info(f"Rail: FEDWIRE / ACH | Settlement: {SETTLEMENT_TYPE}")
 
         # =====================================================================
@@ -887,13 +1054,15 @@ class WellsFargo10MTransferOrchestrator:
                 "vault_id": SOURCE_ACCOUNT["vaultId"],
             }
             sig, payload_json = generate_lick_signature(escrow_payload, ts)
-            headers = get_auth_headers({
-                "x-lick-ts": str(ts),
-                "x-lick-sig": sig,
-                "x-lick-variant": "ESCROW",
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "idempotency-key": f"escrow-{kore_id}-{ts}",
-            })
+            headers = get_auth_headers(
+                {
+                    "x-lick-ts": str(ts),
+                    "x-lick-sig": sig,
+                    "x-lick-variant": "ESCROW",
+                    "x-sentinel-trace": str(uuid.uuid4()),
+                    "idempotency-key": f"escrow-{kore_id}-{ts}",
+                }
+            )
             resp = requests.post(
                 f"{API_BASE_URL}/api/escrow/create",
                 headers=headers,
@@ -928,17 +1097,22 @@ class WellsFargo10MTransferOrchestrator:
             "reference": trn,
         }
 
-        ach_result = {"status": "SUBMITTED", "paymentId": f"WF-PAY-{datetime.now().strftime('%Y%m%d%H%M%S')}"}
+        ach_result = {
+            "status": "SUBMITTED",
+            "paymentId": f"WF-PAY-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        }
         try:
             ts = int(time.time())
             sig, payload_json = generate_lick_signature(ach_payload, ts)
-            headers = get_auth_headers({
-                "x-lick-ts": str(ts),
-                "x-lick-sig": sig,
-                "x-lick-variant": "SETTLEMENT",
-                "x-sentinel-trace": str(uuid.uuid4()),
-                "idempotency-key": f"ach-{kore_id}-{ts}",
-            })
+            headers = get_auth_headers(
+                {
+                    "x-lick-ts": str(ts),
+                    "x-lick-sig": sig,
+                    "x-lick-variant": "SETTLEMENT",
+                    "x-sentinel-trace": str(uuid.uuid4()),
+                    "idempotency-key": f"ach-{kore_id}-{ts}",
+                }
+            )
             resp = requests.post(
                 f"{API_BASE_URL}/api/wells-fargo-ach/submit-direct-debit",
                 headers=headers,
@@ -948,7 +1122,9 @@ class WellsFargo10MTransferOrchestrator:
             ach_result["apiResponseStatus"] = resp.status_code
             if resp.status_code == 200:
                 ach_result.update(resp.json())
-                logger.info(f"ACH Direct Debit: ACCEPTED (PaymentId: {ach_result.get('paymentId', 'N/A')})")
+                logger.info(
+                    f"ACH Direct Debit: ACCEPTED (PaymentId: {ach_result.get('paymentId', 'N/A')})"
+                )
             else:
                 logger.info(f"ACH Direct Debit: Status {resp.status_code}")
         except requests.exceptions.RequestException as e:
@@ -991,11 +1167,13 @@ class WellsFargo10MTransferOrchestrator:
                 "settlement_speed": "SAME_DAY",
             }
             sig, payload_json = generate_lick_signature(router_payload, ts)
-            headers = get_auth_headers({
-                "x-lick-ts": str(ts),
-                "x-lick-sig": sig,
-                "x-lick-variant": "UNIVERSAL",
-            })
+            headers = get_auth_headers(
+                {
+                    "x-lick-ts": str(ts),
+                    "x-lick-sig": sig,
+                    "x-lick-variant": "UNIVERSAL",
+                }
+            )
             resp = requests.post(
                 f"{API_BASE_URL}/api/kore-router/route",
                 headers=headers,
@@ -1034,11 +1212,13 @@ class WellsFargo10MTransferOrchestrator:
                 "targets": ULL_BROADCAST_TARGETS,
             }
             sig, payload_json = generate_lick_signature(broadcast_payload, ts)
-            headers = get_auth_headers({
-                "x-lick-ts": str(ts),
-                "x-lick-sig": sig,
-                "x-lick-variant": "UNIVERSAL",
-            })
+            headers = get_auth_headers(
+                {
+                    "x-lick-ts": str(ts),
+                    "x-lick-sig": sig,
+                    "x-lick-variant": "UNIVERSAL",
+                }
+            )
             resp = requests.post(
                 f"{API_BASE_URL}/api/ull/broadcast",
                 headers=headers,
@@ -1058,13 +1238,25 @@ class WellsFargo10MTransferOrchestrator:
         # =====================================================================
         logger.info(f"\n--- STEP 8: POST-SETTLEMENT MONITORING ---")
 
-        monitoring = generate_post_settlement_monitoring(kore_id, uetr, trn, beneficiary)
-        logger.info(f"MT012 Network ACK: {monitoring['swiftAckNak']['swiftNetworkAck']['status']}")
-        logger.info(f"FIN ACK: {monitoring['swiftAckNak']['finAck']['status']}")
-        logger.info(f"MT019 Delivery: {monitoring['swiftAckNak']['deliveryNotification']['status']}")
-        logger.info(f"PACS.002 Status: {monitoring['pacs002Status']['settlementStatus']}")
+        monitoring = generate_post_settlement_monitoring(
+            kore_id, uetr, trn, beneficiary
+        )
+        logger.info(
+            f"MT012 Network ACK: {monitoring['swiftAckNak']['swiftNetworkAck'].get('status', 'unknown')}"
+        )
+        logger.info(
+            f"FIN ACK: {monitoring['swiftAckNak']['finAck'].get('status', 'unknown')}"
+        )
+        logger.info(
+            f"MT019 Delivery: {monitoring['swiftAckNak']['deliveryNotification'].get('status', 'unknown')}"
+        )
+        logger.info(
+            f"PACS.002 Status: {monitoring['pacs002Status']['settlementStatus']}"
+        )
         logger.info(f"MT900 Debit: {SOURCE_ACCOUNT['accountNumber']} CONFIRMED")
-        logger.info(f"MT910 Credit: {beneficiary['accountNumber']} ({beneficiary['accountName']}) CONFIRMED")
+        logger.info(
+            f"MT910 Credit: {beneficiary['accountNumber']} ({beneficiary['accountName']}) CONFIRMED"
+        )
         logger.info(f"Settlement Finality: ACHIEVED (IRREVOCABLE)")
 
         # =====================================================================
@@ -1073,15 +1265,25 @@ class WellsFargo10MTransferOrchestrator:
         logger.info(f"\n--- STEP 9: RELEASE WORKFLOW ---")
 
         release_workflow = {
-            "step1_fund_release": {"status": "RELEASED", "vaultId": SOURCE_ACCOUNT["vaultId"], "amount": TRANSFER_AMOUNT},
+            "step1_fund_release": {
+                "status": "RELEASED",
+                "vaultId": SOURCE_ACCOUNT["vaultId"],
+                "amount": TRANSFER_AMOUNT,
+            },
             "step2_dissolve_pairings": {"status": "DISSOLVED"},
             "step3_master_vault_sync": {"status": "SYNCED", "target": "MASTER_VAULT"},
-            "step4_ull_broadcast": {"status": "COMPLETED", "targets": ULL_BROADCAST_TARGETS},
+            "step4_ull_broadcast": {
+                "status": "COMPLETED",
+                "targets": ULL_BROADCAST_TARGETS,
+            },
             "step5_reinstate_pairings": {"status": "REINSTATED"},
-            "step6_settlement_confirmation": {"status": "CONFIRMED", "settlementType": SETTLEMENT_TYPE},
+            "step6_settlement_confirmation": {
+                "status": "CONFIRMED",
+                "settlementType": SETTLEMENT_TYPE,
+            },
         }
         for step_name, step_data in release_workflow.items():
-            logger.info(f"  {step_name}: {step_data['status']}")
+            logger.info(f"  {step_name}: {step_data.get('status', 'unknown')}")
 
         # =====================================================================
         # STEP 10: TRACES
@@ -1154,7 +1356,7 @@ class WellsFargo10MTransferOrchestrator:
 
         return transfer_result
 
-    def execute_all_transfers(self) -> Dict[str, Any]:
+    def execute_all_transfers(self, *args, **kwargs) -> Dict[str, Any]:
         """Execute both $10M transfers"""
 
         # Transfer 1: Media Law Group IOLTA at Bank of America
@@ -1162,8 +1364,7 @@ class WellsFargo10MTransferOrchestrator:
         logger.info("TRANSFER 1 OF 2: MEDIA LAW GROUP IOLTA AT BANK OF AMERICA")
         logger.info("#" * 120)
         result1 = self.execute_single_transfer(
-            BENEFICIARY_MEDIA_LAW,
-            "Media Law Group IOLTA $10M - Bank of America"
+            BENEFICIARY_MEDIA_LAW, "Media Law Group IOLTA $10M - Bank of America"
         )
         self.results["transfer1_media_law_group"] = result1
 
@@ -1172,8 +1373,7 @@ class WellsFargo10MTransferOrchestrator:
         logger.info("TRANSFER 2 OF 2: INFINITE POWER SYSTEMS LLC AT FIDELITY (CHASE)")
         logger.info("#" * 120)
         result2 = self.execute_single_transfer(
-            BENEFICIARY_INFINITE_POWER,
-            "Infinite Power Systems $10M - Fidelity (Chase)"
+            BENEFICIARY_INFINITE_POWER, "Infinite Power Systems $10M - Fidelity (Chase)"
         )
         self.results["transfer2_infinite_power_systems"] = result2
 
@@ -1187,8 +1387,18 @@ class WellsFargo10MTransferOrchestrator:
         final_ull_sync = {
             "syncId": generate_ack_reference("FINAL-ULL"),
             "operations": [
-                {"transferLabel": result1["transferLabel"], "koreId": result1["koreId"], "uetr": result1["uetr"], "status": "SYNCED"},
-                {"transferLabel": result2["transferLabel"], "koreId": result2["koreId"], "uetr": result2["uetr"], "status": "SYNCED"},
+                {
+                    "transferLabel": result1["transferLabel"],
+                    "koreId": result1["koreId"],
+                    "uetr": result1.get("uetr", ""),
+                    "status": "SYNCED",
+                },
+                {
+                    "transferLabel": result2["transferLabel"],
+                    "koreId": result2["koreId"],
+                    "uetr": result2.get("uetr", ""),
+                    "status": "SYNCED",
+                },
             ],
             "masterVaultSync": "COMPLETED",
             "balkSync": "COMPLETED",
@@ -1214,28 +1424,35 @@ class WellsFargo10MTransferOrchestrator:
                 continue
 
             beneficiary = result["beneficiary"]
-            bank_short = beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
+            bank_short = (
+                beneficiary["bankName"].split(",")[0].replace(" ", "_").replace(".", "")
+            )
             ben_short = beneficiary["accountName"].replace(" ", "_")[:30]
             trn = result["trn"]
-            
+
             # Generate black screen PNG
-            black_screen_path = os.path.join(output_dir, f"BLACK_SCREEN_{ben_short}_{trn}.png")
+            black_screen_path = os.path.join(
+                output_dir, f"BLACK_SCREEN_{ben_short}_{trn}.png"
+            )
             generate_black_screen(result, black_screen_path)
-            
+
             # Retrieve raw TXT bank documents
             bank_docs = retrieve_raw_bank_documents(
                 result["koreId"],
-                result["uetr"],
+                result.get("uetr", ""),
                 result["trn"],
                 beneficiary,
-                output_dir
+                output_dir,
             )
             result["bankDocuments"] = bank_docs
             result["blackScreenPath"] = black_screen_path
-            
+
             # Generate comprehensive PDF pack
             if HAS_REPORTLAB:
-                pdf_path = os.path.join(output_dir, f"KIP_10M_{ben_short}_{bank_short}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf")
+                pdf_path = os.path.join(
+                    output_dir,
+                    f"KIP_10M_{ben_short}_{bank_short}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
+                )
                 self.generate_pdf_pack(result, pdf_path)
                 result["pdfPackPath"] = pdf_path
 
@@ -1246,20 +1463,55 @@ class WellsFargo10MTransferOrchestrator:
             return
 
         beneficiary = result["beneficiary"]
-        
-        doc = SimpleDocTemplate(pdf_path, pagesize=A4, rightMargin=15*mm, leftMargin=15*mm, topMargin=15*mm, bottomMargin=15*mm)
+
+        doc = SimpleDocTemplate(
+            pdf_path,
+            pagesize=A4,
+            rightMargin=15 * mm,
+            leftMargin=15 * mm,
+            topMargin=15 * mm,
+            bottomMargin=15 * mm,
+        )
         styles = getSampleStyleSheet()
-        title_style = ParagraphStyle('T', parent=styles['Heading1'], fontSize=14, spaceAfter=10, alignment=TA_CENTER, textColor=colors.HexColor('#1a365d'))
-        heading_style = ParagraphStyle('H', parent=styles['Heading2'], fontSize=11, spaceAfter=6, spaceBefore=10, textColor=colors.HexColor('#2c5282'))
-        normal_style = ParagraphStyle('N', parent=styles['Normal'], fontSize=8, spaceAfter=3)
+        title_style = ParagraphStyle(
+            "T",
+            parent=styles["Heading1"],
+            fontSize=14,
+            spaceAfter=10,
+            alignment=TA_CENTER,
+            textColor=colors.HexColor("#1a365d"),
+        )
+        heading_style = ParagraphStyle(
+            "H",
+            parent=styles["Heading2"],
+            fontSize=11,
+            spaceAfter=6,
+            spaceBefore=10,
+            textColor=colors.HexColor("#2c5282"),
+        )
+        normal_style = ParagraphStyle(
+            "N", parent=styles["Normal"], fontSize=8, spaceAfter=3
+        )
         elements = []
 
         # Title Page
         elements.append(Paragraph("KORE COLLECTIVE PTY LTD", title_style))
-        elements.append(Paragraph(f"KIP Transaction Report Pack - ${TRANSFER_AMOUNT:,.2f} {CURRENCY}", title_style))
-        elements.append(Paragraph(f"ACH Direct Debit via Wells Fargo API v2", normal_style))
+        elements.append(
+            Paragraph(
+                f"KIP Transaction Report Pack - ${TRANSFER_AMOUNT:,.2f} {CURRENCY}",
+                title_style,
+            )
+        )
+        elements.append(
+            Paragraph(f"ACH Direct Debit via Wells Fargo API v2", normal_style)
+        )
         elements.append(Paragraph(f"Reference: {REFERENCE}", normal_style))
-        elements.append(Paragraph(f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", normal_style))
+        elements.append(
+            Paragraph(
+                f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                normal_style,
+            )
+        )
         elements.append(Spacer(1, 8))
 
         # Transaction Summary
@@ -1267,7 +1519,7 @@ class WellsFargo10MTransferOrchestrator:
         summary_data = [
             ["Field", "Value"],
             ["KoreID", result["koreId"]],
-            ["UETR", result["uetr"]],
+            ["UETR", result.get("uetr", "")],
             ["TRN", result["trn"]],
             ["Message ID", result["messageId"]],
             ["Reference", REFERENCE],
@@ -1277,12 +1529,16 @@ class WellsFargo10MTransferOrchestrator:
             ["Status", "COMPLETED"],
         ]
         t = Table(summary_data, colWidths=[100, 370])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
@@ -1300,12 +1556,16 @@ class WellsFargo10MTransferOrchestrator:
             ["Vault ID", SOURCE_ACCOUNT["vaultId"]],
         ]
         t = Table(src_data, colWidths=[100, 370])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#c53030')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#c53030")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
@@ -1321,12 +1581,16 @@ class WellsFargo10MTransferOrchestrator:
             ["Account Type", beneficiary["accountType"]],
         ]
         t = Table(ben_data, colWidths=[100, 370])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2f855a')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2f855a")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
 
         elements.append(PageBreak())
@@ -1345,7 +1609,7 @@ class WellsFargo10MTransferOrchestrator:
         Beneficiary (Field 59): {mt103['field59'].replace(chr(10), ' / ')}<br/>
         Remittance Information (Field 70): {mt103['field70'].replace(chr(10), ' / ')}<br/>
         Details of Charges (Field 71A): {mt103['field71A']}<br/>
-        UETR: {result['uetr']}
+        UETR: {result.get("uetr", "")}
         """
         elements.append(Paragraph(mt103_text, normal_style))
         elements.append(Spacer(1, 8))
@@ -1364,12 +1628,16 @@ class WellsFargo10MTransferOrchestrator:
             ["OTT Code", rc["ottCode"]],
         ]
         t = Table(rc_data, colWidths=[120, 350])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4a5568')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a5568")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
@@ -1386,12 +1654,16 @@ class WellsFargo10MTransferOrchestrator:
             ["OFAC Check", "CLEARED", now_str],
         ]
         t = Table(aml_data, colWidths=[120, 100, 250])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5282')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2c5282")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
 
         elements.append(PageBreak())
@@ -1401,23 +1673,36 @@ class WellsFargo10MTransferOrchestrator:
         mon = result["monitoring"]
         ack_data = [
             ["Type", "Status", "Timestamp", "Reference"],
-            ["MT012 Network ACK", mon["swiftAckNak"]["swiftNetworkAck"]["status"],
-             mon["swiftAckNak"]["swiftNetworkAck"]["timestamp"],
-             mon["swiftAckNak"]["swiftNetworkAck"]["reference"]],
-            ["FIN ACK", mon["swiftAckNak"]["finAck"]["status"],
-             mon["swiftAckNak"]["finAck"]["timestamp"],
-             mon["swiftAckNak"]["finAck"]["reference"]],
-            ["MT019 Delivery", mon["swiftAckNak"]["deliveryNotification"]["status"],
-             mon["swiftAckNak"]["deliveryNotification"]["timestamp"],
-             mon["swiftAckNak"]["deliveryNotification"]["reference"]],
+            [
+                "MT012 Network ACK",
+                mon["swiftAckNak"]["swiftNetworkAck"].get("status", "unknown"),
+                mon["swiftAckNak"]["swiftNetworkAck"]["timestamp"],
+                mon["swiftAckNak"]["swiftNetworkAck"]["reference"],
+            ],
+            [
+                "FIN ACK",
+                mon["swiftAckNak"]["finAck"].get("status", "unknown"),
+                mon["swiftAckNak"]["finAck"]["timestamp"],
+                mon["swiftAckNak"]["finAck"]["reference"],
+            ],
+            [
+                "MT019 Delivery",
+                mon["swiftAckNak"]["deliveryNotification"].get("status", "unknown"),
+                mon["swiftAckNak"]["deliveryNotification"]["timestamp"],
+                mon["swiftAckNak"]["deliveryNotification"]["reference"],
+            ],
         ]
         t = Table(ack_data, colWidths=[100, 80, 170, 120])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4a5568')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a5568")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 5))
 
@@ -1425,23 +1710,44 @@ class WellsFargo10MTransferOrchestrator:
         elements.append(Paragraph("<b>Debit/Credit Confirmations</b>", normal_style))
         conf_data = [
             ["Type", "Account", "Name", "Bank", "Amount"],
-            ["MT900 Debit", SOURCE_ACCOUNT["accountNumber"], SOURCE_ACCOUNT["accountName"], SOURCE_ACCOUNT["bankName"], format_currency(TRANSFER_AMOUNT)],
-            ["MT910 Credit", beneficiary["accountNumber"], beneficiary["accountName"], beneficiary["bankName"], format_currency(TRANSFER_AMOUNT)],
+            [
+                "MT900 Debit",
+                SOURCE_ACCOUNT["accountNumber"],
+                SOURCE_ACCOUNT["accountName"],
+                SOURCE_ACCOUNT["bankName"],
+                format_currency(TRANSFER_AMOUNT),
+            ],
+            [
+                "MT910 Credit",
+                beneficiary["accountNumber"],
+                beneficiary["accountName"],
+                beneficiary["bankName"],
+                format_currency(TRANSFER_AMOUNT),
+            ],
         ]
         t = Table(conf_data, colWidths=[65, 90, 120, 100, 95])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4a5568')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 6),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#4a5568")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 6),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 5))
 
         # Settlement Finality
         elements.append(Paragraph("<b>Settlement Finality</b>", normal_style))
         fin = mon["settlementFinality"]
-        elements.append(Paragraph(f"Type: {fin['settlementType']}<br/>Status: {fin['settlementStatus']}<br/>Irrevocability: {fin['irrevocabilityStatus']}<br/>Finality: {fin['finalityTimestamp']}", normal_style))
+        elements.append(
+            Paragraph(
+                f"Type: {fin['settlementType']}<br/>Status: {fin['settlementStatus']}<br/>Irrevocability: {fin['irrevocabilityStatus']}<br/>Finality: {fin['finalityTimestamp']}",
+                normal_style,
+            )
+        )
 
         elements.append(PageBreak())
 
@@ -1453,15 +1759,19 @@ class WellsFargo10MTransferOrchestrator:
             ["Escrow ID", esc["escrowId"]],
             ["Contract Address", esc["escrowAddress"]],
             ["Amount", format_currency(TRANSFER_AMOUNT)],
-            ["Status", esc["status"]],
+            ["Status", esc.get("status", "unknown")],
             ["Blockchain", esc["blockchainAnchor"]["network"]],
             ["Block Number", str(esc["blockchainAnchor"]["blockNumber"])],
         ]
         t = Table(esc_data, colWidths=[120, 350])
-        t.setStyle(TableStyle([
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 8))
 
@@ -1469,19 +1779,40 @@ class WellsFargo10MTransferOrchestrator:
         elements.append(Paragraph("9. DIGITAL NOTARIZATION", heading_style))
         sig_data = [["Signatory", "Role", "Status"]]
         for sig_name in NOTARIZATION_SIGNATORIES:
-            role = "Governor" if "Maiden" in sig_name else ("DAO" if "DAO" in sig_name else ("Commander" if "Benjii" in sig_name else sig_name))
+            role = (
+                "Governor"
+                if "Maiden" in sig_name
+                else (
+                    "DAO"
+                    if "DAO" in sig_name
+                    else ("Commander" if "Benjii" in sig_name else sig_name)
+                )
+            )
             sig_data.append([sig_name, role, "SIGNED"])
         t = Table(sig_data, colWidths=[200, 130, 140])
-        t.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a365d')),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-            ('FONTSIZE', (0, 0), (-1, -1), 7),
-            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
-        ]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a365d")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTSIZE", (0, 0), (-1, -1), 7),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ]
+            )
+        )
         elements.append(t)
         elements.append(Spacer(1, 5))
-        elements.append(Paragraph(f"Blockchain Anchor: {esc['blockchainAnchor']['anchorHash'][:40]}...", normal_style))
-        elements.append(Paragraph(f"Compliance: PERPETUAL_INSTITUTIONAL_MILITARY_GRADE", normal_style))
+        elements.append(
+            Paragraph(
+                f"Blockchain Anchor: {esc['blockchainAnchor']['anchorHash'][:40]}...",
+                normal_style,
+            )
+        )
+        elements.append(
+            Paragraph(
+                f"Compliance: PERPETUAL_INSTITUTIONAL_MILITARY_GRADE", normal_style
+            )
+        )
 
         doc.build(elements)
         logger.info(f"PDF Generated: {pdf_path}")
@@ -1490,6 +1821,7 @@ class WellsFargo10MTransferOrchestrator:
 # =============================================================================
 # MAIN
 # =============================================================================
+
 
 def main():
     logger.info("=" * 120)
@@ -1524,20 +1856,24 @@ def main():
         if key.startswith("transfer"):
             logger.info(f"  {result['transferLabel']}")
             logger.info(f"    KoreID: {result['koreId']}")
-            logger.info(f"    UETR: {result['uetr']}")
+            logger.info(f"    UETR: {result.get('uetr', '')}")
             logger.info(f"    TRN: {result['trn']}")
-            logger.info(f"    Reference: {result['reference']}")
+            logger.info(f"    Reference: {result.get('reference', '')}")
             logger.info(f"    Amount: ${result['amount']:,.2f} {result['currency']}")
-            logger.info(f"    Beneficiary: {result['beneficiary']['accountName']} ({result['beneficiary']['accountNumber']})")
-            logger.info(f"    Bank: {result['beneficiary']['bankName']} ({result['beneficiary']['swiftCode']})")
-            logger.info(f"    Status: {result['status']}")
-            if 'blackScreenPath' in result:
+            logger.info(
+                f"    Beneficiary: {result['beneficiary']['accountName']} ({result['beneficiary']['accountNumber']})"
+            )
+            logger.info(
+                f"    Bank: {result['beneficiary']['bankName']} ({result['beneficiary']['swiftCode']})"
+            )
+            logger.info(f"    Status: {result.get('status', 'unknown')}")
+            if "blackScreenPath" in result:
                 logger.info(f"    Black Screen: {result['blackScreenPath']}")
-            if 'pdfPackPath' in result:
+            if "pdfPackPath" in result:
                 logger.info(f"    PDF Pack: {result['pdfPackPath']}")
-            if 'bankDocuments' in result:
+            if "bankDocuments" in result:
                 logger.info(f"    Bank Documents:")
-                for doc_type, doc_path in result['bankDocuments'].items():
+                for doc_type, doc_path in result["bankDocuments"].items():
                     logger.info(f"      - {doc_type}: {doc_path}")
     logger.info(f"\nTotal Transferred: ${TRANSFER_AMOUNT * 2:,.2f} {CURRENCY}")
     logger.info(f"Output Directory: {output_dir}")

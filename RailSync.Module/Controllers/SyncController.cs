@@ -11,7 +11,7 @@ namespace RailSync.Module.Controllers
 {
     /// <summary>
     /// SYNC CONTROLLER
-    /// Version: 77.7.7
+    /// Version: 7.7.7
     /// 
     /// Unified API endpoints for:
     /// - UETR Sync operations

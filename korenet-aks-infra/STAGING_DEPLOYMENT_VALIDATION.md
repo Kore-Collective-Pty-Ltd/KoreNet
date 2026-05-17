@@ -218,10 +218,10 @@ listenOptions.Protocols = HttpProtocols.Http1AndHttp2;
 **Container Build:**
 ```bash
 # Build new image
-docker build -t korenetsacr.azurecr.io/fabric-data:77.7.7-staging-v2 -f Fabric.Data/Dockerfile .
+docker build -t korenetsacr.azurecr.io/fabric-data:7.7.7-staging-v2 -f Fabric.Data/Dockerfile .
 
 # Push to ACR
-docker push korenetsacr.azurecr.io/fabric-data:77.7.7-staging-v2
+docker push korenetsacr.azurecr.io/fabric-data:7.7.7-staging-v2
 ```
 
 **Benefits:**
@@ -277,7 +277,7 @@ Created detailed technical documentation covering all issues, solutions, and rec
 │  │                                                     │    │
 │  │  ┌──────────────────────────────────────────┐     │    │
 │  │  │  Fabric.Data Pod                         │     │    │
-│  │  │  Image: fabric-data:77.7.7-staging-v2     │     │    │
+│  │  │  Image: fabric-data:7.7.7-staging-v2     │     │    │
 │  │  │  Port: 8081 (HTTP/1.1 + HTTP/2)          │     │    │
 │  │  │  Port: 50051 (gRPC/HTTP/2)               │     │    │
 │  │  │  ConfigMap mounted at:                   │     │    │

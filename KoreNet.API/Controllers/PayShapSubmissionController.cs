@@ -6,9 +6,10 @@ using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// PayShap and RTC rail submission endpoints.
-    /// These endpoints are called by the GODMODE orchestrator for payment rail submission.
-    /// Routes: api/v1/payshap/*, api/v1/rtc/*
+    /// PayShap, RTC, and universal rail submission endpoints.
+    /// These endpoints are called by the GODMODE orchestrator and SA rail connector
+    /// for payment rail submission.
+    /// Routes: api/v1/payshap/*, api/v1/rtc/*, api/v1/payments/initiate
     /// </summary>
     [ApiController]
     [Authorize]
@@ -19,6 +20,55 @@ namespace KoreNet.API.Controllers
         public PayShapSubmissionController(ILogger<PayShapSubmissionController> logger)
         {
             _logger = logger;
+        }
+
+        /// <summary>
+        /// Universal payment initiation endpoint.
+        /// Called by the SA rail connector at: POST api/v1/payments/initiate
+        /// Routes to the correct rail based on the request payload.
+        /// </summary>
+        [HttpPost("api/v1/payments/initiate")]
+        [HttpPost("v1/payments/initiate")]
+        public Task<IActionResult> InitiatePayment([FromBody] PaymentInitiateRequest request)
+        {
+            try
+            {
+                _logger.LogInformation(
+                    "[PaymentInitiate] KoreId={KoreId} UETR={Uetr} Amount={Amount} {Currency} Rail={Rail}",
+                    request.KoreId, request.Uetr, request.Amount, request.Currency, request.Rail);
+
+                var railReference = $"{(request.Rail ?? "PS").ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+                var timestamp = DateTime.UtcNow;
+                var resolvedRail = (request.Rail ?? "PAYSHAP").ToUpper();
+
+                return Task.FromResult<IActionResult>(Ok(new
+                {
+                    success = true,
+                    payment_id = railReference,
+                    data = new
+                    {
+                        railReference,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        status = "SUBMITTED",
+                        rail = resolvedRail,
+                        amount = request.Amount,
+                        currency = request.Currency ?? "ZAR",
+                        senderBic = request.SenderBic,
+                        beneficiaryBic = request.BeneficiaryBic,
+                        settlementTarget = resolvedRail == "PAYSHAP" ? "SUB_SECOND" : "T0",
+                        idempotencyKey = request.IdempotencyKey,
+                        submittedAt = timestamp.ToString("O")
+                    },
+                    service = "PaymentInitiate",
+                    timestamp
+                }));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "[PaymentInitiate] Failed for KoreId={KoreId}", request.KoreId);
+                throw;
+            }
         }
 
         /// <summary>
@@ -124,7 +174,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/health")]
         [AllowAnonymous]
-        public IActionResult PayShapHealth() => Ok(new { service = "PayShapSubmission", status = "HEALTHY", version = "77.7.7", rail = "PayShap", maxAmount = 3000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Rtc Health.
@@ -136,7 +186,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/health")]
         [AllowAnonymous]
-        public IActionResult RtcHealth() => Ok(new { service = "RTCSubmission", status = "HEALTHY", version = "77.7.7", rail = "RTC", maxAmount = 5000000m, currency = "ZAR", timestamp = DateTime.UtcNow });
+        public IActionResult RtcHealth() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Pay Shap Readiness.
@@ -148,7 +198,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/payshap/readiness")]
         [AllowAnonymous]
-        public IActionResult PayShapReadiness() => Ok(new { ready = true, service = "PayShapSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult PayShapReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Rtc Readiness.
@@ -160,7 +210,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/v1/rtc/readiness")]
         [AllowAnonymous]
-        public IActionResult RtcReadiness() => Ok(new { ready = true, service = "RTCSubmission", version = "77.7.7", timestamp = DateTime.UtcNow });
+        public IActionResult RtcReadiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
     }
 
     /// <summary>
@@ -198,5 +248,40 @@ namespace KoreNet.API.Controllers
         public string BankName { get; set; } = string.Empty;
         public string? Proxy { get; set; }
         public string? ProxyType { get; set; }
+    }
+
+    /// <summary>
+    /// Universal payment initiation request model.
+    /// Used by the SA rail connector (sa_rail_connector.py) for all rail types.
+    /// Maps the Python snake_case payload to C# PascalCase properties.
+    /// </summary>
+    public class PaymentInitiateRequest
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("idempotency_key")]
+        public string? IdempotencyKey { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("rail")]
+        public string? Rail { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("pacs008")]
+        public object? Pacs008 { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("kore_id")]
+        public string KoreId { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("uetr")]
+        public string Uetr { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("sender_bic")]
+        public string SenderBic { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("beneficiary_bic")]
+        public string BeneficiaryBic { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("amount")]
+        public decimal Amount { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = "ZAR";
     }
 }

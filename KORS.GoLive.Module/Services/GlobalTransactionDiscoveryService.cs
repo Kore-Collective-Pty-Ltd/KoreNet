@@ -78,8 +78,8 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[SECTION 5] Rail adapter {Rail} unreachable — continuing", adapter.RailName);
-                transactionsByRail[adapter.RailName] = 0;
+                _logger.LogError(ex, "[SECTION 5] Rail adapter {Rail} unreachable — FAIL CLOSED", adapter.RailName);
+                throw new InvalidOperationException($"Rail adapter {adapter.RailName} unreachable during discovery.", ex);
             }
             catch (Exception ex)
             {
@@ -95,36 +95,43 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
             {
                 var accountResult = await connector.DiscoverAccountsAsync(
                     new AccountDiscoveryRequest("ALL", MaxResults: 10000), ct);
-                if (accountResult.Success)
+                if (!accountResult.Success)
                 {
-                    long connectorTotal = 0;
-                    foreach (var account in accountResult.Accounts)
-                    {
-                        var txnResult = await connector.RetrieveTransactionsAsync(
-                            new TransactionRetrievalRequest(account.AccountId, genesisTimestamp, cutoff), ct);
-                        if (txnResult.Success)
-                        {
-                            connectorTotal += txnResult.TotalCount;
-
-                            // Track by corridor based on counterparty BIC
-                            foreach (var txn in txnResult.Transactions)
-                            {
-                                var corridor = DetermineCorridorFromTransaction(txn);
-                                transactionsByCorridor.TryGetValue(corridor, out var current);
-                                transactionsByCorridor[corridor] = current + 1;
-                            }
-                        }
-                    }
-                    transactionsBySource[$"Core_{connector.ConnectorId}"] = connectorTotal;
-                    totalIndexed += connectorTotal;
-                    _logger.LogInformation("[SECTION 5] Discovered {Count} transactions from core system {System}",
-                        connectorTotal, connector.SystemName);
+                    throw new InvalidOperationException(
+                        $"Account discovery failed for core system {connector.SystemName}.");
                 }
+
+                long connectorTotal = 0;
+                foreach (var account in accountResult.Accounts)
+                {
+                    var txnResult = await connector.RetrieveTransactionsAsync(
+                        new TransactionRetrievalRequest(account.AccountId, genesisTimestamp, cutoff), ct);
+                    if (!txnResult.Success)
+                    {
+                        throw new InvalidOperationException(
+                            $"Transaction retrieval failed for account {account.AccountId} on core system {connector.SystemName}.");
+                    }
+
+                    connectorTotal += txnResult.TotalCount;
+
+                    // Track by corridor based on counterparty BIC
+                    foreach (var txn in txnResult.Transactions)
+                    {
+                        var corridor = DetermineCorridorFromTransaction(txn);
+                        transactionsByCorridor.TryGetValue(corridor, out var current);
+                        transactionsByCorridor[corridor] = current + 1;
+                    }
+                }
+
+                transactionsBySource[$"Core_{connector.ConnectorId}"] = connectorTotal;
+                totalIndexed += connectorTotal;
+                _logger.LogInformation("[SECTION 5] Discovered {Count} transactions from core system {System}",
+                    connectorTotal, connector.SystemName);
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[SECTION 5] Core system {System} unreachable — continuing", connector.SystemName);
-                transactionsBySource[$"Core_{connector.ConnectorId}"] = 0;
+                _logger.LogError(ex, "[SECTION 5] Core system {System} unreachable — FAIL CLOSED", connector.SystemName);
+                throw new InvalidOperationException($"Core system {connector.SystemName} unreachable during discovery.", ex);
             }
             catch (Exception ex)
             {
@@ -160,10 +167,16 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
                             sourceResult.TransactionCount, source);
                     }
                 }
+                else
+                {
+                    throw new InvalidOperationException(
+                        $"Discovery source {source} returned HTTP {response.StatusCode}.");
+                }
             }
             catch (HttpRequestException ex)
             {
-                _logger.LogWarning(ex, "[SECTION 5] Orchestrator unreachable for discovery/{Source} — continuing", source);
+                _logger.LogError(ex, "[SECTION 5] Orchestrator unreachable for discovery/{Source} — FAIL CLOSED", source);
+                throw new InvalidOperationException($"Orchestrator unreachable for discovery source {source}.", ex);
             }
             catch (Exception ex)
             {
@@ -186,6 +199,11 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
             TransactionsByCorridor: transactionsByCorridor,
             CreatedAt: DateTime.UtcNow,
             LickSignature: lickSignature);
+
+        if (index.TotalTransactionsIndexed <= 0)
+        {
+            throw new InvalidOperationException("Global transaction discovery completed with zero indexed transactions.");
+        }
 
         await _auditTrail.LogAsync("GlobalTransactionDiscoveryComplete", new
         {

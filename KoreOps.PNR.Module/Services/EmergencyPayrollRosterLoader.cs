@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using KoreOps.PNR.Module.Models;
 
 namespace KoreOps.PNR.Module.Services;
@@ -13,7 +14,8 @@ public sealed class EmergencyPayrollRosterLoader : IEmergencyPayrollRosterLoader
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        PropertyNameCaseInsensitive = true
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: true) }
     };
 
     public async Task<(EmergencyPayrollRosterFile Roster, string Sha256Hex)> LoadAndHashAsync(

@@ -19,7 +19,7 @@ def update_hsbc_hk_weekly_limit():
     print("=" * 80)
 
     api_base = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-    jwt_token = os.getenv("JWT_BEARER", "")
+    jwt_token = os.getenv("JWT_BEARER")
 
     headers = {
         "Authorization": f"Bearer {jwt_token}",

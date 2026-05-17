@@ -1,6 +1,6 @@
 {
   "name": "korechain-anchoring",
-  "version": "77.7.777.7.7",
+  "version": "7.7.7.7.7",
   "description": "KoreChain anchoring infrastructure for KoreNet Signing Pack governance documents",
   "main": "index.js",
   "scripts": {

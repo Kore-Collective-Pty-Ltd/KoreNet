@@ -1,5 +1,5 @@
 # 🚀 Azure Service Bus - Production Deployment Guide
-**KoreNet Messaging Infrastructure - Version 77.7.7**
+**KoreNet Messaging Infrastructure - Version 7.7.7**
 
 ---
 
@@ -504,5 +504,5 @@ Run topic creation script (Step 4) or manually create in Azure Portal
 ---
 
 **Support Contact**: devops@korenet.vip  
-**Version**: 77.7.7  
+**Version**: 7.7.7  
 **Last Updated**: 2024-01-20

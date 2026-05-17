@@ -5,7 +5,7 @@ Working JWT token and endpoint recommendations
 """
 import hashlib
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import jwt
 import requests
@@ -14,15 +14,15 @@ import requests
 def generate_working_jwt_token():
     """Generate working JWT token using actual Kubernetes secret"""
 
-    jwt_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    jwt_secret = os.environ["JWT_SECRET"]
 
     key_bytes = hashlib.sha256(jwt_secret.encode("utf-8")).digest()
 
     payload = {
         "iss": "korenet.cloud",
         "aud": "api.korenet.cloud",
-        "exp": int((datetime.utcnow() + timedelta(hours=24)).timestamp()),
-        "iat": int(datetime.utcnow().timestamp()),
+        "exp": int((datetime.now(timezone.utc) + timedelta(hours=24)).timestamp()),
+        "iat": int(datetime.now(timezone.utc).timestamp()),
         "sub": "bryan@korenet.cloud",
         "name": "bryan@korenet.cloud",
         "username": "bryan@korenet.cloud",

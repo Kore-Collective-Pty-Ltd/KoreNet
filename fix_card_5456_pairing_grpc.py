@@ -30,7 +30,7 @@ KORE_LICK_HMAC_KEY = os.getenv(
 
 def get_korenet_prod_token():
     """Get KoreNet production token from environment"""
-    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", ""))
+    return os.getenv("KORENET_PROD_TOKEN", os.getenv("JWT_BEARER"))
 
 
 def generate_lick_signature(body, timestamp, hmac_key):

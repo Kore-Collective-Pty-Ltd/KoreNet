@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/orchestrator
   pullPolicy: Always
-  tag: 77.7.7
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -256,7 +256,7 @@ tolerations: []
 affinity: {}
 healthCheck:
   enabled: true
-  path: /health
+  path: /health/live
   initialDelaySeconds: 30
   periodSeconds: 10
 monitoring:

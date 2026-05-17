@@ -1,0 +1,616 @@
+*** Begin Patch
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ApiCompatibilityController.cs
+@@
+-public class ApiCompatibilityController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class ApiCompatibilityController : ControllerBase
++    {
++        private readonly ILogger<ApiCompatibilityController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ApprovalController.cs
+@@
+-public class ApprovalController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class ApprovalController : ControllerBase
++    {
++        private readonly ILogger<ApprovalController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ArchitecturalWorkflowController.cs
+@@
+-public partial class ArchitecturalWorkflowController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ArchitecturalWorkflowController : ControllerBase
++    {
++        private readonly ILogger<ArchitecturalWorkflowController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\AtomicSettlementController.cs
+@@
+-public class AtomicSettlementController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class AtomicSettlementController : ControllerBase
++    {
++        private readonly ILogger<AtomicSettlementController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\AtomicSwapController.cs
+@@
+-public partial class AtomicSwapController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class AtomicSwapController : ControllerBase
++    {
++    
++    private readonly ILogger<AtomicSwapController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\BitcoinController.cs
+@@
+-public partial class BitcoinController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class BitcoinController : ControllerBase
++    {
++        private readonly ILogger<BitcoinController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\BitcoinWalletController.cs
+@@
+-public partial class BitcoinWalletController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class BitcoinWalletController : ControllerBase
++    {
++        private readonly ILogger<BitcoinWalletController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\CardTokenVaultController.cs
+@@
+-public partial class CardTokenVaultController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class CardTokenVaultController : ControllerBase
++    {
++    
++    private readonly ILogger<CardTokenVaultController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\CISController.cs
+@@
+-public partial class CISController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class CISController : ControllerBase
++    {
++        private readonly ILogger<CISController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ClaimImageAnalysisController.cs
+@@
+-public class ClaimImageAnalysisController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class ClaimImageAnalysisController : ControllerBase
++    {
++        private readonly ILogger<ClaimImageAnalysisController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ClaimProcessingController.cs
+@@
+-public class ClaimProcessingController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class ClaimProcessingController : ControllerBase
++    {
++        private readonly ILogger<ClaimProcessingController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ClearingResolutionController.cs
+@@
+-public partial class ClearingResolutionController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ClearingResolutionController : ControllerBase
++    {
++        private readonly ILogger<ClearingResolutionController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\CoinbaseController.cs
+@@
+-public class CoinbaseController : ControllerBase
+-{
+-
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class CoinbaseController : ControllerBase
++{
++
++    private readonly ILogger<CoinbaseController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ComplianceDigestController.cs
+@@
+-public partial class ComplianceDigestController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ComplianceDigestController : ControllerBase
++    {
++        private readonly ILogger<ComplianceDigestController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\CrossChainController.cs
+@@
+-public partial class CrossChainController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class CrossChainController : ControllerBase
++    {
++    
++    private readonly ILogger<CrossChainController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\DeploymentConfigController.cs
+@@
+-public class DeploymentConfigController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class DeploymentConfigController : ControllerBase
++    {
++        private readonly ILogger<DeploymentConfigController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ElectronicSovereignCloudsController.cs
+@@
+-public partial class ElectronicSovereignCloudsController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ElectronicSovereignCloudsController : ControllerBase
++    {
++        private readonly ILogger<ElectronicSovereignCloudsController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\EntryToEntryController.cs
+@@
+-public class EntryToEntryController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class EntryToEntryController : ControllerBase
++    {
++        private readonly ILogger<EntryToEntryController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ExpertModeController.cs
+@@
+-public partial class ExpertModeController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ExpertModeController : ControllerBase
++    {
++        private readonly ILogger<ExpertModeController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ForumPayController.cs
+@@
+-public class ForumPayController : ControllerBase
+-{
+-
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class ForumPayController : ControllerBase
++{
++
++    private readonly ILogger<ForumPayController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\FrontlinersController.cs
+@@
+-public partial class FrontlinersController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class FrontlinersController : ControllerBase
++    {
++        private readonly ILogger<FrontlinersController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\FXController.cs
+@@
+-public partial class FXController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class FXController : ControllerBase
++    {
++    
++    private readonly ILogger<FXController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\GBCCController.cs
+@@
+-public partial class GBCCController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class GBCCController : ControllerBase
++    {
++        private readonly ILogger<GBCCController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\GlobalClearingResolutionController.cs
+@@
+-public partial class GlobalClearingResolutionController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class GlobalClearingResolutionController : ControllerBase
++    {
++        private readonly ILogger<GlobalClearingResolutionController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\GovernanceController.cs
+@@
+-public partial class GovernanceController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class GovernanceController : ControllerBase
++    {
++    
++    private readonly ILogger<GovernanceController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\GuardController.cs
+@@
+-public partial class GuardController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class GuardController : ControllerBase
++    {
++        private readonly ILogger<GuardController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\InfinityAccountController.cs
+@@
+-public partial class InfinityAccountController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class InfinityAccountController : ControllerBase
++    {
++        private readonly ILogger<InfinityAccountController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\InsuranceWrapController.cs
+@@
+-public class InsuranceWrapController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class InsuranceWrapController : ControllerBase
++    {
++        private readonly ILogger<InsuranceWrapController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\ISDOController.cs
+@@
+-public partial class ISDOController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class ISDOController : ControllerBase
++    {
++    
++    private readonly ILogger<ISDOController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreAIController.cs
+@@
+-public partial class KoreAIController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class KoreAIController : ControllerBase
++    {
++    
++    private readonly ILogger<KoreAIController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreIdController.cs
+@@
+-public class KoreIdController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class KoreIdController : ControllerBase
++    {
++        private readonly ILogger<KoreIdController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreLedgerController.cs
+@@
+-public partial class KoreLedgerController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class KoreLedgerController : ControllerBase
++    {
++    
++    private readonly ILogger<KoreLedgerController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreNationController.cs
+@@
+-public partial class KoreNationController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class KoreNationController : ControllerBase
++    {
++    
++    private readonly ILogger<KoreNationController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreNationGovernanceController.cs
+@@
+-public class KoreNationGovernanceController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class KoreNationGovernanceController : ControllerBase
++    {
++        private readonly ILogger<KoreNationGovernanceController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KorePayController.cs
+@@
+-public partial class KorePayController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class KorePayController : ControllerBase
++    {
++    
++    private readonly ILogger<KorePayController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KorePayXController.cs
+@@
+-public class KorePayXController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class KorePayXController : ControllerBase
++    {
++        private readonly ILogger<KorePayXController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreTradexQFSController.cs
+@@
+-public class KoreTradexQFSController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class KoreTradexQFSController : ControllerBase
++    {
++        private readonly ILogger<KoreTradexQFSController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreTunnelController.cs
+@@
+-public class KoreTunnelController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class KoreTunnelController : ControllerBase
++    {
++        private readonly ILogger<KoreTunnelController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\KoreVaultDAOController.cs
+@@
+-public partial class KoreVaultDAOController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class KoreVaultDAOController : ControllerBase
++    {
++    
++    private readonly ILogger<KoreVaultDAOController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\LiquidityCardController.cs
+@@
+-public partial class LiquidityCardController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class LiquidityCardController : ControllerBase
++    {
++    
++    private readonly ILogger<LiquidityCardController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\MobileAppController.cs
+@@
+-public class MobileAppController : ControllerBase
+-    {
+-    private readonly IUniversalLickService _lickService;
++public class MobileAppController : ControllerBase
++    {
++    private readonly ILogger<MobileAppController> _logger;
++private readonly IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\MobileOrchestrationController.cs
+@@
+-public class MobileOrchestrationController : ControllerBase
+-{
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class MobileOrchestrationController : ControllerBase
++{
++    private readonly ILogger<MobileOrchestrationController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\NostroAccountController.cs
+@@
+-public class NostroAccountController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class NostroAccountController : ControllerBase
++    {
++        private readonly ILogger<NostroAccountController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\OnOffRampController.cs
+@@
+-public partial class OnOffRampController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class OnOffRampController : ControllerBase
++    {
++    
++    private readonly ILogger<OnOffRampController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\OrchestrationController.cs
+@@
+-public partial class OrchestrationController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class OrchestrationController : ControllerBase
++    {
++        private readonly ILogger<OrchestrationController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PayBlockXController.cs
+@@
+-public partial class PayBlockXController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class PayBlockXController : ControllerBase
++    {
++    
++    private readonly ILogger<PayBlockXController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PayLockXController.cs
+@@
+-public partial class PayLockXController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class PayLockXController : ControllerBase
++    {
++    
++    private readonly ILogger<PayLockXController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PaymentController.cs
+@@
+-public partial class PaymentController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class PaymentController : ControllerBase
++    {
++        private readonly ILogger<PaymentController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PaymentsController.cs
+@@
+-public partial class PaymentsController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class PaymentsController : ControllerBase
++    {
++        private readonly ILogger<PaymentsController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PayShapController.cs
+@@
+-public class PayShapController : ControllerBase
+-{
+-
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class PayShapController : ControllerBase
++{
++
++    private readonly ILogger<PayShapController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PaystackController.cs
+@@
+-public class PaystackController : ControllerBase
+-{
+-
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class PaystackController : ControllerBase
++{
++
++    private readonly ILogger<PaystackController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\PrologisBofAController.cs
+@@
+-public class PrologisBofAController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class PrologisBofAController : ControllerBase
++    {
++        private readonly ILogger<PrologisBofAController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\QuantumDNSController.cs
+@@
+-public class QuantumDNSController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class QuantumDNSController : ControllerBase
++    {
++        private readonly ILogger<QuantumDNSController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\SecurityModuleController.cs
+@@
+-public partial class SecurityModuleController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class SecurityModuleController : ControllerBase
++    {
++    
++    private readonly ILogger<SecurityModuleController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\SentinelForceLocalPostingController.cs
+@@
+-public partial class SentinelForceLocalPostingController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class SentinelForceLocalPostingController : ControllerBase
++    {
++        private readonly ILogger<SentinelForceLocalPostingController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\SpectraCoinController.cs
+@@
+-public class SpectraCoinController : ControllerBase
+-{
+-
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class SpectraCoinController : ControllerBase
++{
++
++    private readonly ILogger<SpectraCoinController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\TreasuryOpsContactController.cs
+@@
+-public partial class TreasuryOpsContactController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class TreasuryOpsContactController : ControllerBase
++    {
++        private readonly ILogger<TreasuryOpsContactController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\TreasuryRecipientsController.cs
+@@
+-public class TreasuryRecipientsController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class TreasuryRecipientsController : ControllerBase
++    {
++        private readonly ILogger<TreasuryRecipientsController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\TreasuryWebhookController.cs
+@@
+-public partial class TreasuryWebhookController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class TreasuryWebhookController : ControllerBase
++    {
++        private readonly ILogger<TreasuryWebhookController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\UCCController.cs
+@@
+-public partial class UCCController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class UCCController : ControllerBase
++    {
++    
++    private readonly ILogger<UCCController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\UFGController.cs
+@@
+-public partial class UFGController : ControllerBase
+-    {
+-    
+-    private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class UFGController : ControllerBase
++    {
++    
++    private readonly ILogger<UFGController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\UniversalLiquidityLedgerController.cs
+@@
+-public class UniversalLiquidityLedgerController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public class UniversalLiquidityLedgerController : ControllerBase
++    {
++        private readonly ILogger<UniversalLiquidityLedgerController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** Update File: C:\Code\KoreNet\KoreNet\KoreNet.API\Controllers\VaultController.cs
+@@
+-public partial class VaultController : ControllerBase
+-    {
+-        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
++public partial class VaultController : ControllerBase
++    {
++        private readonly ILogger<VaultController> _logger;
++private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+*** End Patch
+

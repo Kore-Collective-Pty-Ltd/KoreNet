@@ -1,6 +1,6 @@
 image:
-  repository: korenetsacr.azurecr.io/korebridge
-  tag: 77.7.7
+  repository: korenetsacr.azurecr.io/korenet-api
+  tag: 20260429-live1
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -37,7 +37,7 @@ ingress:
 resources:
   limits:
     cpu: 2000m
-    memory: 2Gi
+    memory: 4Gi
   requests:
     cpu: 200m
     memory: 256Mi
@@ -57,7 +57,7 @@ env:
   - name: ASPNETCORE_URLS
     value: http://+:8008;http://+:5008
   - name: KoreChain__Endpoint
-    value: https://api.korechain.io
+    value: https://api.korenet.cloud
   - name: KoreChain__Network
     value: KoreChain
   - name: KoreChain__Transport

@@ -10,14 +10,14 @@ import os
 import sys
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
 class ControlCenterBuilder:
     def __init__(self):
         self.version = "2.3.8"
-        self.build_timestamp = datetime.utcnow().isoformat() + "Z"
+        self.build_timestamp = datetime.now(timezone.utc).isoformat() + "Z"
         self.bin_path = Path("/home/ubuntu/repos/KoreOps/bin")
         self.dll_path = self.bin_path / "controlcenter.dll"
         self.hash_path = self.bin_path / "controlcenter.hash"
@@ -25,7 +25,7 @@ class ControlCenterBuilder:
     def build_dll(self):
         """Build the controlcenter.dll module"""
         print(
-            f"[{datetime.utcnow().isoformat()}Z] Starting ControlCenter DLL build v{self.version}"
+            f"[{datetime.now(timezone.utc).isoformat()}Z] Starting ControlCenter DLL build v{self.version}"
         )
 
         self.bin_path.mkdir(parents=True, exist_ok=True)
@@ -105,7 +105,7 @@ class ControlCenterBuilder:
 
     def generate_hash(self):
         """Generate SHA256 hash of the DLL"""
-        print(f"\n[{datetime.utcnow().isoformat()}Z] Generating SHA256 hash...")
+        print(f"\n[{datetime.now(timezone.utc).isoformat()}Z] Generating SHA256 hash...")
 
         with open(self.dll_path, "rb") as f:
             dll_bytes = f.read()
@@ -125,7 +125,7 @@ class ControlCenterBuilder:
             print("⚠ No hash file found - skipping integrity check")
             return True
 
-        print(f"\n[{datetime.utcnow().isoformat()}Z] Verifying integrity...")
+        print(f"\n[{datetime.now(timezone.utc).isoformat()}Z] Verifying integrity...")
 
         with open(self.dll_path, "rb") as f:
             dll_bytes = f.read()

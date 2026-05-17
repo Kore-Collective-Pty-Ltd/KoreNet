@@ -25,13 +25,13 @@ info:
   version: 3.2.1
   contact:
     name: KoreNet Vaults Support
-    url: https://vaults.korenet.com/support
-    email: vaults@korenet.com
+    url: https://vaults.korenet.cloud/support
+    email: vaults@korenet.cloud
 
 servers:
-  - url: https://vaults.korenet.com/api/v3
+  - url: https://vaults.korenet.cloud/api/v3
     description: Production vaults server
-  - url: https://staging-vaults.korenet.com/api/v3
+  - url: https://staging-vaults.korenet.cloud/api/v3
     description: Staging vaults server
 
 security:
