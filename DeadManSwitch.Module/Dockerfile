@@ -5,6 +5,9 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["DeadManSwitch.Module/DeadManSwitch.Module.csproj", "DeadManSwitch.Module/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "DeadManSwitch.Module/DeadManSwitch.Module.csproj"
 COPY . .
 WORKDIR "/src/DeadManSwitch.Module"
