@@ -57,29 +57,29 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         var signedRole = request.SignedByRole.Trim();
 
         if (!string.Equals(signedName, sovereignName, StringComparison.OrdinalIgnoreCase))
-            return Fail("SOVEREIGN SIGNATURE INVALID - ù signer name does not match configured sovereign authority", halted: true);
+            return Fail("SOVEREIGN SIGNATURE INVALID - signer name does not match configured sovereign authority", halted: true);
 
         var roleAuthorized = string.Equals(signedRole, sovereignRole, StringComparison.OrdinalIgnoreCase)
             || signedRole.Contains("Chief Executive", StringComparison.OrdinalIgnoreCase)
             || string.Equals(signedRole, "CEO", StringComparison.OrdinalIgnoreCase);
 
         if (!roleAuthorized)
-            return Fail("SOVEREIGN SIGNATURE INVALID - ù only non-delegable CEO authority may arm GO-LIVE", halted: true);
+            return Fail("SOVEREIGN SIGNATURE INVALID - only non-delegable CEO authority may arm GO-LIVE", halted: true);
 
         if (string.IsNullOrWhiteSpace(request.Signature))
             return Fail("SOVEREIGN SIGNATURE REQUIRED", halted: true);
 
         if (_state.IsGoLiveArmed)
-            return Fail("GO-LIVE already armed - ù no partial or duplicate arming", halted: true);
+            return Fail("GO-LIVE already armed - no partial or duplicate arming", halted: true);
 
         if (_state.IsKillSwitchArmed)
-            return Fail("KILL-SWITCH ARMED - ù revoke kill-switch before GO-LIVE arming", halted: true);
+            return Fail("KILL-SWITCH ARMED - revoke kill-switch before GO-LIVE arming", halted: true);
 
         var shadow = await _shadowValidator.ValidateAsync(ct);
         if (!shadow.IsValid && !request.ConfirmShadowAttestation)
         {
             return Fail(
-                $"SHADOW ATTESTATION FAILED - ù arming invalid: {string.Join("; ", shadow.Failures)}",
+                $"SHADOW ATTESTATION FAILED - arming invalid: {string.Join("; ", shadow.Failures)}",
                 halted: true);
         }
 
@@ -128,7 +128,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         });
 
         _logger.LogCritical(
-            "PNR GO-LIVE ARMED by {Signer} at {At} - ù correlationId={CorrelationId} eventPublished={Published}",
+            "PNR GO-LIVE ARMED by {Signer} at {At} - correlationId={CorrelationId} eventPublished={Published}",
             request.SignedByName, DateTime.UtcNow, correlationId, published);
 
         return new PnrGoLiveArmingResult

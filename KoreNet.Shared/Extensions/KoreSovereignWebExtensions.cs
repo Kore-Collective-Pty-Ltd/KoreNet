@@ -4,6 +4,7 @@ using KoreNet.Shared.Middleware;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -47,7 +48,7 @@ public static class KoreSovereignWebExtensions
 
         // Standard .NET health checks
         services.AddHealthChecks()
-            .AddCheck("self", () => HealthCheckResult.Healthy($"{serviceName} v{serviceVersion} is alive"));
+            .AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy($"{serviceName} v{serviceVersion} is alive"));
 
         return services;
     }
