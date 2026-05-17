@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ApiBaseUrl,
     [string]$BearerToken = "",
+    [string]$ApiKey = "",
     [string]$ServiceBusNamespace = "korenet-servicebus",
     [string]$ServiceBusResourceGroup = "korenetprod",
     [switch]$SkipServiceBus,
@@ -15,54 +16,100 @@ param(
 $ErrorActionPreference = "Stop"
 $failures = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
+$base = $ApiBaseUrl.TrimEnd('/')
 
 function Get-AuthHeaders {
-    $h = @{ "Content-Type" = "application/json" }
+    $h = @{ "Content-Type" = "application/json"; "Accept" = "application/json" }
     if ($BearerToken) { $h["Authorization"] = "Bearer $BearerToken" }
+    if ($ApiKey) { $h["X-API-Key"] = $ApiKey }
+    if (-not $BearerToken -and -not $ApiKey) {
+        if ($env:SENTINEL_BEARER) { $h["Authorization"] = "Bearer $env:SENTINEL_BEARER" }
+        elseif ($env:CRM_API_KEY) { $h["X-API-Key"] = $env:CRM_API_KEY }
+    }
     return $h
 }
 
-Write-Host "=== PNR Day-0 Verification ===" -ForegroundColor Cyan
-Write-Host "API: $ApiBaseUrl"
+function Invoke-PnrEndpoint {
+    param(
+        [string[]]$Uris,
+        [ValidateSet("Get", "Post")]
+        [string]$Method = "Get",
+        [string]$Body = $null
+    )
+    $headers = Get-AuthHeaders
+    $lastError = $null
+    foreach ($uri in $Uris) {
+        try {
+            if ($Method -eq "Get") {
+                $data = Invoke-RestMethod -Uri $uri -Headers $headers -Method Get
+            } else {
+                $data = Invoke-RestMethod -Uri $uri -Headers $headers -Method Post -Body $Body
+            }
+            return @{ Ok = $true; Data = $data; Uri = $uri }
+        } catch {
+            $lastError = $_.Exception.Message
+            if ($_.Exception.Message -match '404|Not Found') { continue }
+            return @{ Ok = $false; Error = $_.Exception.Message; Uri = $uri }
+        }
+    }
+    return @{ Ok = $false; Error = $lastError; NotFound = $true }
+}
 
-# 1) Runtime GO-LIVE status
-try {
-    $status = Invoke-RestMethod -Uri "$ApiBaseUrl/api/v1/pnr/go-live/status" -Headers (Get-AuthHeaders) -Method Get
-    Write-Host "[OK] go-live/status: state=$($status.state) killSwitch=$($status.killSwitchArmed)"
+Write-Host "=== PNR Day-0 Verification ===" -ForegroundColor Cyan
+Write-Host "API: $base"
+
+# 1) Runtime GO-LIVE status (pnr path, then campaigns alias)
+$statusPaths = @(
+    "$base/api/v1/pnr/go-live/status",
+    "$base/api/v1/campaigns/status"
+)
+$statusResult = Invoke-PnrEndpoint -Uris $statusPaths -Method Get
+if ($statusResult.Ok) {
+    $status = $statusResult.Data
+    Write-Host "[OK] go-live status via $($statusResult.Uri): state=$($status.state) killSwitch=$($status.killSwitchArmed)"
     if ($status.state -ne "Armed") {
         $failures.Add("GO-LIVE not Armed (state=$($status.state))")
     }
     if ($status.killSwitchArmed -eq $true) {
         $failures.Add("Kill-switch is armed at T-0 — must be hot-but-not-triggered (false)")
     }
-} catch {
-    $failures.Add("GET /api/v1/pnr/go-live/status failed: $($_.Exception.Message)")
+} elseif ($statusResult.NotFound) {
+    $failures.Add("No GO-LIVE status endpoint found (tried pnr/go-live/status and campaigns/status) — deploy KoreNet.API with KoreOps.PNR.Module")
+} else {
+    $failures.Add("GO-LIVE status check failed: $($statusResult.Error)")
 }
 
 # 2) Kill-switch status endpoint
-try {
-    $kill = Invoke-RestMethod -Uri "$ApiBaseUrl/api/v1/pnr/kill/status" -Headers (Get-AuthHeaders) -Method Get
+$killResult = Invoke-PnrEndpoint -Uris @("$base/api/v1/pnr/kill/status") -Method Get
+if ($killResult.Ok) {
+    $kill = $killResult.Data
     Write-Host "[OK] kill/status: armed=$($kill.killSwitchArmed)"
     if ($kill.killSwitchArmed -eq $true) {
         $failures.Add("Kill-switch status reports armed")
     }
-} catch {
-    $warnings.Add("GET /api/v1/pnr/kill/status unavailable: $($_.Exception.Message)")
+} else {
+    $warnings.Add("GET /api/v1/pnr/kill/status unavailable: $($killResult.Error)")
 }
 
 # 3) Payment gate fail-closed (no approval)
 if (-not $SkipGateProbe) {
-    try {
-        $body = '{"domain":"Payment","hasExplicitApproval":false,"hasVerification":false}'
-        $gate = Invoke-RestMethod -Method Post -Uri "$ApiBaseUrl/api/v1/pnr/go-live/gates/evaluate" `
-            -Headers (Get-AuthHeaders) -Body $body
+    $gateBody = '{"domain":"Payment","hasExplicitApproval":false,"hasVerification":false}'
+    $gatePaths = @(
+        "$base/api/v1/pnr/go-live/gates/evaluate",
+        "$base/api/v1/campaigns/gates/evaluate"
+    )
+    $gateResult = Invoke-PnrEndpoint -Uris $gatePaths -Method Post -Body $gateBody
+    if ($gateResult.Ok) {
+        $gate = $gateResult.Data
         if ($gate.allowed -eq $true) {
             $failures.Add("Payment gate allowed execution without approval")
         } else {
-            Write-Host "[OK] Payment gate denied without approval: $($gate.reason)"
+            Write-Host "[OK] Payment gate denied without approval via $($gateResult.Uri): $($gate.reason)"
         }
-    } catch {
-        $warnings.Add("Gate evaluate failed: $($_.Exception.Message)")
+    } elseif ($gateResult.NotFound) {
+        $failures.Add("No gate evaluate endpoint found (tried pnr/go-live/gates/evaluate and campaigns/gates/evaluate)")
+    } else {
+        $warnings.Add("Gate evaluate failed: $($gateResult.Error)")
     }
 }
 
@@ -105,7 +152,10 @@ if ($crmEndpoint) {
         $crmHeaders = @{ "Accept" = "application/json" }
         if ($crmKey) { $crmHeaders["X-API-Key"] = $crmKey }
         $crm = Invoke-RestMethod -Uri "$($crmEndpoint.TrimEnd('/'))/pnr/go-live-status" -Headers $crmHeaders -Method Get
-        $crmStatus = $crm.goLiveStatus ?? $crm.GoLiveStatus ?? $crm.status
+        $crmStatus = $null
+        if ($crm.PSObject.Properties['goLiveStatus']) { $crmStatus = $crm.goLiveStatus }
+        elseif ($crm.PSObject.Properties['GoLiveStatus']) { $crmStatus = $crm.GoLiveStatus }
+        elseif ($crm.PSObject.Properties['status']) { $crmStatus = $crm.status }
         Write-Host "[OK] CRM go-live-status: $crmStatus"
         if ($crmStatus -and $crmStatus -ne "ARMED") {
             $failures.Add("CRM GoLiveStatus is not ARMED (got $crmStatus)")
