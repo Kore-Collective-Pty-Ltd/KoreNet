@@ -1,14 +1,18 @@
-# Emergency PNR kill-switch ó emits pnr.kill.armed, freezes executions (intake continues).
+# Emergency PNR kill-switch ù emits pnr.kill.armed, freezes executions (intake continues).
 param(
     [string]$ArmedBy = $env:USERNAME,
     [string]$Reason = "Operator emergency halt per Day-0 runbook",
-    [string]$ApiBaseUrl = "",
-    [string]$BearerToken = ""
+    [Parameter(Mandatory = $true)]
+    [string]$ApiBaseUrl,
+    [string]$BearerToken = "",
+    [string]$ApiKey = ""
 )
 
 $ErrorActionPreference = "Stop"
-if (-not $ApiBaseUrl) {
-    Write-Error "ApiBaseUrl required (e.g. https://api.korenet.cloud or kors-golive internal URL)"
+
+$base = $ApiBaseUrl.Trim().TrimEnd('/')
+if ([string]::IsNullOrWhiteSpace($base)) {
+    throw "ApiBaseUrl is required (e.g. https://api.korenet.cloud or https://kors-golive.korenet.cloud)"
 }
 
 $body = @{
@@ -16,12 +20,21 @@ $body = @{
     reason = $Reason
 } | ConvertTo-Json
 
-$headers = @{ "Content-Type" = "application/json" }
-if ($BearerToken) { $headers["Authorization"] = "Bearer $BearerToken" }
+$headers = @{ "Content-Type" = "application/json"; "Accept" = "application/json" }
+if ($BearerToken) {
+    $headers["Authorization"] = "Bearer $BearerToken"
+} elseif ($env:SENTINEL_BEARER) {
+    $headers["Authorization"] = "Bearer $env:SENTINEL_BEARER"
+}
+if ($ApiKey) {
+    $headers["X-API-Key"] = $ApiKey
+} elseif ($env:CRM_API_KEY) {
+    $headers["X-API-Key"] = $env:CRM_API_KEY
+}
 
-$result = Invoke-RestMethod -Method Post -Uri "$ApiBaseUrl/api/v1/pnr/kill/arm" -Headers $headers -Body $body
+$result = Invoke-RestMethod -Method Post -Uri "$base/api/v1/pnr/kill/arm" -Headers $headers -Body $body
 Write-Host "Kill-switch armed. correlationId=$($result.correlationId) goLiveRevoked=$($result.goLiveRevoked)"
-Write-Host "Verify: GET $ApiBaseUrl/api/v1/pnr/kill/status and EventBus pnr.kill.armed"
+Write-Host "Verify: GET $base/api/v1/pnr/kill/status and EventBus pnr.kill.armed"
 if (-not $result.eventBusPublished) {
-    Write-Warning "EventBus publish returned false ó check Service Bus connection and hub queue config"
+    Write-Warning "EventBus publish returned false ù check Service Bus connection and hub queue config"
 }
