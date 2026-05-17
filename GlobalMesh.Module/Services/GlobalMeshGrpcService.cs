@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using GlobalMesh.Module;
 
 namespace GlobalMesh.Module.Services;
@@ -6,10 +7,12 @@ namespace GlobalMesh.Module.Services;
 public class GlobalMeshGrpcService : GlobalMesh.Module.GlobalMeshService.GlobalMeshServiceBase
 {
     private readonly IGlobalMeshService _service;
+    private readonly ILogger<GlobalMeshGrpcService> _logger;
 
-    public GlobalMeshGrpcService(IGlobalMeshService service)
+    public GlobalMeshGrpcService(IGlobalMeshService service, ILogger<GlobalMeshGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<MeshTopologyResponse> GetMeshTopology(GetMeshTopologyRequest request, ServerCallContext context)

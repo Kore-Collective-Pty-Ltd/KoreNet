@@ -3,6 +3,9 @@ using KoreOrchestrator.Module.Services;
 using KoreOrchestrator.Module.Configuration;
 using Common.Fabric;
 using Common.Fabric.Auth;
+using ControlPlaneEvents;
+using FleetToolsClient;
+using SovereignEnvelope;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
@@ -15,7 +18,6 @@ using Common.Fabric.Clients;
 using KoreNet.Common.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using KoreOrchestrator.Module.Services.Implementations;
-using Common.Fabric.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,11 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
+// Sovereign gateway shared libs
+builder.Services.AddSovereignEnvelope();
+builder.Services.AddControlPlaneEvents();
+builder.Services.AddFleetToolsClient(builder.Configuration);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
@@ -130,7 +137,7 @@ builder.Services.AddScoped<IAIEnhancementService, AIEnhancementService>();
 builder.Services.AddScoped<IMonitoringService, MonitoringService>();
 builder.Services.AddScoped<IValidationService, ValidationService>();
 
-builder.Services.AddKoreOrchestratorServices();
+builder.Services.AddKoreOrchestratorServices(builder.Configuration);
 
 // Azure Service Bus client for messaging (replaces RabbitMQ)
 builder.Services.AddSingleton<ServiceBusClient>(sp =>
@@ -273,6 +280,8 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
+
+app.MapGet("/", () => Results.Redirect("/swagger"));
 
 app.UseSwagger();
 app.UseSwaggerUI(options =>

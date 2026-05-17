@@ -77,7 +77,11 @@ def _resolve_hmac_key() -> bytes:
     try:
         return bytes.fromhex(raw)
     except ValueError:
-        return raw.encode("utf-8") if raw else b"korenet-treasury-transfer-default"
+        return raw.encode("utf-8") if raw else (_ for _ in ()).throw(RuntimeError(
+            "[LICK_TREASURY_KEY_MISSING] LICK_HMAC_KEY env var not set — "
+            "treasury_transfer_orchestrator refuses to sign with an insecure default key. "
+            "Set from Azure Key Vault."
+        ))
 
 
 # ---------------------------------------------------------------------------

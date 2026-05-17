@@ -19,11 +19,7 @@ from typing import Any, Dict, List
 import requests
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-
-PAYMENTS = [
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()PAYMENTS = [
     {
         "name": "Emirates 200M USD",
         "amount": 200000000.00,

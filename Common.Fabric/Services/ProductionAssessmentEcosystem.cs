@@ -111,10 +111,10 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         "DLT", "SLT", "BEL", "TreasuryLedger", "NostroLedger", "SettlementLedger", "AuditLedger"
     };
 
-    private static readonly string EventHubEndpoint = "http://korenet-eventhub.default.svc.cluster.local";
-    private static readonly string TeamsWebhookEndpoint = "http://korenet-teams-webhook.default.svc.cluster.local";
+    private static readonly string EventHubEndpoint = "http://korenet-eventhub.korenet.svc.cluster.local";
+    private static readonly string TeamsWebhookEndpoint = "http://korenet-teams-webhook.korenet.svc.cluster.local";
     private static readonly string GraphApiEndpoint = "https://api.korenet.cloud/api/v1/graph";
-    private static readonly string ApiEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string ApiEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     public ProductionAssessmentEcosystem(ILogger<ProductionAssessmentEcosystem> logger, IHttpClientFactory httpClientFactory, IAuditTrail auditTrail, ILickSigner lickSigner)
     {
@@ -175,7 +175,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             await semaphore.WaitAsync(ct);
             try
             {
-                var resp = await _httpClient.GetAsync($"http://{svc}.default.svc.cluster.local/health", ct);
+                var resp = await _httpClient.GetAsync($"http://{svc}.korenet.svc.cluster.local/health", ct);
                 if (resp.IsSuccessStatusCode) Interlocked.Increment(ref healthy);
                 else { Interlocked.Increment(ref unhealthy); unhealthyServices.Add(svc); }
             }
@@ -227,7 +227,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             await semaphore.WaitAsync(ct);
             try
             {
-                var resp = await _httpClient.GetAsync($"http://{svc}.default.svc.cluster.local/api/v1/search/uetr/test-probe", ct);
+                var resp = await _httpClient.GetAsync($"http://{svc}.korenet.svc.cluster.local/api/v1/search/uetr/test-probe", ct);
                 if (resp.StatusCode != System.Net.HttpStatusCode.NotFound) Interlocked.Increment(ref withUetr);
                 else { Interlocked.Increment(ref missingUetr); missingServices.Add(svc); }
             }
@@ -265,10 +265,10 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
 
         bool sentinel = false, gbcc = false, kors = false, watchdog = false, autonomy = false;
 
-        try { var r = await _httpClient.GetAsync("http://korenet-sentinel.default.svc.cluster.local/api/v1/status", ct); sentinel = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync("http://korenet-gbcc.default.svc.cluster.local/api/v1/status", ct); gbcc = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync("http://korenet-kors.default.svc.cluster.local/api/v1/status", ct); kors = r.IsSuccessStatusCode; } catch { }
-        try { var r = await _httpClient.GetAsync("http://korenet-watchdog.default.svc.cluster.local/api/v1/status", ct); watchdog = r.IsSuccessStatusCode; } catch { }
+        try { var r = await _httpClient.GetAsync("http://korenet-sentinel.korenet.svc.cluster.local/api/v1/status", ct); sentinel = r.IsSuccessStatusCode; } catch { }
+        try { var r = await _httpClient.GetAsync("http://korenet-gbcc.korenet.svc.cluster.local/api/v1/status", ct); gbcc = r.IsSuccessStatusCode; } catch { }
+        try { var r = await _httpClient.GetAsync("http://korenet-kors.korenet.svc.cluster.local/api/v1/status", ct); kors = r.IsSuccessStatusCode; } catch { }
+        try { var r = await _httpClient.GetAsync("http://korenet-watchdog.korenet.svc.cluster.local/api/v1/status", ct); watchdog = r.IsSuccessStatusCode; } catch { }
         try { var r = await _httpClient.GetAsync($"{ApiEndpoint}/internal/autonomy/status", ct); autonomy = r.IsSuccessStatusCode; } catch { }
 
         bool passed = sentinel && gbcc && kors && watchdog && autonomy;
@@ -315,7 +315,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
     public async Task<AssessmentSearchResult> SearchByUetrAsync(string uetr, CancellationToken ct = default)
     {
         _logger.LogInformation("[ProductionAssessmentEcosystem] SearchByUetr uetr={Uetr}", uetr);
-        var resp = await _httpClient.GetAsync($"http://korenet-api.default.svc.cluster.local/api/v1/assessment/search/uetr/{uetr}", ct);
+        var resp = await _httpClient.GetAsync($"http://korenet-api.korenet.svc.cluster.local/api/v1/assessment/search/uetr/{uetr}", ct);
         await _httpClient.PostAsJsonAsync("https://api.korenet.cloud/api/v1/graph/correlate", new { uetr, source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
         await PublishAssessmentEventAsync("ASSESSMENT_UETR_SEARCH", new { uetr, found = resp.IsSuccessStatusCode, timestamp = DateTime.UtcNow }, ct);
         await _auditTrail.LogAsync("AssessmentUetrSearch:" + uetr, new { status = resp.IsSuccessStatusCode ? "FOUND" : "NOT_FOUND" });
@@ -375,7 +375,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SOVEREIGN_AUTHORITY_ASSERTED",
                     payload = new { authorityId, issuer, scope, overrideActive, universalMode },
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
@@ -409,18 +409,18 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         var semaphore = new SemaphoreSlim(PARALLEL_CONCURRENCY);
         var endpoints = new[]
         {
-            "http://korenet-api.default.svc.cluster.local",
-            "http://korenet-payments.default.svc.cluster.local",
-            "http://korenet-koresettlement.default.svc.cluster.local",
-            "http://korenet-treasury.default.svc.cluster.local",
-            "http://korenet-korevault.default.svc.cluster.local",
-            "http://korenet-korevault-ledger.default.svc.cluster.local",
-            "http://korenet-blockchain-server.default.svc.cluster.local",
-            "http://korenet-sentinel.default.svc.cluster.local",
-            "http://korenet-gbcc.default.svc.cluster.local",
-            "http://korenet-kors.default.svc.cluster.local",
-            "http://korenet-koremesh.default.svc.cluster.local",
-            "http://korenet-watchdog.default.svc.cluster.local"
+            "http://korenet-api.korenet.svc.cluster.local",
+            "http://korenet-payments.korenet.svc.cluster.local",
+            "http://korenet-koresettlement.korenet.svc.cluster.local",
+            "http://korenet-treasury.korenet.svc.cluster.local",
+            "http://korenet-korevault.korenet.svc.cluster.local",
+            "http://korenet-korevault-ledger.korenet.svc.cluster.local",
+            "http://korenet-blockchain-server.korenet.svc.cluster.local",
+            "http://korenet-sentinel.korenet.svc.cluster.local",
+            "http://korenet-gbcc.korenet.svc.cluster.local",
+            "http://korenet-kors.korenet.svc.cluster.local",
+            "http://korenet-koremesh.korenet.svc.cluster.local",
+            "http://korenet-watchdog.korenet.svc.cluster.local"
         };
 
         for (int repeat = 0; repeat < REPEAT_COUNT; repeat++)
@@ -454,12 +454,12 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SUPERVISING_OVERRIDE_APPLIED",
                     payload = new { overrideId, supervisor, reason, overridden, failed },
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "sovereign-overrides",
                     message = $"SUPERVISING OVERRIDE {overrideId}: {supervisor} — {reason} — {overridden}/{endpoints.Length} services",
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
@@ -515,7 +515,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
                 try
                 {
                     var resp = await _httpClient.PostAsJsonAsync(
-                        "http://korenet-koremesh.default.svc.cluster.local/internal/universal/enroll",
+                        "http://korenet-koremesh.korenet.svc.cluster.local/internal/universal/enroll",
                         new { universalId, node, mode, sovereign = true, godmode = true,
                             timestamp = DateTime.UtcNow, repeat }, ct);
                     if (resp.IsSuccessStatusCode) Interlocked.Increment(ref enrolled);
@@ -537,12 +537,12 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "SUPERVISING_UNIVERSAL_ENGAGED",
                     payload = new { universalId, mode, enrolled, totalNodes = meshNodes.Length, fullCoverage },
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "universal-supervision",
                     message = $"SUPERVISING UNIVERSAL {universalId}: mode={mode} — {enrolled}/{meshNodes.Length} nodes enrolled — coverage={(fullCoverage ? "FULL" : "PARTIAL")}",
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
@@ -607,7 +607,7 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
             try
             {
                 var resp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-koremesh.default.svc.cluster.local/internal/quantum/handshake",
+                    "http://korenet-koremesh.korenet.svc.cluster.local/internal/quantum/handshake",
                     new { handshakeId, operationId, context, nodeIndex = nodeIdx, totalNodes, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode) { Interlocked.Increment(ref acks); nodeResults.Add($"NODE_{nodeIdx}:ACK"); }
                 else nodeResults.Add($"NODE_{nodeIdx}:NACK");
@@ -836,13 +836,13 @@ public class ProductionAssessmentEcosystem : IProductionAssessmentEcosystem
         try
         {
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "ENHANCED_COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                     payload = new { orchId, entityId, actor, completedPhases, totalPhases, phases,
                         sovereignAuthority, supervisingOverride, supervisingUniversal, godMode },
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);
             await _httpClient.PostAsJsonAsync(
-                "http://korenet-teams-webhook.default.svc.cluster.local/api/teams/notify",
+                "http://korenet-teams-webhook.korenet.svc.cluster.local/api/teams/notify",
                 new { channel = "enhanced-orchestration",
                     message = $"ENHANCED ORCHESTRATION {orchId}: {completedPhases}/{totalPhases} phases — SA={(sovereignAuthority ? "ON" : "OFF")} SO={(supervisingOverride ? "ON" : "OFF")} SU={(supervisingUniversal ? "ON" : "OFF")}",
                     source = "ProductionAssessmentEcosystem", timestamp = DateTime.UtcNow }, ct);

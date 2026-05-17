@@ -17,6 +17,8 @@ namespace KoreNet.API.Services
         Task<Dictionary<string, string>> GenerateBatchLickSignatures(Dictionary<string, string> dataItems, string authorizedBy);
         Task<Dictionary<string, bool>> ValidateBatchLickSignatures(Dictionary<string, string> signatures, string authorizedBy);
         Task<LickSignatureLifecycle> ManageSignatureLifecycle(string operationId, string data, string authorizedBy);
+        Task<bool> ValidateSignatureAsync(string data, string signature, string authorizedBy);
+        Task<string> SignOperationAsync(string operationId, string operationType, string authorizedBy);
     }
 
     public class LickSignatureService : ILickSignatureService
@@ -209,6 +211,16 @@ namespace KoreNet.API.Services
             };
             _logger.LogInformation($"LICK signature lifecycle created for operation {operationId}");
             return lifecycle;
+        }
+
+        public async Task<bool> ValidateSignatureAsync(string data, string signature, string authorizedBy)
+        {
+            return await VerifyLickSignature(signature, authorizedBy);
+        }
+
+        public async Task<string> SignOperationAsync(string operationId, string operationType, string authorizedBy)
+        {
+            return await GenerateLickSignature($"{operationId}:{operationType}", authorizedBy);
         }
     }
 

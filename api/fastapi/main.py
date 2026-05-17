@@ -136,6 +136,307 @@ try:
 except Exception as e:
     logger.warning(f"⚠️ Could not load GBCC & Sentinel endpoints: {e}")
 
+try:
+    from control_plane_endpoints import router as control_plane_router
+
+    app.include_router(control_plane_router)
+    logger.info("✅ Sovereign Control Plane Orchestrator loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Control Plane Orchestrator: {e}")
+
+try:
+    from ops_dashboard_endpoints import router as ops_dashboard_router
+
+    app.include_router(ops_dashboard_router)
+    logger.info("✅ Ops Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Ops Dashboard endpoints: {e}")
+
+try:
+    from treasury_hub_endpoints import router as treasury_hub_router
+
+    app.include_router(treasury_hub_router)
+    logger.info("✅ Treasury Hub endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Hub endpoints: {e}")
+
+try:
+    from admin_endpoints import router as admin_router
+
+    app.include_router(admin_router)
+    logger.info("✅ Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Admin endpoints: {e}")
+
+try:
+    from superadmin_endpoints import router as superadmin_router
+
+    app.include_router(superadmin_router)
+    logger.info("✅ Super Admin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Super Admin endpoints: {e}")
+
+try:
+    from unified_endpoints import router as unified_router
+
+    app.include_router(unified_router)
+    logger.info("✅ Unified Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Unified Dashboard endpoints: {e}")
+
+# --- cp07: Dashboards, Portals, Hubs ---
+try:
+    from settlements_dashboard_endpoints import router as settlements_dashboard_router
+    app.include_router(settlements_dashboard_router)
+    logger.info("✅ Settlements Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Settlements Dashboard endpoints: {e}")
+
+try:
+    from vault_dashboard_endpoints import router as vault_dashboard_router
+    app.include_router(vault_dashboard_router)
+    logger.info("✅ Vault Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Vault Dashboard endpoints: {e}")
+
+try:
+    from swift_dashboard_endpoints import router as swift_dashboard_router
+    app.include_router(swift_dashboard_router)
+    logger.info("✅ Swift Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Swift Dashboard endpoints: {e}")
+
+try:
+    from ledger_dashboard_endpoints import router as ledger_dashboard_router
+    app.include_router(ledger_dashboard_router)
+    logger.info("✅ Ledger Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Ledger Dashboard endpoints: {e}")
+
+try:
+    from compliance_dashboard_endpoints import router as compliance_dashboard_router
+    app.include_router(compliance_dashboard_router)
+    logger.info("✅ Compliance Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Compliance Dashboard endpoints: {e}")
+
+try:
+    from governance_dashboard_endpoints import router as governance_dashboard_router
+    app.include_router(governance_dashboard_router)
+    logger.info("✅ Governance Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Governance Dashboard endpoints: {e}")
+
+try:
+    from command_dashboard_endpoints import router as command_dashboard_router
+    app.include_router(command_dashboard_router)
+    logger.info("✅ Command Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Command Dashboard endpoints: {e}")
+
+try:
+    from exchange_dashboard_endpoints import router as exchange_dashboard_router
+    app.include_router(exchange_dashboard_router)
+    logger.info("✅ Exchange Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Exchange Dashboard endpoints: {e}")
+
+try:
+    from bank_dashboard_endpoints import router as bank_dashboard_router
+    app.include_router(bank_dashboard_router)
+    logger.info("✅ Bank Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Bank Dashboard endpoints: {e}")
+
+try:
+    from crm_portal_endpoints import router as crm_portal_router
+    app.include_router(crm_portal_router)
+    logger.info("✅ CRM Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load CRM Portal endpoints: {e}")
+
+try:
+    from ncd_portal_endpoints import router as ncd_portal_router
+    app.include_router(ncd_portal_router)
+    logger.info("✅ NCD Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load NCD Portal endpoints: {e}")
+
+try:
+    from elite_bank_endpoints import router as elite_bank_router
+    app.include_router(elite_bank_router)
+    logger.info("✅ Elite Bank endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Elite Bank endpoints: {e}")
+
+try:
+    from dex_dashboard_endpoints import router as dex_dashboard_router
+    app.include_router(dex_dashboard_router)
+    logger.info("✅ DEX Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load DEX Dashboard endpoints: {e}")
+
+try:
+    from omniview_endpoints import router as omniview_router
+    app.include_router(omniview_router)
+    logger.info("✅ OmniView endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load OmniView endpoints: {e}")
+
+try:
+    from korehq_endpoints import router as korehq_router
+    app.include_router(korehq_router)
+    logger.info("✅ KoreHQ endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreHQ endpoints: {e}")
+
+try:
+    from sentinel_dashboard_endpoints import router as sentinel_dashboard_router
+    app.include_router(sentinel_dashboard_router)
+    logger.info("✅ Sentinel Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Sentinel Dashboard endpoints: {e}")
+
+try:
+    from auth_dashboard_endpoints import router as auth_dashboard_router
+    app.include_router(auth_dashboard_router)
+    logger.info("✅ Auth Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Auth Dashboard endpoints: {e}")
+
+try:
+    from globalmesh_dashboard_endpoints import router as globalmesh_dashboard_router
+    app.include_router(globalmesh_dashboard_router)
+    logger.info("✅ GlobalMesh Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GlobalMesh Dashboard endpoints: {e}")
+
+try:
+    from umbrella_dashboard_endpoints import router as umbrella_dashboard_router
+    app.include_router(umbrella_dashboard_router)
+    logger.info("✅ Umbrella Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Umbrella Dashboard endpoints: {e}")
+
+try:
+    from benjii_dashboard_endpoints import router as benjii_dashboard_router
+    app.include_router(benjii_dashboard_router)
+    logger.info("✅ Benjii Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Benjii Dashboard endpoints: {e}")
+
+try:
+    from africa_dashboard_endpoints import router as africa_dashboard_router
+    app.include_router(africa_dashboard_router)
+    logger.info("✅ Africa Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Africa Dashboard endpoints: {e}")
+
+try:
+    from lick_dashboard_endpoints import router as lick_dashboard_router
+    app.include_router(lick_dashboard_router)
+    logger.info("✅ LICK Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load LICK Dashboard endpoints: {e}")
+
+try:
+    from koreaudit_endpoints import router as koreaudit_router
+    app.include_router(koreaudit_router)
+    logger.info("✅ KoreAudit endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreAudit endpoints: {e}")
+
+try:
+    from treasury_dashboard_endpoints import router as treasury_dashboard_router
+    app.include_router(treasury_dashboard_router)
+    logger.info("✅ Treasury Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Treasury Dashboard endpoints: {e}")
+
+try:
+    from onekore_endpoints import router as onekore_router
+    app.include_router(onekore_router)
+    logger.info("✅ OneKore endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load OneKore endpoints: {e}")
+
+try:
+    from gbcc_dashboard_endpoints import router as gbcc_dashboard_router
+    app.include_router(gbcc_dashboard_router)
+    logger.info("✅ GBCC Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load GBCC Dashboard endpoints: {e}")
+
+try:
+    from kip_dashboard_endpoints import router as kip_dashboard_router
+    app.include_router(kip_dashboard_router)
+    logger.info("✅ KIP Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KIP Dashboard endpoints: {e}")
+
+try:
+    from quantum_endpoints import router as quantum_router
+    app.include_router(quantum_router)
+    logger.info("✅ Quantum endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Quantum endpoints: {e}")
+
+try:
+    from korenation_endpoints import router as korenation_router
+    app.include_router(korenation_router)
+    logger.info("✅ KoreNation endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load KoreNation endpoints: {e}")
+
+try:
+    from blockchain_monitor_endpoints import router as blockchain_monitor_router
+    app.include_router(blockchain_monitor_router)
+    logger.info("✅ Blockchain Monitor endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Blockchain Monitor endpoints: {e}")
+
+try:
+    from atomic_settlement_endpoints import router as atomic_settlement_router
+    app.include_router(atomic_settlement_router)
+    logger.info("✅ Atomic Settlement endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Atomic Settlement endpoints: {e}")
+
+try:
+    from bonds_dashboard_endpoints import router as bonds_dashboard_router
+    app.include_router(bonds_dashboard_router)
+    logger.info("✅ Bonds Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Bonds Dashboard endpoints: {e}")
+
+try:
+    from card_portal_endpoints import router as card_portal_router
+    app.include_router(card_portal_router)
+    logger.info("✅ Card Portal endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Card Portal endpoints: {e}")
+
+try:
+    from stablecoin_endpoints import router as stablecoin_router
+    app.include_router(stablecoin_router)
+    logger.info("✅ Stablecoin endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Stablecoin endpoints: {e}")
+
+try:
+    from forex_dashboard_endpoints import router as forex_dashboard_router
+    app.include_router(forex_dashboard_router)
+    logger.info("✅ FX Dashboard endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load FX Dashboard endpoints: {e}")
+
+try:
+    from globalpassport_endpoints import router as globalpassport_router
+    app.include_router(globalpassport_router)
+    logger.info("✅ Global Passport endpoints loaded successfully")
+except Exception as e:
+    logger.warning(f"⚠️ Could not load Global Passport endpoints: {e}")
+
 # Security
 security = HTTPBearer()
 
@@ -874,6 +1175,8 @@ async def list_webhooks(user: dict = Depends(verify_token)):
 # Error Handlers
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request, exc):
+    if isinstance(exc.detail, dict):
+        return JSONResponse(status_code=exc.status_code, content=exc.detail)
     return create_error_response(
         error="HTTP_ERROR", message=exc.detail, code=exc.status_code
     )

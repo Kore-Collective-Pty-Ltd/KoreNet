@@ -95,6 +95,7 @@ public class GateController : ControllerBase
             RandomNumberGenerator.Fill(_idBytes);
 
             var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
+            return Ok(new { operationId, status = "authorized" });
         }
         catch (Exception ex)
         {
@@ -165,6 +166,7 @@ public class GateController : ControllerBase
             RandomNumberGenerator.Fill(_idBytes);
 
             var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
+            return Ok(new { operationId, status = "acknowledged" });
         }
         catch (Exception ex)
         {

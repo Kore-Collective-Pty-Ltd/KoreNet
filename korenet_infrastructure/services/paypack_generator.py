@@ -50,10 +50,14 @@ class PayPackGenerator:
     COV 202 cover payment screens, and bank-issued TXT document ZIPs.
     """
 
-    def __init__(self, output_dir: str = "paypack_output") -> None:
+    def __init__(self, output_dir: str = "/tmp/paypack_output") -> None:
         self._output_dir = output_dir
         self._generated: List[Dict[str, Any]] = []
-        os.makedirs(output_dir, exist_ok=True)
+        try:
+            os.makedirs(output_dir, exist_ok=True)
+        except OSError:
+            # Read-only filesystem — paypack generation will use in-memory mode
+            self._output_dir = ""
         logger.info(
             "PayPackGenerator v%s initialized (output: %s)",
             PAYPACK_VERSION,

@@ -1,0 +1,125 @@
+﻿---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: v13api-sa
+  namespace: default
+  labels:
+    app.kubernetes.io/name: v13api
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: v13api
+  namespace: default
+  labels:
+    app: v13api
+    app.kubernetes.io/name: v13api
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: v13api
+    korenet.io/layer: layer3
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: v13api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: v13api
+        app.kubernetes.io/name: v13api
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: v13api-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: v13api
+      containers:
+        - name: v13api
+          image: korenetsacr.azurecr.io/v13api:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: false
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: v13api
+  namespace: default
+  labels:
+    app: v13api
+    app.kubernetes.io/name: v13api
+    app.kubernetes.io/part-of: korenet
+spec:
+  selector:
+    app: v13api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP

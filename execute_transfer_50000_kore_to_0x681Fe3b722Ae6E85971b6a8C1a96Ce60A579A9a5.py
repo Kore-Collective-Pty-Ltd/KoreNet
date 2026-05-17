@@ -30,10 +30,7 @@ import requests
 
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_HMAC_KEY = os.getenv(
-    "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-)
-ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
+LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 
 # Transfer Parameters
 TRANSFER_AMOUNT = 50000  # 50,000 KORE coin

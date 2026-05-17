@@ -17,11 +17,11 @@ COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreCardGateway.Module/KoreCardGateway.Module.csproj", "KoreCardGateway.Module/"]
 COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
-RUN dotnet restore "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj" -p:RestorePackagesWithLockFile=false
+RUN dotnet restore "Genesis.Reconcile.Service/Genesis.Reconcile.Service.csproj"
 
 COPY . .
 WORKDIR "/src/Genesis.Reconcile.Service"
-RUN dotnet build "Genesis.Reconcile.Service.csproj" -c Release -o /app/build -p:RestorePackagesWithLockFile=false
+RUN dotnet build "Genesis.Reconcile.Service.csproj" -c Release -o /app/build
 
 FROM build AS publish
 RUN dotnet publish "Genesis.Reconcile.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false

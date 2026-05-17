@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Liquidity.Reservations\Liquidity.Reservations.csproj" />
-    <ProjectReference Include="..\..\Common.Eventing\Common.Eventing.csproj" />
+    <ProjectReference Include="..\Liquidity.Reservations\Liquidity.Reservations.csproj" />
+    <ProjectReference Include="..\Common.Eventing\Common.Eventing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

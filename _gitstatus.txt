@@ -1,0 +1,308 @@
+ M .dockerignore
+ M .github/agents/copilot-prime.agent.md
+ M .github/workflows/ci.yml
+ M .vscode/mcp.json
+ M ApiKoreMesh.Module/ApiKoreMesh.Module.csproj
+ M AzureEventGrid.Integration.Module/Services/AzureEventGridService.cs
+ M CardTokenVault.Module/Services/CardTokenVaultService.cs
+ M _migration_orchestrator.py
+ M infra/mcp-watchdog/logs/mcp-servers.pids
+ M modules.json
+ M services/aile-dashboard/Dockerfile
+ M services/aile-dashboard/k8s.yaml
+ M services/crm-portal/app.py
+ M services/customer-portal/Dockerfile
+ M services/dex-dashboard/k8s.yaml
+ M services/ecostress-lab/Dockerfile
+ M services/ecostress-lab/k8s.yaml
+ M services/escrow-webhook/Dockerfile
+ M services/external_integrations/Dockerfile
+ M services/irr-dashboard/k8s.yaml
+ M services/kip-dashboard/k8s.yaml
+ M services/lick-dashboard/k8s.yaml
+ M services/mt910-force-api/Dockerfile
+ M services/overdraft-dashboard/Dockerfile
+ M services/overdraft-dashboard/k8s.yaml
+ M services/sentinel-krpt-api/Dockerfile
+ M services/stripe-webhook-injector/Dockerfile
+ M services/superadmin-dashboard/k8s.yaml
+ M services/treasury-dashboard/k8s.yaml
+ M services/vault-dashboard/k8s.yaml
+ M services/verification-portal/Dockerfile
+?? ALIE.Module/k8s.yaml
+?? AdminPortal/k8s.yaml
+?? ApiKoreMesh.Module/k8s.yaml
+?? AtomicSwap.Module/k8s.yaml
+?? AzureAIFoundry.Module/k8s.yaml
+?? AzureEventGrid.Integration.Module/k8s.yaml
+?? BitcoinService.Module/k8s.yaml
+?? BlockchainMonitor.Module/k8s.yaml
+?? CardCorrespondence.Module/k8s.yaml
+?? CardManagementPortal.Module/k8s.yaml
+?? CardProcessor.Module/k8s.yaml
+?? CardTokenVault.Module/k8s.yaml
+?? CredentialLifecycle.Host/k8s.yaml
+?? CryptoHostService.Module/k8s.yaml
+?? DevinAI.Integration.Module/k8s.yaml
+?? Education.Module/packages.lock.json
+?? Enterprise.Orchestration.Module/k8s.yaml
+?? Escrow.Module/k8s.yaml
+?? EternalGateway.Module/packages.lock.json
+?? Extensions.Module/k8s.yaml
+?? FX.Module/k8s.yaml
+?? Fabric.Data/k8s.yaml
+?? GBCC.PerBankAutomation.Module/k8s.yaml
+?? GBCC.TransactionFlow/k8s.yaml
+?? GSSC.Module/k8s.yaml
+?? Genesis.Reconcile.Service/k8s.yaml
+?? GlobalMesh.Dashboard/k8s.yaml
+?? GlobalMesh.Module/k8s.yaml
+?? Healthcare.Module/packages.lock.json
+?? Hummingbird.Module/k8s.yaml
+?? InspectorGadget.Module/k8s.yaml
+?? InspectorGadget.Web/k8s.yaml
+?? Integrations.Module/k8s.yaml
+?? InternationalReceptors.Module/k8s.yaml
+?? JPM.Module/k8s.yaml
+?? JPMPrimevalSource.Module/k8s.yaml
+?? KCSA.Module/k8s.yaml
+?? KMA.Module/k8s.yaml
+?? KORS.GoLive.Module/k8s.yaml
+?? KoreAI.Integration.Module/k8s.yaml
+?? KoreAudit.Module/k8s.yaml
+?? KoreBridge.Module/k8s.yaml
+?? KoreCard.Module/k8s.yaml
+?? KoreCardGateway.Module/k8s.yaml
+?? KoreCardOrchestrator.Module/k8s.yaml
+?? KoreChain.Validators/k8s.yaml
+?? KoreConsensus.Rootmetric/k8s.yaml
+?? KoreDoctor.Module/k8s.yaml
+?? KoreExchange.Module/k8s.yaml
+?? KoreGlobal.Module/k8s.yaml
+?? KoreGuard.Module/k8s.yaml
+?? KoreID.Module/k8s.yaml
+?? KoreISO20022.Module/k8s.yaml
+?? KoreLedger.Module/k8s.yaml
+?? KoreMesh.Module/k8s.yaml
+?? KoreNation.Module/k8s.yaml
+?? KoreNet.AccountsOrchestrator.Module/k8s.yaml
+?? KoreNet.Data/k8s.yaml
+?? KoreNet.JPM.Genesis.Module/k8s.yaml
+?? KoreNet.Ledger.Core/k8s.yaml
+?? KoreNet.SAPaymentVisibility.Module/k8s.yaml
+?? KoreNet.Sovereign.Core/k8s.yaml
+?? KoreNet.StripeWebhook/k8s.yaml
+?? KoreNow.Module/k8s.yaml
+?? KoreOracle.Module/k8s.yaml
+?? KoreOrch.Module/k8s.yaml
+?? KoreOrchestrator.Module/k8s.yaml
+?? KorePassport.Module/k8s.yaml
+?? KorePay.Module/k8s.yaml
+?? KorePerformance.Benchmarking/k8s.yaml
+?? KorePerformance.Monitoring/k8s.yaml
+?? KorePulse.Module/k8s.yaml
+?? KoreQuantum.Module/k8s.yaml
+?? KoreQuantum.Security/k8s.yaml
+?? KoreRecognition.Module/k8s.yaml
+?? KoreReconcile.Services/k8s.yaml
+?? KoreRouter.Module/k8s.yaml
+?? KoreS2SIBAN.Module/k8s.yaml
+?? KoreSafe.Module/k8s.yaml
+?? KoreSentinel.Module/k8s.yaml
+?? KoreSettlement.Module/k8s.yaml
+?? KoreSshDelivery.Module/k8s.yaml
+?? KoreSwiftNet.Module/k8s.yaml
+?? KoreTunnel.Module/k8s.yaml
+?? KoreValues.Module/k8s.yaml
+?? KoreVault.CreditReconciliation/k8s.yaml
+?? KoreVault.Master/k8s.yaml
+?? KoreVault.Module/k8s.yaml
+?? KoreVaultDAO.Module/k8s.yaml
+?? KoreVirtualCardManager.Module/k8s.yaml
+?? LICKCLI/k8s.yaml
+?? LICKSovereign.Module/k8s.yaml
+?? LiquidityCard.Module/k8s.yaml
+?? MSTeamsNotification.Module/k8s.yaml
+?? MicrosoftFabric.Integration.Module/k8s.yaml
+?? Monitoring.Module/k8s.yaml
+?? NvidiaAIFoundry.Integration.Module/k8s.yaml
+?? OmniView.Module/k8s.yaml
+?? OnOffRamp.Module/k8s.yaml
+?? One.KoreNet.Module/k8s.yaml
+?? PaymentReconciliation.Module/k8s.yaml
+?? QuantumHandshake.Module/k8s.yaml
+?? Quest.Module/k8s.yaml
+?? RTGSConnector.Module/k8s.yaml
+?? RegulatoryGateway.Module/k8s.yaml
+?? Sentinel.ForceClear.Engine/k8s.yaml
+?? Sentinel.ForceClear.Service/k8s.yaml
+?? Sentinel.Inbound.Worker/k8s.yaml
+?? Sentinel.LedgerFinality/k8s.yaml
+?? Sentinel.Module/k8s.yaml
+?? Sentinel.Persona.Module/k8s.yaml
+?? SentinelCLI/k8s.yaml
+?? SentinelLiveMonitor.Module/k8s.yaml
+?? SentinelWebApi/k8s.yaml
+?? SentinelWebApp/k8s.yaml
+?? SignalR.Integration.Module/k8s.yaml
+?? SmartContracts.Module/k8s.yaml
+?? SniffSniff.Module/k8s.yaml
+?? Stablecoin.Module/k8s.yaml
+?? SwiftGateway.Module/k8s.yaml
+?? Teams.Integration.Module/k8s.yaml
+?? Tokenization.Module/k8s.yaml
+?? Treasury.Module/k8s.yaml
+?? UAL.Module/k8s.yaml
+?? UCC.Module/k8s.yaml
+?? UFG.Module/k8s.yaml
+?? ULL.Module/k8s.yaml
+?? UMA.Module/k8s.yaml
+?? UniversalBridges.Service/k8s.yaml
+?? Validation.Module/k8s.yaml
+?? Verify.Service/k8s.yaml
+?? Watchdog.Module/k8s.yaml
+?? _acr_build_77738_acb_test2.txt
+?? _acr_build_77738_acb_verify.txt
+?? _acr_build_77738_batch.ps1
+?? _acr_build_77738_batch2.ps1
+?? _acr_build_77738_batch2_out.txt
+?? _acr_build_77738_batch2_runids.txt
+?? _acr_build_77738_batch3.ps1
+?? _acr_build_77738_batch3_runids.txt
+?? _acr_build_77738_batch_out.txt
+?? _acr_build_77738_runids.txt
+?? _acr_build_77738b_runids.txt
+?? _acr_build_77_7_34.txt
+?? _acr_build_77_7_36.txt
+?? _acr_build_admin_portal_77_7_14.txt
+?? _acr_build_api_77_7_37.txt
+?? _acr_build_api_77_7_38.txt
+?? _acr_build_apikoremesh.txt
+?? _acr_build_azureeventgrid.txt
+?? _acr_build_azureeventgrid2.txt
+?? _acr_build_batch_77729_runids.txt
+?? _acr_build_cardprocessor.txt
+?? _acr_build_cardtokenvault.txt
+?? _acr_build_cardtokenvault2.txt
+?? _acr_build_crm_77730.txt
+?? _acr_build_crm_77_7_30.txt
+?? _acr_build_crm_77_7_31.txt
+?? _acr_build_crm_77_7_32.txt
+?? _acr_build_crm_employee_fix.txt
+?? _acr_build_crm_fix_batch.txt
+?? _acr_build_crm_import_fix.txt
+?? _acr_build_crm_livefix14.txt
+?? _acr_build_crm_livefix15.txt
+?? _acr_build_crm_livefix16.txt
+?? _acr_build_crm_livefix17.txt
+?? _acr_build_efcore10_runids.txt
+?? _acr_build_elite_bank_77_7_13.txt
+?? _acr_build_elite_bank_77_7_14.txt
+?? _acr_build_elite_bank_live1.txt
+?? _acr_build_fastapi_cp_v4.txt
+?? _acr_build_fastapi_cp_v5.txt
+?? _acr_build_fastapi_cp_v6.txt
+?? _acr_build_fastapi_cp_v6b.txt
+?? _acr_build_gssc_77_7_8.txt
+?? _acr_build_gssc_77_7_8b.txt
+?? _acr_build_gssc_77_7_9.txt
+?? _acr_build_ncd_77_7_30.txt
+?? _acr_build_ncd_77_7_31.txt
+?? _acr_build_ncd_m365.txt
+?? _acr_build_ncd_portal_77732.txt
+?? _acr_build_sentinel_persona_77_7_31.txt
+?? _acr_build_sentinel_persona_77_7_31_v2.txt
+?? _acr_build_sentinel_persona_77_7_31b.txt
+?? _acr_build_sentinel_persona_77_7_8.txt
+?? _acr_check_and_retry_77738.ps1
+?? _banking_env_patch.json
+?? _besu_rpc_patch.json
+?? _build_77_7_36_pre.txt
+?? _build_deploy_dashboards.ps1
+?? _check_ingress_backends.ps1
+?? _ci_contexts.txt
+?? _ci_contexts2.txt
+?? _ci_missing.txt
+?? _ci_missing_utf8.txt
+?? _ci_new_matrix.txt
+?? _ci_new_matrix2.txt
+?? _deploy_77738_all.ps1
+?? _deploy_patch.json
+?? _dns_korenet_cloud.json
+?? _dockerfile_modules.txt
+?? _elite_bank_default_env.json
+?? _elite_bank_korenet_env.json
+?? _existing_matrix.txt
+?? _find_crm_db.py
+?? _fix_stubs_pass4.ps1
+?? _gen_nc_patches.py
+?? _gssc_errors.txt
+?? _ing_default.json
+?? _ing_default_repaired.json
+?? _ing_korenet.json
+?? _ingress_health_check.ps1
+?? _ingress_health_check.py
+?? _ingress_health_results.csv
+?? _ingress_health_results.html
+?? _ingress_list.csv
+?? _install_jdk21.txt
+?? _jsonpatch_bankserv_svc.json
+?? _jsonpatch_compliance_svc.json
+?? _modules_names.txt
+?? _patch_bankserv_svc.json
+?? _patch_compliance_svc.json
+?? _patch_ecosystem.py
+?? _patch_ecosystem_v2.py
+?? _patch_nc8080.json
+?? _patch_nc8090.json
+?? _patch_nc8093.json
+?? _pod_status.txt
+?? _pod_status2.txt
+?? _publish_mobile_android.txt
+?? _repair_ingresses.ps1
+?? _sb_val.txt
+?? _sln_errors.txt
+?? _stub_handler.sh
+?? _svc_default.txt
+?? _svc_korenet.txt
+?? _test_cp06.ps1
+?? _tmp_runs.txt
+?? _workload_maui_android.txt
+?? banking-ingress-patch.json
+?? eb-pullpolicy-patch.json
+?? eb-spec.json
+?? email-service/k8s.yaml
+?? frontend/k8s.yaml
+?? itt-dashboard/k8s.yaml
+?? koreid-portal/k8s.yaml
+?? korenet-banking-spec.json
+?? orchestration-service/k8s.yaml
+?? services/admin-portal/k8s.yaml
+?? services/african-ai-engine/k8s.yaml
+?? services/auth-dashboard/k8s.yaml
+?? services/bank-dashboard/k8s.yaml
+?? services/banking-portal/k8s.yaml
+?? services/benjii-dashboard/k8s.yaml
+?? services/command-dashboard/k8s.yaml
+?? services/compliance-dashboard/k8s.yaml
+?? services/customer-portal/k8s.yaml
+?? services/elite-bank/k8s.yaml
+?? services/escrow-webhook/k8s.yaml
+?? services/exchange-dashboard/k8s.yaml
+?? services/external_integrations/k8s.yaml
+?? services/gbcc-dashboard/k8s.yaml
+?? services/governance-dashboard/k8s.yaml
+?? services/ledger-dashboard/k8s.yaml
+?? services/mt910-force-api/k8s.yaml
+?? services/omniview/k8s.yaml
+?? services/onboarding-portal/k8s.yaml
+?? services/one-dashboard/k8s.yaml
+?? services/sentinel-dashboard/k8s.yaml
+?? services/sentinel-krpt-api/k8s.yaml
+?? services/sentinel-omniview/k8s.yaml
+?? services/settlements-dashboard/k8s.yaml
+?? services/stripe-webhook-injector/k8s.yaml
+?? services/swift-dashboard/k8s.yaml
+?? services/verification-portal/k8s.yaml
+?? treasury-dashboard-build/k8s.yaml
+?? v13api/k8s.yaml

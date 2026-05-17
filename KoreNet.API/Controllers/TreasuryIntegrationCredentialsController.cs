@@ -1,12 +1,12 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using Common.Fabric.Audit;
-using Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using global::Common.Fabric.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -314,29 +314,14 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new
-        {
-            service = "TreasuryIntegrationCredentials",
-            status = "HEALTHY",
-            version = "7.7.7",
-            tiersSupported = _tierDefinitions.Count,
-            tiers = new[] { "sovereign","quantum","global","celestial","transcendental","world-expert","enterprise","military","omega-ultra","infinity","prime","primeval","grandmaster","passport","symbolic","universal","omniversal","onekore","korehq","quest" },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Health() => StatusCode(503, new { success = false, error = "Live health endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Readiness check endpoint.
         /// </summary>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new
-        {
-            ready = true,
-            service = "TreasuryIntegrationCredentials",
-            version = "7.7.7",
-            dependencies = new { keyVault = "CONNECTED", auditTrail = "CONNECTED", visibilityService = "CONNECTED" },
-            timestamp = DateTime.UtcNow.ToString("O")
-        });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics endpoint.

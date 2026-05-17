@@ -1,0 +1,67 @@
+# Runbook Executor
+
+Gated, audited execution API for KoreNet state-changing operations.
+
+## Security Model
+
+**Every state-changing operation in KoreNet MUST go through this executor.**
+
+1. Agent proposes a runbook with `runbookId` and parameters.
+2. Agent presents the required confirmation phrase to the human operator.
+3. Human types the exact phrase:
+   ```
+   CONFIRM RUNBOOK EXECUTION: <runbookId>
+   ```
+4. Executor validates the phrase (constant-time comparison).
+5. On match: emits pre-execution audit event → dispatches runbook → emits post-execution event.
+6. On mismatch: emits rejection audit event → returns security error.
+
+**No exceptions. No workarounds.**
+
+## Tool Interface
+
+```typescript
+runbooks.execute({
+  runbookId: string,           // e.g. "RB-SETTLEMENT-RETRY-001"
+  parameters: Record<string, unknown>,
+  confirmationPhrase: string,  // MUST equal "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+  correlationId?: string,      // UUID v4; auto-generated if not provided
+  severity?: "LOW"|"MEDIUM"|"HIGH"|"CRITICAL"  // default: HIGH
+})
+```
+
+## Audit Events
+
+Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
+
+| Event | Trigger |
+|---|---|
+| `RUNBOOK_EXECUTION_REJECTED` | Confirmation phrase mismatch |
+| `RUNBOOK_EXECUTION_AUTHORIZED` | Phrase validated, before dispatch |
+| `RUNBOOK_EXECUTION_COMPLETED` | After successful dispatch |
+| `RUNBOOK_EXECUTION_FAILED` | On dispatch error |
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `SERVICE_BUS_NAMESPACE_FQDN` | Yes | e.g. `sb-korenet-prod.servicebus.windows.net` |
+| `HEALTH_PORT` | No | Health HTTP port (default: 8080) |
+
+## Implementing Runbooks
+
+Replace the STUB section in `src/index.ts` with your runbook backend:
+
+```typescript
+// Wire to actual runbook backend
+const result = await runbookBackend.execute(runbookId, parameters, corrId);
+```
+
+Runbook definitions must be stored in a secured registry (Azure App Configuration or Key Vault), not hardcoded.
+
+## Local Dev
+
+```bash
+npm install
+SERVICE_BUS_NAMESPACE_FQDN=sb-korenet-dev.servicebus.windows.net npm run dev
+```

@@ -30,7 +30,9 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
-builder.Services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
+builder.Services.AddHttpClient("sentinel-persona")
+    .ConfigureHttpClient(c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddScoped<ISentinelPersonaService, Sentinel.Persona.Module.Services.SentinelPersonaService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()

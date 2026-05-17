@@ -1512,8 +1512,7 @@ def main():
     # Initialize HMAC key
     jwt_secret = (
         os.getenv("JWT_SECRET", "")
-        or os.getenv("KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"])
-        or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
     )
     if not jwt_secret:
         jwt_secret = os.environ["JWT_SECRET"]

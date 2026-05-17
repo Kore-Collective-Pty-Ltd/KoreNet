@@ -1,4 +1,5 @@
 using Grpc.Core;
+using Microsoft.Extensions.Logging;
 using KoreSshDelivery.Module.Models;
 using KoreSshDelivery.Module.Protos;
 
@@ -7,10 +8,12 @@ namespace KoreSshDelivery.Module.Services;
 public class SshDeliveryGrpcService : Protos.SshDeliveryService.SshDeliveryServiceBase
 {
     private readonly ISshDeliveryService _service;
+    private readonly ILogger<SshDeliveryGrpcService> _logger;
 
-    public SshDeliveryGrpcService(ISshDeliveryService service)
+    public SshDeliveryGrpcService(ISshDeliveryService service, ILogger<SshDeliveryGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<SshHealthResponse> GetHealth(SshHealthRequest request, ServerCallContext context)

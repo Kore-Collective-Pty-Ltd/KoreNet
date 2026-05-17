@@ -75,7 +75,7 @@ class InternalCapitecTransfer:
         canonical = f"{body_json}\n{timestamp}"
 
         signature = hmac.new(
-            self.lick_key.encode(), canonical.encode(), hashlib.sha256
+            self.lick_key, canonical.encode(), hashlib.sha256
         ).hexdigest()
 
         return signature

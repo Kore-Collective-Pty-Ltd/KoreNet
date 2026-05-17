@@ -1,3 +1,5 @@
+extern alias FabricDataRef;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +10,8 @@ using Fabric.Data.Protos;
 using Grpc.Core;
 using global::Common.Fabric.Compliance;
 using global::Common.Fabric.Audit;
+using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
+using FabricDataProtos = FabricDataRef::Fabric.Data.Protos;
 
 namespace KoreNet.API.Services
 {
@@ -22,7 +26,7 @@ namespace KoreNet.API.Services
 
     public class NostroAccountService : INostroAccountService
     {
-        private readonly FabricData.FabricDataClient _fabricClient;
+        private readonly FabricDataClient _fabricClient;
         private readonly IRegulatoryComplianceService _complianceService;
         private readonly IAuditTrail _auditTrail;
         private readonly ILogger<NostroAccountService> _logger;
@@ -30,7 +34,7 @@ namespace KoreNet.API.Services
         private readonly IPdfGenerationService _pdfService;
 
         public NostroAccountService(
-            FabricData.FabricDataClient fabricClient,
+            FabricDataClient fabricClient,
             IRegulatoryComplianceService complianceService,
             IAuditTrail auditTrail,
             ILogger<NostroAccountService> logger,
@@ -80,7 +84,7 @@ namespace KoreNet.API.Services
                 if (request.MaximumBalance > 0 && request.MaximumBalance < request.MinimumBalance)
                     validationIssues.Add("Maximum balance must be greater than minimum balance");
 
-                var vaultResponse = await _fabricClient.GetVaultAsync(new GetVaultRequest
+                var vaultResponse = await _fabricClient.GetVaultAsync(new FabricDataProtos.GetVaultRequest
                 {
                     VaultId = request.VaultId
                 });
@@ -113,7 +117,7 @@ namespace KoreNet.API.Services
                     }
                 }
 
-                var grpcRequest = new ValidateNostroAccountRequest
+                var grpcRequest = new FabricDataProtos.ValidateNostroAccountRequest
                 {
                     VaultId = request.VaultId,
                     BankName = request.BankName,
@@ -197,7 +201,7 @@ namespace KoreNet.API.Services
                         $"Nostro account validation failed. Issues: {string.Join(", ", allIssues)}");
                 }
 
-                var grpcRequest = new AssignNostroAccountRequest
+                var grpcRequest = new FabricDataProtos.AssignNostroAccountRequest
                 {
                     VaultId = request.VaultId,
                     BankName = request.BankName,
@@ -258,7 +262,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogInformation("Getting Nostro account status for {NostroAccountId}", nostroAccountId);
 
-                var grpcRequest = new GetNostroAccountStatusRequest
+                var grpcRequest = new FabricDataProtos.GetNostroAccountStatusRequest
                 {
                     VaultId = vaultId,
                     NostroAccountId = nostroAccountId
@@ -318,7 +322,7 @@ namespace KoreNet.API.Services
                     paymentReference = request.PaymentReference
                 });
 
-                var grpcRequest = new ExecuteNostroFundingDepositRequest
+                var grpcRequest = new FabricDataProtos.ExecuteNostroFundingDepositRequest
                 {
                     SourceVaultId = request.SourceVaultId,
                     TargetNostroAccountId = request.TargetNostroAccountId,
@@ -392,7 +396,7 @@ namespace KoreNet.API.Services
                     transactionLimit = request.TransactionLimit
                 });
 
-                var grpcRequest = new ActivatePaymentAuthorizationRequest
+                var grpcRequest = new FabricDataProtos.ActivatePaymentAuthorizationRequest
                 {
                     VaultId = request.VaultId,
                     NostroAccountId = request.NostroAccountId,

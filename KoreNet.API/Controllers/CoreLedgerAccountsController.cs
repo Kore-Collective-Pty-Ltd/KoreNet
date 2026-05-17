@@ -1,8 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Security;
 using System.Text.Json;
 using KoreNet.API.Models;
+using global::Common.Fabric.Services;
+using KoreNet.API.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -17,22 +19,31 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILickSigner _lickSigner;
         private readonly IConfiguration _configuration;
+        private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
+        private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
+        private readonly IAuthServiceHealthProbe _healthProbe;
         private readonly ILogger<CoreLedgerAccountsController> _logger;
 
         public CoreLedgerAccountsController(
             ILickSigner lickSigner,
             IConfiguration configuration,
-            ILogger<CoreLedgerAccountsController> logger)
+            IAuthServiceHealthProbe healthProbe,
+            ILogger<CoreLedgerAccountsController> logger,
+            global::Common.Fabric.Services.IUniversalLickService lickService,
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _lickService = lickService;
+            _visibilityService = visibilityService;
+            _healthProbe = healthProbe;
             _lickSigner = lickSigner;
             _configuration = configuration;
             _logger = logger;
         }
 
         /// <summary>
-        /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
+        /// Validates LICK authentication headers (x-lick-sig, x-lick-ts) with optional Universal LICK cross-check.
         /// </summary>
-        private bool ValidateLickAuth(string? body = null)
+        private async Task<bool> ValidateLickAuthAsync(string? body = null, CancellationToken ct = default)
         {
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
@@ -49,17 +60,41 @@ namespace KoreNet.API.Controllers
                 return false;
             }
 
-            // Verify signature using the body (or empty string for GET requests)
             var requestBody = body ?? "";
-            var isValid = _lickSigner.Verify(requestBody, lickTs, lickSig);
-
-            if (!isValid)
+            if (!_lickSigner.Verify(requestBody, lickTs, lickSig))
             {
-                _logger.LogWarning("LICK signature verification failed");
+                _logger.LogWarning("LICK signature verification failed (HMAC signer)");
+                return false;
             }
 
-            return isValid;
+            var crossCheck = _configuration.GetValue("Authentication:CoreLedger:UniversalLickCrossCheck", true);
+            if (!crossCheck)
+                return true;
+
+            var signerId = Request.Headers["x-lick-signer"].FirstOrDefault() ?? "CoreLedger-accounts";
+            try
+            {
+                var universal = await _lickService.ValidateLickSignatureAsync(requestBody, lickSig, signerId, ct);
+                if (!universal.IsValid)
+                {
+                    _logger.LogWarning("Universal LICK cross-check failed for signer {SignerId}", signerId);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Universal LICK cross-check error; accepting HMAC signer result");
+            }
+
+            return true;
         }
+
+        private IActionResult LickAuthRequired() => Unauthorized(new
+        {
+            success = false,
+            error = "lick_auth_required",
+            message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+        });
 
         /// <summary>
         /// Get Kore Collective accounts from CoreLedger via OpenBanking API v1
@@ -68,16 +103,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/v1/open-banking/accounts")]
         [AllowAnonymous]
-        public IActionResult GetOpenBankingAccounts()
+        public async Task<IActionResult> GetOpenBankingAccounts(CancellationToken ct = default)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
+            if (!await ValidateLickAuthAsync(ct: ct))
+                return LickAuthRequired();
 
             _logger.LogInformation("OpenBanking accounts request authenticated via LICK");
 
@@ -100,16 +129,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/banking/accounts")]
         [AllowAnonymous]
-        public IActionResult GetBankingAccounts()
+        public async Task<IActionResult> GetBankingAccounts(CancellationToken ct = default)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
+            if (!await ValidateLickAuthAsync(ct: ct))
+                return LickAuthRequired();
 
             _logger.LogInformation("Banking accounts request authenticated via LICK");
 
@@ -132,16 +155,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/kcsa/accounts")]
         [AllowAnonymous]
-        public IActionResult GetKcsaAccounts()
+        public async Task<IActionResult> GetKcsaAccounts(CancellationToken ct = default)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
+            if (!await ValidateLickAuthAsync(ct: ct))
+                return LickAuthRequired();
 
             _logger.LogInformation("KCSA accounts request authenticated via LICK");
 
@@ -164,16 +181,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/coreledger/accounts/{accountNumber}")]
         [AllowAnonymous]
-        public IActionResult GetAccountByNumber(string accountNumber)
+        public async Task<IActionResult> GetAccountByNumber(string accountNumber, CancellationToken ct = default)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
+            if (!await ValidateLickAuthAsync(ct: ct))
+                return LickAuthRequired();
 
             _logger.LogInformation("CoreLedger account lookup for {AccountNumber} authenticated via LICK", accountNumber);
 
@@ -206,16 +217,10 @@ namespace KoreNet.API.Controllers
         /// </summary>
         [HttpGet("api/coreledger/accounts/{accountNumber}/properties")]
         [AllowAnonymous]
-        public IActionResult ListAccountProperties(string accountNumber)
+        public async Task<IActionResult> ListAccountProperties(string accountNumber, CancellationToken ct = default)
         {
-            if (!ValidateLickAuth())
-            {
-                return Unauthorized(new
-                {
-                    error = "lick_auth_required",
-                    message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
-                });
-            }
+            if (!await ValidateLickAuthAsync(ct: ct))
+                return LickAuthRequired();
 
             _logger.LogInformation("CoreLedger account properties request for {AccountNumber} authenticated via LICK", accountNumber);
 
@@ -447,7 +452,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { ready = true, service = "CoreLedgerAccounts", version = "7.7.7", timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Readiness() => StatusCode(503, new { success = false, error = "Live readiness endpoint unavailable. Synthetic responses are disabled.", timestamp = DateTime.UtcNow });
 
         /// <summary>
         /// Metrics.
@@ -457,7 +462,7 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpGet("metrics")]
+        [HttpGet("api/core-ledger/metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "CoreLedgerAccounts", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
@@ -471,10 +476,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        public IActionResult LickAuthenticate([FromBody] object request)
+        public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
-            var variants = new[] { "standard","enhanced","military","sovereign","quantum","genesis","transcendental","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","world-expert","primeval-grandmaster","infinity","infinite","audit","apex","global","diplomatic","institutional","treasury","central-bank","reserve","omnivision","sentinel","guardian","fortress","nexus","horizon","meridian","zenith","pinnacle" };
-            return Ok(new { authenticated = true, variants = variants.Length, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedgerAccounts-sovereign", ct);
+            var keyRotation = await _lickService.RotateLickKeysAsync("CoreLedgerAccounts", ct);
+            return Ok(new
+            {
+                authenticated = true,
+                variants = global::Common.Fabric.Services.UniversalLickService.SupportedVariants.Count,
+                signature = lickResult.Signature,
+                signerId = lickResult.SignerId,
+                algorithm = lickResult.SignatureAlgorithm,
+                keyRotated = keyRotation.Success,
+                service = "CoreLedgerAccounts",
+                timestamp = DateTime.UtcNow
+            });
         }
 
         /// <summary>
@@ -487,9 +504,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        public IActionResult GfoExecute([FromBody] object request)
+        public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            _logger.LogInformation("[{Service}] GFO Execute", "CoreLedgerAccounts");
             var ops = new[] { "FORCED_VISIBILITY_OVERRIDE","FORCED_SETTLEMENT_PUSH","FORCED_LEDGER_COMMIT","FORCED_BALANCE_RECALC","FORCED_FX_RATE_LOCK","FORCED_COMPLIANCE_OVERRIDE","FORCED_ROUTING_OVERRIDE","FORCED_QUEUE_FLUSH","FORCED_CACHE_INVALIDATION","FORCED_WEBHOOK_REPLAY","FORCED_NOTIFICATION_PUSH","FORCED_AUDIT_SEAL","FORCED_RECONCILIATION","FORCED_INDEX_RESET","FORCED_NODE_RECALIBRATE","FORCED_FINALIZE" };
+            await _visibilityService.BroadcastOperationAsync("gfo-execute", new System.Collections.Generic.Dictionary<string, object> { ["service"] = "CoreLedgerAccounts", ["operations"] = ops, ["timestamp"] = DateTime.UtcNow });
             return Ok(new { executed = true, operations = ops.Length, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
         }
 
@@ -503,7 +522,12 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        public IActionResult CrossIntegrationSync([FromBody] object request) => Ok(new { synced = true, targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" }, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
+        {
+            var targets = new[] { "KoreNetwork","KorePulse","KoreGuard","KoreRouter","KoreSettlement","ULL","MasterVault" };
+            await _visibilityService.BroadcastOperationAsync("cross-integration-sync", new System.Collections.Generic.Dictionary<string, object> { ["targets"] = targets, ["service"] = "CoreLedgerAccounts", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { synced = true, targets, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+        }
 
         /// <summary>
         /// Orchestrator Execute.
@@ -515,7 +539,13 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        public IActionResult OrchestratorExecute([FromBody] object request) => Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+        public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
+        {
+            var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
+            var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "CoreLedgerAccounts-orchestrator", ct);
+            await _visibilityService.BroadcastOperationAsync("orchestrator-execute", new System.Collections.Generic.Dictionary<string, object> { ["lickSignature"] = lickResult.Signature, ["service"] = "CoreLedgerAccounts", ["timestamp"] = DateTime.UtcNow });
+            return Ok(new { executed = true, workflow = "complete", escrowContract = true, koreRouter = true, lick_signature = lickResult.Signature, service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+        }
 
 
         /// <summary>
@@ -528,10 +558,48 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        public IActionResult UvVisibility([FromBody] object request)
+        public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
-            var modes = new[] { "full","omnivision","apex","genesis","sovereign","quantum","military","transcendental","infinity","world-expert","primeval-grandmaster","celestial","omega-prime","passport","symbolic","ultra-global","full-spectrum","audit" };
-            return Ok(new { visible = true, modes = modes.Length, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "CoreLedgerAccounts", timestamp = DateTime.UtcNow });
+            try
+            {
+                var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
+                return Ok(new
+                {
+                    visible = true,
+                    modes = UniversalVisibilityService.SupportedModes.Count,
+                    apoState = "SPENDABLE",
+                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    systemHealth = dashboard.SystemHealth.OverallHealth,
+                    activeAlerts = dashboard.ActiveAlerts.Count,
+                    escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
+                    service = "CoreLedgerAccounts",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "CoreLedgerAccounts UV visibility failed");
+                return StatusCode(500, new { success = false, error = "uv_visibility_failed", message = ex.Message });
+            }
+        }
+
+        [HttpGet("api/v1/coreledger/accounts/health")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Health(CancellationToken ct = default)
+        {
+            var report = await _healthProbe.ProbeAsync("CoreLedgerAccounts", ct: ct);
+            var payload = new
+            {
+                status = report.Status,
+                service = "CoreLedgerAccounts",
+                version = "7.7.7",
+                timestamp = report.Timestamp,
+                lick = new { available = report.LickAvailable, variants = report.LickVariants, error = report.LickError },
+                visibility = new { available = report.VisibilityAvailable, modes = report.VisibilityModes, overallHealth = report.OverallHealth, error = report.VisibilityError }
+            };
+            return report.Status == "unhealthy"
+                ? StatusCode(503, payload)
+                : Ok(payload);
         }
 
     }

@@ -1,0 +1,166 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_events_are_available_in_Event_Hub": {
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "referenceName": "eventhubs"
+            }
+          },
+          "method": "get",
+          "path": "/@{encodeURIComponent('korenet-control-plane')}/events/batch/head",
+          "queries": {
+            "consumerGroupName": "la-sentinel-halt",
+            "contentType": "application/json",
+            "maximumEventsCount": 10
+          }
+        },
+        "recurrence": {
+          "frequency": "Second",
+          "interval": 30
+        },
+        "splitOn": "@triggerBody()"
+      }
+    },
+    "actions": {
+      "Parse_Control_Plane_Event": {
+        "type": "ParseJson",
+        "inputs": {
+          "content": "@base64ToString(triggerBody()?['ContentData'])",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "eventType": { "type": "string" },
+              "correlationId": { "type": "string" },
+              "source": { "type": "string" },
+              "severity": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "payload": { "type": "object" }
+            }
+          }
+        },
+        "runAfter": {}
+      },
+      "Filter_HALT_ISSUED_events": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@body('Parse_Control_Plane_Event')?['eventType']",
+                "HALT_ISSUED"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "Post_Teams_Alert": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@parameters('teamsWebhookUrl')",
+              "headers": { "Content-Type": "application/json" },
+              "body": {
+                "type": "message",
+                "attachments": [
+                  {
+                    "contentType": "application/vnd.microsoft.card.adaptive",
+                    "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                        {
+                          "type": "TextBlock",
+                          "size": "Large",
+                          "weight": "Bolder",
+                          "color": "Attention",
+                          "text": "🚨 KoreNet HALT ISSUED"
+                        },
+                        {
+                          "type": "FactSet",
+                          "facts": [
+                            { "title": "CorrelationId", "value": "@{body('Parse_Control_Plane_Event')?['correlationId']}" },
+                            { "title": "Source", "value": "@{body('Parse_Control_Plane_Event')?['source']}" },
+                            { "title": "Severity", "value": "@{body('Parse_Control_Plane_Event')?['severity']}" },
+                            { "title": "Timestamp", "value": "@{body('Parse_Control_Plane_Event')?['timestamp']}" }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "Publish_Halt_To_Service_Bus": {
+            "type": "ApiConnection",
+            "inputs": {
+              "host": {
+                "connection": {
+                  "referenceName": "servicebus"
+                }
+              },
+              "method": "post",
+              "path": "/@{encodeURIComponent('korenet-settlement-errors')}/messages",
+              "body": {
+                "ContentData": "@{base64(string(body('Parse_Control_Plane_Event')))}",
+                "ContentType": "application/json",
+                "SessionId": "@{body('Parse_Control_Plane_Event')?['correlationId']}"
+              }
+            },
+            "runAfter": {
+              "Post_Teams_Alert": ["Succeeded", "Failed"]
+            }
+          },
+          "Request_Veritas_Halt_Proof": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@{parameters('veritasBaseUrl')}/veritas/proof/emit",
+              "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer @{parameters('internalApiToken')}"
+              },
+              "body": {
+                "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                "proofType": "HaltProof",
+                "subjectHash": "@{base64(string(body('Parse_Control_Plane_Event')))}",
+                "source": "la-sentinel-halt",
+                "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"]
+              }
+            },
+            "runAfter": {
+              "Publish_Halt_To_Service_Bus": ["Succeeded"]
+            }
+          }
+        },
+        "else": {
+          "actions": {}
+        },
+        "runAfter": {
+          "Parse_Control_Plane_Event": ["Succeeded"]
+        }
+      }
+    }
+  },
+  "parameters": {
+    "teamsWebhookUrl": {
+      "type": "SecureString",
+      "defaultValue": ""
+    },
+    "veritasBaseUrl": {
+      "type": "String",
+      "defaultValue": "http://kore-veritas"
+    },
+    "internalApiToken": {
+      "type": "SecureString",
+      "defaultValue": ""
+    }
+  },
+  "kind": "Stateful"
+}

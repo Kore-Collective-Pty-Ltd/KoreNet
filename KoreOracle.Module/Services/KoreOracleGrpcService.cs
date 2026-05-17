@@ -1,15 +1,18 @@
 using Grpc.Core;
 using KoreOracle.Module;
+using Microsoft.Extensions.Logging;
 
 namespace KoreOracle.Module.Services;
 
 public class KoreOracleGrpcService : KoreOracle.Module.KoreOracleService.KoreOracleServiceBase
 {
     private readonly IKoreOracleService _service;
+    private readonly ILogger<KoreOracleGrpcService> _logger;
 
-    public KoreOracleGrpcService(IKoreOracleService service)
+    public KoreOracleGrpcService(IKoreOracleService service, ILogger<KoreOracleGrpcService> logger)
     {
         _service = service;
+        _logger = logger;
     }
 
     public override async Task<PriceFeedResponse> GetPriceFeed(GetPriceFeedRequest request, ServerCallContext context)

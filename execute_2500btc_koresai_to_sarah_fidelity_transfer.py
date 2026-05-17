@@ -156,12 +156,12 @@ def generate_lick_signature(payload, timestamp):
         "KORE-LICK-HMAC-KEY"
     ) or get_azure_key_vault_secret("KORE_LICK_HMAC_KEY")
     if not lick_key:
-        lick_key = os.getenv(
-            "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-        )
-        if not lick_key:
-            lick_key = os.environ["JWT_SECRET"]
-
+        lick_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not lick_key:
+            from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+            lick_key = _lick_shim()
+            if not lick_key:
+                raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if isinstance(lick_key, str) and lick_key.startswith("base64:"):
         lick_key = base64.b64decode(lick_key[7:]).decode()
 
@@ -171,7 +171,7 @@ def generate_lick_signature(payload, timestamp):
         + str(timestamp)
     )
     signature = hmac.new(
-        lick_key.encode(), canonical_string.encode(), hashlib.sha256
+        lick_key, canonical_string.encode(), hashlib.sha256
     ).hexdigest()
     logger.info("✅ Generated universal LICK signature for approval")
     return signature
@@ -525,13 +525,16 @@ def submit_to_production_rail(payload):
     jwt_token = os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
-    lick_key = os.environ["JWT_SECRET"]
+    from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not lick_key:
         lick_key = os.getenv("KORE_LICK_HMAC_KEY", "")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
-        lick_key.encode(), canonical.encode(), hashlib.sha256
+        lick_key, canonical.encode(), hashlib.sha256
     ).hexdigest()
     headers = {
         "Authorization": f"Bearer {jwt_token}",

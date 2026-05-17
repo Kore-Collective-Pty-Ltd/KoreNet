@@ -52,7 +52,11 @@ def _resolve_hmac_key() -> bytes:
     try:
         return bytes.fromhex(raw)
     except ValueError:
-        return raw.encode("utf-8") if raw else b"korenet-central-orch-default"
+        return raw.encode("utf-8") if raw else (_ for _ in ()).throw(RuntimeError(
+            "[LICK_CENTRAL_KEY_MISSING] LICK_HMAC_KEY env var not set — "
+            "central_orchestration_orchestrator refuses to sign with an insecure default key. "
+            "Set from Azure Key Vault."
+        ))
 
 
 # ---------------------------------------------------------------------------

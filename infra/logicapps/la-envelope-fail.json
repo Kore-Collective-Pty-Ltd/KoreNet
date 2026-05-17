@@ -1,0 +1,142 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "When_events_are_available_in_Event_Hub": {
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "referenceName": "eventhubs"
+            }
+          },
+          "method": "get",
+          "path": "/@{encodeURIComponent('korenet-control-plane')}/events/batch/head",
+          "queries": {
+            "consumerGroupName": "la-envelope-fail",
+            "contentType": "application/json",
+            "maximumEventsCount": 25
+          }
+        },
+        "recurrence": {
+          "frequency": "Second",
+          "interval": 60
+        },
+        "splitOn": "@triggerBody()"
+      }
+    },
+    "actions": {
+      "Parse_Control_Plane_Event": {
+        "type": "ParseJson",
+        "inputs": {
+          "content": "@base64ToString(triggerBody()?['ContentData'])",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "eventType": { "type": "string" },
+              "correlationId": { "type": "string" },
+              "source": { "type": "string" },
+              "severity": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "payload": {
+                "type": "object",
+                "properties": {
+                  "actor": { "type": "string" },
+                  "failCount": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "runAfter": {}
+      },
+      "Filter_ENVELOPE_INVALID_events": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@body('Parse_Control_Plane_Event')?['eventType']",
+                "ENVELOPE_INVALID"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "Check_Threshold_Exceeded": {
+            "type": "If",
+            "expression": {
+              "and": [
+                {
+                  "greaterOrEquals": [
+                    "@int(body('Parse_Control_Plane_Event')?['payload']?['failCount'])",
+                    3
+                  ]
+                }
+              ]
+            },
+            "actions": {
+              "Block_Actor_Via_Praetor": {
+                "type": "Http",
+                "inputs": {
+                  "method": "POST",
+                  "uri": "@{parameters('praetorBaseUrl')}/praetor/duress/signal",
+                  "headers": { "Content-Type": "application/json" },
+                  "body": {
+                    "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                    "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
+                    "reason": "REPEATED_ENVELOPE_FAILURE",
+                    "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"]
+                  }
+                }
+              },
+              "Request_Praetor_Audit": {
+                "type": "Http",
+                "inputs": {
+                  "method": "GET",
+                  "uri": "@{parameters('praetorBaseUrl')}/praetor/status"
+                },
+                "runAfter": {
+                  "Block_Actor_Via_Praetor": ["Succeeded", "Failed"]
+                }
+              },
+              "Publish_Envelope_Block_Event": {
+                "type": "ApiConnection",
+                "inputs": {
+                  "host": {
+                    "connection": {
+                      "referenceName": "servicebus"
+                    }
+                  },
+                  "method": "post",
+                  "path": "/@{encodeURIComponent('korenet-compliance-errors')}/messages",
+                  "body": {
+                    "ContentData": "@{base64(string(body('Parse_Control_Plane_Event')))}",
+                    "ContentType": "application/json",
+                    "SessionId": "@{body('Parse_Control_Plane_Event')?['correlationId']}"
+                  }
+                },
+                "runAfter": {
+                  "Request_Praetor_Audit": ["Succeeded", "Failed"]
+                }
+              }
+            },
+            "else": { "actions": {} }
+          }
+        },
+        "else": { "actions": {} },
+        "runAfter": {
+          "Parse_Control_Plane_Event": ["Succeeded"]
+        }
+      }
+    }
+  },
+  "parameters": {
+    "praetorBaseUrl": {
+      "type": "String",
+      "defaultValue": "http://kore-praetor"
+    }
+  },
+  "kind": "Stateful"
+}

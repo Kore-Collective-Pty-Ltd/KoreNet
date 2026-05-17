@@ -26,8 +26,10 @@ if not os.getenv("ENVIRONMENT"):
     os.environ["ENVIRONMENT"] = "production"
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-LICK_HMAC_KEY = os.environ["JWT_SECRET"]
-
+from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
+LICK_HMAC_KEY = _lick_shim()
+if not LICK_HMAC_KEY:
+    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to proceed.")
 # All 21 LICK Variants
 ALL_LICK_VARIANTS = [
     "STANDARD",

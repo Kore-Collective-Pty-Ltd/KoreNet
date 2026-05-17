@@ -284,7 +284,7 @@ def generate_lick_signature(payload_str, variant="omega777"):
     lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
-    signature = hmac.new(lick_key.encode(), message.encode(), hashlib.sha256).hexdigest()
+    signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
     return signature, str(timestamp)
 
 

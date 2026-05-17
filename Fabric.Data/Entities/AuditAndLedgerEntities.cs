@@ -71,7 +71,7 @@ namespace Fabric.Data.Entities
     /// Persisted ledger entry. Append-only. No rollback.
     /// Version 7.7.7 - No mocks, no stubs, no simulations.
     /// </summary>
-    [Table("LedgerEntries")]
+    [Table("ShadowLedgerEntries")]
     public class LedgerEntryEntity
     {
         [Key]

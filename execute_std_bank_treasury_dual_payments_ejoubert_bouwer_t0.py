@@ -277,10 +277,8 @@ def format_currency(amount: float, currency: str = "ZAR") -> str:
 
 
 def get_lick_hmac_secret() -> str:
-    secret = os.getenv("LICK_HMAC_SECRET") or os.getenv(
-        "KORE_LICK_HMAC_KEY", os.environ["JWT_SECRET"]
-    )
-    if not secret:
+    secret = os.getenv("LICK_HMAC_SECRET") or __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
+if not secret:
         secret = JWT_SECRET
     return secret
 

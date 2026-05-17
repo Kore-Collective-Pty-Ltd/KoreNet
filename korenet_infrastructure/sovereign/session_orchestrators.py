@@ -63,7 +63,11 @@ def _resolve_hmac_key() -> bytes:
     try:
         return bytes.fromhex(raw)
     except ValueError:
-        return raw.encode("utf-8") if raw else b"korenet-session-orch-default"
+        return raw.encode("utf-8") if raw else (_ for _ in ()).throw(RuntimeError(
+            "[LICK_SESSION_KEY_MISSING] LICK_HMAC_KEY env var not set — "
+            "session_orchestrators refuses to sign with an insecure default key. "
+            "Set from Azure Key Vault."
+        ))
 
 
 _HMAC_KEY: Optional[bytes] = None

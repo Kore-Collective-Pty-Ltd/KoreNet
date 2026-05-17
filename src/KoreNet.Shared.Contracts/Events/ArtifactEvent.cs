@@ -60,7 +60,7 @@ public class ArtifactEvent : BaseEvent
     /// <summary>
     /// Genesis hash for audit trail anchoring.
     /// </summary>
-    public new string? GenesisHash { get; set; }
+    public string? GenesisHash { get; set; }
 
     /// <summary>
     /// KoreID of the owner/requester.

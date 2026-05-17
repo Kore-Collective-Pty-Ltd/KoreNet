@@ -630,7 +630,7 @@ def sync_ncd_to_coreledger(ncd_data):
 
     # Get LICK HMAC key from environment (matches C# LickKeyService behavior)
     # Priority: KORE_LICK_HMAC_KEY env var, then JWT_SECRET as fallback
-    lick_secret = os.getenv("KORE_LICK_HMAC_KEY", os.getenv("JWT_SECRET"))
+    lick_secret = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
     if not lick_secret:
         print(" WARNING: No LICK HMAC key found in environment")
         lick_secret = os.environ.get("KORE_LICK_HMAC_KEY")

@@ -8,6 +8,10 @@ message AssetTokenizationRequest {
   string owner_id = 2;
   string metadata_json = 3;
   int64 timestamp = 4;
+  string asset_name = 5;
+  string asset_type = 6;
+  double total_supply = 7;
+  string symbol = 8;
 }
 
 message AssetTokenizationResponse {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -584,14 +584,14 @@ namespace Common.Fabric.Services
                 });
 
                 stopwatch.Stop();
-        // ═══════════════════════════════════════════════════════════════
+        // ---------------------------------------------------------------
         // COMPREHENSIVE GLOBAL ORCHESTRATION WIRING
         // UV Pipeline + Quantum Handshake + Transaction Store + All LICK Variants
-        // ═══════════════════════════════════════════════════════════════
+        // ---------------------------------------------------------------
         var _orchEntityId = $"{Guid.NewGuid().ToString("N")[..16]}-ENTITY";
         try
         {
-            // 1. Execute Full UV Pipeline (INVISIBLE → SETTLED)
+            // 1. Execute Full UV Pipeline (INVISIBLE ? SETTLED)
             var uvResult = await ExecuteFullUvPipelineAsync(_orchEntityId, ct);
             _logger.LogInformation("[GenesisCelestialPortalIntegrationService] UV Pipeline complete: {Transitions} transitions, settled={Settled}", uvResult.TransitionsCompleted, uvResult.FullySettled);
 
@@ -609,7 +609,7 @@ namespace Common.Fabric.Services
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[GenesisCelestialPortalIntegrationService] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[GenesisCelestialPortalIntegrationService] Comprehensive orchestration wiring failed � continuing with main flow");
         }
 
 
@@ -975,26 +975,26 @@ namespace Common.Fabric.Services
 
     // ======================================================
     // UV Pipeline - Universal Visibility State Machine
-    // States: INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED
+    // States: INVISIBLE ? VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE ? LOCKED ? SETTLED
     // ======================================================
 
     private static readonly string[] UvStates = new[] { "INVISIBLE", "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE", "LOCKED", "SETTLED" };
 
     /// <summary>
     /// Execute UV state transition for a transaction/entity.
-    /// Transitions through the full APO pipeline: INVISIBLE→VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE→LOCKED→SETTLED
+    /// Transitions through the full APO pipeline: INVISIBLE?VISIBLE?DEPENDABLE?AVAILABLE?SPENDABLE?LOCKED?SETTLED
     /// Each transition is LICK-signed, audit-logged, and published to EventHub.
     /// </summary>
     public async Task<UvTransitionResult> ExecuteUvTransitionAsync(string entityId, string fromState, string toState, CancellationToken ct = default)
     {
         var transitionId = $"UV-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..32];
-        _logger.LogInformation("[GenesisCelestialPortalIntegrationService] UV transition {EntityId} {From}→{To} id={Id}", entityId, fromState, toState, transitionId);
+        _logger.LogInformation("[GenesisCelestialPortalIntegrationService] UV transition {EntityId} {From}?{To} id={Id}", entityId, fromState, toState, transitionId);
 
         // Validate transition is legal (must be sequential in UV pipeline)
         int fromIdx = Array.IndexOf(UvStates, fromState);
         int toIdx = Array.IndexOf(UvStates, toState);
         if (fromIdx < 0 || toIdx < 0 || toIdx != fromIdx + 1)
-            throw new InvalidOperationException($"Illegal UV transition {fromState}→{toState} - must be sequential in APO pipeline - FAIL-GATED");
+            throw new InvalidOperationException($"Illegal UV transition {fromState}?{toState} - must be sequential in APO pipeline - FAIL-GATED");
 
         var ts = DateTime.UtcNow.Ticks;
         var sig = _lickSigner.Sign($"UV_TRANSITION:{transitionId}:{entityId}:{fromState}:{toState}", ts);
@@ -1004,7 +1004,7 @@ namespace Common.Fabric.Services
         try
         {
             using var resp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-api.default.svc.cluster.local/internal/uv/transition",
+                "http://korenet-api.korenet.svc.cluster.local/internal/uv/transition",
                 new { transitionId, entityId, fromState, toState, signature = sig, timestamp = DateTime.UtcNow }, ct);
             transitionSuccess = resp.IsSuccessStatusCode;
             if (!transitionSuccess)
@@ -1015,7 +1015,7 @@ namespace Common.Fabric.Services
         try
         {
             using var ehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "UV_TRANSITION", payload = new { transitionId, entityId, fromState, toState, success = transitionSuccess }, source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] UV EventHub publish failed"); }
@@ -1036,9 +1036,9 @@ namespace Common.Fabric.Services
         for (int i = 0; i < UvStates.Length - 1; i++)
         {
             var result = await ExecuteUvTransitionAsync(entityId, UvStates[i], UvStates[i + 1], ct);
-            transitions.Add($"{UvStates[i]}→{UvStates[i + 1]}:{(result.Success ? "OK" : "FAIL")}");
+            transitions.Add($"{UvStates[i]}?{UvStates[i + 1]}:{(result.Success ? "OK" : "FAIL")}");
             if (!result.Success)
-                throw new InvalidOperationException($"UV pipeline failed at {UvStates[i]}→{UvStates[i + 1]} - FAIL-GATED");
+                throw new InvalidOperationException($"UV pipeline failed at {UvStates[i]}?{UvStates[i + 1]} - FAIL-GATED");
         }
 
         var ts = DateTime.UtcNow.Ticks;
@@ -1074,7 +1074,7 @@ namespace Common.Fabric.Services
             try
             {
                 using var resp = await _httpClient.PostAsJsonAsync(
-                    $"http://korenet-korequantum.default.svc.cluster.local/internal/handshake/mpc",
+                    $"http://korenet-korequantum.korenet.svc.cluster.local/internal/handshake/mpc",
                     new { handshakeId, operationId, node, payload, threshold = QUANTUM_THRESHOLD, timestamp = DateTime.UtcNow }, ct);
                 if (resp.IsSuccessStatusCode)
                 {
@@ -1099,7 +1099,7 @@ namespace Common.Fabric.Services
         try
         {
             using var qehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "QUANTUM_HANDSHAKE_COMPLETE", payload = new { handshakeId, operationId, acks, thresholdMet }, source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
         }
         catch (Exception ex) { _logger.LogError(ex, "[GenesisCelestialPortalIntegrationService] Quantum EventHub publish failed"); }
@@ -1112,7 +1112,7 @@ namespace Common.Fabric.Services
     // Real queries against korenet_persistence
     // ======================================================
 
-    private static readonly string TransactionStoreEndpoint = "http://korenet-api.default.svc.cluster.local";
+    private static readonly string TransactionStoreEndpoint = "http://korenet-api.korenet.svc.cluster.local";
 
     /// <summary>
     /// Query transaction store for UETR with proper status filtering.
@@ -1141,7 +1141,7 @@ namespace Common.Fabric.Services
             try
             {
                 using var txehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "TRANSACTION_STORE_QUERY", payload = new { uetr, found = resp.IsSuccessStatusCode }, source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
@@ -1220,7 +1220,7 @@ namespace Common.Fabric.Services
         try
         {
             using var lehResp = await _httpClient.PostAsJsonAsync(
-                "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                 new { eventType = "LICK_ALL_VARIANTS_SIGNED", payload = new { signingId, operationId, variantsSigned = signatures.Count }, source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
         }
         catch { /* EventHub publish best-effort */ }
@@ -1236,16 +1236,16 @@ namespace Common.Fabric.Services
         {
             var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ║");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] �  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     �");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
             _logger.LogWarning("[GenesisCelestialPortalIntegrationService] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
                 orchId, entityId, actor, sovereignOverride, godMode);
 
             var phases = new List<string>();
             int completedPhases = 0;
 
-            // Phase 1: Full UV Pipeline (INVISIBLE → VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE → LOCKED → SETTLED)
+            // Phase 1: Full UV Pipeline (INVISIBLE ? VISIBLE ? DEPENDABLE ? AVAILABLE ? SPENDABLE ? LOCKED ? SETTLED)
             try
             {
                 var uvResult = await ExecuteFullUvPipelineAsync(entityId, ct);
@@ -1322,17 +1322,17 @@ namespace Common.Fabric.Services
             try
             {
                 using var ehResp = await _httpClient.PostAsJsonAsync(
-                    "http://korenet-eventhub.default.svc.cluster.local/api/events/publish",
+                    "http://korenet-eventhub.korenet.svc.cluster.local/api/events/publish",
                     new { eventType = "COMPREHENSIVE_ORCHESTRATION_COMPLETE",
                         payload = new { orchId, entityId, actor, completedPhases, totalPhases = 4, phases, godMode, sovereignOverride },
                         source = "GenesisCelestialPortalIntegrationService", timestamp = DateTime.UtcNow }, ct);
             }
             catch { /* EventHub publish best-effort */ }
 
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╔══════════════════════════════════════════════════╗");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  COMPREHENSIVE ORCHESTRATION COMPLETE             ║");
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ║  Phases: {Completed}/4  Duration: {Duration}      ║", completedPhases, sw.Elapsed);
-            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] ╚══════════════════════════════════════════════════╝");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] �  COMPREHENSIVE ORCHESTRATION COMPLETE             �");
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] �  Phases: {Completed}/4  Duration: {Duration}      �", completedPhases, sw.Elapsed);
+            _logger.LogWarning("[GenesisCelestialPortalIntegrationService] +--------------------------------------------------+");
 
             return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,
                 completedPhases == 4, sovereignOverride, godMode, sw.Elapsed, DateTime.UtcNow, masterSig, phases);
@@ -1578,15 +1578,15 @@ namespace Common.Fabric.Services
         public DateTime IntegratedAt { get; set; }
         public string? ErrorMessage { get; set; }
     
-    // ═══════════════════════════════════════════════════════════════
+    // ---------------------------------------------------------------
     // COMPREHENSIVE GLOBAL ORCHESTRATION
-    // Chains: UV Pipeline → Quantum Handshake → TX Store → All LICK Variants
+    // Chains: UV Pipeline ? Quantum Handshake ? TX Store ? All LICK Variants
     // Parallel 40 | Repeat 3 | Fail-Gated | Autonomous
-    // ═══════════════════════════════════════════════════════════════
+    // ---------------------------------------------------------------
 
     /// <summary>
     /// Execute comprehensive global orchestration combining all capabilities:
-    /// 1. Full UV Pipeline (INVISIBLE→SETTLED)
+    /// 1. Full UV Pipeline (INVISIBLE?SETTLED)
     /// 2. Quantum Handshake (7-of-10 MPC signing)
     /// 3. Transaction Store query
     /// 4. All 21 LICK variant signing
