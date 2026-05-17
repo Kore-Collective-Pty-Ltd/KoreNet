@@ -34,8 +34,8 @@ spec:
         - name: acr-secret
       containers:
         - name: arming-control-plane
-          image: korenetsacr.azurecr.io/arming-control-plane:7.7.7
-          imagePullPolicy: Always
+          image: korenetsacr.azurecr.io/arming-control-plane:7.7.7@sha256:cea0f2dba213c54c755e1e30b4e2991a1ca98d917b6cee6b5f9ddb3360dbf0de
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
@@ -48,6 +48,11 @@ spec:
                 secretKeyRef:
                   name: postgres-credentials
                   key: host
+            - name: ARMING_PG_DATABASE
+              valueFrom:
+                secretKeyRef:
+                  name: arming-control-plane-secrets
+                  key: ARMING_PG_DATABASE
             - name: ARMING_PG_USER
               valueFrom:
                 secretKeyRef:
