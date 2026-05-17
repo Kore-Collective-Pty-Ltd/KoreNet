@@ -57,12 +57,26 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Resolve JWT signing secret from environment — never hardcoded.
-// Resolution order matches Common.Fabric.Auth.JwtValidationOptions.ResolveSecret.
+// Resolve JWT signing secret from environment or configuration — never hardcoded.
 var jwtSecret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
     ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+    ?? Environment.GetEnvironmentVariable("JwtValidation__SecretKey")
     ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-    ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+    ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
+    ?? builder.Configuration["JWT:SecretKey"]
+    ?? builder.Configuration["JwtValidation:SecretKey"];
+
+var jwtSecretTrimmed = jwtSecret?.Trim();
+if (string.IsNullOrEmpty(jwtSecretTrimmed)
+    || jwtSecretTrimmed.StartsWith("${", StringComparison.Ordinal)
+    || jwtSecretTrimmed.StartsWith("#{", StringComparison.Ordinal)
+    || jwtSecretTrimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase))
+{
+    throw new InvalidOperationException(
+        "JWT signing secret is required. Set KORENET_JWT_SECRET, JWT__SecretKey, JWT_SECRET, or JWT:SecretKey.");
+}
+
+jwtSecret = jwtSecretTrimmed;
 var jwtKeyBytes = System.Text.Encoding.UTF8.GetBytes(jwtSecret);
 var jwtSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(jwtKeyBytes);
 
@@ -128,15 +142,12 @@ SecretClient secretClient;
 try
 {
     // Azure credentials must be provided via environment variables or configuration - never hardcode
-    var clientId = builder.Configuration["AzureAd:ClientId"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_ID is required"); // Production: operation guard
-    var clientSecret = builder.Configuration["AzureAd:ClientSecret"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET")
-        ?? throw new InvalidOperationException("AZURE_AD_CLIENT_SECRET is required"); // Production: operation guard
-    var tenantId = builder.Configuration["AzureAd:TenantId"] 
-        ?? Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID")
-        ?? throw new InvalidOperationException("AZURE_AD_TENANT_ID is required"); // Production: operation guard
+    var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra client id required (MicrosoftGraph-ClientId / GRAPH_CLIENT_ID / AZURE_AD_CLIENT_ID).");
+    var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra client secret required (MicrosoftGraph-ClientSecret / GRAPH_CLIENT_SECRET / AZURE_AD_CLIENT_SECRET).");
+    var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration)
+        ?? throw new InvalidOperationException("Entra tenant id required (MicrosoftGraph-TenantId / GRAPH_TENANT_ID / AZURE_AD_TENANT_ID).");
     
     var credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
     secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
@@ -302,7 +313,7 @@ app.MapGet("/health", () => new
 {
     Status = "Healthy",
     Service = "Sentinel",
-    Version = "7.7.7",
+    Version = "77.7.7",
     Timestamp = DateTime.UtcNow.ToString("o"),
     Environment = app.Environment.EnvironmentName
 });
@@ -320,7 +331,7 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
             return Results.Ok(new { 
                 status = "ready", 
                 service = "Sentinel",
-                version = "7.7.7",
+                version = "77.7.7",
                 database = "connected",
                 features = new[] { "LiveMonitor", "TriggerHandling", "KRPT", "OmniView", "PersonaAlerts" },
                 timestamp = DateTime.UtcNow.ToString("o")
@@ -348,14 +359,14 @@ app.MapGet("/health/ready", async (IServiceProvider services) =>
 app.MapGet("/health/live", () => Results.Ok(new { 
     status = "alive", 
     service = "Sentinel",
-    version = "7.7.7",
+    version = "77.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
 }));
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Sentinel",
-    version = "7.7.7",
+    version = "77.7.7",
     uptime = Environment.TickCount64 / 1000,
     backgroundServices = new[] { "SniffSniffBackgroundScanner", "PersonaHealthMonitor", "ComplianceMonitor", "TelemetryCollector", "AutomatedSecretRotationService" },
     timestamp = DateTime.UtcNow.ToString("o")
@@ -364,7 +375,7 @@ app.MapGet("/metrics", () => Results.Ok(new {
 // Cross-integration endpoint for Fabric.Data monitoring
 app.MapGet("/api/sentinel/status", () => Results.Ok(new {
     service = "Sentinel",
-    version = "7.7.7",
+    version = "77.7.7",
     status = "operational",
     features = new {
         liveMonitor = true,
