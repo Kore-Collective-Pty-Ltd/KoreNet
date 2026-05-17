@@ -25,5 +25,7 @@ _COMPAT_MODULES = {
 
 def __getattr__(name: str):
     if name in _COMPAT_MODULES:
-        return importlib.import_module(_COMPAT_MODULES[name])
+        module = importlib.import_module(_COMPAT_MODULES[name])
+        globals()[name] = module
+        return module
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
