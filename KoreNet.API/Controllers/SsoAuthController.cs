@@ -1,3 +1,4 @@
+using Common.Fabric.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Services;
@@ -41,10 +42,10 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Login([FromQuery] string? returnUrl = null)
         {
-            var tenantId = _configuration["AzureAd:TenantId"] 
-                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required"); // Production: operation guard
-            var clientId = _configuration["AzureAd:ClientId"] 
-                ?? throw new InvalidOperationException("AzureAd:ClientId configuration is required"); // Production: operation guard
+            var tenantId = EntraSecretResolver.ResolveTenantId(_configuration)
+                ?? throw new InvalidOperationException("M365 login tenant id not configured (MicrosoftGraph-TenantId / GRAPH_TENANT_ID).");
+            var clientId = EntraSecretResolver.ResolveClientId(_configuration)
+                ?? throw new InvalidOperationException("M365 login client id not configured (MicrosoftGraph-ClientId / GRAPH_CLIENT_ID).");
             var redirectUri = _configuration["AzureAd:RedirectUri"] ?? $"{Request.Scheme}://{Request.Host}/api/ssoauth/callback";
             
             var state = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
@@ -281,8 +282,8 @@ namespace KoreNet.API.Controllers
 
             _logger.LogInformation("User logged out: {Email}", email);
 
-            var tenantId = _configuration["AzureAd:TenantId"] 
-                ?? throw new InvalidOperationException("AzureAd:TenantId configuration is required"); // Production: operation guard
+            var tenantId = EntraSecretResolver.ResolveTenantId(_configuration)
+                ?? throw new InvalidOperationException("M365 login tenant id not configured (MicrosoftGraph-TenantId / GRAPH_TENANT_ID).");
             var postLogoutRedirectUri = _configuration["AzureAd:PostLogoutRedirectUri"] ?? $"{Request.Scheme}://{Request.Host}";
 
             return Ok(new
@@ -309,7 +310,7 @@ namespace KoreNet.API.Controllers
                 status = "healthy",
                 service = "Azure AD SSO",
                 timestamp = DateTime.UtcNow,
-                tenantConfigured = !string.IsNullOrEmpty(_configuration["AzureAd:TenantId"])
+                tenantConfigured = !string.IsNullOrEmpty(EntraSecretResolver.ResolveTenantId(_configuration))
             });
         }
     
